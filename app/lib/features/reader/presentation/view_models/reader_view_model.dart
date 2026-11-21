@@ -1,14 +1,14 @@
 import 'package:hentai_library/features/reader/domain/reader_comic_ref.dart';
 import 'package:hentai_library/features/reader/domain/auto_play_boundary_policy.dart';
 import 'package:hentai_library/features/reader/application/open_reader_args.dart';
-import 'package:hentai_library/features/reader/domain/spread_navigation.dart';
+import 'package:hentai_library/features/reader/domain/spread/spread_table.dart';
 import 'package:hentai_library/features/reader/domain/auto_play_mode.dart';
 import 'package:hentai_library/features/reader/domain/reading_mode.dart';
 import 'package:hentai_library/features/reader/domain/opened_read_session.dart';
 import 'package:hentai_library/features/reader/domain/read_session_capabilities.dart';
 import 'package:hentai_library/features/reader/domain/read_session_source.dart';
 import 'package:hentai_library/features/reader/domain/read_session_subject.dart';
-import 'package:hentai_library/features/reader/presentation/input/reader_tap_zone.dart';
+import 'package:hentai_library/features/reader/presentation/shell/input/reader_tap_zone.dart';
 import 'package:hentai_library/features/reader/presentation/view_models/reader_auto_play_carry.dart';
 import 'package:hentai_library/features/reader/presentation/reader_exit_location.dart';
 import 'package:hentai_library/features/reader/presentation/routing/reader_route_context.dart';
@@ -170,7 +170,7 @@ class ReaderViewModel extends _$ReaderViewModel
       if (s.readingMode == value) {
         return s;
       }
-      final int remappedIndex = SpreadNavigation.remapPageForModeSwitch(
+      final int remappedIndex = SpreadTable.remapPageForModeSwitch(
         fromMode: s.readingMode,
         toMode: value,
         currentPageIndex: s.currentIndex,

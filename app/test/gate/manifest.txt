@@ -45,7 +45,7 @@ test/features/library_browse/presentation/author/views/author_detail/author_deta
 test/features/library_browse/presentation/author/views/author_detail/author_image_view_test.dart
 test/features/reader/presentation/reader_viewport_pages_test.dart
 test/features/reader/presentation/reader_open_error_message_test.dart
-test/features/reader/presentation/views/reader
+test/features/reader/presentation/shell
 test/features/library_admin/presentation/views/library/library_form_dialog_test.dart
 test/features/series/presentation/views/metadata_edit/series_metadata_edit_view_test.dart
 test/features/comic/presentation/views/widgets/form/library_facet_multi_select_field_test.dart
@@ -122,6 +122,7 @@ test/features/comic_trash/application/comic_trash_service_test.dart
 test/features/comic_trash/presentation/view_models/comic_trash_actions_test.dart
 test/features/comic_trash/presentation/views/trash
 test/features/reader/application
+test/features/reader/domain/spread
 
 # Owner-owned language behavior (formerly covered by test/shared/domain)
 test/features/comic/domain/value_objects/comic_language_test.dart

@@ -88,11 +88,17 @@ class ReaderPrefetchNotifier extends _$ReaderPrefetchNotifier {
     }
     // Drop keepAlive FilePaths + path→bytes for pages Rust will evict
     //（含 PageView 触达、却从未进入 previousWindow 的页）。
+    // Never invalidate the landing/center page — mode-switch window bumps must
+    // not blank the page the user is looking at.
+    final int pinnedCenter = centerPageOneBased.clamp(1, totalPages);
     for (final int pageOneBased in pagesToInvalidateOutsidePrefetchWindow(
       previousWindow: previous,
       nextWindow: targets,
       touchedPages: touched,
     )) {
+      if (pageOneBased == pinnedCenter) {
+        continue;
+      }
       _forgetPathBytesForPage(
         comicId: comicId,
         pageOneBased: pageOneBased,
@@ -135,6 +141,9 @@ class ReaderPrefetchNotifier extends _$ReaderPrefetchNotifier {
     final Set<int> staleAfterEvict = (_touchedPages[comicId] ?? const <int>{})
         .difference(targets);
     for (final int pageOneBased in staleAfterEvict) {
+      if (pageOneBased == pinnedCenter) {
+        continue;
+      }
       _forgetPathBytesForPage(
         comicId: comicId,
         pageOneBased: pageOneBased,

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hentai_library/shared/ui/l10n/app_localizations_x.dart';
 import 'package:hentai_library/features/reader/public/reading_preference_l10n.dart';
-import 'package:hentai_library/features/reader/presentation/patterns/reader/reader_settings_side_sheet.dart';
+import 'package:hentai_library/features/reader/presentation/shell/lab/reader_settings_side_sheet.dart';
 import 'package:hentai_library/features/reader/domain/auto_play_mode.dart';
 
 import '../../../support/pump_app.dart';

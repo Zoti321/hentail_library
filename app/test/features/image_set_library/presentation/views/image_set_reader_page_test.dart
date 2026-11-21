@@ -20,7 +20,7 @@ import 'package:hentai_library/features/reader/domain/reader_comic_ref.dart';
 import 'package:hentai_library/features/reader/domain/reader_page_payload.dart';
 import 'package:hentai_library/features/reader/presentation/providers/reader_dependencies.dart';
 import 'package:hentai_library/features/reader/presentation/providers/session_providers.dart';
-import 'package:hentai_library/features/reader/presentation/views/reader/reader_page.dart';
+import 'package:hentai_library/features/reader/presentation/shell/reader_shell_page.dart';
 import 'package:hentai_library/features/reading_history/public.dart';
 import 'package:hentai_library/features/reading_stats/public.dart';
 import 'package:hentai_library/shared/application/contracts/comic_read_query.dart';

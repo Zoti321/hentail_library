@@ -161,7 +161,8 @@ class ManageReadSessionUseCase {
       nextSession: OpenReaderArgs(
         comicId: targetComicId,
         incognito: currentSession.incognito,
-        startFromFirstPage: true,
+        // Resume target volume progress unless the caller opts into first-page.
+        startFromFirstPage: false,
       ),
     );
   }

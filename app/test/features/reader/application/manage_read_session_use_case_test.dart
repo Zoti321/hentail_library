@@ -273,7 +273,7 @@ void main() {
   });
 
   test(
-    'prepareSeriesSwitch returns next session starting from first page',
+    'prepareSeriesSwitch returns next session that resumes progress',
     () async {
       await coordinator.beginReadSession(
       capabilities: _comicCaps(),
@@ -300,7 +300,7 @@ void main() {
       expect(plan.closeComicId, 'c1');
       expect(plan.targetComicId, 'c2');
       expect(plan.nextSession.comicId, 'c2');
-      expect(plan.nextSession.startFromFirstPage, isTrue);
+      expect(plan.nextSession.startFromFirstPage, isFalse);
     },
   );
 

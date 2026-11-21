@@ -1,4 +1,4 @@
-import 'package:hentai_library/features/reader/presentation/widgets/viewport/reader_page_crossfade_policy.dart';
+import 'package:hentai_library/features/reader/presentation/viewer/widgets/reader_page_crossfade_policy.dart';
 import 'package:test/test.dart';
 
 void main() {

@@ -6,7 +6,7 @@ import 'package:flutter/material.dart';
 import '../preview/md3e_comic_detail_page_preview_data.dart';
 import '../preview/md3e_series_detail_page_preview_data.dart';
 
-import 'package:hentai_library/features/reader/presentation/patterns/reader/reader_viewport_status.dart';
+import 'package:hentai_library/features/reader/presentation/shell/chrome/reader_viewport_status.dart';
 import 'package:hentai_library/features/reading_history/presentation/patterns/history/reading_history_list_layout.dart';
 import 'package:hentai_library/features/reading_history/presentation/widgets/reading_history_list_item.dart';
 import 'package:hentai_library/features/comic/presentation/patterns/comic_detail/comic_detail_metadata_tags_section.dart';

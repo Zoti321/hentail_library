@@ -34,7 +34,7 @@ mixin _ReaderViewModelNavigation on _$ReaderViewModel {
       case SeriesBoundaryPrompt.none:
         return next;
       case SeriesBoundaryPrompt.advance:
-        if (SpreadNavigation.isOnLastSpread(
+        if (SpreadTable.isOnLastSpread(
           mode: next.readingMode,
           totalPages: next.totalPages,
           currentPageIndex: next.currentIndex,
@@ -43,7 +43,7 @@ mixin _ReaderViewModelNavigation on _$ReaderViewModel {
         }
         return next.copyWith(seriesBoundaryPrompt: SeriesBoundaryPrompt.none);
       case SeriesBoundaryPrompt.retreat:
-        if (SpreadNavigation.isOnFirstSpread(
+        if (SpreadTable.isOnFirstSpread(
           mode: next.readingMode,
           totalPages: next.totalPages,
           currentPageIndex: next.currentIndex,
@@ -56,7 +56,7 @@ mixin _ReaderViewModelNavigation on _$ReaderViewModel {
 
   void nextPage() {
     _updateDataState((s) {
-      final int? next = SpreadNavigation.nextPrimaryPage(
+      final int? next = SpreadTable.nextPrimaryPage(
         mode: s.readingMode,
         totalPages: s.totalPages,
         currentPageIndex: s.currentIndex,
@@ -77,7 +77,7 @@ mixin _ReaderViewModelNavigation on _$ReaderViewModel {
       return null;
     }
     return _requestSeriesBoundaryPage(
-      onBoundary: SpreadNavigation.isOnLastSpread(
+      onBoundary: SpreadTable.isOnLastSpread(
         mode: current.readingMode,
         totalPages: current.totalPages,
         currentPageIndex: current.currentIndex,
@@ -91,7 +91,7 @@ mixin _ReaderViewModelNavigation on _$ReaderViewModel {
 
   void prevPage() {
     _updateDataState((s) {
-      final int? prev = SpreadNavigation.previousPrimaryPage(
+      final int? prev = SpreadTable.previousPrimaryPage(
         mode: s.readingMode,
         totalPages: s.totalPages,
         currentPageIndex: s.currentIndex,
@@ -112,7 +112,7 @@ mixin _ReaderViewModelNavigation on _$ReaderViewModel {
       return null;
     }
     return _requestSeriesBoundaryPage(
-      onBoundary: SpreadNavigation.isOnFirstSpread(
+      onBoundary: SpreadTable.isOnFirstSpread(
         mode: current.readingMode,
         totalPages: current.totalPages,
         currentPageIndex: current.currentIndex,

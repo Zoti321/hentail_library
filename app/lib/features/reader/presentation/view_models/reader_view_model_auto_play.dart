@@ -22,7 +22,7 @@ mixin _ReaderViewModelAutoPlay
     if (!current.readingMode.supportsAutoPlay || current.totalPages <= 0) {
       return (keepTicking: false, replace: null);
     }
-    final bool onLastSpread = SpreadNavigation.isOnLastSpread(
+    final bool onLastSpread = SpreadTable.isOnLastSpread(
       mode: current.readingMode,
       totalPages: current.totalPages,
       currentPageIndex: current.currentIndex,

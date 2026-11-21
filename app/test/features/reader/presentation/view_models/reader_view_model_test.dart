@@ -484,6 +484,38 @@ void main() {
       expect(_state(container, _incognitoKey)?.currentIndex, 4);
     });
 
+    test('paged to dualPage keeps navigated currentIndex', () async {
+      final ProviderContainer container = _createContainer(
+        key: _incognitoKey,
+        initialSetting: AppSetting(readingModeId: 'paged'),
+        snapshot: _snapshot(pageCount: 20, resumePage: 2),
+      );
+      addTearDown(container.dispose);
+
+      await _awaitViewModel(container, _incognitoKey);
+      final ReaderViewModel controller = _controller(container, _incognitoKey);
+      controller.setIndex(11);
+      controller.setReadingMode(ReadingMode.dualPage);
+
+      final ReaderUiState? state = _state(container, _incognitoKey);
+      expect(state?.readingMode, ReadingMode.dualPage);
+      expect(state?.currentIndex, 11);
+    });
+
+    test('dualPage to paged remaps to trailing page of spread', () async {
+      final ProviderContainer container = _createContainer(
+        key: _incognitoKey,
+        initialSetting: AppSetting(readingModeId: 'dualPage'),
+        snapshot: _snapshot(pageCount: 20, resumePage: 7),
+      );
+      addTearDown(container.dispose);
+
+      await _awaitViewModel(container, _incognitoKey);
+      _controller(container, _incognitoKey).setReadingMode(ReadingMode.paged);
+
+      expect(_state(container, _incognitoKey)?.currentIndex, 8);
+    });
+
     test('nextPage and prevPage move within bounds', () async {
       final ProviderContainer container = _createContainer(
         key: _incognitoKey,

@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hentai_library/features/reader/domain/reading_mode.dart';
-import 'package:hentai_library/features/reader/presentation/input/reader_tap_zone.dart';
-import 'package:hentai_library/features/reader/presentation/reader_input.dart';
-import 'package:hentai_library/features/reader/presentation/widgets/viewport/reader_zoom_layout.dart';
+import 'package:hentai_library/features/reader/presentation/shell/input/reader_tap_zone.dart';
+import 'package:hentai_library/features/reader/presentation/shell/input/reader_input.dart';
+import 'package:hentai_library/features/reader/presentation/viewer/widgets/reader_zoom_layout.dart';
 
 void main() {
   group('resolveReaderTapZone', () {
