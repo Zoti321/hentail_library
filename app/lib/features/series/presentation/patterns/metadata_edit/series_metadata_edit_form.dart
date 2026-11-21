@@ -6,7 +6,7 @@ import 'package:hentai_library/shared/ui/l10n/app_localizations_x.dart';
 import 'package:hentai_library/features/series/presentation/views/series_detail/series_detail_view_object.dart';
 import 'package:hentai_library/features/series/presentation/patterns/metadata_edit/series_metadata_edit_draft.dart';
 import 'package:hentai_library/features/series/presentation/patterns/metadata_edit/series_metadata_locks_pane.dart';
-import 'package:hentai_library/features/series/presentation/patterns/metadata_edit/series_serialization_dropdown.dart';
+import 'package:hentai_library/features/series/presentation/patterns/metadata_edit/series_serialization_quick_pick.dart';
 import 'package:hentai_library/features/series/domain/value_objects/series_meta_locks.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:hentai_library/shared/ui/catalog/metadata_edit/metadata_lock_callbacks.dart';
@@ -104,7 +104,7 @@ class _SeriesContentFields extends StatelessWidget {
         SizedBox(height: gap),
         MetadataFieldLabelRow(label: l10n.formSeriesSerializationStatusLabel),
         SizedBox(height: spacing.sm),
-        SeriesSerializationDropdown(
+        SeriesSerializationQuickPick(
           value: draft.serializationStatus,
           onChanged: (SerializationStatus status) =>
               onDraftChanged(draft.copyWith(serializationStatus: status)),
@@ -113,7 +113,6 @@ class _SeriesContentFields extends StatelessWidget {
         OutlinedTextField(
           label: l10n.formSeriesTotalCountLabel,
           initialValue: draft.totalCountText,
-          hintText: l10n.formSeriesTotalCountHint,
           errorText: totalCountError,
           keyboardType: TextInputType.number,
           onChanged: (String value) =>
