@@ -3476,12 +3476,6 @@ abstract class AppLocalizations {
   /// **'添加'**
   String get metadataAdd;
 
-  /// No description provided for @metadataSearchNameHint.
-  ///
-  /// In zh, this message translates to:
-  /// **'搜索名称…'**
-  String get metadataSearchNameHint;
-
   /// No description provided for @metadataRename.
   ///
   /// In zh, this message translates to:

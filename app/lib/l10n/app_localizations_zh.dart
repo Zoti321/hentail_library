@@ -1869,9 +1869,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get metadataAdd => '添加';
 
   @override
-  String get metadataSearchNameHint => '搜索名称…';
-
-  @override
   String get metadataRename => '重命名';
 
   @override

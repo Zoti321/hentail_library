@@ -355,7 +355,7 @@ class _MetadataPageView extends ConsumerWidget {
               padding: EdgeInsets.fromLTRB(horizontal, 12, horizontal, 12),
               child: ManagementFacetSearchBar(
                 controller: host._searchController,
-                hintText: context.l10n.metadataSearchNameHint,
+                hintText: '',
                 matchCountLabel: hasSearchQuery
                     ? context.l10n.filterResultCount(itemCount)
                     : null,

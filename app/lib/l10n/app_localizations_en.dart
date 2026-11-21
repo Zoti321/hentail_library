@@ -1977,9 +1977,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get metadataAdd => 'Add';
 
   @override
-  String get metadataSearchNameHint => 'Search by name…';
-
-  @override
   String get metadataRename => 'Rename';
 
   @override
