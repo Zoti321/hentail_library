@@ -2,13 +2,9 @@ import 'package:test/test.dart';
 import 'package:hentai_library/features/app_settings/domain/app_setting.dart';
 
 void main() {
-  test('withNormalizedReaderPreferences clamps reader interval and margin', () {
-    final AppSetting raw = AppSetting(
-      webtoonMarginPercent: 23,
-      readerAutoPlayIntervalSeconds: 999,
-    );
+  test('withNormalizedReaderPreferences clamps reader interval', () {
+    final AppSetting raw = AppSetting(readerAutoPlayIntervalSeconds: 999);
     final AppSetting normalized = raw.withNormalizedReaderPreferences();
-    expect(normalized.webtoonMarginPercent, 25);
     expect(normalized.readerAutoPlayIntervalSeconds, 60);
   });
 

@@ -55,15 +55,31 @@ void main() {
     expect(find.byIcon(M3EIcons.close), findsNothing);
 
     expect(find.text('阅读模式'), findsOneWidget);
+    expect(find.text('缩放模式'), findsOneWidget);
+    expect(find.text('适应屏幕'), findsOneWidget);
     expect(find.text('自动翻页'), findsOneWidget);
     expect(find.text('翻页间隔'), findsOneWidget);
     expect(find.text('本话一次'), findsOneWidget);
     expect(find.text('翻页模式'), findsOneWidget);
-    expect(find.text('Webtoon 模式'), findsOneWidget);
-    expect(find.text('翻页'), findsOneWidget);
+    expect(find.text('翻页方向'), findsOneWidget);
+    expect(find.text('从左到右'), findsOneWidget);
+    expect(find.text('Webtoon 模式'), findsNothing);
+    expect(find.text('翻页'), findsWidgets);
     expect(find.text('单页'), findsOneWidget);
     expect(find.text('双页'), findsOneWidget);
     expect(find.text('5 秒'), findsOneWidget);
+  });
+
+  testWidgets('webtoon hides paged-only sections', (WidgetTester tester) async {
+    await _pumpSheet(tester);
+
+    await tester.tap(find.widgetWithText(M3EChip, '条漫'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('缩放模式'), findsOneWidget);
+    expect(find.text('自动翻页'), findsNothing);
+    expect(find.text('翻页模式'), findsNothing);
+    expect(find.text('翻页方向'), findsNothing);
   });
 
   testWidgets('expanded+ side sheet keeps title and hides close', (
@@ -79,9 +95,10 @@ void main() {
   testWidgets('paged layout chip switches selection', (
     WidgetTester tester,
   ) async {
-    await _pumpSheet(tester);
+    // Taller surface so zoom chips + paged options stay on-screen.
+    await _pumpSheet(tester, surfaceSize: const Size(600, 1200));
 
-    await tester.tap(find.text('双页'));
+    await tester.tap(find.widgetWithText(M3EChip, '双页'));
     await tester.pumpAndSettle();
 
     final M3EChip dual = tester.widget<M3EChip>(

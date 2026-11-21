@@ -3086,40 +3086,16 @@ abstract class AppLocalizations {
   /// **'系列循环'**
   String get autoPlayModeSeriesLoop;
 
-  /// No description provided for @readerSettingsWebtoonMode.
-  ///
-  /// In zh, this message translates to:
-  /// **'Webtoon 模式'**
-  String get readerSettingsWebtoonMode;
-
   /// No description provided for @readerSettingsPagedOptions.
   ///
   /// In zh, this message translates to:
   /// **'翻页模式'**
   String get readerSettingsPagedOptions;
 
-  /// No description provided for @readerSettingsHorizontalMargin.
-  ///
-  /// In zh, this message translates to:
-  /// **'左右边距'**
-  String get readerSettingsHorizontalMargin;
-
-  /// No description provided for @readerSettingsMarginNone.
-  ///
-  /// In zh, this message translates to:
-  /// **'无（0%）'**
-  String get readerSettingsMarginNone;
-
-  /// No description provided for @readerSettingsMarginPercent.
-  ///
-  /// In zh, this message translates to:
-  /// **'{percent}%'**
-  String readerSettingsMarginPercent(int percent);
-
   /// No description provided for @readerSettingsZoomMode.
   ///
   /// In zh, this message translates to:
-  /// **'显示比例'**
+  /// **'缩放模式'**
   String get readerSettingsZoomMode;
 
   /// No description provided for @readerSettingsPageLayout.
@@ -3127,6 +3103,12 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'页面布局'**
   String get readerSettingsPageLayout;
+
+  /// No description provided for @readerSettingsPageDirection.
+  ///
+  /// In zh, this message translates to:
+  /// **'翻页方向'**
+  String get readerSettingsPageDirection;
 
   /// No description provided for @readingModeCategoryPaged.
   ///
@@ -3137,7 +3119,7 @@ abstract class AppLocalizations {
   /// No description provided for @readingModeCategoryWebtoon.
   ///
   /// In zh, this message translates to:
-  /// **'Webtoon'**
+  /// **'条漫'**
   String get readingModeCategoryWebtoon;
 
   /// No description provided for @readingModePaged.
@@ -3149,7 +3131,7 @@ abstract class AppLocalizations {
   /// No description provided for @readingModeWebtoon.
   ///
   /// In zh, this message translates to:
-  /// **'Webtoon'**
+  /// **'条漫'**
   String get readingModeWebtoon;
 
   /// No description provided for @readingModeDualPage.
@@ -3170,17 +3152,47 @@ abstract class AppLocalizations {
   /// **'双页'**
   String get readingModePagedDual;
 
-  /// No description provided for @readingModeWebtoonFitWidth.
+  /// No description provided for @readerZoomFitScreen.
+  ///
+  /// In zh, this message translates to:
+  /// **'适应屏幕'**
+  String get readerZoomFitScreen;
+
+  /// No description provided for @readerZoomFitWidth.
   ///
   /// In zh, this message translates to:
   /// **'适应宽度'**
-  String get readingModeWebtoonFitWidth;
+  String get readerZoomFitWidth;
 
-  /// No description provided for @readingModeWebtoonOriginalSize.
+  /// No description provided for @readerZoomFitHeight.
   ///
   /// In zh, this message translates to:
-  /// **'原始尺寸'**
-  String get readingModeWebtoonOriginalSize;
+  /// **'适应高度'**
+  String get readerZoomFitHeight;
+
+  /// No description provided for @readerZoomSmartFill.
+  ///
+  /// In zh, this message translates to:
+  /// **'智能填充'**
+  String get readerZoomSmartFill;
+
+  /// No description provided for @readerZoomOriginalSize.
+  ///
+  /// In zh, this message translates to:
+  /// **'原始大小'**
+  String get readerZoomOriginalSize;
+
+  /// No description provided for @pageReadingDirectionLtr.
+  ///
+  /// In zh, this message translates to:
+  /// **'从左到右'**
+  String get pageReadingDirectionLtr;
+
+  /// No description provided for @pageReadingDirectionRtl.
+  ///
+  /// In zh, this message translates to:
+  /// **'从右到左'**
+  String get pageReadingDirectionRtl;
 
   /// No description provided for @readerSetComicCover.
   ///

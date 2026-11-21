@@ -437,11 +437,18 @@ class _ReaderReadyBody extends ConsumerWidget {
     }
 
     final bool supportsAutoPlay = chrome.readingMode.supportsAutoPlay;
-    final int autoPlayIntervalSeconds = ref.watch(
+    final ({int autoPlayIntervalSeconds, PageReadingDirection direction})
+    prefsSlice = ref.watch(
       readingPreferencesProvider.select(
-        (ReadingPreferences prefs) => prefs.autoPlayIntervalSeconds,
+        (ReadingPreferences prefs) => (
+          autoPlayIntervalSeconds: prefs.autoPlayIntervalSeconds,
+          direction: prefs.pageReadingDirection,
+        ),
       ),
     );
+    final bool reverseHorizontalNav =
+        chrome.readingMode.isPagedFamily &&
+        prefsSlice.direction == PageReadingDirection.rightToLeft;
     final String? seriesId = shell.sessionContext.seriesId;
     final bool isSeriesRead = seriesId != null && seriesId.trim().isNotEmpty;
 
@@ -455,8 +462,9 @@ class _ReaderReadyBody extends ConsumerWidget {
           chromeVisible: chrome.showControls,
           isFullscreen: readerFullscreen,
           autoPlayEnabled: supportsAutoPlay && chrome.autoPlayEnabled,
-          autoPlayIntervalSeconds: autoPlayIntervalSeconds,
+          autoPlayIntervalSeconds: prefsSlice.autoPlayIntervalSeconds,
           viewportStatus: ReaderViewportStatus.ready,
+          reverseHorizontalNav: reverseHorizontalNav,
           onBack: () => unawaited(onExit()),
           onToggleFullscreen: () => unawaited(viewModel.toggleFullscreen()),
           onPageChanged: viewModel.setIndex,
@@ -537,10 +545,21 @@ class _ReaderPageContent extends ConsumerWidget {
       readerViewModelProvider(viewKey).notifier,
     );
 
+    final PageReadingDirection pageDirection = ref.watch(
+      readingPreferencesProvider.select(
+        (ReadingPreferences prefs) => prefs.pageReadingDirection,
+      ),
+    );
+
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
-      onTapUp: (TapUpDetails details) =>
-          _handleTapUp(context, details, viewModel, readingMode),
+      onTapUp: (TapUpDetails details) => _handleTapUp(
+        context,
+        details,
+        viewModel,
+        readingMode,
+        pageDirection,
+      ),
       child: ReaderContent(
         key: ValueKey<String>(routeContext.comicId),
         viewKey: viewKey,
@@ -563,6 +582,7 @@ class _ReaderPageContent extends ConsumerWidget {
     TapUpDetails details,
     ReaderViewModel viewModel,
     ReadingMode readingMode,
+    PageReadingDirection pageDirection,
   ) {
     focusNode.requestFocus();
     if (readingMode.isWebtoon) {
@@ -572,6 +592,7 @@ class _ReaderPageContent extends ConsumerWidget {
     final ReaderTapZone zone = resolveReaderTapZone(
       globalX: details.globalPosition.dx,
       width: MediaQuery.sizeOf(context).width,
+      direction: pageDirection,
     );
     unawaited(() async {
       final ReaderReplaceReaderRouteIntent? intent = await viewModel

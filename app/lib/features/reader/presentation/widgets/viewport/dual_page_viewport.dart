@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:hentai_library/features/reader/domain/reading_mode.dart';
+import 'package:hentai_library/features/reader/domain/reading_preferences.dart';
 import 'package:hentai_library/features/reader/domain/spread_navigation.dart';
+import 'package:hentai_library/features/reader/presentation/providers/reading_preferences_providers.dart';
 import 'package:hentai_library/features/reader/presentation/session/reader_session_bindings.dart';
 import 'package:hentai_library/features/reader/presentation/view_models/read_session_page_data.dart';
 import 'package:hentai_library/features/reader/presentation/view_models/reader_view_model.dart';
@@ -10,6 +12,7 @@ import 'package:hentai_library/features/reader/presentation/widgets/viewport/rea
 import 'package:hentai_library/features/reader/presentation/widgets/viewport/reader_viewport_constants.dart';
 import 'package:hentai_library/features/reader/presentation/widgets/viewport/reader_viewport_kernel.dart';
 import 'package:hentai_library/features/reader/presentation/widgets/viewport/reader_viewport_pages.dart';
+import 'package:hentai_library/features/reader/presentation/widgets/viewport/reader_zoom_layout.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 class DualPageViewport extends HookConsumerWidget {
@@ -64,6 +67,10 @@ class DualPageViewport extends HookConsumerWidget {
       ReaderViewportPagesError() ||
       ReaderViewportPagesEmpty() => const <ReaderPageImageData>[],
     };
+    final ReadingPreferences prefs = ref.watch(readingPreferencesProvider);
+    final ReaderZoomMode zoomMode = prefs.zoomMode;
+    final bool rtl =
+        prefs.pageReadingDirection == PageReadingDirection.rightToLeft;
     final int safeTotalPages = totalPages > 0 ? totalPages : 1;
     final int spreadCount = SpreadNavigation.totalSpreads(
       mode: activeMode,
@@ -100,6 +107,7 @@ class DualPageViewport extends HookConsumerWidget {
             spreadIndex: itemIndex,
           ),
       slotLogicalWidth: slotLogicalWidth,
+      reverse: rtl,
       itemBuilder:
           (
             BuildContext context,
@@ -116,6 +124,8 @@ class DualPageViewport extends HookConsumerWidget {
             ),
             imageList: imageList,
             slotLogicalWidth: slotLogicalWidth,
+            zoomMode: zoomMode,
+            rtl: rtl,
           ),
       prefetchBinder: _DualPagePrefetchBinder(
         viewKey: viewKey,
@@ -153,12 +163,13 @@ class _DualPagePrefetchBinder extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final int currentIndex = ref.watch(
-      readerViewModelProvider(viewKey).select(
-        (AsyncValue<ReaderUiState> value) =>
-            value.asData?.value.currentIndex ?? 1,
-      ),
-    );
+    final int currentIndex =
+        ref.watch(
+          readerViewModelProvider(viewKey).select(
+            (AsyncValue<ReaderUiState> value) =>
+                value.asData?.value.currentIndex ?? 1,
+          ),
+        );
     final int currentSpread = SpreadNavigation.spreadIndexForPage(
       mode: readingMode,
       totalPages: totalPages,
@@ -204,12 +215,16 @@ class _DualSpreadPage extends StatelessWidget {
     required this.pages,
     required this.imageList,
     required this.slotLogicalWidth,
+    required this.zoomMode,
+    required this.rtl,
   });
 
   final String sessionKey;
   final List<int> pages;
   final List<ReaderPageImageData> imageList;
   final double slotLogicalWidth;
+  final ReaderZoomMode zoomMode;
+  final bool rtl;
 
   @override
   Widget build(BuildContext context) {
@@ -225,48 +240,68 @@ class _DualSpreadPage extends StatelessWidget {
       if (imageData == null) {
         return const SizedBox.expand();
       }
+      final Widget page = _zoomPage(
+        imageData: imageData,
+        alignment: rtl ? Alignment.centerLeft : Alignment.centerRight,
+        enableCrossfade: enableCrossfade,
+      );
       return Row(
-        children: <Widget>[
-          Expanded(
-            child: ReaderImageItem(
-              sessionKey: sessionKey,
-              imageData: imageData,
-              slotLogicalWidth: slotLogicalWidth,
-              alignment: Alignment.centerRight,
-              enableCrossfade: enableCrossfade,
-            ),
-          ),
-          const Expanded(child: SizedBox.shrink()),
-        ],
+        children: rtl
+            ? <Widget>[
+                const Expanded(child: SizedBox.shrink()),
+                Expanded(child: page),
+              ]
+            : <Widget>[
+                Expanded(child: page),
+                const Expanded(child: SizedBox.shrink()),
+              ],
       );
     }
-    final ReaderPageImageData? leftImage = _imageAt(pages.first);
-    final ReaderPageImageData? rightImage = _imageAt(pages.last);
+    final ReaderPageImageData? firstImage = _imageAt(pages.first);
+    final ReaderPageImageData? secondImage = _imageAt(pages.last);
+    // LTR: first on left; RTL: first on right.
+    final Widget firstSlot = firstImage == null
+        ? const SizedBox.shrink()
+        : _zoomPage(
+            imageData: firstImage,
+            alignment: rtl ? Alignment.centerLeft : Alignment.centerRight,
+            enableCrossfade: enableCrossfade,
+          );
+    final Widget secondSlot = secondImage == null
+        ? const SizedBox.shrink()
+        : _zoomPage(
+            imageData: secondImage,
+            alignment: rtl ? Alignment.centerRight : Alignment.centerLeft,
+            enableCrossfade: enableCrossfade,
+          );
     return Row(
-      children: <Widget>[
-        Expanded(
-          child: leftImage == null
-              ? const SizedBox.shrink()
-              : ReaderImageItem(
-                  sessionKey: sessionKey,
-                  imageData: leftImage,
-                  slotLogicalWidth: slotLogicalWidth,
-                  alignment: Alignment.centerRight,
-                  enableCrossfade: enableCrossfade,
-                ),
-        ),
-        Expanded(
-          child: rightImage == null
-              ? const SizedBox.shrink()
-              : ReaderImageItem(
-                  sessionKey: sessionKey,
-                  imageData: rightImage,
-                  slotLogicalWidth: slotLogicalWidth,
-                  alignment: Alignment.centerLeft,
-                  enableCrossfade: enableCrossfade,
-                ),
-        ),
-      ],
+      children: rtl
+          ? <Widget>[
+              Expanded(child: secondSlot),
+              Expanded(child: firstSlot),
+            ]
+          : <Widget>[
+              Expanded(child: firstSlot),
+              Expanded(child: secondSlot),
+            ],
+    );
+  }
+
+  Widget _zoomPage({
+    required ReaderPageImageData imageData,
+    required Alignment alignment,
+    required bool enableCrossfade,
+  }) {
+    return ReaderZoomPageSlot(
+      mode: zoomMode,
+      child: ReaderImageItem(
+        sessionKey: sessionKey,
+        imageData: imageData,
+        slotLogicalWidth: slotLogicalWidth,
+        alignment: alignment,
+        fit: readerZoomBoxFit(zoomMode),
+        enableCrossfade: enableCrossfade,
+      ),
     );
   }
 

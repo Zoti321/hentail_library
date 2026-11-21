@@ -12,6 +12,7 @@ class ReaderInteractionScope extends StatelessWidget {
     this.onToggleAutoPlay,
     this.autoPlayEnabled = false,
     this.onToggleChromeFromKeyboard,
+    this.reverseHorizontalNav = false,
   });
 
   final FocusNode focusNode;
@@ -22,10 +23,15 @@ class ReaderInteractionScope extends StatelessWidget {
   final bool autoPlayEnabled;
   final VoidCallback? onToggleChromeFromKeyboard;
 
+  /// RTL 翻页：左右方向键对调。
+  final bool reverseHorizontalNav;
+
   @override
   Widget build(BuildContext context) {
     return Shortcuts(
-      shortcuts: ReaderKeyboard.shortcuts,
+      shortcuts: ReaderKeyboard.shortcuts(
+        reverseHorizontal: reverseHorizontalNav,
+      ),
       child: Actions(
         actions: <Type, Action<Intent>>{
           ReaderPrevPageIntent: CallbackAction<ReaderPrevPageIntent>(

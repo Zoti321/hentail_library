@@ -1,7 +1,6 @@
-import 'package:hentai_library/features/app_settings/public/reading_preferences_schema.dart';
 import 'package:json_annotation/json_annotation.dart';
 
-/// 全局阅读模式（v1 仅 LTR）。
+/// 全局阅读模式。
 @JsonEnum(alwaysCreate: true)
 enum ReadingMode {
   @JsonValue('paged')
@@ -18,23 +17,22 @@ enum ReaderModeCategory { paged, webtoon }
 /// 翻页模式下的页面布局（二级选项）。
 enum PagedLayout { single, dual }
 
-/// Scroll layout 缩放模式（二级选项）。
-enum WebtoonZoomMode { fitWidth, originalSize }
+/// 翻页 / 条漫共用缩放模式。
+enum ReaderZoomMode {
+  fitScreen,
+  fitWidth,
+  fitHeight,
+  smartFill,
+  originalSize,
+}
 
-const WebtoonZoomMode kDefaultWebtoonZoomMode = WebtoonZoomMode.fitWidth;
+const ReaderZoomMode kDefaultReaderZoomMode = ReaderZoomMode.fitScreen;
 
-/// 左右边距占视口宽度的百分比（两侧合计）；仅 [WebtoonZoomMode.fitWidth] 生效。
-///
-/// 取值范围与归一化的真源在持久化 schema（`app_settings`，ADR-0046）。
-const int kDefaultWebtoonMarginPercent =
-    ReadingPreferenceSchema.defaultWebtoonMarginPercent;
-const int kWebtoonMarginPercentMax =
-    ReadingPreferenceSchema.maxWebtoonMarginPercent;
-const int kWebtoonMarginPercentStep =
-    ReadingPreferenceSchema.webtoonMarginPercentStep;
+/// 翻页阅读方向（仅翻页族生效）。
+enum PageReadingDirection { leftToRight, rightToLeft }
 
-int normalizeWebtoonMarginPercent(int value) =>
-    ReadingPreferenceSchema.normalizeWebtoonMarginPercent(value);
+const PageReadingDirection kDefaultPageReadingDirection =
+    PageReadingDirection.leftToRight;
 
 extension PagedLayoutX on PagedLayout {
   ReadingMode toReadingMode() => switch (this) {

@@ -25,7 +25,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('翻页'), findsNothing);
-    expect(find.text('Webtoon'), findsOneWidget);
+    expect(find.text('条漫'), findsOneWidget);
   });
 
   testWidgets('Healthy mode 开关切换 preview 状态', (WidgetTester tester) async {

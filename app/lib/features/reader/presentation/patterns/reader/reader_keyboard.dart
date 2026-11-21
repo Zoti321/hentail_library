@@ -19,11 +19,23 @@ final class ReaderToggleChromeIntent extends Intent {
 }
 
 abstract final class ReaderKeyboard {
-  static const Map<ShortcutActivator, Intent> shortcuts =
+  static const Map<ShortcutActivator, Intent> shortcutsLtr =
       <ShortcutActivator, Intent>{
         SingleActivator(LogicalKeyboardKey.arrowLeft): ReaderPrevPageIntent(),
         SingleActivator(LogicalKeyboardKey.arrowRight): ReaderNextPageIntent(),
         SingleActivator(LogicalKeyboardKey.space): ReaderToggleAutoPlayIntent(),
         SingleActivator(LogicalKeyboardKey.escape): ReaderToggleChromeIntent(),
       };
+
+  static const Map<ShortcutActivator, Intent> shortcutsRtl =
+      <ShortcutActivator, Intent>{
+        SingleActivator(LogicalKeyboardKey.arrowLeft): ReaderNextPageIntent(),
+        SingleActivator(LogicalKeyboardKey.arrowRight): ReaderPrevPageIntent(),
+        SingleActivator(LogicalKeyboardKey.space): ReaderToggleAutoPlayIntent(),
+        SingleActivator(LogicalKeyboardKey.escape): ReaderToggleChromeIntent(),
+      };
+
+  static Map<ShortcutActivator, Intent> shortcuts({
+    bool reverseHorizontal = false,
+  }) => reverseHorizontal ? shortcutsRtl : shortcutsLtr;
 }

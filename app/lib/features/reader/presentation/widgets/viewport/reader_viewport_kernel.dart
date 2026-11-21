@@ -44,6 +44,7 @@ class ReaderPagedViewportKernel extends HookConsumerWidget {
     required this.slotLogicalWidth,
     required this.itemBuilder,
     required this.prefetchBinder,
+    this.reverse = false,
     this.fallback,
     this.onRequestNextPage,
     this.onRequestPrevPage,
@@ -64,6 +65,9 @@ class ReaderPagedViewportKernel extends HookConsumerWidget {
   final double slotLogicalWidth;
   final ReaderViewportItemBuilder itemBuilder;
   final Widget prefetchBinder;
+
+  /// RTL 翻页：`PageView` 视觉顺序反转（页码语义仍为 1→N）。
+  final bool reverse;
 
   /// 非 null 时代替 [PageView] 渲染（页数据未就绪 / 出错）。
   final Widget? fallback;
@@ -220,6 +224,7 @@ class ReaderPagedViewportKernel extends HookConsumerWidget {
                   ),
               child: PageView.builder(
                 controller: pageController,
+                reverse: reverse,
                 physics: const BouncingScrollPhysics(),
                 onPageChanged: (int itemIndex) => _handlePageChanged(
                   itemIndex,

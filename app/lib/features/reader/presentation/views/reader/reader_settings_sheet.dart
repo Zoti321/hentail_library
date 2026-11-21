@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:hentai_library/design-system/design_system.dart';
 import 'package:hentai_library/features/app_settings/public/providers/app_settings_providers.dart';
 import 'package:hentai_library/features/reader/application/reading_preferences_acl.dart';
 import 'package:hentai_library/features/reader/domain/auto_play_interval.dart';
@@ -38,12 +37,6 @@ abstract final class ReaderSettingsSheet {
   }
 }
 
-/// 条漫边距可选值（百分比），步长 5。
-final List<int> _kWebtoonMarginOptions = List<int>.generate(
-  9,
-  (int i) => i * 5,
-);
-
 class _ReaderSettingsBody extends ConsumerWidget {
   const _ReaderSettingsBody({this.seriesAutoPlayModes = true});
 
@@ -66,8 +59,7 @@ class _ReaderSettingsBody extends ConsumerWidget {
     final ReaderModeCategory category = mode.category;
     final PagedLayout pagedLayout = mode.pagedLayout ?? PagedLayout.single;
     final int interval = prefs.autoPlayIntervalSeconds;
-    final bool marginEnabled =
-        prefs.webtoonZoomMode == WebtoonZoomMode.fitWidth;
+    final bool showPagedOptions = category == ReaderModeCategory.paged;
     final AutoPlayMode selectedAutoPlay =
         autoPlayOptions.contains(prefs.autoPlayMode)
         ? prefs.autoPlayMode
@@ -106,94 +98,101 @@ class _ReaderSettingsBody extends ConsumerWidget {
         ),
         SizedBox(height: spacing.lg),
         _ReaderSettingSection(
-          title: l10n.readerSettingsAutoPlay,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              _ReaderSettingChipGroup<AutoPlayMode>(
-                options: autoPlayOptions,
-                selected: selectedAutoPlay,
-                labelOf: l10n.autoPlayModeLabel,
-                onSelected: (AutoPlayMode value) {
-                  unawaited(
-                    controller.setAutoPlayModeId(
-                      ReadingPreferencesAcl.encode(
-                        prefs.copyWith(autoPlayMode: value),
-                      ).autoPlayModeId,
-                    ),
-                  );
-                },
-              ),
-              SizedBox(height: spacing.md),
-              _AutoPlayIntervalRow(
-                label: l10n.readerSettingsPlayInterval,
-                interval: interval,
-                secondsSuffix: l10n.readerSettingsSecondsSuffix,
-                onDecrement: interval <= kReaderAutoPlayIntervalMin
-                    ? null
-                    : () => unawaited(
-                        controller.setAutoPlayIntervalSeconds(interval - 1),
-                      ),
-                onIncrement: interval >= kReaderAutoPlayIntervalMax
-                    ? null
-                    : () => unawaited(
-                        controller.setAutoPlayIntervalSeconds(interval + 1),
-                      ),
-              ),
-            ],
-          ),
-        ),
-        SizedBox(height: spacing.lg),
-        _ReaderSettingSection(
-          title: l10n.readerSettingsPagedOptions,
-          child: _ReaderSettingChipGroup<PagedLayout>(
-            options: PagedLayout.values,
-            selected: pagedLayout,
-            labelOf: l10n.pagedLayoutLabel,
-            onSelected: (PagedLayout value) {
-              applyReadingMode(value.toReadingMode());
+          title: l10n.readerSettingsZoomMode,
+          child: _ReaderSettingChipGroup<ReaderZoomMode>(
+            options: ReaderZoomMode.values,
+            selected: prefs.zoomMode,
+            labelOf: l10n.readerZoomModeLabel,
+            onSelected: (ReaderZoomMode value) {
+              unawaited(
+                controller.setZoomModeId(
+                  ReadingPreferencesAcl.encode(
+                    prefs.copyWith(zoomMode: value),
+                  ).zoomModeId,
+                ),
+              );
             },
           ),
         ),
-        SizedBox(height: spacing.lg),
-        _ReaderSettingSection(
-          title: l10n.readerSettingsWebtoonMode,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              _ReaderSettingSubheader(
-                title: l10n.readerSettingsHorizontalMargin,
-              ),
-              SizedBox(height: spacing.sm),
-              _ReaderSettingChipGroup<int>(
-                options: _kWebtoonMarginOptions,
-                selected: prefs.webtoonMarginPercent,
-                labelOf: l10n.readerWebtoonMarginLabel,
-                enabled: marginEnabled,
-                onSelected: (int value) {
-                  unawaited(controller.setWebtoonMarginPercent(value));
-                },
-              ),
-              SizedBox(height: spacing.md),
-              _ReaderSettingSubheader(title: l10n.readerSettingsZoomMode),
-              SizedBox(height: spacing.sm),
-              _ReaderSettingChipGroup<WebtoonZoomMode>(
-                options: WebtoonZoomMode.values,
-                selected: prefs.webtoonZoomMode,
-                labelOf: l10n.webtoonZoomModeLabel,
-                onSelected: (WebtoonZoomMode value) {
-                  unawaited(
-                    controller.setWebtoonZoomModeId(
-                      ReadingPreferencesAcl.encode(
-                        prefs.copyWith(webtoonZoomMode: value),
-                      ).webtoonZoomModeId,
-                    ),
-                  );
-                },
-              ),
-            ],
+        if (showPagedOptions) ...<Widget>[
+          SizedBox(height: spacing.lg),
+          _ReaderSettingSection(
+            title: l10n.readerSettingsAutoPlay,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                _ReaderSettingChipGroup<AutoPlayMode>(
+                  options: autoPlayOptions,
+                  selected: selectedAutoPlay,
+                  labelOf: l10n.autoPlayModeLabel,
+                  onSelected: (AutoPlayMode value) {
+                    unawaited(
+                      controller.setAutoPlayModeId(
+                        ReadingPreferencesAcl.encode(
+                          prefs.copyWith(autoPlayMode: value),
+                        ).autoPlayModeId,
+                      ),
+                    );
+                  },
+                ),
+                SizedBox(height: spacing.md),
+                _AutoPlayIntervalRow(
+                  label: l10n.readerSettingsPlayInterval,
+                  interval: interval,
+                  secondsSuffix: l10n.readerSettingsSecondsSuffix,
+                  onDecrement: interval <= kReaderAutoPlayIntervalMin
+                      ? null
+                      : () => unawaited(
+                          controller.setAutoPlayIntervalSeconds(interval - 1),
+                        ),
+                  onIncrement: interval >= kReaderAutoPlayIntervalMax
+                      ? null
+                      : () => unawaited(
+                          controller.setAutoPlayIntervalSeconds(interval + 1),
+                        ),
+                ),
+              ],
+            ),
           ),
-        ),
+          SizedBox(height: spacing.lg),
+          _ReaderSettingSection(
+            title: l10n.readerSettingsPagedOptions,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                _ReaderSettingSubheader(title: l10n.readerSettingsPageLayout),
+                SizedBox(height: spacing.sm),
+                _ReaderSettingChipGroup<PagedLayout>(
+                  options: PagedLayout.values,
+                  selected: pagedLayout,
+                  labelOf: l10n.pagedLayoutLabel,
+                  onSelected: (PagedLayout value) {
+                    applyReadingMode(value.toReadingMode());
+                  },
+                ),
+                SizedBox(height: spacing.md),
+                _ReaderSettingSubheader(
+                  title: l10n.readerSettingsPageDirection,
+                ),
+                SizedBox(height: spacing.sm),
+                _ReaderSettingChipGroup<PageReadingDirection>(
+                  options: PageReadingDirection.values,
+                  selected: prefs.pageReadingDirection,
+                  labelOf: l10n.pageReadingDirectionLabel,
+                  onSelected: (PageReadingDirection value) {
+                    unawaited(
+                      controller.setPageReadingDirectionId(
+                        ReadingPreferencesAcl.encode(
+                          prefs.copyWith(pageReadingDirection: value),
+                        ).pageReadingDirectionId,
+                      ),
+                    );
+                  },
+                ),
+              ],
+            ),
+          ),
+        ],
       ],
     );
   }

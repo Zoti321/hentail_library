@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:hentai_library/features/reader/domain/reading_mode.dart';
+import 'package:hentai_library/features/reader/domain/reading_preferences.dart';
+import 'package:hentai_library/features/reader/presentation/providers/reading_preferences_providers.dart';
 import 'package:hentai_library/features/reader/presentation/session/reader_session_bindings.dart';
 import 'package:hentai_library/features/reader/presentation/view_models/read_session_page_data.dart';
+import 'package:hentai_library/features/reader/presentation/view_models/reader_page_aspect_ratios.dart';
 import 'package:hentai_library/features/reader/presentation/view_models/reader_view_model.dart';
 import 'package:hentai_library/features/reader/presentation/widgets/reader_image_item.dart';
 import 'package:hentai_library/features/reader/presentation/widgets/viewport/reader_page_crossfade_policy.dart';
@@ -8,6 +12,7 @@ import 'package:hentai_library/features/reader/presentation/widgets/viewport/rea
 import 'package:hentai_library/features/reader/presentation/widgets/viewport/reader_viewport_kernel.dart';
 import 'package:hentai_library/features/reader/presentation/widgets/viewport/reader_viewport_pages.dart';
 import 'package:hentai_library/features/reader/presentation/widgets/viewport/reader_viewport_prefetch_binder.dart';
+import 'package:hentai_library/features/reader/presentation/widgets/viewport/reader_zoom_layout.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 class PagedViewport extends HookConsumerWidget {
@@ -55,6 +60,10 @@ class PagedViewport extends HookConsumerWidget {
       ReaderViewportPagesError() ||
       ReaderViewportPagesEmpty() => const <ReaderPageImageData>[],
     };
+    final ReadingPreferences prefs = ref.watch(readingPreferencesProvider);
+    final ReaderZoomMode zoomMode = prefs.zoomMode;
+    final bool reversePages =
+        prefs.pageReadingDirection == PageReadingDirection.rightToLeft;
     final double slotLogicalWidth = readerPagedSlotLogicalWidth(
       MediaQuery.sizeOf(context).width,
     );
@@ -71,6 +80,7 @@ class PagedViewport extends HookConsumerWidget {
       itemIndexForPage: (int pageOneBased) => pageOneBased - 1,
       pageForItemIndex: (int itemIndex) => itemIndex + 1,
       slotLogicalWidth: slotLogicalWidth,
+      reverse: reversePages,
       itemBuilder:
           (
             BuildContext context,
@@ -78,14 +88,32 @@ class PagedViewport extends HookConsumerWidget {
             String sessionKey,
             List<ReaderPageImageData> imageList,
             double slotLogicalWidth,
-          ) => ReaderImageItem(
-            sessionKey: sessionKey,
-            imageData: imageList[index],
-            slotLogicalWidth: slotLogicalWidth,
-            enableCrossfade: readerPageCrossfadeEnabled(
-              reduceMotion: MediaQuery.disableAnimationsOf(context),
-            ),
-          ),
+          ) {
+            final ReaderPageImageData imageData = imageList[index];
+            final String aspectKey = readerPageAspectRatioKey(
+              sessionKey,
+              imageData.archivePageIndex,
+            );
+            final double resolvedAspect = ref.watch(
+              readerPageAspectRatiosProvider.select(
+                (Map<String, double> ratios) =>
+                    ratios[aspectKey] ?? kReaderDefaultPageAspectRatio,
+              ),
+            );
+            return ReaderZoomPageSlot(
+              mode: zoomMode,
+              aspectRatio: resolvedAspect,
+              child: ReaderImageItem(
+                sessionKey: sessionKey,
+                imageData: imageData,
+                slotLogicalWidth: slotLogicalWidth,
+                fit: readerZoomBoxFit(zoomMode),
+                enableCrossfade: readerPageCrossfadeEnabled(
+                  reduceMotion: MediaQuery.disableAnimationsOf(context),
+                ),
+              ),
+            );
+          },
       prefetchBinder: ReaderViewportPrefetchBinder(
         viewKey: viewKey,
         comicId: comicId,

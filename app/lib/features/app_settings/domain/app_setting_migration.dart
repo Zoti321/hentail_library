@@ -17,9 +17,17 @@ Map<String, dynamic> migrateAppSettingJson(Map<String, dynamic> json) {
   migrated['readingMode'] = ReadingPreferenceSchema.normalizeReadingModeId(
     migrated['readingMode'],
   );
-  migrated['webtoonZoomMode'] =
-      ReadingPreferenceSchema.normalizeWebtoonZoomModeId(
-        migrated['webtoonZoomMode'],
+  // Legacy key `webtoonZoomMode` → `zoomMode`.
+  if (!migrated.containsKey('zoomMode') &&
+      migrated.containsKey('webtoonZoomMode')) {
+    migrated['zoomMode'] = migrated['webtoonZoomMode'];
+  }
+  migrated['zoomMode'] = ReadingPreferenceSchema.normalizeZoomModeId(
+    migrated['zoomMode'],
+  );
+  migrated['pageReadingDirection'] =
+      ReadingPreferenceSchema.normalizePageReadingDirectionId(
+        migrated['pageReadingDirection'],
       );
   migrated['autoPlayMode'] = ReadingPreferenceSchema.normalizeAutoPlayModeId(
     migrated['autoPlayMode'],
@@ -31,6 +39,8 @@ Map<String, dynamic> migrateAppSettingJson(Map<String, dynamic> json) {
   migrated.remove('autoScan');
   migrated.remove('enabledFormatGroups');
   migrated.remove('libraryCatalogSortFlipEnabled');
+  migrated.remove('webtoonMarginPercent');
+  migrated.remove('webtoonZoomMode');
   migrated.putIfAbsent(
     'useDynamicColor',
     () => AppSettingDefaults.useDynamicColor,

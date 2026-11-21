@@ -44,13 +44,16 @@ abstract class AppSetting with _$AppSetting {
     @JsonKey(name: 'readingMode')
     @Default(ReadingPreferenceSchema.defaultReadingModeId)
     String readingModeId,
-    @Default(ReadingPreferenceSchema.defaultWebtoonMarginPercent)
-    int webtoonMarginPercent,
 
-    /// Webtoon 缩放持久化 id（`reader` 的 `WebtoonZoomMode` 值域）。
-    @JsonKey(name: 'webtoonZoomMode')
-    @Default(ReadingPreferenceSchema.defaultWebtoonZoomModeId)
-    String webtoonZoomModeId,
+    /// 缩放模式持久化 id（`reader` 的 `ReaderZoomMode` 值域）。
+    @JsonKey(name: 'zoomMode')
+    @Default(ReadingPreferenceSchema.defaultZoomModeId)
+    String zoomModeId,
+
+    /// 翻页方向持久化 id（`reader` 的 `PageReadingDirection` 值域）。
+    @JsonKey(name: 'pageReadingDirection')
+    @Default(ReadingPreferenceSchema.defaultPageReadingDirectionId)
+    String pageReadingDirectionId,
     @Default(ReadingPreferenceSchema.defaultAutoPlayIntervalSeconds)
     int readerAutoPlayIntervalSeconds,
 
@@ -92,24 +95,13 @@ abstract class AppSetting with _$AppSetting {
       _$AppSettingFromJson(migrateAppSettingJson(json))
           .withNormalizedReaderPreferences();
 
-  /// 阅读器相关数值字段归一化（边距步进、自动播放间隔 clamp）。
+  /// 阅读器相关数值字段归一化（自动播放间隔 clamp）。
   AppSetting withNormalizedReaderPreferences() {
     return copyWith(
-      webtoonMarginPercent:
-          ReadingPreferenceSchema.normalizeWebtoonMarginPercent(
-            webtoonMarginPercent,
-          ),
       readerAutoPlayIntervalSeconds:
           ReadingPreferenceSchema.clampAutoPlayIntervalSeconds(
             readerAutoPlayIntervalSeconds,
           ),
-    );
-  }
-
-  AppSetting withWebtoonMarginPercent(int value) {
-    return copyWith(
-      webtoonMarginPercent:
-          ReadingPreferenceSchema.normalizeWebtoonMarginPercent(value),
     );
   }
 

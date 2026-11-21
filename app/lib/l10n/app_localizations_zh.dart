@@ -1668,39 +1668,28 @@ class AppLocalizationsZh extends AppLocalizations {
   String get autoPlayModeSeriesLoop => '系列循环';
 
   @override
-  String get readerSettingsWebtoonMode => 'Webtoon 模式';
-
-  @override
   String get readerSettingsPagedOptions => '翻页模式';
 
   @override
-  String get readerSettingsHorizontalMargin => '左右边距';
-
-  @override
-  String get readerSettingsMarginNone => '无（0%）';
-
-  @override
-  String readerSettingsMarginPercent(int percent) {
-    return '$percent%';
-  }
-
-  @override
-  String get readerSettingsZoomMode => '显示比例';
+  String get readerSettingsZoomMode => '缩放模式';
 
   @override
   String get readerSettingsPageLayout => '页面布局';
 
   @override
+  String get readerSettingsPageDirection => '翻页方向';
+
+  @override
   String get readingModeCategoryPaged => '翻页';
 
   @override
-  String get readingModeCategoryWebtoon => 'Webtoon';
+  String get readingModeCategoryWebtoon => '条漫';
 
   @override
   String get readingModePaged => '翻页';
 
   @override
-  String get readingModeWebtoon => 'Webtoon';
+  String get readingModeWebtoon => '条漫';
 
   @override
   String get readingModeDualPage => '双页';
@@ -1712,10 +1701,25 @@ class AppLocalizationsZh extends AppLocalizations {
   String get readingModePagedDual => '双页';
 
   @override
-  String get readingModeWebtoonFitWidth => '适应宽度';
+  String get readerZoomFitScreen => '适应屏幕';
 
   @override
-  String get readingModeWebtoonOriginalSize => '原始尺寸';
+  String get readerZoomFitWidth => '适应宽度';
+
+  @override
+  String get readerZoomFitHeight => '适应高度';
+
+  @override
+  String get readerZoomSmartFill => '智能填充';
+
+  @override
+  String get readerZoomOriginalSize => '原始大小';
+
+  @override
+  String get pageReadingDirectionLtr => '从左到右';
+
+  @override
+  String get pageReadingDirectionRtl => '从右到左';
 
   @override
   String get readerSetComicCover => '将当前页设为漫画封面';

@@ -140,17 +140,19 @@ class SettingsNotifier extends _$SettingsNotifier {
     await _saveSettings(newSetting, rollbackOnError: false);
   }
 
-  Future<void> setWebtoonMarginPercent(int value) async {
+  Future<void> setZoomModeId(String id) async {
     final AppSetting? current = state.asData?.value;
     if (current == null) return;
-    final AppSetting newSetting = current.withWebtoonMarginPercent(value);
+    final AppSetting newSetting = current.copyWith(zoomModeId: id);
     await _saveSettings(newSetting, rollbackOnError: false);
   }
 
-  Future<void> setWebtoonZoomModeId(String id) async {
+  Future<void> setPageReadingDirectionId(String id) async {
     final AppSetting? current = state.asData?.value;
     if (current == null) return;
-    final AppSetting newSetting = current.copyWith(webtoonZoomModeId: id);
+    final AppSetting newSetting = current.copyWith(
+      pageReadingDirectionId: id,
+    );
     await _saveSettings(newSetting, rollbackOnError: false);
   }
 

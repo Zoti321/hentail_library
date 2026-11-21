@@ -1769,39 +1769,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String get autoPlayModeSeriesLoop => 'Series loop';
 
   @override
-  String get readerSettingsWebtoonMode => 'Webtoon mode';
-
-  @override
   String get readerSettingsPagedOptions => 'Paged mode';
 
   @override
-  String get readerSettingsHorizontalMargin => 'Side margins';
-
-  @override
-  String get readerSettingsMarginNone => 'None (0%)';
-
-  @override
-  String readerSettingsMarginPercent(int percent) {
-    return '$percent%';
-  }
-
-  @override
-  String get readerSettingsZoomMode => 'Scale';
+  String get readerSettingsZoomMode => 'Zoom mode';
 
   @override
   String get readerSettingsPageLayout => 'Page layout';
 
   @override
+  String get readerSettingsPageDirection => 'Reading direction';
+
+  @override
   String get readingModeCategoryPaged => 'Paged';
 
   @override
-  String get readingModeCategoryWebtoon => 'Webtoon';
+  String get readingModeCategoryWebtoon => 'Vertical';
 
   @override
   String get readingModePaged => 'Paged';
 
   @override
-  String get readingModeWebtoon => 'Webtoon';
+  String get readingModeWebtoon => 'Vertical';
 
   @override
   String get readingModeDualPage => 'Dual page';
@@ -1813,10 +1802,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get readingModePagedDual => 'Dual page';
 
   @override
-  String get readingModeWebtoonFitWidth => 'Fit width';
+  String get readerZoomFitScreen => 'Fit screen';
 
   @override
-  String get readingModeWebtoonOriginalSize => 'Original size';
+  String get readerZoomFitWidth => 'Fit width';
+
+  @override
+  String get readerZoomFitHeight => 'Fit height';
+
+  @override
+  String get readerZoomSmartFill => 'Smart fill';
+
+  @override
+  String get readerZoomOriginalSize => 'Original size';
+
+  @override
+  String get pageReadingDirectionLtr => 'Left to right';
+
+  @override
+  String get pageReadingDirectionRtl => 'Right to left';
 
   @override
   String get readerSetComicCover => 'Set current page as comic cover';

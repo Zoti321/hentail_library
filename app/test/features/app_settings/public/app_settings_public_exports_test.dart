@@ -26,9 +26,10 @@ void main() {
       AppSetting(),
     );
     expect(record.readingModeId, ReadingPreferenceSchema.defaultReadingModeId);
+    expect(record.zoomModeId, ReadingPreferenceSchema.defaultZoomModeId);
     expect(
-      record.webtoonZoomModeId,
-      ReadingPreferenceSchema.defaultWebtoonZoomModeId,
+      record.pageReadingDirectionId,
+      ReadingPreferenceSchema.defaultPageReadingDirectionId,
     );
     expect(
       record.autoPlayModeId,

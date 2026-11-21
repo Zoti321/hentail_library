@@ -30,6 +30,7 @@ class ReaderLayout extends StatefulWidget {
     this.onNextPage,
     this.onAutoPlayChanged,
     this.onToggleChromeFromKeyboard,
+    this.reverseHorizontalNav = false,
     this.moreMenuEntries = const <M3EMenuNode>[],
     this.viewportStatus = ReaderViewportStatus.ready,
     this.onViewportRetry,
@@ -57,6 +58,9 @@ class ReaderLayout extends StatefulWidget {
   final VoidCallback? onNextPage;
   final ValueChanged<bool>? onAutoPlayChanged;
   final VoidCallback? onToggleChromeFromKeyboard;
+
+  /// RTL 翻页时左右方向键对调。
+  final bool reverseHorizontalNav;
   final List<M3EMenuNode> moreMenuEntries;
   final ReaderViewportStatus viewportStatus;
   final VoidCallback? onViewportRetry;
@@ -85,6 +89,7 @@ class _ReaderPageState extends State<ReaderLayout> {
         onPreviousPage: widget.onPreviousPage,
         onNextPage: widget.onNextPage,
         onToggleChromeFromKeyboard: widget.onToggleChromeFromKeyboard,
+        reverseHorizontalNav: widget.reverseHorizontalNav,
         onToggleAutoPlay: widget.onAutoPlayChanged == null
             ? null
             : () => widget.onAutoPlayChanged!(!widget.autoPlayEnabled),

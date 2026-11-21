@@ -9,8 +9,8 @@ import 'reading_mode.dart';
 class ReadingPreferences {
   const ReadingPreferences({
     required this.readingMode,
-    required this.webtoonZoomMode,
-    required this.webtoonMarginPercent,
+    required this.zoomMode,
+    required this.pageReadingDirection,
     required this.autoPlayMode,
     required this.autoPlayIntervalSeconds,
   });
@@ -18,28 +18,29 @@ class ReadingPreferences {
   /// 全默认值（`app_settings` 尚未加载时的兜底）。
   const ReadingPreferences.defaults()
     : readingMode = kDefaultReadingMode,
-      webtoonZoomMode = kDefaultWebtoonZoomMode,
-      webtoonMarginPercent = kDefaultWebtoonMarginPercent,
+      zoomMode = kDefaultReaderZoomMode,
+      pageReadingDirection = kDefaultPageReadingDirection,
       autoPlayMode = kDefaultAutoPlayMode,
       autoPlayIntervalSeconds = kReaderAutoPlayIntervalDefault;
 
   final ReadingMode readingMode;
-  final WebtoonZoomMode webtoonZoomMode;
-  final int webtoonMarginPercent;
+  final ReaderZoomMode zoomMode;
+  final PageReadingDirection pageReadingDirection;
   final AutoPlayMode autoPlayMode;
   final int autoPlayIntervalSeconds;
 
   ReadingPreferences copyWith({
     ReadingMode? readingMode,
-    WebtoonZoomMode? webtoonZoomMode,
-    int? webtoonMarginPercent,
+    ReaderZoomMode? zoomMode,
+    PageReadingDirection? pageReadingDirection,
     AutoPlayMode? autoPlayMode,
     int? autoPlayIntervalSeconds,
   }) {
     return ReadingPreferences(
       readingMode: readingMode ?? this.readingMode,
-      webtoonZoomMode: webtoonZoomMode ?? this.webtoonZoomMode,
-      webtoonMarginPercent: webtoonMarginPercent ?? this.webtoonMarginPercent,
+      zoomMode: zoomMode ?? this.zoomMode,
+      pageReadingDirection:
+          pageReadingDirection ?? this.pageReadingDirection,
       autoPlayMode: autoPlayMode ?? this.autoPlayMode,
       autoPlayIntervalSeconds:
           autoPlayIntervalSeconds ?? this.autoPlayIntervalSeconds,
@@ -50,8 +51,8 @@ class ReadingPreferences {
   bool operator ==(Object other) {
     return other is ReadingPreferences &&
         other.readingMode == readingMode &&
-        other.webtoonZoomMode == webtoonZoomMode &&
-        other.webtoonMarginPercent == webtoonMarginPercent &&
+        other.zoomMode == zoomMode &&
+        other.pageReadingDirection == pageReadingDirection &&
         other.autoPlayMode == autoPlayMode &&
         other.autoPlayIntervalSeconds == autoPlayIntervalSeconds;
   }
@@ -59,8 +60,8 @@ class ReadingPreferences {
   @override
   int get hashCode => Object.hash(
     readingMode,
-    webtoonZoomMode,
-    webtoonMarginPercent,
+    zoomMode,
+    pageReadingDirection,
     autoPlayMode,
     autoPlayIntervalSeconds,
   );
@@ -68,8 +69,8 @@ class ReadingPreferences {
   @override
   String toString() =>
       'ReadingPreferences(readingMode: $readingMode, '
-      'webtoonZoomMode: $webtoonZoomMode, '
-      'webtoonMarginPercent: $webtoonMarginPercent, '
+      'zoomMode: $zoomMode, '
+      'pageReadingDirection: $pageReadingDirection, '
       'autoPlayMode: $autoPlayMode, '
       'autoPlayIntervalSeconds: $autoPlayIntervalSeconds)';
 }

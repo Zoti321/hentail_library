@@ -14,16 +14,16 @@ import 'package:hentai_library/features/reader/public/reading_preferences_acl.da
 void main() {
   ReadingPreferencesRecord recordOf({
     String readingModeId = ReadingPreferenceSchema.defaultReadingModeId,
-    String webtoonZoomModeId = ReadingPreferenceSchema.defaultWebtoonZoomModeId,
-    int webtoonMarginPercent =
-        ReadingPreferenceSchema.defaultWebtoonMarginPercent,
+    String zoomModeId = ReadingPreferenceSchema.defaultZoomModeId,
+    String pageReadingDirectionId =
+        ReadingPreferenceSchema.defaultPageReadingDirectionId,
     String autoPlayModeId = ReadingPreferenceSchema.defaultAutoPlayModeId,
     int autoPlayIntervalSeconds =
         ReadingPreferenceSchema.defaultAutoPlayIntervalSeconds,
   }) => (
     readingModeId: readingModeId,
-    webtoonZoomModeId: webtoonZoomModeId,
-    webtoonMarginPercent: webtoonMarginPercent,
+    zoomModeId: zoomModeId,
+    pageReadingDirectionId: pageReadingDirectionId,
     autoPlayModeId: autoPlayModeId,
     autoPlayIntervalSeconds: autoPlayIntervalSeconds,
   );
@@ -48,17 +48,34 @@ void main() {
       );
     });
 
-    test('webtoonZoomMode id 白名单与默认值', () {
-      expect(ReadingPreferenceSchema.webtoonZoomModeIds, <String>{
-        for (final WebtoonZoomMode mode in WebtoonZoomMode.values)
+    test('zoomMode id 白名单与默认值', () {
+      expect(ReadingPreferenceSchema.zoomModeIds, <String>{
+        for (final ReaderZoomMode mode in ReaderZoomMode.values)
           ReadingPreferencesAcl.encode(
-            ReadingPreferences.defaults().copyWith(webtoonZoomMode: mode),
-          ).webtoonZoomModeId,
+            ReadingPreferences.defaults().copyWith(zoomMode: mode),
+          ).zoomModeId,
       });
       expect(
         ReadingPreferencesAcl.encode(const ReadingPreferences.defaults())
-            .webtoonZoomModeId,
-        ReadingPreferenceSchema.defaultWebtoonZoomModeId,
+            .zoomModeId,
+        ReadingPreferenceSchema.defaultZoomModeId,
+      );
+    });
+
+    test('pageReadingDirection id 白名单与默认值', () {
+      expect(ReadingPreferenceSchema.pageReadingDirectionIds, <String>{
+        for (final PageReadingDirection direction
+            in PageReadingDirection.values)
+          ReadingPreferencesAcl.encode(
+            ReadingPreferences.defaults().copyWith(
+              pageReadingDirection: direction,
+            ),
+          ).pageReadingDirectionId,
+      });
+      expect(
+        ReadingPreferencesAcl.encode(const ReadingPreferences.defaults())
+            .pageReadingDirectionId,
+        ReadingPreferenceSchema.defaultPageReadingDirectionId,
       );
     });
 
@@ -79,10 +96,6 @@ void main() {
     test('数值默认值与 reader 常量一致', () {
       const ReadingPreferences defaults = ReadingPreferences.defaults();
       expect(
-        defaults.webtoonMarginPercent,
-        ReadingPreferenceSchema.defaultWebtoonMarginPercent,
-      );
-      expect(
         defaults.autoPlayIntervalSeconds,
         ReadingPreferenceSchema.defaultAutoPlayIntervalSeconds,
       );
@@ -92,21 +105,24 @@ void main() {
   group('encode / decode 双射', () {
     test('全部合法组合 round-trip 恒等', () {
       for (final ReadingMode readingMode in ReadingMode.values) {
-        for (final WebtoonZoomMode zoom in WebtoonZoomMode.values) {
-          for (final AutoPlayMode autoPlay in AutoPlayMode.values) {
-            final ReadingPreferences value = ReadingPreferences(
-              readingMode: readingMode,
-              webtoonZoomMode: zoom,
-              webtoonMarginPercent: 35,
-              autoPlayMode: autoPlay,
-              autoPlayIntervalSeconds: 12,
-            );
-            final DecodedReadingPreferences decoded =
-                ReadingPreferencesAcl.decode(
-                  ReadingPreferencesAcl.encode(value),
-                );
-            expect(decoded.value, value);
-            expect(decoded.unknownIds, isEmpty);
+        for (final ReaderZoomMode zoom in ReaderZoomMode.values) {
+          for (final PageReadingDirection direction
+              in PageReadingDirection.values) {
+            for (final AutoPlayMode autoPlay in AutoPlayMode.values) {
+              final ReadingPreferences value = ReadingPreferences(
+                readingMode: readingMode,
+                zoomMode: zoom,
+                pageReadingDirection: direction,
+                autoPlayMode: autoPlay,
+                autoPlayIntervalSeconds: 12,
+              );
+              final DecodedReadingPreferences decoded =
+                  ReadingPreferencesAcl.decode(
+                    ReadingPreferencesAcl.encode(value),
+                  );
+              expect(decoded.value, value);
+              expect(decoded.unknownIds, isEmpty);
+            }
           }
         }
       }
@@ -118,15 +134,18 @@ void main() {
       final DecodedReadingPreferences decoded = ReadingPreferencesAcl.decode(
         recordOf(
           readingModeId: 'continuousVertical',
-          webtoonZoomModeId: 'nope',
+          zoomModeId: 'nope',
+          pageReadingDirectionId: 'nope',
           autoPlayModeId: 'nope',
         ),
       );
       expect(decoded.value.readingMode, kDefaultReadingMode);
-      expect(decoded.value.webtoonZoomMode, kDefaultWebtoonZoomMode);
+      expect(decoded.value.zoomMode, kDefaultReaderZoomMode);
+      expect(decoded.value.pageReadingDirection, kDefaultPageReadingDirection);
       expect(decoded.value.autoPlayMode, kDefaultAutoPlayMode);
       expect(decoded.unknownIds, <String>[
         'continuousVertical',
+        'nope',
         'nope',
         'nope',
       ]);
@@ -136,12 +155,10 @@ void main() {
       final DecodedReadingPreferences decoded = ReadingPreferencesAcl.decode(
         recordOf(
           readingModeId: '',
-          webtoonMarginPercent: -999,
           autoPlayIntervalSeconds: 9999,
         ),
       );
       expect(decoded.value.readingMode, kDefaultReadingMode);
-      expect(decoded.value.webtoonMarginPercent, 0);
       expect(
         decoded.value.autoPlayIntervalSeconds,
         ReadingPreferenceSchema.maxAutoPlayIntervalSeconds,

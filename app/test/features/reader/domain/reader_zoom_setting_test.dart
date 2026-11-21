@@ -9,20 +9,24 @@ import 'package:riverpod/misc.dart' show Override;
 import '../../../support/fakes/settings_test_fakes.dart';
 
 void main() {
-  group('Scroll layout display settings persistence', () {
+  group('Reader zoom / direction persistence', () {
     test('missing json keys fall back to schema defaults', () {
       final AppSetting setting = AppSetting.fromJson(<String, dynamic>{});
+      expect(setting.zoomModeId, ReadingPreferenceSchema.defaultZoomModeId);
       expect(
-        setting.webtoonMarginPercent,
-        ReadingPreferenceSchema.defaultWebtoonMarginPercent,
-      );
-      expect(
-        setting.webtoonZoomModeId,
-        ReadingPreferenceSchema.defaultWebtoonZoomModeId,
+        setting.pageReadingDirectionId,
+        ReadingPreferenceSchema.defaultPageReadingDirectionId,
       );
     });
 
-    test('setWebtoonMarginPercent persists and reloads', () async {
+    test('legacy webtoonZoomMode migrates to zoomMode', () {
+      final AppSetting setting = AppSetting.fromJson(<String, dynamic>{
+        'webtoonZoomMode': ReadingPreferenceSchema.zoomOriginalSizeId,
+      });
+      expect(setting.zoomModeId, ReadingPreferenceSchema.zoomOriginalSizeId);
+    });
+
+    test('setZoomModeId persists and reloads', () async {
       final MemoryAppSettingRepository repo = MemoryAppSettingRepository(
         roundTripJsonOnSave: true,
       );
@@ -38,16 +42,16 @@ void main() {
       await container.read(settingsProvider.future);
       await container
           .read(readingPreferencesControllerProvider)
-          .setWebtoonMarginPercent(35);
+          .setZoomModeId(ReadingPreferenceSchema.zoomOriginalSizeId);
 
       final ProviderContainer reloaded = create();
       addTearDown(reloaded.dispose);
 
       final AppSetting loaded = await reloaded.read(settingsProvider.future);
-      expect(loaded.webtoonMarginPercent, 35);
+      expect(loaded.zoomModeId, ReadingPreferenceSchema.zoomOriginalSizeId);
     });
 
-    test('setWebtoonZoomModeId persists and reloads', () async {
+    test('setPageReadingDirectionId persists and reloads', () async {
       final MemoryAppSettingRepository repo = MemoryAppSettingRepository(
         roundTripJsonOnSave: true,
       );
@@ -63,8 +67,8 @@ void main() {
       await container.read(settingsProvider.future);
       await container
           .read(readingPreferencesControllerProvider)
-          .setWebtoonZoomModeId(
-            ReadingPreferenceSchema.webtoonZoomOriginalSizeId,
+          .setPageReadingDirectionId(
+            ReadingPreferenceSchema.pageReadingDirectionRtlId,
           );
 
       final ProviderContainer reloaded = create();
@@ -72,8 +76,8 @@ void main() {
 
       final AppSetting loaded = await reloaded.read(settingsProvider.future);
       expect(
-        loaded.webtoonZoomModeId,
-        ReadingPreferenceSchema.webtoonZoomOriginalSizeId,
+        loaded.pageReadingDirectionId,
+        ReadingPreferenceSchema.pageReadingDirectionRtlId,
       );
     });
   });

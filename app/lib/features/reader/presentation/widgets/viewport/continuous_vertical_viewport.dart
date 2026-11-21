@@ -6,6 +6,7 @@ import 'package:hentai_library/features/reader/domain/reading_mode.dart';
 import 'package:hentai_library/features/reader/presentation/widgets/viewport/reader_viewport_constants.dart';
 import 'package:hentai_library/features/reader/presentation/widgets/viewport/reader_viewport_pages.dart';
 import 'package:hentai_library/features/reader/presentation/widgets/viewport/reader_viewport_prefetch_binder.dart';
+import 'package:hentai_library/features/reader/presentation/widgets/viewport/reader_zoom_layout.dart';
 import 'package:hentai_library/features/reader/presentation/widgets/viewport/resume_visible_sync_gate.dart';
 import 'package:hentai_library/features/reader/presentation/view_models/reader_view_model.dart';
 import 'package:hentai_library/features/reader/presentation/view_models/reader_page_aspect_ratios.dart';
@@ -87,14 +88,10 @@ class ContinuousVerticalViewport extends HookConsumerWidget {
     final ReadingPreferences displayPrefs = ref.watch(
       readingPreferencesProvider,
     );
-    final int marginPercent = displayPrefs.webtoonMarginPercent;
-    final WebtoonZoomMode zoomMode = displayPrefs.webtoonZoomMode;
-    final double slotLogicalWidth = zoomMode == WebtoonZoomMode.fitWidth
-        ? readerContinuousSlotLogicalWidth(
-            viewportSize.width,
-            marginPercent: marginPercent,
-          )
-        : viewportSize.width;
+    final ReaderZoomMode zoomMode = displayPrefs.zoomMode;
+    final double slotLogicalWidth = readerContinuousSlotLogicalWidth(
+      viewportSize.width,
+    );
 
     void executeScrollToIndex(int targetIndexOneBased) {
       if (!context.mounted || !itemScrollController.isAttached) {
@@ -248,7 +245,6 @@ class ContinuousVerticalViewport extends HookConsumerWidget {
       },
     );
 
-    final bool useOriginalSize = zoomMode == WebtoonZoomMode.originalSize;
     final Widget pageList = ScrollablePositionedList.builder(
       itemScrollController: itemScrollController,
       itemPositionsListener: itemPositionsListener,
@@ -272,29 +268,23 @@ class ContinuousVerticalViewport extends HookConsumerWidget {
           imageData: imageData,
           slotLogicalWidth: slotLogicalWidth,
           enableCrossfade: false,
-          fit: useOriginalSize ? BoxFit.none : BoxFit.contain,
+          fit: readerZoomBoxFit(zoomMode),
         );
-        if (useOriginalSize) {
-          return SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: ConstrainedBox(
-              constraints: BoxConstraints(minWidth: viewportSize.width),
-              child: image,
-            ),
-          );
-        }
-        // Reserve height before decode so ScrollablePositionedList does not jump.
-        return AspectRatio(aspectRatio: resolvedAspect, child: image);
+        return ReaderZoomContinuousItem(
+          mode: zoomMode,
+          viewportWidth: viewportSize.width,
+          viewportHeight: viewportSize.height,
+          aspectRatio: resolvedAspect,
+          child: image,
+        );
       },
     );
-    final Widget viewport = useOriginalSize
-        ? pageList
-        : Center(
-            child: ConstrainedBox(
-              constraints: BoxConstraints(maxWidth: slotLogicalWidth),
-              child: pageList,
-            ),
-          );
+    final Widget viewport = Center(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: slotLogicalWidth),
+        child: pageList,
+      ),
+    );
     if (resolvedPages is! ReaderViewportPagesReady) {
       return ReaderViewportPagesFeedback(pages: resolvedPages);
     }

@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hentai_library/l10n/app_localizations.dart';
 import 'package:hentai_library/shared/ui/l10n/app_localizations_x.dart';
 import 'package:hentai_library/features/app_settings/public/providers/app_settings_providers.dart';
-import 'package:hentai_library/features/app_settings/public/reading_preferences_schema.dart';
 import 'package:hentai_library/features/reader/domain/auto_play_interval.dart';
 import 'package:hentai_library/features/reader/domain/auto_play_mode.dart';
 import 'package:hentai_library/features/reader/domain/reading_mode.dart';
@@ -27,27 +26,12 @@ List<Widget> readerSettingsSections(BuildContext context) {
       tiles: <Widget>[_ReadingModeCategoryTile()],
     ),
     SettingsSection(
-      title: _AutoPlaySectionTitle(),
-      tiles: <Widget>[_AutoPlayModeTile(), _AutoPlayIntervalTile()],
+      title: _ZoomModeSectionTitle(),
+      tiles: <Widget>[_ZoomModeTile()],
     ),
-    SettingsSection(
-      title: _PagedOptionsSectionTitle(),
-      tiles: <Widget>[_PagedLayoutTile()],
-    ),
-    SettingsSection(
-      title: _WebtoonModeSectionTitle(),
-      tiles: <Widget>[_WebtoonMarginTile(), _WebtoonZoomModeTile()],
-    ),
+    _PagedOnlySections(),
   ];
 }
-
-/// 条漫边距可选值（百分比），步长 5。
-final List<int> _kWebtoonMarginOptions = List<int>.generate(
-  ReadingPreferenceSchema.maxWebtoonMarginPercent ~/
-          ReadingPreferenceSchema.webtoonMarginPercentStep +
-      1,
-  (int i) => i * ReadingPreferenceSchema.webtoonMarginPercentStep,
-);
 
 class _ReadingModeSectionTitle extends StatelessWidget {
   const _ReadingModeSectionTitle();
@@ -55,6 +39,15 @@ class _ReadingModeSectionTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Text(context.l10n.readerSettingsReadingMode);
+  }
+}
+
+class _ZoomModeSectionTitle extends StatelessWidget {
+  const _ZoomModeSectionTitle();
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(context.l10n.readerSettingsZoomMode);
   }
 }
 
@@ -76,16 +69,36 @@ class _PagedOptionsSectionTitle extends StatelessWidget {
   }
 }
 
-class _WebtoonModeSectionTitle extends StatelessWidget {
-  const _WebtoonModeSectionTitle();
+/// 翻页独有分区：当前为条漫时不占位。
+class _PagedOnlySections extends ConsumerWidget {
+  const _PagedOnlySections();
 
   @override
-  Widget build(BuildContext context) {
-    return Text(context.l10n.readerSettingsWebtoonMode);
+  Widget build(BuildContext context, WidgetRef ref) {
+    final ReaderModeCategory category = ref.watch(
+      readingPreferencesProvider.select(
+        (ReadingPreferences p) => p.readingMode.category,
+      ),
+    );
+    if (category != ReaderModeCategory.paged) {
+      return const SizedBox.shrink();
+    }
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: const <Widget>[
+        SettingsSection(
+          title: _AutoPlaySectionTitle(),
+          tiles: <Widget>[_AutoPlayModeTile(), _AutoPlayIntervalTile()],
+        ),
+        SettingsSection(
+          title: _PagedOptionsSectionTitle(),
+          tiles: <Widget>[_PagedLayoutTile(), _PageReadingDirectionTile()],
+        ),
+      ],
+    );
   }
 }
 
-/// 把「改成某领域值」编码为持久化原语后经唯一写入口落库。
 void _writeReadingMode(WidgetRef ref, ReadingMode mode) {
   unawaited(
     ref
@@ -98,16 +111,28 @@ void _writeReadingMode(WidgetRef ref, ReadingMode mode) {
   );
 }
 
-void _writeWebtoonZoomMode(WidgetRef ref, WebtoonZoomMode mode) {
+void _writeZoomMode(WidgetRef ref, ReaderZoomMode mode) {
   unawaited(
     ref
         .read(readingPreferencesControllerProvider)
-        .setWebtoonZoomModeId(
+        .setZoomModeId(
+          ReadingPreferencesAcl.encode(
+            ref.read(readingPreferencesProvider).copyWith(zoomMode: mode),
+          ).zoomModeId,
+        ),
+  );
+}
+
+void _writePageReadingDirection(WidgetRef ref, PageReadingDirection direction) {
+  unawaited(
+    ref
+        .read(readingPreferencesControllerProvider)
+        .setPageReadingDirectionId(
           ReadingPreferencesAcl.encode(
             ref
                 .read(readingPreferencesProvider)
-                .copyWith(webtoonZoomMode: mode),
-          ).webtoonZoomModeId,
+                .copyWith(pageReadingDirection: direction),
+          ).pageReadingDirectionId,
         ),
   );
 }
@@ -157,6 +182,32 @@ class _ReadingModeCategoryTile extends ConsumerWidget {
   }
 }
 
+class _ZoomModeTile extends ConsumerWidget {
+  const _ZoomModeTile();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final AppLocalizations l10n = context.l10n;
+    final ReaderZoomMode zoomMode = ref.watch(
+      readingPreferencesProvider.select((ReadingPreferences p) => p.zoomMode),
+    );
+    return SettingsNavigationTile(
+      leading: Symbols.zoom_in,
+      title: Text(l10n.readerSettingsZoomMode),
+      value: Text(l10n.readerZoomModeLabel(zoomMode)),
+      onTap: () => pickAnchoredOption<ReaderZoomMode>(
+        context,
+        options: ReaderZoomMode.values,
+        selected: zoomMode,
+        labelOf: l10n.readerZoomModeLabel,
+        onSelected: (ReaderZoomMode value) {
+          _writeZoomMode(ref, value);
+        },
+      ),
+    );
+  }
+}
+
 class _PagedLayoutTile extends ConsumerWidget {
   const _PagedLayoutTile();
 
@@ -186,60 +237,28 @@ class _PagedLayoutTile extends ConsumerWidget {
   }
 }
 
-class _WebtoonMarginTile extends ConsumerWidget {
-  const _WebtoonMarginTile();
+class _PageReadingDirectionTile extends ConsumerWidget {
+  const _PageReadingDirectionTile();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final AppLocalizations l10n = context.l10n;
-    final ({int marginPercent, WebtoonZoomMode zoomMode}) state = ref.watch(
+    final PageReadingDirection direction = ref.watch(
       readingPreferencesProvider.select(
-        (ReadingPreferences p) => (
-          marginPercent: p.webtoonMarginPercent,
-          zoomMode: p.webtoonZoomMode,
-        ),
+        (ReadingPreferences p) => p.pageReadingDirection,
       ),
     );
     return SettingsNavigationTile(
-      leading: Symbols.width_normal,
-      title: Text(l10n.readerSettingsHorizontalMargin),
-      enabled: state.zoomMode == WebtoonZoomMode.fitWidth,
-      value: Text(l10n.readerWebtoonMarginLabel(state.marginPercent)),
-      onTap: () => pickAnchoredOption<int>(
+      leading: Symbols.swap_horiz,
+      title: Text(l10n.readerSettingsPageDirection),
+      value: Text(l10n.pageReadingDirectionLabel(direction)),
+      onTap: () => pickAnchoredOption<PageReadingDirection>(
         context,
-        options: _kWebtoonMarginOptions,
-        selected: state.marginPercent,
-        labelOf: l10n.readerWebtoonMarginLabel,
-        onSelected: ref
-            .read(readingPreferencesControllerProvider)
-            .setWebtoonMarginPercent,
-      ),
-    );
-  }
-}
-
-class _WebtoonZoomModeTile extends ConsumerWidget {
-  const _WebtoonZoomModeTile();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final AppLocalizations l10n = context.l10n;
-    final WebtoonZoomMode zoomMode = ref.watch(
-      readingPreferencesProvider.select(
-        (ReadingPreferences p) => p.webtoonZoomMode,
-      ),
-    );
-    return SettingsNavigationTile(
-      leading: Symbols.zoom_in,
-      title: Text(l10n.readerSettingsZoomMode),
-      value: Text(l10n.webtoonZoomModeLabel(zoomMode)),
-      onTap: () => pickAnchoredOption<WebtoonZoomMode>(
-        context,
-        options: WebtoonZoomMode.values,
-        selected: zoomMode,
-        labelOf: l10n.webtoonZoomModeLabel,
-        onSelected: (WebtoonZoomMode value) {
-          _writeWebtoonZoomMode(ref, value);
+        options: PageReadingDirection.values,
+        selected: direction,
+        labelOf: l10n.pageReadingDirectionLabel,
+        onSelected: (PageReadingDirection value) {
+          _writePageReadingDirection(ref, value);
         },
       ),
     );
