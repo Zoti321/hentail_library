@@ -1281,7 +1281,7 @@
     }
   },
   "historyGoToComicDetail": "Go to comic details",
-  "historyDeleteRecord": "Delete entry",
+  "historyDeleteRecord": "Delete",
   "bootstrapStartupFailed": "Startup failed: {error}",
   "@bootstrapStartupFailed": {
     "placeholders": {

@@ -4635,7 +4635,7 @@ abstract class AppLocalizations {
   /// No description provided for @historyDeleteRecord.
   ///
   /// In zh, this message translates to:
-  /// **'删除记录'**
+  /// **'删除'**
   String get historyDeleteRecord;
 
   /// No description provided for @bootstrapStartupFailed.

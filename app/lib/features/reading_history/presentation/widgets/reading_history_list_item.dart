@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:hentai_library/l10n/app_localizations.dart';
 import 'package:hentai_library/shared/ui/l10n/app_localizations_x.dart';
@@ -9,10 +11,17 @@ import 'package:material_3_expressive/material_3_expressive.dart';
 
 /// Overflow menu entry on the history list row.
 class ReadingHistoryMoreMenuEntry {
-  const ReadingHistoryMoreMenuEntry({required this.label, this.onSelected});
+  const ReadingHistoryMoreMenuEntry({
+    required this.label,
+    this.leading,
+    this.onSelected,
+    this.isDestructive = false,
+  });
 
   final String label;
+  final Widget? leading;
   final VoidCallback? onSelected;
+  final bool isDestructive;
 }
 
 /// 上次阅读日期：`{YYYY}年{MM}月{DD}日`（如 2026年06月15日）。
@@ -25,6 +34,7 @@ String readingHistoryLastReadDateLabel(DateTime lastReadTime) {
 /// 阅读历史列表行：封面 + 标题 + 进度条与页码 + 上次阅读日期 + 继续阅读 / 更多。
 ///
 /// 行级 hover / press 由 [M3ECard] 提供；state layer 动效使用 M3E 标准 token，减少动效时为 0。
+/// 桌面端右键在指针处弹出与 ⋮ 相同的 [M3EMenu]（[showPointerContextMenu]）。
 /// 尺寸见 [ReadingHistoryListItemMetrics]。
 class ReadingHistoryListItem extends StatelessWidget {
   const ReadingHistoryListItem({
@@ -65,6 +75,43 @@ class ReadingHistoryListItem extends StatelessWidget {
     return windowSizeClassOf(context);
   }
 
+  static bool _isDesktop(BuildContext context) {
+    return switch (Theme.of(context).platform) {
+      TargetPlatform.windows ||
+      TargetPlatform.linux ||
+      TargetPlatform.macOS => true,
+      TargetPlatform.android ||
+      TargetPlatform.iOS ||
+      TargetPlatform.fuchsia => false,
+    };
+  }
+
+  List<M3EMenuEntry> _menuNodes({required bool rowEnabled}) {
+    return <M3EMenuEntry>[
+      for (final ReadingHistoryMoreMenuEntry entry in moreMenuEntries)
+        M3EMenuEntry(
+          label: entry.label,
+          leading: entry.leading,
+          isDestructive: entry.isDestructive,
+          enabled: rowEnabled && entry.onSelected != null,
+          onPressed: entry.onSelected,
+        ),
+    ];
+  }
+
+  void _showPointerMenu(BuildContext context, Offset globalPosition) {
+    if (!enabled || moreMenuEntries.isEmpty) {
+      return;
+    }
+    unawaited(
+      showPointerContextMenu<void>(
+        context: context,
+        globalPosition: globalPosition,
+        children: _menuNodes(rowEnabled: enabled),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final WindowSizeClass window = sizeClass ?? windowSizeClassOf(context);
@@ -83,6 +130,8 @@ class ReadingHistoryListItem extends StatelessWidget {
     );
     final String dateLabel = readingHistoryLastReadDateLabel(lastReadTime);
     final double progress = currentPage / totalPages;
+    final TextStyle titleStyle = readingHistoryListItemTitleStyle(type, scheme);
+    final List<M3EMenuEntry> menuNodes = _menuNodes(rowEnabled: enabled);
 
     final Widget coverLeading = ClipRRect(
       borderRadius: BorderRadius.circular(spec.coverRadius),
@@ -100,18 +149,14 @@ class ReadingHistoryListItem extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            Text(
-              title,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: readingHistoryListItemTitleStyle(type, scheme),
-            ),
+            OverflowTitleHoverLabel(text: title, style: titleStyle),
             SizedBox(height: spacing.sm),
             Row(
               children: <Widget>[
                 Expanded(
                   child: M3EProgressIndicator.linear(
                     value: progress,
+                    linearSize: M3EProgressIndicatorSize.s,
                     color: scheme.primary,
                     trackColor: scheme.surfaceContainerHighest,
                     semanticsLabel: progressLabel,
@@ -151,18 +196,11 @@ class ReadingHistoryListItem extends StatelessWidget {
           );
 
     Widget? moreButton;
-    if (moreMenuEntries.isNotEmpty) {
+    if (menuNodes.isNotEmpty) {
       moreButton = AnchoredMenu(
         enabled: enabled,
         position: M3EMenuAnchorPosition.bottomEnd,
-        children: <M3EMenuEntry>[
-          for (final ReadingHistoryMoreMenuEntry entry in moreMenuEntries)
-            M3EMenuEntry(
-              label: entry.label,
-              enabled: enabled && entry.onSelected != null,
-              onPressed: entry.onSelected,
-            ),
-        ],
+        children: menuNodes,
         anchorBuilder: (BuildContext context, VoidCallback open) {
           return M3EIconButton(
             icon: Icon(Icons.more_vert, color: scheme.onSurfaceVariant),
@@ -204,7 +242,7 @@ class ReadingHistoryListItem extends StatelessWidget {
       M3EMotion.short3,
     );
 
-    return RepaintBoundary(
+    Widget card = RepaintBoundary(
       child: SizedBox(
         height: spec.rowHeight,
         width: double.infinity,
@@ -225,5 +263,16 @@ class ReadingHistoryListItem extends StatelessWidget {
         ),
       ),
     );
+
+    if (enabled && menuNodes.isNotEmpty && _isDesktop(context)) {
+      card = GestureDetector(
+        behavior: HitTestBehavior.deferToChild,
+        onSecondaryTapUp: (TapUpDetails details) =>
+            _showPointerMenu(context, details.globalPosition),
+        child: card,
+      );
+    }
+
+    return card;
   }
 }

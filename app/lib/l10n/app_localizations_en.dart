@@ -2694,7 +2694,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get historyGoToComicDetail => 'Go to comic details';
 
   @override
-  String get historyDeleteRecord => 'Delete entry';
+  String get historyDeleteRecord => 'Delete';
 
   @override
   String bootstrapStartupFailed(String error) {

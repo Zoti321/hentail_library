@@ -1,6 +1,7 @@
-import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:hentai_library/features/reading_history/presentation/models/history_card_item.dart';
 import 'package:hentai_library/features/reading_history/presentation/widgets/reading_history_list_item.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 /// Widgetbook / 预览用阅读历史示例数据。
 abstract final class Md3eHistoryBrowsePagePreviewData {
@@ -17,8 +18,16 @@ abstract final class Md3eHistoryBrowsePagePreviewData {
     VoidCallback? onDeleteRecord,
   }) {
     return <ReadingHistoryMoreMenuEntry>[
-      ReadingHistoryMoreMenuEntry(label: '删除记录', onSelected: onDeleteRecord),
-      const ReadingHistoryMoreMenuEntry(label: '在资源管理器中显示'),
+      ReadingHistoryMoreMenuEntry(
+        label: '删除',
+        leading: const Icon(LucideIcons.trash2),
+        isDestructive: true,
+        onSelected: onDeleteRecord,
+      ),
+      const ReadingHistoryMoreMenuEntry(
+        label: '在资源管理器中显示',
+        leading: Icon(LucideIcons.folderOpen),
+      ),
     ];
   }
 

@@ -36,7 +36,7 @@ void main() {
 
     await tester.tap(find.byIcon(Icons.more_vert).first);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('删除记录').first);
+    await tester.tap(find.text('删除').first);
     await tester.pumpAndSettle();
 
     expect(find.byType(ReadingHistoryListItem), findsNWidgets(5));

@@ -22,7 +22,11 @@ void main() {
             lastReadTime: DateTime(2026, 1, 1, 12),
             onContinueReading: () {},
             moreMenuEntries: const <ReadingHistoryMoreMenuEntry>[
-              ReadingHistoryMoreMenuEntry(label: '删除'),
+              ReadingHistoryMoreMenuEntry(
+                label: '删除',
+                leading: Icon(Icons.delete_outline),
+                isDestructive: true,
+              ),
             ],
           ),
         ),

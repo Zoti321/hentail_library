@@ -2555,7 +2555,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get historyGoToComicDetail => '跳转到详情页';
 
   @override
-  String get historyDeleteRecord => '删除记录';
+  String get historyDeleteRecord => '删除';
 
   @override
   String bootstrapStartupFailed(String error) {

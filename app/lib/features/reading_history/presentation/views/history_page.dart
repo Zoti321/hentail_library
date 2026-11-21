@@ -183,7 +183,7 @@ class _HistoryBrowseFeed extends ConsumerWidget {
       emptyMessage: hasSearchQuery ? context.l10n.historyNoMatch : null,
       searchField: AppDenseSearchBar(
         controller: searchController,
-        hintText: context.l10n.historySearchHint,
+        hintText: '',
         matchCountLabel: hasSearchQuery
             ? context.l10n.filterResultCount(totalCount)
             : null,
