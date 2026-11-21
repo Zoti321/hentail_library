@@ -158,14 +158,14 @@ pub use reading_activity::{
 pub use series::{
     count_all_series, fetch_series_browse_page, fetch_series_comics_metadata,
     fetch_series_comics_page, fetch_series_page, find_series_by_id, find_series_item_by_comic_id,
-    get_series_reading_context_by_comic_id, load_home_series_comic_order_map,
-    search_series_by_keyword, search_series_by_tag_expression, set_series_item_sort_order_locked,
-    set_series_items_order, set_series_meta_locks, update_series_item_sort_order,
-    update_series_user_meta, watch_home_series_comic_order_map, PagedSeriesBrowseResultDto,
-    PagedSeriesComicsResultDto, PagedSeriesResultDto, SeriesBrowseItemDto, SeriesComicPageItemDto,
-    SeriesComicsMetadataDto, SeriesDto, SeriesFilterDto, SeriesGrouping, SeriesItemDto,
-    SeriesMetaLocks, SeriesReadingContextDto, SeriesSortFieldDto, SeriesSortOptionDto,
-    SetSeriesMetaLocksDto, UpdateSeriesUserMetaDto,
+    get_series_reading_context_by_comic_id, list_series_ordered_comic_ids,
+    load_home_series_comic_order_map, search_series_by_keyword, search_series_by_tag_expression,
+    set_series_item_sort_order_locked, set_series_items_order, set_series_meta_locks,
+    update_series_item_sort_order, update_series_user_meta, watch_home_series_comic_order_map,
+    PagedSeriesBrowseResultDto, PagedSeriesComicsResultDto, PagedSeriesResultDto,
+    SeriesBrowseItemDto, SeriesComicPageItemDto, SeriesComicsMetadataDto, SeriesDto,
+    SeriesFilterDto, SeriesGrouping, SeriesItemDto, SeriesMetaLocks, SeriesReadingContextDto,
+    SeriesSortFieldDto, SeriesSortOptionDto, SetSeriesMetaLocksDto, UpdateSeriesUserMetaDto,
 };
 pub use series_id::{
     folder_path_from_comic_path, series_id_from_folder_path, series_name_from_folder_path,

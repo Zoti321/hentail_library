@@ -57,6 +57,15 @@ abstract class SeriesRepository {
     required bool locked,
   });
 
+  /// 系列成员 comicId 完整有序（可见 comic，按 sort_order）。
+  Future<List<String>> listOrderedComicIds(String seriesId);
+
+  /// 按完整新序批量重排并全员加锁（ADR-0006）。
+  Future<void> setSeriesItemsOrder({
+    required String seriesId,
+    required List<String> orderedComicIds,
+  });
+
   Future<SeriesComicsMetadata> fetchComicsMetadata(String seriesId);
 
   Future<void> updateUserMeta({

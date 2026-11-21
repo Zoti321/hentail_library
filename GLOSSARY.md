@@ -264,6 +264,8 @@ _Avoid_: ComicAggregate class in Dart, frontend transaction.
 _Avoid_: untagged, unedited, unstaged.
 
 **Catalog selection mode**: Temporary cross-page Comics-tab multi-selection supplying IDs for bulk patch; excludes Library/Series reorder modes. Clears on Library/filter/sort/route changes and is absent from search.
+
+**Series reorder mode**: Transient series-detail UI for long-press drag reorder of comics **within the current page** only; mutually exclusive with catalog selection. Drop persists via full-series `setSeriesItemsOrder` after splicing the page slice (ADR-0006).
 _Avoid_: bulk patch itself, generic batch mode.
 
 **Comic metadata bulk patch**: Sparse update of selected fields for Comics in one Library. Multi-value fields add/remove/replace; scalars replace/clear. Core merges per Comic and locks written fields; existing locks do not block user writes. Enter from Library selection or Series member shortcuts. ADR-0022.

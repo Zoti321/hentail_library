@@ -629,6 +629,20 @@ async fn count_series_items(db: &DatabaseConnection, series_id: &str) -> Result<
         .map_err(|e| HentaiError::db_query_failed(e.to_string(), None))
 }
 
+/// 系列成员 comicId 完整有序列表（可见 comic，按 sort_order）。
+///
+/// 供 Series 页内拖拽 splice 后调用 [set_series_items_order]。
+pub async fn list_series_ordered_comic_ids(
+    series_id: &str,
+) -> Result<Vec<String>, HentaiError> {
+    let series_id = series_id.trim();
+    if series_id.is_empty() {
+        return Err(HentaiError::validation("系列标识无效".to_string()));
+    }
+    let db = connection()?;
+    query_all_series_comic_ids(&db, series_id).await
+}
+
 async fn query_all_series_comic_ids(
     db: &DatabaseConnection,
     series_id: &str,

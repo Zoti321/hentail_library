@@ -107,6 +107,7 @@ class _SeriesDetailPageLabHostState extends State<SeriesDetailPageLabHost> {
   @override
   Widget build(BuildContext context) {
     return SeriesDetailLayout(
+      seriesId: 'lab-series',
       entry: _pageEntry(),
       onBack: widget.onBack,
       onEdit: widget.onEdit,

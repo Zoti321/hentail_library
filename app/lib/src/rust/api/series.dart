@@ -109,6 +109,21 @@ void setSeriesItemSortOrderLockedFrb({
   locked: locked,
 );
 
+/// 批量重排系列成员（完整新序；ADR-0006 / Series reorder mode）。
+void setSeriesItemsOrderFrb({
+  required String seriesId,
+  required List<String> orderedComicIds,
+}) => RustLib.instance.api.crateApiSeriesSetSeriesItemsOrderFrb(
+  seriesId: seriesId,
+  orderedComicIds: orderedComicIds,
+);
+
+/// 系列成员 comicId 完整有序列表（页内拖拽 splice 用）。
+Future<List<String>> listSeriesOrderedComicIdsFrb({required String seriesId}) =>
+    RustLib.instance.api.crateApiSeriesListSeriesOrderedComicIdsFrb(
+      seriesId: seriesId,
+    );
+
 Future<List<SeriesDto>> searchSeriesByKeywordFrb({
   required String keyword,
   String? libraryId,

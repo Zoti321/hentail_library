@@ -777,6 +777,11 @@
   "formSeriesItemSortOrderHint": "e.g. 1 or 1.5",
   "formSeriesItemSortOrderInvalid": "Enter a valid number",
   "seriesDetailNoComics": "No comics in this series",
+  "seriesReorderEnter": "Reorder comics",
+  "seriesReorderExit": "Cancel reorder",
+  "seriesReorderDone": "Done",
+  "seriesReorderModeLabel": "Reorder comics on this page",
+  "seriesReorderPersistFailed": "Failed to save comic order",
   "seriesDetailComicsLoadFailed": "Failed to load comic list",
   "seriesDetailLoadFailed": "Failed to load: {error}",
   "@seriesDetailLoadFailed": {

@@ -32,6 +32,7 @@ import 'package:hentai_library/shared/presentation/providers/author_detail_provi
 import 'package:hentai_library/shared/ui/catalog/selection/catalog_selection_notifier.dart';
 import 'package:hentai_library/shared/ui/catalog/detail/detail_back_header.dart';
 import 'package:hentai_library/shared/ui/catalog/detail/detail_status_scaffold.dart';
+import 'package:hentai_library/features/series/presentation/view_models/series_reorder_mode_notifier.dart';
 
 export 'package:hentai_library/features/series/presentation/views/series_detail/series_detail_layout.dart';
 export 'package:hentai_library/features/series/presentation/views/series_detail/series_detail_view_object.dart';
@@ -92,6 +93,11 @@ class _SeriesDetailContentState extends ConsumerState<_SeriesDetailContent> {
   @override
   void dispose() {
     exitCatalogSelectionFromContext(context);
+    try {
+      ProviderScope.containerOf(context)
+          .read(seriesReorderModeProvider.notifier)
+          .exit();
+    } catch (_) {}
     super.dispose();
   }
 
@@ -178,6 +184,7 @@ class _SeriesDetailCatalogLayout extends ConsumerWidget {
     final AppLocalizations l10n = context.l10n;
 
     return SeriesDetailLayout(
+      seriesId: seriesId,
       entry: entry,
       page: page,
       pageSize: pageSize,
@@ -194,6 +201,12 @@ class _SeriesDetailCatalogLayout extends ConsumerWidget {
           label: l10n.refreshMetadata,
           leading: const Icon(LucideIcons.refreshCw),
           onPressed: () => _refreshMetadata(context, ref, series),
+        ),
+        M3EMenuEntry(
+          label: l10n.seriesReorderEnter,
+          leading: const Icon(LucideIcons.gripVertical),
+          onPressed: () =>
+              ref.read(seriesReorderModeProvider.notifier).enter(seriesId),
         ),
         M3EMenuEntry(
           label: l10n.catalogSelectionEnter,

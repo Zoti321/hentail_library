@@ -39,6 +39,7 @@ void main() {
           width: 1024,
           height: 900,
           child: SeriesDetailLayout(
+            seriesId: 'test-series',
             entry: const SeriesDetailViewObject(
               title: '外部分页系列',
               comics: <SeriesDetailComicItem>[

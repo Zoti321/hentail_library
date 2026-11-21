@@ -166,6 +166,8 @@ export 'components/list_detail/list_detail_nav_item.dart'
     show ListDetailNavItem;
 export 'components/lists/reorder_exclude.dart'
     show ReorderExclude, isPointerInReorderExclude;
+export 'components/catalog/reorderable_catalog_grid_sliver.dart'
+    show ReorderableCatalogGridSliver;
 export 'components/lists/reorderable_split_list_group.dart'
     show ReorderableSplitListGroup;
 export 'components/lists/split_drag_scope.dart'
