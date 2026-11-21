@@ -13,7 +13,7 @@ import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
 /// 名称 chip：显示附着数量；合并选择时目标为主色、来源为错误色；
-/// 作者可点击查看详情，其他维度长按 / 右键打开「重命名 · 合并 · 删除」菜单。
+/// 左键点作者打开详情；各维度长按 / 右键打开「重命名 · 合并 · 删除」菜单。
 class MetadataFacetChip extends ConsumerWidget {
   const MetadataFacetChip({
     required this.kind,
@@ -125,7 +125,7 @@ class MetadataFacetChip extends ConsumerWidget {
       onPressed: () => _onTap(context, ref),
     );
 
-    if (_isAuthor || inMergeMode) {
+    if (inMergeMode) {
       return chip;
     }
     return GestureDetector(
