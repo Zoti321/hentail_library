@@ -36,9 +36,9 @@ ReadSessionContextData _sessionContext() => ReadSessionContextData(
   navContext: const ReaderNavContextData(
     items: <ReaderComicListItem>[],
     currentIndex: -1,
-    preferredPageIndex: null,
+    pendingJumpPageOneBased: null,
   ),
-  preferredPageIndex: null,
+  pendingJumpPageOneBased: null,
 );
 
 ProviderContainer _container({String title = 'Shell'}) {

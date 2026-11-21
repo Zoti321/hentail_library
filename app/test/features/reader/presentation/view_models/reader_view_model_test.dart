@@ -202,7 +202,7 @@ ReaderNavContextData _navContext({
   return ReaderNavContextData(
     items: items,
     currentIndex: previousComicId == null ? 0 : 1,
-    preferredPageIndex: null,
+    pendingJumpPageOneBased: null,
   );
 }
 

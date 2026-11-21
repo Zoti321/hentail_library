@@ -10,6 +10,7 @@ import 'package:hentai_library/features/reader/presentation/viewer/widgets/reade
 import 'package:hentai_library/features/reader/presentation/viewer/widgets/reader_page_crossfade_policy.dart';
 import 'package:hentai_library/features/reader/presentation/viewer/widgets/reader_viewport_constants.dart';
 import 'package:hentai_library/features/reader/presentation/viewer/paged/paged_viewer_kernel.dart';
+import 'package:hentai_library/features/reader/presentation/viewer/reader_viewer_controller.dart';
 import 'package:hentai_library/features/reader/presentation/viewer/widgets/reader_viewport_pages.dart';
 import 'package:hentai_library/features/reader/presentation/viewer/widgets/reader_zoom_layout.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -21,6 +22,7 @@ class DualPagedViewer extends HookConsumerWidget {
     required this.comicId,
     required this.readingMode,
     required this.initialPage,
+    this.viewerController,
     this.onRequestNextPage,
     this.onRequestPrevPage,
   });
@@ -29,6 +31,7 @@ class DualPagedViewer extends HookConsumerWidget {
   final String comicId;
   final ReadingMode readingMode;
   final int initialPage;
+  final ReaderViewerController? viewerController;
   final Future<void> Function()? onRequestNextPage;
   final Future<void> Function()? onRequestPrevPage;
 
@@ -104,6 +107,7 @@ class DualPagedViewer extends HookConsumerWidget {
           ),
       slotLogicalWidth: slotLogicalWidth,
       reverse: rtl,
+      viewerController: viewerController,
       itemBuilder:
           (
             BuildContext context,

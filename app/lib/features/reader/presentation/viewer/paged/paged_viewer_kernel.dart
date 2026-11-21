@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hentai_library/features/reader/presentation/view_models/read_session_page_data.dart';
 import 'package:hentai_library/features/reader/presentation/view_models/reader_view_model.dart';
+import 'package:hentai_library/features/reader/presentation/viewer/reader_viewer_controller.dart';
 import 'package:hentai_library/features/reader/presentation/viewer/widgets/reader_viewport_constants.dart';
 import 'package:hentai_library/features/reader/presentation/viewer/widgets/resume_visible_sync_gate.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -45,6 +46,7 @@ class PagedViewerKernel extends HookConsumerWidget {
     this.prefetchBinder = const SizedBox.shrink(),
     this.reverse = false,
     this.fallback,
+    this.viewerController,
     this.onRequestNextPage,
     this.onRequestPrevPage,
   });
@@ -69,6 +71,7 @@ class PagedViewerKernel extends HookConsumerWidget {
 
   /// 非 null 时代替 [PageView] 渲染（页数据未就绪 / 出错）。
   final Widget? fallback;
+  final ReaderViewerController? viewerController;
   final Future<void> Function()? onRequestNextPage;
   final Future<void> Function()? onRequestPrevPage;
 
@@ -153,6 +156,18 @@ class PagedViewerKernel extends HookConsumerWidget {
             }),
       );
     }
+
+    final ObjectRef<void Function(int)> alignRef =
+        useRef<void Function(int)>(alignToIndex);
+    alignRef.value = alignToIndex;
+    useEffect(() {
+      final ReaderViewerController? c = viewerController;
+      if (c == null) {
+        return null;
+      }
+      c.attach((int pageOneBased) => alignRef.value(pageOneBased));
+      return c.detach;
+    }, <Object?>[viewerController]);
 
     ref.listen<int>(
       readerViewModelProvider(viewKey).select(

@@ -10,6 +10,7 @@ import 'package:hentai_library/features/reader/presentation/viewer/widgets/reade
 import 'package:hentai_library/features/reader/presentation/viewer/widgets/reader_page_crossfade_policy.dart';
 import 'package:hentai_library/features/reader/presentation/viewer/widgets/reader_viewport_constants.dart';
 import 'package:hentai_library/features/reader/presentation/viewer/paged/paged_viewer_kernel.dart';
+import 'package:hentai_library/features/reader/presentation/viewer/reader_viewer_controller.dart';
 import 'package:hentai_library/features/reader/presentation/viewer/widgets/reader_viewport_pages.dart';
 import 'package:hentai_library/features/reader/presentation/viewer/widgets/reader_zoom_layout.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -20,6 +21,7 @@ class PagedViewer extends HookConsumerWidget {
     required this.viewKey,
     required this.comicId,
     required this.initialPage,
+    this.viewerController,
     this.onRequestNextPage,
     this.onRequestPrevPage,
   });
@@ -27,6 +29,7 @@ class PagedViewer extends HookConsumerWidget {
   final ReaderViewModelKey viewKey;
   final String comicId;
   final int initialPage;
+  final ReaderViewerController? viewerController;
   final Future<void> Function()? onRequestNextPage;
   final Future<void> Function()? onRequestPrevPage;
 
@@ -77,6 +80,7 @@ class PagedViewer extends HookConsumerWidget {
       pageForItemIndex: (int itemIndex) => itemIndex + 1,
       slotLogicalWidth: slotLogicalWidth,
       reverse: reversePages,
+      viewerController: viewerController,
       itemBuilder:
           (
             BuildContext context,

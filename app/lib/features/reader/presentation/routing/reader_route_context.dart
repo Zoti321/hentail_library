@@ -17,11 +17,13 @@ class ReaderNavContextData {
   const ReaderNavContextData({
     required this.items,
     required this.currentIndex,
-    required this.preferredPageIndex,
+    required this.pendingJumpPageOneBased,
   });
   final List<ReaderComicListItem> items;
   final int currentIndex;
-  final int? preferredPageIndex;
+
+  /// One-shot post-open jump (1-based). Not a history mirror.
+  final int? pendingJumpPageOneBased;
 
   bool get hasPrevious => currentIndex > 0;
 
@@ -109,7 +111,7 @@ class ReaderRouteContext {
 ReaderNavContextData buildReaderNavContextData({
   required List<ReaderComicListItem> items,
   required String currentComicId,
-  required int? preferredPageIndex,
+  required int? pendingJumpPageOneBased,
 }) {
   final List<ReaderComicListItem> sortedItems =
       List<ReaderComicListItem>.of(items)..sort(
@@ -122,6 +124,6 @@ ReaderNavContextData buildReaderNavContextData({
   return ReaderNavContextData(
     items: sortedItems,
     currentIndex: currentIndex,
-    preferredPageIndex: preferredPageIndex,
+    pendingJumpPageOneBased: pendingJumpPageOneBased,
   );
 }

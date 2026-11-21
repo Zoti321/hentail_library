@@ -11,6 +11,7 @@ import 'package:hentai_library/features/reader/presentation/view_models/reader_v
 import 'package:hentai_library/features/reader/presentation/view_models/reader_page_aspect_ratios.dart';
 import 'package:hentai_library/features/reader/presentation/session/reader_session_bindings.dart';
 import 'package:hentai_library/features/reader/presentation/view_models/read_session_page_data.dart';
+import 'package:hentai_library/features/reader/presentation/viewer/reader_viewer_controller.dart';
 import 'package:hentai_library/features/reader/presentation/viewer/widgets/reader_page_tile.dart';
 import 'package:hentai_library/features/reader/domain/reading_preferences.dart';
 import 'package:hentai_library/features/reader/presentation/providers/reading_preferences_providers.dart';
@@ -22,10 +23,12 @@ class WebtoonViewer extends HookConsumerWidget {
     super.key,
     required this.viewKey,
     required this.comicId,
+    this.viewerController,
   });
 
   final ReaderViewModelKey viewKey;
   final String comicId;
+  final ReaderViewerController? viewerController;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -123,6 +126,24 @@ class WebtoonViewer extends HookConsumerWidget {
 
       WidgetsBinding.instance.addPostFrameCallback((_) => attempt());
     }
+
+    final ObjectRef<void Function(int)> moveRef =
+        useRef<void Function(int)>((int page) {
+          final int generation = ++scrollGeneration.value;
+          scheduleScrollToIndex(page, generation);
+        });
+    moveRef.value = (int page) {
+      final int generation = ++scrollGeneration.value;
+      scheduleScrollToIndex(page, generation);
+    };
+    useEffect(() {
+      final ReaderViewerController? c = viewerController;
+      if (c == null) {
+        return null;
+      }
+      c.attach((int pageOneBased) => moveRef.value(pageOneBased));
+      return c.detach;
+    }, <Object?>[viewerController]);
 
     useEffect(() {
       void handleVisiblePositionChange() {

@@ -21,7 +21,6 @@ void main() {
     for (final mode in ['normal', 'incognito', 'first']) {
       test('context series=$series mode=$mode', () async {
         final comics = _Comics();
-        var resumeCalls = 0;
         final useCase = PrepareReaderContextUseCase(
           comics: comics,
           seriesContext: (id) async => series
@@ -32,19 +31,15 @@ void main() {
                   currentIndex: 1,
                 )
               : null,
-          resumePage: (id) async {
-            resumeCalls++;
-            expect(id, 'a');
-            return 7;
-          },
         );
         final context = await useCase(
           comicId: ' a ',
           incognito: mode == 'incognito',
           startFromFirstPage: mode == 'first',
+          pendingJumpPageOneBased: 7,
         );
-        expect(context.preferredPageIndex, mode == 'normal' ? 7 : null);
-        expect(resumeCalls, mode == 'normal' ? 1 : 0);
+        // Jump token only survives normal open; never a history mirror.
+        expect(context.pendingJumpPageOneBased, mode == 'normal' ? 7 : null);
         expect(
           context.items.map((e) => e.comicId),
           series ? ['b', 'a'] : ['a'],
@@ -61,4 +56,13 @@ void main() {
       });
     }
   }
+
+  test('omitted jump token stays null (open owns resume)', () async {
+    final useCase = PrepareReaderContextUseCase(
+      comics: _Comics(),
+      seriesContext: (id) async => null,
+    );
+    final context = await useCase(comicId: 'a');
+    expect(context.pendingJumpPageOneBased, isNull);
+  });
 }

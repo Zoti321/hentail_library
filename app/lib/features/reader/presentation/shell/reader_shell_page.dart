@@ -6,6 +6,7 @@ import 'package:hentai_library/shared/ui/l10n/app_localizations_x.dart';
 import 'package:hentai_library/features/reader/presentation/shell/input/reader_tap_zone.dart';
 import 'package:hentai_library/features/reader/presentation/shell/input/reader_input.dart';
 import 'package:hentai_library/features/reader/presentation/navigation/apply_reader_navigation_intent.dart';
+import 'package:hentai_library/features/reader/presentation/navigation/pending_page_jump.dart';
 import 'package:hentai_library/features/reader/presentation/view_models/read_session_providers.dart';
 import 'package:hentai_library/features/reader/presentation/view_models/reader_chrome_notifier.dart';
 import 'package:hentai_library/features/reader/presentation/view_models/reader_navigation_intent.dart';
@@ -338,7 +339,7 @@ class _ReaderOpeningShell extends StatelessWidget {
 }
 
 /// 就绪态阅读壳：仅此处订阅翻页 / chrome，父级 [ReaderPage] 只 watch 外壳字段。
-class _ReaderReadyBody extends ConsumerWidget {
+class _ReaderReadyBody extends HookConsumerWidget {
   const _ReaderReadyBody({
     required this.viewKey,
     required this.routeContext,
@@ -381,6 +382,42 @@ class _ReaderReadyBody extends ConsumerWidget {
     final ReaderViewModel viewModel = ref.read(
       readerViewModelProvider(viewKey).notifier,
     );
+
+    // One-shot jump token: apply once per comic, never on mode remount.
+    final ObjectRef<bool> jumpConsumed = useRef<bool>(false);
+    final ObjectRef<String?> jumpComicId = useRef<String?>(null);
+    final String sessionComicId = routeContext.comicId;
+    if (jumpComicId.value != sessionComicId) {
+      jumpComicId.value = sessionComicId;
+      jumpConsumed.value = false;
+    }
+    final int? pendingJump = shell.sessionContext.pendingJumpPageOneBased;
+    useEffect(() {
+      final int? jump = takePendingPageJump(
+        pendingJumpPageOneBased: pendingJump,
+        alreadyConsumed: jumpConsumed.value,
+      );
+      if (jump == null) {
+        return null;
+      }
+      jumpConsumed.value = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!context.mounted) {
+          return;
+        }
+        final int current =
+            ref
+                .read(readerViewModelProvider(viewKey))
+                .asData
+                ?.value
+                .currentIndex ??
+            1;
+        if (current != jump) {
+          viewModel.setIndex(jump);
+        }
+      });
+      return null;
+    }, <Object?>[sessionComicId, pendingJump]);
     final bool seriesNavigation = shell.capabilities.seriesNavigation;
     final ReaderNavContextData? seriesNavContext = seriesNavigation &&
             shell.sessionContext.hasSeriesContext
