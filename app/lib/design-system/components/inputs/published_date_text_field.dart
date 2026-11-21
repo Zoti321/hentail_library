@@ -130,43 +130,27 @@ class _PublishedDateTextFieldState extends State<PublishedDateTextField> {
 
     return CompositedTransformTarget(
       link: _layerLink,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          OutlinedTextField(
-            label: widget.label,
-            controller: _controller,
-            focusNode: _focusNode,
-            hintText: 'yyyy-MM-dd',
-            onSubmitted: (_) => _normalizeInput(),
-            keyboardType: TextInputType.datetime,
-            onChanged: _handleTextChanged,
-            errorText: widget.errorText,
-            showClearButton: true,
-            clearButtonSemanticsLabel: MaterialLocalizations.of(context)
-                .clearButtonTooltip,
-            trailing: M3ETextFieldAffordance(
-              icon: _pickerOpen
-                  ? Symbols.calendar_month
-                  : Symbols.calendar_today,
-              color: _pickerOpen
-                  ? scheme.onSecondaryContainer
-                  : scheme.onSurfaceVariant,
-              iconSize: iconSize,
-              semanticLabel: MaterialLocalizations.of(context)
-                  .datePickerHelpText,
-              onPressed: _openPicker,
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsetsDirectional.only(start: 16, top: 4),
-            child: Text(
-              'yyyy-MM-dd',
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-          ),
-        ],
+      child: OutlinedTextField(
+        label: widget.label,
+        controller: _controller,
+        focusNode: _focusNode,
+        onSubmitted: (_) => _normalizeInput(),
+        keyboardType: TextInputType.datetime,
+        onChanged: _handleTextChanged,
+        errorText: widget.errorText,
+        showClearButton: true,
+        clearButtonSemanticsLabel: MaterialLocalizations.of(
+          context,
+        ).clearButtonTooltip,
+        trailing: M3ETextFieldAffordance(
+          icon: _pickerOpen ? Symbols.calendar_month : Symbols.calendar_today,
+          color: _pickerOpen
+              ? scheme.onSecondaryContainer
+              : scheme.onSurfaceVariant,
+          iconSize: iconSize,
+          semanticLabel: MaterialLocalizations.of(context).datePickerHelpText,
+          onPressed: _openPicker,
+        ),
       ),
     );
   }

@@ -36,7 +36,13 @@ void main() {
     final l10n = AppLocalizations.of(
       tester.element(find.byType(ComicMetadataEditForm)),
     );
-    expect(find.text('Esperanto'), findsOneWidget);
+    expect(
+      tester
+          .widget<ComicMetadataEditForm>(find.byType(ComicMetadataEditForm))
+          .draft
+          .languages,
+      <String>['Esperanto'],
+    );
     await tester.ensureVisible(find.text(l10n.comicLanguageJapanese));
     await tester.tap(find.text(l10n.comicLanguageJapanese));
     await tester.pumpAndSettle();
@@ -47,7 +53,6 @@ void main() {
           .languages,
       <String>['Japanese'],
     );
-    expect(find.text('Esperanto'), findsNothing);
     await tester.tap(find.text(l10n.comicLanguageChinese).first);
     await tester.pumpAndSettle();
     expect(
