@@ -15,6 +15,8 @@ typedef ReadingPreferencesRecord = ({
   String pageReadingDirectionId,
   String autoPlayModeId,
   int autoPlayIntervalSeconds,
+  int webtoonSideMarginPercent,
+  bool webtoonPageGapEnabled,
 });
 
 /// 阅读偏好落盘键与值域（`app_setting_json` 扁平字段，`version` 不变）。
@@ -82,9 +84,20 @@ abstract final class ReadingPreferenceSchema {
   static const int minAutoPlayIntervalSeconds = 1;
   static const int maxAutoPlayIntervalSeconds = 60;
 
+  /// 条漫侧边留白：两侧合计占视口宽度百分比。
+  static const int defaultWebtoonSideMarginPercent = 0;
+  static const int maxWebtoonSideMarginPercent = 25;
+
+  /// 条漫页间空隙（默认关闭）。
+  static const bool defaultWebtoonPageGapEnabled = false;
+
   /// 自动播放间隔归一化：clamp 到 `[min, max]`。
   static int clampAutoPlayIntervalSeconds(int seconds) =>
       seconds.clamp(minAutoPlayIntervalSeconds, maxAutoPlayIntervalSeconds);
+
+  /// 条漫侧边留白归一化：clamp 到 `[0, max]`。
+  static int clampWebtoonSideMarginPercent(int value) =>
+      value.clamp(0, maxWebtoonSideMarginPercent);
 
   // ---- 字符串规范化（纯函数，不解析领域枚举）----
 

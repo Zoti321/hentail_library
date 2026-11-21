@@ -31,6 +31,11 @@ abstract final class ReadingPreferencesAcl {
             ReadingPreferenceSchema.clampAutoPlayIntervalSeconds(
               record.autoPlayIntervalSeconds,
             ),
+        webtoonSideMarginPercent:
+            ReadingPreferenceSchema.clampWebtoonSideMarginPercent(
+              record.webtoonSideMarginPercent,
+            ),
+        webtoonPageGapEnabled: record.webtoonPageGapEnabled,
       ),
       unknownIds: unknownIds,
     );
@@ -65,6 +70,8 @@ abstract final class ReadingPreferencesAcl {
         AutoPlayMode.seriesLoop => ReadingPreferenceSchema.autoPlaySeriesLoopId,
       },
       autoPlayIntervalSeconds: value.autoPlayIntervalSeconds,
+      webtoonSideMarginPercent: value.webtoonSideMarginPercent,
+      webtoonPageGapEnabled: value.webtoonPageGapEnabled,
     );
   }
 

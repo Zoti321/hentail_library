@@ -99,6 +99,7 @@ void main() {
 
       final M3ESlider slider = tester.widget(find.byType(M3ESlider));
       expect(slider.wavy, isFalse);
+      expect(slider.divisions, 19);
     });
 
     testWidgets('uses wavy slider with interval wavelength when autoplay on', (
@@ -121,6 +122,25 @@ void main() {
       expect(slider.wavy, isTrue);
       expect(slider.wavelength, readerAutoPlaySliderWavelength(8));
       expect(slider.amplitude, 1);
+      expect(slider.divisions, 19);
+    });
+
+    testWidgets('divisions is null when totalPages <= 1', (
+      WidgetTester tester,
+    ) async {
+      await pumpApp(
+        tester,
+        home: Scaffold(
+          body: ReaderPageProgress(
+            currentPage: 1,
+            totalPages: 1,
+            onPageChanged: (_) {},
+          ),
+        ),
+      );
+
+      final M3ESlider slider = tester.widget(find.byType(M3ESlider));
+      expect(slider.divisions, isNull);
     });
   });
 }

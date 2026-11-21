@@ -17,6 +17,14 @@ void main() {
         setting.pageReadingDirectionId,
         ReadingPreferenceSchema.defaultPageReadingDirectionId,
       );
+      expect(
+        setting.webtoonSideMarginPercent,
+        ReadingPreferenceSchema.defaultWebtoonSideMarginPercent,
+      );
+      expect(
+        setting.webtoonPageGapEnabled,
+        ReadingPreferenceSchema.defaultWebtoonPageGapEnabled,
+      );
     });
 
     test('legacy webtoonZoomMode migrates to zoomMode', () {
@@ -24,6 +32,13 @@ void main() {
         'webtoonZoomMode': ReadingPreferenceSchema.zoomOriginalSizeId,
       });
       expect(setting.zoomModeId, ReadingPreferenceSchema.zoomOriginalSizeId);
+    });
+
+    test('legacy webtoonMarginPercent migrates and clamps', () {
+      final AppSetting setting = AppSetting.fromJson(<String, dynamic>{
+        'webtoonMarginPercent': 40,
+      });
+      expect(setting.webtoonSideMarginPercent, 25);
     });
 
     test('setZoomModeId persists and reloads', () async {
@@ -79,6 +94,56 @@ void main() {
         loaded.pageReadingDirectionId,
         ReadingPreferenceSchema.pageReadingDirectionRtlId,
       );
+    });
+
+    test('setWebtoonSideMarginPercent persists and reloads', () async {
+      final MemoryAppSettingRepository repo = MemoryAppSettingRepository(
+        roundTripJsonOnSave: true,
+      );
+      ProviderContainer create() => ProviderContainer(
+        overrides: <Override>[
+          appSettingRepositoryProvider.overrideWithValue(repo),
+        ],
+      );
+
+      final ProviderContainer container = create();
+      addTearDown(container.dispose);
+
+      await container.read(settingsProvider.future);
+      await container
+          .read(readingPreferencesControllerProvider)
+          .setWebtoonSideMarginPercent(12);
+
+      final ProviderContainer reloaded = create();
+      addTearDown(reloaded.dispose);
+
+      final AppSetting loaded = await reloaded.read(settingsProvider.future);
+      expect(loaded.webtoonSideMarginPercent, 12);
+    });
+
+    test('setWebtoonPageGapEnabled persists and reloads', () async {
+      final MemoryAppSettingRepository repo = MemoryAppSettingRepository(
+        roundTripJsonOnSave: true,
+      );
+      ProviderContainer create() => ProviderContainer(
+        overrides: <Override>[
+          appSettingRepositoryProvider.overrideWithValue(repo),
+        ],
+      );
+
+      final ProviderContainer container = create();
+      addTearDown(container.dispose);
+
+      await container.read(settingsProvider.future);
+      await container
+          .read(readingPreferencesControllerProvider)
+          .setWebtoonPageGapEnabled(true);
+
+      final ProviderContainer reloaded = create();
+      addTearDown(reloaded.dispose);
+
+      final AppSetting loaded = await reloaded.read(settingsProvider.future);
+      expect(loaded.webtoonPageGapEnabled, isTrue);
     });
   });
 }

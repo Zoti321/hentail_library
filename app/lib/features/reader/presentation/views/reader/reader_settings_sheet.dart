@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:hentai_library/features/app_settings/public/providers/app_settings_providers.dart';
+import 'package:hentai_library/features/app_settings/public/reading_preferences_schema.dart';
 import 'package:hentai_library/features/reader/application/reading_preferences_acl.dart';
 import 'package:hentai_library/features/reader/domain/auto_play_interval.dart';
 import 'package:hentai_library/features/reader/domain/auto_play_mode.dart';
@@ -60,6 +61,7 @@ class _ReaderSettingsBody extends ConsumerWidget {
     final PagedLayout pagedLayout = mode.pagedLayout ?? PagedLayout.single;
     final int interval = prefs.autoPlayIntervalSeconds;
     final bool showPagedOptions = category == ReaderModeCategory.paged;
+    final bool showWebtoonOptions = category == ReaderModeCategory.webtoon;
     final AutoPlayMode selectedAutoPlay =
         autoPlayOptions.contains(prefs.autoPlayMode)
         ? prefs.autoPlayMode
@@ -114,6 +116,26 @@ class _ReaderSettingsBody extends ConsumerWidget {
             },
           ),
         ),
+        if (showWebtoonOptions) ...<Widget>[
+          SizedBox(height: spacing.lg),
+          _ReaderSettingSection(
+            title: l10n.readerSettingsWebtoonOptions,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                _WebtoonSideMarginSlider(
+                  percent: prefs.webtoonSideMarginPercent,
+                  onCommit: controller.setWebtoonSideMarginPercent,
+                ),
+                SizedBox(height: spacing.md),
+                _WebtoonPageGapRow(
+                  enabled: prefs.webtoonPageGapEnabled,
+                  onChanged: controller.setWebtoonPageGapEnabled,
+                ),
+              ],
+            ),
+          ),
+        ],
         if (showPagedOptions) ...<Widget>[
           SizedBox(height: spacing.lg),
           _ReaderSettingSection(
@@ -315,6 +337,118 @@ class _AutoPlayIntervalRow extends StatelessWidget {
           ),
         ),
         IconButton(icon: const Icon(Symbols.add), onPressed: onIncrement),
+      ],
+    );
+  }
+}
+
+class _WebtoonSideMarginSlider extends StatefulWidget {
+  const _WebtoonSideMarginSlider({
+    required this.percent,
+    required this.onCommit,
+  });
+
+  final int percent;
+  final Future<void> Function(int percent) onCommit;
+
+  @override
+  State<_WebtoonSideMarginSlider> createState() =>
+      _WebtoonSideMarginSliderState();
+}
+
+class _WebtoonSideMarginSliderState extends State<_WebtoonSideMarginSlider> {
+  double? _dragValue;
+
+  @override
+  void didUpdateWidget(covariant _WebtoonSideMarginSlider oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.percent != widget.percent) {
+      _dragValue = null;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = context.l10n;
+    final M3EThemeData m3e = M3ETheme.of(context);
+    final int display = (_dragValue ?? widget.percent.toDouble())
+        .round()
+        .clamp(0, ReadingPreferenceSchema.maxWebtoonSideMarginPercent);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        Row(
+          children: <Widget>[
+            Expanded(
+              child: Text(
+                l10n.readerSettingsSideMargin,
+                style: m3e.typeScale.bodyLarge.copyWith(
+                  color: m3e.colorScheme.onSurface,
+                ),
+              ),
+            ),
+            Text(
+              l10n.readerSettingsMarginPercent(display),
+              style: m3e.typeScale.bodyLarge.copyWith(
+                color: m3e.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ],
+        ),
+        SizedBox(height: m3e.spacing.sm),
+        M3ESlider(
+          value: display.toDouble(),
+          min: 0,
+          max: ReadingPreferenceSchema.maxWebtoonSideMarginPercent.toDouble(),
+          divisions: ReadingPreferenceSchema.maxWebtoonSideMarginPercent,
+          haptic: M3EHapticFeedback.light,
+          onChanged: (double value) {
+            setState(() => _dragValue = value);
+          },
+          onChangeEnd: (double value) {
+            final double resolved = _dragValue ?? value;
+            setState(() => _dragValue = null);
+            unawaited(
+              widget.onCommit(
+                ReadingPreferenceSchema.clampWebtoonSideMarginPercent(
+                  resolved.round(),
+                ),
+              ),
+            );
+          },
+        ),
+      ],
+    );
+  }
+}
+
+class _WebtoonPageGapRow extends StatelessWidget {
+  const _WebtoonPageGapRow({
+    required this.enabled,
+    required this.onChanged,
+  });
+
+  final bool enabled;
+  final Future<void> Function(bool value) onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = context.l10n;
+    final M3EThemeData m3e = M3ETheme.of(context);
+    return Row(
+      children: <Widget>[
+        Expanded(
+          child: Text(
+            l10n.readerSettingsPageGap,
+            style: m3e.typeScale.bodyLarge.copyWith(
+              color: m3e.colorScheme.onSurface,
+            ),
+          ),
+        ),
+        M3ESwitch(
+          value: enabled,
+          onChanged: (bool value) => unawaited(onChanged(value)),
+        ),
       ],
     );
   }

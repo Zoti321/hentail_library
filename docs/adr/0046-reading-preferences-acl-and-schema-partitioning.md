@@ -138,3 +138,9 @@ setAutoPlayIntervalSeconds(int seconds)
 - 新增 `pageReadingDirectionId`（`ltr` / `rtl`，默认 `ltr`），仅翻页族消费。
 
 Controller 对应改为 `setZoomModeId` / `setPageReadingDirectionId`；不再提供 `setWebtoonMarginPercent`。
+
+## 实现修订（条漫留白与页间空隙）
+
+- 新增 `webtoonSideMarginPercent`（默认 `0`，clamp `[0, 25]`；旧键 `webtoonMarginPercent` 迁移时 clamp 后拷贝）。
+- 新增 `webtoonPageGapEnabled`（默认 `false`）。
+- Controller：`setWebtoonSideMarginPercent` / `setWebtoonPageGapEnabled`。

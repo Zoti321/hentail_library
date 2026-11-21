@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hentai_library/l10n/app_localizations.dart';
 import 'package:hentai_library/shared/ui/l10n/app_localizations_x.dart';
 import 'package:hentai_library/features/app_settings/public/providers/app_settings_providers.dart';
+import 'package:hentai_library/features/app_settings/public/reading_preferences_schema.dart';
 import 'package:hentai_library/features/reader/domain/auto_play_interval.dart';
 import 'package:hentai_library/features/reader/domain/auto_play_mode.dart';
 import 'package:hentai_library/features/reader/domain/reading_mode.dart';
@@ -13,6 +14,7 @@ import 'package:hentai_library/features/reader/presentation/l10n/reading_prefere
 import 'package:hentai_library/features/reader/application/reading_preferences_acl.dart';
 import 'package:hentai_library/features/reader/presentation/providers/reading_preferences_providers.dart';
 import 'package:hentai_library/design-system/design_system.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
 /// 设置页「阅读」分类的分区（owner = `reader`，ADR-0046 §6）。
@@ -30,6 +32,7 @@ List<Widget> readerSettingsSections(BuildContext context) {
       tiles: <Widget>[_ZoomModeTile()],
     ),
     _PagedOnlySections(),
+    _WebtoonOnlySections(),
   ];
 }
 
@@ -69,6 +72,15 @@ class _PagedOptionsSectionTitle extends StatelessWidget {
   }
 }
 
+class _WebtoonOptionsSectionTitle extends StatelessWidget {
+  const _WebtoonOptionsSectionTitle();
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(context.l10n.readerSettingsWebtoonOptions);
+  }
+}
+
 /// 翻页独有分区：当前为条漫时不占位。
 class _PagedOnlySections extends ConsumerWidget {
   const _PagedOnlySections();
@@ -95,6 +107,27 @@ class _PagedOnlySections extends ConsumerWidget {
           tiles: <Widget>[_PagedLayoutTile(), _PageReadingDirectionTile()],
         ),
       ],
+    );
+  }
+}
+
+/// 条漫独有分区：当前为翻页时不占位。
+class _WebtoonOnlySections extends ConsumerWidget {
+  const _WebtoonOnlySections();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final ReaderModeCategory category = ref.watch(
+      readingPreferencesProvider.select(
+        (ReadingPreferences p) => p.readingMode.category,
+      ),
+    );
+    if (category != ReaderModeCategory.webtoon) {
+      return const SizedBox.shrink();
+    }
+    return const SettingsSection(
+      title: _WebtoonOptionsSectionTitle(),
+      tiles: <Widget>[_WebtoonSideMarginTile(), _WebtoonPageGapTile()],
     );
   }
 }
@@ -328,6 +361,91 @@ class _AutoPlayIntervalTile extends ConsumerWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _WebtoonSideMarginTile extends ConsumerStatefulWidget {
+  const _WebtoonSideMarginTile();
+
+  @override
+  ConsumerState<_WebtoonSideMarginTile> createState() =>
+      _WebtoonSideMarginTileState();
+}
+
+class _WebtoonSideMarginTileState
+    extends ConsumerState<_WebtoonSideMarginTile> {
+  double? _dragValue;
+  int? _lastSyncedPercent;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = context.l10n;
+    final int percent = ref.watch(
+      readingPreferencesProvider.select(
+        (ReadingPreferences p) => p.webtoonSideMarginPercent,
+      ),
+    );
+    if (_lastSyncedPercent != percent) {
+      _lastSyncedPercent = percent;
+      _dragValue = null;
+    }
+    final int display = (_dragValue ?? percent.toDouble())
+        .round()
+        .clamp(0, ReadingPreferenceSchema.maxWebtoonSideMarginPercent);
+    return SettingsNavigationTile(
+      leading: Symbols.space_dashboard,
+      title: Text(l10n.readerSettingsSideMargin),
+      value: Text(l10n.readerSettingsMarginPercent(display)),
+      description: M3ESlider(
+        value: display.toDouble(),
+        min: 0,
+        max: ReadingPreferenceSchema.maxWebtoonSideMarginPercent.toDouble(),
+        divisions: ReadingPreferenceSchema.maxWebtoonSideMarginPercent,
+        haptic: M3EHapticFeedback.light,
+        onChanged: (double value) {
+          setState(() => _dragValue = value);
+        },
+        onChangeEnd: (double value) {
+          final double resolved = _dragValue ?? value;
+          setState(() => _dragValue = null);
+          unawaited(
+            ref
+                .read(readingPreferencesControllerProvider)
+                .setWebtoonSideMarginPercent(
+                  ReadingPreferenceSchema.clampWebtoonSideMarginPercent(
+                    resolved.round(),
+                  ),
+                ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _WebtoonPageGapTile extends ConsumerWidget {
+  const _WebtoonPageGapTile();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final AppLocalizations l10n = context.l10n;
+    final bool enabled = ref.watch(
+      readingPreferencesProvider.select(
+        (ReadingPreferences p) => p.webtoonPageGapEnabled,
+      ),
+    );
+    return SettingsSwitchTile(
+      leading: Symbols.view_agenda,
+      title: Text(l10n.readerSettingsPageGap),
+      value: enabled,
+      onChanged: (bool value) {
+        unawaited(
+          ref
+              .read(readingPreferencesControllerProvider)
+              .setWebtoonPageGapEnabled(value),
+        );
+      },
     );
   }
 }

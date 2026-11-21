@@ -172,6 +172,22 @@ class SettingsNotifier extends _$SettingsNotifier {
     await _saveSettings(newSetting, rollbackOnError: false);
   }
 
+  Future<void> setWebtoonSideMarginPercent(int value) async {
+    final AppSetting? current = state.asData?.value;
+    if (current == null) return;
+    final AppSetting newSetting = current.withWebtoonSideMarginPercent(value);
+    await _saveSettings(newSetting, rollbackOnError: false);
+  }
+
+  Future<void> setWebtoonPageGapEnabled(bool value) async {
+    final AppSetting? current = state.asData?.value;
+    if (current == null) return;
+    final AppSetting newSetting = current.copyWith(
+      webtoonPageGapEnabled: value,
+    );
+    await _saveSettings(newSetting, rollbackOnError: false);
+  }
+
   Future<void> setDesktopSidebarExpanded(bool value) async {
     final AppSetting? current = state.asData?.value;
     if (current == null) return;

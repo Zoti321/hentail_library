@@ -89,8 +89,11 @@ class ContinuousVerticalViewport extends HookConsumerWidget {
       readingPreferencesProvider,
     );
     final ReaderZoomMode zoomMode = displayPrefs.zoomMode;
+    final int sideMarginPercent = displayPrefs.webtoonSideMarginPercent;
+    final bool pageGapEnabled = displayPrefs.webtoonPageGapEnabled;
     final double slotLogicalWidth = readerContinuousSlotLogicalWidth(
       viewportSize.width,
+      marginPercent: sideMarginPercent,
     );
 
     void executeScrollToIndex(int targetIndexOneBased) {
@@ -270,12 +273,19 @@ class ContinuousVerticalViewport extends HookConsumerWidget {
           enableCrossfade: false,
           fit: readerZoomBoxFit(zoomMode),
         );
-        return ReaderZoomContinuousItem(
+        final Widget item = ReaderZoomContinuousItem(
           mode: zoomMode,
-          viewportWidth: viewportSize.width,
+          viewportWidth: slotLogicalWidth,
           viewportHeight: viewportSize.height,
           aspectRatio: resolvedAspect,
           child: image,
+        );
+        if (!pageGapEnabled || index >= imageList.length - 1) {
+          return item;
+        }
+        return Padding(
+          padding: const EdgeInsets.only(bottom: kReaderWebtoonPageGap),
+          child: item,
         );
       },
     );

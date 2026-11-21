@@ -1671,6 +1671,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get readerSettingsPagedOptions => '翻页模式';
 
   @override
+  String get readerSettingsWebtoonOptions => '条漫模式';
+
+  @override
   String get readerSettingsZoomMode => '缩放模式';
 
   @override
@@ -1678,6 +1681,17 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get readerSettingsPageDirection => '翻页方向';
+
+  @override
+  String get readerSettingsSideMargin => '侧边留白';
+
+  @override
+  String get readerSettingsPageGap => '页间空隙';
+
+  @override
+  String readerSettingsMarginPercent(int percent) {
+    return '$percent%';
+  }
 
   @override
   String get readingModeCategoryPaged => '翻页';

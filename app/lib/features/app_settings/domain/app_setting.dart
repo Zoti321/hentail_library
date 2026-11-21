@@ -61,6 +61,14 @@ abstract class AppSetting with _$AppSetting {
     @Default(ReadingPreferenceSchema.defaultAutoPlayModeId)
     @JsonKey(name: 'autoPlayMode')
     String autoPlayModeId,
+
+    /// 条漫侧边留白（两侧合计占视口宽百分比）。
+    @Default(ReadingPreferenceSchema.defaultWebtoonSideMarginPercent)
+    int webtoonSideMarginPercent,
+
+    /// 条漫页间空隙。
+    @Default(ReadingPreferenceSchema.defaultWebtoonPageGapEnabled)
+    bool webtoonPageGapEnabled,
     @Default(true) bool desktopSidebarExpanded,
 
     /// 启动时是否自动检查应用更新。
@@ -95,12 +103,16 @@ abstract class AppSetting with _$AppSetting {
       _$AppSettingFromJson(migrateAppSettingJson(json))
           .withNormalizedReaderPreferences();
 
-  /// 阅读器相关数值字段归一化（自动播放间隔 clamp）。
+  /// 阅读器相关数值字段归一化（自动播放间隔 / 条漫留白 clamp）。
   AppSetting withNormalizedReaderPreferences() {
     return copyWith(
       readerAutoPlayIntervalSeconds:
           ReadingPreferenceSchema.clampAutoPlayIntervalSeconds(
             readerAutoPlayIntervalSeconds,
+          ),
+      webtoonSideMarginPercent:
+          ReadingPreferenceSchema.clampWebtoonSideMarginPercent(
+            webtoonSideMarginPercent,
           ),
     );
   }
@@ -109,6 +121,13 @@ abstract class AppSetting with _$AppSetting {
     return copyWith(
       readerAutoPlayIntervalSeconds:
           ReadingPreferenceSchema.clampAutoPlayIntervalSeconds(value),
+    );
+  }
+
+  AppSetting withWebtoonSideMarginPercent(int value) {
+    return copyWith(
+      webtoonSideMarginPercent:
+          ReadingPreferenceSchema.clampWebtoonSideMarginPercent(value),
     );
   }
 

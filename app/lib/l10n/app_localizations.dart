@@ -3092,6 +3092,12 @@ abstract class AppLocalizations {
   /// **'翻页模式'**
   String get readerSettingsPagedOptions;
 
+  /// No description provided for @readerSettingsWebtoonOptions.
+  ///
+  /// In zh, this message translates to:
+  /// **'条漫模式'**
+  String get readerSettingsWebtoonOptions;
+
   /// No description provided for @readerSettingsZoomMode.
   ///
   /// In zh, this message translates to:
@@ -3109,6 +3115,24 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'翻页方向'**
   String get readerSettingsPageDirection;
+
+  /// No description provided for @readerSettingsSideMargin.
+  ///
+  /// In zh, this message translates to:
+  /// **'侧边留白'**
+  String get readerSettingsSideMargin;
+
+  /// No description provided for @readerSettingsPageGap.
+  ///
+  /// In zh, this message translates to:
+  /// **'页间空隙'**
+  String get readerSettingsPageGap;
+
+  /// No description provided for @readerSettingsMarginPercent.
+  ///
+  /// In zh, this message translates to:
+  /// **'{percent}%'**
+  String readerSettingsMarginPercent(int percent);
 
   /// No description provided for @readingModeCategoryPaged.
   ///

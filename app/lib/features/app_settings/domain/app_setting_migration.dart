@@ -39,6 +39,18 @@ Map<String, dynamic> migrateAppSettingJson(Map<String, dynamic> json) {
   migrated.remove('autoScan');
   migrated.remove('enabledFormatGroups');
   migrated.remove('libraryCatalogSortFlipEnabled');
+  // Legacy key `webtoonMarginPercent` → `webtoonSideMarginPercent` (clamp 0–25).
+  if (!migrated.containsKey('webtoonSideMarginPercent') &&
+      migrated.containsKey('webtoonMarginPercent')) {
+    final Object? raw = migrated['webtoonMarginPercent'];
+    if (raw is int) {
+      migrated['webtoonSideMarginPercent'] =
+          ReadingPreferenceSchema.clampWebtoonSideMarginPercent(raw);
+    } else if (raw is num) {
+      migrated['webtoonSideMarginPercent'] =
+          ReadingPreferenceSchema.clampWebtoonSideMarginPercent(raw.toInt());
+    }
+  }
   migrated.remove('webtoonMarginPercent');
   migrated.remove('webtoonZoomMode');
   migrated.putIfAbsent(

@@ -1772,6 +1772,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get readerSettingsPagedOptions => 'Paged mode';
 
   @override
+  String get readerSettingsWebtoonOptions => 'Vertical mode';
+
+  @override
   String get readerSettingsZoomMode => 'Zoom mode';
 
   @override
@@ -1779,6 +1782,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get readerSettingsPageDirection => 'Reading direction';
+
+  @override
+  String get readerSettingsSideMargin => 'Side margins';
+
+  @override
+  String get readerSettingsPageGap => 'Page gap';
+
+  @override
+  String readerSettingsMarginPercent(int percent) {
+    return '$percent%';
+  }
 
   @override
   String get readingModeCategoryPaged => 'Paged';

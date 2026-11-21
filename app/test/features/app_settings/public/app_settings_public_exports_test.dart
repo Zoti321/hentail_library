@@ -35,5 +35,13 @@ void main() {
       record.autoPlayModeId,
       ReadingPreferenceSchema.defaultAutoPlayModeId,
     );
+    expect(
+      record.webtoonSideMarginPercent,
+      ReadingPreferenceSchema.defaultWebtoonSideMarginPercent,
+    );
+    expect(
+      record.webtoonPageGapEnabled,
+      ReadingPreferenceSchema.defaultWebtoonPageGapEnabled,
+    );
   });
 }

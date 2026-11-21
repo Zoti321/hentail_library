@@ -847,9 +847,20 @@
   "autoPlayModeSeriesOnce": "系列一次",
   "autoPlayModeSeriesLoop": "系列循环",
   "readerSettingsPagedOptions": "翻页模式",
+  "readerSettingsWebtoonOptions": "条漫模式",
   "readerSettingsZoomMode": "缩放模式",
   "readerSettingsPageLayout": "页面布局",
   "readerSettingsPageDirection": "翻页方向",
+  "readerSettingsSideMargin": "侧边留白",
+  "readerSettingsPageGap": "页间空隙",
+  "readerSettingsMarginPercent": "{percent}%",
+  "@readerSettingsMarginPercent": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
   "readingModeCategoryPaged": "翻页",
   "readingModeCategoryWebtoon": "条漫",
   "readingModePaged": "翻页",

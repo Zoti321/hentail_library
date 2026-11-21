@@ -122,12 +122,15 @@ class _ReaderProgressSlider extends StatelessWidget {
       viewportWidth,
     );
 
+    final int? divisions = safeTotal > 1 ? safeTotal - 1 : null;
+
     if (autoPlayEnabled) {
       return M3ESlider.wavy(
         value: value,
         min: 1,
         // M3E requires a non-empty range even when the slider is disabled.
         max: safeTotal > 1 ? safeTotal.toDouble() : 2,
+        divisions: divisions,
         size: M3ESliderSize.xs,
         trackThickness: trackThickness,
         thumbLength: thumbLength,
@@ -147,6 +150,7 @@ class _ReaderProgressSlider extends StatelessWidget {
       min: 1,
       // M3E requires a non-empty range even when the slider is disabled.
       max: safeTotal > 1 ? safeTotal.toDouble() : 2,
+      divisions: divisions,
       size: M3ESliderSize.xs,
       trackThickness: trackThickness,
       thumbLength: thumbLength,

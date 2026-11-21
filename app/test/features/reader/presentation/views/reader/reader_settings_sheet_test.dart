@@ -63,15 +63,19 @@ void main() {
     expect(find.text('翻页模式'), findsOneWidget);
     expect(find.text('翻页方向'), findsOneWidget);
     expect(find.text('从左到右'), findsOneWidget);
-    expect(find.text('Webtoon 模式'), findsNothing);
+    expect(find.text('条漫模式'), findsNothing);
+    expect(find.text('侧边留白'), findsNothing);
+    expect(find.text('页间空隙'), findsNothing);
     expect(find.text('翻页'), findsWidgets);
     expect(find.text('单页'), findsOneWidget);
     expect(find.text('双页'), findsOneWidget);
     expect(find.text('5 秒'), findsOneWidget);
   });
 
-  testWidgets('webtoon hides paged-only sections', (WidgetTester tester) async {
-    await _pumpSheet(tester);
+  testWidgets('webtoon hides paged-only and shows margin/gap', (
+    WidgetTester tester,
+  ) async {
+    await _pumpSheet(tester, surfaceSize: const Size(600, 1200));
 
     await tester.tap(find.widgetWithText(M3EChip, '条漫'));
     await tester.pumpAndSettle();
@@ -80,6 +84,11 @@ void main() {
     expect(find.text('自动翻页'), findsNothing);
     expect(find.text('翻页模式'), findsNothing);
     expect(find.text('翻页方向'), findsNothing);
+    expect(find.text('条漫模式'), findsOneWidget);
+    expect(find.text('侧边留白'), findsOneWidget);
+    expect(find.text('页间空隙'), findsOneWidget);
+    expect(find.byType(M3ESlider), findsOneWidget);
+    expect(find.byType(M3ESwitch), findsOneWidget);
   });
 
   testWidgets('expanded+ side sheet keeps title and hides close', (

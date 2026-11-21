@@ -195,6 +195,35 @@ List<Widget> labMockSectionsForCategory(
           ],
         ),
       ],
+      if (labState.readingModeLabel == '条漫') ...<Widget>[
+        SettingsSection(
+          title: Text(l10n.readerSettingsWebtoonOptions),
+          tiles: <Widget>[
+            SettingsNavigationTile(
+              leading: Symbols.space_dashboard,
+              title: Text(l10n.readerSettingsSideMargin),
+              value: Text(
+                l10n.readerSettingsMarginPercent(labState.webtoonSideMarginPercent),
+              ),
+              onTap: () {
+                final int next =
+                    labState.webtoonSideMarginPercent >= 25
+                    ? 0
+                    : labState.webtoonSideMarginPercent + 1;
+                onChanged(labState.copyWith(webtoonSideMarginPercent: next));
+              },
+            ),
+            SettingsSwitchTile(
+              leading: Symbols.view_agenda,
+              title: Text(l10n.readerSettingsPageGap),
+              value: labState.webtoonPageGapEnabled,
+              onChanged: (bool value) {
+                onChanged(labState.copyWith(webtoonPageGapEnabled: value));
+              },
+            ),
+          ],
+        ),
+      ],
     ],
     SettingsCategory.metadataBackup => <Widget>[
       SettingsSection(
@@ -297,6 +326,8 @@ class SettingsLabState {
     this.pagedLayoutLabel = '单页',
     this.zoomModeLabel = '适应屏幕',
     this.pageDirectionLabel = '从左到右',
+    this.webtoonSideMarginPercent = 0,
+    this.webtoonPageGapEnabled = false,
     this.healthyMode = false,
   });
 
@@ -309,6 +340,8 @@ class SettingsLabState {
   final String pagedLayoutLabel;
   final String zoomModeLabel;
   final String pageDirectionLabel;
+  final int webtoonSideMarginPercent;
+  final bool webtoonPageGapEnabled;
   final bool healthyMode;
 
   SettingsLabState copyWith({
@@ -321,6 +354,8 @@ class SettingsLabState {
     String? pagedLayoutLabel,
     String? zoomModeLabel,
     String? pageDirectionLabel,
+    int? webtoonSideMarginPercent,
+    bool? webtoonPageGapEnabled,
     bool? healthyMode,
   }) {
     return SettingsLabState(
@@ -334,6 +369,10 @@ class SettingsLabState {
       pagedLayoutLabel: pagedLayoutLabel ?? this.pagedLayoutLabel,
       zoomModeLabel: zoomModeLabel ?? this.zoomModeLabel,
       pageDirectionLabel: pageDirectionLabel ?? this.pageDirectionLabel,
+      webtoonSideMarginPercent:
+          webtoonSideMarginPercent ?? this.webtoonSideMarginPercent,
+      webtoonPageGapEnabled:
+          webtoonPageGapEnabled ?? this.webtoonPageGapEnabled,
       healthyMode: healthyMode ?? this.healthyMode,
     );
   }

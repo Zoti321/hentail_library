@@ -845,9 +845,20 @@
   "autoPlayModeSeriesOnce": "Series once",
   "autoPlayModeSeriesLoop": "Series loop",
   "readerSettingsPagedOptions": "Paged mode",
+  "readerSettingsWebtoonOptions": "Vertical mode",
   "readerSettingsZoomMode": "Zoom mode",
   "readerSettingsPageLayout": "Page layout",
   "readerSettingsPageDirection": "Reading direction",
+  "readerSettingsSideMargin": "Side margins",
+  "readerSettingsPageGap": "Page gap",
+  "readerSettingsMarginPercent": "{percent}%",
+  "@readerSettingsMarginPercent": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
   "readingModeCategoryPaged": "Paged",
   "readingModeCategoryWebtoon": "Vertical",
   "readingModePaged": "Paged",

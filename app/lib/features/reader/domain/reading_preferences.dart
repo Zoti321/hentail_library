@@ -1,3 +1,5 @@
+import 'package:hentai_library/features/app_settings/public/reading_preferences_schema.dart';
+
 import 'auto_play_interval.dart';
 import 'auto_play_mode.dart';
 import 'reading_mode.dart';
@@ -13,6 +15,8 @@ class ReadingPreferences {
     required this.pageReadingDirection,
     required this.autoPlayMode,
     required this.autoPlayIntervalSeconds,
+    required this.webtoonSideMarginPercent,
+    required this.webtoonPageGapEnabled,
   });
 
   /// 全默认值（`app_settings` 尚未加载时的兜底）。
@@ -21,13 +25,19 @@ class ReadingPreferences {
       zoomMode = kDefaultReaderZoomMode,
       pageReadingDirection = kDefaultPageReadingDirection,
       autoPlayMode = kDefaultAutoPlayMode,
-      autoPlayIntervalSeconds = kReaderAutoPlayIntervalDefault;
+      autoPlayIntervalSeconds = kReaderAutoPlayIntervalDefault,
+      webtoonSideMarginPercent =
+          ReadingPreferenceSchema.defaultWebtoonSideMarginPercent,
+      webtoonPageGapEnabled =
+          ReadingPreferenceSchema.defaultWebtoonPageGapEnabled;
 
   final ReadingMode readingMode;
   final ReaderZoomMode zoomMode;
   final PageReadingDirection pageReadingDirection;
   final AutoPlayMode autoPlayMode;
   final int autoPlayIntervalSeconds;
+  final int webtoonSideMarginPercent;
+  final bool webtoonPageGapEnabled;
 
   ReadingPreferences copyWith({
     ReadingMode? readingMode,
@@ -35,6 +45,8 @@ class ReadingPreferences {
     PageReadingDirection? pageReadingDirection,
     AutoPlayMode? autoPlayMode,
     int? autoPlayIntervalSeconds,
+    int? webtoonSideMarginPercent,
+    bool? webtoonPageGapEnabled,
   }) {
     return ReadingPreferences(
       readingMode: readingMode ?? this.readingMode,
@@ -44,6 +56,10 @@ class ReadingPreferences {
       autoPlayMode: autoPlayMode ?? this.autoPlayMode,
       autoPlayIntervalSeconds:
           autoPlayIntervalSeconds ?? this.autoPlayIntervalSeconds,
+      webtoonSideMarginPercent:
+          webtoonSideMarginPercent ?? this.webtoonSideMarginPercent,
+      webtoonPageGapEnabled:
+          webtoonPageGapEnabled ?? this.webtoonPageGapEnabled,
     );
   }
 
@@ -54,7 +70,9 @@ class ReadingPreferences {
         other.zoomMode == zoomMode &&
         other.pageReadingDirection == pageReadingDirection &&
         other.autoPlayMode == autoPlayMode &&
-        other.autoPlayIntervalSeconds == autoPlayIntervalSeconds;
+        other.autoPlayIntervalSeconds == autoPlayIntervalSeconds &&
+        other.webtoonSideMarginPercent == webtoonSideMarginPercent &&
+        other.webtoonPageGapEnabled == webtoonPageGapEnabled;
   }
 
   @override
@@ -64,6 +82,8 @@ class ReadingPreferences {
     pageReadingDirection,
     autoPlayMode,
     autoPlayIntervalSeconds,
+    webtoonSideMarginPercent,
+    webtoonPageGapEnabled,
   );
 
   @override
@@ -72,5 +92,7 @@ class ReadingPreferences {
       'zoomMode: $zoomMode, '
       'pageReadingDirection: $pageReadingDirection, '
       'autoPlayMode: $autoPlayMode, '
-      'autoPlayIntervalSeconds: $autoPlayIntervalSeconds)';
+      'autoPlayIntervalSeconds: $autoPlayIntervalSeconds, '
+      'webtoonSideMarginPercent: $webtoonSideMarginPercent, '
+      'webtoonPageGapEnabled: $webtoonPageGapEnabled)';
 }

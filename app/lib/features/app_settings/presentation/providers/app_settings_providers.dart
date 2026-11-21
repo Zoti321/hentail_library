@@ -25,6 +25,8 @@ ReadingPreferencesRecord readingPreferencesRecordOf(AppSetting setting) {
     pageReadingDirectionId: setting.pageReadingDirectionId,
     autoPlayModeId: setting.autoPlayModeId,
     autoPlayIntervalSeconds: setting.readerAutoPlayIntervalSeconds,
+    webtoonSideMarginPercent: setting.webtoonSideMarginPercent,
+    webtoonPageGapEnabled: setting.webtoonPageGapEnabled,
   );
 }
 
@@ -55,4 +57,10 @@ final class ReadingPreferencesController {
 
   Future<void> setAutoPlayIntervalSeconds(int seconds) =>
       _settings.setReaderAutoPlayIntervalSeconds(seconds);
+
+  Future<void> setWebtoonSideMarginPercent(int percent) =>
+      _settings.setWebtoonSideMarginPercent(percent);
+
+  Future<void> setWebtoonPageGapEnabled(bool enabled) =>
+      _settings.setWebtoonPageGapEnabled(enabled);
 }
