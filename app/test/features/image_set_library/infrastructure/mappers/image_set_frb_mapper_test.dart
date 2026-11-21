@@ -6,14 +6,12 @@ import 'package:hentai_library/src/rust/api/image_set.dart' as rust;
 import 'package:test/test.dart';
 
 void main() {
-  test('imageSetLibraryGatesFromFrb maps both flags', () {
+  test('imageSetLibraryGatesFromFrb maps resourceMutation', () {
     const rust.ImageSetLibraryGatesDto dto = rust.ImageSetLibraryGatesDto(
       resourceMutation: true,
-      managedLayout: false,
     );
     final ImageSetLibraryGates gates = imageSetLibraryGatesFromFrb(dto);
     expect(gates.resourceMutation, isTrue);
-    expect(gates.managedLayout, isFalse);
   });
 
   test('imageSetSubmissionFromFrb copies ordered member ids', () {

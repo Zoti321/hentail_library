@@ -140,9 +140,10 @@ Accepted | Superseded by ADR-000N | Deprecated
 | [0059](./0059-single-nightly-dart-test-run.md) | Single nightly Dart test run | Accepted; supersedes ADR-0018 separate nightly UI job |
 | [0060](./0060-page-image-fidelity-source-resolution.md) | Page image fidelity at source resolution | Accepted; decode-size-cap bullet partially superseded by ADR-0065 |
 | [0061](./0061-read-session-capabilities.md) | Multi-source Read session and Capabilities | Accepted; partially supersedes ADR-0005 comicId-only entry wording |
-| [0062](./0062-image-set-discovery-boundary.md) | Image set discovery boundary | Accepted; supersedes first-iteration Library root image set mapping |
+| [0062](./0062-image-set-discovery-boundary.md) | Image set discovery boundary | Superseded by ADR-0068 |
 | [0063](./0063-md3-standard-scheme-variant-and-contrast.md) | MD3 standard scheme variant and contrast | Accepted; partially supersedes ADR-0037 Decision §2 |
-| [0064](./0064-image-set-workspace-and-resource-mutation.md) | Image set workspace and resource mutation | Accepted |
+| [0064](./0064-image-set-workspace-and-resource-mutation.md) | Image set workspace and resource mutation | Accepted; managed-layout / root-archive clauses superseded by ADR-0068 |
 | [0065](./0065-page-image-max-edge-decode-safety.md) | Page image max-edge decode safety | Accepted; supersedes ADR-0060 decode-size-cap bullet |
 | [0066](./0066-image-set-image-dimensions.md) | Image set image dimensions in catalog | Accepted |
 | [0067](./0067-image-set-catalog-cover.md) | Image set catalog cover persistence | Accepted |
+| [0068](./0068-image-set-conformance-and-unclassified.md) | Image set conformance layout and Unclassified resources | Accepted; supersedes ADR-0062 |

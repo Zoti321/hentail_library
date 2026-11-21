@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hentai_library/design-system/design_system.dart';
 import 'package:hentai_library/features/image_set_library/domain/image_set.dart';
-import 'package:hentai_library/features/image_set_library/domain/image_set_catalog_query.dart';
 import 'package:hentai_library/features/image_set_library/domain/image_set_library_gates.dart';
 import 'package:hentai_library/features/image_set_library/presentation/views/image_set_copy_images_action.dart';
 import 'package:hentai_library/features/image_set_library/presentation/views/image_set_detail_mutation_section.dart';
@@ -47,12 +46,10 @@ class ImageSetDetailPage extends ConsumerStatefulWidget {
     super.key,
     required this.libraryId,
     required this.imageSet,
-    this.carrierShape = ImageSetCarrierShape.directory,
   });
 
   final String libraryId;
   final ImageSet imageSet;
-  final ImageSetCarrierShape carrierShape;
 
   @override
   ConsumerState<ImageSetDetailPage> createState() => _ImageSetDetailPageState();
@@ -83,8 +80,7 @@ class _ImageSetDetailPageState extends ConsumerState<ImageSetDetailPage> {
         .watch(imageSetLibraryGatesProvider(widget.libraryId))
         .asData
         ?.value;
-    return gates?.resourceMutation == true &&
-        widget.carrierShape == ImageSetCarrierShape.directory;
+    return gates?.resourceMutation == true;
   }
 
   bool get _canCopyIn => _canMutateDisk;
@@ -508,7 +504,6 @@ class _ImageSetDetailPageState extends ConsumerState<ImageSetDetailPage> {
                 ImageSetDetailMutationSection(
                   libraryId: widget.libraryId,
                   imageSet: _imageSet,
-                  carrierShape: widget.carrierShape,
                 ),
               ],
             ),

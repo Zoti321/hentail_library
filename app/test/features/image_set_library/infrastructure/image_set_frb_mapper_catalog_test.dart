@@ -24,7 +24,6 @@ void main() {
     const ImageSetBrowsePreferences preferences = ImageSetBrowsePreferences(
       authors: ImageSetFacetFilter(any: <String>{'b', 'a'}, unassigned: false),
       tags: ImageSetFacetFilter(unassigned: true),
-      carrierShape: ImageSetCarrierShape.directory,
       requireImages: true,
       sort: ImageSetSortOption(
         field: ImageSetSortField.createdAt,
@@ -40,7 +39,6 @@ void main() {
     expect(filter.libraryId, 'lib-1');
     expect(filter.authors.any, <String>['a', 'b']);
     expect(filter.tags.unassigned, isTrue);
-    expect(filter.carrierShape, rust.ImageSetCarrierShapeDto.directory);
     expect(filter.requireImages, isTrue);
 
     final rust.ImageSetSortOptionDto sort = imageSetSortToFrb(preferences.sort);

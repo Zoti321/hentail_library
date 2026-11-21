@@ -213,38 +213,17 @@ fn copy_in_appends_catalog_and_delete_removes_file() {
 }
 
 #[test]
-fn mutation_refuses_root_archive_sets() {
+fn root_archive_is_not_an_image_set() {
     common::with_global_db(|| {
         let fixture = Fixture::new("mut_archive.sqlite");
         write_cbz(&fixture.root.join("pack.cbz"));
+        write_jpg(&fixture.root.join("album/a.jpg"), b"a");
         fixture.sync();
-        let set_id = fixture.set_id("pack.cbz");
-        fixture.enable_mutation();
-
-        let source = fixture._temp.path().join("extra.jpg");
-        write_jpg(&source, b"x");
-        let err = fixture
+        let sets = fixture
             .runtime
-            .block_on(copy_images_into_image_set(
-                &fixture.library_id,
-                &set_id,
-                &[source.to_string_lossy().into_owned()],
-            ))
-            .expect_err("archive");
-        assert_eq!(err.code, HentaiErrorCode::Validation);
-
-        let images = fixture
-            .runtime
-            .block_on(list_image_set_images(&fixture.library_id, &set_id))
-            .expect("list");
-        let err = fixture
-            .runtime
-            .block_on(delete_image_set_images_on_disk(
-                &fixture.library_id,
-                &set_id,
-                &[images[0].image_set_image_id.clone()],
-            ))
-            .expect_err("archive delete");
-        assert_eq!(err.code, HentaiErrorCode::Validation);
+            .block_on(list_image_sets(&fixture.library_id))
+            .expect("sets");
+        assert!(sets.iter().all(|set| set.relative_path != "pack.cbz"));
+        assert!(sets.iter().any(|set| set.relative_path == "album"));
     });
 }

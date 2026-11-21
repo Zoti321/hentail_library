@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted; supersedes the first-iteration Library root image set mapping recorded via #578 / #581
+Superseded by ADR-0068; supersedes the first-iteration Library root image set mapping recorded via #578 / #581
 
 ## Context
 

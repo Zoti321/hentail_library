@@ -17,7 +17,7 @@ import 'thumbnail.dart';
 part 'image_set.freezed.dart';
 
 // These functions are ignored because they are not marked as `pub`: `map_cover_event`, `map_cover_priority`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`
 
 Future<List<ImageSetDto>> listImageSetsFrb({required String libraryId}) =>
     RustLib.instance.api.crateApiImageSetListImageSetsFrb(libraryId: libraryId);
@@ -136,14 +136,6 @@ Future<void> setImageSetResourceMutationFrb({
   enabled: enabled,
 );
 
-Future<void> setImageSetManagedLayoutFrb({
-  required String libraryId,
-  required bool enabled,
-}) => RustLib.instance.api.crateApiImageSetSetImageSetManagedLayoutFrb(
-  libraryId: libraryId,
-  enabled: enabled,
-);
-
 /// Catalog-only exclude/include for one or many Image set images.
 Future<void> setImageSetImagesExcludedFrb({
   required String libraryId,
@@ -256,15 +248,6 @@ Future<void> deleteImageSetImagesOnDiskFrb({
   imageIds: imageIds,
 );
 
-/// One-way managed layout takeover (requires resource mutation + managed layout).
-Future<void> takeOverImageSetManagedLayoutFrb({
-  required String libraryId,
-  required String imageSetId,
-}) => RustLib.instance.api.crateApiImageSetTakeOverImageSetManagedLayoutFrb(
-  libraryId: libraryId,
-  imageSetId: imageSetId,
-);
-
 class ImageSetAuthorGroupDto {
   final PlatformInt64 authorId;
   final String name;
@@ -283,20 +266,16 @@ class ImageSetAuthorGroupDto {
           name == other.name;
 }
 
-enum ImageSetCarrierShapeDto { directory, rootArchive }
-
 class ImageSetCatalogItemDto {
   final ImageSetDto imageSet;
   final PlatformInt64 imageCount;
   final PlatformInt64 createdAt;
-  final ImageSetCarrierShapeDto carrierShape;
   final ImageSetAuthorGroupDto? groupAuthor;
 
   const ImageSetCatalogItemDto({
     required this.imageSet,
     required this.imageCount,
     required this.createdAt,
-    required this.carrierShape,
     this.groupAuthor,
   });
 
@@ -305,7 +284,6 @@ class ImageSetCatalogItemDto {
       imageSet.hashCode ^
       imageCount.hashCode ^
       createdAt.hashCode ^
-      carrierShape.hashCode ^
       groupAuthor.hashCode;
 
   @override
@@ -316,7 +294,6 @@ class ImageSetCatalogItemDto {
           imageSet == other.imageSet &&
           imageCount == other.imageCount &&
           createdAt == other.createdAt &&
-          carrierShape == other.carrierShape &&
           groupAuthor == other.groupAuthor;
 }
 
@@ -466,7 +443,6 @@ class ImageSetFilterDto {
   final ImageSetFacetFilterDto tags;
   final ImageSetFacetFilterDto parodies;
   final ImageSetFacetFilterDto characters;
-  final ImageSetCarrierShapeDto? carrierShape;
   final bool requireImages;
 
   const ImageSetFilterDto({
@@ -475,7 +451,6 @@ class ImageSetFilterDto {
     required this.tags,
     required this.parodies,
     required this.characters,
-    this.carrierShape,
     required this.requireImages,
   });
 
@@ -486,7 +461,6 @@ class ImageSetFilterDto {
       tags.hashCode ^
       parodies.hashCode ^
       characters.hashCode ^
-      carrierShape.hashCode ^
       requireImages.hashCode;
 
   @override
@@ -499,7 +473,6 @@ class ImageSetFilterDto {
           tags == other.tags &&
           parodies == other.parodies &&
           characters == other.characters &&
-          carrierShape == other.carrierShape &&
           requireImages == other.requireImages;
 }
 
@@ -563,23 +536,18 @@ class ImageSetImageDto {
 
 class ImageSetLibraryGatesDto {
   final bool resourceMutation;
-  final bool managedLayout;
 
-  const ImageSetLibraryGatesDto({
-    required this.resourceMutation,
-    required this.managedLayout,
-  });
+  const ImageSetLibraryGatesDto({required this.resourceMutation});
 
   @override
-  int get hashCode => resourceMutation.hashCode ^ managedLayout.hashCode;
+  int get hashCode => resourceMutation.hashCode;
 
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       other is ImageSetLibraryGatesDto &&
           runtimeType == other.runtimeType &&
-          resourceMutation == other.resourceMutation &&
-          managedLayout == other.managedLayout;
+          resourceMutation == other.resourceMutation;
 }
 
 class ImageSetReaderSessionDto {

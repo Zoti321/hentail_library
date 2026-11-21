@@ -31,8 +31,6 @@ class ImageSetFacetFilter {
   int get hashCode => Object.hash(unassigned, Object.hashAll(any));
 }
 
-enum ImageSetCarrierShape { directory, rootArchive }
-
 enum ImageSetSortField { name, imageCount, createdAt, relativePath }
 
 class ImageSetSortOption {
@@ -70,7 +68,6 @@ class ImageSetBrowsePreferences {
     this.tags = const ImageSetFacetFilter(),
     this.parodies = const ImageSetFacetFilter(),
     this.characters = const ImageSetFacetFilter(),
-    this.carrierShape,
     this.requireImages = true,
     this.sort = const ImageSetSortOption(),
     this.grouping = ImageSetGrouping.none,
@@ -83,7 +80,6 @@ class ImageSetBrowsePreferences {
   final ImageSetFacetFilter tags;
   final ImageSetFacetFilter parodies;
   final ImageSetFacetFilter characters;
-  final ImageSetCarrierShape? carrierShape;
   final bool requireImages;
   final ImageSetSortOption sort;
   final ImageSetGrouping grouping;
@@ -94,7 +90,6 @@ class ImageSetBrowsePreferences {
       tags.isActive ||
       parodies.isActive ||
       characters.isActive ||
-      carrierShape != null ||
       !requireImages ||
       sort != const ImageSetSortOption() ||
       grouping != ImageSetGrouping.none;
@@ -104,8 +99,6 @@ class ImageSetBrowsePreferences {
     ImageSetFacetFilter? tags,
     ImageSetFacetFilter? parodies,
     ImageSetFacetFilter? characters,
-    ImageSetCarrierShape? carrierShape,
-    bool clearCarrierShape = false,
     bool? requireImages,
     ImageSetSortOption? sort,
     ImageSetGrouping? grouping,
@@ -115,9 +108,6 @@ class ImageSetBrowsePreferences {
     tags: tags ?? this.tags,
     parodies: parodies ?? this.parodies,
     characters: characters ?? this.characters,
-    carrierShape: clearCarrierShape
-        ? null
-        : (carrierShape ?? this.carrierShape),
     requireImages: requireImages ?? this.requireImages,
     sort: sort ?? this.sort,
     grouping: grouping ?? this.grouping,
@@ -132,7 +122,6 @@ class ImageSetBrowsePreferences {
           other.tags == tags &&
           other.parodies == parodies &&
           other.characters == characters &&
-          other.carrierShape == carrierShape &&
           other.requireImages == requireImages &&
           other.sort == sort &&
           other.grouping == grouping &&
@@ -144,7 +133,6 @@ class ImageSetBrowsePreferences {
     tags,
     parodies,
     characters,
-    carrierShape,
     requireImages,
     sort,
     grouping,
@@ -157,14 +145,12 @@ class ImageSetCatalogItem {
     required this.imageSet,
     required this.imageCount,
     required this.createdAt,
-    required this.carrierShape,
     this.groupAuthorName,
   });
 
   final ImageSet imageSet;
   final int imageCount;
   final int createdAt;
-  final ImageSetCarrierShape carrierShape;
   final String? groupAuthorName;
 }
 

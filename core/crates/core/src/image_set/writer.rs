@@ -2,7 +2,7 @@ use sea_orm::sea_query::Expr;
 use sea_orm::{ColumnTrait, DatabaseTransaction, EntityTrait, QueryFilter};
 
 use crate::db::map_db_err;
-use crate::entity::{image_set_carriers, image_set_images, image_sets};
+use crate::entity::{image_set_images, image_sets, unclassified_resources};
 use crate::error::HentaiError;
 
 use super::plan::ImageSetPlan;
@@ -22,10 +22,10 @@ pub(crate) async fn apply_image_set_plan(
             .await
             .map_err(|e| map_db_err(&e))?;
     }
-    for chunk in plan.carriers_delete.chunks(CHUNK) {
-        image_set_carriers::Entity::delete_many()
-            .filter(image_set_carriers::Column::LibraryId.eq(library_id))
-            .filter(image_set_carriers::Column::CarrierRelativePath.is_in(chunk.to_vec()))
+    for chunk in plan.unclassified_delete.chunks(CHUNK) {
+        unclassified_resources::Entity::delete_many()
+            .filter(unclassified_resources::Column::LibraryId.eq(library_id))
+            .filter(unclassified_resources::Column::RelativePath.is_in(chunk.to_vec()))
             .exec(txn)
             .await
             .map_err(|e| map_db_err(&e))?;
@@ -53,23 +53,24 @@ pub(crate) async fn apply_image_set_plan(
             .await
             .map_err(|e| map_db_err(&e))?;
     }
-    for chunk in plan.carriers_insert.chunks(CHUNK) {
-        image_set_carriers::Entity::insert_many(
-            chunk
-                .iter()
-                .cloned()
-                .map(image_set_carriers::ActiveModel::from),
-        )
-        .exec(txn)
-        .await
-        .map_err(|e| map_db_err(&e))?;
-    }
     for chunk in plan.images_insert.chunks(CHUNK) {
         image_set_images::Entity::insert_many(
             chunk
                 .iter()
                 .cloned()
                 .map(image_set_images::ActiveModel::from),
+        )
+        .exec(txn)
+        .await
+        .map_err(|e| map_db_err(&e))?;
+    }
+    // Upsert Unclassified: delete-then-insert for changed rows (paths already in delete list).
+    for chunk in plan.unclassified_insert.chunks(CHUNK) {
+        unclassified_resources::Entity::insert_many(
+            chunk
+                .iter()
+                .cloned()
+                .map(unclassified_resources::ActiveModel::from),
         )
         .exec(txn)
         .await

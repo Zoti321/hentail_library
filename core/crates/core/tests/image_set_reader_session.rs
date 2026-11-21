@@ -126,13 +126,14 @@ fn write_zip(path: &Path, entries: &[(&str, &[u8])]) {
 fn session_pages_follow_catalog_order_and_start_index() {
     common::with_global_db(|| {
         let fixture = Fixture::new("reader_session_order.sqlite");
-        // ADR-0062: first-level folder is the Image set; root loose files are ignored.
-        write_file(&fixture.root.join("album/loose.jpg"), b"loose-bytes");
+        // ADR-0068: only set-root loose images are catalogued.
+        write_file(&fixture.root.join("album/a.jpg"), b"a-bytes");
+        write_file(&fixture.root.join("album/b.jpg"), b"b-bytes");
         write_zip(
             &fixture.root.join("album/pack.zip"),
             &[("002.png", b"zip-two"), ("001.png", b"zip-one")],
         );
-        write_file(&fixture.root.join("ignored.jpg"), b"root-loose-ignored");
+        write_file(&fixture.root.join("ignored.jpg"), b"root-loose-unclassified");
         fixture.sync();
 
         let set_id = fixture.set_id("album");
@@ -142,35 +143,29 @@ fn session_pages_follow_catalog_order_and_start_index() {
             .iter()
             .map(|p| format!("{}#{}", p.carrier_relative_path, p.member_path))
             .collect();
-        assert_eq!(
-            order,
-            vec![
-                "album/loose.jpg#",
-                "album/pack.zip#001.png",
-                "album/pack.zip#002.png"
-            ]
-        );
+        assert_eq!(order, vec!["album/a.jpg#", "album/b.jpg#"]);
         assert_eq!(session.start_index, 1);
-        assert!(fixture.open(&set_id, 3).is_err());
+        assert!(fixture.open(&set_id, 2).is_err());
         assert!(fixture.open("missing-set", 0).is_err());
     });
 }
 
 #[test]
-fn session_loads_raw_bytes_for_loose_and_archive_pages() {
+fn session_loads_raw_bytes_for_root_loose_pages() {
     common::with_global_db(|| {
         let fixture = Fixture::new("reader_session_bytes.sqlite");
         write_file(&fixture.root.join("album/loose.jpg"), b"loose-bytes");
+        write_file(&fixture.root.join("album/other.jpg"), b"other-bytes");
         write_zip(
             &fixture.root.join("album/pack.zip"),
-            &[("002.png", b"zip-two"), ("001.png", b"zip-one")],
+            &[("002.png", b"zip-two")],
         );
         fixture.sync();
 
         let set_id = fixture.set_id("album");
         assert_eq!(fixture.load(0, &set_id).unwrap(), b"loose-bytes");
-        assert_eq!(fixture.load(1, &set_id).unwrap(), b"zip-one");
-        assert_eq!(fixture.load(2, &set_id).unwrap(), b"zip-two");
+        assert_eq!(fixture.load(1, &set_id).unwrap(), b"other-bytes");
+        assert!(fixture.open(&set_id, 2).is_err());
     });
 }
 

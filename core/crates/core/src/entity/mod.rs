@@ -11,7 +11,6 @@ pub mod comic_reading_histories;
 pub mod comic_tags;
 pub mod comic_thumbnails;
 pub mod comics;
-pub mod image_set_carriers;
 pub mod image_set_images;
 pub mod image_set_submission_members;
 pub mod image_set_submissions;
@@ -25,6 +24,7 @@ pub mod series;
 pub mod series_items;
 pub mod series_thumbnails;
 pub mod tags;
+pub mod unclassified_resources;
 
 pub mod prelude {
     pub use super::app_prefs::Entity as AppPrefs;
@@ -40,7 +40,6 @@ pub mod prelude {
     pub use super::comic_tags::Entity as ComicTags;
     pub use super::comic_thumbnails::Entity as ComicThumbnails;
     pub use super::comics::Entity as Comics;
-    pub use super::image_set_carriers::Entity as ImageSetCarriers;
     pub use super::image_set_images::Entity as ImageSetImages;
     pub use super::image_set_submission_members::Entity as ImageSetSubmissionMembers;
     pub use super::image_set_submissions::Entity as ImageSetSubmissions;
@@ -54,4 +53,5 @@ pub mod prelude {
     pub use super::series_items::Entity as SeriesItems;
     pub use super::series_thumbnails::Entity as SeriesThumbnails;
     pub use super::tags::Entity as Tags;
+    pub use super::unclassified_resources::Entity as UnclassifiedResources;
 }

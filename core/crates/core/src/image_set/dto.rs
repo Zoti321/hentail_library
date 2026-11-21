@@ -6,9 +6,9 @@ use crate::resource::extension_lower;
 pub struct ImageSetDto {
     pub image_set_id: String,
     pub library_id: String,
-    /// `/`-separated path under the Library root (first-level folder or archive name).
+    /// `/`-separated path under the Library root (first-level folder name).
     pub relative_path: String,
-    /// Display name; sync scan source is the folder basename or archive file name.
+    /// Display name; sync scan source is the folder basename.
     pub name: String,
     pub is_root: bool,
     /// Metadata field lock on `name`; sync keeps a locked name.
@@ -43,13 +43,6 @@ pub struct ImageSetFacetFilterDto {
     pub unassigned: bool,
 }
 
-/// First-level carrier of an Image set: a directory or an archive directly under the Library root.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum ImageSetCarrierShapeDto {
-    Directory,
-    RootArchive,
-}
-
 /// Catalog query filter; buckets AND-combine. Scoped to one Image set library.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct ImageSetFilterDto {
@@ -58,7 +51,6 @@ pub struct ImageSetFilterDto {
     pub tags: ImageSetFacetFilterDto,
     pub parodies: ImageSetFacetFilterDto,
     pub characters: ImageSetFacetFilterDto,
-    pub carrier_shape: Option<ImageSetCarrierShapeDto>,
     /// Drop sets with zero catalogued images.
     pub require_images: bool,
 }
@@ -103,9 +95,20 @@ pub struct ImageSetCatalogItemDto {
     pub image_count: i64,
     /// Catalog insertion time (epoch ms; 0 for sets catalogued before it was recorded).
     pub created_at: i64,
-    pub carrier_shape: ImageSetCarrierShapeDto,
     /// `ByAuthor` group of this entry; `None` for the unassigned group or without grouping.
     pub group_author: Option<ImageSetAuthorGroupDto>,
+}
+
+/// Persisted Unclassified resource row (ADR-0068); no product UI in the current delivery.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct UnclassifiedResourceDto {
+    pub library_id: String,
+    pub relative_path: String,
+    pub kind: String,
+    pub observed_size: i64,
+    pub observed_modified_ms: i64,
+    pub image_set_id: Option<String>,
+    pub created_at: i64,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]

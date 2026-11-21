@@ -16,14 +16,3 @@ Future<bool> confirmDeleteImageSetImagesOnDisk(
     destructive: true,
   );
 }
-
-Future<bool> confirmTakeOverImageSetManagedLayout(BuildContext context) {
-  final AppLocalizations l10n = context.l10n;
-  return showConfirmDialog(
-    context,
-    title: l10n.imageSetMutationTakeoverTitle,
-    content: Text(l10n.imageSetMutationTakeoverBody),
-    confirmLabel: l10n.imageSetMutationTakeoverConfirm,
-    destructive: true,
-  );
-}

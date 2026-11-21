@@ -17,11 +17,9 @@ import 'package:hentai_library/features/image_set_library/application/load_image
 import 'package:hentai_library/features/image_set_library/application/open_image_set_reader_use_case.dart';
 import 'package:hentai_library/features/image_set_library/application/reorder_image_set_images_use_case.dart';
 import 'package:hentai_library/features/image_set_library/application/set_image_set_images_excluded_use_case.dart';
-import 'package:hentai_library/features/image_set_library/application/set_image_set_managed_layout_use_case.dart';
 import 'package:hentai_library/features/image_set_library/application/set_image_set_resource_mutation_use_case.dart';
 import 'package:hentai_library/features/image_set_library/application/set_image_set_name_locked_use_case.dart';
 import 'package:hentai_library/features/image_set_library/application/sync_image_set_library_use_case.dart';
-import 'package:hentai_library/features/image_set_library/application/take_over_image_set_managed_layout_use_case.dart';
 import 'package:hentai_library/features/image_set_library/application/update_image_set_facets_use_case.dart';
 import 'package:hentai_library/features/image_set_library/application/update_image_set_name_use_case.dart';
 import 'package:hentai_library/features/image_set_library/domain/image_set_reader_entry.dart';
@@ -77,8 +75,6 @@ List<Override> imageSetLibraryOverrides() {
       LoadImageSetLibraryGatesUseCase(repository);
   final SetImageSetResourceMutationUseCase setResourceMutation =
       SetImageSetResourceMutationUseCase(repository);
-  final SetImageSetManagedLayoutUseCase setManagedLayout =
-      SetImageSetManagedLayoutUseCase(repository);
   return <Override>[
     imageSetListQueryProvider.overrideWithValue(loadSets.call),
     imageSetCatalogPageQueryProvider.overrideWithValue(loadCatalogPage.call),
@@ -108,9 +104,6 @@ List<Override> imageSetLibraryOverrides() {
     imageSetSetResourceMutationCommandProvider.overrideWithValue(
       setResourceMutation.call,
     ),
-    imageSetSetManagedLayoutCommandProvider.overrideWithValue(
-      setManagedLayout.call,
-    ),
     imageSetCopyImagesInCommandProvider.overrideWith(
       (Ref ref) => CopyImagesIntoImageSetUseCase(
         repository,
@@ -119,12 +112,6 @@ List<Override> imageSetLibraryOverrides() {
     ),
     imageSetDeleteImagesOnDiskCommandProvider.overrideWith(
       (Ref ref) => DeleteImageSetImagesOnDiskUseCase(
-        repository,
-        ref.read(domainEventBusProvider),
-      ).call,
-    ),
-    imageSetTakeOverManagedLayoutCommandProvider.overrideWith(
-      (Ref ref) => TakeOverImageSetManagedLayoutUseCase(
         repository,
         ref.read(domainEventBusProvider),
       ).call,

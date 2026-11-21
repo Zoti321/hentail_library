@@ -9,6 +9,7 @@ const String kImageSetBrowseSortFieldKey = 'image_set_browse_sort_field';
 const String kImageSetBrowseSortDescKey = 'image_set_browse_sort_descending';
 const String kImageSetBrowseGroupingKey = 'image_set_browse_grouping';
 const String kImageSetBrowseRequireImagesKey = 'image_set_browse_require_images';
+/// Legacy ADR-0068 key; removed on load/save/reset so old installs drop it.
 const String kImageSetBrowseCarrierShapeKey = 'image_set_browse_carrier_shape';
 const String kImageSetBrowseAuthorsAnyKey = 'image_set_browse_authors_any';
 const String kImageSetBrowseAuthorsUnassignedKey =
@@ -48,6 +49,7 @@ class ImageSetBrowsePreferencesRepositoryImpl
   @override
   Future<ImageSetBrowsePreferences> load() async {
     final SharedPreferences prefs = await SharedPreferences.getInstance();
+    await prefs.remove(kImageSetBrowseCarrierShapeKey);
     return ImageSetBrowsePreferences(
       authors: _readFacet(
         prefs,
@@ -69,7 +71,6 @@ class ImageSetBrowsePreferencesRepositoryImpl
         anyKey: kImageSetBrowseCharactersAnyKey,
         unassignedKey: kImageSetBrowseCharactersUnassignedKey,
       ),
-      carrierShape: _readCarrierShape(prefs.getString(kImageSetBrowseCarrierShapeKey)),
       requireImages: prefs.getBool(kImageSetBrowseRequireImagesKey) ?? true,
       sort: ImageSetSortOption(
         field: _readSortField(prefs.getString(kImageSetBrowseSortFieldKey)),
@@ -103,14 +104,7 @@ class ImageSetBrowsePreferencesRepositoryImpl
       kImageSetBrowseRequireImagesKey,
       normalized.requireImages,
     );
-    if (normalized.carrierShape == null) {
-      await prefs.remove(kImageSetBrowseCarrierShapeKey);
-    } else {
-      await prefs.setString(
-        kImageSetBrowseCarrierShapeKey,
-        _carrierShapeKey(normalized.carrierShape!),
-      );
-    }
+    await prefs.remove(kImageSetBrowseCarrierShapeKey);
     await _writeFacet(
       prefs,
       normalized.authors,
@@ -196,15 +190,4 @@ ImageSetGrouping _readGrouping(String? raw) => switch (raw) {
 String _groupingKey(ImageSetGrouping grouping) => switch (grouping) {
   ImageSetGrouping.none => 'none',
   ImageSetGrouping.byAuthor => 'byAuthor',
-};
-
-ImageSetCarrierShape? _readCarrierShape(String? raw) => switch (raw) {
-  'directory' => ImageSetCarrierShape.directory,
-  'rootArchive' => ImageSetCarrierShape.rootArchive,
-  _ => null,
-};
-
-String _carrierShapeKey(ImageSetCarrierShape shape) => switch (shape) {
-  ImageSetCarrierShape.directory => 'directory',
-  ImageSetCarrierShape.rootArchive => 'rootArchive',
 };

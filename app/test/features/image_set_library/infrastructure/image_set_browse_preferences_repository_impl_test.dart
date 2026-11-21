@@ -23,7 +23,6 @@ void main() {
     final ImageSetBrowsePreferences saved = ImageSetBrowsePreferences(
       authors: const ImageSetFacetFilter(any: <String>{'A'}),
       tags: const ImageSetFacetFilter(unassigned: true),
-      carrierShape: ImageSetCarrierShape.rootArchive,
       requireImages: true,
       sort: const ImageSetSortOption(
         field: ImageSetSortField.imageCount,

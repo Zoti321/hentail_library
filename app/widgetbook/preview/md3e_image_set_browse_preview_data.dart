@@ -41,19 +41,16 @@ abstract final class Md3eImageSetBrowsePreviewData {
       imageSet: root,
       imageCount: 0,
       createdAt: 0,
-      carrierShape: ImageSetCarrierShape.directory,
     ),
     ImageSetCatalogItem(
       imageSet: alpha,
       imageCount: 2,
       createdAt: 1,
-      carrierShape: ImageSetCarrierShape.directory,
     ),
     ImageSetCatalogItem(
       imageSet: beta,
       imageCount: 1,
       createdAt: 2,
-      carrierShape: ImageSetCarrierShape.rootArchive,
     ),
   ];
 
@@ -88,7 +85,6 @@ abstract final class Md3eImageSetBrowsePreviewData {
   static const ImageSetBrowsePreferences activeFilters = ImageSetBrowsePreferences(
     authors: ImageSetFacetFilter(any: <String>{'Lab Author'}),
     tags: ImageSetFacetFilter(any: <String>{'lab-tag'}),
-    carrierShape: ImageSetCarrierShape.directory,
     sort: ImageSetSortOption(field: ImageSetSortField.imageCount),
   );
 

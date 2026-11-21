@@ -11,10 +11,9 @@ use std::time::Duration;
 use hentai_core::{
     connection, create_image_set_local_library, create_sync_handle, fetch_image_sets_page,
     init_db_at_path, list_image_sets, sync_library, update_image_set_facets,
-    update_image_set_user_meta, ImageSetCarrierShapeDto, ImageSetCatalogItemDto,
-    ImageSetFacetFilterDto, ImageSetFilterDto, ImageSetGroupingDto, ImageSetSortFieldDto,
-    ImageSetSortOptionDto, PageRequestDto, PagedImageSetCatalogDto, SyncScanMode,
-    UpdateImageSetFacetsDto, UpdateImageSetUserMetaDto,
+    update_image_set_user_meta, ImageSetCatalogItemDto, ImageSetFacetFilterDto, ImageSetFilterDto,
+    ImageSetGroupingDto, ImageSetSortFieldDto, ImageSetSortOptionDto, PageRequestDto,
+    PagedImageSetCatalogDto, SyncScanMode, UpdateImageSetFacetsDto, UpdateImageSetUserMetaDto,
 };
 use sea_orm::{ConnectionTrait, DatabaseBackend, Statement};
 use tempfile::TempDir;
@@ -27,7 +26,7 @@ struct Fixture {
 }
 
 impl Fixture {
-    /// `a2` (2 images), `a10` (1) are synced first; `b` (3) and root archive `pack.cbz` (4) later.
+    /// `a2` (2 images), `a10` (1) are synced first; `b` (3) and `pack` (4) later.
     fn new(db_name: &str) -> Self {
         let temp = TempDir::new().expect("tempdir");
         let root = temp.path().join("pics");
@@ -55,7 +54,9 @@ impl Fixture {
         for name in ["01.jpg", "02.jpg", "03.jpg"] {
             write_file(&fixture.root.join("b").join(name));
         }
-        common::write_cbz(&fixture.root.join("pack.cbz"), 4);
+        for name in ["01.jpg", "02.jpg", "03.jpg", "04.jpg"] {
+            write_file(&fixture.root.join("pack").join(name));
+        }
         fixture.sync();
         fixture
     }
@@ -152,7 +153,7 @@ fn facet(any: &[&str], unassigned: bool) -> ImageSetFacetFilterDto {
 }
 
 #[test]
-fn sorts_by_name_naturally_and_reports_counts_and_shape() {
+fn sorts_by_name_naturally_and_reports_counts() {
     common::with_global_db(|| {
         let fixture = Fixture::new("query_name.sqlite");
         let page = fixture.page(
@@ -163,25 +164,14 @@ fn sorts_by_name_naturally_and_reports_counts_and_shape() {
             100,
         );
 
-        assert_eq!(relative_paths(&page.items), ["a2", "a10", "b", "pack.cbz"]);
+        assert_eq!(relative_paths(&page.items), ["a2", "a10", "b", "pack"]);
         assert_eq!(page.total_count, 4);
         let counts: Vec<i64> = page.items.iter().map(|item| item.image_count).collect();
         assert_eq!(counts, [2, 1, 3, 4]);
-        let shapes: Vec<ImageSetCarrierShapeDto> =
-            page.items.iter().map(|item| item.carrier_shape).collect();
-        assert_eq!(
-            shapes,
-            [
-                ImageSetCarrierShapeDto::Directory,
-                ImageSetCarrierShapeDto::Directory,
-                ImageSetCarrierShapeDto::Directory,
-                ImageSetCarrierShapeDto::RootArchive,
-            ]
-        );
         assert!(page.items.iter().all(|item| item.group_author.is_none()));
         assert_eq!(
             fixture.paths(fixture.filter(), sort(ImageSetSortFieldDto::Name, true)),
-            ["pack.cbz", "b", "a10", "a2"]
+            ["pack", "b", "a10", "a2"]
         );
     });
 }
@@ -203,14 +193,14 @@ fn display_name_and_relative_path_sorts_diverge_after_rename() {
 
         assert_eq!(
             fixture.paths(fixture.filter(), sort(ImageSetSortFieldDto::Name, false)),
-            ["a2", "a10", "pack.cbz", "b"]
+            ["a2", "a10", "pack", "b"]
         );
         assert_eq!(
             fixture.paths(
                 fixture.filter(),
                 sort(ImageSetSortFieldDto::RelativePath, false)
             ),
-            ["a2", "a10", "b", "pack.cbz"]
+            ["a2", "a10", "b", "pack"]
         );
     });
 }
@@ -224,14 +214,14 @@ fn sorts_by_image_count_and_catalog_insertion_time() {
                 fixture.filter(),
                 sort(ImageSetSortFieldDto::ImageCount, true)
             ),
-            ["pack.cbz", "b", "a2", "a10"]
+            ["pack", "b", "a2", "a10"]
         );
         assert_eq!(
             fixture.paths(
                 fixture.filter(),
                 sort(ImageSetSortFieldDto::ImageCount, false)
             ),
-            ["a10", "a2", "b", "pack.cbz"]
+            ["a10", "a2", "b", "pack"]
         );
         // Ties within one sync fall back to display name ASC.
         assert_eq!(
@@ -239,7 +229,7 @@ fn sorts_by_image_count_and_catalog_insertion_time() {
                 fixture.filter(),
                 sort(ImageSetSortFieldDto::CreatedAt, true)
             ),
-            ["b", "pack.cbz", "a2", "a10"]
+            ["b", "pack", "a2", "a10"]
         );
         let page = fixture.page(
             fixture.filter(),
@@ -248,7 +238,7 @@ fn sorts_by_image_count_and_catalog_insertion_time() {
             1,
             100,
         );
-        assert_eq!(relative_paths(&page.items), ["a2", "a10", "b", "pack.cbz"]);
+        assert_eq!(relative_paths(&page.items), ["a2", "a10", "b", "pack"]);
         assert!(page.items[0].created_at > 0);
         assert!(page.items[0].created_at < page.items[2].created_at);
     });
@@ -276,31 +266,6 @@ fn resync_keeps_catalog_insertion_time() {
         write_file(&fixture.root.join("a2/03.jpg"));
         fixture.sync();
         assert_eq!(created(&fixture), before);
-    });
-}
-
-#[test]
-fn filters_by_carrier_shape() {
-    common::with_global_db(|| {
-        let fixture = Fixture::new("query_shape.sqlite");
-        let shaped = |shape| ImageSetFilterDto {
-            carrier_shape: Some(shape),
-            ..fixture.filter()
-        };
-        assert_eq!(
-            fixture.paths(
-                shaped(ImageSetCarrierShapeDto::RootArchive),
-                Default::default()
-            ),
-            ["pack.cbz"]
-        );
-        assert_eq!(
-            fixture.paths(
-                shaped(ImageSetCarrierShapeDto::Directory),
-                Default::default()
-            ),
-            ["a2", "a10", "b"]
-        );
     });
 }
 
@@ -340,11 +305,11 @@ fn facet_filters_match_any_name_or_unassigned_and_combine_with_and() {
         );
         assert_eq!(
             fixture.paths(tags(&[], true), Default::default()),
-            ["a10", "pack.cbz"]
+            ["a10", "pack"]
         );
         assert_eq!(
             fixture.paths(tags(&["mono"], true), Default::default()),
-            ["a10", "b", "pack.cbz"]
+            ["a10", "b", "pack"]
         );
 
         let combined = ImageSetFilterDto {
@@ -384,7 +349,7 @@ fn author_filter_matches_any_bound_author_or_unassigned() {
         );
         assert_eq!(
             fixture.paths(authors(&["alice"], true), Default::default()),
-            ["a2", "a10", "pack.cbz"]
+            ["a2", "a10", "pack"]
         );
     });
 }
@@ -432,7 +397,7 @@ fn group_by_author_repeats_multi_author_sets_once_per_group_and_puts_unassigned_
                 (group("Alice"), "a2".to_string()),
                 (group("Bob"), "b".to_string()),
                 (group("Bob"), "a2".to_string()),
-                (None, "pack.cbz".to_string()),
+                (None, "pack".to_string()),
                 (None, "a10".to_string()),
             ]
         );
@@ -470,7 +435,7 @@ fn pages_are_windowed_and_clamped_to_the_last_page() {
             2,
             3,
         );
-        assert_eq!(relative_paths(&second.items), ["pack.cbz"]);
+        assert_eq!(relative_paths(&second.items), ["pack"]);
         assert_eq!(
             (second.page, second.page_size, second.total_count),
             (2, 3, 4)
@@ -484,7 +449,7 @@ fn pages_are_windowed_and_clamped_to_the_last_page() {
             3,
         );
         assert_eq!(beyond.page, 2);
-        assert_eq!(relative_paths(&beyond.items), ["pack.cbz"]);
+        assert_eq!(relative_paths(&beyond.items), ["pack"]);
     });
 }
 
@@ -516,7 +481,7 @@ fn require_images_drops_empty_sets_and_library_scope_isolates_catalogs() {
                 },
                 Default::default()
             ),
-            ["a2", "a10", "b", "pack.cbz"]
+            ["a2", "a10", "b", "pack"]
         );
         assert_eq!(
             fixture.paths(

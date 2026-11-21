@@ -13,21 +13,6 @@ rust.ImageSetFacetFilterDto imageSetFacetFilterToFrb(ImageSetFacetFilter filter)
       unassigned: filter.unassigned,
     );
 
-rust.ImageSetCarrierShapeDto? imageSetCarrierShapeToFrb(
-  ImageSetCarrierShape? shape,
-) => switch (shape) {
-  null => null,
-  ImageSetCarrierShape.directory => rust.ImageSetCarrierShapeDto.directory,
-  ImageSetCarrierShape.rootArchive => rust.ImageSetCarrierShapeDto.rootArchive,
-};
-
-ImageSetCarrierShape imageSetCarrierShapeFromFrb(
-  rust.ImageSetCarrierShapeDto shape,
-) => switch (shape) {
-  rust.ImageSetCarrierShapeDto.directory => ImageSetCarrierShape.directory,
-  rust.ImageSetCarrierShapeDto.rootArchive => ImageSetCarrierShape.rootArchive,
-};
-
 rust.ImageSetSortOptionDto imageSetSortToFrb(ImageSetSortOption sort) =>
     rust.ImageSetSortOptionDto(
       field: switch (sort.field) {
@@ -55,7 +40,6 @@ rust.ImageSetFilterDto imageSetFilterToFrb({
   tags: imageSetFacetFilterToFrb(preferences.tags),
   parodies: imageSetFacetFilterToFrb(preferences.parodies),
   characters: imageSetFacetFilterToFrb(preferences.characters),
-  carrierShape: imageSetCarrierShapeToFrb(preferences.carrierShape),
   requireImages: preferences.requireImages,
 );
 
@@ -64,7 +48,6 @@ ImageSetCatalogItem imageSetCatalogItemFromFrb(rust.ImageSetCatalogItemDto dto) 
       imageSet: imageSetFromFrb(dto.imageSet),
       imageCount: dto.imageCount.toInt(),
       createdAt: dto.createdAt.toInt(),
-      carrierShape: imageSetCarrierShapeFromFrb(dto.carrierShape),
       groupAuthorName: dto.groupAuthor?.name,
     );
 
@@ -131,10 +114,7 @@ rust.ImageSetImageDto imageSetImageToFrb(ImageSetImage image) =>
 
 ImageSetLibraryGates imageSetLibraryGatesFromFrb(
   rust.ImageSetLibraryGatesDto dto,
-) => ImageSetLibraryGates(
-  resourceMutation: dto.resourceMutation,
-  managedLayout: dto.managedLayout,
-);
+) => ImageSetLibraryGates(resourceMutation: dto.resourceMutation);
 
 ImageSetSubmission imageSetSubmissionFromFrb(rust.ImageSetSubmissionDto dto) =>
     ImageSetSubmission(

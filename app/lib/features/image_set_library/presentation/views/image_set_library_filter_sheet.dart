@@ -351,44 +351,6 @@ class _ImageSetFilterFields extends StatelessWidget {
           ),
         ),
         _FilterAccordion(
-          title: l10n.imageSetFilterCarrierShape,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(
-              _kSectionInset,
-              0,
-              _kSectionInset,
-              8,
-            ),
-            child: SegmentedButton<ImageSetCarrierShape?>(
-              segments: <ButtonSegment<ImageSetCarrierShape?>>[
-                ButtonSegment<ImageSetCarrierShape?>(
-                  value: null,
-                  label: Text(l10n.imageSetFilterCarrierAny),
-                ),
-                ButtonSegment<ImageSetCarrierShape?>(
-                  value: ImageSetCarrierShape.directory,
-                  label: Text(l10n.imageSetFilterCarrierDirectory),
-                ),
-                ButtonSegment<ImageSetCarrierShape?>(
-                  value: ImageSetCarrierShape.rootArchive,
-                  label: Text(l10n.imageSetFilterCarrierArchive),
-                ),
-              ],
-              selected: <ImageSetCarrierShape?>{prefs.carrierShape},
-              onSelectionChanged: (Set<ImageSetCarrierShape?> next) {
-                final ImageSetCarrierShape? shape = next.first;
-                unawaited(
-                  onPrefsChanged(
-                    shape == null
-                        ? prefs.copyWith(clearCarrierShape: true)
-                        : prefs.copyWith(carrierShape: shape),
-                  ),
-                );
-              },
-            ),
-          ),
-        ),
-        _FilterAccordion(
           title: l10n.imageSetFilterAuthors,
           child: _FacetAccordionBody(
             controller: authors,

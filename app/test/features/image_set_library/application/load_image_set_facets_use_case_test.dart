@@ -108,10 +108,6 @@ class _FakeRepository implements ImageSetRepository {
   }) => throw UnimplementedError();
 
   @override
-  Future<void> setManagedLayout(String libraryId, {required bool enabled}) =>
-      throw UnimplementedError();
-
-  @override
   Future<void> setImagesExcluded(
     String libraryId,
     String imageSetId,
@@ -184,8 +180,4 @@ class _FakeRepository implements ImageSetRepository {
     String imageSetId,
     List<String> imageIds,
   ) => throw UnimplementedError();
-
-  @override
-  Future<void> takeOverManagedLayout(String libraryId, String imageSetId) =>
-      throw UnimplementedError();
 }

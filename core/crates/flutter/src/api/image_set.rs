@@ -16,10 +16,8 @@ use hentai_core::{
     reorder_image_set_images as core_reorder_images,
     reorder_image_set_submission_members as core_reorder_submission_members,
     set_image_set_images_excluded as core_set_excluded,
-    set_image_set_managed_layout as core_set_managed_layout,
     set_image_set_meta_locks as core_set_meta_locks,
     set_image_set_resource_mutation as core_set_resource_mutation,
-    take_over_image_set_managed_layout as core_take_over_managed_layout,
     update_image_set_facets as core_update_facets, update_image_set_user_meta as core_update_meta,
     watch_image_set_cover_events as core_watch_cover_events, ImageSetCoverDto as CoreCover,
     ImageSetCoverEvent as CoreCoverEvent, ImageSetDto as CoreImageSet,
@@ -124,12 +122,6 @@ pub struct ImageSetFacetFilterDto {
     pub unassigned: bool,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum ImageSetCarrierShapeDto {
-    Directory,
-    RootArchive,
-}
-
 /// Catalog query filter for one Image set library; buckets AND-combine.
 #[derive(Debug, Clone)]
 pub struct ImageSetFilterDto {
@@ -138,7 +130,6 @@ pub struct ImageSetFilterDto {
     pub tags: ImageSetFacetFilterDto,
     pub parodies: ImageSetFacetFilterDto,
     pub characters: ImageSetFacetFilterDto,
-    pub carrier_shape: Option<ImageSetCarrierShapeDto>,
     pub require_images: bool,
 }
 
@@ -175,7 +166,6 @@ pub struct ImageSetCatalogItemDto {
     pub image_set: ImageSetDto,
     pub image_count: i64,
     pub created_at: i64,
-    pub carrier_shape: ImageSetCarrierShapeDto,
     pub group_author: Option<ImageSetAuthorGroupDto>,
 }
 
@@ -196,24 +186,6 @@ impl From<ImageSetFacetFilterDto> for hentai_core::ImageSetFacetFilterDto {
     }
 }
 
-impl From<ImageSetCarrierShapeDto> for hentai_core::ImageSetCarrierShapeDto {
-    fn from(value: ImageSetCarrierShapeDto) -> Self {
-        match value {
-            ImageSetCarrierShapeDto::Directory => Self::Directory,
-            ImageSetCarrierShapeDto::RootArchive => Self::RootArchive,
-        }
-    }
-}
-
-impl From<hentai_core::ImageSetCarrierShapeDto> for ImageSetCarrierShapeDto {
-    fn from(value: hentai_core::ImageSetCarrierShapeDto) -> Self {
-        match value {
-            hentai_core::ImageSetCarrierShapeDto::Directory => Self::Directory,
-            hentai_core::ImageSetCarrierShapeDto::RootArchive => Self::RootArchive,
-        }
-    }
-}
-
 impl From<ImageSetFilterDto> for hentai_core::ImageSetFilterDto {
     fn from(value: ImageSetFilterDto) -> Self {
         Self {
@@ -222,7 +194,6 @@ impl From<ImageSetFilterDto> for hentai_core::ImageSetFilterDto {
             tags: value.tags.into(),
             parodies: value.parodies.into(),
             characters: value.characters.into(),
-            carrier_shape: value.carrier_shape.map(Into::into),
             require_images: value.require_images,
         }
     }
@@ -261,7 +232,6 @@ impl From<hentai_core::PagedImageSetCatalogDto> for PagedImageSetCatalogDto {
                     image_set: item.image_set.into(),
                     image_count: item.image_count,
                     created_at: item.created_at,
-                    carrier_shape: item.carrier_shape.into(),
                     group_author: item.group_author.map(|author| ImageSetAuthorGroupDto {
                         author_id: author.author_id,
                         name: author.name,
@@ -518,14 +488,12 @@ pub async fn watch_image_set_cover_events_frb(
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ImageSetLibraryGatesDto {
     pub resource_mutation: bool,
-    pub managed_layout: bool,
 }
 
 impl From<CoreGates> for ImageSetLibraryGatesDto {
     fn from(value: CoreGates) -> Self {
         Self {
             resource_mutation: value.resource_mutation,
-            managed_layout: value.managed_layout,
         }
     }
 }
@@ -544,15 +512,6 @@ pub async fn set_image_set_resource_mutation_frb(
     enabled: bool,
 ) -> Result<(), HentaiErrorDto> {
     core_set_resource_mutation(&library_id, enabled)
-        .await
-        .map_err(HentaiErrorDto::from)
-}
-
-pub async fn set_image_set_managed_layout_frb(
-    library_id: String,
-    enabled: bool,
-) -> Result<(), HentaiErrorDto> {
-    core_set_managed_layout(&library_id, enabled)
         .await
         .map_err(HentaiErrorDto::from)
 }
@@ -694,12 +653,3 @@ pub async fn delete_image_set_images_on_disk_frb(
         .map_err(HentaiErrorDto::from)
 }
 
-/// One-way managed layout takeover (requires resource mutation + managed layout).
-pub async fn take_over_image_set_managed_layout_frb(
-    library_id: String,
-    image_set_id: String,
-) -> Result<(), HentaiErrorDto> {
-    core_take_over_managed_layout(&library_id, &image_set_id)
-        .await
-        .map_err(HentaiErrorDto::from)
-}
