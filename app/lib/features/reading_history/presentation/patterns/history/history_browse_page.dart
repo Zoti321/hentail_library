@@ -23,6 +23,7 @@ class HistoryBrowsePage<T> extends StatefulWidget {
     this.searchField,
     this.emptyMessage,
     this.isLoadingMore = false,
+    this.isInitialLoading = false,
     this.useLabBrowseCanvas = false,
   });
 
@@ -39,6 +40,9 @@ class HistoryBrowsePage<T> extends StatefulWidget {
   final Widget? searchField;
   final String? emptyMessage;
   final bool isLoadingMore;
+
+  /// 首屏列表数据未就绪：保留壳（页头/搜索），正文显示轻量进度。
+  final bool isInitialLoading;
 
   /// 生产 `/history` 使用 lab browse 画布色；Widgetbook 预览可设为 false。
   final bool useLabBrowseCanvas;
@@ -123,6 +127,7 @@ class _HistoryBrowsePageState<T> extends State<HistoryBrowsePage<T>> {
             groups: groups,
             searchField: widget.searchField,
             emptyMessage: widget.emptyMessage,
+            isInitialLoading: widget.isInitialLoading,
             itemBuilder: widget.itemBuilder,
           ),
         ),

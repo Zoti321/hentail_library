@@ -204,23 +204,25 @@ class ReadingHistoryListItem extends StatelessWidget {
       M3EMotion.short3,
     );
 
-    return SizedBox(
-      height: spec.rowHeight,
-      width: double.infinity,
-      child: M3ECard(
-        variant: M3ECardVariant.filled,
-        color: scheme.surfaceContainer,
-        elevation: 0,
-        padding: EdgeInsets.zero,
-        borderRadius: radius,
-        clipBehavior: Clip.antiAlias,
-        enabled: enabled,
-        trackHover: true,
-        animationDuration: stateDuration,
-        animationCurve: M3EMotion.standard,
-        onPressed: enabled && onTap != null ? onTap : null,
-        semanticLabel: title,
-        child: row,
+    return RepaintBoundary(
+      child: SizedBox(
+        height: spec.rowHeight,
+        width: double.infinity,
+        child: M3ECard(
+          variant: M3ECardVariant.filled,
+          color: scheme.surfaceContainer,
+          elevation: 0,
+          padding: EdgeInsets.zero,
+          borderRadius: radius,
+          clipBehavior: Clip.antiAlias,
+          enabled: enabled,
+          trackHover: true,
+          animationDuration: stateDuration,
+          animationCurve: M3EMotion.standard,
+          onPressed: enabled && onTap != null ? onTap : null,
+          semanticLabel: title,
+          child: row,
+        ),
       ),
     );
   }

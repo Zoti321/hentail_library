@@ -2,26 +2,28 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:hentai_library/core/util/debouncer.dart';
-
-import 'package:hentai_library/shared/application/logging/app_log.dart';
 import 'package:hentai_library/features/reading_history/domain/reading_history_section_counts.dart';
-import 'package:hentai_library/features/reading_history/public.dart' as entity;
-import 'package:hentai_library/shared/domain/models/value_objects/page_request.dart';
-import 'package:hentai_library/shared/domain/models/value_objects/paged_result.dart';
 import 'package:hentai_library/features/reading_history/presentation/models/history_card_item.dart';
 import 'package:hentai_library/features/reading_history/presentation/patterns/history/history_time_grouping.dart';
-import 'package:hentai_library/features/reading_history/public/providers/reading_history_repository_providers.dart';
 import 'package:hentai_library/features/reading_history/presentation/view_models/history_paged_feed_state.dart';
+import 'package:hentai_library/features/reading_history/public.dart' as entity;
+import 'package:hentai_library/features/reading_history/public/providers/reading_history_repository_providers.dart';
+import 'package:hentai_library/shared/application/logging/app_log.dart';
+import 'package:hentai_library/shared/domain/models/value_objects/page_request.dart';
+import 'package:hentai_library/shared/domain/models/value_objects/paged_result.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-part 'history_paged_feed_controller.g.dart';
+part 'history_paged_feed_notifier.g.dart';
 
 const Duration _kHistoryKeywordDebounce = Duration(milliseconds: 300);
 const Duration _kHistoryRefreshDebounce = Duration(milliseconds: 200);
 
-@Riverpod()
-class HistoryPagedFeedController extends _$HistoryPagedFeedController {
-  static const int _pageSize = kDefaultPageSize;
+/// History feed page size (viewport-oriented; independent of [kDefaultPageSize]).
+const int kHistoryFeedPageSize = 24;
+
+@Riverpod(keepAlive: true, name: 'historyPagedFeedNotifierProvider')
+class HistoryPagedFeedNotifier extends _$HistoryPagedFeedNotifier {
+  static const int _pageSize = kHistoryFeedPageSize;
 
   String _pendingKeyword = '';
   String _effectiveKeyword = '';
@@ -29,6 +31,7 @@ class HistoryPagedFeedController extends _$HistoryPagedFeedController {
   Debouncer? _refreshDebounce;
   bool _isRefreshing = false;
   bool _refreshPending = false;
+  bool _routeVisible = true;
   int _fetchGeneration = 0;
   int _queryGeneration = 0;
   StreamSubscription<void>? _historyChangesSubscription;
@@ -36,15 +39,25 @@ class HistoryPagedFeedController extends _$HistoryPagedFeedController {
   @override
   Future<HistoryPagedFeedState> build() async {
     _queryGeneration++;
-    final generation = ++_fetchGeneration;
+    final int generation = ++_fetchGeneration;
     _isRefreshing = false;
     _refreshPending = false;
+    _routeVisible = true;
     _keywordDebounce ??= Debouncer(duration: _kHistoryKeywordDebounce);
     _refreshDebounce ??= Debouncer(duration: _kHistoryRefreshDebounce);
     _historyChangesSubscription ??= ref
         .read(readingHistoryRepoProvider)
         .watchHistoryChanges()
         .listen((_) => _scheduleSilentRefresh());
+    ref.onCancel(() {
+      _routeVisible = false;
+    });
+    ref.onResume(() {
+      _routeVisible = true;
+      if (_refreshPending) {
+        _scheduleSilentRefresh();
+      }
+    });
     ref.onDispose(() {
       _queryGeneration++;
       _fetchGeneration++;
@@ -53,8 +66,30 @@ class HistoryPagedFeedController extends _$HistoryPagedFeedController {
       unawaited(_historyChangesSubscription?.cancel());
       _historyChangesSubscription = null;
     });
-    final HistoryPagedFeedState initial = await _loadWindow(windowPages: 1);
-    if (ref.mounted && generation == _fetchGeneration && _refreshPending) {
+
+    final String keyword = _effectiveKeyword;
+    final PagedResult<entity.ReadingHistory> page = await ref
+        .read(readingHistoryRepoProvider)
+        .fetchHistoryPage(
+          pageRequest(page: 1, pageSize: _pageSize),
+          keyword: keyword.isEmpty ? null : keyword,
+        );
+    if (!ref.mounted || generation != _fetchGeneration) {
+      return _stateFromPage(
+        page,
+        sectionCounts: ReadingHistorySectionCounts.zero,
+        requestedWindowPages: 1,
+        keyword: keyword,
+      );
+    }
+    final HistoryPagedFeedState initial = _stateFromPage(
+      page,
+      sectionCounts: ReadingHistorySectionCounts.zero,
+      requestedWindowPages: 1,
+      keyword: keyword,
+    );
+    unawaited(_hydrateSectionCounts(generation: generation, keyword: keyword));
+    if (_refreshPending) {
       _refreshPending = false;
       unawaited(Future<void>.microtask(_silentRefresh));
     }
@@ -137,7 +172,7 @@ class HistoryPagedFeedController extends _$HistoryPagedFeedController {
 
   /// 删除单本漫画的阅读历史；失败时抛出，本地列表保持不变。
   Future<void> deleteHistory(String comicId) async {
-    final queryGeneration = _queryGeneration;
+    final int queryGeneration = _queryGeneration;
     await ref.read(readingHistoryRepoProvider).deleteByComicId(comicId);
     if (!_finishHistoryWrite(queryGeneration)) {
       return;
@@ -147,7 +182,7 @@ class HistoryPagedFeedController extends _$HistoryPagedFeedController {
 
   /// 清空全部阅读历史；失败时抛出，本地列表保持不变。
   Future<void> clearAllHistory() async {
-    final queryGeneration = _queryGeneration;
+    final int queryGeneration = _queryGeneration;
     await ref.read(readingHistoryRepoProvider).clearAllHistory();
     if (!_finishHistoryWrite(queryGeneration)) {
       return;
@@ -220,13 +255,22 @@ class HistoryPagedFeedController extends _$HistoryPagedFeedController {
   }
 
   void _scheduleSilentRefresh() {
-    if (ref.mounted) {
-      _refreshDebounce?.run(_silentRefresh);
+    if (!ref.mounted) {
+      return;
     }
+    if (!_routeVisible) {
+      _refreshPending = true;
+      return;
+    }
+    _refreshDebounce?.run(_silentRefresh);
   }
 
   Future<void> _silentRefresh() async {
     if (!ref.mounted) {
+      return;
+    }
+    if (!_routeVisible) {
+      _refreshPending = true;
       return;
     }
     final HistoryPagedFeedState? current = state.asData?.value;
@@ -260,11 +304,37 @@ class HistoryPagedFeedController extends _$HistoryPagedFeedController {
     } finally {
       if (ref.mounted && generation == _fetchGeneration) {
         _isRefreshing = false;
-        if (_refreshPending) {
+        if (_refreshPending && _routeVisible) {
           _refreshPending = false;
           _scheduleSilentRefresh();
         }
       }
+    }
+  }
+
+  Future<void> _hydrateSectionCounts({
+    required int generation,
+    required String keyword,
+  }) async {
+    try {
+      final ReadingHistorySectionCounts sectionCounts = await ref
+          .read(readingHistoryRepoProvider)
+          .fetchSectionCounts(keyword: keyword.isEmpty ? null : keyword);
+      if (!ref.mounted || generation != _fetchGeneration) {
+        return;
+      }
+      final HistoryPagedFeedState? current = state.asData?.value;
+      if (current == null || current.keyword != keyword) {
+        return;
+      }
+      state = AsyncData<HistoryPagedFeedState>(
+        current.copyWith(sectionCounts: sectionCounts),
+      );
+    } catch (error, stackTrace) {
+      if (!ref.mounted || generation != _fetchGeneration) {
+        return;
+      }
+      logError(AppLog.ui('history'), '读取阅读历史分桶计数失败', error, stackTrace);
     }
   }
 

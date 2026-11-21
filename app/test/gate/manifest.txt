@@ -91,7 +91,8 @@ test/features/app_settings/presentation/view_models/app_update_controller_test.d
 test/features/app_settings/infrastructure/load_installed_app_version_test.dart
 test/features/app_settings/presentation/providers/installed_app_version_providers_test.dart
 test/features/reading_history/presentation/view_models/history_load_more_throttle_test.dart
-test/features/reading_history/presentation/view_models/history_paged_feed_controller_test.dart
+test/features/reading_history/presentation/view_models/history_paged_feed_notifier_test.dart
+test/features/reading_history/presentation/views/history_cover_index_test.dart
 test/features/home/presentation/view_models/home_alert_dismiss_notifier_test.dart
 test/features/home/domain/home_alert_dismissal_test.dart
 test/features/home/infrastructure/repositories/home_alert_dismiss_repository_impl_test.dart

@@ -6,7 +6,7 @@ import 'package:hentai_library/features/reading_history/public.dart';
 import 'package:hentai_library/shared/domain/models/value_objects/page_request.dart';
 import 'package:hentai_library/shared/domain/models/value_objects/paged_result.dart';
 import 'package:hentai_library/features/reading_history/domain/reading_history_repository.dart';
-import 'package:hentai_library/features/reading_history/presentation/view_models/history_paged_feed_controller.dart';
+import 'package:hentai_library/features/reading_history/presentation/view_models/history_paged_feed_notifier.dart';
 import 'package:hentai_library/features/reading_history/presentation/view_models/history_paged_feed_state.dart';
 import 'package:riverpod/misc.dart' show Override;
 import 'package:test/test.dart';
@@ -31,6 +31,7 @@ class _FakeReadingHistoryRepo implements ReadingHistoryRepository {
     earlier: 0,
   );
   int sectionCountsCalls = 0;
+  Completer<ReadingHistorySectionCounts>? pendingSectionCounts;
 
   void emitHistoryChange() {
     _changesController.add(null);
@@ -47,6 +48,10 @@ class _FakeReadingHistoryRepo implements ReadingHistoryRepository {
     String? keyword,
   }) async {
     sectionCountsCalls++;
+    final Completer<ReadingHistorySectionCounts>? pending = pendingSectionCounts;
+    if (pending != null) {
+      return pending.future;
+    }
     return sectionCounts;
   }
 
@@ -67,7 +72,7 @@ class _FakeReadingHistoryRepo implements ReadingHistoryRepository {
       return pageTwoCompleter!.future;
     }
     // Silent-refresh window: page 1 with pageSize > default concatenates pages.
-    if (request.page == 1 && request.pageSize > kDefaultPageSize) {
+    if (request.page == 1 && request.pageSize > kHistoryFeedPageSize) {
       final List<ReadingHistory> items = <ReadingHistory>[];
       int totalCount = 0;
       for (int page = 1; items.length < request.pageSize; page++) {
@@ -211,7 +216,7 @@ void main() {
       ],
     );
     feedSubscription = container.listen(
-      historyPagedFeedControllerProvider,
+      historyPagedFeedNotifierProvider,
       (_, _) {},
     );
   });
@@ -223,16 +228,16 @@ void main() {
     }
   });
 
-  HistoryPagedFeedController notifier() =>
-      container.read(historyPagedFeedControllerProvider.notifier);
+  HistoryPagedFeedNotifier notifier() =>
+      container.read(historyPagedFeedNotifierProvider.notifier);
 
   HistoryPagedFeedState? state() =>
-      container.read(historyPagedFeedControllerProvider).asData?.value;
+      container.read(historyPagedFeedNotifierProvider).asData?.value;
 
   Future<void> searchAlpha() async {
     notifier().setKeyword('alpha');
     await Future<void>.delayed(const Duration(milliseconds: 350));
-    await container.read(historyPagedFeedControllerProvider.future);
+    await container.read(historyPagedFeedNotifierProvider.future);
   }
 
   List<LogRecord> observeErrors() {
@@ -252,7 +257,7 @@ void main() {
       test(
         'accepted history write retains its result after disposal, clear: $clear, fail: $fail',
         () async {
-          await container.read(historyPagedFeedControllerProvider.future);
+          await container.read(historyPagedFeedNotifierProvider.future);
           final pending = Completer<void>();
           repo.pendingWrite = pending.future;
           final result = write();
@@ -281,7 +286,7 @@ void main() {
     test(
       'old history write cannot patch a new search, clear: $clear',
       () async {
-        await container.read(historyPagedFeedControllerProvider.future);
+        await container.read(historyPagedFeedNotifierProvider.future);
         final pending = Completer<void>();
         repo.pendingWrite = pending.future;
         final result = write();
@@ -298,7 +303,7 @@ void main() {
     test(
       'successful history write invalidates pending pagination, clear: $clear',
       () async {
-        await container.read(historyPagedFeedControllerProvider.future);
+        await container.read(historyPagedFeedNotifierProvider.future);
         final pending = Completer<PagedResult<ReadingHistory>>();
         repo.pendingPages['2:'] = pending;
         final loading = notifier().loadMore();
@@ -317,7 +322,7 @@ void main() {
     test(
       'successful history write invalidates an active refresh and permits the next revision, clear: $clear',
       () async {
-        await container.read(historyPagedFeedControllerProvider.future);
+        await container.read(historyPagedFeedNotifierProvider.future);
         final pendingWrite = Completer<void>();
         repo.pendingWrite = pendingWrite.future;
         final writing = write();
@@ -354,14 +359,14 @@ void main() {
     test(
       'successful history write supersedes a pending search build, clear: $clear',
       () async {
-        await container.read(historyPagedFeedControllerProvider.future);
+        await container.read(historyPagedFeedNotifierProvider.future);
         final pending = Completer<PagedResult<ReadingHistory>>();
         repo.pendingPages['1:alpha'] = pending;
         notifier().setKeyword('alpha');
         await Future<void>.delayed(const Duration(milliseconds: 350));
         expect(repo.keywords.last, 'alpha');
         expect(
-          container.read(historyPagedFeedControllerProvider).isLoading,
+          container.read(historyPagedFeedNotifierProvider).isLoading,
           isTrue,
         );
         final oldPage = _page(
@@ -379,7 +384,7 @@ void main() {
         await write();
         pending.complete(oldPage);
         await Future<void>.delayed(Duration.zero);
-        await container.read(historyPagedFeedControllerProvider.future);
+        await container.read(historyPagedFeedNotifierProvider.future);
         expect(state()?.keyword, 'alpha');
         expect(
           state()?.items.map((item) => item.comicId),
@@ -392,7 +397,7 @@ void main() {
     test(
       'failed history write preserves an in-flight page, clear: $clear',
       () async {
-        await container.read(historyPagedFeedControllerProvider.future);
+        await container.read(historyPagedFeedNotifierProvider.future);
         final pending = Completer<PagedResult<ReadingHistory>>();
         repo.pendingPages['2:'] = pending;
         final loading = notifier().loadMore();
@@ -410,7 +415,7 @@ void main() {
   test(
     'concurrent deletions in one query retain both local completions',
     () async {
-      await container.read(historyPagedFeedControllerProvider.future);
+      await container.read(historyPagedFeedNotifierProvider.future);
       final pending = Completer<void>();
       repo.pendingWrite = pending.future;
       final first = notifier().deleteHistory('c1');
@@ -426,7 +431,7 @@ void main() {
   test(
     'write completion replays a revision pending behind an old refresh',
     () async {
-      await container.read(historyPagedFeedControllerProvider.future);
+      await container.read(historyPagedFeedNotifierProvider.future);
       final pending = Completer<PagedResult<ReadingHistory>>();
       repo.pendingPages['1:'] = pending;
       repo.emitHistoryChange();
@@ -454,7 +459,7 @@ void main() {
   test(
     'duplicate deletion does not decrement an already updated count',
     () async {
-      await container.read(historyPagedFeedControllerProvider.future);
+      await container.read(historyPagedFeedNotifierProvider.future);
       await notifier().deleteHistory('c2');
       await notifier().deleteHistory('c2');
       expect(state()?.items.single.comicId, 'c1');
@@ -466,7 +471,7 @@ void main() {
   test(
     'old refresh completion preserves the new refresh concurrency guard',
     () async {
-      await container.read(historyPagedFeedControllerProvider.future);
+      await container.read(historyPagedFeedNotifierProvider.future);
       final oldRefresh = Completer<PagedResult<ReadingHistory>>();
       repo.pendingPages['1:'] = oldRefresh;
       repo.emitHistoryChange();
@@ -498,7 +503,7 @@ void main() {
     test(
       'old silent refresh cannot affect a new keyword, failure: $fail',
       () async {
-        await container.read(historyPagedFeedControllerProvider.future);
+        await container.read(historyPagedFeedNotifierProvider.future);
         final errors = observeErrors();
         final pending = Completer<PagedResult<ReadingHistory>>();
         repo.pendingPages['1:'] = pending;
@@ -521,7 +526,7 @@ void main() {
     test(
       'old loadMore cannot finish a new keyword pagination, failure: $fail',
       () async {
-        await container.read(historyPagedFeedControllerProvider.future);
+        await container.read(historyPagedFeedNotifierProvider.future);
         final errors = observeErrors();
         final oldPage = Completer<PagedResult<ReadingHistory>>();
         final newPage = Completer<PagedResult<ReadingHistory>>();
@@ -571,7 +576,7 @@ void main() {
       test(
         'disposed feed ignores pending ${silent ? 'refresh' : 'loadMore'}, failure: $fail',
         () async {
-          await container.read(historyPagedFeedControllerProvider.future);
+          await container.read(historyPagedFeedNotifierProvider.future);
           final errors = observeErrors();
           final pending = Completer<PagedResult<ReadingHistory>>();
           repo.pendingPages[silent ? '1:' : '2:'] = pending;
@@ -599,7 +604,7 @@ void main() {
   }
 
   test('loads first page on build', () async {
-    await container.read(historyPagedFeedControllerProvider.future);
+    await container.read(historyPagedFeedNotifierProvider.future);
 
     expect(state()?.items, hasLength(2));
     expect(state()?.totalCount, 3);
@@ -608,8 +613,61 @@ void main() {
     expect(repo.requests.single.page, 1);
   });
 
+  test('section counts hydrate after first page without blocking feed', () async {
+    feedSubscription.close();
+    container.dispose();
+    disposed = true;
+
+    final Completer<ReadingHistorySectionCounts> countsCompleter =
+        Completer<ReadingHistorySectionCounts>();
+    final _FakeReadingHistoryRepo delayedRepo = _FakeReadingHistoryRepo(
+      <String, List<PagedResult<ReadingHistory>>>{
+        '1:': <PagedResult<ReadingHistory>>[
+          _page(
+            page: 1,
+            totalCount: 2,
+            items: <ReadingHistory>[
+              _history(comicId: 'c1', title: 'Alpha', lastReadTimeMs: 3000),
+              _history(comicId: 'c2', title: 'Beta', lastReadTimeMs: 2000),
+            ],
+          ),
+        ],
+      },
+    )..pendingSectionCounts = countsCompleter;
+
+    final ProviderContainer local = ProviderContainer(
+      overrides: <Override>[
+        readingHistoryRepoProvider.overrideWith((Ref ref) => delayedRepo),
+      ],
+    );
+    addTearDown(local.dispose);
+    local.listen(historyPagedFeedNotifierProvider, (_, _) {});
+
+    final HistoryPagedFeedState first = await local.read(
+      historyPagedFeedNotifierProvider.future,
+    );
+    expect(first.items, hasLength(2));
+    expect(first.sectionCounts.today, 0);
+    expect(delayedRepo.requests, hasLength(1));
+
+    countsCompleter.complete(
+      const ReadingHistorySectionCounts(
+        today: 3,
+        yesterday: 0,
+        thisWeek: 0,
+        thisMonth: 0,
+        earlier: 0,
+      ),
+    );
+    await Future<void>.delayed(Duration.zero);
+    expect(
+      local.read(historyPagedFeedNotifierProvider).asData?.value.sectionCounts.today,
+      3,
+    );
+  });
+
   test('loadMore appends next page', () async {
-    await container.read(historyPagedFeedControllerProvider.future);
+    await container.read(historyPagedFeedNotifierProvider.future);
     await notifier().loadMore();
 
     expect(state()?.items, hasLength(3));
@@ -620,7 +678,7 @@ void main() {
   });
 
   test('loadMore is ignored when already at end', () async {
-    await container.read(historyPagedFeedControllerProvider.future);
+    await container.read(historyPagedFeedNotifierProvider.future);
     await notifier().loadMore();
     await notifier().loadMore();
 
@@ -630,7 +688,7 @@ void main() {
   test(
     'loadMore failure clears isLoadingMore and keeps existing items',
     () async {
-      await container.read(historyPagedFeedControllerProvider.future);
+      await container.read(historyPagedFeedNotifierProvider.future);
       final HistoryPagedFeedState? before = state();
 
       repo.failNextFetch = true;
@@ -644,10 +702,10 @@ void main() {
   );
 
   test('setKeyword reloads filtered first page after debounce', () async {
-    await container.read(historyPagedFeedControllerProvider.future);
+    await container.read(historyPagedFeedNotifierProvider.future);
     notifier().setKeyword('alpha');
     await Future<void>.delayed(const Duration(milliseconds: 350));
-    await container.read(historyPagedFeedControllerProvider.future);
+    await container.read(historyPagedFeedNotifierProvider.future);
 
     expect(state()?.items.single.comicId, 'c1');
     expect(state()?.totalCount, 1);
@@ -655,15 +713,15 @@ void main() {
   });
 
   test('setKeyword empty applies immediately without debounce', () async {
-    await container.read(historyPagedFeedControllerProvider.future);
+    await container.read(historyPagedFeedNotifierProvider.future);
     notifier().setKeyword('alpha');
     await Future<void>.delayed(const Duration(milliseconds: 350));
-    await container.read(historyPagedFeedControllerProvider.future);
+    await container.read(historyPagedFeedNotifierProvider.future);
     expect(repo.keywords.last, 'alpha');
 
     final int beforeClear = repo.keywords.length;
     notifier().setKeyword('');
-    await container.read(historyPagedFeedControllerProvider.future);
+    await container.read(historyPagedFeedNotifierProvider.future);
 
     expect(repo.keywords.length, greaterThan(beforeClear));
     expect(repo.keywords.last, isNull);
@@ -673,7 +731,7 @@ void main() {
   test(
     'deleteHistory deletes in repository and drops the item locally',
     () async {
-      await container.read(historyPagedFeedControllerProvider.future);
+      await container.read(historyPagedFeedNotifierProvider.future);
       await notifier().deleteHistory('c1');
 
       expect(repo.deletedComicIds, <String>['c1']);
@@ -683,7 +741,7 @@ void main() {
   );
 
   test('deleteHistory failure rethrows and keeps the item', () async {
-    await container.read(historyPagedFeedControllerProvider.future);
+    await container.read(historyPagedFeedNotifierProvider.future);
     repo.failNextWrite = true;
 
     await expectLater(notifier().deleteHistory('c1'), throwsException);
@@ -692,7 +750,7 @@ void main() {
   });
 
   test('clearAllHistory clears repository and resets feed', () async {
-    await container.read(historyPagedFeedControllerProvider.future);
+    await container.read(historyPagedFeedNotifierProvider.future);
     await notifier().clearAllHistory();
 
     expect(repo.clearAllCalls, 1);
@@ -702,7 +760,7 @@ void main() {
   });
 
   test('clearAllHistory failure rethrows and keeps the feed', () async {
-    await container.read(historyPagedFeedControllerProvider.future);
+    await container.read(historyPagedFeedNotifierProvider.future);
     repo.failNextWrite = true;
 
     await expectLater(notifier().clearAllHistory(), throwsException);
@@ -712,7 +770,7 @@ void main() {
   test(
     'silent refresh reloads first page when history stream changes',
     () async {
-      await container.read(historyPagedFeedControllerProvider.future);
+      await container.read(historyPagedFeedNotifierProvider.future);
       expect(repo.requests, hasLength(1));
 
       repo.pagesByKey['1:'] = <PagedResult<ReadingHistory>>[
@@ -739,13 +797,13 @@ void main() {
   );
 
   test('silent refresh preserves loadMore window depth', () async {
-    await container.read(historyPagedFeedControllerProvider.future);
+    await container.read(historyPagedFeedNotifierProvider.future);
     await notifier().loadMore();
     expect(state()?.loadedPage, 2);
     expect(state()?.items, hasLength(3));
 
     // Keep totalCount above one default page so loadedPage stays at 2.
-    const int windowTotal = kDefaultPageSize + 10;
+    const int windowTotal = kHistoryFeedPageSize + 10;
     repo.pagesByKey['1:'] = <PagedResult<ReadingHistory>>[
       _page(
         page: 1,
@@ -783,7 +841,7 @@ void main() {
     );
     expect(state()?.sectionCounts.today, 1);
     expect(repo.requests.last.page, 1);
-    expect(repo.requests.last.pageSize, kDefaultPageSize * 2);
+    expect(repo.requests.last.pageSize, kHistoryFeedPageSize * 2);
   });
 
   test('silent refresh discards stale loadMore result', () async {
@@ -791,7 +849,7 @@ void main() {
         Completer<PagedResult<ReadingHistory>>();
     repo.pageTwoCompleter = pageTwoCompleter;
 
-    await container.read(historyPagedFeedControllerProvider.future);
+    await container.read(historyPagedFeedNotifierProvider.future);
     final Future<void> loadMoreFuture = notifier().loadMore();
 
     repo.pagesByKey['1:'] = <PagedResult<ReadingHistory>>[
@@ -826,7 +884,7 @@ void main() {
   });
 
   test('silent refresh keeps stale data when fetch fails', () async {
-    await container.read(historyPagedFeedControllerProvider.future);
+    await container.read(historyPagedFeedNotifierProvider.future);
     final HistoryPagedFeedState? before = state();
 
     repo.failNextFetch = true;

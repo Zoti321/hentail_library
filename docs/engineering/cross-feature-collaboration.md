@@ -54,7 +54,7 @@ Browse preference values and the typed preferences repository contract live unde
 | Trash | `comic_trash` | `comic_trash_service_test.dart` |
 | Settings / app update | `app_settings` | `settings_notifier_test.dart`, `check_app_update_use_case_test.dart`; appearance enum checklist in `app/lib/features/app_settings/README.md` |
 | Read session / prefetch / chrome / cover | `reader` | `open_read_session_use_case_test.dart`, `manage_read_session_use_case_test.dart`, `reader_prefetch_notifier_test.dart`, `reader_chrome_notifier_test.dart`, `reader_cover_editor_notifier_test.dart` |
-| History feed | `reading_history` | `history_paged_feed_controller_test.dart` |
+| History feed | `reading_history` | `history_paged_feed_notifier_test.dart` |
 
 ### Gotchas
 

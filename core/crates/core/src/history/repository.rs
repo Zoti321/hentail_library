@@ -1,7 +1,7 @@
-use sea_orm::sea_query::{Expr, Func};
+use sea_orm::sea_query::Expr;
 use sea_orm::{
-    ActiveModelTrait, ColumnTrait, ConnectionTrait, EntityTrait, PaginatorTrait, QueryFilter,
-    QueryOrder, Set, Statement, TransactionTrait,
+    ActiveModelTrait, ColumnTrait, ConnectionTrait, EntityTrait, QueryFilter, QueryOrder, Set,
+    Statement, TransactionTrait,
 };
 
 use crate::comic::now_ms;
@@ -221,12 +221,43 @@ pub async fn fetch_reading_page(
     use crate::comic::pagination::paginate;
 
     let db = connection()?;
-    let query = reading_history_list_query(keyword.as_deref());
-    let paginator = query
-        .order_by_desc(comic_reading_histories::Column::LastReadTime)
-        .paginate(&db, crate::util::i32_to_u64(request.page_size.max(1)));
-    let total_count =
-        crate::util::u64_to_i64(paginator.num_items().await.map_err(|e| map_db_err(&e))?);
+    let cutoff = reading_history_retention_cutoff_ms(now_ms());
+    let not_trashed = comic_id_not_trashed_sql("h.comic_id");
+    let normalized = keyword
+        .as_deref()
+        .map(str::trim)
+        .filter(|value| !value.is_empty())
+        .map(|value| value.to_lowercase());
+
+    let mut count_sql = format!(
+        "SELECT COUNT(*) AS c FROM comic_reading_histories h \
+         WHERE h.last_read_time >= ? AND ({not_trashed})"
+    );
+    let mut count_values: Vec<sea_orm::Value> = vec![cutoff.into()];
+    if let Some(ref keyword) = normalized {
+        count_sql.push_str(" AND LOWER(h.title) LIKE ?");
+        count_values.push(format!("%{keyword}%").into());
+    }
+    let count_row = db
+        .query_one(Statement::from_sql_and_values(
+            sea_orm::DatabaseBackend::Sqlite,
+            count_sql,
+            count_values,
+        ))
+        .await
+        .map_err(|e| map_db_err(&e))?;
+    let total_count = count_row
+        .map(|row| {
+            row.try_get_by_index::<i64>(0)
+                .or_else(|_| {
+                    row.try_get_by_index::<Option<i64>>(0)
+                        .map(|v| v.unwrap_or(0))
+                })
+                .map_err(|e| HentaiError::db_query_failed(e.to_string(), None))
+        })
+        .transpose()?
+        .unwrap_or(0);
+
     let window = paginate(&request, total_count).clamped();
     if total_count <= 0 {
         return Ok(PagedReadingHistoryDto {
@@ -236,35 +267,65 @@ pub async fn fetch_reading_page(
             page_size: window.page_size,
         });
     }
-    let rows = paginator
-        .fetch_page(crate::util::i32_to_u64(window.page).saturating_sub(1))
+
+    // Single round-trip: history page rows + comic_meta.page_count via LEFT JOIN.
+    let mut page_sql = format!(
+        "SELECT h.comic_id, h.title, h.last_read_time, h.page_index, m.page_count \
+         FROM comic_reading_histories h \
+         LEFT JOIN comic_meta m ON m.comic_id = h.comic_id \
+         WHERE h.last_read_time >= ? AND ({not_trashed})"
+    );
+    let mut page_values: Vec<sea_orm::Value> = vec![cutoff.into()];
+    if let Some(ref keyword) = normalized {
+        page_sql.push_str(" AND LOWER(h.title) LIKE ?");
+        page_values.push(format!("%{keyword}%").into());
+    }
+    page_sql.push_str(" ORDER BY h.last_read_time DESC LIMIT ? OFFSET ?");
+    page_values.push(i64::from(window.page_size).into());
+    page_values.push(window.offset.into());
+
+    let rows = db
+        .query_all(Statement::from_sql_and_values(
+            sea_orm::DatabaseBackend::Sqlite,
+            page_sql,
+            page_values,
+        ))
         .await
         .map_err(|e| map_db_err(&e))?;
-    let items: Vec<ReadingHistoryDto> = rows.into_iter().map(map_reading_row).collect();
-    let items = enrich_page_counts(&db, items).await?;
+    let items: Vec<ReadingHistoryDto> = rows
+        .into_iter()
+        .map(|row| {
+            let comic_id: String = row
+                .try_get_by_index(0)
+                .map_err(|e| HentaiError::db_query_failed(e.to_string(), None))?;
+            let title: String = row
+                .try_get_by_index(1)
+                .map_err(|e| HentaiError::db_query_failed(e.to_string(), None))?;
+            let last_read_time_ms: i64 = row
+                .try_get_by_index(2)
+                .map_err(|e| HentaiError::db_query_failed(e.to_string(), None))?;
+            let page_index: Option<i32> = row
+                .try_get_by_index(3)
+                .map_err(|e| HentaiError::db_query_failed(e.to_string(), None))?;
+            let page_count: Option<i32> = row
+                .try_get_by_index(4)
+                .map_err(|e| HentaiError::db_query_failed(e.to_string(), None))?;
+            Ok(ReadingHistoryDto {
+                comic_id,
+                title,
+                last_read_time_ms,
+                page_index,
+                page_count,
+            })
+        })
+        .collect::<Result<Vec<_>, HentaiError>>()?;
+
     Ok(PagedReadingHistoryDto {
         items,
         total_count,
         page: window.page,
         page_size: window.page_size,
     })
-}
-
-fn reading_history_list_query(keyword: Option<&str>) -> sea_orm::Select<ComicReadingHistories> {
-    let mut query = ComicReadingHistories::find()
-        .filter(not_trashed_history_expr())
-        .filter(within_retention_expr(now_ms()));
-    let normalized = keyword.map(str::trim).filter(|value| !value.is_empty());
-    if let Some(keyword) = normalized {
-        let pattern = format!("%{}%", keyword.to_lowercase());
-        query = query.filter(
-            Expr::expr(Func::lower(Expr::col(
-                comic_reading_histories::Column::Title,
-            )))
-            .like(pattern),
-        );
-    }
-    query
 }
 
 fn not_trashed_history_expr() -> sea_orm::sea_query::SimpleExpr {

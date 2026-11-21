@@ -1,15 +1,17 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hentai_library/composition/composition_overrides.dart';
+import 'package:hentai_library/design-system/design_system.dart';
+import 'package:hentai_library/features/reading_history/domain/reading_history_repository.dart';
+import 'package:hentai_library/features/reading_history/domain/reading_history_section_counts.dart';
 import 'package:hentai_library/features/reading_history/presentation/patterns/history/history_browse_page.dart';
 import 'package:hentai_library/features/reading_history/presentation/patterns/history/history_page_header.dart';
 import 'package:hentai_library/features/reading_history/presentation/widgets/history_list_item.dart';
-import 'package:hentai_library/features/reading_history/domain/reading_history_section_counts.dart';
 import 'package:hentai_library/features/reading_history/public.dart';
 import 'package:hentai_library/shared/domain/models/value_objects/page_request.dart';
 import 'package:hentai_library/shared/domain/models/value_objects/paged_result.dart';
-import 'package:hentai_library/features/reading_history/domain/reading_history_repository.dart';
-import 'package:hentai_library/design-system/design_system.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:riverpod/misc.dart' show Override;
@@ -28,6 +30,46 @@ void main() {
       expect(find.byType(HistoryPageHeader), findsOneWidget);
       expect(find.text('阅读历史'), findsOneWidget);
       expect(find.byIcon(Symbols.menu), findsNothing);
+    });
+
+    testWidgets('shows browse shell while initial feed is loading', (
+      WidgetTester tester,
+    ) async {
+      configureTestView(tester, const Size(700, 800));
+      final Completer<PagedResult<ReadingHistory>> pageCompleter =
+          Completer<PagedResult<ReadingHistory>>();
+      final AssembledAppTheme assembled = assembleAppTheme(Brightness.light);
+      await pumpLocalizedApp(
+        tester,
+        theme: assembled.material,
+        home: M3ETheme(
+          data: assembled.m3e,
+          child: const Scaffold(body: HistoryPage()),
+        ),
+        overrides: <Override>[
+          ...bootstrapCompositionOverrides(),
+          readingHistoryRepoProvider.overrideWithValue(
+            _DeferredReadingHistoryRepo(pageCompleter),
+          ),
+        ],
+      );
+      await tester.pump();
+
+      expect(find.byType(HistoryBrowsePage<HistoryCardItem>), findsOneWidget);
+      expect(find.byType(HistoryPageHeader), findsOneWidget);
+      expect(find.byType(CircularProgressIndicator), findsWidgets);
+
+      pageCompleter.complete(
+        PagedResult<ReadingHistory>(
+          items: _historyFixtures,
+          totalCount: 2,
+          page: 1,
+          pageSize: 24,
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.text('Alpha'), findsOneWidget);
     });
 
     testWidgets('medium page hides nav menu', (WidgetTester tester) async {
@@ -143,23 +185,55 @@ List<Override> _historyPageTestOverrides() {
   ];
 }
 
+final List<ReadingHistory> _historyFixtures = <ReadingHistory>[
+  ReadingHistory(
+    comicId: 'c1',
+    title: 'Alpha',
+    lastReadTime: DateTime.fromMillisecondsSinceEpoch(3000),
+    pageIndex: 3,
+    pageCount: 20,
+  ),
+  ReadingHistory(
+    comicId: 'c2',
+    title: 'Beta',
+    lastReadTime: DateTime.fromMillisecondsSinceEpoch(2000),
+    pageIndex: 2,
+    pageCount: 10,
+  ),
+];
+
+class _DeferredReadingHistoryRepo implements ReadingHistoryRepository {
+  _DeferredReadingHistoryRepo(this._pageCompleter);
+
+  final Completer<PagedResult<ReadingHistory>> _pageCompleter;
+
+  @override
+  Stream<void> watchHistoryChanges() => const Stream<void>.empty();
+
+  @override
+  Future<Map<String, int>> listReadPageIndexes() async => const <String, int>{};
+
+  @override
+  Future<PagedResult<ReadingHistory>> fetchHistoryPage(
+    PageRequest request, {
+    String? keyword,
+  }) {
+    return _pageCompleter.future;
+  }
+
+  @override
+  Future<ReadingHistorySectionCounts> fetchSectionCounts({
+    String? keyword,
+  }) async {
+    return ReadingHistorySectionCounts.zero;
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
 class _FakeReadingHistoryRepo implements ReadingHistoryRepository {
-  static final List<ReadingHistory> _all = <ReadingHistory>[
-    ReadingHistory(
-      comicId: 'c1',
-      title: 'Alpha',
-      lastReadTime: DateTime.fromMillisecondsSinceEpoch(3000),
-      pageIndex: 3,
-      pageCount: 20,
-    ),
-    ReadingHistory(
-      comicId: 'c2',
-      title: 'Beta',
-      lastReadTime: DateTime.fromMillisecondsSinceEpoch(2000),
-      pageIndex: 2,
-      pageCount: 10,
-    ),
-  ];
+  static List<ReadingHistory> get _all => _historyFixtures;
 
   @override
   Stream<void> watchHistoryChanges() {
