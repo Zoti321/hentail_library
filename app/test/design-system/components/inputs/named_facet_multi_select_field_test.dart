@@ -2,9 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hentai_library/design-system/design_system.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
 import '../../../support/pump_design_system_app.dart';
+
+Finder _selectedCheckbox() => find.byWidgetPredicate(
+  (Widget w) => w is M3ECheckbox && w.value == true,
+);
+
+Finder _uncheckedCheckbox() => find.byWidgetPredicate(
+  (Widget w) => w is M3ECheckbox && w.value == false,
+);
 
 typedef _Candidate = ({String name, int attachmentCount, bool smartMatched});
 
@@ -76,21 +85,24 @@ void main() {
     );
     await tester.tap(find.byType(EditableText));
     await tester.pumpAndSettle();
-    expect(find.byIcon(Symbols.check_box), findsOneWidget);
+    expect(_selectedCheckbox(), findsOneWidget);
     expect(
       find.byWidgetPredicate(
-        (w) => w is Semantics && w.properties.checked == true,
+        (Widget w) =>
+            w is Semantics &&
+            w.properties.checked == true &&
+            !w.container,
       ),
       findsOneWidget,
     );
     expect(find.text('深海'), findsNWidgets(2));
     await tester.tap(find.text('深海').last);
     await tester.pumpAndSettle();
-    expect(find.byIcon(Symbols.check_box), findsNothing);
+    expect(_selectedCheckbox(), findsNothing);
     expect(find.text('深海'), findsOneWidget);
     await tester.sendKeyEvent(LogicalKeyboardKey.tab);
     await tester.pumpAndSettle();
-    expect(find.byIcon(Symbols.check_box), findsOneWidget);
+    expect(_selectedCheckbox(), findsOneWidget);
     expect(find.text('深海'), findsNWidgets(2));
     expect(
       tester.widget<EditableText>(find.byType(EditableText)).focusNode.hasFocus,
@@ -98,7 +110,7 @@ void main() {
     );
     await tester.sendKeyEvent(LogicalKeyboardKey.tab);
     await tester.pumpAndSettle();
-    expect(find.byIcon(Symbols.check_box), findsNothing);
+    expect(_selectedCheckbox(), findsNothing);
     expect(find.byKey(FacetMultiSelectField.menuPanelKey), findsOneWidget);
     semantics.dispose();
   });
@@ -168,7 +180,7 @@ void main() {
       await tester.sendKeyEvent(LogicalKeyboardKey.home);
       await tester.sendKeyEvent(LogicalKeyboardKey.tab);
       await tester.pumpAndSettle();
-      expect(find.byIcon(Symbols.check_box), findsOneWidget);
+      expect(_selectedCheckbox(), findsOneWidget);
       expect(find.text('Python'), findsNWidgets(2));
     },
   );
@@ -348,6 +360,90 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(selected, <String>['第一个']);
+  });
+
+  testWidgets('tapping field while menu open closes menu and blurs', (
+    WidgetTester tester,
+  ) async {
+    await pumpDesignSystemApp(
+      tester,
+      home: const Center(
+        child: SizedBox(
+          width: 360,
+          child: _NamedFacetMultiSelectTestHarness(initialSelected: []),
+        ),
+      ),
+    );
+    await tester.tap(find.byType(EditableText));
+    await tester.pumpAndSettle();
+    expect(find.byKey(FacetMultiSelectField.menuPanelKey), findsOneWidget);
+    expect(
+      tester.widget<EditableText>(find.byType(EditableText)).focusNode.hasFocus,
+      isTrue,
+    );
+
+    await tester.tap(find.byKey(FacetMultiSelectField.fieldSurfaceKey));
+    await tester.pumpAndSettle(const Duration(milliseconds: 400));
+
+    expect(find.byKey(FacetMultiSelectField.menuPanelKey), findsNothing);
+    expect(
+      tester.widget<EditableText>(find.byType(EditableText)).focusNode.hasFocus,
+      isFalse,
+    );
+  });
+
+  testWidgets('deleting last chip while menu open keeps focus without blur', (
+    WidgetTester tester,
+  ) async {
+    await pumpDesignSystemApp(
+      tester,
+      home: const Center(
+        child: SizedBox(
+          width: 360,
+          child: _NamedFacetMultiSelectTestHarness(
+            initialSelected: <String>['深海'],
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.byType(EditableText));
+    await tester.pumpAndSettle();
+    expect(find.byKey(FacetMultiSelectField.menuPanelKey), findsOneWidget);
+
+    await tester.tap(find.byIcon(M3EIcons.close).first);
+    await tester.pumpAndSettle();
+
+    expect(find.text('深海'), findsWidgets);
+    expect(find.byKey(FacetMultiSelectField.menuPanelKey), findsOneWidget);
+    expect(
+      tester.widget<EditableText>(find.byType(EditableText)).focusNode.hasFocus,
+      isTrue,
+    );
+  });
+
+  testWidgets('menu panel uses surfaceContainerHigh', (
+    WidgetTester tester,
+  ) async {
+    await pumpDesignSystemApp(
+      tester,
+      home: const Center(
+        child: SizedBox(
+          width: 360,
+          child: _NamedFacetMultiSelectTestHarness(initialSelected: []),
+        ),
+      ),
+    );
+    await tester.tap(find.byType(EditableText));
+    await tester.pumpAndSettle();
+
+    final Material panel = tester.widget<Material>(
+      find.byKey(FacetMultiSelectField.menuPanelKey),
+    );
+    final Color expected = M3ETheme.of(
+      tester.element(find.byKey(FacetMultiSelectField.menuPanelKey)),
+    ).colorScheme.surfaceContainerHigh;
+    expect(panel.color, expected);
+    expect(_uncheckedCheckbox(), findsWidgets);
   });
 }
 

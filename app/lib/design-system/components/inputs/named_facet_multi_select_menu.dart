@@ -218,13 +218,15 @@ class _NamedFacetMenuShell extends StatelessWidget {
     return Material(
       key: FacetMultiSelectField.menuPanelKey,
       elevation: menuTheme.panelElevation,
-      color: menuTheme.panelBackgroundColor(theme.colorScheme),
+      // Highest 在 light 下偏暗一档；相对 dialog surface 用 High 更亮。
+      color: theme.colorScheme.surfaceContainerHigh,
       shape: RoundedRectangleBorder(borderRadius: optionRadius),
       clipBehavior: Clip.antiAlias,
       child: Listener(
         behavior: HitTestBehavior.opaque,
         child: ConstrainedBox(
           constraints: BoxConstraints(
+            minWidth: width > 0 ? width : 280,
             maxWidth: width > 0 ? width : 280,
             maxHeight: maxHeight,
             minHeight: minHeight,
@@ -421,15 +423,17 @@ class _NamedFacetMenuRow extends StatelessWidget {
               constraints: const BoxConstraints(minHeight: 32),
               child: Row(
                 children: <Widget>[
+                  // hitSize 须大于 box 对角，否则 CircleBorder+Clip 会裁掉方框上下边成「( )」。
                   ExcludeSemantics(
-                    child: Icon(
-                      isSelected
-                          ? Symbols.check_box
-                          : Symbols.check_box_outline_blank,
-                      size: 20,
-                      color: isSelected
-                          ? scheme.primary
-                          : scheme.onSurfaceVariant,
+                    child: IgnorePointer(
+                      child: M3ECheckbox(
+                        value: isSelected,
+                        onChanged: (_) {},
+                        focusable: false,
+                        boxSize: 18,
+                        hitSize: 28,
+                        targetSize: 28,
+                      ),
                     ),
                   ),
                   SizedBox(width: theme.spacing.sm),

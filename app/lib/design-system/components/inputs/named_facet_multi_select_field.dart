@@ -191,7 +191,7 @@ class _NamedFacetMultiSelectFieldState<T>
 
   void _handleTapOutside(PointerDownEvent event) {
     if (_overlayEntry != null) {
-      return;
+      _closeMenu();
     }
     M3EFocus.tapOutsideHandler(_inputFocusNode)(event);
   }
@@ -228,15 +228,6 @@ class _NamedFacetMultiSelectFieldState<T>
     } else {
       unawaited(_panelExpandCtrl.animateTo(1));
     }
-  }
-
-  void _handlePointerDown(PointerDownEvent event) {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) {
-        return;
-      }
-      _closeMenu();
-    });
   }
 
   void _closeMenu() {
@@ -362,14 +353,11 @@ class _NamedFacetMultiSelectFieldState<T>
           data: MediaQuery.of(context),
           child: M3ETheme(
             data: themeData,
+            // Stack + expand 占位：Follower 的 RenderFollowerLayer 会 sizedByParent
+            // 吃满约束；保留与原先一致的 overlay 几何，关闭改由 TapRegion outside。
             child: Stack(
               children: <Widget>[
-                Positioned.fill(
-                  child: Listener(
-                    behavior: HitTestBehavior.translucent,
-                    onPointerDown: _handlePointerDown,
-                  ),
-                ),
+                const Positioned.fill(child: SizedBox.expand()),
                 CompositedTransformFollower(
                   link: _layerLink,
                   showWhenUnlinked: false,
@@ -507,6 +495,8 @@ class _NamedFacetMultiSelectFieldState<T>
 
   void _removeSelected(String name) {
     final bool restoreMenu = _menuSessionActive;
+    // 先抢回焦点，避免 chip 删除按钮夺焦导致缺口标签回落。
+    _inputFocusNode.requestFocus();
     widget.onRemove(name);
     if (!restoreMenu) {
       return;
@@ -658,6 +648,16 @@ class _NamedFacetMultiSelectFieldState<T>
     _openMenu();
   }
 
+  /// 已聚焦且菜单打开时再点字段空白区：关菜单并失焦；否则聚焦并打开。
+  void _handleFieldTap() {
+    if (_inputFocusNode.hasFocus && _menuSessionActive) {
+      _closeMenu();
+      _inputFocusNode.unfocus();
+      return;
+    }
+    _focusInput();
+  }
+
   void _clearAllSelected() {
     if (widget.selectedNames.isEmpty) {
       return;
@@ -666,10 +666,11 @@ class _NamedFacetMultiSelectFieldState<T>
     if (clearAll == null) {
       return;
     }
+    // 先保焦点再清空，避免 trailing 按钮夺焦 + isPopulated 变 false 触发标签回落动画。
+    _inputFocusNode.requestFocus();
     clearAll();
     _inputController.clear();
     _closeMenu();
-    _inputFocusNode.requestFocus();
   }
 
   @override
@@ -764,7 +765,7 @@ class _NamedFacetMultiSelectFieldState<T>
                               fieldTheme: fieldTheme,
                               inputStyle: inputStyle,
                               hasChips: hasChips,
-                              onTap: _focusInput,
+                              onTap: _handleFieldTap,
                               chips: <Widget>[
                                 for (final String name in widget.selectedNames)
                                   CompactInputChip(
