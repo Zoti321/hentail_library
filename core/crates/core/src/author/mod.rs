@@ -1,8 +1,6 @@
-//! Author 稳定身份：字典、Comic 附着、Author link、详情聚合与 Author image 解析。
+//! Author 稳定身份：字典、Comic 附着、Author link、详情聚合与 Author image（用户上传）。
 
 mod image;
-mod platform;
-mod platform_images;
 
 use std::collections::HashSet;
 
@@ -16,11 +14,13 @@ use crate::comic::ComicAuthorDto;
 use crate::db::{connection, map_db_err};
 use crate::entity::{author_links, authors, prelude::*};
 use crate::error::HentaiError;
+use crate::image_cache::ImageCache;
 use crate::library_write::with_library_write;
 use crate::named_facet::NamedFacetFormEntry;
 
-pub use image::{load_author_image, AuthorImageSlot};
-pub use platform_images::schedule_author_image_refresh;
+pub use image::{
+    clear_author_image, load_author_image, resolve_author_image, set_author_image, AuthorImageSlot,
+};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct AuthorIdentity {
@@ -75,7 +75,6 @@ pub struct AuthorLinkDto {
     pub id: i64,
     pub platform: AuthorLinkPlatform,
     pub url: String,
-    pub platform_display_name: Option<String>,
     pub sort_key: i64,
 }
 
@@ -104,23 +103,14 @@ pub struct AuthorDetailDto {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum AuthorImageSource {
-    PlatformCached,
-    ComicCover,
+    UserUploaded,
     None,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct AuthorImageRef {
     pub avatar_source: AuthorImageSource,
-    pub avatar_comic_id: Option<String>,
-    pub avatar_link_id: Option<i64>,
-    /// 平台头像的图片 URL；仅用于让前端感知平台缓存内容变化以触发重取。
-    pub avatar_image_url: Option<String>,
     pub background_source: AuthorImageSource,
-    pub background_comic_id: Option<String>,
-    pub background_link_id: Option<i64>,
-    /// 平台背景的图片 URL；语义同 [`AuthorImageRef::avatar_image_url`]。
-    pub background_image_url: Option<String>,
 }
 
 pub async fn list_all_authors() -> Result<Vec<AuthorIdentity>, HentaiError> {
@@ -303,6 +293,13 @@ pub async fn delete_authors_by_ids<C: ConnectionTrait>(
     let captured = crate::resource_metadata::capture_affected_in(db, affected.clone()).await?;
     db.execute(Statement::from_sql_and_values(
         sea_orm::DatabaseBackend::Sqlite,
+        format!("DELETE FROM author_image_thumbnails WHERE author_id IN ({placeholders})"),
+        values.clone(),
+    ))
+    .await
+    .map_err(|e| map_db_err(&e))?;
+    db.execute(Statement::from_sql_and_values(
+        sea_orm::DatabaseBackend::Sqlite,
         format!("DELETE FROM author_links WHERE author_id IN ({placeholders})"),
         values.clone(),
     ))
@@ -322,6 +319,11 @@ pub async fn delete_authors_by_ids<C: ConnectionTrait>(
     ))
     .await
     .map_err(|e| map_db_err(&e))?;
+    if let Ok(cache) = ImageCache::app() {
+        for id in ids {
+            let _ = cache.invalidate_author(*id);
+        }
+    }
     crate::resource_metadata::record_affected_in(db, captured).await?;
     crate::search::refresh_search_docs_for_comic_ids(db, &affected).await?;
     Ok(())
@@ -563,7 +565,6 @@ async fn list_author_links_on<C: ConnectionTrait>(
                 id: row.id,
                 platform: AuthorLinkPlatform::parse(&row.platform)?,
                 url: row.url,
-                platform_display_name: row.platform_display_name,
                 sort_key: row.sort_key,
             })
         })
@@ -574,19 +575,16 @@ pub async fn add_author_link(
     author_id: i64,
     platform: AuthorLinkPlatform,
     url: &str,
-    platform_display_name: Option<String>,
 ) -> Result<AuthorLinkDto, HentaiError> {
     let url = validate_http_url(url)?;
     let db = connection()?;
     ensure_author_exists(&db, author_id).await?;
     let next_key = next_link_sort_key(&db, author_id).await?;
-    let display = normalize_optional_text(platform_display_name);
     let active = author_links::ActiveModel {
         id: sea_orm::ActiveValue::default(),
         author_id: Set(author_id),
         platform: Set(platform.as_str().to_string()),
         url: Set(url.clone()),
-        platform_display_name: Set(display.clone()),
         sort_key: Set(next_key),
         version: Set(1),
     };
@@ -598,11 +596,9 @@ pub async fn add_author_link(
         id: inserted.last_insert_id,
         platform,
         url,
-        platform_display_name: display,
         sort_key: next_key,
     };
     crate::revision::notify_committed();
-    schedule_author_image_refresh(author_id);
     Ok(link)
 }
 
@@ -610,38 +606,17 @@ pub async fn update_author_link(
     link_id: i64,
     platform: AuthorLinkPlatform,
     url: &str,
-    platform_display_name: Option<String>,
 ) -> Result<(), HentaiError> {
     let url = validate_http_url(url)?;
     let db = connection()?;
-    let display = normalize_optional_text(platform_display_name);
-    let existing = AuthorLinks::find_by_id(link_id)
-        .one(&db)
-        .await
-        .map_err(|e| map_db_err(&e))?
-        .ok_or_else(|| HentaiError::validation("Author link does not exist"))?;
-    let url_changed = existing.url != url || existing.platform != platform.as_str();
-    let refresh_lock = platform_images::author_refresh_lock(existing.author_id);
-    let refresh_guard = refresh_lock.lock().await;
-    // 解析缓存句柄失败不应阻止 DB 提交；文件失效在提交后按尽力而为处理。
-    let cache = if url_changed {
-        crate::image_cache::ImageCache::app().ok()
-    } else {
-        None
-    };
-    let transaction = db.begin().await.map_err(|e| map_db_err(&e))?;
-    let result = transaction
+    let result = db
         .execute(Statement::from_sql_and_values(
             sea_orm::DatabaseBackend::Sqlite,
-            "UPDATE author_links SET platform = ?, url = ?, platform_display_name = ?, \
+            "UPDATE author_links SET platform = ?, url = ?, \
              version = version + CASE WHEN platform != ? OR url != ? THEN 1 ELSE 0 END WHERE id = ?",
             [
                 Value::from(platform.as_str().to_string()),
                 Value::from(url.clone()),
-                match display {
-                    Some(text) => Value::from(text),
-                    None => Value::String(None),
-                },
                 Value::from(platform.as_str().to_string()),
                 Value::from(url),
                 Value::from(link_id),
@@ -652,80 +627,34 @@ pub async fn update_author_link(
     if result.rows_affected() == 0 {
         return Err(HentaiError::validation("Author link 不存在"));
     }
-    if url_changed {
-        transaction
-            .execute(Statement::from_sql_and_values(
-                sea_orm::DatabaseBackend::Sqlite,
-                "DELETE FROM author_image_cache WHERE author_link_id = ?",
-                [Value::from(link_id)],
-            ))
-            .await
-            .map_err(|e| map_db_err(&e))?;
-    }
-    transaction.commit().await.map_err(|e| map_db_err(&e))?;
     crate::revision::notify_committed();
-    if let Some(cache) = cache {
-        if let Err(error) = cache.invalidate_platform_link(link_id) {
-            tracing::debug!(
-                link_id,
-                error = %error,
-                "author platform image file invalidation failed"
-            );
-        }
-    }
-    drop(refresh_guard);
-    schedule_author_image_refresh(existing.author_id);
     Ok(())
 }
 
 pub async fn delete_author_link(author_id: i64, link_id: i64) -> Result<(), HentaiError> {
-    let refresh_lock = platform_images::author_refresh_lock(author_id);
-    let refresh_guard = refresh_lock.lock().await;
     let db = connection()?;
-    // 解析缓存句柄失败不应阻止 DB 提交；文件失效在提交后按尽力而为处理。
-    let cache = crate::image_cache::ImageCache::app().ok();
-    let transaction = db.begin().await.map_err(|e| map_db_err(&e))?;
-    transaction
-        .execute(Statement::from_sql_and_values(
-            sea_orm::DatabaseBackend::Sqlite,
-            "DELETE FROM author_image_cache WHERE author_link_id = ?",
-            [Value::from(link_id)],
-        ))
-        .await
-        .map_err(|e| map_db_err(&e))?;
     let result = AuthorLinks::delete_many()
         .filter(author_links::Column::Id.eq(link_id))
         .filter(author_links::Column::AuthorId.eq(author_id))
-        .exec(&transaction)
+        .exec(&db)
         .await
         .map_err(|e| map_db_err(&e))?;
     if result.rows_affected == 0 {
         return Err(HentaiError::validation("Author link 不存在"));
     }
-    transaction.commit().await.map_err(|e| map_db_err(&e))?;
     crate::revision::notify_committed();
-    if let Some(cache) = cache {
-        if let Err(error) = cache.invalidate_platform_link(link_id) {
-            tracing::debug!(
-                link_id,
-                error = %error,
-                "author platform image file invalidation failed"
-            );
-        }
-    }
-    drop(refresh_guard);
     Ok(())
 }
 
 pub async fn merge_author_links_by_name(
     db: &impl ConnectionTrait,
     author_name: &str,
-    links: &[(AuthorLinkPlatform, String, Option<String>)],
+    links: &[(AuthorLinkPlatform, String)],
 ) -> Result<(), HentaiError> {
     let author_id = ensure_author_id(db, author_name).await?;
     let existing = list_author_links_on(db, author_id).await?;
     let mut next_key = existing.iter().map(|l| l.sort_key).max().unwrap_or(-1) + 1;
-    for (platform, url, display) in links {
+    for (platform, url) in links {
         let url = validate_http_url(url)?;
         let already = existing
             .iter()
@@ -733,19 +662,14 @@ pub async fn merge_author_links_by_name(
         if already {
             continue;
         }
-        let display = normalize_optional_text(display.clone());
         db.execute(Statement::from_sql_and_values(
             sea_orm::DatabaseBackend::Sqlite,
-            "INSERT INTO author_links (author_id, platform, url, platform_display_name, sort_key) \
-             VALUES (?, ?, ?, ?, ?)",
+            "INSERT INTO author_links (author_id, platform, url, sort_key) \
+             VALUES (?, ?, ?, ?)",
             [
                 Value::from(author_id),
                 Value::from(platform.as_str().to_string()),
                 Value::from(url),
-                match display {
-                    Some(text) => Value::from(text),
-                    None => Value::String(None),
-                },
                 Value::from(next_key),
             ],
         ))
@@ -762,7 +686,7 @@ pub async fn list_all_author_links_for_export(
     let rows = db
         .query_all(Statement::from_string(
             sea_orm::DatabaseBackend::Sqlite,
-            "SELECT a.name, l.id, l.platform, l.url, l.platform_display_name, l.sort_key \
+            "SELECT a.name, l.id, l.platform, l.url, l.sort_key \
              FROM author_links l \
              INNER JOIN authors a ON a.id = l.author_id \
              ORDER BY a.name ASC, l.sort_key ASC, l.id ASC"
@@ -778,9 +702,8 @@ pub async fn list_all_author_links_for_export(
             .map_err(|e| HentaiError::db_query_failed(e.to_string(), None))?;
         let platform = string_column(&row, 2)?;
         let url = string_column(&row, 3)?;
-        let display = row.try_get_by_index::<Option<String>>(4).unwrap_or(None);
         let sort_key = row
-            .try_get_by_index::<i64>(5)
+            .try_get_by_index::<i64>(4)
             .map_err(|e| HentaiError::db_query_failed(e.to_string(), None))?;
         out.push((
             name,
@@ -788,7 +711,6 @@ pub async fn list_all_author_links_for_export(
                 id,
                 platform: AuthorLinkPlatform::parse(&platform)?,
                 url,
-                platform_display_name: display,
                 sort_key,
             },
         ));
@@ -838,50 +760,7 @@ pub async fn get_author_detail(
         top_comics: top_comics_for_author(&db, author_id, &healthy).await?,
         comic_count: comic_count_for_author(&db, author_id, &healthy).await?,
     };
-    schedule_author_image_refresh(author_id);
     Ok(Some(detail))
-}
-
-pub async fn resolve_author_image(
-    author_id: i64,
-    show_r18: bool,
-) -> Result<AuthorImageRef, HentaiError> {
-    let platform = platform_images::resolve_cached_author_image(author_id).await?;
-    let db = connection()?;
-    let healthy = healthy_visible_sql("c", "m", show_r18);
-    let top = top_comics_for_author(&db, author_id, &healthy).await?;
-    let comic_id = top.first().map(|c| c.comic_id.clone());
-    let fallback = comic_id;
-    Ok(AuthorImageRef {
-        avatar_source: if platform.avatar_link_id.is_some() {
-            AuthorImageSource::PlatformCached
-        } else if fallback.is_some() {
-            AuthorImageSource::ComicCover
-        } else {
-            AuthorImageSource::None
-        },
-        avatar_comic_id: platform
-            .avatar_link_id
-            .is_none()
-            .then(|| fallback.clone())
-            .flatten(),
-        avatar_link_id: platform.avatar_link_id,
-        avatar_image_url: platform.avatar_image_url,
-        background_source: if platform.background_link_id.is_some() {
-            AuthorImageSource::PlatformCached
-        } else if fallback.is_some() {
-            AuthorImageSource::ComicCover
-        } else {
-            AuthorImageSource::None
-        },
-        background_comic_id: platform
-            .background_link_id
-            .is_none()
-            .then(|| fallback.clone())
-            .flatten(),
-        background_link_id: platform.background_link_id,
-        background_image_url: platform.background_image_url,
-    })
 }
 
 pub async fn ensure_author_id<C: ConnectionTrait>(db: &C, name: &str) -> Result<i64, HentaiError> {
@@ -939,17 +818,6 @@ fn validate_http_url(url: &str) -> Result<String, HentaiError> {
         ));
     }
     Ok(trimmed)
-}
-
-fn normalize_optional_text(value: Option<String>) -> Option<String> {
-    value.and_then(|s| {
-        let t = s.trim();
-        if t.is_empty() {
-            None
-        } else {
-            Some(t.to_string())
-        }
-    })
 }
 
 async fn ensure_author_exists<C: ConnectionTrait>(

@@ -49,13 +49,7 @@ class _StubAuthorRepository extends EmptyAuthorRepository {
       comicCount: 0,
       image: (
         avatarSource: AuthorImageSource.none,
-        avatarComicId: null,
-        avatarLinkId: null,
-        avatarImageUrl: null,
         backgroundSource: AuthorImageSource.none,
-        backgroundComicId: null,
-        backgroundLinkId: null,
-        backgroundImageUrl: null,
       ),
     );
   }
@@ -64,7 +58,6 @@ class _StubAuthorRepository extends EmptyAuthorRepository {
   Future<Uint8List?> loadImage({
     required int authorId,
     required AuthorImageSlot slot,
-    required bool showR18,
   }) async => null;
 
   @override
@@ -72,16 +65,9 @@ class _StubAuthorRepository extends EmptyAuthorRepository {
     required int authorId,
     required AuthorLinkPlatform platform,
     required String url,
-    String? platformDisplayName,
   }) async {
     addedLinks.add((platform, url));
-    return (
-      id: 1,
-      platform: platform,
-      url: url,
-      platformDisplayName: platformDisplayName,
-      sortKey: 0,
-    );
+    return (id: 1, platform: platform, url: url, sortKey: 0);
   }
 
   @override
@@ -174,7 +160,6 @@ void main() {
           id: 7,
           platform: AuthorLinkPlatform.pixiv,
           url: 'https://www.pixiv.net/users/42',
-          platformDisplayName: null,
           sortKey: 0,
         ),
       ];
@@ -205,7 +190,6 @@ void main() {
           id: 7,
           platform: AuthorLinkPlatform.pixiv,
           url: 'https://www.pixiv.net/users/42',
-          platformDisplayName: null,
           sortKey: 0,
         ),
       ];

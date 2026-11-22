@@ -11,7 +11,6 @@ AuthorLink mapAuthorLink(rust_author.AuthorLinkFrbDto dto) {
     id: dto.id.toInt(),
     platform: mapAuthorLinkPlatform(dto.platform),
     url: dto.url,
-    platformDisplayName: dto.platformDisplayName,
     sortKey: dto.sortKey.toInt(),
   );
 }
@@ -52,13 +51,7 @@ AuthorDetail mapAuthorDetail(
     comicCount: detail.comicCount.toInt(),
     image: (
       avatarSource: mapAuthorImageSource(image.avatarSource),
-      avatarComicId: image.avatarComicId,
-      avatarLinkId: image.avatarLinkId?.toInt(),
-      avatarImageUrl: image.avatarImageUrl,
       backgroundSource: mapAuthorImageSource(image.backgroundSource),
-      backgroundComicId: image.backgroundComicId,
-      backgroundLinkId: image.backgroundLinkId?.toInt(),
-      backgroundImageUrl: image.backgroundImageUrl,
     ),
   );
 }
@@ -93,9 +86,15 @@ AuthorImageSource mapAuthorImageSource(
   rust_author.AuthorImageSourceFrb source,
 ) {
   return switch (source) {
-    rust_author.AuthorImageSourceFrb.platformCached =>
-      AuthorImageSource.platformCached,
-    rust_author.AuthorImageSourceFrb.comicCover => AuthorImageSource.comicCover,
+    rust_author.AuthorImageSourceFrb.userUploaded =>
+      AuthorImageSource.userUploaded,
     rust_author.AuthorImageSourceFrb.none => AuthorImageSource.none,
+  };
+}
+
+rust_author.AuthorImageSlotFrb mapAuthorImageSlotToFrb(AuthorImageSlot slot) {
+  return switch (slot) {
+    AuthorImageSlot.avatar => rust_author.AuthorImageSlotFrb.avatar,
+    AuthorImageSlot.background => rust_author.AuthorImageSlotFrb.background,
   };
 }

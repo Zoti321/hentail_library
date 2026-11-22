@@ -4,7 +4,6 @@
 
 mod common;
 
-use hentai_core::image_cache::{ImageCache, PlatformImageKey};
 use hentai_core::ComicGrouping;
 use hentai_core::{
     add_author, add_author_link, author_merge_unsupported_error, connection, count_all_authors,
@@ -157,7 +156,6 @@ fn identity_rename_targets_the_original_author_after_its_old_name_is_reused() {
                 original_id,
                 AuthorLinkPlatform::Other,
                 "https://example.com/alice",
-                None,
             )
             .await
             .expect("link");
@@ -262,7 +260,7 @@ fn rename_keeps_links_delete_cascades_and_filter_uses_id() {
                 .await
                 .expect("attach");
             let id = author_id_named(&db, "Alice").await;
-            add_author_link(id, AuthorLinkPlatform::Pixiv, "https://pixiv.net/u/1", None)
+            add_author_link(id, AuthorLinkPlatform::Pixiv, "https://pixiv.net/u/1")
                 .await
                 .expect("link");
 
@@ -410,25 +408,21 @@ fn detail_aggregation_excludes_trash_and_healthy_hidden() {
             assert_eq!(all.top_comics[1].comic_id, "vis");
             assert_eq!(all.comic_count, 2);
 
-            add_author_link(id, AuthorLinkPlatform::Other, "https://example.com", None)
+            add_author_link(id, AuthorLinkPlatform::Other, "https://example.com")
                 .await
                 .expect("other");
             let still = get_author_detail(id, true).await.expect("d").expect("f");
             assert!(!still.identity.verified);
-            add_author_link(
-                id,
-                AuthorLinkPlatform::X,
-                "https://x.com/a/status/unsupported",
-                None,
-            )
-            .await
-            .expect("x");
+            add_author_link(id, AuthorLinkPlatform::X, "https://x.com/a/status/unsupported")
+                .await
+                .expect("x");
             let verified = get_author_detail(id, true).await.expect("d").expect("f");
             assert!(verified.identity.verified);
 
-            let image = resolve_author_image(id, false).await.expect("image");
-            assert_eq!(image.avatar_source, AuthorImageSource::ComicCover);
-            assert_eq!(image.avatar_comic_id.as_deref(), Some("vis"));
+            // Comic cover is never Author image (ADR-0069).
+            let image = resolve_author_image(id).await.expect("image");
+            assert_eq!(image.avatar_source, AuthorImageSource::None);
+            assert_eq!(image.background_source, AuthorImageSource::None);
         });
     });
 }
@@ -442,26 +436,19 @@ fn author_link_crud_validates_url() {
         runtime.block_on(async {
             init_db_at_path(&db_path).await.expect("init_db");
             let created = add_author("LinkMe").await.expect("add");
-            let bad =
-                add_author_link(created.id, AuthorLinkPlatform::Pixiv, "ftp://nope", None).await;
+            let bad = add_author_link(created.id, AuthorLinkPlatform::Pixiv, "ftp://nope").await;
             assert!(bad.is_err());
             let link = add_author_link(
                 created.id,
                 AuthorLinkPlatform::Patreon,
                 "https://patreon.com",
-                Some(" display ".to_string()),
             )
             .await
             .expect("ok");
-            assert_eq!(link.platform_display_name.as_deref(), Some("display"));
-            update_author_link(
-                link.id,
-                AuthorLinkPlatform::Fanbox,
-                "https://fanbox.cc/x",
-                None,
-            )
-            .await
-            .expect("update");
+            assert_eq!(link.url, "https://patreon.com");
+            update_author_link(link.id, AuthorLinkPlatform::Fanbox, "https://fanbox.cc/x")
+                .await
+                .expect("update");
             delete_author_link(created.id, link.id)
                 .await
                 .expect("delete");
@@ -472,7 +459,7 @@ fn author_link_crud_validates_url() {
             let missing = delete_author_link(created.id, link.id).await;
             assert!(missing.is_err());
             let other = add_author("OtherOwner").await.expect("other");
-            let owned = add_author_link(created.id, AuthorLinkPlatform::X, "https://x.com/a", None)
+            let owned = add_author_link(created.id, AuthorLinkPlatform::X, "https://x.com/a")
                 .await
                 .expect("owned");
             let cross = delete_author_link(other.id, owned.id).await;
@@ -484,237 +471,28 @@ fn author_link_crud_validates_url() {
                     .len(),
                 1
             );
-        });
-    });
-}
-
-#[test]
-fn expired_platform_image_remains_available_until_refresh_succeeds() {
-    common::with_global_db(|| {
-        let temp = TempDir::new().expect("tempdir");
-        let db_path = common::create_fixture_db(temp.path());
-        let runtime = tokio::runtime::Runtime::new().expect("runtime");
-        runtime.block_on(async {
-            init_db_at_path(&db_path).await.expect("init_db");
-            let author = add_author("Cached").await.expect("author");
-            let db = connection().expect("connection");
-            let link_id = db
-                .execute(Statement::from_sql_and_values(
-                    sea_orm::DatabaseBackend::Sqlite,
-                    "INSERT INTO author_links (author_id, platform, url, sort_key, version) \
-                     VALUES (?, 'pixiv', 'https://www.pixiv.net/users/42', 0, 1)",
-                    [author.id.into()],
-                ))
-                .await
-                .expect("link")
-                .last_insert_id();
-            let link_id = hentai_core::util::u64_to_i64(link_id);
-            db.execute(Statement::from_sql_and_values(
-                sea_orm::DatabaseBackend::Sqlite,
-                "INSERT INTO author_image_cache \
-                 (author_link_id, slot, profile_url, image_url, checked_at, fetched_at, cache_key, link_version) \
-                 VALUES (?, 'avatar', 'https://www.pixiv.net/users/42', 'https://img.example/avatar.png', 1, 1, 'cached', 1)",
-                [link_id.into()],
-            ))
-            .await
-            .expect("cache row");
-            ImageCache::app()
-                .expect("cache")
-                .write_platform_image(
-                    &PlatformImageKey {
-                        author_link_id: link_id,
-                        slot: "avatar",
-                    },
-                    b"previous image",
-                )
-                .expect("cache file");
-
-            let image = resolve_author_image(author.id, false).await.expect("image");
-            assert_eq!(image.avatar_source, AuthorImageSource::PlatformCached);
-            assert_eq!(image.avatar_link_id, Some(link_id));
-            assert_eq!(
-                image.avatar_image_url.as_deref(),
-                Some("https://img.example/avatar.png")
-            );
-        });
-    });
-}
-
-#[test]
-fn deleting_author_link_removes_cache_rows_and_files() {
-    common::with_global_db(|| {
-        let temp = TempDir::new().expect("tempdir");
-        let db_path = common::create_fixture_db(temp.path());
-        let runtime = tokio::runtime::Runtime::new().expect("runtime");
-        runtime.block_on(async {
-            init_db_at_path(&db_path).await.expect("init_db");
-            let author = add_author("DeleteCached").await.expect("author");
-            let db = connection().expect("connection");
-            let link_id = db
-                .execute(Statement::from_sql_and_values(
-                    sea_orm::DatabaseBackend::Sqlite,
-                    "INSERT INTO author_links (author_id, platform, url, sort_key, version) \
-                     VALUES (?, 'pixiv', 'https://www.pixiv.net/users/42', 0, 1)",
-                    [author.id.into()],
-                ))
-                .await
-                .expect("link")
-                .last_insert_id();
-            let link_id = hentai_core::util::u64_to_i64(link_id);
-            let cache = ImageCache::app().expect("cache");
-            for slot in ["avatar", "background"] {
-                db.execute(Statement::from_sql_and_values(
-                    sea_orm::DatabaseBackend::Sqlite,
-                    "INSERT INTO author_image_cache \
-                     (author_link_id, slot, profile_url, image_url, checked_at, fetched_at, cache_key, link_version) \
-                     VALUES (?, ?, 'https://www.pixiv.net/users/42', 'https://img.example/image.png', 1, 1, 'cached', 1)",
-                    [link_id.into(), slot.into()],
-                ))
-                .await
-                .expect("cache row");
-                cache
-                    .write_platform_image(
-                        &PlatformImageKey {
-                            author_link_id: link_id,
-                            slot,
-                        },
-                        b"cached image",
-                    )
-                    .expect("cache file");
-            }
-
-            delete_author_link(author.id, link_id).await.expect("delete");
-
-            let row_count = db
-                .query_one(Statement::from_sql_and_values(
-                    sea_orm::DatabaseBackend::Sqlite,
-                    "SELECT COUNT(*) FROM author_image_cache WHERE author_link_id = ?",
-                    [link_id.into()],
-                ))
-                .await
-                .expect("count")
-                .expect("row")
-                .try_get_by_index::<i64>(0)
-                .expect("value");
-            assert_eq!(row_count, 0);
-            for slot in ["avatar", "background"] {
-                assert!(cache
-                    .read_platform_image(&PlatformImageKey {
-                        author_link_id: link_id,
-                        slot,
-                    })
-                    .is_none());
-            }
-        });
-    });
-}
-
-#[test]
-fn link_update_invalidates_both_slots_while_author_rename_keeps_cache() {
-    common::with_global_db(|| {
-        let temp = TempDir::new().expect("tempdir");
-        let db_path = common::create_fixture_db(temp.path());
-        let runtime = tokio::runtime::Runtime::new().expect("runtime");
-        runtime.block_on(async {
-            init_db_at_path(&db_path).await.expect("init_db");
-            let author = add_author("RenameCached").await.expect("author");
-            let db = connection().expect("connection");
-            let link_id = db
-                .execute(Statement::from_sql_and_values(
-                    sea_orm::DatabaseBackend::Sqlite,
-                    "INSERT INTO author_links (author_id, platform, url, sort_key, version) \
-                     VALUES (?, 'pixiv', 'https://www.pixiv.net/users/42', 0, 1)",
-                    [author.id.into()],
-                ))
-                .await
-                .expect("link")
-                .last_insert_id();
-            let link_id = hentai_core::util::u64_to_i64(link_id);
-            let cache = ImageCache::app().expect("cache");
-            for slot in ["avatar", "background"] {
-                db.execute(Statement::from_sql_and_values(
-                    sea_orm::DatabaseBackend::Sqlite,
-                    "INSERT INTO author_image_cache \
-                     (author_link_id, slot, profile_url, image_url, checked_at, fetched_at, cache_key, link_version) \
-                     VALUES (?, ?, 'https://www.pixiv.net/users/42', 'https://img.example/image.png', 1, 1, 'cached', 1)",
-                    [link_id.into(), slot.into()],
-                ))
-                .await
-                .expect("cache row");
-                cache
-                    .write_platform_image(
-                        &PlatformImageKey {
-                            author_link_id: link_id,
-                            slot,
-                        },
-                        b"cached image",
-                    )
-                    .expect("cache file");
-            }
-
-            rename_author("RenameCached", "Renamed").await.expect("rename");
-            let rows_after_rename = db
-                .query_one(Statement::from_sql_and_values(
-                    sea_orm::DatabaseBackend::Sqlite,
-                    "SELECT COUNT(*) FROM author_image_cache WHERE author_link_id = ?",
-                    [link_id.into()],
-                ))
-                .await
-                .expect("count")
-                .expect("row")
-                .try_get_by_index::<i64>(0)
-                .expect("value");
-            assert_eq!(rows_after_rename, 2);
-            assert!(cache
-                .read_platform_image(&PlatformImageKey {
-                    author_link_id: link_id,
-                    slot: "avatar",
-                })
-                .is_some());
-
             update_author_link(
-                link_id,
+                owned.id,
                 AuthorLinkPlatform::Other,
                 "https://example.com/changed",
-                None,
             )
             .await
-            .expect("update");
-
-            let row = db
+            .expect("update url");
+            let row = connection()
+                .expect("db")
                 .query_one(Statement::from_sql_and_values(
                     sea_orm::DatabaseBackend::Sqlite,
                     "SELECT version, url FROM author_links WHERE id = ?",
-                    [link_id.into()],
+                    [owned.id.into()],
                 ))
                 .await
-                .expect("link query")
-                .expect("link row");
+                .expect("q")
+                .expect("row");
             assert_eq!(row.try_get_by_index::<i64>(0).expect("version"), 2);
             assert_eq!(
                 row.try_get_by_index::<String>(1).expect("url"),
                 "https://example.com/changed"
             );
-            let rows_after_update = db
-                .query_one(Statement::from_sql_and_values(
-                    sea_orm::DatabaseBackend::Sqlite,
-                    "SELECT COUNT(*) FROM author_image_cache WHERE author_link_id = ?",
-                    [link_id.into()],
-                ))
-                .await
-                .expect("count")
-                .expect("row")
-                .try_get_by_index::<i64>(0)
-                .expect("value");
-            assert_eq!(rows_after_update, 0);
-            for slot in ["avatar", "background"] {
-                assert!(cache
-                    .read_platform_image(&PlatformImageKey {
-                        author_link_id: link_id,
-                        slot,
-                    })
-                    .is_none());
-            }
         });
     });
 }

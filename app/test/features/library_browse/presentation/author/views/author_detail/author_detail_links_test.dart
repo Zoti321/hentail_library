@@ -10,7 +10,7 @@ import 'package:hentai_library/l10n/app_localizations.dart';
 import '../../../../../../support/pump_localized_app.dart';
 
 const _url = 'https://example.com/artist?id=42#gallery';
-const _label = 'Portfolio';
+const _hostLabel = 'example.com';
 const _detail = AuthorDetail(
   id: 1,
   name: 'Alice',
@@ -20,7 +20,6 @@ const _detail = AuthorDetail(
       id: 7,
       platform: AuthorLinkPlatform.other,
       url: _url,
-      platformDisplayName: _label,
       sortKey: 0,
     ),
   ],
@@ -31,13 +30,7 @@ const _detail = AuthorDetail(
   comicCount: 0,
   image: (
     avatarSource: AuthorImageSource.none,
-    avatarComicId: null,
-    avatarLinkId: null,
-    avatarImageUrl: null,
     backgroundSource: AuthorImageSource.none,
-    backgroundComicId: null,
-    backgroundLinkId: null,
-    backgroundImageUrl: null,
   ),
 );
 
@@ -51,10 +44,10 @@ void main() {
       calls.add(url);
       return response.future;
     });
-    expect(find.text(_label), findsOneWidget);
+    expect(find.text(_hostLabel), findsOneWidget);
     expect(calls, isEmpty);
 
-    await tester.tap(find.text(_label));
+    await tester.tap(find.text(_hostLabel));
     await tester.pump();
     expect(calls, [_url]);
     response.complete();
@@ -72,7 +65,7 @@ void main() {
         calls.add(url);
         throw StateError('private-platform-failure');
       });
-      await tester.tap(find.text(_label));
+      await tester.tap(find.text(_hostLabel));
       await tester.pumpAndSettle();
       expect(calls, [_url]);
       expect(find.text(l10n.authorDetailOpenLinkFailed), findsOneWidget);
@@ -92,7 +85,7 @@ void main() {
       calls.add(url);
       return response.future;
     }, visible: visible);
-    await tester.tap(find.text(_label));
+    await tester.tap(find.text(_hostLabel));
     await tester.pump();
     expect(calls, [_url]);
     visible.value = false;

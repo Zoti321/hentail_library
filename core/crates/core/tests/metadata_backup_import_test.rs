@@ -131,22 +131,12 @@ fn import_merges_author_links_idempotently_without_dropping_existing() {
             .await
             .expect("attach author");
             let author = add_author("作者A").await.expect("author");
-            add_author_link(
-                author.id,
-                AuthorLinkPlatform::Pixiv,
-                "https://pixiv.net/u/1",
-                None,
-            )
-            .await
-            .expect("pixiv");
-            add_author_link(
-                author.id,
-                AuthorLinkPlatform::Other,
-                "https://example.com/a",
-                Some("主页".to_string()),
-            )
-            .await
-            .expect("other");
+            add_author_link(author.id, AuthorLinkPlatform::Pixiv, "https://pixiv.net/u/1")
+                .await
+                .expect("pixiv");
+            add_author_link(author.id, AuthorLinkPlatform::Other, "https://example.com/a")
+                .await
+                .expect("other");
 
             let bytes = export_comic_metadata(ExportComicMetadataOptions::default())
                 .await
@@ -159,7 +149,7 @@ fn import_merges_author_links_idempotently_without_dropping_existing() {
             ))
             .await
             .expect("drop other");
-            add_author_link(author.id, AuthorLinkPlatform::X, "https://x.com/a", None)
+            add_author_link(author.id, AuthorLinkPlatform::X, "https://x.com/a")
                 .await
                 .expect("target-only link");
 
@@ -167,26 +157,16 @@ fn import_merges_author_links_idempotently_without_dropping_existing() {
             import_comic_metadata(&bytes).await.expect("re-import");
 
             let links = list_author_links(author.id).await.expect("links");
-            let summary: Vec<(AuthorLinkPlatform, &str, Option<&str>)> = links
+            let summary: Vec<(AuthorLinkPlatform, &str)> = links
                 .iter()
-                .map(|l| {
-                    (
-                        l.platform,
-                        l.url.as_str(),
-                        l.platform_display_name.as_deref(),
-                    )
-                })
+                .map(|l| (l.platform, l.url.as_str()))
                 .collect();
             assert_eq!(
                 summary,
                 vec![
-                    (AuthorLinkPlatform::Pixiv, "https://pixiv.net/u/1", None),
-                    (AuthorLinkPlatform::X, "https://x.com/a", None),
-                    (
-                        AuthorLinkPlatform::Other,
-                        "https://example.com/a",
-                        Some("主页")
-                    ),
+                    (AuthorLinkPlatform::Pixiv, "https://pixiv.net/u/1"),
+                    (AuthorLinkPlatform::X, "https://x.com/a"),
+                    (AuthorLinkPlatform::Other, "https://example.com/a"),
                 ]
             );
         });

@@ -70,16 +70,9 @@ void main() {
       expect(activity.totalDurationMs.toInt(), 10000);
       final AuthorImageRefFrbDto image = await resolveAuthorImageFrb(
         authorId: author.id,
-        showR18: false,
       );
       expect(image.avatarSource, AuthorImageSourceFrb.none);
-      expect(image.avatarComicId, isNull);
-      expect(image.avatarLinkId, isNull);
-      expect(image.avatarImageUrl, isNull);
       expect(image.backgroundSource, AuthorImageSourceFrb.none);
-      expect(image.backgroundComicId, isNull);
-      expect(image.backgroundLinkId, isNull);
-      expect(image.backgroundImageUrl, isNull);
     },
   );
 

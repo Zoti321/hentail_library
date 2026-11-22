@@ -3,7 +3,6 @@ import 'package:hentai_library/features/library_browse/domain/browse/library_com
 import 'dart:typed_data';
 
 import 'package:hentai_library/features/comic/public.dart';
-
 import 'package:hentai_library/features/comic_metadata/public.dart';
 import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_comic_filters_notifier.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -32,57 +31,25 @@ final authorDetailProvider = FutureProvider.autoDispose
 
 typedef AuthorImageRequest = ({int authorId, AuthorImageSlot slot});
 
-/// Author image 高清字节；所用 Comic 的缩略图被替换（缩略图重新生成、用户设置封面）时重取。
+/// Author image 高清字节；slot 来源变化（上传/清除）时随详情 revision 重取。
 final authorImageProvider = FutureProvider.autoDispose
     .family<Uint8List?, AuthorImageRequest>((
       Ref ref,
       AuthorImageRequest request,
     ) async {
       final AuthorRepository repo = ref.read(authorRepoProvider);
-      // 选择集里带上平台图片 URL：URL 变化（平台换了头像/横幅）时记录不相等，
-      // 从而触发本 provider 重取，实现"确认图片变化后才替换并淡入"。
-      final ({String? comicId, int? linkId, String? platformUrl})? imageRef =
-          await ref.watch(
-            authorDetailProvider(request.authorId).selectAsync(
-              (AuthorDetail? detail) => detail == null
-                  ? null
-                  : switch (request.slot) {
-                      AuthorImageSlot.avatar => (
-                        comicId: detail.image.avatarComicId,
-                        linkId: detail.image.avatarLinkId,
-                        platformUrl: detail.image.avatarImageUrl,
-                      ),
-                      AuthorImageSlot.background => (
-                        comicId: detail.image.backgroundComicId,
-                        linkId: detail.image.backgroundLinkId,
-                        platformUrl: detail.image.backgroundImageUrl,
-                      ),
-                    },
-            ),
-          );
-      if (imageRef == null || !ref.mounted) {
+      final AuthorImageSource? source = await ref.watch(
+        authorDetailProvider(request.authorId).selectAsync(
+          (AuthorDetail? detail) =>
+              detail?.image.sourceFor(request.slot),
+        ),
+      );
+      if (source == null ||
+          source == AuthorImageSource.none ||
+          !ref.mounted) {
         return null;
       }
-      if (imageRef.comicId != null) {
-        ref.listen<Uint8List?>(
-          comicCoverThumbnailCacheProvider(imageRef.comicId!),
-          (Uint8List? previous, Uint8List? next) {
-            if (previous != null &&
-                next != null &&
-                !identical(previous, next)) {
-              ref.invalidateSelf();
-            }
-          },
-        );
-      }
-      final LibraryComicBrowsePreferences filters = await ref.watch(
-        libraryComicFiltersProvider.future,
-      );
-      return repo.loadImage(
-        authorId: request.authorId,
-        slot: request.slot,
-        showR18: filters.ageRestriction.comicShowR18(),
-      );
+      return repo.loadImage(authorId: request.authorId, slot: request.slot);
     });
 
 class AuthorDetailCommands {
@@ -111,16 +78,10 @@ class AuthorDetailCommands {
     required int authorId,
     required AuthorLinkPlatform platform,
     required String url,
-    String? platformDisplayName,
   }) async {
     await _ref
         .read(authorRepoProvider)
-        .addLink(
-          authorId: authorId,
-          platform: platform,
-          url: url,
-          platformDisplayName: platformDisplayName,
-        );
+        .addLink(authorId: authorId, platform: platform, url: url);
     _ref.invalidate(authorDetailProvider(authorId));
   }
 
@@ -129,16 +90,10 @@ class AuthorDetailCommands {
     required int linkId,
     required AuthorLinkPlatform platform,
     required String url,
-    String? platformDisplayName,
   }) async {
     await _ref
         .read(authorRepoProvider)
-        .updateLink(
-          linkId: linkId,
-          platform: platform,
-          url: url,
-          platformDisplayName: platformDisplayName,
-        );
+        .updateLink(linkId: linkId, platform: platform, url: url);
     _ref.invalidate(authorDetailProvider(authorId));
   }
 
@@ -146,6 +101,27 @@ class AuthorDetailCommands {
     await _ref
         .read(authorRepoProvider)
         .deleteLink(authorId: authorId, linkId: linkId);
+    _ref.invalidate(authorDetailProvider(authorId));
+  }
+
+  Future<void> setImage({
+    required int authorId,
+    required AuthorImageSlot slot,
+    required Uint8List bytes,
+  }) async {
+    await _ref
+        .read(authorRepoProvider)
+        .setImage(authorId: authorId, slot: slot, bytes: bytes);
+    _ref.invalidate(authorDetailProvider(authorId));
+  }
+
+  Future<void> clearImage({
+    required int authorId,
+    required AuthorImageSlot slot,
+  }) async {
+    await _ref
+        .read(authorRepoProvider)
+        .clearImage(authorId: authorId, slot: slot);
     _ref.invalidate(authorDetailProvider(authorId));
   }
 }

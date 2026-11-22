@@ -1,7 +1,8 @@
-//! Author image 高清图的磁盘缓存：App data profile 下 `image_cache/`，平台源与 Comic 封面源共用
-//! 固定上限，按最近访问时间（文件 mtime）LRU 淘汰。
+//! Author / Comic HD image disk cache under App data `image_cache/`.
 //!
-//! 分区：`comic_cover/{comic_id}/` 存 Comic 高清封面；平台源按 Author link + slot 另设分区。
+//! Partitions: `comic_cover/{comic_id}/` for Comic HD covers;
+//! `author_image/{author_id}/{slot}.img` for user-uploaded Author HD images.
+//! Shared byte cap; LRU eviction by file mtime.
 
 use std::collections::HashSet;
 use std::fs;
@@ -15,10 +16,11 @@ use crate::error::HentaiError;
 pub const IMAGE_CACHE_LIMIT_BYTES: u64 = 512 * 1024 * 1024;
 const EVICT_TARGET_PERCENT: u64 = 80;
 const COMIC_COVER_DIR: &str = "comic_cover";
-const PLATFORM_IMAGE_DIR: &str = "platform_image";
+const AUTHOR_IMAGE_DIR: &str = "author_image";
+const LEGACY_PLATFORM_IMAGE_DIR: &str = "platform_image";
 const PARTIAL_PREFIX: &str = ".partial_";
 
-/// Comic `高清封面缓存键：源版本（modified_ms` + size）或页码变化即换键。
+/// Comic HD cover cache key: source version (`modified_ms` + size) or page index.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ComicCoverKey<'a> {
     pub comic_id: &'a str,
@@ -28,8 +30,8 @@ pub struct ComicCoverKey<'a> {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct PlatformImageKey<'a> {
-    pub author_link_id: i64,
+pub struct AuthorImageKey<'a> {
+    pub author_id: i64,
     pub slot: &'a str,
 }
 
@@ -67,7 +69,7 @@ impl ImageCache {
         })
     }
 
-    /// 测试用：指定根目录与上限，写入后不触发后台淘汰。
+    /// Test helper: fixed root and limit; writes do not spawn background eviction.
     pub fn with_root(root: impl Into<PathBuf>, limit_bytes: u64) -> Self {
         Self {
             root: root.into(),
@@ -84,7 +86,7 @@ impl ImageCache {
         Some(bytes)
     }
 
-    /// 原子写入（临时文件 + rename），并删除同一 Comic 的旧版本条目。
+    /// Atomic write (temp + rename); drops older versions for the same Comic.
     pub fn write_comic_cover(
         &self,
         key: &ComicCoverKey<'_>,
@@ -125,22 +127,22 @@ impl ImageCache {
     }
 
     #[must_use]
-    pub fn read_platform_image(&self, key: &PlatformImageKey<'_>) -> Option<Vec<u8>> {
-        let path = self.platform_path(key);
+    pub fn read_author_image(&self, key: &AuthorImageKey<'_>) -> Option<Vec<u8>> {
+        let path = self.author_image_path(key);
         let bytes = fs::read(&path).ok()?;
         touch(&path);
         Some(bytes)
     }
 
-    pub fn write_platform_image(
+    pub fn write_author_image(
         &self,
-        key: &PlatformImageKey<'_>,
+        key: &AuthorImageKey<'_>,
         bytes: &[u8],
     ) -> Result<(), HentaiError> {
-        let path = self.platform_path(key);
+        let path = self.author_image_path(key);
         let dir = path
             .parent()
-            .ok_or_else(|| HentaiError::validation("invalid platform image cache path"))?;
+            .ok_or_else(|| HentaiError::validation("invalid author image cache path"))?;
         fs::create_dir_all(dir).map_err(|e| map_io_err(&e))?;
         let tmp_path = dir.join(format!(
             "{PARTIAL_PREFIX}{}",
@@ -160,24 +162,38 @@ impl ImageCache {
         Ok(())
     }
 
-    pub fn invalidate_platform_link(&self, author_link_id: i64) -> Result<(), HentaiError> {
-        let dir = self
-            .root
-            .join(PLATFORM_IMAGE_DIR)
-            .join(author_link_id.to_string());
-        for slot in ["avatar", "background"] {
-            let path = dir.join(format!("{slot}.img"));
-            if path.is_file() {
-                fs::remove_file(path).map_err(|e| map_io_err(&e))?;
-            }
+    pub fn invalidate_author_image(&self, author_id: i64, slot: &str) -> Result<(), HentaiError> {
+        let path = self.author_image_path(&AuthorImageKey { author_id, slot });
+        if path.is_file() {
+            fs::remove_file(&path).map_err(|e| map_io_err(&e))?;
         }
-        if dir.is_dir() {
-            let _ = fs::remove_dir(dir);
+        let dir = path.parent();
+        if let Some(dir) = dir {
+            if dir.is_dir() {
+                let _ = fs::remove_dir(dir);
+            }
         }
         Ok(())
     }
 
-    /// 超出上限时从最久未访问的条目删起，直到总量降到上限的约 80%。
+    pub fn invalidate_author(&self, author_id: i64) -> Result<(), HentaiError> {
+        let dir = self.root.join(AUTHOR_IMAGE_DIR).join(author_id.to_string());
+        if dir.is_dir() {
+            fs::remove_dir_all(&dir).map_err(|e| map_io_err(&e))?;
+        }
+        Ok(())
+    }
+
+    /// Drop legacy platform_image partition left by ADR-0025 installs.
+    pub fn wipe_legacy_platform_images(&self) -> Result<(), HentaiError> {
+        let dir = self.root.join(LEGACY_PLATFORM_IMAGE_DIR);
+        if dir.is_dir() {
+            fs::remove_dir_all(&dir).map_err(|e| map_io_err(&e))?;
+        }
+        Ok(())
+    }
+
+    /// Evict least-recently-used files until total size is ~80% of the limit.
     pub fn enforce_limit(&self) -> Result<(), HentaiError> {
         if !self.root.is_dir() {
             return Ok(());
@@ -215,7 +231,7 @@ impl ImageCache {
         Ok(())
     }
 
-    /// 删除已不在库中的 Comic 的高清封面。
+    /// Drop Comic HD covers whose comic_id is no longer in the library.
     pub fn prune_comic_covers(&self, keep_comic_ids: &HashSet<String>) -> Result<(), HentaiError> {
         let dir = self.root.join(COMIC_COVER_DIR);
         if !dir.is_dir() {
@@ -234,10 +250,10 @@ impl ImageCache {
         self.root.join(COMIC_COVER_DIR).join(comic_id)
     }
 
-    fn platform_path(&self, key: &PlatformImageKey<'_>) -> PathBuf {
+    fn author_image_path(&self, key: &AuthorImageKey<'_>) -> PathBuf {
         self.root
-            .join(PLATFORM_IMAGE_DIR)
-            .join(key.author_link_id.to_string())
+            .join(AUTHOR_IMAGE_DIR)
+            .join(key.author_id.to_string())
             .join(format!("{}.img", key.slot))
     }
 
@@ -253,7 +269,7 @@ impl ImageCache {
     }
 }
 
-/// 应用启动后台维护：清除已不在库中的 Comic 的高清封面，并按上限淘汰。
+/// Startup maintenance: wipe legacy platform partition, prune orphan comic covers, enforce limit.
 pub fn spawn_startup_maintenance() {
     std::thread::spawn(|| {
         if let Err(err) = run_startup_maintenance() {
@@ -267,6 +283,7 @@ fn run_startup_maintenance() -> Result<(), HentaiError> {
     use sea_orm::{EntityTrait, QuerySelect};
 
     let cache = ImageCache::app()?;
+    let _ = cache.wipe_legacy_platform_images();
     let db = db::connection()?;
     let comic_ids: Vec<String> = crate::runtime::block_on(
         Comics::find()
@@ -332,7 +349,6 @@ mod tests {
 
         cache.enforce_limit().expect("evict");
 
-        // 1200 > 1000：删到 ≤ 800，最久未访问的 b、c 先走；a 刚被读取而保留。
         assert!(cache.read_comic_cover(&key("a")).is_some());
         assert!(cache.read_comic_cover(&key("b")).is_none());
         assert!(cache.read_comic_cover(&key("c")).is_none());
@@ -369,5 +385,16 @@ mod tests {
 
         assert!(cache.read_comic_cover(&key("kept")).is_some());
         assert!(cache.read_comic_cover(&key("gone")).is_none());
+    }
+
+    #[test]
+    fn wipe_legacy_platform_partition() {
+        let temp = tempfile::TempDir::new().expect("tempdir");
+        let cache = ImageCache::with_root(temp.path(), 1000);
+        let legacy = temp.path().join(LEGACY_PLATFORM_IMAGE_DIR).join("1");
+        fs::create_dir_all(&legacy).expect("mkdir");
+        fs::write(legacy.join("avatar.img"), b"old").expect("write");
+        cache.wipe_legacy_platform_images().expect("wipe");
+        assert!(!temp.path().join(LEGACY_PLATFORM_IMAGE_DIR).exists());
     }
 }

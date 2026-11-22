@@ -188,7 +188,6 @@ async fn load_author_links(
             author_name,
             platform: link.platform.as_str().to_string(),
             url: link.url,
-            platform_display_name: link.platform_display_name,
             sort_key: link.sort_key,
         })
         .collect())

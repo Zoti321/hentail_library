@@ -1,5 +1,7 @@
 import 'dart:async';
+import 'dart:typed_data';
 
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -18,22 +20,22 @@ const double _bannerHeight = 152;
 const double _avatarSize = 96;
 const double _avatarRingWidth = 4;
 
-/// 横幅从竖版封面裁横条时偏上保留（人物面部多在上半部）。
+/// 横幅裁切偏上（人物面部多在上半部）。
 const Alignment _bannerAlignment = Alignment(0, -0.4);
 
-/// 作者详情头部：tonal 英雄卡（横幅 + 重叠头像、名称与链接）。
-class AuthorDetailHeader extends StatelessWidget {
+const List<String> _kAuthorImageExtensions = <String>['jpg', 'jpeg', 'png', 'webp'];
+
+/// 作者详情头部：横幅 + 重叠头像、名称与链接；slot 点按上传、长按清除。
+class AuthorDetailHeader extends ConsumerWidget {
   const AuthorDetailHeader({super.key, required this.detail});
 
   final AuthorDetail detail;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final M3EThemeData theme = M3ETheme.of(context);
     final M3EColorScheme cs = theme.colorScheme;
     final AuthorImageRef image = detail.image;
-    final String? backgroundComicId =
-        image.backgroundComicId ?? image.avatarComicId;
     final double avatarOverlap = _avatarSize / 2;
 
     return TonalSurface(
@@ -47,17 +49,20 @@ class AuthorDetailHeader extends StatelessWidget {
               SizedBox(
                 height: _bannerHeight,
                 width: double.infinity,
-                child: image.showsAuthorImageView(AuthorImageSlot.background)
-                    ? AuthorImageView(
-                        authorId: detail.id,
-                        slot: AuthorImageSlot.background,
-                        comicId: backgroundComicId,
-                        platformImageUrl: image.platformImageUrlFor(
-                          AuthorImageSlot.background,
-                        ),
-                        alignment: _bannerAlignment,
-                      )
-                    : ColoredBox(color: cs.surfaceContainerHighest),
+                child: _AuthorImageSlot(
+                  authorId: detail.id,
+                  slot: AuthorImageSlot.background,
+                  hasImage: image.hasUserImage(AuthorImageSlot.background),
+                  alignment: _bannerAlignment,
+                  empty: ColoredBox(
+                    color: cs.surfaceContainerHighest,
+                    child: Icon(
+                      Symbols.add_photo_alternate,
+                      size: 32,
+                      color: cs.onSurfaceVariant,
+                    ),
+                  ),
+                ),
               ),
               Positioned(
                 left: theme.spacing.xl,
@@ -67,23 +72,19 @@ class AuthorDetailHeader extends StatelessWidget {
                   child: SizedBox(
                     width: _avatarSize,
                     height: _avatarSize,
-                    child: image.showsAuthorImageView(AuthorImageSlot.avatar)
-                        ? AuthorImageView(
-                            authorId: detail.id,
-                            slot: AuthorImageSlot.avatar,
-                            comicId: image.avatarComicId,
-                            platformImageUrl: image.platformImageUrlFor(
-                              AuthorImageSlot.avatar,
-                            ),
-                          )
-                        : ColoredBox(
-                            color: cs.surfaceContainerHighest,
-                            child: Icon(
-                              Symbols.person,
-                              size: 40,
-                              color: cs.onSurfaceVariant,
-                            ),
-                          ),
+                    child: _AuthorImageSlot(
+                      authorId: detail.id,
+                      slot: AuthorImageSlot.avatar,
+                      hasImage: image.hasUserImage(AuthorImageSlot.avatar),
+                      empty: ColoredBox(
+                        color: cs.surfaceContainerHighest,
+                        child: Icon(
+                          Symbols.person,
+                          size: 40,
+                          color: cs.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
                   ),
                 ),
               ),
@@ -109,6 +110,85 @@ class AuthorDetailHeader extends StatelessWidget {
         ],
       ),
     );
+  }
+}
+
+class _AuthorImageSlot extends ConsumerWidget {
+  const _AuthorImageSlot({
+    required this.authorId,
+    required this.slot,
+    required this.hasImage,
+    required this.empty,
+    this.alignment = Alignment.center,
+  });
+
+  final int authorId;
+  final AuthorImageSlot slot;
+  final bool hasImage;
+  final Widget empty;
+  final AlignmentGeometry alignment;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () => unawaited(_pickAndSet(context, ref)),
+      onLongPress: hasImage
+          ? () => unawaited(_clear(context, ref))
+          : null,
+      child: Stack(
+        fit: StackFit.expand,
+        children: <Widget>[
+          empty,
+          if (hasImage)
+            AuthorImageView(
+              authorId: authorId,
+              slot: slot,
+              alignment: alignment,
+            ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _pickAndSet(BuildContext context, WidgetRef ref) async {
+    final FilePickerResult? picked = await FilePicker.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: _kAuthorImageExtensions,
+      withData: true,
+    );
+    if (picked == null || picked.files.isEmpty || !context.mounted) {
+      return;
+    }
+    final PlatformFile file = picked.files.single;
+    final Uint8List? bytes = file.bytes;
+    if (bytes == null || bytes.isEmpty) {
+      if (context.mounted) {
+        showErrorSnackbar(context, '无法读取所选图片');
+      }
+      return;
+    }
+    try {
+      await ref
+          .read(authorDetailCommandsProvider)
+          .setImage(authorId: authorId, slot: slot, bytes: bytes);
+    } catch (error) {
+      if (context.mounted) {
+        showErrorSnackbar(context, error);
+      }
+    }
+  }
+
+  Future<void> _clear(BuildContext context, WidgetRef ref) async {
+    try {
+      await ref
+          .read(authorDetailCommandsProvider)
+          .clearImage(authorId: authorId, slot: slot);
+    } catch (error) {
+      if (context.mounted) {
+        showErrorSnackbar(context, error);
+      }
+    }
   }
 }
 
@@ -209,10 +289,6 @@ class _AuthorNameRow extends HookConsumerWidget {
       );
     }
 
-    final List<String> aliases = authorAliases(
-      authorName: detail.name,
-      links: detail.links,
-    );
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
@@ -224,23 +300,11 @@ class _AuthorNameRow extends HookConsumerWidget {
           SizedBox(width: theme.spacing.xs),
         ],
         Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Text(
-                detail.name,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: nameStyle,
-              ),
-              if (aliases.isNotEmpty)
-                Text(
-                  l10n.authorDetailAliases(aliases.join(', ')),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: type.bodySmall.copyWith(color: cs.onSurfaceVariant),
-                ),
-            ],
+          child: Text(
+            detail.name,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: nameStyle,
           ),
         ),
         M3EIconButton(

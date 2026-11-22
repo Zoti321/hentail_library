@@ -58,8 +58,6 @@ pub struct AuthorLinkExportRecord {
     pub author_name: String,
     pub platform: String,
     pub url: String,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub platform_display_name: Option<String>,
     #[serde(default)]
     pub sort_key: i64,
 }

@@ -187,10 +187,6 @@ String _platformLabel(AppLocalizations l10n, AuthorLinkPlatform platform) {
 
 String _linkChipLabel(AppLocalizations l10n, AuthorLink link) {
   if (link.platform == AuthorLinkPlatform.other) {
-    final String? custom = link.platformDisplayName?.trim();
-    if (custom != null && custom.isNotEmpty) {
-      return custom;
-    }
     final String host = Uri.tryParse(link.url)?.host ?? '';
     if (host.isNotEmpty) {
       return host.startsWith('www.') ? host.substring(4) : host;

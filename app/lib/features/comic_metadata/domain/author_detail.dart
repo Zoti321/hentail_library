@@ -35,7 +35,7 @@ AuthorLinkPlatform detectAuthorLinkPlatform(String url) {
   return AuthorLinkPlatform.other;
 }
 
-enum AuthorImageSource { platformCached, comicCover, none }
+enum AuthorImageSource { userUploaded, none }
 
 /// Author image 的位置：头像或背景横幅。
 enum AuthorImageSlot { avatar, background }
@@ -44,7 +44,6 @@ typedef AuthorLink = ({
   int id,
   AuthorLinkPlatform platform,
   String url,
-  String? platformDisplayName,
   int sortKey,
 });
 
@@ -54,57 +53,18 @@ typedef AuthorTopComic = ({String comicId, String title});
 
 typedef AuthorImageRef = ({
   AuthorImageSource avatarSource,
-  String? avatarComicId,
-  int? avatarLinkId,
-  String? avatarImageUrl,
   AuthorImageSource backgroundSource,
-  String? backgroundComicId,
-  int? backgroundLinkId,
-  String? backgroundImageUrl,
 });
 
 extension AuthorImageRefSlot on AuthorImageRef {
-  String? platformImageUrlFor(AuthorImageSlot slot) => switch (slot) {
-    AuthorImageSlot.avatar => avatarImageUrl,
-    AuthorImageSlot.background => backgroundImageUrl,
+  AuthorImageSource sourceFor(AuthorImageSlot slot) => switch (slot) {
+    AuthorImageSlot.avatar => avatarSource,
+    AuthorImageSlot.background => backgroundSource,
   };
 
-  /// 该 slot 在详情头图区是否应挂载 [AuthorImageView]（含仅平台图、无 Comic 回退）。
-  bool showsAuthorImageView(AuthorImageSlot slot) => switch (slot) {
-    AuthorImageSlot.avatar =>
-      avatarComicId != null ||
-          avatarLinkId != null ||
-          avatarSource == AuthorImageSource.platformCached,
-    AuthorImageSlot.background =>
-      backgroundComicId != null ||
-          avatarComicId != null ||
-          backgroundLinkId != null ||
-          backgroundSource == AuthorImageSource.platformCached,
-  };
-}
-
-List<String> authorAliases({
-  required String authorName,
-  required List<AuthorLink> links,
-}) {
-  final List<AuthorLink> ordered = <AuthorLink>[...links]
-    ..sort((AuthorLink a, AuthorLink b) {
-      final int platform = a.platform.priority.compareTo(b.platform.priority);
-      return platform != 0 ? platform : a.sortKey.compareTo(b.sortKey);
-    });
-  final Set<String> seen = <String>{};
-  final List<String> aliases = <String>[];
-  for (final AuthorLink link in ordered) {
-    final String? value = link.platformDisplayName?.trim();
-    if (link.platform.isCreative &&
-        value != null &&
-        value.isNotEmpty &&
-        value != authorName &&
-        seen.add(value)) {
-      aliases.add(value);
-    }
-  }
-  return aliases;
+  /// 该 slot 是否已有用户上传的 Author image。
+  bool hasUserImage(AuthorImageSlot slot) =>
+      sourceFor(slot) == AuthorImageSource.userUploaded;
 }
 
 extension AuthorLinkPlatformPriority on AuthorLinkPlatform {

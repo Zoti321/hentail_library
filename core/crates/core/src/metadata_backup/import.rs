@@ -440,15 +440,13 @@ async fn upsert_author_links(
     links: &[crate::metadata_backup::types::AuthorLinkExportRecord],
 ) -> Result<(), HentaiError> {
     use crate::author::AuthorLinkPlatform;
-    let mut grouped: HashMap<String, Vec<(AuthorLinkPlatform, String, Option<String>)>> =
-        HashMap::new();
+    let mut grouped: HashMap<String, Vec<(AuthorLinkPlatform, String)>> = HashMap::new();
     for link in links {
         let platform = AuthorLinkPlatform::parse(&link.platform)?;
-        grouped.entry(link.author_name.clone()).or_default().push((
-            platform,
-            link.url.clone(),
-            link.platform_display_name.clone(),
-        ));
+        grouped
+            .entry(link.author_name.clone())
+            .or_default()
+            .push((platform, link.url.clone()));
     }
     for (name, items) in grouped {
         crate::author::merge_author_links_by_name(db, &name, &items).await?;
