@@ -5,7 +5,10 @@ import 'package:hentai_library/features/library_browse/presentation/browse/view_
 import 'package:hentai_library/shared/ui/catalog/pagination/library_pagination.dart';
 import 'package:test/test.dart';
 
-LibraryComicsCatalogState _catalog({int comicCount = 42}) {
+LibraryComicsCatalogState _catalog({
+  int comicCount = 42,
+  String filterQuery = '',
+}) {
   return LibraryComicsCatalogState(
     items: const <ComicBrowseViewObject>[],
     pagination: LibraryPagination(
@@ -14,13 +17,26 @@ LibraryComicsCatalogState _catalog({int comicCount = 42}) {
       totalCount: comicCount,
       isLoading: false,
     ),
-    filterQuery: '',
+    filterQuery: filterQuery,
     hasReceivedFirstEmit: true,
     isComicTableEmpty: false,
   );
 }
 
 int _readComicCount(LibraryComicsCatalogState state) => state.displayedCount;
+
+String _readFilterQuery(LibraryComicsCatalogState state) => state.filterQuery;
+
+AsyncValue<LibraryComicsCatalogState> _loadingWithPrevious(
+  LibraryComicsCatalogState previous,
+) {
+  // riverpod marks copyWithPrevious @internal; still the supported way
+  // to build AsyncLoading that retains prior data for this selector.
+  // ignore: invalid_use_of_internal_member
+  return AsyncLoading<LibraryComicsCatalogState>().copyWithPrevious(
+    AsyncData<LibraryComicsCatalogState>(previous),
+  );
+}
 
 void main() {
   test('stableCatalogSnapshot keeps previous catalog during reload', () {
@@ -31,14 +47,7 @@ void main() {
       loaded,
     );
     expect(
-      stableCatalogSnapshot(
-        // riverpod marks copyWithPrevious @internal; still the supported way
-        // to build AsyncLoading that retains prior data for this selector.
-        // ignore: invalid_use_of_internal_member
-        AsyncLoading<LibraryComicsCatalogState>().copyWithPrevious(
-          AsyncData<LibraryComicsCatalogState>(loaded),
-        ),
-      ),
+      stableCatalogSnapshot(_loadingWithPrevious(loaded)),
       loaded,
     );
     expect(
@@ -62,7 +71,55 @@ void main() {
         const AsyncLoading<LibraryComicsCatalogState>(),
         readCount: _readComicCount,
       ),
+      isNull,
+    );
+  });
+
+  test('stale filterQuery snapshot is discarded after keyword commit', () {
+    final LibraryComicsCatalogState unfiltered = _catalog(comicCount: 632);
+    final AsyncValue<LibraryComicsCatalogState> reloading =
+        _loadingWithPrevious(unfiltered);
+
+    expect(
+      stableCatalogSnapshot(
+        reloading,
+        expectedFilterQuery: '群交',
+        readFilterQuery: _readFilterQuery,
+      ),
+      isNull,
+    );
+    expect(
+      stableCatalogDisplayedCount(
+        reloading,
+        expectedFilterQuery: '群交',
+        readFilterQuery: _readFilterQuery,
+        readCount: _readComicCount,
+      ),
+      isNull,
+    );
+  });
+
+  test('settled empty search exposes zero count for match label', () {
+    final LibraryComicsCatalogState empty = _catalog(
+      comicCount: 0,
+      filterQuery: 'zzznomatch',
+    );
+    expect(
+      stableCatalogDisplayedCount(
+        AsyncData<LibraryComicsCatalogState>(empty),
+        expectedFilterQuery: 'zzznomatch',
+        readFilterQuery: _readFilterQuery,
+        readCount: _readComicCount,
+      ),
       0,
+    );
+    expect(
+      stableCatalogSnapshot(
+        AsyncData<LibraryComicsCatalogState>(empty),
+        expectedFilterQuery: 'zzznomatch',
+        readFilterQuery: _readFilterQuery,
+      )?.items,
+      isEmpty,
     );
   });
 }

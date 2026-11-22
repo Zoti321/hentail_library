@@ -268,7 +268,7 @@ class _LibraryTabScrollView extends ConsumerWidget {
         },
       ),
     );
-    final int totalCount = switch (target) {
+    final int? settledResultCount = switch (target) {
       LibraryDisplayTarget.comics =>
         ref.watch(libraryDisplayedComicCountProvider),
       LibraryDisplayTarget.series =>
@@ -313,8 +313,9 @@ class _LibraryTabScrollView extends ConsumerWidget {
                     controller: searchController,
                     hintText: context.l10n.librarySearchHint,
                     notifyOnChange: false,
-                    matchCountLabel: hasSearchQuery
-                        ? context.l10n.filterResultCount(totalCount)
+                    // 仅在 catalog 已按当前关键词结算后展示；重载中不闪旧全量。
+                    matchCountLabel: hasSearchQuery && settledResultCount != null
+                        ? context.l10n.filterResultCount(settledResultCount)
                         : null,
                     onChanged: (String value) {
                       // 仅清空时同步（清除钮 / 删空）；逐字输入不触发查询。
@@ -376,19 +377,24 @@ class _LibraryModeHeader extends ConsumerWidget {
                       ids,
                       exitSelectionOnDone: true,
                     ),
-            pageComicIds: ref.watch(
-              libraryComicsCatalogControllerProvider.select((
-                AsyncValue<LibraryComicsCatalogState> async,
-              ) {
-                final LibraryComicsCatalogState? catalog =
-                    stableCatalogSnapshot(async);
-                return <String>[
-                  for (final ComicBrowseViewObject item
-                      in catalog?.items ?? const <ComicBrowseViewObject>[])
-                    item.comicId,
-                ];
-              }),
-            ),
+            pageComicIds: () {
+              final String keyword = ref.watch(
+                libraryQueryIntentProvider.select(
+                  (LibraryQueryIntent intent) => intent.comicKeyword,
+                ),
+              );
+              final LibraryComicsCatalogState? catalog = stableCatalogSnapshot(
+                ref.watch(libraryComicsCatalogControllerProvider),
+                expectedFilterQuery: keyword,
+                readFilterQuery: (LibraryComicsCatalogState state) =>
+                    state.filterQuery,
+              );
+              return <String>[
+                for (final ComicBrowseViewObject item
+                    in catalog?.items ?? const <ComicBrowseViewObject>[])
+                  item.comicId,
+              ];
+            }(),
           )
         : const _LibraryBrowsePageHeader();
 
@@ -460,11 +466,11 @@ class _LibraryCatalogToolbarSlot extends ConsumerWidget {
     );
     final int comicCount =
         target == LibraryDisplayTarget.comics || warmPeerCounts
-        ? ref.watch(libraryDisplayedComicCountProvider)
+        ? (ref.watch(libraryDisplayedComicCountProvider) ?? 0)
         : 0;
     final int seriesCount =
         target == LibraryDisplayTarget.series || warmPeerCounts
-        ? ref.watch(libraryDisplayedSeriesCountProvider)
+        ? (ref.watch(libraryDisplayedSeriesCountProvider) ?? 0)
         : 0;
 
     return LibraryCatalogToolbar(
@@ -491,16 +497,30 @@ abstract final class _LibraryCatalogSlivers {
   }) {
     // 各 Tab 只订阅本侧 catalog；非活跃侧由首帧后的 inactive subscription /
     // IndexedStack peer mount 预热，避免首屏双 fetch。
+    final String keyword = ref.watch(
+      libraryQueryIntentProvider.select(
+        (LibraryQueryIntent intent) => switch (target) {
+          LibraryDisplayTarget.comics => intent.comicKeyword,
+          LibraryDisplayTarget.series => intent.seriesKeyword,
+        },
+      ),
+    );
     final LibraryComicsCatalogState? comicsCatalog =
         target == LibraryDisplayTarget.comics
         ? stableCatalogSnapshot(
             ref.watch(libraryComicsCatalogControllerProvider),
+            expectedFilterQuery: keyword,
+            readFilterQuery: (LibraryComicsCatalogState state) =>
+                state.filterQuery,
           )
         : null;
     final LibrarySeriesCatalogState? seriesCatalog =
         target == LibraryDisplayTarget.series
         ? stableCatalogSnapshot(
             ref.watch(librarySeriesCatalogControllerProvider),
+            expectedFilterQuery: keyword,
+            readFilterQuery: (LibrarySeriesCatalogState state) =>
+                state.filterQuery,
           )
         : null;
     final Map<String, int> readPages = target == LibraryDisplayTarget.comics
