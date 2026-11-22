@@ -77,4 +77,34 @@ abstract final class Md3eAuthorDetailPagePreviewData {
       backgroundSource: AuthorImageSource.none,
     ),
   );
+
+  /// 已设置头像 + 横幅（Lab 用假字节加载）。
+  static AuthorDetail populatedWithImages() => const AuthorDetail(
+    id: 103,
+    name: '已上传形象的创作者',
+    verified: true,
+    links: <AuthorLink>[
+      (
+        id: 1,
+        platform: AuthorLinkPlatform.pixiv,
+        url: 'https://www.pixiv.net/users/42',
+        sortKey: 0,
+      ),
+      (
+        id: 2,
+        platform: AuthorLinkPlatform.x,
+        url: 'https://x.com/example',
+        sortKey: 1,
+      ),
+    ],
+    tags: <AuthorFacetCount>[],
+    parodies: <AuthorFacetCount>[],
+    characters: <AuthorFacetCount>[],
+    topComics: <AuthorTopComic>[],
+    comicCount: 0,
+    image: (
+      avatarSource: AuthorImageSource.userUploaded,
+      backgroundSource: AuthorImageSource.userUploaded,
+    ),
+  );
 }

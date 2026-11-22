@@ -50,6 +50,12 @@ class EmptyAuthorRepository implements AuthorRepository {
   }) async => null;
 
   @override
+  Future<Uint8List?> loadImageThumbnail({
+    required int authorId,
+    required AuthorImageSlot slot,
+  }) async => null;
+
+  @override
   Future<void> setImage({
     required int authorId,
     required AuthorImageSlot slot,

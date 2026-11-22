@@ -9,7 +9,8 @@ use std::path::Path;
 
 use hentai_core::{
     add_author, clear_author_image, connection, init_db_at_path, load_author_image,
-    resolve_author_image, set_author_image, AuthorImageSlot, AuthorImageSource,
+    load_author_image_thumbnail, resolve_author_image, set_author_image, AuthorImageSlot,
+    AuthorImageSource,
 };
 use image::{ImageBuffer, ImageFormat, Rgb};
 use sea_orm::{ConnectionTrait, Statement};
@@ -69,6 +70,25 @@ fn set_resolve_load_clear_author_image_slots_independently() {
         assert!(!avatar_hd.is_empty());
         assert!(!banner_hd.is_empty());
         assert_ne!(avatar_hd, banner_hd);
+
+        let avatar_thumb = runtime
+            .block_on(load_author_image_thumbnail(
+                author_id,
+                AuthorImageSlot::Avatar,
+            ))
+            .expect("thumb avatar")
+            .expect("avatar thumb bytes");
+        let banner_thumb = runtime
+            .block_on(load_author_image_thumbnail(
+                author_id,
+                AuthorImageSlot::Background,
+            ))
+            .expect("thumb banner")
+            .expect("banner thumb bytes");
+        assert!(!avatar_thumb.is_empty());
+        assert!(!banner_thumb.is_empty());
+        assert_ne!(avatar_thumb, banner_thumb);
+        assert_ne!(avatar_thumb, avatar_hd);
 
         runtime
             .block_on(clear_author_image(author_id, AuthorImageSlot::Avatar))

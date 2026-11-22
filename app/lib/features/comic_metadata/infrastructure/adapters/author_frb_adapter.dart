@@ -55,6 +55,17 @@ class AuthorFrbAdapter {
     fallbackMessage: '读取作者形象高清图失败',
   );
 
+  Future<Uint8List?> loadImageThumbnail({
+    required int authorId,
+    required AuthorImageSlot slot,
+  }) => guardFrb(
+    () => rust_author.loadAuthorImageThumbnailFrb(
+      authorId: _toI64(authorId),
+      slot: mapAuthorImageSlotToFrb(slot),
+    ),
+    fallbackMessage: '读取作者形象缩略图失败',
+  );
+
   Future<void> setImage({
     required int authorId,
     required AuthorImageSlot slot,

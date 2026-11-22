@@ -30,12 +30,16 @@ final Uint8List _png = Uint8List.fromList(<int>[
 ]);
 
 Future<void> _pump(
-  WidgetTester tester,
-  Future<Uint8List?> Function() hd,
-) async {
+  WidgetTester tester, {
+  Future<Uint8List?> Function()? thumb,
+  required Future<Uint8List?> Function() hd,
+}) async {
   await pumpLocalizedApp(
     tester,
     overrides: <Override>[
+      authorImageThumbnailProvider(_request).overrideWith(
+        (Ref ref) => thumb?.call() ?? Future<Uint8List?>.value(null),
+      ),
       authorImageProvider(_request).overrideWith((Ref ref) => hd()),
     ],
     home: Scaffold(
@@ -86,25 +90,53 @@ class _UploadedAuthorRepository extends EmptyAuthorRepository {
     loads += 1;
     return _png;
   }
+
+  @override
+  Future<Uint8List?> loadImageThumbnail({
+    required int authorId,
+    required AuthorImageSlot slot,
+  }) async {
+    return _png;
+  }
 }
 
 void main() {
-  testWidgets('shows nothing while hd image is pending', (
+  testWidgets('shows nothing while thumb and hd are pending', (
     WidgetTester tester,
   ) async {
-    await _pump(tester, () => Completer<Uint8List?>().future);
+    await _pump(
+      tester,
+      thumb: () => Completer<Uint8List?>().future,
+      hd: () => Completer<Uint8List?>().future,
+    );
 
+    expect(find.byKey(AuthorImageView.thumbnailImageKey), findsNothing);
     expect(find.byKey(AuthorImageView.hdImageKey), findsNothing);
   });
 
+  testWidgets('shows thumbnail while hd is pending then overlays hd', (
+    WidgetTester tester,
+  ) async {
+    final Completer<Uint8List?> hd = Completer<Uint8List?>();
+    await _pump(tester, thumb: () async => _png, hd: () => hd.future);
+
+    expect(find.byKey(AuthorImageView.thumbnailImageKey), findsOneWidget);
+    expect(find.byKey(AuthorImageView.hdImageKey), findsNothing);
+
+    hd.complete(_png);
+    await tester.pump();
+    await tester.pump();
+    expect(find.byKey(AuthorImageView.hdImageKey), findsOneWidget);
+  });
+
   testWidgets('overlays hd image once ready', (WidgetTester tester) async {
-    await _pump(tester, () async => _png);
+    await _pump(tester, hd: () async => _png);
 
     expect(find.byKey(AuthorImageView.hdImageKey), findsOneWidget);
   });
 
   testWidgets('shows nothing when hd image fails', (WidgetTester tester) async {
-    await _pump(tester, () async => throw StateError('boom'));
+    await _pump(tester, hd: () async => throw StateError('boom'));
 
     expect(find.byKey(AuthorImageView.hdImageKey), findsNothing);
   });
@@ -113,13 +145,16 @@ void main() {
     WidgetTester tester,
   ) async {
     int loads = 0;
-    await _pump(tester, () async {
-      loads += 1;
-      if (loads == 1) {
-        return _png;
-      }
-      throw StateError('refresh failed');
-    });
+    await _pump(
+      tester,
+      hd: () async {
+        loads += 1;
+        if (loads == 1) {
+          return _png;
+        }
+        throw StateError('refresh failed');
+      },
+    );
     expect(find.byKey(AuthorImageView.hdImageKey), findsOneWidget);
 
     final BuildContext context = tester.element(find.byType(AuthorImageView));
@@ -134,7 +169,7 @@ void main() {
   testWidgets('shows nothing when no hd image exists', (
     WidgetTester tester,
   ) async {
-    await _pump(tester, () async => null);
+    await _pump(tester, hd: () async => null);
 
     expect(find.byKey(AuthorImageView.hdImageKey), findsNothing);
   });

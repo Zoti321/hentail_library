@@ -31,6 +31,36 @@ final authorDetailProvider = FutureProvider.autoDispose
 
 typedef AuthorImageRequest = ({int authorId, AuthorImageSlot slot});
 
+Future<AuthorImageSource?> _authorImageSource(
+  Ref ref,
+  AuthorImageRequest request,
+) {
+  return ref.watch(
+    authorDetailProvider(request.authorId).selectAsync(
+      (AuthorDetail? detail) => detail?.image.sourceFor(request.slot),
+    ),
+  );
+}
+
+/// Author image 缩略图；slot 来源变化时随详情 revision 重取。
+final authorImageThumbnailProvider = FutureProvider.autoDispose
+    .family<Uint8List?, AuthorImageRequest>((
+      Ref ref,
+      AuthorImageRequest request,
+    ) async {
+      final AuthorRepository repo = ref.read(authorRepoProvider);
+      final AuthorImageSource? source = await _authorImageSource(ref, request);
+      if (source == null ||
+          source == AuthorImageSource.none ||
+          !ref.mounted) {
+        return null;
+      }
+      return repo.loadImageThumbnail(
+        authorId: request.authorId,
+        slot: request.slot,
+      );
+    });
+
 /// Author image 高清字节；slot 来源变化（上传/清除）时随详情 revision 重取。
 final authorImageProvider = FutureProvider.autoDispose
     .family<Uint8List?, AuthorImageRequest>((
@@ -38,12 +68,7 @@ final authorImageProvider = FutureProvider.autoDispose
       AuthorImageRequest request,
     ) async {
       final AuthorRepository repo = ref.read(authorRepoProvider);
-      final AuthorImageSource? source = await ref.watch(
-        authorDetailProvider(request.authorId).selectAsync(
-          (AuthorDetail? detail) =>
-              detail?.image.sourceFor(request.slot),
-        ),
-      );
+      final AuthorImageSource? source = await _authorImageSource(ref, request);
       if (source == null ||
           source == AuthorImageSource.none ||
           !ref.mounted) {

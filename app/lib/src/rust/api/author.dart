@@ -117,6 +117,14 @@ Future<Uint8List?> loadAuthorImageFrb({
   slot: slot,
 );
 
+Future<Uint8List?> loadAuthorImageThumbnailFrb({
+  required PlatformInt64 authorId,
+  required AuthorImageSlotFrb slot,
+}) => RustLib.instance.api.crateApiAuthorLoadAuthorImageThumbnailFrb(
+  authorId: authorId,
+  slot: slot,
+);
+
 class AuthorDetailFrbDto {
   final AuthorIdentityFrbDto identity;
   final List<AuthorLinkFrbDto> links;

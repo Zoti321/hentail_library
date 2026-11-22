@@ -131,9 +131,13 @@ fn import_merges_author_links_idempotently_without_dropping_existing() {
             .await
             .expect("attach author");
             let author = add_author("作者A").await.expect("author");
-            add_author_link(author.id, AuthorLinkPlatform::Pixiv, "https://pixiv.net/u/1")
-                .await
-                .expect("pixiv");
+            add_author_link(
+                author.id,
+                AuthorLinkPlatform::Pixiv,
+                "https://www.pixiv.net/users/1",
+            )
+            .await
+            .expect("pixiv");
             add_author_link(author.id, AuthorLinkPlatform::Other, "https://example.com/a")
                 .await
                 .expect("other");
@@ -164,7 +168,7 @@ fn import_merges_author_links_idempotently_without_dropping_existing() {
             assert_eq!(
                 summary,
                 vec![
-                    (AuthorLinkPlatform::Pixiv, "https://pixiv.net/u/1"),
+                    (AuthorLinkPlatform::Pixiv, "https://www.pixiv.net/users/1"),
                     (AuthorLinkPlatform::X, "https://x.com/a"),
                     (AuthorLinkPlatform::Other, "https://example.com/a"),
                 ]

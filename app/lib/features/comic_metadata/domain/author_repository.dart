@@ -32,6 +32,12 @@ abstract class AuthorRepository {
     required AuthorImageSlot slot,
   });
 
+  /// Author image 缩略图 BLOB；`null` 表示该 slot 未设置。
+  Future<Uint8List?> loadImageThumbnail({
+    required int authorId,
+    required AuthorImageSlot slot,
+  });
+
   Future<void> setImage({
     required int authorId,
     required AuthorImageSlot slot,

@@ -572,6 +572,27 @@ List<WidgetbookNode> buildMd3eWidgetbookDirectories() {
                     child: AuthorDetailPageLabHost(),
                   ),
                 ),
+                WidgetbookUseCase(
+                  name: 'Header with images',
+                  builder: (BuildContext context) => Md3eWidgetbookScope(
+                    child: AuthorDetailPageLabHost(
+                      detail:
+                          Md3eAuthorDetailPagePreviewData.populatedWithImages(),
+                      imageBytes: authorDetailLabImageBytes(),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            WidgetbookComponent(
+              name: 'AuthorEditForm',
+              useCases: <WidgetbookUseCase>[
+                WidgetbookUseCase(
+                  name: 'Adaptive edit · viewport addon',
+                  builder: (BuildContext context) => const Md3eWidgetbookScope(
+                    child: AuthorEditFormLabHost(),
+                  ),
+                ),
               ],
             ),
             WidgetbookComponent(

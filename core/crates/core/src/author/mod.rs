@@ -1,6 +1,7 @@
 //! Author 稳定身份：字典、Comic 附着、Author link、详情聚合与 Author image（用户上传）。
 
 mod image;
+mod link_url;
 
 use std::collections::HashSet;
 
@@ -19,8 +20,10 @@ use crate::library_write::with_library_write;
 use crate::named_facet::NamedFacetFormEntry;
 
 pub use image::{
-    clear_author_image, load_author_image, resolve_author_image, set_author_image, AuthorImageSlot,
+    clear_author_image, load_author_image, load_author_image_thumbnail, resolve_author_image,
+    set_author_image, AuthorImageSlot,
 };
+pub use link_url::validate_author_link_url;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct AuthorIdentity {
@@ -807,17 +810,7 @@ fn validate_author_name(name: &str) -> Result<String, HentaiError> {
 }
 
 fn validate_http_url(url: &str) -> Result<String, HentaiError> {
-    let trimmed = url.trim().to_string();
-    if trimmed.is_empty() {
-        return Err(HentaiError::validation("链接不能为空"));
-    }
-    let lower = trimmed.to_ascii_lowercase();
-    if !(lower.starts_with("http://") || lower.starts_with("https://")) {
-        return Err(HentaiError::validation(
-            "链接必须以 http:// 或 https:// 开头",
-        ));
-    }
-    Ok(trimmed)
+    validate_author_link_url(url)
 }
 
 async fn ensure_author_exists<C: ConnectionTrait>(

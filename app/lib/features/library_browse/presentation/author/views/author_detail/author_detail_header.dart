@@ -82,8 +82,8 @@ class AuthorDetailHeader extends ConsumerWidget {
                       empty: ColoredBox(
                         color: cs.surfaceContainerHighest,
                         child: Icon(
-                          Symbols.person,
-                          size: 40,
+                          Symbols.add_photo_alternate,
+                          size: 32,
                           color: cs.onSurfaceVariant,
                         ),
                       ),

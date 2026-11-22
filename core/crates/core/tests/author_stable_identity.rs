@@ -260,14 +260,14 @@ fn rename_keeps_links_delete_cascades_and_filter_uses_id() {
                 .await
                 .expect("attach");
             let id = author_id_named(&db, "Alice").await;
-            add_author_link(id, AuthorLinkPlatform::Pixiv, "https://pixiv.net/u/1")
+            add_author_link(id, AuthorLinkPlatform::Pixiv, "https://www.pixiv.net/users/1")
                 .await
                 .expect("link");
 
             rename_author("Alice", "Alicia").await.expect("rename");
             let links = list_author_links(id).await.expect("links");
             assert_eq!(links.len(), 1);
-            assert_eq!(links[0].url, "https://pixiv.net/u/1");
+            assert_eq!(links[0].url, "https://www.pixiv.net/users/1");
             assert_eq!(author_id_named(&db, "Alicia").await, id);
 
             add_author("Bob").await.expect("bob");
@@ -413,7 +413,7 @@ fn detail_aggregation_excludes_trash_and_healthy_hidden() {
                 .expect("other");
             let still = get_author_detail(id, true).await.expect("d").expect("f");
             assert!(!still.identity.verified);
-            add_author_link(id, AuthorLinkPlatform::X, "https://x.com/a/status/unsupported")
+            add_author_link(id, AuthorLinkPlatform::X, "https://x.com/verified_me")
                 .await
                 .expect("x");
             let verified = get_author_detail(id, true).await.expect("d").expect("f");
@@ -441,14 +441,24 @@ fn author_link_crud_validates_url() {
             let link = add_author_link(
                 created.id,
                 AuthorLinkPlatform::Patreon,
-                "https://patreon.com",
+                "https://www.patreon.com/c/creator",
             )
             .await
             .expect("ok");
-            assert_eq!(link.url, "https://patreon.com");
-            update_author_link(link.id, AuthorLinkPlatform::Fanbox, "https://fanbox.cc/x")
+            assert_eq!(link.url, "https://www.patreon.com/c/creator");
+            update_author_link(link.id, AuthorLinkPlatform::Fanbox, "https://maker.fanbox.cc/")
                 .await
                 .expect("update");
+            let rejected = add_author_link(
+                created.id,
+                AuthorLinkPlatform::Pixiv,
+                "https://www.pixiv.net/artworks/42",
+            )
+            .await;
+            assert!(rejected.is_err());
+            let hostless =
+                add_author_link(created.id, AuthorLinkPlatform::Other, "https:///path").await;
+            assert!(hostless.is_err());
             delete_author_link(created.id, link.id)
                 .await
                 .expect("delete");

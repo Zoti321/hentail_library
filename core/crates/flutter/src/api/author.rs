@@ -3,8 +3,9 @@ use hentai_core::{
     delete_author_link as core_delete_link, delete_authors_by_names,
     fetch_authors_page_result as core_fetch_page, get_author_detail as core_detail,
     list_all_authors, list_author_links as core_list_links, load_author_image as core_load_image,
-    rename_author as core_rename, rename_author_identity, resolve_author_image as core_image,
-    set_author_image as core_set_image, update_author_link as core_update_link, watch_authors,
+    load_author_image_thumbnail as core_load_thumbnail, rename_author as core_rename,
+    rename_author_identity, resolve_author_image as core_image, set_author_image as core_set_image,
+    update_author_link as core_update_link, watch_authors,
     AuthorIdentity, AuthorImageRef, AuthorImageSlot, AuthorImageSource, AuthorLinkDto,
     AuthorLinkPlatform,
 };
@@ -363,5 +364,15 @@ pub async fn load_author_image_frb(
         .map_err(|error| {
             HentaiErrorDto::from(hentai_core::HentaiError::validation(error.to_string()))
         })?
+        .map_err(HentaiErrorDto::from)
+}
+
+#[flutter_rust_bridge::frb]
+pub async fn load_author_image_thumbnail_frb(
+    author_id: i64,
+    slot: AuthorImageSlotFrb,
+) -> Result<Option<Vec<u8>>, HentaiErrorDto> {
+    core_load_thumbnail(author_id, slot.into())
+        .await
         .map_err(HentaiErrorDto::from)
 }

@@ -93,6 +93,12 @@ class AuthorRepositoryImpl implements AuthorRepository {
   }) => _adapter.loadImage(authorId: authorId, slot: slot);
 
   @override
+  Future<Uint8List?> loadImageThumbnail({
+    required int authorId,
+    required AuthorImageSlot slot,
+  }) => _adapter.loadImageThumbnail(authorId: authorId, slot: slot);
+
+  @override
   Future<void> setImage({
     required int authorId,
     required AuthorImageSlot slot,

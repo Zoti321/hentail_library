@@ -136,6 +136,21 @@ pub fn load_author_image(
     }))
 }
 
+/// Load thumbnail BLOB for one slot; `None` when unset.
+pub async fn load_author_image_thumbnail(
+    author_id: i64,
+    slot: AuthorImageSlot,
+) -> Result<Option<Vec<u8>>, HentaiError> {
+    let db = connection()?;
+    let row = AuthorImageThumbnails::find()
+        .filter(author_image_thumbnails::Column::AuthorId.eq(author_id))
+        .filter(author_image_thumbnails::Column::Slot.eq(slot.as_str()))
+        .one(&db)
+        .await
+        .map_err(|e| map_db_err(&e))?;
+    Ok(row.map(|r| r.thumbnail))
+}
+
 #[derive(Debug)]
 struct PreparedAuthorImage {
     thumbnail: Vec<u8>,
