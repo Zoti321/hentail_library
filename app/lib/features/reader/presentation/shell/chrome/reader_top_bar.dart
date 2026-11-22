@@ -8,7 +8,10 @@ import 'package:hentai_library/features/reader/presentation/shell/chrome/reader_
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
-/// Lab 顶栏：磨砂 tonal surface + [M3EAppBar.top]（漫画名/系列名双行）。
+/// Lab 顶栏：磨砂 tonal surface + 静态 toolbar（漫画名/系列名双行）。
+///
+/// 不用 [M3EAppBar.top]：其 docked 实现会订阅 Scaffold 的
+/// [ScrollNotificationObserver]，在条漫视口布局阶段同步 [State.setState]。
 class ReaderTopBar extends StatelessWidget {
   const ReaderTopBar({
     super.key,
@@ -102,19 +105,25 @@ class ReaderTopBar extends StatelessWidget {
     return ReaderChromeBand(
       edge: ReaderChromeBandEdge.top,
       padding: horizontalInsets,
-      child: M3EAppBar.top(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        safeArea: true,
-        centerTitle: false,
-        title: _ReaderAppBarTitleBlock(title: title, subtitle: subtitle),
-        leading: _ReaderTopBarIconButton(
-          icon: Symbols.arrow_back,
-          tooltip: l10n.shellBack,
-          semanticLabel: l10n.readerBackSemantic,
-          onPressed: onBack,
+      child: SafeArea(
+        bottom: false,
+        child: SizedBox(
+          height: ReaderChromeMetrics.topBarMinHeight,
+          child: NavigationToolbar(
+            centerMiddle: false,
+            leading: _ReaderTopBarIconButton(
+              icon: Symbols.arrow_back,
+              tooltip: l10n.shellBack,
+              semanticLabel: l10n.readerBackSemantic,
+              onPressed: onBack,
+            ),
+            middle: _ReaderAppBarTitleBlock(title: title, subtitle: subtitle),
+            trailing: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: actions,
+            ),
+          ),
         ),
-        actions: actions,
       ),
     );
   }
