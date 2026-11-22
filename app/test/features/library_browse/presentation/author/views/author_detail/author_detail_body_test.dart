@@ -111,7 +111,7 @@ void main() {
     expect(find.text('漫画 · 0'), findsOneWidget);
   });
 
-  testWidgets('pencil button switches name to inline editor and renames', (
+  testWidgets('edit button opens adaptive edit author dialog', (
     WidgetTester tester,
   ) async {
     final _StubAuthorRepository repo = _StubAuthorRepository();
@@ -119,36 +119,11 @@ void main() {
 
     await tester.tap(find.byIcon(Symbols.edit));
     await tester.pumpAndSettle();
-    final Finder field = find.byType(TextField);
-    expect(field, findsOneWidget);
 
-    await tester.enterText(field, 'Bob');
-    await tester.testTextInput.receiveAction(TextInputAction.done);
-    await tester.pumpAndSettle();
-
-    expect(repo.renames, <(int, String)>[(1, 'Bob')]);
-  });
-
-  testWidgets('add link field detects platform from pasted url', (
-    WidgetTester tester,
-  ) async {
-    final _StubAuthorRepository repo = _StubAuthorRepository();
-    await _pumpBody(tester, repo);
-
-    await tester.tap(find.text('添加链接'));
-    await tester.pumpAndSettle();
+    expect(find.text('编辑作者'), findsOneWidget);
+    expect(find.text('显示名'), findsOneWidget);
     expect(find.text('粘贴主页链接'), findsOneWidget);
-
-    await tester.enterText(
-      find.byType(TextField),
-      'https://www.pixiv.net/users/42',
-    );
-    await tester.testTextInput.receiveAction(TextInputAction.done);
-    await tester.pumpAndSettle();
-
-    expect(repo.addedLinks, <(AuthorLinkPlatform, String)>[
-      (AuthorLinkPlatform.pixiv, 'https://www.pixiv.net/users/42'),
-    ]);
+    expect(repo.renames, isEmpty);
   });
 
   testWidgets('link chip remove button deletes without confirm', (

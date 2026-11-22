@@ -3020,13 +3020,33 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authorDetailRename => 'Rename';
 
   @override
+  String get authorDetailEditTitle => 'Edit author';
+
+  @override
+  String get authorDetailDisplayNameLabel => 'Display name';
+
+  @override
+  String get authorDetailNameEmpty => 'Display name cannot be empty';
+
+  @override
+  String get authorDetailNameDuplicate =>
+      'Another author already uses this display name';
+
+  @override
+  String get authorDetailLinksSection => 'Links';
+
+  @override
   String authorDetailAliases(String aliases) {
     return 'Aliases: $aliases';
   }
 
   @override
   String get authorDetailInvalidUrl =>
-      'Enter a URL starting with http:// or https://';
+      'Enter an absolute http:// or https:// URL with a host';
+
+  @override
+  String get authorDetailInvalidProfileUrl =>
+      'Creative platform links must be a profile page URL';
 
   @override
   String get authorDetailOpenLinkFailed => 'Could not open the link';

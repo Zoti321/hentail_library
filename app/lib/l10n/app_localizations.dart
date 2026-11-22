@@ -5098,6 +5098,36 @@ abstract class AppLocalizations {
   /// **'重命名'**
   String get authorDetailRename;
 
+  /// No description provided for @authorDetailEditTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'编辑作者'**
+  String get authorDetailEditTitle;
+
+  /// No description provided for @authorDetailDisplayNameLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'显示名'**
+  String get authorDetailDisplayNameLabel;
+
+  /// No description provided for @authorDetailNameEmpty.
+  ///
+  /// In zh, this message translates to:
+  /// **'显示名不能为空'**
+  String get authorDetailNameEmpty;
+
+  /// No description provided for @authorDetailNameDuplicate.
+  ///
+  /// In zh, this message translates to:
+  /// **'该显示名已被其他作者使用'**
+  String get authorDetailNameDuplicate;
+
+  /// No description provided for @authorDetailLinksSection.
+  ///
+  /// In zh, this message translates to:
+  /// **'链接'**
+  String get authorDetailLinksSection;
+
   /// No description provided for @authorDetailAliases.
   ///
   /// In zh, this message translates to:
@@ -5107,8 +5137,14 @@ abstract class AppLocalizations {
   /// No description provided for @authorDetailInvalidUrl.
   ///
   /// In zh, this message translates to:
-  /// **'请输入以 http:// 或 https:// 开头的链接'**
+  /// **'请输入以 http:// 或 https:// 开头且含主机名的链接'**
   String get authorDetailInvalidUrl;
+
+  /// No description provided for @authorDetailInvalidProfileUrl.
+  ///
+  /// In zh, this message translates to:
+  /// **'创作平台链接须为主页资料页地址'**
+  String get authorDetailInvalidProfileUrl;
 
   /// No description provided for @authorDetailOpenLinkFailed.
   ///

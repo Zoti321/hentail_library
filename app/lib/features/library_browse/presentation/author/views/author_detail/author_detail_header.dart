@@ -3,9 +3,8 @@ import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hentai_library/shared/ui/l10n/app_localizations_x.dart';
+import 'package:hentai_library/features/library_browse/presentation/author/actions/author_edit_presenters.dart';
 import 'package:hentai_library/features/library_browse/presentation/author/view_models/author_detail_notifier.dart';
 import 'package:hentai_library/features/library_browse/presentation/author/views/author_detail/author_detail_links.dart';
 import 'package:hentai_library/features/library_browse/presentation/author/views/author_detail/author_image_view.dart';
@@ -210,8 +209,8 @@ class _AuthorAvatarRing extends StatelessWidget {
   }
 }
 
-/// 作者名 + 铅笔按钮；点击后原位变为输入框（Enter / 失焦提交，Esc 取消）。
-class _AuthorNameRow extends HookConsumerWidget {
+/// 作者名 + 编辑按钮；打开自适应「编辑作者」对话框。
+class _AuthorNameRow extends ConsumerWidget {
   const _AuthorNameRow({required this.detail});
 
   final AuthorDetail detail;
@@ -221,73 +220,10 @@ class _AuthorNameRow extends HookConsumerWidget {
     final l10n = context.l10n;
     final M3EThemeData theme = M3ETheme.of(context);
     final M3EColorScheme cs = theme.colorScheme;
-    final M3ETypeScale type = theme.typeScale;
-    final ValueNotifier<bool> editing = useState(false);
-    final ObjectRef<bool> busy = useRef(false);
-    final TextEditingController controller = useTextEditingController();
-    final FocusNode focusNode = useFocusNode();
-    final TextStyle nameStyle = type.headlineSmall.copyWith(
+    final TextStyle nameStyle = theme.typeScale.headlineSmall.copyWith(
       fontWeight: FontWeight.w700,
       color: cs.onSurface,
     );
-
-    Future<void> submit() async {
-      if (!editing.value || busy.value) {
-        return;
-      }
-      final String value = controller.text.trim();
-      if (value.isEmpty || value == detail.name) {
-        editing.value = false;
-        return;
-      }
-      busy.value = true;
-      try {
-        await ref
-            .read(authorDetailCommandsProvider)
-            .rename(authorId: detail.id, newName: value);
-        if (context.mounted) {
-          editing.value = false;
-        }
-      } catch (error) {
-        if (context.mounted) {
-          showErrorSnackbar(context, error);
-          editing.value = false;
-        }
-      } finally {
-        busy.value = false;
-      }
-    }
-
-    useEffect(() {
-      void onFocusChange() {
-        if (!focusNode.hasFocus) {
-          unawaited(submit());
-        }
-      }
-
-      focusNode.addListener(onFocusChange);
-      return () => focusNode.removeListener(onFocusChange);
-    }, <Object?>[focusNode, detail.name]);
-
-    if (editing.value) {
-      return CallbackShortcuts(
-        bindings: <ShortcutActivator, VoidCallback>{
-          const SingleActivator(LogicalKeyboardKey.escape): () =>
-              editing.value = false,
-        },
-        child: TextField(
-          controller: controller,
-          focusNode: focusNode,
-          autofocus: true,
-          style: nameStyle,
-          decoration: InputDecoration(
-            isDense: true,
-            hintText: l10n.metadataRenameAuthorHint,
-          ),
-          onSubmitted: (_) => submit(),
-        ),
-      );
-    }
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -311,23 +247,13 @@ class _AuthorNameRow extends HookConsumerWidget {
           icon: Icon(Symbols.edit, size: 18, color: cs.onSurfaceVariant),
           variant: M3EIconButtonVariant.standard,
           size: M3EIconButtonSize.sm,
-          tooltip: l10n.authorDetailRename,
-          semanticLabel: l10n.authorDetailRename,
-          onPressed: () => _startEditing(controller, editing),
+          tooltip: l10n.authorDetailEditTitle,
+          semanticLabel: l10n.authorDetailEditTitle,
+          onPressed: () => unawaited(
+            showAuthorEditDialog(context: context, detail: detail),
+          ),
         ),
       ],
     );
-  }
-
-  void _startEditing(
-    TextEditingController controller,
-    ValueNotifier<bool> editing,
-  ) {
-    controller.text = detail.name;
-    controller.selection = TextSelection(
-      baseOffset: 0,
-      extentOffset: detail.name.length,
-    );
-    editing.value = true;
   }
 }

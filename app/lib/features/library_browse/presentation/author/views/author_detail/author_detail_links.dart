@@ -1,6 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hentai_library/l10n/app_localizations.dart';
 import 'package:hentai_library/shared/ui/l10n/app_localizations_x.dart';
 import 'package:hentai_library/features/library_browse/presentation/author/view_models/author_detail_notifier.dart';
@@ -10,10 +8,9 @@ import 'package:hentai_library/shared/ui/widgets/feedback/app_snackbar.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
-/// 链接 chip 列表 + 「添加链接」；添加时原位变为输入框，平台按 URL 自动识别。
-class AuthorDetailLinks extends HookConsumerWidget {
+/// Author link chip 列表：打开与删除；添加/改名走「编辑作者」对话框。
+class AuthorDetailLinks extends ConsumerWidget {
   const AuthorDetailLinks({super.key, required this.detail});
 
   final AuthorDetail detail;
@@ -52,57 +49,6 @@ class AuthorDetailLinks extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final AppLocalizations l10n = context.l10n;
-    final ValueNotifier<bool> adding = useState(false);
-    final ObjectRef<bool> busy = useRef(false);
-    final TextEditingController controller = useTextEditingController();
-    final FocusNode focusNode = useFocusNode();
-
-    Future<void> submit() async {
-      if (!adding.value || busy.value) {
-        return;
-      }
-      final String url = controller.text.trim();
-      if (url.isEmpty) {
-        adding.value = false;
-        return;
-      }
-      final String lower = url.toLowerCase();
-      if (!(lower.startsWith('http://') || lower.startsWith('https://'))) {
-        showErrorSnackbar(context, l10n.authorDetailInvalidUrl);
-        return;
-      }
-      busy.value = true;
-      try {
-        await ref
-            .read(authorDetailCommandsProvider)
-            .addLink(
-              authorId: detail.id,
-              platform: detectAuthorLinkPlatform(url),
-              url: url,
-            );
-        if (context.mounted) {
-          controller.clear();
-          adding.value = false;
-        }
-      } catch (error) {
-        if (context.mounted) {
-          showErrorSnackbar(context, error);
-        }
-      } finally {
-        busy.value = false;
-      }
-    }
-
-    useEffect(() {
-      void onFocusChange() {
-        if (!focusNode.hasFocus && controller.text.trim().isEmpty) {
-          adding.value = false;
-        }
-      }
-
-      focusNode.addListener(onFocusChange);
-      return () => focusNode.removeListener(onFocusChange);
-    }, <Object?>[focusNode]);
 
     return Wrap(
       spacing: 8,
@@ -120,43 +66,6 @@ class AuthorDetailLinks extends HookConsumerWidget {
               onPressed: () => _openLink(context, ref, link.url),
               onDeleted: () => _deleteLink(context, ref, link),
             ),
-          ),
-        if (adding.value)
-          CallbackShortcuts(
-            bindings: <ShortcutActivator, VoidCallback>{
-              const SingleActivator(LogicalKeyboardKey.escape): () {
-                controller.clear();
-                adding.value = false;
-              },
-            },
-            child: SizedBox(
-              width: 260,
-              child: TextField(
-                controller: controller,
-                focusNode: focusNode,
-                autofocus: true,
-                keyboardType: TextInputType.url,
-                style: const TextStyle(fontSize: 14),
-                decoration: InputDecoration(
-                  isDense: true,
-                  prefixIcon: Icon(Symbols.link, size: 16),
-                  prefixIconConstraints: const BoxConstraints(
-                    minWidth: 28,
-                    minHeight: 20,
-                  ),
-                  hintText: l10n.authorDetailLinkPasteHint,
-                ),
-                onSubmitted: (_) => submit(),
-              ),
-            ),
-          )
-        else
-          M3EButton.icon(
-            style: M3EButtonStyle.filled,
-            size: M3EButtonSize.sm,
-            onPressed: () => adding.value = true,
-            icon: Icon(Symbols.add, size: 18),
-            label: Text(l10n.authorDetailAddLink),
           ),
       ],
     );

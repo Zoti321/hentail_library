@@ -104,6 +104,37 @@ class AuthorDetailCommands {
     _ref.invalidate(authorDetailProvider(authorId));
   }
 
+  /// 一次提交显示名与链接增删；成功后只刷新该 Author detail。
+  Future<void> saveEdit({
+    required int authorId,
+    required String currentName,
+    required String newName,
+    required List<int> originalLinkIds,
+    required List<int> keptLinkIds,
+    required List<({AuthorLinkPlatform platform, String url})> addedLinks,
+  }) async {
+    final AuthorRepository repo = _ref.read(authorRepoProvider);
+    final String trimmed = newName.trim();
+    if (trimmed != currentName) {
+      await repo.renameById(authorId, trimmed);
+    }
+    for (final int linkId in originalLinkIds) {
+      if (!keptLinkIds.contains(linkId)) {
+        await repo.deleteLink(authorId: authorId, linkId: linkId);
+      }
+    }
+    for (final ({AuthorLinkPlatform platform, String url}) link in addedLinks) {
+      await repo.addLink(
+        authorId: authorId,
+        platform: link.platform,
+        url: link.url,
+      );
+    }
+    if (_ref.mounted) {
+      _ref.invalidate(authorDetailProvider(authorId));
+    }
+  }
+
   Future<void> setImage({
     required int authorId,
     required AuthorImageSlot slot,

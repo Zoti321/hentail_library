@@ -11,14 +11,20 @@ import '../../../../../support/fakes/author_repository_test_fakes.dart';
 
 class _PendingAuthorRepository extends EmptyAuthorRepository {
   final Completer<void> completion = Completer<void>();
+  bool hangRename = false;
   final List<(int, String)> renames = [];
   final List<(int, AuthorImageSlot, int)> sets = [];
   final List<(int, AuthorImageSlot)> clears = [];
+  final List<(int, int)> deletedLinkIds = [];
+  final List<(AuthorLinkPlatform, String)> addedLinks = [];
 
   @override
   Future<void> renameById(int authorId, String newName) {
     renames.add((authorId, newName));
-    return completion.future;
+    if (hangRename) {
+      return completion.future;
+    }
+    return Future<void>.value();
   }
 
   @override
@@ -41,13 +47,28 @@ class _PendingAuthorRepository extends EmptyAuthorRepository {
   }) async {
     clears.add((authorId, slot));
   }
+
+  @override
+  Future<void> deleteLink({required int authorId, required int linkId}) async {
+    deletedLinkIds.add((authorId, linkId));
+  }
+
+  @override
+  Future<AuthorLink> addLink({
+    required int authorId,
+    required AuthorLinkPlatform platform,
+    required String url,
+  }) async {
+    addedLinks.add((platform, url));
+    return (id: 99, platform: platform, url: url, sortKey: 0);
+  }
 }
 
 void main() {
   test(
     'rename passes identity and refreshes only its detail after success',
     () async {
-      final repo = _PendingAuthorRepository();
+      final repo = _PendingAuthorRepository()..hangRename = true;
       var detailReads = 0;
       var otherReads = 0;
       final detail = authorDetailProvider(42);
@@ -91,7 +112,7 @@ void main() {
   test(
     'rename failure propagates unchanged without invalidating detail',
     () async {
-      final repo = _PendingAuthorRepository();
+      final repo = _PendingAuthorRepository()..hangRename = true;
       var detailReads = 0;
       final detail = authorDetailProvider(42);
       final container = ProviderContainer(
@@ -124,7 +145,7 @@ void main() {
   test(
     'disposing during rename does not turn a committed write into failure',
     () async {
-      final repo = _PendingAuthorRepository();
+      final repo = _PendingAuthorRepository()..hangRename = true;
       final container = ProviderContainer(
         overrides: [authorRepoProvider.overrideWithValue(repo)],
       );
@@ -139,6 +160,44 @@ void main() {
       expect(repo.renames, [(42, 'Bob')]);
     },
   );
+
+  test('saveEdit renames, deletes, adds, then refreshes detail once', () async {
+    final repo = _PendingAuthorRepository();
+    var detailReads = 0;
+    final detail = authorDetailProvider(5);
+    final container = ProviderContainer(
+      overrides: [
+        authorRepoProvider.overrideWithValue(repo),
+        detail.overrideWith((_) async {
+          detailReads++;
+          return null;
+        }),
+      ],
+    );
+    addTearDown(container.dispose);
+    container.listen(detail, (_, _) {});
+    await container.read(detail.future);
+
+    await container.read(authorDetailCommandsProvider).saveEdit(
+      authorId: 5,
+      currentName: 'Alice',
+      newName: 'Carol',
+      originalLinkIds: const [7, 8],
+      keptLinkIds: const [8],
+      addedLinks: const [
+        (platform: AuthorLinkPlatform.x, url: 'https://x.com/carol'),
+      ],
+    );
+    await container.pump();
+    await container.read(detail.future);
+
+    expect(repo.renames, [(5, 'Carol')]);
+    expect(repo.deletedLinkIds, [(5, 7)]);
+    expect(repo.addedLinks, [
+      (AuthorLinkPlatform.x, 'https://x.com/carol'),
+    ]);
+    expect(detailReads, 2);
+  });
 
   test('setImage and clearImage go through repository and refresh detail', () async {
     final repo = _PendingAuthorRepository();

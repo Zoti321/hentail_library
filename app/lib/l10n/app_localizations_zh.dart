@@ -2869,12 +2869,30 @@ class AppLocalizationsZh extends AppLocalizations {
   String get authorDetailRename => '重命名';
 
   @override
+  String get authorDetailEditTitle => '编辑作者';
+
+  @override
+  String get authorDetailDisplayNameLabel => '显示名';
+
+  @override
+  String get authorDetailNameEmpty => '显示名不能为空';
+
+  @override
+  String get authorDetailNameDuplicate => '该显示名已被其他作者使用';
+
+  @override
+  String get authorDetailLinksSection => '链接';
+
+  @override
   String authorDetailAliases(String aliases) {
     return '别名：$aliases';
   }
 
   @override
-  String get authorDetailInvalidUrl => '请输入以 http:// 或 https:// 开头的链接';
+  String get authorDetailInvalidUrl => '请输入以 http:// 或 https:// 开头且含主机名的链接';
+
+  @override
+  String get authorDetailInvalidProfileUrl => '创作平台链接须为主页资料页地址';
 
   @override
   String get authorDetailOpenLinkFailed => '无法打开链接';
