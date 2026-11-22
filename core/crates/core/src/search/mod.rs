@@ -5,7 +5,9 @@ mod maintain;
 mod snippet;
 mod suggest;
 
-pub use match_query::{build_fts_match_query, escape_fts_token};
+pub use match_query::{
+    build_fts_match_query, escape_fts_token, plan_browse_match, BrowseMatchPlan, TRIGRAM_MIN_CHARS,
+};
 pub use maintain::{
     delete_comic_search_docs, delete_series_search_docs, refresh_comic_search_doc_by_id,
     refresh_search_docs_for_comic_ids, refresh_series_search_docs_for_comic,

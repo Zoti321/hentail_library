@@ -60,13 +60,12 @@ async fn snippets_for_ids(
     for id in ids {
         values.push(Value::String(Some(Box::new(id.clone()))));
     }
-    // snippet column 0 is the first indexed column (title / name).
+    // JOIN fts so snippet() resolves; column -1 → best-matching indexed field.
     let sql = format!(
-        "SELECT d.{id_col}, snippet({fts_table}, 0, '<<', '>>', '…', 24)
-         FROM {doc_table} d
-         WHERE d.rowid IN (
-           SELECT rowid FROM {fts_table} WHERE {fts_table} MATCH ?
-         )
+        "SELECT d.{id_col}, snippet({fts_table}, -1, '<<', '>>', '…', 24)
+         FROM {fts_table}
+         JOIN {doc_table} d ON d.rowid = {fts_table}.rowid
+         WHERE {fts_table} MATCH ?
          AND d.{id_col} IN ({placeholders})"
     );
     let rows = db

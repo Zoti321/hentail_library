@@ -40,6 +40,9 @@ class _FakeLibraryRevision extends LibraryRevisionNotifier {
 }
 
 class _FakeComicRepo implements ComicCatalogRepository {
+  int browseFetchCount = 0;
+  final List<String?> capturedBrowseQueries = <String?>[];
+
   @override
   Future<PagedResult<Comic>> fetchComicsPage({
     required PageRequest request,
@@ -68,6 +71,8 @@ class _FakeComicRepo implements ComicCatalogRepository {
     required LibraryComicGrouping grouping,
     required LibraryComicSortOption sortOption,
   }) async {
+    browseFetchCount++;
+    capturedBrowseQueries.add(filter.query);
     return (
       page: PagedResult<ComicBrowseViewObject>(
         items: const <ComicBrowseViewObject>[],
@@ -141,7 +146,10 @@ void main() {
     SharedPreferences.setMockInitialValues(<String, Object>{});
   });
 
+  late _FakeComicRepo comicRepo;
+
   ProviderContainer createContainer() {
+    comicRepo = _FakeComicRepo();
     return ProviderContainer(
       overrides: <Override>[
         ...libraryBrowsePreferencesOverrides(),
@@ -150,9 +158,7 @@ void main() {
         ...idleRevisionThrottleOverrides(),
         libraryRevisionProvider.overrideWith(_FakeLibraryRevision.new),
         authorRepoProvider.overrideWithValue(const EmptyAuthorRepository()),
-        comicCatalogRepositoryProvider.overrideWith(
-          (Ref ref) => _FakeComicRepo(),
-        ),
+        comicCatalogRepositoryProvider.overrideWith((Ref ref) => comicRepo),
         seriesRepoProvider.overrideWith((Ref ref) => _FakeSeriesRepo()),
       ],
     );
@@ -228,4 +234,24 @@ void main() {
       );
     },
   );
+
+  test('commitKeyword refetches comics browse with non-null filter.query', () async {
+    final ProviderContainer container = createContainer();
+    addTearDown(container.dispose);
+
+    await container.read(libraryComicFiltersProvider.future);
+    await container.read(libraryComicsCatalogControllerProvider.future);
+    expect(comicRepo.browseFetchCount, 1);
+    expect(comicRepo.capturedBrowseQueries.single, isNull);
+
+    container.read(libraryQueryIntentProvider.notifier).commitKeyword('偶像大师');
+    await container.read(libraryComicsCatalogControllerProvider.future);
+
+    expect(comicRepo.browseFetchCount, greaterThan(1));
+    expect(comicRepo.capturedBrowseQueries, contains('偶像大师'));
+    expect(
+      container.read(libraryComicFilterQueryProvider).query,
+      '偶像大师',
+    );
+  });
 }

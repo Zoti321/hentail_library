@@ -1,4 +1,3 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hentai_library/features/comic/domain/value_objects/browse_search_suggestion.dart';
 import 'package:hentai_library/features/library_browse/presentation/browse/models/series_browse_view_object.dart';
 import 'package:hentai_library/shared/domain/models/enums.dart';
@@ -7,8 +6,6 @@ import 'package:hentai_library/shared/domain/models/value_objects/paged_result.d
 import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_catalog_revision_coordinator.dart';
 import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_catalog_state.dart';
 import 'package:hentai_library/shared/ui/catalog/pagination/library_pagination.dart';
-import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_query_intent.dart';
-import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_query_intent_notifier.dart';
 import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_series_filters_notifier.dart';
 import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_tab_filter_sort_providers.dart';
 import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_tab_page_size_providers.dart';
@@ -34,13 +31,7 @@ class LibrarySeriesCatalogController extends _$LibrarySeriesCatalogController {
   }
 
   void _syncPaginationWithQueryKey() {
-    final String keyword = ref.watch(
-      libraryQueryIntentProvider.select(
-        (LibraryQueryIntent intent) => intent.seriesKeyword,
-      ),
-    );
     _pagination.syncQueryKey((
-      keyword,
       ref.watch(librarySeriesFiltersQueryProvider),
       ref.watch(librarySeriesTabSortOptionProvider),
       ref.watch(librarySeriesTabGroupingProvider),
@@ -64,9 +55,12 @@ class LibrarySeriesCatalogController extends _$LibrarySeriesCatalogController {
       libraryRevisionStateProvider,
     );
 
-    final String keyword = ref.read(libraryQueryIntentProvider).seriesKeyword;
+    final LibrarySeriesFilter filter = ref.read(
+      librarySeriesFiltersQueryProvider,
+    );
     var suggestions = const <BrowseSearchSuggestion>[];
     final PagedResult<SeriesBrowseViewObject> page = await _fetchPage(
+      filter: filter,
       onSuggestions: (List<BrowseSearchSuggestion> next) {
         suggestions = next;
       },
@@ -81,7 +75,7 @@ class LibrarySeriesCatalogController extends _$LibrarySeriesCatalogController {
         totalCount: page.totalCount,
         isLoading: false,
       ),
-      filterQuery: keyword,
+      filterQuery: filter.query ?? '',
       isSeriesTableEmpty:
           revisionState.hasReceivedFirstEmit && tableTotalCount == 0,
       suggestions: suggestions,
@@ -89,12 +83,10 @@ class LibrarySeriesCatalogController extends _$LibrarySeriesCatalogController {
   }
 
   Future<PagedResult<SeriesBrowseViewObject>> _fetchPage({
+    required LibrarySeriesFilter filter,
     required void Function(List<BrowseSearchSuggestion> suggestions)
     onSuggestions,
   }) {
-    final LibrarySeriesFilter filter = ref.read(
-      librarySeriesFiltersQueryProvider,
-    );
     final LibrarySeriesSortOption sortOption = ref.read(
       librarySeriesTabSortOptionProvider,
     );

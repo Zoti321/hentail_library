@@ -182,24 +182,51 @@ const NEEDS_METADATA_SQL: &str = "(\
      AND m.published_at IS NULL \
      AND m.content_rating = 'unknown')";
 
-/// FTS5 MATCH against comic_search_fts (title/authors/tags/characters/parodies/description).
+/// Browse keyword against comic search docs: FTS for long tokens, `instr` for short.
+///
+/// Empty tokenization → `1=0` (never omit the predicate / full catalog).
 fn push_comic_browse_query_predicate(
     parts: &mut Vec<String>,
     values: &mut Vec<Value>,
     query: &str,
 ) {
-    let Some(match_q) = crate::search::build_fts_match_query(query) else {
+    let Some(plan) = crate::search::plan_browse_match(query) else {
+        parts.push("1=0".to_string());
         return;
     };
-    parts.push(
-        "c.comic_id IN (\
-         SELECT d.comic_id FROM comic_search_doc d \
-         WHERE d.rowid IN (\
-           SELECT rowid FROM comic_search_fts WHERE comic_search_fts MATCH ?\
-         ))"
-            .to_string(),
-    );
-    push_sqlite_text(values, match_q);
+    let mut or_parts: Vec<String> = Vec::new();
+    if let Some(match_q) = plan.fts_match {
+        or_parts.push(
+            "c.comic_id IN (\
+             SELECT d.comic_id FROM comic_search_doc d \
+             WHERE d.rowid IN (\
+               SELECT rowid FROM comic_search_fts WHERE comic_search_fts MATCH ?\
+             ))"
+                .to_string(),
+        );
+        push_sqlite_text(values, match_q);
+    }
+    for needle in plan.substrings {
+        or_parts.push(
+            "c.comic_id IN (\
+             SELECT d.comic_id FROM comic_search_doc d \
+             WHERE instr(lower(\
+               d.title || ' ' || d.authors || ' ' || d.tags || ' ' || \
+               d.characters || ' ' || d.parodies || ' ' || d.description\
+             ), ?) > 0)"
+                .to_string(),
+        );
+        push_sqlite_text(values, needle);
+    }
+    if or_parts.is_empty() {
+        parts.push("1=0".to_string());
+        return;
+    }
+    if or_parts.len() == 1 {
+        parts.push(or_parts.pop().expect("one"));
+    } else {
+        parts.push(format!("({})", or_parts.join(" OR ")));
+    }
 }
 
 /// Catalog page / count WHERE (AND-combined predicates).
@@ -381,6 +408,40 @@ mod tests {
         match &values[0] {
             Value::String(Some(s)) => assert_eq!(s.as_str(), "\"naruto\""),
             other => panic!("expected MATCH binding, got {other:?}"),
+        }
+    }
+
+    #[test]
+    fn catalog_where_delimiter_only_query_fail_closes() {
+        let mut values = Vec::new();
+        let sql = build_catalog_where_clause(
+            &ComicFilterDto {
+                query: Some("++,".to_string()),
+                ..Default::default()
+            },
+            &mut values,
+        );
+        assert!(sql.contains("1=0"), "sql={sql}");
+        assert!(!sql.contains("comic_search_fts MATCH"));
+        assert!(values.is_empty());
+    }
+
+    #[test]
+    fn catalog_where_short_cjk_tag_uses_instr_not_fts() {
+        let mut values = Vec::new();
+        let sql = build_catalog_where_clause(
+            &ComicFilterDto {
+                query: Some("群交".to_string()),
+                ..Default::default()
+            },
+            &mut values,
+        );
+        assert!(sql.contains("instr(lower("), "sql={sql}");
+        assert!(!sql.contains("comic_search_fts MATCH"), "sql={sql}");
+        assert_eq!(values.len(), 1);
+        match &values[0] {
+            Value::String(Some(s)) => assert_eq!(s.as_str(), "群交"),
+            other => panic!("expected substring binding, got {other:?}"),
         }
     }
 

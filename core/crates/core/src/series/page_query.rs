@@ -86,24 +86,51 @@ fn user_sort_order_by(sort: &SeriesSortOptionDto) -> String {
     }
 }
 
-/// FTS5 MATCH against series_search_fts (name/authors/tags/characters/parodies/folder).
+/// Browse keyword against series search docs: FTS for long tokens, `instr` for short.
+///
+/// Empty tokenization → `1=0` (no silent full-catalog).
 fn push_series_browse_query_predicate(
     parts: &mut Vec<String>,
     values: &mut Vec<Value>,
     query: &str,
 ) {
-    let Some(match_q) = crate::search::build_fts_match_query(query) else {
+    let Some(plan) = crate::search::plan_browse_match(query) else {
+        parts.push("1=0".to_string());
         return;
     };
-    parts.push(
-        "s.series_id IN (\
-         SELECT d.series_id FROM series_search_doc d \
-         WHERE d.rowid IN (\
-           SELECT rowid FROM series_search_fts WHERE series_search_fts MATCH ?\
-         ))"
-            .to_string(),
-    );
-    push_sqlite_text(values, match_q);
+    let mut or_parts: Vec<String> = Vec::new();
+    if let Some(match_q) = plan.fts_match {
+        or_parts.push(
+            "s.series_id IN (\
+             SELECT d.series_id FROM series_search_doc d \
+             WHERE d.rowid IN (\
+               SELECT rowid FROM series_search_fts WHERE series_search_fts MATCH ?\
+             ))"
+                .to_string(),
+        );
+        push_sqlite_text(values, match_q);
+    }
+    for needle in plan.substrings {
+        or_parts.push(
+            "s.series_id IN (\
+             SELECT d.series_id FROM series_search_doc d \
+             WHERE instr(lower(\
+               d.name || ' ' || d.authors || ' ' || d.tags || ' ' || \
+               d.characters || ' ' || d.parodies || ' ' || d.folder_leaf\
+             ), ?) > 0)"
+                .to_string(),
+        );
+        push_sqlite_text(values, needle);
+    }
+    if or_parts.is_empty() {
+        parts.push("1=0".to_string());
+        return;
+    }
+    if or_parts.len() == 1 {
+        parts.push(or_parts.pop().expect("one"));
+    } else {
+        parts.push(format!("({})", or_parts.join(" OR ")));
+    }
 }
 
 fn build_where_clause(filter: &SeriesFilterDto, values: &mut Vec<Value>) -> String {
@@ -281,6 +308,47 @@ mod tests {
                 Value::String(Some(s)) => assert_eq!(s.as_str(), "\"a\" OR \"b\""),
                 other => panic!("expected OR MATCH for {raw}, got {other:?}"),
             }
+        }
+    }
+
+    #[test]
+    fn delimiter_only_query_fail_closes() {
+        let query = build_ids_page_query(
+            &SeriesFilterDto {
+                query: Some("++,".to_string()),
+                ..Default::default()
+            },
+            &SeriesSortOptionDto::default(),
+            SeriesGrouping::None,
+            None,
+            10,
+            0,
+        );
+        assert!(query.sql.contains("1=0"), "sql={}", query.sql);
+        assert!(!query.sql.contains("series_search_fts MATCH"));
+        // LIMIT/OFFSET only
+        assert_eq!(query.values.len(), 2);
+    }
+
+    #[test]
+    fn short_cjk_tag_uses_instr_not_fts() {
+        let query = build_ids_page_query(
+            &SeriesFilterDto {
+                query: Some("群交".to_string()),
+                ..Default::default()
+            },
+            &SeriesSortOptionDto::default(),
+            SeriesGrouping::None,
+            None,
+            10,
+            0,
+        );
+        assert!(query.sql.contains("instr(lower("), "sql={}", query.sql);
+        assert!(!query.sql.contains("series_search_fts MATCH"), "sql={}", query.sql);
+        assert_eq!(query.values.len(), 3);
+        match &query.values[0] {
+            Value::String(Some(s)) => assert_eq!(s.as_str(), "群交"),
+            other => panic!("expected substring binding, got {other:?}"),
         }
     }
 }
