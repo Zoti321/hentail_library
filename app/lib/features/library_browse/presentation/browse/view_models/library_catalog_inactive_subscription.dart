@@ -11,7 +11,9 @@ part 'library_catalog_inactive_subscription.g.dart';
 
 /// 对非活跃 Tab 保持 catalog 订阅，使切 Tab 时无需冷启动。
 ///
-/// 首次 [build] 延后到 microtask，避免与活跃 Tab 首屏 fetch 抢同一帧。
+/// 库页在首帧后才 watch 本 provider；[build] 再延后到 microtask 绑定非活跃
+/// catalog，保证首屏仅活跃 Tab fetch。全量 count warm-up 足够支撑切 Tab；
+/// 无 profiling 证据前不改为「仅计数、不拉页」。
 @Riverpod(keepAlive: true)
 class LibraryCatalogInactiveSubscription
     extends _$LibraryCatalogInactiveSubscription {

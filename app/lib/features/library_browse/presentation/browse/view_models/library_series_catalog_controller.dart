@@ -4,6 +4,7 @@ import 'package:hentai_library/shared/domain/models/enums.dart';
 import 'package:hentai_library/shared/domain/models/value_objects/page_jump.dart';
 import 'package:hentai_library/shared/domain/models/value_objects/paged_result.dart';
 import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_catalog_revision_coordinator.dart';
+import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_catalog_selectors.dart';
 import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_catalog_state.dart';
 import 'package:hentai_library/shared/ui/catalog/pagination/library_pagination.dart';
 import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_series_filters_notifier.dart';
@@ -65,7 +66,15 @@ class LibrarySeriesCatalogController extends _$LibrarySeriesCatalogController {
         suggestions = next;
       },
     );
-    final int tableTotalCount = await ref.read(seriesRepoProvider).countAll();
+    final bool? previousIsTableEmpty = state.value?.isSeriesTableEmpty;
+    final bool skipCountAll = shouldSkipTableCountAll(
+      filterQuery: filter.query,
+      filteredTotalCount: page.totalCount,
+      previousIsTableEmpty: previousIsTableEmpty,
+    );
+    final int? tableTotalCount = skipCountAll
+        ? null
+        : await ref.read(seriesRepoProvider).countAll();
 
     return LibrarySeriesCatalogState(
       items: page.items,
@@ -76,8 +85,13 @@ class LibrarySeriesCatalogController extends _$LibrarySeriesCatalogController {
         isLoading: false,
       ),
       filterQuery: filter.query ?? '',
-      isSeriesTableEmpty:
-          revisionState.hasReceivedFirstEmit && tableTotalCount == 0,
+      isSeriesTableEmpty: resolveIsTableEmpty(
+        hasReceivedFirstEmit: revisionState.hasReceivedFirstEmit,
+        skippedCountAll: skipCountAll,
+        tableTotalCount: tableTotalCount,
+        filteredTotalCount: page.totalCount,
+        previousIsTableEmpty: previousIsTableEmpty,
+      ),
       suggestions: suggestions,
     );
   }

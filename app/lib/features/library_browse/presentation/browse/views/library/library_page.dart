@@ -396,12 +396,11 @@ class _LibraryModeHeader extends ConsumerWidget {
                   (LibraryQueryIntent intent) => intent.comicKeyword,
                 ),
               );
-              final LibraryComicsCatalogState? catalog = stableCatalogSnapshot(
-                ref.watch(libraryComicsCatalogControllerProvider),
-                expectedFilterQuery: keyword,
-                readFilterQuery: (LibraryComicsCatalogState state) =>
-                    state.filterQuery,
-              );
+              final LibraryComicsCatalogState? catalog =
+                  stableComicsCatalogForKeyword(
+                    ref.watch(libraryComicsCatalogControllerProvider),
+                    keyword,
+                  );
               return <String>[
                 for (final ComicBrowseViewObject item
                     in catalog?.items ?? const <ComicBrowseViewObject>[])
@@ -526,21 +525,11 @@ abstract final class _LibraryCatalogSlivers {
     );
     final LibraryComicsCatalogState? comicsCatalog =
         target == LibraryDisplayTarget.comics
-        ? stableCatalogSnapshot(
-            comicsAsync,
-            expectedFilterQuery: keyword,
-            readFilterQuery: (LibraryComicsCatalogState state) =>
-                state.filterQuery,
-          )
+        ? stableComicsCatalogForKeyword(comicsAsync, keyword)
         : null;
     final LibrarySeriesCatalogState? seriesCatalog =
         target == LibraryDisplayTarget.series
-        ? stableCatalogSnapshot(
-            seriesAsync,
-            expectedFilterQuery: keyword,
-            readFilterQuery: (LibrarySeriesCatalogState state) =>
-                state.filterQuery,
-          )
+        ? stableSeriesCatalogForKeyword(seriesAsync, keyword)
         : null;
     final Map<String, int> readPages = target == LibraryDisplayTarget.comics
         ? (ref.watch(comicReadPageIndexByIdProvider).value ??

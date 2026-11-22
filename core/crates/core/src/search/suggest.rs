@@ -1,11 +1,14 @@
 //! Zero-hit browse search relaxations and light dictionary corrections.
+//!
+//! Owned by `search/`. Browse repositories call these only when `total_count == 0`
+//! and must treat `Err` as best-effort (empty vec), never failing the page.
 
 use sea_orm::{ConnectionTrait, Statement, Value};
 use serde::{Deserialize, Serialize};
 
 use crate::db::map_db_err;
 use crate::error::HentaiError;
-use crate::search::match_query::build_fts_match_query;
+use crate::search::plan_browse_match;
 use crate::util::tokenize_browse_query;
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
@@ -86,7 +89,7 @@ async fn suggest_relaxations(
         }
     }
 
-    // Drop suggestions that still MATCH to zero against FTS alone (optional filter).
+    // Keep suggestions that still hit under the same browse match plan (FTS ∪ instr).
     let mut filtered = Vec::new();
     for s in out {
         if s.kind == "clear_facets" {
@@ -97,7 +100,7 @@ async fn suggest_relaxations(
             filtered.push(s);
             continue;
         };
-        if fts_has_any_hit(db, rq, comic).await? {
+        if browse_has_any_hit(db, rq, comic).await? {
             filtered.push(s);
         } else if s.label.starts_with("试试") {
             // Keep spelling suggestions even if not verified (dictionary hit).
@@ -107,28 +110,58 @@ async fn suggest_relaxations(
     Ok(filtered)
 }
 
-async fn fts_has_any_hit(
+/// True if `query` would match at least one search document under browse semantics.
+async fn browse_has_any_hit(
     db: &impl ConnectionTrait,
     query: &str,
     comic: bool,
 ) -> Result<bool, HentaiError> {
-    let Some(match_q) = build_fts_match_query(&query.trim().to_lowercase()) else {
+    let Some(plan) = plan_browse_match(&query.trim().to_lowercase()) else {
         return Ok(false);
     };
-    let sql = if comic {
-        "SELECT 1 FROM comic_search_fts WHERE comic_search_fts MATCH ? LIMIT 1"
-    } else {
-        "SELECT 1 FROM series_search_fts WHERE series_search_fts MATCH ? LIMIT 1"
-    };
-    let row = db
-        .query_one(Statement::from_sql_and_values(
-            sea_orm::DatabaseBackend::Sqlite,
-            sql,
-            [Value::String(Some(Box::new(match_q)))],
-        ))
-        .await
-        .map_err(|e| map_db_err(&e))?;
-    Ok(row.is_some())
+    if let Some(match_q) = &plan.fts_match {
+        let sql = if comic {
+            "SELECT 1 FROM comic_search_fts WHERE comic_search_fts MATCH ? LIMIT 1"
+        } else {
+            "SELECT 1 FROM series_search_fts WHERE series_search_fts MATCH ? LIMIT 1"
+        };
+        let row = db
+            .query_one(Statement::from_sql_and_values(
+                sea_orm::DatabaseBackend::Sqlite,
+                sql,
+                [Value::String(Some(Box::new(match_q.clone())))],
+            ))
+            .await
+            .map_err(|e| map_db_err(&e))?;
+        if row.is_some() {
+            return Ok(true);
+        }
+    }
+    for needle in &plan.substrings {
+        let sql = if comic {
+            "SELECT 1 FROM comic_search_doc d WHERE instr(lower(\
+               d.title || ' ' || d.authors || ' ' || d.tags || ' ' || \
+               d.characters || ' ' || d.parodies || ' ' || d.description\
+             ), ?) > 0 LIMIT 1"
+        } else {
+            "SELECT 1 FROM series_search_doc d WHERE instr(lower(\
+               d.name || ' ' || d.authors || ' ' || d.tags || ' ' || \
+               d.characters || ' ' || d.parodies || ' ' || d.folder_leaf\
+             ), ?) > 0 LIMIT 1"
+        };
+        let row = db
+            .query_one(Statement::from_sql_and_values(
+                sea_orm::DatabaseBackend::Sqlite,
+                sql,
+                [Value::String(Some(Box::new(needle.clone())))],
+            ))
+            .await
+            .map_err(|e| map_db_err(&e))?;
+        if row.is_some() {
+            return Ok(true);
+        }
+    }
+    Ok(false)
 }
 
 async fn dictionary_correction(
@@ -141,7 +174,7 @@ async fn dictionary_correction(
     }
     let prefix: String = token.chars().take(2).collect();
     let like = format!("{prefix}%");
-    // `tags.name` is the PK; junction tables use `tag_name` (FK → tags.name).
+    // `tags.name` is the PK for both tabs; junction tables use `tag_name`.
     let sql = if comic {
         "SELECT name FROM (
             SELECT name AS name FROM tags
@@ -156,7 +189,14 @@ async fn dictionary_correction(
     } else {
         "SELECT name FROM (
             SELECT name FROM series
-            UNION SELECT DISTINCT ct.tag_name AS name FROM comic_tags ct
+            UNION SELECT name FROM tags
+            UNION SELECT name FROM authors
+            UNION SELECT parody_name AS name FROM (
+                SELECT DISTINCT parody_name FROM comic_parodies
+            )
+            UNION SELECT character_name AS name FROM (
+                SELECT DISTINCT character_name FROM comic_characters
+            )
          ) WHERE lower(name) LIKE ? LIMIT 80"
     };
     let rows = db
@@ -222,7 +262,6 @@ mod tests {
 
     #[test]
     fn multi_token_builds_replace_suggestions_without_db_hits() {
-        // clear_facets only; replace_query filtered by FTS — skipped without DB.
         let tokens = tokenize_browse_query("foo+bar");
         assert_eq!(tokens, vec!["foo", "bar"]);
     }

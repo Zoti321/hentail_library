@@ -4,6 +4,7 @@ import 'package:hentai_library/features/library_admin/public.dart';
 import 'package:hentai_library/features/library_browse/domain/browse/library_comic_browse_preferences.dart';
 import 'package:hentai_library/features/library_browse/presentation/browse/models/comic_browse_view_object.dart';
 import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_catalog_revision_coordinator.dart';
+import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_catalog_selectors.dart';
 import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_catalog_state.dart';
 import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_comic_filters_notifier.dart';
 import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_tab_page_size_providers.dart';
@@ -68,9 +69,15 @@ class LibraryComicsCatalogController extends _$LibraryComicsCatalogController {
         suggestions = next;
       },
     );
-    final int tableTotalCount = await ref
-        .read(comicCatalogRepositoryProvider)
-        .countAll();
+    final bool? previousIsTableEmpty = state.value?.isComicTableEmpty;
+    final bool skipCountAll = shouldSkipTableCountAll(
+      filterQuery: filter.query,
+      filteredTotalCount: page.totalCount,
+      previousIsTableEmpty: previousIsTableEmpty,
+    );
+    final int? tableTotalCount = skipCountAll
+        ? null
+        : await ref.read(comicCatalogRepositoryProvider).countAll();
 
     return LibraryComicsCatalogState(
       items: page.items,
@@ -82,8 +89,13 @@ class LibraryComicsCatalogController extends _$LibraryComicsCatalogController {
       ),
       filterQuery: filter.query ?? '',
       hasReceivedFirstEmit: revisionState.hasReceivedFirstEmit,
-      isComicTableEmpty:
-          revisionState.hasReceivedFirstEmit && tableTotalCount == 0,
+      isComicTableEmpty: resolveIsTableEmpty(
+        hasReceivedFirstEmit: revisionState.hasReceivedFirstEmit,
+        skippedCountAll: skipCountAll,
+        tableTotalCount: tableTotalCount,
+        filteredTotalCount: page.totalCount,
+        previousIsTableEmpty: previousIsTableEmpty,
+      ),
       suggestions: suggestions,
     );
   }

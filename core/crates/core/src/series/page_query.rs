@@ -86,51 +86,17 @@ fn user_sort_order_by(sort: &SeriesSortOptionDto) -> String {
     }
 }
 
-/// Browse keyword against series search docs: FTS for long tokens, `instr` for short.
-///
-/// Empty tokenization → `1=0` (no silent full-catalog).
 fn push_series_browse_query_predicate(
     parts: &mut Vec<String>,
     values: &mut Vec<Value>,
     query: &str,
 ) {
-    let Some(plan) = crate::search::plan_browse_match(query) else {
-        parts.push("1=0".to_string());
-        return;
-    };
-    let mut or_parts: Vec<String> = Vec::new();
-    if let Some(match_q) = plan.fts_match {
-        or_parts.push(
-            "s.series_id IN (\
-             SELECT d.series_id FROM series_search_doc d \
-             WHERE d.rowid IN (\
-               SELECT rowid FROM series_search_fts WHERE series_search_fts MATCH ?\
-             ))"
-                .to_string(),
-        );
-        push_sqlite_text(values, match_q);
-    }
-    for needle in plan.substrings {
-        or_parts.push(
-            "s.series_id IN (\
-             SELECT d.series_id FROM series_search_doc d \
-             WHERE instr(lower(\
-               d.name || ' ' || d.authors || ' ' || d.tags || ' ' || \
-               d.characters || ' ' || d.parodies || ' ' || d.folder_leaf\
-             ), ?) > 0)"
-                .to_string(),
-        );
-        push_sqlite_text(values, needle);
-    }
-    if or_parts.is_empty() {
-        parts.push("1=0".to_string());
-        return;
-    }
-    if or_parts.len() == 1 {
-        parts.push(or_parts.pop().expect("one"));
-    } else {
-        parts.push(format!("({})", or_parts.join(" OR ")));
-    }
+    crate::search::push_browse_query_predicate(
+        parts,
+        values,
+        query,
+        crate::search::SERIES_BROWSE_SEARCH_TABLES,
+    );
 }
 
 fn build_where_clause(filter: &SeriesFilterDto, values: &mut Vec<Value>) -> String {

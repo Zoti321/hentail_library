@@ -182,51 +182,17 @@ const NEEDS_METADATA_SQL: &str = "(\
      AND m.published_at IS NULL \
      AND m.content_rating = 'unknown')";
 
-/// Browse keyword against comic search docs: FTS for long tokens, `instr` for short.
-///
-/// Empty tokenization → `1=0` (never omit the predicate / full catalog).
 fn push_comic_browse_query_predicate(
     parts: &mut Vec<String>,
     values: &mut Vec<Value>,
     query: &str,
 ) {
-    let Some(plan) = crate::search::plan_browse_match(query) else {
-        parts.push("1=0".to_string());
-        return;
-    };
-    let mut or_parts: Vec<String> = Vec::new();
-    if let Some(match_q) = plan.fts_match {
-        or_parts.push(
-            "c.comic_id IN (\
-             SELECT d.comic_id FROM comic_search_doc d \
-             WHERE d.rowid IN (\
-               SELECT rowid FROM comic_search_fts WHERE comic_search_fts MATCH ?\
-             ))"
-                .to_string(),
-        );
-        push_sqlite_text(values, match_q);
-    }
-    for needle in plan.substrings {
-        or_parts.push(
-            "c.comic_id IN (\
-             SELECT d.comic_id FROM comic_search_doc d \
-             WHERE instr(lower(\
-               d.title || ' ' || d.authors || ' ' || d.tags || ' ' || \
-               d.characters || ' ' || d.parodies || ' ' || d.description\
-             ), ?) > 0)"
-                .to_string(),
-        );
-        push_sqlite_text(values, needle);
-    }
-    if or_parts.is_empty() {
-        parts.push("1=0".to_string());
-        return;
-    }
-    if or_parts.len() == 1 {
-        parts.push(or_parts.pop().expect("one"));
-    } else {
-        parts.push(format!("({})", or_parts.join(" OR ")));
-    }
+    crate::search::push_browse_query_predicate(
+        parts,
+        values,
+        query,
+        crate::search::COMIC_BROWSE_SEARCH_TABLES,
+    );
 }
 
 /// Catalog page / count WHERE (AND-combined predicates).

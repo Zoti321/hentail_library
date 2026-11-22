@@ -41,6 +41,8 @@ class _FakeLibraryRevision extends LibraryRevisionNotifier {
 
 class _FakeComicRepo implements ComicCatalogRepository {
   int browseFetchCount = 0;
+  int countAllCallCount = 0;
+  int tableTotalCount = 250;
   final List<String?> capturedBrowseQueries = <String?>[];
 
   @override
@@ -85,7 +87,10 @@ class _FakeComicRepo implements ComicCatalogRepository {
   }
 
   @override
-  Future<int> countAll() async => 0;
+  Future<int> countAll() async {
+    countAllCallCount++;
+    return tableTotalCount;
+  }
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -252,6 +257,28 @@ void main() {
     expect(
       container.read(libraryComicFilterQueryProvider).query,
       '偶像大师',
+    );
+  });
+
+  test('commitKeyword skips countAll when table emptiness already known', () async {
+    final ProviderContainer container = createContainer();
+    addTearDown(container.dispose);
+
+    await container.read(libraryComicFiltersProvider.future);
+    await container.read(libraryComicsCatalogControllerProvider.future);
+    expect(comicRepo.countAllCallCount, 1);
+    expect(
+      container.read(libraryComicsCatalogControllerProvider).value!.isComicTableEmpty,
+      isFalse,
+    );
+
+    container.read(libraryQueryIntentProvider.notifier).commitKeyword('zzznomatch');
+    await container.read(libraryComicsCatalogControllerProvider.future);
+
+    expect(comicRepo.countAllCallCount, 1);
+    expect(
+      container.read(libraryComicsCatalogControllerProvider).value!.isComicTableEmpty,
+      isFalse,
     );
   });
 }

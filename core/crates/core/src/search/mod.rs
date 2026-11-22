@@ -1,10 +1,19 @@
 //! Catalog FTS5 search documents (Comic / Series browse keyword).
+//!
+//! Match planning, shared browse predicates, snippets, and zero-hit relax
+//! suggestions live here. Comic/Series repositories only assemble pages and
+//! wrap suggestions as best-effort.
 
+mod browse_predicate;
 mod match_query;
 mod maintain;
 mod snippet;
 mod suggest;
 
+pub use browse_predicate::{
+    push_browse_query_predicate, BrowseSearchTables, COMIC_BROWSE_SEARCH_TABLES,
+    SERIES_BROWSE_SEARCH_TABLES,
+};
 pub use match_query::{
     build_fts_match_query, escape_fts_token, plan_browse_match, BrowseMatchPlan, TRIGRAM_MIN_CHARS,
 };

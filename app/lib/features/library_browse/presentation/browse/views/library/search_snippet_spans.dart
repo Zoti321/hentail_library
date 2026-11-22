@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 
-/// Builds an [InlineSpan] from an FTS snippet that uses `<<` / `>>` mark pairs.
+/// Sole owner of FTS snippet mark parsing for library browse cards.
 ///
+/// Builds an [InlineSpan] from an FTS snippet that uses `<<` / `>>` mark pairs.
 /// Returns null when [snippet] is null/empty or has no mark pairs (plain text
 /// callers should keep using a [String] subtitle).
 InlineSpan? searchSnippetSpans(

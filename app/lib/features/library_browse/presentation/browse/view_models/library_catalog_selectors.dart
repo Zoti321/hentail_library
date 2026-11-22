@@ -6,6 +6,69 @@ import 'package:hentai_library/features/library_browse/presentation/browse/view_
 import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_query_intent_notifier.dart';
 import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_series_catalog_controller.dart';
 
+/// Whether `_load` can skip full-table [countAll] for empty-library copy.
+///
+/// Keyword reloads that already prove the table is non-empty (`filteredTotal > 0`)
+/// or that already know [previousIsTableEmpty] do not need another round-trip.
+bool shouldSkipTableCountAll({
+  required String? filterQuery,
+  required int filteredTotalCount,
+  required bool? previousIsTableEmpty,
+}) {
+  final String keyword = (filterQuery ?? '').trim();
+  if (keyword.isEmpty) {
+    return false;
+  }
+  if (filteredTotalCount > 0) {
+    return true;
+  }
+  return previousIsTableEmpty != null;
+}
+
+/// Resolve `is*TableEmpty` after a conditional [countAll].
+bool resolveIsTableEmpty({
+  required bool hasReceivedFirstEmit,
+  required bool skippedCountAll,
+  required int? tableTotalCount,
+  required int filteredTotalCount,
+  required bool? previousIsTableEmpty,
+}) {
+  if (!hasReceivedFirstEmit) {
+    return false;
+  }
+  if (!skippedCountAll) {
+    return (tableTotalCount ?? 0) == 0;
+  }
+  if (filteredTotalCount > 0) {
+    return false;
+  }
+  return previousIsTableEmpty ?? false;
+}
+
+/// Comics catalog snapshot aligned to the current comics keyword intent.
+LibraryComicsCatalogState? stableComicsCatalogForKeyword(
+  AsyncValue<LibraryComicsCatalogState> catalogAsync,
+  String expectedKeyword,
+) {
+  return stableCatalogSnapshot(
+    catalogAsync,
+    expectedFilterQuery: expectedKeyword,
+    readFilterQuery: (LibraryComicsCatalogState state) => state.filterQuery,
+  );
+}
+
+/// Series catalog snapshot aligned to the current series keyword intent.
+LibrarySeriesCatalogState? stableSeriesCatalogForKeyword(
+  AsyncValue<LibrarySeriesCatalogState> catalogAsync,
+  String expectedKeyword,
+) {
+  return stableCatalogSnapshot(
+    catalogAsync,
+    expectedFilterQuery: expectedKeyword,
+    readFilterQuery: (LibrarySeriesCatalogState state) => state.filterQuery,
+  );
+}
+
 /// 重载期间保留上一次 catalog 快照（库页网格/列表等 UI 使用）。
 ///
 /// 若提供 [expectedFilterQuery]，则丢弃 `filterQuery` 不一致的旧快照，避免
@@ -92,15 +155,11 @@ final libraryDisplayedComicCountProvider = Provider<int?>((Ref ref) {
       (LibraryQueryIntent intent) => intent.comicKeyword,
     ),
   );
-  final AsyncValue<LibraryComicsCatalogState> catalogAsync = ref.watch(
-    libraryComicsCatalogControllerProvider,
+  final LibraryComicsCatalogState? snapshot = stableComicsCatalogForKeyword(
+    ref.watch(libraryComicsCatalogControllerProvider),
+    keyword,
   );
-  return stableCatalogDisplayedCount(
-    catalogAsync,
-    expectedFilterQuery: keyword,
-    readFilterQuery: (LibraryComicsCatalogState state) => state.filterQuery,
-    readCount: (LibraryComicsCatalogState state) => state.displayedCount,
-  );
+  return snapshot?.displayedCount;
 });
 
 /// 与当前 series 关键词一致的结果数；重载且快照过期时为 `null`。
@@ -110,13 +169,9 @@ final libraryDisplayedSeriesCountProvider = Provider<int?>((Ref ref) {
       (LibraryQueryIntent intent) => intent.seriesKeyword,
     ),
   );
-  final AsyncValue<LibrarySeriesCatalogState> catalogAsync = ref.watch(
-    librarySeriesCatalogControllerProvider,
+  final LibrarySeriesCatalogState? snapshot = stableSeriesCatalogForKeyword(
+    ref.watch(librarySeriesCatalogControllerProvider),
+    keyword,
   );
-  return stableCatalogDisplayedCount(
-    catalogAsync,
-    expectedFilterQuery: keyword,
-    readFilterQuery: (LibrarySeriesCatalogState state) => state.filterQuery,
-    readCount: (LibrarySeriesCatalogState state) => state.displayedCount,
-  );
+  return snapshot?.displayedCount;
 });
