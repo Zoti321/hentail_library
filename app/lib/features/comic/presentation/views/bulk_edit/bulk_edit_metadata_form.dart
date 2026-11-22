@@ -3,7 +3,6 @@ import 'package:hentai_library/l10n/app_localizations.dart';
 import 'package:hentai_library/shared/ui/l10n/app_localizations_x.dart';
 import 'package:hentai_library/features/comic/presentation/draft/bulk_metadata_edit_session.dart';
 import 'package:hentai_library/features/comic/presentation/view_models/bulk_metadata_edit_session_notifier.dart';
-import 'package:hentai_library/features/comic/domain/value_objects/comic_language.dart';
 import 'package:hentai_library/design-system/design_system.dart';
 import 'package:hentai_library/features/comic/presentation/widgets/comic_language_quick_pick.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -456,17 +455,9 @@ class _BulkLanguageBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final M3ESpacing spacing = M3ETheme.of(context).spacing;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        ComicLanguageQuickPick(
-          selected: notifier.session.multiFields[_kind]!.values,
-          onCanonicalToggled: _handleCanonicalToggled,
-        ),
-        SizedBox(height: spacing.sm),
-        _BulkTagInput(kind: _kind, notifier: notifier),
-      ],
+    return ComicLanguageQuickPick(
+      selected: notifier.session.multiFields[_kind]!.values,
+      onCanonicalToggled: _handleCanonicalToggled,
     );
   }
 
@@ -611,9 +602,7 @@ class _BulkTagInput extends StatelessWidget {
       if (field.values.contains(name)) {
         return;
       }
-      field.values = kind == BulkMetadataEditFieldKind.languages
-          ? <String>[name]
-          : <String>[...field.values, name];
+      field.values = <String>[...field.values, name];
       session.markDirty(kind);
     });
   }
@@ -669,9 +658,7 @@ String _tagInputLabel(AppLocalizations l10n, BulkMetadataEditFieldKind kind) {
     BulkMetadataEditFieldKind.authors => l10n.metadataAddAuthor,
     BulkMetadataEditFieldKind.parodies => l10n.metadataAddParody,
     BulkMetadataEditFieldKind.characters => l10n.metadataAddCharacter,
-    BulkMetadataEditFieldKind.languages => l10n.comicLanguageLabel(
-      ComicLanguageNames.other,
-    ),
+    BulkMetadataEditFieldKind.languages ||
     BulkMetadataEditFieldKind.description ||
     BulkMetadataEditFieldKind.publishedAt ||
     BulkMetadataEditFieldKind.contentRating => l10n.metadataAdd,

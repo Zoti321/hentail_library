@@ -4,6 +4,7 @@ import 'package:hentai_library/features/comic/presentation/providers/comic_detai
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hentai_library/features/comic/presentation/views/bulk_edit/bulk_edit_metadata_form.dart';
 import 'package:hentai_library/features/comic/presentation/views/bulk_edit/bulk_edit_metadata_presenter.dart';
+import 'package:hentai_library/features/comic/presentation/widgets/comic_language_quick_pick.dart';
 import 'package:hentai_library/features/library_admin/public/contracts.dart';
 import 'package:hentai_library/features/comic/domain/comic.dart';
 import 'package:hentai_library/l10n/app_localizations.dart';
@@ -145,7 +146,8 @@ void main() {
 
     expect(find.byType(SegmentedCapsuleBar), findsWidgets);
     expect(find.byType(OutlinedTextField), findsWidgets);
-    expect(find.byType(TagInputField), findsOneWidget);
+    expect(find.byType(TagInputField), findsNothing);
+    expect(find.byType(ComicLanguageQuickPick), findsOneWidget);
     expect(find.byType(MetadataFieldLabelRow), findsWidgets);
   });
 
