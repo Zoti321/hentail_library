@@ -193,7 +193,7 @@ mod tests {
     }
 
     #[test]
-    fn query_searches_parody_and_character() {
+    fn query_searches_title_only() {
         let sql = build_ids_page_query(
             &ComicFilterDto {
                 query: Some("naruto".to_string()),
@@ -205,8 +205,10 @@ mod tests {
             10,
             0,
         );
-        assert!(sql.sql.contains("comic_parodies"));
-        assert!(sql.sql.contains("comic_characters"));
+        assert!(sql.sql.contains("lower(m.title) LIKE ?"));
+        assert!(!sql.sql.contains("comic_parodies"));
+        assert!(!sql.sql.contains("comic_characters"));
+        assert!(!sql.sql.contains("comic_authors"));
     }
 
     #[test]

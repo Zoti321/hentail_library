@@ -93,6 +93,33 @@ void main() {
       container.read(libraryQueryIntentProvider).displayTarget,
       LibraryDisplayTarget.series,
     );
-    expect(container.read(libraryQueryIntentProvider).keyword, isEmpty);
+    expect(container.read(libraryQueryIntentProvider).comicKeyword, isEmpty);
+    expect(container.read(libraryQueryIntentProvider).seriesKeyword, isEmpty);
+  });
+
+  testWidgets('commitKeyword applies immediately and trims', (
+    WidgetTester tester,
+  ) async {
+    final ProviderContainer container = ProviderContainer(
+      overrides: <Override>[
+        settingsProvider.overrideWith(
+          () => _FixedSettingsNotifier(AppSetting()),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+    await container.read(settingsProvider.future);
+    final LibraryQueryIntentNotifier intent = container.read(
+      libraryQueryIntentProvider.notifier,
+    );
+
+    intent.commitKeyword('  foo  ');
+    expect(container.read(libraryQueryIntentProvider).comicKeyword, 'foo');
+
+    intent.setFilterQuery('pending');
+    intent.clearKeyword();
+    expect(container.read(libraryQueryIntentProvider).comicKeyword, isEmpty);
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(container.read(libraryQueryIntentProvider).comicKeyword, isEmpty);
   });
 }

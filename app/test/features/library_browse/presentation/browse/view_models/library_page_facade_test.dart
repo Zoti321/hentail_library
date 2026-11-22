@@ -25,6 +25,7 @@ import 'package:hentai_library/features/library_browse/presentation/browse/view_
 import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_catalog_state.dart';
 import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_comics_catalog_controller.dart';
 import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_page_facade_notifier.dart';
+import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_query_intent_notifier.dart';
 import 'package:hentai_library/shared/ui/catalog/pagination/library_pagination.dart';
 import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_series_catalog_controller.dart';
 import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_tab_page_size_notifier.dart';
@@ -220,7 +221,64 @@ void main() {
     expect(container.read(libraryPageFacadeProvider).keyword, '');
 
     await tester.pump(const Duration(milliseconds: 300));
-    expect(container.read(libraryPageFacadeProvider).keyword, '  second ');
+    expect(container.read(libraryPageFacadeProvider).keyword, 'second');
+  });
+
+  test('comic and series keywords stay independent across tabs', () {
+    final ProviderContainer container = createContainer();
+    final LibraryPageFacadeNotifier facade = container.read(
+      libraryPageFacadeProvider.notifier,
+    );
+
+    facade.commitKeyword('comic-kw');
+    expect(container.read(libraryPageFacadeProvider).keyword, 'comic-kw');
+    expect(
+      container.read(libraryQueryIntentProvider).comicKeyword,
+      'comic-kw',
+    );
+    expect(container.read(libraryQueryIntentProvider).seriesKeyword, isEmpty);
+
+    facade.selectDisplayTarget(LibraryDisplayTarget.series);
+    expect(container.read(libraryPageFacadeProvider).keyword, isEmpty);
+
+    facade.commitKeyword('series-kw');
+    expect(container.read(libraryPageFacadeProvider).keyword, 'series-kw');
+    expect(
+      container.read(libraryQueryIntentProvider).comicKeyword,
+      'comic-kw',
+    );
+    expect(
+      container.read(libraryQueryIntentProvider).seriesKeyword,
+      'series-kw',
+    );
+
+    facade.selectDisplayTarget(LibraryDisplayTarget.comics);
+    expect(container.read(libraryPageFacadeProvider).keyword, 'comic-kw');
+
+    facade.clearActiveKeyword();
+    expect(container.read(libraryPageFacadeProvider).keyword, isEmpty);
+    expect(container.read(libraryQueryIntentProvider).comicKeyword, isEmpty);
+    expect(
+      container.read(libraryQueryIntentProvider).seriesKeyword,
+      'series-kw',
+    );
+  });
+
+  test('commitKeyword trims and applies immediately', () {
+    final ProviderContainer container = createContainer();
+    final LibraryPageFacadeNotifier facade = container.read(
+      libraryPageFacadeProvider.notifier,
+    );
+
+    facade.commitKeyword('  alpha  ');
+    expect(container.read(libraryPageFacadeProvider).keyword, 'alpha');
+
+    facade.commitKeyword('   ');
+    expect(container.read(libraryPageFacadeProvider).keyword, isEmpty);
+
+    facade.commitKeyword('beta');
+    facade.clearActiveKeyword();
+    expect(container.read(libraryPageFacadeProvider).keyword, isEmpty);
   });
 
   testWidgets(
@@ -391,11 +449,15 @@ void main() {
       );
     });
 
-    test('keyword or filter customization alone does not scroll', () {
+    test('keyword change scrolls', () {
+      expect(libraryPageShouldScrollToTop(base, copy(keyword: 'x')), true);
+    });
+
+    test('filter customization alone does not scroll', () {
       expect(
         libraryPageShouldScrollToTop(
           base,
-          copy(keyword: 'x', isFilterSortCustomized: true),
+          copy(isFilterSortCustomized: true),
         ),
         false,
       );

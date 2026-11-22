@@ -1,8 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hentai_library/features/app_settings/public/providers/app_settings_providers.dart';
-import 'package:hentai_library/shared/domain/models/enums.dart';
-import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_query_intent.dart';
 import 'package:hentai_library/core/util/debouncer.dart';
+import 'package:hentai_library/features/app_settings/public/providers/app_settings_providers.dart';
+import 'package:hentai_library/features/library_browse/domain/browse/normalize_browse_keyword.dart';
+import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_query_intent.dart';
+import 'package:hentai_library/shared/domain/models/enums.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'library_query_intent_notifier.g.dart';
@@ -46,23 +47,50 @@ class LibraryQueryIntentNotifier extends _$LibraryQueryIntentNotifier {
         LibraryDisplayTarget.comics;
   }
 
-  void setFilterQuery(String? query) {
-    _filterQueryDebouncer.run(() {
-      state = state.copyWith(keyword: query ?? '');
-    });
+  /// 写入当前 Tab 的关键词（先 [normalizeBrowseKeyword]）。
+  ///
+  /// [debounce] 为 true 时连续调用只保留最后一次（300ms）；回车提交传 false。
+  void setFilterQuery(String? query, {bool debounce = true}) {
+    final LibraryDisplayTarget target = state.displayTarget;
+    final String next = normalizeBrowseKeyword(query);
+    void apply() {
+      state = switch (target) {
+        LibraryDisplayTarget.comics => state.copyWith(comicKeyword: next),
+        LibraryDisplayTarget.series => state.copyWith(seriesKeyword: next),
+      };
+    }
+
+    if (!debounce) {
+      _filterQueryDebouncer.cancel();
+      apply();
+      return;
+    }
+    _filterQueryDebouncer.run(apply);
+  }
+
+  /// 立即提交当前 Tab 关键词（取消挂起的防抖写入）。
+  void commitKeyword(String? query) {
+    setFilterQuery(query, debounce: false);
   }
 
   void setDisplayTarget(LibraryDisplayTarget target) {
     state = state.copyWith(displayTarget: target);
   }
 
+  /// 立即清空当前 Tab 的关键词。
   void clearKeyword() {
-    state = state.copyWith(keyword: '');
+    _filterQueryDebouncer.cancel();
+    state = switch (state.displayTarget) {
+      LibraryDisplayTarget.comics => state.copyWith(comicKeyword: ''),
+      LibraryDisplayTarget.series => state.copyWith(seriesKeyword: ''),
+    };
   }
 
   void resetFilter() {
+    _filterQueryDebouncer.cancel();
     state = state.copyWith(
-      keyword: '',
+      comicKeyword: '',
+      seriesKeyword: '',
       displayTarget: _defaultLibraryDisplayTarget(),
     );
   }

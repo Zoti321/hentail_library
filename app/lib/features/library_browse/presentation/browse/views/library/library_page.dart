@@ -13,6 +13,8 @@ import 'package:hentai_library/features/library_browse/presentation/browse/view_
 import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_catalog_state.dart';
 import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_comics_catalog_controller.dart';
 import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_page_facade_notifier.dart';
+import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_query_intent.dart';
+import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_query_intent_notifier.dart';
 import 'package:hentai_library/shared/ui/catalog/pagination/library_pagination.dart';
 import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_series_catalog_controller.dart';
 import 'package:hentai_library/shared/ui/catalog/selection/catalog_selection_notifier.dart';
@@ -47,9 +49,9 @@ class LibraryPage extends ConsumerStatefulWidget {
 class _LibraryPageState extends ConsumerState<LibraryPage> {
   final ScrollController _comicsScrollController = ScrollController();
   final ScrollController _seriesScrollController = ScrollController();
-  final TextEditingController _comicsSearchPlaceholderController =
+  final TextEditingController _comicsSearchController =
       TextEditingController();
-  final TextEditingController _seriesSearchPlaceholderController =
+  final TextEditingController _seriesSearchController =
       TextEditingController();
   CatalogViewMode _viewMode = CatalogViewMode.grid;
 
@@ -75,8 +77,8 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
   void dispose() {
     _comicsScrollController.dispose();
     _seriesScrollController.dispose();
-    _comicsSearchPlaceholderController.dispose();
-    _seriesSearchPlaceholderController.dispose();
+    _comicsSearchController.dispose();
+    _seriesSearchController.dispose();
     super.dispose();
   }
 
@@ -106,11 +108,34 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
     );
   }
 
+  void _syncSearchController(TextEditingController controller, String keyword) {
+    if (controller.text == keyword) {
+      return;
+    }
+    controller.value = TextEditingValue(
+      text: keyword,
+      selection: TextSelection.collapsed(offset: keyword.length),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     if (_warmInactiveCatalogs) {
       ref.watch(libraryCatalogInactiveSubscriptionProvider);
     }
+
+    // Intent 关键词变更时写回对应 Tab 输入框（清词 / 提交规范化后消除漂移）。
+    ref.listen<LibraryQueryIntent>(libraryQueryIntentProvider, (
+      LibraryQueryIntent? previous,
+      LibraryQueryIntent next,
+    ) {
+      if (previous?.comicKeyword != next.comicKeyword) {
+        _syncSearchController(_comicsSearchController, next.comicKeyword);
+      }
+      if (previous?.seriesKeyword != next.seriesKeyword) {
+        _syncSearchController(_seriesSearchController, next.seriesKeyword);
+      }
+    });
 
     ref.listen<LibraryPageFacadeState>(libraryPageFacadeProvider, (
       LibraryPageFacadeState? previous,
@@ -167,7 +192,7 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
                           target: LibraryDisplayTarget.comics,
                           viewMode: _viewMode,
                           warmPeerCounts: _warmInactiveCatalogs,
-                          searchController: _comicsSearchPlaceholderController,
+                          searchController: _comicsSearchController,
                           onViewModeChanged: _handleViewModeChanged,
                         )
                       : const SizedBox.shrink(),
@@ -180,7 +205,7 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
                           target: LibraryDisplayTarget.series,
                           viewMode: _viewMode,
                           warmPeerCounts: _warmInactiveCatalogs,
-                          searchController: _seriesSearchPlaceholderController,
+                          searchController: _seriesSearchController,
                           onViewModeChanged: _handleViewModeChanged,
                         )
                       : const SizedBox.shrink(),
@@ -231,6 +256,21 @@ class _LibraryTabScrollView extends ConsumerWidget {
     final PageLayoutSpec layout = PageLayoutSpec.of(context);
     final WindowSizeClass sizeClass = layout.sizeClass;
     final double horizontal = layout.horizontalInset;
+    final String keyword = ref.watch(
+      libraryQueryIntentProvider.select(
+        (LibraryQueryIntent intent) => switch (target) {
+          LibraryDisplayTarget.comics => intent.comicKeyword,
+          LibraryDisplayTarget.series => intent.seriesKeyword,
+        },
+      ),
+    );
+    final int totalCount = switch (target) {
+      LibraryDisplayTarget.comics =>
+        ref.watch(libraryDisplayedComicCountProvider),
+      LibraryDisplayTarget.series =>
+        ref.watch(libraryDisplayedSeriesCountProvider),
+    };
+    final bool hasSearchQuery = keyword.isNotEmpty;
 
     return CustomScrollView(
       controller: scrollController,
@@ -267,8 +307,24 @@ class _LibraryTabScrollView extends ConsumerWidget {
                 Expanded(
                   child: AppDenseSearchBar(
                     controller: searchController,
-                    hintText: '',
-                    onChanged: (_) {},
+                    hintText: context.l10n.librarySearchHint,
+                    notifyOnChange: false,
+                    matchCountLabel: hasSearchQuery
+                        ? context.l10n.filterResultCount(totalCount)
+                        : null,
+                    onChanged: (String value) {
+                      // 仅清空时同步（清除钮 / 删空）；逐字输入不触发查询。
+                      if (value.isEmpty) {
+                        ref
+                            .read(libraryPageFacadeProvider.notifier)
+                            .clearActiveKeyword();
+                      }
+                    },
+                    onSubmitted: (String value) {
+                      ref
+                          .read(libraryPageFacadeProvider.notifier)
+                          .commitKeyword(value);
+                    },
                   ),
                 ),
                 const SizedBox(width: 12),

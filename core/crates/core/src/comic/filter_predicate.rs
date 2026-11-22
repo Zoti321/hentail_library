@@ -196,22 +196,8 @@ pub(super) fn build_catalog_where_clause(
         parts.push("m.content_rating != 'r18'".to_string());
     }
     if let Some(query) = &filter.query {
-        let pattern = format!("%{query}%");
-        parts.push(
-            "(lower(m.title) LIKE ? OR EXISTS (\
-             SELECT 1 FROM comic_authors ca \
-             INNER JOIN authors au ON au.id = ca.author_id \
-             WHERE ca.comic_id = c.comic_id AND lower(au.name) LIKE ?) OR EXISTS (\
-             SELECT 1 FROM comic_parodies cp \
-             WHERE cp.comic_id = c.comic_id AND lower(cp.parody_name) LIKE ?) OR EXISTS (\
-             SELECT 1 FROM comic_characters cc \
-             WHERE cc.comic_id = c.comic_id AND lower(cc.character_name) LIKE ?))"
-                .to_string(),
-        );
-        push_sqlite_text(values, pattern.clone());
-        push_sqlite_text(values, pattern.clone());
-        push_sqlite_text(values, pattern.clone());
-        push_sqlite_text(values, pattern);
+        parts.push("lower(m.title) LIKE ?".to_string());
+        push_sqlite_text(values, format!("%{query}%"));
     }
     if !filter.resource_types.is_empty() {
         let ph = placeholders(filter.resource_types.len());

@@ -110,8 +110,7 @@ fn build_where_clause(filter: &SeriesFilterDto, values: &mut Vec<Value>) -> Stri
         parts.push(format!("NOT {visible_r18_member}"));
     }
     if let Some(query) = &filter.query {
-        parts.push("(lower(s.name) LIKE ? OR lower(s.folder_path) LIKE ?)".to_string());
-        push_sqlite_text(values, format!("%{query}%"));
+        parts.push("lower(s.name) LIKE ?".to_string());
         push_sqlite_text(values, format!("%{query}%"));
     }
     if let Some(status) = &filter.serialization_status {
@@ -218,5 +217,27 @@ mod tests {
         );
         assert!(query.sql.contains("s.serialization_status"));
         assert!(query.sql.contains("'ongoing'"));
+    }
+
+    #[test]
+    fn query_searches_name_only() {
+        let query = build_ids_page_query(
+            &SeriesFilterDto {
+                query: Some("alpha".to_string()),
+                ..Default::default()
+            },
+            &SeriesSortOptionDto::default(),
+            SeriesGrouping::None,
+            None,
+            10,
+            0,
+        );
+        assert!(query.sql.contains("lower(s.name) LIKE ?"));
+        assert!(!query.sql.contains("folder_path) LIKE"));
+        assert_eq!(query.values.len(), 3);
+        match &query.values[0] {
+            Value::String(Some(s)) => assert_eq!(s.as_str(), "%alpha%"),
+            other => panic!("expected query binding, got {other:?}"),
+        }
     }
 }

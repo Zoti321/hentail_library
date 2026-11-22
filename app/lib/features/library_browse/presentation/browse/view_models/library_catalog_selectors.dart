@@ -41,10 +41,11 @@ final libraryDisplayTargetProvider = Provider<LibraryDisplayTarget>((Ref ref) {
   );
 });
 
+/// 当前活跃 Tab 的关键词（工具条等局部 UI）。
 final libraryFilterQueryProvider = Provider<String>((Ref ref) {
   return ref.watch(
     libraryQueryIntentProvider.select(
-      (LibraryQueryIntent state) => state.keyword,
+      (LibraryQueryIntent state) => state.activeKeyword,
     ),
   );
 });

@@ -35,7 +35,7 @@ class LibrarySeriesCatalogController extends _$LibrarySeriesCatalogController {
   void _syncPaginationWithQueryKey() {
     final String keyword = ref.watch(
       libraryQueryIntentProvider.select(
-        (LibraryQueryIntent intent) => intent.keyword,
+        (LibraryQueryIntent intent) => intent.seriesKeyword,
       ),
     );
     _pagination.syncQueryKey((
@@ -63,7 +63,7 @@ class LibrarySeriesCatalogController extends _$LibrarySeriesCatalogController {
       libraryRevisionStateProvider,
     );
 
-    final String keyword = ref.read(libraryQueryIntentProvider).keyword;
+    final String keyword = ref.read(libraryQueryIntentProvider).seriesKeyword;
     final PagedResult<SeriesBrowseViewObject> page = await _fetchPage();
     final int tableTotalCount = await ref.read(seriesRepoProvider).countAll();
 
