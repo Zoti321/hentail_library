@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 贡献指南
+    url: https://github.com/Zoti321/hentail_library/blob/main/CONTRIBUTING.md
+    about: 提交前请先阅读开发流程、文档入口与 Issue 约定。
+  - name: 分拣标签说明
+    url: https://github.com/Zoti321/hentail_library/blob/main/docs/agents/triage-labels.md
+    about: Issue 使用 state + category 标签；新单默认 needs-triage。
