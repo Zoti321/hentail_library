@@ -169,7 +169,8 @@ export 'components/lists/reorderable_split_list_group.dart'
 export 'components/lists/split_drag_scope.dart'
     show SplitDragScope, kSplitListInnerRadius, kSplitListRowGap;
 export 'components/lists/split_list_group.dart' show SplitListGroup;
-export 'components/lists/split_list_row.dart' show SplitListRow;
+export 'components/lists/split_list_row.dart'
+    show SplitListRow, m3eStateLayerOverlay;
 export 'components/menu/anchored_menu.dart'
     show
         AnchoredMenu,

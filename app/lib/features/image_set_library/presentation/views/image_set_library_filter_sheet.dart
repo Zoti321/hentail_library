@@ -486,8 +486,7 @@ class _FilterAccordionState extends State<_FilterAccordion> {
       children: <Widget>[
         InkWell(
           onTap: () => setState(() => _expanded = !_expanded),
-          hoverColor: theme.hoverColor,
-          splashColor: theme.splashColor,
+          overlayColor: m3eStateLayerOverlay(cs.onSurface),
           child: Padding(
             padding: const EdgeInsets.symmetric(
               horizontal: _kSectionInset,
@@ -594,8 +593,7 @@ class _CheckboxOptionRow extends StatelessWidget {
     final ThemeData theme = Theme.of(context);
     return InkWell(
       onTap: onTap,
-      hoverColor: theme.hoverColor,
-      splashColor: theme.splashColor,
+      overlayColor: m3eStateLayerOverlay(theme.colorScheme.onSurface),
       child: Padding(
         padding: EdgeInsets.symmetric(
           horizontal: inset ? _kSectionInset : 0,
@@ -668,8 +666,7 @@ class _GroupingRow extends StatelessWidget {
     final ThemeData theme = Theme.of(context);
     return InkWell(
       onTap: onSelected,
-      hoverColor: theme.hoverColor,
-      splashColor: theme.splashColor,
+      overlayColor: m3eStateLayerOverlay(theme.colorScheme.onSurface),
       child: Padding(
         padding: const EdgeInsets.symmetric(
           horizontal: _kSectionInset,
@@ -721,8 +718,7 @@ class _ImageSetSortRow extends StatelessWidget {
     final bool isAscending = !sort.descending;
     return InkWell(
       onTap: onTap,
-      hoverColor: theme.hoverColor,
-      splashColor: theme.splashColor,
+      overlayColor: m3eStateLayerOverlay(cs.onSurface),
       child: Padding(
         padding: const EdgeInsets.symmetric(
           horizontal: _kSectionInset,

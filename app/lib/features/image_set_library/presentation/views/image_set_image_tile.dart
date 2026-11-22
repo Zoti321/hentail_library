@@ -247,6 +247,7 @@ class ImageSetImageTile extends ConsumerWidget {
         onTap: onTap,
         onLongPress: onLongPress,
         onSecondaryTapDown: onSecondaryTapDown,
+        overlayColor: m3eStateLayerOverlay(theme.colorScheme.onSurface),
         child: compactWidth != null
             ? SizedBox(width: compactWidth, child: cell)
             : cell,

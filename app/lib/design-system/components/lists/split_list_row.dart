@@ -8,6 +8,11 @@ import '../../motion/effects_decorated_box.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 
 /// One row inside [SplitListGroup]; animates corner radius on press.
+///
+/// Press-only corner-radius morph is intentional for SplitList-style segmented
+/// rows (and settings tiles that report press into this row). Do not copy the
+/// morph onto [ExpressiveSegmentedBar], [ExpressiveNavDestination], chips, or
+/// generic feature rows — those use flat M3E state layers only.
 class SplitListRow extends StatefulWidget {
   const SplitListRow({
     super.key,
@@ -43,7 +48,12 @@ class _SplitListRowState extends State<SplitListRow> {
   /// 是则不触发行点击，避免点控件时误打开整行。
   bool _pressStartedInExclude = false;
 
-  void _reportPress(bool pressed) => setState(() => _pressed = pressed);
+  void _reportPress(bool pressed) {
+    if (_pressed == pressed) {
+      return;
+    }
+    setState(() => _pressed = pressed);
+  }
 
   void _handleTap() {
     if (_pressStartedInExclude) {
@@ -61,10 +71,13 @@ class _SplitListRowState extends State<SplitListRow> {
         : Listener(
             onPointerDown: (PointerDownEvent event) => _pressStartedInExclude =
                 isPointerInReorderExclude(context, event.position),
+            // InkWell kept for hit-testing + highlight→morph reporting; overlay
+            // alphas come from [M3EStateOpacity] (do not invent local literals).
             child: InkWell(
               onTap: _handleTap,
               mouseCursor: widget.mouseCursor,
               onHighlightChanged: _reportPress,
+              overlayColor: m3eStateLayerOverlay(colors.onSurface),
               child: widget.child,
             ),
           );
@@ -88,6 +101,28 @@ class _SplitListRowState extends State<SplitListRow> {
       ),
     );
   }
+}
+
+/// InkWell / Material overlay colors aligned to [M3EStateOpacity].
+///
+/// Prefer [M3ETappable] for new custom surfaces. SplitList settings shells keep
+/// InkWell so [InkWell.onHighlightChanged] can drive press-only radius morph.
+WidgetStateProperty<Color?> m3eStateLayerOverlay(Color roleColor) {
+  return WidgetStateProperty.resolveWith((Set<WidgetState> states) {
+    if (states.contains(WidgetState.dragged)) {
+      return roleColor.withValues(alpha: M3EStateOpacity.dragged);
+    }
+    if (states.contains(WidgetState.pressed)) {
+      return roleColor.withValues(alpha: M3EStateOpacity.pressed);
+    }
+    if (states.contains(WidgetState.focused)) {
+      return roleColor.withValues(alpha: M3EStateOpacity.focus);
+    }
+    if (states.contains(WidgetState.hovered)) {
+      return roleColor.withValues(alpha: M3EStateOpacity.hover);
+    }
+    return null;
+  });
 }
 
 class _SplitRowScope extends InheritedWidget {

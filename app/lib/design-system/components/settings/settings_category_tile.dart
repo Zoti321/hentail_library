@@ -26,9 +26,12 @@ class SettingsCategoryTile extends StatelessWidget {
     final M3EColorScheme scheme = theme.colorScheme;
     final M3ETypeScale type = theme.typeScale;
 
+    // Press reports into [SplitListRow] morph; overlay uses M3E (do not copy
+    // morph onto ExpressiveSegmentedBar / ExpressiveNavDestination).
     return InkWell(
       onTap: onTap,
       onHighlightChanged: SplitListRow.pressReporterOf(context),
+      overlayColor: m3eStateLayerOverlay(scheme.onSurface),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         child: Row(

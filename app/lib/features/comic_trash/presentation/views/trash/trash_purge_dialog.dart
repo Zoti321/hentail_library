@@ -61,6 +61,7 @@ class _TrashPurgeConfirmDialogState extends State<TrashPurgeConfirmDialog> {
             InkWell(
               borderRadius: const BorderRadius.all(Radius.circular(12)),
               onTap: () => setState(() => _acknowledged = !_acknowledged),
+              overlayColor: m3eStateLayerOverlay(scheme.onSurface),
               child: Row(
                 children: <Widget>[
                   Checkbox(

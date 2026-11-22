@@ -8,8 +8,8 @@ import 'package:material_3_expressive/material_3_expressive.dart';
 ///
 /// - 选中：`secondaryContainer` 底色 + `onSecondaryContainer` 文字/图标。
 /// - 未选中：透明底 + `onSurfaceVariant` 文字/图标。
-/// - hover / press / focus 仅由 [InkWell] 的水波纹状态层呈现；无阴影、无 elevation，
-///   也不依赖有内部状态的按钮组件，避免切换选中后残留 hover 底色。
+/// - hover / press / focus 由 [M3ETappable] + [M3EStateOpacity] 状态层呈现。
+/// - 无 press 圆角 morph（morph 仅 SplitList 行；do not copy）。
 class ExpressiveNavDestination extends StatelessWidget {
   const ExpressiveNavDestination({
     super.key,
@@ -24,6 +24,10 @@ class ExpressiveNavDestination extends StatelessWidget {
   final VoidCallback onTap;
   final IconData? icon;
 
+  static const BorderRadius _capsuleRadius = BorderRadius.all(
+    Radius.circular(28),
+  );
+
   @override
   Widget build(BuildContext context) {
     final M3EColorScheme scheme = M3ETheme.of(context).colorScheme;
@@ -32,41 +36,60 @@ class ExpressiveNavDestination extends StatelessWidget {
         ? scheme.onSecondaryContainer
         : scheme.onSurfaceVariant;
 
-    return Material(
-      color: selected ? scheme.secondaryContainer : Colors.transparent,
-      elevation: 0,
-      shadowColor: Colors.transparent,
-      borderRadius: const BorderRadius.all(Radius.circular(28)),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: SizedBox(
-          height: 56,
-          child: Row(
-            children: <Widget>[
-              const SizedBox(width: 16),
-              if (icon != null) ...<Widget>[
-                NavigationRailIcon(
-                  icon: icon!,
-                  selected: selected,
-                  size: 24,
-                  color: foreground,
-                ),
-                const SizedBox(width: 12),
-              ],
-              Expanded(
-                child: Text(
-                  label,
-                  style: type.labelLarge.copyWith(color: foreground),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-              const SizedBox(width: 12),
-            ],
+    return M3ETappable(
+      onTap: onTap,
+      semanticLabel: label,
+      builder: (BuildContext context, M3EInteractionState state) {
+        final double alpha = state.opacity;
+        return DecoratedBox(
+          decoration: BoxDecoration(
+            color: selected ? scheme.secondaryContainer : Colors.transparent,
+            borderRadius: _capsuleRadius,
           ),
-        ),
-      ),
+          child: ClipRRect(
+            borderRadius: _capsuleRadius,
+            child: Stack(
+              fit: StackFit.passthrough,
+              children: <Widget>[
+                SizedBox(
+                  height: 56,
+                  child: Row(
+                    children: <Widget>[
+                      const SizedBox(width: 16),
+                      if (icon != null) ...<Widget>[
+                        NavigationRailIcon(
+                          icon: icon!,
+                          selected: selected,
+                          size: 24,
+                          color: foreground,
+                        ),
+                        const SizedBox(width: 12),
+                      ],
+                      Expanded(
+                        child: Text(
+                          label,
+                          style: type.labelLarge.copyWith(color: foreground),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                    ],
+                  ),
+                ),
+                if (alpha > 0)
+                  Positioned.fill(
+                    child: IgnorePointer(
+                      child: ColoredBox(
+                        color: foreground.withValues(alpha: alpha),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 }

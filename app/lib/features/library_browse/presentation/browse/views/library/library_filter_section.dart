@@ -430,8 +430,7 @@ class _FilterAccordionState extends State<_FilterAccordion> {
       children: <Widget>[
         InkWell(
           onTap: () => setState(() => _expanded = !_expanded),
-          hoverColor: theme.hoverColor,
-          splashColor: theme.splashColor,
+          overlayColor: m3eStateLayerOverlay(cs.onSurface),
           child: Padding(
             padding: const EdgeInsets.symmetric(
               horizontal: kLibrarySortSectionInset,
@@ -489,10 +488,10 @@ class _OptionRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
+    final ColorScheme cs = theme.colorScheme;
     final Widget row = InkWell(
       onTap: onTap,
-      hoverColor: theme.hoverColor,
-      splashColor: theme.splashColor,
+      overlayColor: m3eStateLayerOverlay(cs.onSurface),
       child: Padding(
         padding: const EdgeInsets.symmetric(
           horizontal: kLibrarySortSectionInset,

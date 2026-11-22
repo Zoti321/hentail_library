@@ -15,6 +15,10 @@ class ShellLibraryPickerRow extends StatelessWidget {
   final bool selected;
   final VoidCallback onTap;
 
+  static const BorderRadius _capsuleRadius = BorderRadius.all(
+    Radius.circular(28),
+  );
+
   @override
   Widget build(BuildContext context) {
     final M3EThemeData theme = M3ETheme.of(context);
@@ -24,51 +28,70 @@ class ShellLibraryPickerRow extends StatelessWidget {
         : row.kind == HomeLibraryKind.local
         ? Icons.folder_outlined
         : Icons.cloud_outlined;
+    final Color foreground = selected
+        ? scheme.onSecondaryContainer
+        : scheme.onSurfaceVariant;
+    final Color labelColor = selected
+        ? scheme.onSecondaryContainer
+        : scheme.onSurface;
 
     return Padding(
       padding: EdgeInsets.only(bottom: theme.spacing.xs),
       child: MouseRegion(
         cursor: ShellNavigationCursor.interactive,
-        child: Material(
-          color: selected ? scheme.secondaryContainer : Colors.transparent,
-          borderRadius: const BorderRadius.all(Radius.circular(28)),
-          child: InkWell(
-            borderRadius: const BorderRadius.all(Radius.circular(28)),
-            onTap: onTap,
-            child: Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: theme.spacing.lg,
-                vertical: theme.spacing.md,
+        child: M3ETappable(
+          onTap: onTap,
+          semanticLabel: row.displayName,
+          builder: (BuildContext context, M3EInteractionState state) {
+            final double alpha = state.opacity;
+            return DecoratedBox(
+              decoration: BoxDecoration(
+                color: selected ? scheme.secondaryContainer : Colors.transparent,
+                borderRadius: _capsuleRadius,
               ),
-              child: Row(
-                children: <Widget>[
-                  Icon(
-                    icon,
-                    size: 20,
-                    color: selected
-                        ? scheme.onSecondaryContainer
-                        : scheme.onSurfaceVariant,
-                  ),
-                  SizedBox(width: theme.spacing.md),
-                  Expanded(
-                    child: Text(
-                      row.displayName,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.typeScale.labelLarge.copyWith(
-                        color: selected
-                            ? scheme.onSecondaryContainer
-                            : scheme.onSurface,
-                        fontWeight: selected
-                            ? FontWeight.w600
-                            : FontWeight.w500,
+              child: ClipRRect(
+                borderRadius: _capsuleRadius,
+                child: Stack(
+                  fit: StackFit.passthrough,
+                  children: <Widget>[
+                    Padding(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: theme.spacing.lg,
+                        vertical: theme.spacing.md,
+                      ),
+                      child: Row(
+                        children: <Widget>[
+                          Icon(icon, size: 20, color: foreground),
+                          SizedBox(width: theme.spacing.md),
+                          Expanded(
+                            child: Text(
+                              row.displayName,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.typeScale.labelLarge.copyWith(
+                                color: labelColor,
+                                fontWeight: selected
+                                    ? FontWeight.w600
+                                    : FontWeight.w500,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                  ),
-                ],
+                    if (alpha > 0)
+                      Positioned.fill(
+                        child: IgnorePointer(
+                          child: ColoredBox(
+                            color: foreground.withValues(alpha: alpha),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
               ),
-            ),
-          ),
+            );
+          },
         ),
       ),
     );

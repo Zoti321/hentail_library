@@ -356,12 +356,6 @@ class _NamedFacetMenuRow extends StatelessWidget {
   final bool smartMatched;
   final String? smartMatchedTooltip;
 
-  void _handleHover(bool hovering) {
-    if (hovering) {
-      onHover();
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final M3EThemeData theme = M3ETheme.of(context);
@@ -400,49 +394,61 @@ class _NamedFacetMenuRow extends StatelessWidget {
       );
     }
 
-    final Color fill = isHighlighted
-        ? scheme.primary.withValues(alpha: 0.12)
-        : Colors.transparent;
-
     return Semantics(
       checked: isSelected,
-      child: Material(
-        color: fill,
-        borderRadius: optionRadius,
-        child: InkWell(
-          canRequestFocus: false,
-          onTap: onSelect,
-          onHover: _handleHover,
-          borderRadius: optionRadius,
-          child: Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: theme.spacing.md,
-              vertical: theme.spacing.sm,
+      child: M3ETappable(
+        onTap: onSelect,
+        focusable: false,
+        excludeSemantics: true,
+        onStateChanged: (M3EInteractionState state) {
+          if (state.hovered) {
+            onHover();
+          }
+        },
+        builder: (BuildContext context, M3EInteractionState state) {
+          // Keyboard highlight uses hover-strength M3E state layer (not a
+          // custom primary@0.12 wash). Pointer hover/press use state.opacity.
+          final double alpha = math.max(
+            state.opacity,
+            isHighlighted ? M3EStateOpacity.hover : 0,
+          );
+          return DecoratedBox(
+            decoration: BoxDecoration(
+              color: alpha > 0
+                  ? scheme.onSurface.withValues(alpha: alpha)
+                  : Colors.transparent,
+              borderRadius: optionRadius,
             ),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 32),
-              child: Row(
-                children: <Widget>[
-                  // hitSize 须大于 box 对角，否则 CircleBorder+Clip 会裁掉方框上下边成「( )」。
-                  ExcludeSemantics(
-                    child: IgnorePointer(
-                      child: M3ECheckbox(
-                        value: isSelected,
-                        onChanged: (_) {},
-                        focusable: false,
-                        boxSize: 18,
-                        hitSize: 28,
-                        targetSize: 28,
+            child: Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: theme.spacing.md,
+                vertical: theme.spacing.sm,
+              ),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 32),
+                child: Row(
+                  children: <Widget>[
+                    // hitSize 须大于 box 对角，否则 CircleBorder+Clip 会裁掉方框上下边成「( )」。
+                    ExcludeSemantics(
+                      child: IgnorePointer(
+                        child: M3ECheckbox(
+                          value: isSelected,
+                          onChanged: (_) {},
+                          focusable: false,
+                          boxSize: 18,
+                          hitSize: 28,
+                          targetSize: 28,
+                        ),
                       ),
                     ),
-                  ),
-                  SizedBox(width: theme.spacing.sm),
-                  Expanded(child: nameText),
-                ],
+                    SizedBox(width: theme.spacing.sm),
+                    Expanded(child: nameText),
+                  ],
+                ),
               ),
             ),
-          ),
-        ),
+          );
+        },
       ),
     );
   }

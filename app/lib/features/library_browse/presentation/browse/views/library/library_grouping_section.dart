@@ -1,6 +1,7 @@
 import 'package:hentai_library/features/library_browse/domain/browse/library_comic_browse_preferences.dart';
 
 import 'package:flutter/material.dart';
+import 'package:hentai_library/design-system/design_system.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hentai_library/shared/ui/l10n/app_localizations_x.dart';
 import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_catalog_selectors.dart';
@@ -101,10 +102,10 @@ class _GroupingRadioRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
+    final ColorScheme cs = theme.colorScheme;
     return InkWell(
       onTap: onSelected,
-      hoverColor: theme.hoverColor,
-      splashColor: theme.splashColor,
+      overlayColor: m3eStateLayerOverlay(cs.onSurface),
       child: Padding(
         padding: const EdgeInsets.symmetric(
           horizontal: kLibrarySortSectionInset,

@@ -63,6 +63,7 @@ class _MergeConfirmDialogState extends State<_MergeConfirmDialog> {
           InkWell(
             borderRadius: const BorderRadius.all(Radius.circular(12)),
             onTap: () => _setSkip(!_skip),
+            overlayColor: m3eStateLayerOverlay(scheme.onSurface),
             child: Row(
               children: <Widget>[
                 M3ECheckbox(

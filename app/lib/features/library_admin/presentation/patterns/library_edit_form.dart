@@ -573,6 +573,7 @@ class _ResourceFormatCategoryRow extends StatelessWidget {
       clipBehavior: Clip.none,
       child: InkWell(
         onTap: enabled ? () => onChanged(!selected) : null,
+        overlayColor: m3eStateLayerOverlay(theme.colorScheme.onSurface),
         child: SizedBox(
           height: metrics.rowMinHeight,
           child: Row(

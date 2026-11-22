@@ -91,6 +91,9 @@ class _AuthorComicCoverCard extends StatelessWidget {
               type: MaterialType.transparency,
               child: InkWell(
                 onTap: () => _handleTap(context),
+                overlayColor: m3eStateLayerOverlay(
+                  M3ETheme.of(context).colorScheme.onSurface,
+                ),
                 child: ComicCoverContent(comicId: comic.comicId),
               ),
             ),

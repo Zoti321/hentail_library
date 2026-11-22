@@ -281,6 +281,24 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
     await tester.pumpAndSettle();
 
+    // Keyboard highlight uses M3E hover-strength state layer (not primary@0.12).
+    final Iterable<Color?> rowFills = tester
+        .widgetList<DecoratedBox>(
+          find.descendant(
+            of: find.byKey(FacetMultiSelectField.menuPanelKey),
+            matching: find.byType(DecoratedBox),
+          ),
+        )
+        .map((DecoratedBox box) => (box.decoration as BoxDecoration).color);
+    expect(
+      rowFills.any(
+        (Color? c) =>
+            c != null && (c.a - M3EStateOpacity.hover).abs() < 0.001,
+      ),
+      isTrue,
+      reason: 'highlighted candidate should paint M3E hover opacity',
+    );
+
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.pumpAndSettle();
 

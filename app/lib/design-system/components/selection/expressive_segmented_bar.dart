@@ -15,6 +15,9 @@ class ExpressiveSegmentedSegment {
 
 /// M3E-aligned horizontal **segmented control**: spaced text pills with a single
 /// sliding selection block ([SpringPositioned]).
+///
+/// Segment hover/press uses [M3ETappable] + [M3EStateOpacity] only — no
+/// press-corner morph (that stays on SplitList rows; do not copy morph here).
 class ExpressiveSegmentedBar extends StatefulWidget {
   const ExpressiveSegmentedBar({
     super.key,
@@ -187,43 +190,46 @@ class _SegmentTapTarget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final M3EColorScheme scheme = M3ETheme.of(context).colorScheme;
+    final Color stateRole = selected
+        ? scheme.onSecondaryContainer
+        : scheme.onSurface;
 
     return Semantics(
       button: true,
       selected: selected,
       label: semanticLabel,
-      child: Material(
-        type: MaterialType.transparency,
-        child: InkWell(
-          onTap: onTap,
-          customBorder: const StadiumBorder(),
-          overlayColor: WidgetStateProperty.resolveWith((
-            Set<WidgetState> states,
-          ) {
-            if (states.contains(WidgetState.pressed)) {
-              return scheme.onSurface.withValues(alpha: 0.08);
-            }
-            if (states.contains(WidgetState.hovered)) {
-              return scheme.onSurface.withValues(alpha: 0.04);
-            }
-            return null;
-          }),
-          child: SizedBox(
-            height: ExpressiveSegmentedBarMetrics.barHeight,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: ExpressiveSegmentedBarMetrics.segmentHorizontalPadding,
+      child: M3ETappable(
+        onTap: onTap,
+        excludeSemantics: true,
+        builder: (BuildContext context, M3EInteractionState state) {
+          final double alpha = state.opacity;
+          return DecoratedBox(
+            decoration: BoxDecoration(
+              color: alpha > 0
+                  ? stateRole.withValues(alpha: alpha)
+                  : Colors.transparent,
+              borderRadius: BorderRadius.circular(
+                ExpressiveSegmentedBarMetrics.pillBorderRadius(),
               ),
-              child: Center(
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  style: selected ? selectedStyle : unselectedStyle,
+            ),
+            child: SizedBox(
+              height: ExpressiveSegmentedBarMetrics.barHeight,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal:
+                      ExpressiveSegmentedBarMetrics.segmentHorizontalPadding,
+                ),
+                child: Center(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    style: selected ? selectedStyle : unselectedStyle,
+                  ),
                 ),
               ),
             ),
-          ),
-        ),
+          );
+        },
       ),
     );
   }

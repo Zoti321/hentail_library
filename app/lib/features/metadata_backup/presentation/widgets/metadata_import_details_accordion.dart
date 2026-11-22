@@ -22,6 +22,7 @@ class MetadataImportDetailsAccordion extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
+    final ColorScheme cs = theme.colorScheme;
     final AppThemeTokens tokens = context.tokens;
 
     return Column(
@@ -31,8 +32,7 @@ class MetadataImportDetailsAccordion extends StatelessWidget {
           color: Colors.transparent,
           child: InkWell(
             onTap: () => onExpandedChanged(!expanded),
-            hoverColor: theme.hoverColor,
-            splashColor: theme.splashColor,
+            overlayColor: m3eStateLayerOverlay(cs.onSurface),
             child: Padding(
               padding: EdgeInsets.symmetric(vertical: tokens.spacing.sm),
               child: Row(

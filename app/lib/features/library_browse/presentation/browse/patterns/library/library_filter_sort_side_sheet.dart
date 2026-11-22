@@ -363,7 +363,6 @@ class _FilterAccordionSectionState extends State<_FilterAccordionSection> {
   @override
   Widget build(BuildContext context) {
     final ColorScheme cs = Theme.of(context).colorScheme;
-    final ThemeData theme = Theme.of(context);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -372,8 +371,7 @@ class _FilterAccordionSectionState extends State<_FilterAccordionSection> {
           color: Colors.transparent,
           child: InkWell(
             onTap: () => setState(() => _expanded = !_expanded),
-            hoverColor: theme.hoverColor,
-            splashColor: theme.splashColor,
+            overlayColor: m3eStateLayerOverlay(cs.onSurface),
             child: SizedBox(
               height: widget.metrics.accordionHeaderMinHeight,
               child: Padding(
@@ -447,14 +445,12 @@ class _FilterCheckboxRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ColorScheme cs = Theme.of(context).colorScheme;
-    final ThemeData theme = Theme.of(context);
 
     return Material(
       color: Colors.transparent,
       child: InkWell(
         onTap: onChanged,
-        hoverColor: theme.hoverColor,
-        splashColor: theme.splashColor,
+        overlayColor: m3eStateLayerOverlay(cs.onSurface),
         child: SizedBox(
           height: metrics.rowMinHeight,
           child: Padding(
@@ -503,14 +499,12 @@ class _GroupingRadioRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ColorScheme cs = Theme.of(context).colorScheme;
-    final ThemeData theme = Theme.of(context);
 
     return Material(
       color: Colors.transparent,
       child: InkWell(
         onTap: onSelected,
-        hoverColor: theme.hoverColor,
-        splashColor: theme.splashColor,
+        overlayColor: m3eStateLayerOverlay(cs.onSurface),
         child: SizedBox(
           height: metrics.rowMinHeight,
           child: Padding(
@@ -568,14 +562,12 @@ class _SortListRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ColorScheme cs = Theme.of(context).colorScheme;
-    final ThemeData theme = Theme.of(context);
 
     return Material(
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        hoverColor: theme.hoverColor,
-        splashColor: theme.splashColor,
+        overlayColor: m3eStateLayerOverlay(cs.onSurface),
         child: SizedBox(
           height: metrics.rowMinHeight,
           child: Padding(

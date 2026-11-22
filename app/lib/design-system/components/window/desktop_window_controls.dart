@@ -58,6 +58,9 @@ class DesktopWindowControls extends StatelessWidget {
 
 /// Close control hover/press via [M3EIconButtonDecoration.overlayColor].
 ///
+/// Error-tinted overlay is a named exception for destructive window chrome —
+/// do not copy onto ordinary icon buttons or list rows.
+///
 /// `backgroundColor` / `foregroundColor` on the decoration are resolved once
 /// without hover states in M3E 1.2 — only `overlayColor` is state-aware.
 M3EIconButtonDecoration closeWindowButtonDecoration(M3EColorScheme scheme) {
