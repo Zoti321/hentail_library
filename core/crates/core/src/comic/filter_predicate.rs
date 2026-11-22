@@ -186,12 +186,14 @@ fn push_comic_browse_query_predicate(
     parts: &mut Vec<String>,
     values: &mut Vec<Value>,
     query: &str,
+    library_id: Option<&str>,
 ) {
     crate::search::push_browse_query_predicate(
         parts,
         values,
         query,
         crate::search::COMIC_BROWSE_SEARCH_TABLES,
+        library_id,
     );
 }
 
@@ -209,7 +211,12 @@ pub(super) fn build_catalog_where_clause(
         parts.push("m.content_rating != 'r18'".to_string());
     }
     if let Some(query) = &filter.query {
-        push_comic_browse_query_predicate(&mut parts, values, query);
+        push_comic_browse_query_predicate(
+            &mut parts,
+            values,
+            query,
+            filter.library_id.as_deref(),
+        );
     }
     if !filter.resource_types.is_empty() {
         let ph = placeholders(filter.resource_types.len());
@@ -375,6 +382,23 @@ mod tests {
             Value::String(Some(s)) => assert_eq!(s.as_str(), "\"naruto\""),
             other => panic!("expected MATCH binding, got {other:?}"),
         }
+    }
+
+    #[test]
+    fn catalog_where_query_with_library_scopes_search_doc() {
+        let mut values = Vec::new();
+        let sql = build_catalog_where_clause(
+            &ComicFilterDto {
+                library_id: Some("lib-a".to_string()),
+                query: Some("naruto".to_string()),
+                ..Default::default()
+            },
+            &mut values,
+        );
+        assert!(sql.contains("c.library_id = ?"));
+        assert!(sql.contains("d.library_id = ?"), "sql={sql}");
+        // outer library + MATCH + doc library
+        assert_eq!(values.len(), 3);
     }
 
     #[test]

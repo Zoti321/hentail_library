@@ -67,6 +67,7 @@ pub async fn fetch_comics_browse_page(
     sort: ComicSortOptionDto,
 ) -> Result<PagedComicBrowseResultDto, HentaiError> {
     let query = filter.query.clone();
+    let library_id = filter.library_id.clone();
     let has_facets = comic_filter_has_active_facets(&filter);
     let page = fetch_comics_page_ids(request, filter, grouping, sort).await?;
     let db = connection()?;
@@ -84,7 +85,13 @@ pub async fn fetch_comics_browse_page(
     let suggestions = if page.total_count == 0 {
         if let Some(ref q) = query {
             if !q.trim().is_empty() {
-                match crate::search::suggest_comic_browse_relaxations(&db, q, has_facets).await
+                match crate::search::suggest_comic_browse_relaxations(
+                    &db,
+                    q,
+                    has_facets,
+                    library_id.as_deref(),
+                )
+                .await
                 {
                     Ok(s) => s,
                     Err(err) => {

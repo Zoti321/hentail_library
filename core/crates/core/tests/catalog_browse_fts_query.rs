@@ -258,7 +258,7 @@ fn dictionary_correction_reads_tags_name_for_comic_suggest() {
             vec![text("naruto")],
         )
         .await;
-        let suggestions = suggest_comic_browse_relaxations(&db, "narutoo", false)
+        let suggestions = suggest_comic_browse_relaxations(&db, "narutoo", false, None)
             .await
             .expect("suggest against tags.name");
         assert!(
@@ -266,8 +266,135 @@ fn dictionary_correction_reads_tags_name_for_comic_suggest() {
                 s.replacement_query
                     .as_deref()
                     .is_some_and(|q| q == "naruto")
+                    && s.label.starts_with("试试")
             }),
             "expected dictionary correction from tags.name, got {suggestions:?}"
         );
     });
+}
+
+#[test]
+fn suggest_filters_replace_query_that_only_hits_other_library() {
+    run(|db| async move {
+        insert_comic(&db, "c-a", "Alpha Only").await;
+        insert_comic(&db, "c-b", "Beta Only").await;
+        let lib_a = create_local_library("E:/lib-a", None)
+            .await
+            .expect("lib a");
+        let lib_b = create_local_library("E:/lib-b", None)
+            .await
+            .expect("lib b");
+        exec(
+            &db,
+            "UPDATE comics SET library_id = ? WHERE comic_id = ?",
+            vec![text(&lib_a.library_id), text("c-a")],
+        )
+        .await;
+        exec(
+            &db,
+            "UPDATE comics SET library_id = ? WHERE comic_id = ?",
+            vec![text(&lib_b.library_id), text("c-b")],
+        )
+        .await;
+        // Search docs follow comics.library_id via maintain path used by user-meta;
+        // stamp docs directly for this fixture.
+        for (comic_id, library_id, title) in [
+            ("c-a", lib_a.library_id.as_str(), "Alpha Only"),
+            ("c-b", lib_b.library_id.as_str(), "Beta Only"),
+        ] {
+            exec(
+                &db,
+                "INSERT OR REPLACE INTO comic_search_doc \
+                 (comic_id, library_id, title, authors, tags, characters, parodies, description) \
+                 VALUES (?, ?, ?, '', '', '', '', '')",
+                vec![text(comic_id), text(library_id), text(title)],
+            )
+            .await;
+        }
+
+        let suggestions = suggest_comic_browse_relaxations(
+            &db,
+            "alpha+zzzznomatch",
+            false,
+            Some(&lib_b.library_id),
+        )
+        .await
+        .expect("suggest");
+        assert!(
+            !suggestions.iter().any(|s| {
+                s.replacement_query
+                    .as_deref()
+                    .is_some_and(|q| q.eq_ignore_ascii_case("alpha"))
+            }),
+            "alpha only exists in lib_a; lib_b-scoped suggest must drop it: {suggestions:?}"
+        );
+
+        let suggestions_a = suggest_comic_browse_relaxations(
+            &db,
+            "alpha+zzzznomatch",
+            false,
+            Some(&lib_a.library_id),
+        )
+        .await
+        .expect("suggest a");
+        assert!(
+            suggestions_a.iter().any(|s| {
+                s.replacement_query
+                    .as_deref()
+                    .is_some_and(|q| q.eq_ignore_ascii_case("alpha"))
+            }),
+            "lib_a must keep alpha relaxation: {suggestions_a:?}"
+        );
+    });
+}
+
+#[test]
+fn multi_token_batch_verify_keeps_hitting_candidate() {
+    run(|db| async move {
+        // Browse tokens OR within a query: first-token miss can still leave a
+        // drop-last candidate that hits via a later token.
+        insert_comic(&db, "c-hit", "foo shippuden").await;
+        let library_id = stamp_all_to_library(&db).await;
+        exec(
+            &db,
+            "INSERT OR REPLACE INTO comic_search_doc \
+             (comic_id, library_id, title, authors, tags, characters, parodies, description) \
+             VALUES (?, ?, ?, '', '', '', '', '')",
+            vec![text("c-hit"), text(&library_id), text("foo shippuden")],
+        )
+        .await;
+
+        let suggestions = suggest_comic_browse_relaxations(
+            &db,
+            "zzzznomatch+foo+bar",
+            false,
+            Some(&library_id),
+        )
+        .await
+        .expect("suggest");
+        assert!(
+            !suggestions.iter().any(|s| {
+                s.replacement_query
+                    .as_deref()
+                    .is_some_and(|q| q == "zzzznomatch")
+            }),
+            "first-token miss must be filtered: {suggestions:?}"
+        );
+        assert!(
+            suggestions.iter().any(|s| {
+                s.replacement_query
+                    .as_deref()
+                    .is_some_and(|q| q == "zzzznomatch+foo")
+            }),
+            "batch verify must keep drop-last that still ORs a hit: {suggestions:?}"
+        );
+    });
+}
+
+#[test]
+#[ignore = "optional large-fixture latency probe; not Hard Gate"]
+fn large_library_instr_suggest_latency_probe() {
+    // Local/Nightly: seed a large comic_search_doc fixture and time
+    // short-token COUNT + zero-hit suggest. Gate: measure before claiming
+    // scale wins; do not enable as Hard Gate without an approved slow track.
 }

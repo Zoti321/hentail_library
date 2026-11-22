@@ -90,12 +90,14 @@ fn push_series_browse_query_predicate(
     parts: &mut Vec<String>,
     values: &mut Vec<Value>,
     query: &str,
+    library_id: Option<&str>,
 ) {
     crate::search::push_browse_query_predicate(
         parts,
         values,
         query,
         crate::search::SERIES_BROWSE_SEARCH_TABLES,
+        library_id,
     );
 }
 
@@ -123,7 +125,12 @@ fn build_where_clause(filter: &SeriesFilterDto, values: &mut Vec<Value>) -> Stri
         parts.push(format!("NOT {visible_r18_member}"));
     }
     if let Some(query) = &filter.query {
-        push_series_browse_query_predicate(&mut parts, values, query);
+        push_series_browse_query_predicate(
+            &mut parts,
+            values,
+            query,
+            filter.library_id.as_deref(),
+        );
     }
     if let Some(status) = &filter.serialization_status {
         parts.push("s.serialization_status = ?".to_string());

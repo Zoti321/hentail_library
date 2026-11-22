@@ -214,9 +214,39 @@ async fn table_exists(conn: &DatabaseConnection, table: &str) -> Result<bool, Db
 
 #[must_use]
 pub fn map_db_err(err: &DbErr) -> HentaiError {
+    let message = err.to_string();
+    if message_looks_like_sqlite_busy(&message) {
+        tracing::warn!(
+            error = %message,
+            sqlite_contention = "locked_or_busy",
+            "DbQueryFailed classified as SQLite locked/busy (evidence only; no pool/WAL redesign)"
+        );
+    }
     HentaiError {
         code: HentaiErrorCode::DbQueryFailed,
-        message: err.to_string(),
+        message,
         context: None,
+    }
+}
+
+/// True when a SQLite error string suggests lock contention (`database is locked` / busy).
+#[must_use]
+pub fn message_looks_like_sqlite_busy(message: &str) -> bool {
+    let lower = message.to_ascii_lowercase();
+    lower.contains("database is locked")
+        || lower.contains("database is busy")
+        || lower.contains("sqlite_busy")
+        || lower.contains("sqlite_locked")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn classifies_locked_and_busy_messages() {
+        assert!(message_looks_like_sqlite_busy("database is locked"));
+        assert!(message_looks_like_sqlite_busy("Error: SQLITE_BUSY"));
+        assert!(!message_looks_like_sqlite_busy("no such table: comics"));
     }
 }
