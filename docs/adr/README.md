@@ -102,8 +102,8 @@ Accepted | Superseded by ADR-000N | Deprecated
 | [0021](./0021-library-resource-probe.md) | Library resource probe：轻量发现未入库 Resource | Accepted |
 | [0022](./0022-comic-metadata-bulk-patch.md) | Comic metadata bulk patch（core 批量用户元数据写入） | Accepted |
 | [0023](./0023-comic-trash-before-purge.md) | 用户删除改为 Comic trash → Comic purge 两段式 | Accepted |
-| [0024](./0024-author-stable-identity.md) | Author 稳定身份与创作平台外链 | Accepted |
-| [0025](./0025-author-platform-image-sources.md) | Author 平台形象解析采用本地可信来源适配器 | Accepted |
+| [0024](./0024-author-stable-identity.md) | Author 稳定身份与创作平台外链 | Accepted（形象 / alias / `platform_display_name` 被 0069 部分取代） |
+| [0025](./0025-author-platform-image-sources.md) | Author 平台形象解析采用本地可信来源适配器 | Superseded by ADR-0069 |
 | [0026](./0026-library-write-seam.md) | Library-level write seam（库级写的锁与事务边界） | Accepted |
 | [0027](./0027-flutter-ui-shell-layout-component-layers.md) | Flutter UI Shell / Layout / Component 四层与 shared 依赖边界 | Accepted |
 | [0028](./0028-design-system-theme-extensions.md) | 设计系统主骨架（ThemeExtension + theme_tailor + Widgetbook dev） | Accepted |
@@ -147,3 +147,4 @@ Accepted | Superseded by ADR-000N | Deprecated
 | [0066](./0066-image-set-image-dimensions.md) | Image set image dimensions in catalog | Accepted |
 | [0067](./0067-image-set-catalog-cover.md) | Image set catalog cover persistence | Accepted |
 | [0068](./0068-catalog-fts5-search-documents.md) | Catalog FTS5 search documents | Accepted |
+| [0069](./0069-author-image-user-upload.md) | Author image is user-uploaded, not platform-fetched | Accepted; supersedes ADR-0025 |

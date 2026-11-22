@@ -215,17 +215,14 @@ _Avoid_: name-only string identity, separate Circle entity, Author profile as th
 **Verified author**: Author with at least one Creative platform link. Indicates in-app information completeness, not external official verification.
 _Avoid_: verified platform account, official badge.
 
-**Author alias**: Platform display name differing from the Author's current display name; comparison/deduplication is case-sensitive. Derived from platform profiles, ordered by Creative platform priority and comma-joined; equal names are omitted.
-_Avoid_: manually maintained nickname dictionary.
+**Creative platform**: Closed priority order Pixiv, X, Patreon, FANBOX, Discord used only for Verified author. Other links are excluded from verification. ADR-0024; image role removed by ADR-0069.
+_Avoid_: any social platform, Other contributing to verification, Author alias, platform image resolution.
 
-**Creative platform**: Closed priority order Pixiv, X, Patreon, FANBOX, Discord for author verification, aliases and image resolution. Other links are excluded.
-_Avoid_: any social platform, Other contributing to verification.
+**Author link**: User-entered external URL, with platform inferred from its hostname. Multiple links are allowed; Creative platform links contribute to verification, Other links are navigation only. Known Creative hosts must match a profile URL shape to be accepted; other hosts need only a valid absolute http(s) URL. ADR-0024 / ADR-0069.
+_Avoid_: OAuth binding, platform login, manually chosen platform, platform-scraped display names.
 
-**Author link**: User-entered external URL, with platform inferred from its hostname. Multiple links are allowed; recognized creative links contribute to verification/images, Other links are navigation only.
-_Avoid_: OAuth binding, platform login, manually chosen platform.
-
-**Author image**: Independently resolved avatar/background: use platform profile images by Creative platform priority, then the natural-order first visible Comic's cover across Libraries (respecting its selected cover page), otherwise empty. Details use high-resolution bitmaps; thumbnails are interim only. Show an image-loading indication after a URL is known, not while profile discovery is still pending. ADR-0025.
-_Avoid_: cover preview, Author thumbnail.
+**Author image**: User-chosen avatar and background for an Author, stored as an app-generated persisted thumbnail plus a detail HD bitmap; each slot is independent and may be cleared. When unset, the slot is empty (placeholder), never a Comic cover and never a remotely fetched platform profile image. ADR-0069.
+_Avoid_: Author profile, cover preview, Author thumbnail as a product synonym, platform profile image, Comic cover as Author image.
 
 **Parody**: Original work/IP referenced by a Comic, allowing multiple values or a literal original-work value. Unrelated to Folder series.
 _Avoid_: Series, legacy work kind.

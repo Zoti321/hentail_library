@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted
+Superseded by ADR-0069. Platform adapters, `author_image_cache`, Author alias from `platform_display_name`, and Comic-cover Author image fallback are retired; Author image is user-uploaded.
 
 ## Context
 
@@ -112,8 +112,9 @@ Patreon 适配器仅接受 Creator 资料页形状：`/c/{vanity}`、`/user?u={i
 
 ## References
 
+- ADR-0069 — Superseding Author image user-upload decision
 - Issue #202 — Author 平台形象解析（方案 B）
 - Issue #204 — Author image 高清显示与统一取图接口
 - ADR-0002 — Rust 核心层经 FRB 接管数据与 I/O
 - ADR-0024 — Author 稳定身份与创作平台外链
-- `GLOSSARY.md` — Author image / Author alias / Creative platform / Author link
+- `GLOSSARY.md` — Author image / Creative platform / Author link（Author alias retired）
