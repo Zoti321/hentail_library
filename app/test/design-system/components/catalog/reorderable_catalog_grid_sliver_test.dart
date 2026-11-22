@@ -84,6 +84,45 @@ void main() {
       expect(items.first, isNot(equals('A')));
     });
 
+    testWidgets('drag later item to first slot reorders without index glitch', (
+      WidgetTester tester,
+    ) async {
+      final List<String> items = <String>['A', 'B', 'C', 'D'];
+      final List<(int, int)> calls = <(int, int)>[];
+      await _pumpGrid(
+        tester,
+        items: items,
+        onReorder: (int from, int to) {
+          calls.add((from, to));
+          final List<String> next = applyReorder(items, from, to);
+          items
+            ..clear()
+            ..addAll(next);
+        },
+      );
+
+      // Drag D onto A's center; neighbor shifts used to bias content-origin so
+      // settle overlapped slot 1 before snapping to slot 0.
+      final Offset start = tester.getCenter(find.text('D'));
+      final Offset target = tester.getCenter(find.text('A'));
+      final TestGesture gesture = await tester.startGesture(start);
+      await tester.pump(const Duration(milliseconds: 600));
+      final Offset delta = target - start;
+      for (int i = 0; i < 12; i++) {
+        await gesture.moveBy(delta / 12);
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      await gesture.up();
+      await tester.pumpAndSettle();
+
+      expect(calls, isNotEmpty);
+      final (int from, int to) = calls.single;
+      expect(from, 3);
+      expect(to, 0);
+      expect(items.first, 'D');
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('long-press calls onEnterReorderMode before drag', (
       WidgetTester tester,
     ) async {

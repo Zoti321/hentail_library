@@ -323,14 +323,26 @@ class _ReorderableCatalogGridSliverState
   }
 
   /// 网格内容区左上角全局坐标：由任一已挂载 cell 反推（Sliver 无 RenderBox host）。
+  ///
+  /// Cell 外包 [Transform.translate]；[RenderBox.localToGlobal] 含让位偏移，
+  /// 必须减去 [_currentOffset]，否则拖到页首时 settle 目标会叠到第二槽。
   Offset? _contentOriginGlobal(CatalogGridLayout layout) {
-    for (int i = 0; i < widget.itemCount; i++) {
+    // Prefer the dragged cell: its shift offset is kept at zero during drag.
+    final int? prefer = _dragIndex;
+    final List<int> order = <int>[
+      if (prefer != null) prefer,
+      for (int i = 0; i < widget.itemCount; i++)
+        if (i != prefer) i,
+    ];
+    for (final int i in order) {
       final RenderBox? box =
           _cellKey(_idOf(i)).currentContext?.findRenderObject() as RenderBox?;
       if (box == null || !box.hasSize || !box.attached) {
         continue;
       }
-      return box.localToGlobal(Offset.zero) - _slotOrigin(i, layout);
+      return box.localToGlobal(Offset.zero) -
+          _slotOrigin(i, layout) -
+          _currentOffset(i);
     }
     return null;
   }
