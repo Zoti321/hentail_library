@@ -1,22 +1,22 @@
 import 'package:flutter/material.dart';
 
-import 'segmented_capsule_bar_metrics.dart';
+import 'expressive_segmented_bar_metrics.dart';
 import '../../motion/spring_positioned.dart';
 
 import 'package:material_3_expressive/material_3_expressive.dart';
 
-/// One mutually exclusive segment in [SegmentedCapsuleBar].
-class SegmentedCapsuleSegment {
-  const SegmentedCapsuleSegment({required this.label, this.semanticLabel});
+/// One mutually exclusive segment in [ExpressiveSegmentedBar].
+class ExpressiveSegmentedSegment {
+  const ExpressiveSegmentedSegment({required this.label, this.semanticLabel});
 
   final String label;
   final String? semanticLabel;
 }
 
-/// Kazumi-style horizontal **segmented control**: spaced text pills with a single
+/// M3E-aligned horizontal **segmented control**: spaced text pills with a single
 /// sliding selection block ([SpringPositioned]).
-class SegmentedCapsuleBar extends StatefulWidget {
-  const SegmentedCapsuleBar({
+class ExpressiveSegmentedBar extends StatefulWidget {
+  const ExpressiveSegmentedBar({
     super.key,
     required this.segments,
     required this.selectedIndex,
@@ -24,15 +24,15 @@ class SegmentedCapsuleBar extends StatefulWidget {
   }) : assert(segments.length > 0),
        assert(selectedIndex >= 0 && selectedIndex < segments.length);
 
-  final List<SegmentedCapsuleSegment> segments;
+  final List<ExpressiveSegmentedSegment> segments;
   final int selectedIndex;
   final ValueChanged<int> onSelected;
 
   @override
-  State<SegmentedCapsuleBar> createState() => _SegmentedCapsuleBarState();
+  State<ExpressiveSegmentedBar> createState() => _ExpressiveSegmentedBarState();
 }
 
-class _SegmentedCapsuleBarState extends State<SegmentedCapsuleBar> {
+class _ExpressiveSegmentedBarState extends State<ExpressiveSegmentedBar> {
   final GlobalKey _stackKey = GlobalKey();
   late List<GlobalKey> _segmentKeys;
 
@@ -47,7 +47,7 @@ class _SegmentedCapsuleBarState extends State<SegmentedCapsuleBar> {
   }
 
   @override
-  void didUpdateWidget(covariant SegmentedCapsuleBar oldWidget) {
+  void didUpdateWidget(covariant ExpressiveSegmentedBar oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.segments.length != widget.segments.length) {
       _segmentKeys = _keysForLength(widget.segments.length);
@@ -106,7 +106,7 @@ class _SegmentedCapsuleBarState extends State<SegmentedCapsuleBar> {
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: SizedBox(
-        height: SegmentedCapsuleBarMetrics.barHeight,
+        height: ExpressiveSegmentedBarMetrics.barHeight,
         child: Stack(
           key: _stackKey,
           clipBehavior: Clip.none,
@@ -118,13 +118,13 @@ class _SegmentedCapsuleBarState extends State<SegmentedCapsuleBar> {
                   _indicatorLeft,
                   0,
                   _indicatorWidth,
-                  SegmentedCapsuleBarMetrics.barHeight,
+                  ExpressiveSegmentedBarMetrics.barHeight,
                 ),
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     color: scheme.secondaryContainer,
                     borderRadius: BorderRadius.circular(
-                      SegmentedCapsuleBarMetrics.pillBorderRadius(),
+                      ExpressiveSegmentedBarMetrics.pillBorderRadius(),
                     ),
                   ),
                 ),
@@ -136,7 +136,7 @@ class _SegmentedCapsuleBarState extends State<SegmentedCapsuleBar> {
                   Padding(
                     padding: EdgeInsets.only(
                       right: i < widget.segments.length - 1
-                          ? SegmentedCapsuleBarMetrics.segmentGap
+                          ? ExpressiveSegmentedBarMetrics.segmentGap
                           : 0,
                     ),
                     child: _SegmentTapTarget(
@@ -209,10 +209,10 @@ class _SegmentTapTarget extends StatelessWidget {
             return null;
           }),
           child: SizedBox(
-            height: SegmentedCapsuleBarMetrics.barHeight,
+            height: ExpressiveSegmentedBarMetrics.barHeight,
             child: Padding(
               padding: const EdgeInsets.symmetric(
-                horizontal: SegmentedCapsuleBarMetrics.segmentHorizontalPadding,
+                horizontal: ExpressiveSegmentedBarMetrics.segmentHorizontalPadding,
               ),
               child: Center(
                 child: Text(

@@ -4,8 +4,8 @@ import 'package:material_3_expressive/material_3_expressive.dart';
 /// Suggestion [M3EChip] 容器绘制（与 `m3e_chips.dart` 启用态一致），[child] 替换标签槽。
 ///
 /// [editingFocusNode] 交给内层 [EditableText]；[staticChrome] 为 true 时不绘制焦点环/状态层。
-class SuggestionChipSurface extends StatefulWidget {
-  const SuggestionChipSurface({
+class ExpressiveSuggestionChipSurface extends StatefulWidget {
+  const ExpressiveSuggestionChipSurface({
     super.key,
     required this.editingFocusNode,
     required this.onPressed,
@@ -23,10 +23,10 @@ class SuggestionChipSurface extends StatefulWidget {
   final bool staticChrome;
 
   @override
-  State<SuggestionChipSurface> createState() => _SuggestionChipSurfaceState();
+  State<ExpressiveSuggestionChipSurface> createState() => _ExpressiveSuggestionChipSurfaceState();
 }
 
-class _SuggestionChipSurfaceState extends State<SuggestionChipSurface> {
+class _ExpressiveSuggestionChipSurfaceState extends State<ExpressiveSuggestionChipSurface> {
   static const M3EChipType _chipType = M3EChipType.suggestion;
   bool _hovered = false;
 

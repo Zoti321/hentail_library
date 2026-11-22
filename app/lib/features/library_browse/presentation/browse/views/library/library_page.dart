@@ -94,7 +94,7 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
     }
     controller.animateTo(
       0,
-      duration: kLibraryScrollToTopScrollDuration,
+      duration: LibraryBrowsePageMetrics.scrollToTopScrollDuration,
       curve: Curves.easeOutCubic,
     );
   }

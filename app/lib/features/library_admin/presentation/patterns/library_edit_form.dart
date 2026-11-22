@@ -264,11 +264,11 @@ class _TopTabBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SegmentedCapsuleBar(
+    return ExpressiveSegmentedBar(
       segments: tabs
           .map(
             (_LibraryEditTab tab) =>
-                SegmentedCapsuleSegment(label: _tabLabel(l10n, tab)),
+                ExpressiveSegmentedSegment(label: _tabLabel(l10n, tab)),
           )
           .toList(growable: false),
       selectedIndex: tabs.indexOf(selected),
@@ -296,7 +296,7 @@ class _SideTabList extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         for (final _LibraryEditTab tab in tabs)
-          ListDetailNavItem(
+          ExpressiveNavDestination(
             key: ValueKey<_LibraryEditTab>(tab),
             label: _tabLabel(l10n, tab),
             selected: tab == selected,

@@ -1,13 +1,11 @@
 import 'package:hentai_library/composition/modules/library_browse/library_browse_preferences_overrides.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hentai_library/features/comic_metadata/public/providers/comic_metadata_repository_providers.dart';
 import 'package:hentai_library/features/library_browse/presentation/author/views/author_detail/author_detail_body.dart';
 import 'package:hentai_library/features/comic_metadata/public/comic_metadata_entities.dart';
 import 'package:hentai_library/design-system/design_system.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:riverpod/misc.dart' show Override;
@@ -182,7 +180,7 @@ void main() {
       ];
     await _pumpBody(tester, repo);
 
-    await tester.tap(find.byIcon(LucideIcons.x));
+    await tester.tap(find.byIcon(M3EIcons.close));
     await tester.pumpAndSettle();
 
     expect(repo.deletedLinks, <(int, int)>[(1, 7)]);
@@ -196,7 +194,7 @@ void main() {
     expect(badge.color, theme.colorScheme.primary);
   });
 
-  testWidgets('desktop hover reveals remove button on link chip', (
+  testWidgets('link chip always shows M3E remove control', (
     WidgetTester tester,
   ) async {
     debugDefaultTargetPlatformOverride = TargetPlatform.windows;
@@ -213,17 +211,9 @@ void main() {
       ];
     await _pumpBody(tester, repo);
 
-    final Finder remove = find.byIcon(LucideIcons.x);
-    final TestGesture gesture = await tester.createGesture(
-      kind: PointerDeviceKind.mouse,
-    );
-    await gesture.addPointer(location: Offset.zero);
-    addTearDown(gesture.removePointer);
-    await gesture.moveTo(tester.getCenter(find.text('Pixiv')));
-    await tester.pumpAndSettle();
-
-    expect(find.byType(OutlinedMetaChip), findsWidgets);
-    await tester.tap(remove);
+    expect(find.byType(M3EChip), findsWidgets);
+    expect(find.byIcon(M3EIcons.close), findsOneWidget);
+    await tester.tap(find.byIcon(M3EIcons.close));
     await tester.pumpAndSettle();
     expect(repo.deletedLinks, <(int, int)>[(1, 7)]);
     debugDefaultTargetPlatformOverride = null;

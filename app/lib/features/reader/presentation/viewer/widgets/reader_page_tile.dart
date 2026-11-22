@@ -17,6 +17,7 @@ import 'package:hentai_library/features/reader/presentation/view_models/reader_p
 import 'package:hentai_library/features/reader/presentation/view_models/read_session_page_data.dart';
 import 'package:hentai_library/features/reader/presentation/view_models/read_session_providers.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
 /// 磁盘缓存被预取窗口驱逐后，同路径 ExtendedImage 失败态不会自动重挂载；限制重试次数。
@@ -340,30 +341,19 @@ class _ReaderContextMenuRegion extends ConsumerWidget {
   }
 
   void _showContextMenu(BuildContext context, WidgetRef ref, Offset position) {
-    ContextMenuCommon.show(
-      context,
-      position: position,
-      width: 236,
-      // Single action row (~36) + panel border; keep close to cursor when
-      // clamped near the bottom edge.
-      height: 48,
-      builder: (VoidCallback onClose) => ContextMenuContainer(
-        child: ContextMenuActionItem(
-          icon: Symbols.content_copy,
-          label: context.l10n.readerCopyPageImage,
-          onTap: () => _handleCopyPage(context, ref, onClose),
-        ),
+    unawaited(
+      showPointerContextMenu<void>(
+        context: context,
+        globalPosition: position,
+        children: <M3EMenuNode>[
+          M3EMenuEntry(
+            label: context.l10n.readerCopyPageImage,
+            leading: const Icon(Symbols.content_copy),
+            onPressed: () => unawaited(_copyPageImage(context, ref)),
+          ),
+        ],
       ),
     );
-  }
-
-  void _handleCopyPage(
-    BuildContext context,
-    WidgetRef ref,
-    VoidCallback onClose,
-  ) {
-    onClose();
-    unawaited(_copyPageImage(context, ref));
   }
 
   Future<void> _copyPageImage(BuildContext context, WidgetRef ref) async {

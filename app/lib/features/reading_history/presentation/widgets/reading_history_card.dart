@@ -6,6 +6,7 @@ import 'package:hentai_library/features/comic/public.dart';
 import 'package:hentai_library/design-system/design_system.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
 
 class ReadingHistoryCard extends HookConsumerWidget {
   const ReadingHistoryCard({
@@ -177,20 +178,20 @@ class ReadingHistoryCard extends HookConsumerWidget {
                         Padding(
                           padding: const EdgeInsets.only(right: 12),
                           child: Center(
-                            child: GhostButton.icon(
-                              icon: LucideIcons.trash2,
+                            child: M3EIconButton(
+                              icon: Icon(
+                                LucideIcons.trash2,
+                                size: 18,
+                                color: M3ETheme.of(context)
+                                    .colorScheme
+                                    .onSurfaceVariant,
+                              ),
+                              variant: M3EIconButtonVariant.standard,
+                              size: M3EIconButtonSize.sm,
+                              shape: M3EIconButtonShapeVariant.square,
                               tooltip: context.l10n.historyDeleteRecord,
                               semanticLabel: context.l10n.historyDeleteRecord,
                               onPressed: onDelete,
-                              iconSize: 18,
-                              size: 32,
-                              borderRadius: tokens.radius.md,
-                              foregroundColor: Theme.of(context)
-                                  .colorScheme
-                                  .onSurfaceVariant,
-                              hoverColor: theme.hoverColor,
-                              overlayColor: theme.hoverColor.withAlpha(110),
-                              delayTooltipThreeSeconds: true,
                             ),
                           ),
                         ),

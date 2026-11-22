@@ -116,7 +116,7 @@ void main() {
       ),
     );
     expect(find.byKey(kComicListItemTagSlotKey), findsOneWidget);
-    expect(find.byType(OutlinedMetaChip), findsNothing);
+    expect(find.byType(M3EChip), findsNothing);
   });
 
   testWidgets('ComicListItem shows more menu and opens on tap', (

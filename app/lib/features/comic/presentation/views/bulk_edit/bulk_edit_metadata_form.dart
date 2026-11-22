@@ -9,7 +9,6 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:hentai_library/features/library_admin/public.dart';
-import 'package:hentai_library/features/comic/presentation/l10n/comic_l10n.dart';
 
 /// 批量编辑表单（MD3E）：expanded+ 为 list-detail（常规 / 作者&标签 + 详情区滚动），
 /// 较窄宽度为顶部分段 + 纵向滚动。
@@ -198,10 +197,10 @@ class _BulkTabBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
-    return SegmentedCapsuleBar(
-      segments: <SegmentedCapsuleSegment>[
-        SegmentedCapsuleSegment(label: l10n.dialogEditMetadataTabGeneral),
-        SegmentedCapsuleSegment(label: l10n.dialogEditMetadataTabAuthorsTags),
+    return ExpressiveSegmentedBar(
+      segments: <ExpressiveSegmentedSegment>[
+        ExpressiveSegmentedSegment(label: l10n.dialogEditMetadataTabGeneral),
+        ExpressiveSegmentedSegment(label: l10n.dialogEditMetadataTabAuthorsTags),
       ],
       selectedIndex: selectedTab.index,
       onSelected: onSelected,
@@ -240,12 +239,12 @@ class _BulkListDetailLayout extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
-                ListDetailNavItem(
+                ExpressiveNavDestination(
                   label: l10n.dialogEditMetadataTabGeneral,
                   selected: tab == _BulkEditTab.general,
                   onTap: () => onTabSelected(_BulkEditTab.general),
                 ),
-                ListDetailNavItem(
+                ExpressiveNavDestination(
                   label: l10n.dialogEditMetadataTabAuthorsTags,
                   selected: tab == _BulkEditTab.authorsAndTags,
                   onTap: () => onTabSelected(_BulkEditTab.authorsAndTags),
@@ -523,10 +522,10 @@ class _BulkOpBar extends StatelessWidget {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          SegmentedCapsuleBar(
+          ExpressiveSegmentedBar(
             segments: ComicMetadataBulkScalarOp.values
                 .map(
-                  (ComicMetadataBulkScalarOp op) => SegmentedCapsuleSegment(
+                  (ComicMetadataBulkScalarOp op) => ExpressiveSegmentedSegment(
                     label: _bulkScalarOpLabel(l10n, op),
                   ),
                 )
@@ -543,11 +542,11 @@ class _BulkOpBar extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        SegmentedCapsuleBar(
+        ExpressiveSegmentedBar(
           segments: ComicMetadataBulkMultiValueOp.values
               .map(
                 (ComicMetadataBulkMultiValueOp op) =>
-                    SegmentedCapsuleSegment(label: _bulkMultiOpLabel(l10n, op)),
+                    ExpressiveSegmentedSegment(label: _bulkMultiOpLabel(l10n, op)),
               )
               .toList(growable: false),
           selectedIndex: state.op.index,

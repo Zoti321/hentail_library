@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import 'library_scroll_to_top_button.dart';
 import '../../layout/breakpoints.dart';
 import '../../l10n/design_system_localizations.dart';
 import '../../motion/motion.dart';
@@ -11,7 +10,7 @@ import '../../motion/spring_reveal.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 
-/// 漫画库页右下角「回到顶部」（Lab；行为对齐生产 [LibraryScrollToTopButton]）。
+/// 漫画库页右下角「回到顶部」（[M3EFab] + [SpringReveal]）。
 class ExpressiveLibraryScrollToTopButton extends StatefulWidget {
   const ExpressiveLibraryScrollToTopButton({
     super.key,
@@ -93,7 +92,7 @@ class _ExpressiveLibraryScrollToTopButtonState
     }
     widget.scrollController.animateTo(
       0,
-      duration: const Duration(milliseconds: 300),
+      duration: LibraryBrowsePageMetrics.scrollToTopScrollDuration,
       curve: Curves.easeOutCubic,
     );
   }

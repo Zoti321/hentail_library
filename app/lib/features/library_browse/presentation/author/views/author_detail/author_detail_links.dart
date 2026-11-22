@@ -6,7 +6,6 @@ import 'package:hentai_library/shared/ui/l10n/app_localizations_x.dart';
 import 'package:hentai_library/features/library_browse/presentation/author/view_models/author_detail_notifier.dart';
 import 'package:hentai_library/features/library_browse/presentation/providers/author_link_providers.dart';
 import 'package:hentai_library/features/comic_metadata/public/comic_metadata_entities.dart';
-import 'package:hentai_library/design-system/design_system.dart';
 import 'package:hentai_library/shared/ui/widgets/feedback/app_snackbar.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -53,7 +52,6 @@ class AuthorDetailLinks extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final AppLocalizations l10n = context.l10n;
-    final ColorScheme cs = Theme.of(context).colorScheme;
     final ValueNotifier<bool> adding = useState(false);
     final ObjectRef<bool> busy = useRef(false);
     final TextEditingController controller = useTextEditingController();
@@ -115,16 +113,12 @@ class AuthorDetailLinks extends HookConsumerWidget {
           Tooltip(
             message: l10n.authorDetailLinkTooltip(link.url),
             waitDuration: const Duration(milliseconds: 500),
-            child: OutlinedMetaChip(
-              text: _linkChipLabel(l10n, link),
-              compact: true,
-              showBorder: false,
-              textColor: cs.primary,
-              icon: _platformIcon(link.platform),
-              onTap: () => _openLink(context, ref, link.url),
-              onRemove: () => _deleteLink(context, ref, link),
-              removeTooltip: l10n.authorDetailDeleteLink,
-              removeOnDesktopHoverOnly: true,
+            child: M3EChip(
+              label: _linkChipLabel(l10n, link),
+              type: M3EChipType.suggestion,
+              leading: Icon(_platformIcon(link.platform), size: 16),
+              onPressed: () => _openLink(context, ref, link.url),
+              onDeleted: () => _deleteLink(context, ref, link),
             ),
           ),
         if (adding.value)

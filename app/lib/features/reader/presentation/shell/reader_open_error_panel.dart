@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:hentai_library/shared/ui/l10n/app_localizations_x.dart';
 import 'package:hentai_library/design-system/design_system.dart';
 import 'package:hentai_library/features/reader/presentation/shell/reader_open_error_message.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
 
 /// Read session 打开失败：分类文案 + 返回详情 + 可选重试。
 class ReaderOpenErrorPanel extends StatelessWidget {
@@ -42,14 +43,14 @@ class ReaderOpenErrorPanel extends StatelessWidget {
                 spacing: tokens.spacing.md,
                 runSpacing: tokens.spacing.md,
                 children: <Widget>[
-                  GhostButton.text(
-                    text: context.l10n.readerOpenBackToDetail,
+                  M3EButton.text(
                     onPressed: onBackToDetail,
+                    child: Text(context.l10n.readerOpenBackToDetail),
                   ),
                   if (onRetry != null)
-                    GhostButton.text(
-                      text: context.l10n.commonRetry,
+                    M3EButton.text(
                       onPressed: onRetry,
+                      child: Text(context.l10n.commonRetry),
                     ),
                 ],
               ),

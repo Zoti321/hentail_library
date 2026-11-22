@@ -144,7 +144,7 @@ void main() {
   ) async {
     await _pumpForm(tester, const <String>['c1', 'c2']);
 
-    expect(find.byType(SegmentedCapsuleBar), findsWidgets);
+    expect(find.byType(ExpressiveSegmentedBar), findsWidgets);
     expect(find.byType(OutlinedTextField), findsWidgets);
     expect(find.byType(TagInputField), findsNothing);
     expect(find.byType(ComicLanguageQuickPick), findsOneWidget);
@@ -181,7 +181,7 @@ Future<void> _selectDateOp(
   String label,
 ) async {
   final dateOps = find
-      .widgetWithText(SegmentedCapsuleBar, l10n.bulkEditMetadataOpClear)
+      .widgetWithText(ExpressiveSegmentedBar, l10n.bulkEditMetadataOpClear)
       .last;
   final target = find.descendant(of: dateOps, matching: find.text(label));
   await tester.ensureVisible(target);

@@ -124,12 +124,12 @@ List<WidgetbookNode> buildMd3eWidgetbookDirectories() {
               ],
             ),
             WidgetbookComponent(
-              name: 'SegmentedCapsuleBar',
+              name: 'ExpressiveSegmentedBar',
               useCases: <WidgetbookUseCase>[
                 WidgetbookUseCase(
                   name: 'Management facets',
                   builder: (BuildContext context) => const Md3eWidgetbookScope(
-                    child: Center(child: _Md3eSegmentedCapsuleBarPreview()),
+                    child: Center(child: _Md3eExpressiveSegmentedBarPreview()),
                   ),
                 ),
               ],
@@ -945,16 +945,16 @@ class _Md3eLibraryBrowsePagePreviewState
   }
 }
 
-class _Md3eSegmentedCapsuleBarPreview extends StatefulWidget {
-  const _Md3eSegmentedCapsuleBarPreview();
+class _Md3eExpressiveSegmentedBarPreview extends StatefulWidget {
+  const _Md3eExpressiveSegmentedBarPreview();
 
   @override
-  State<_Md3eSegmentedCapsuleBarPreview> createState() =>
-      _Md3eSegmentedCapsuleBarPreviewState();
+  State<_Md3eExpressiveSegmentedBarPreview> createState() =>
+      _Md3eExpressiveSegmentedBarPreviewState();
 }
 
-class _Md3eSegmentedCapsuleBarPreviewState
-    extends State<_Md3eSegmentedCapsuleBarPreview> {
+class _Md3eExpressiveSegmentedBarPreviewState
+    extends State<_Md3eExpressiveSegmentedBarPreview> {
   ManagedNamedFacetKind _facet = ManagedNamedFacetKind.author;
 
   @override
@@ -962,7 +962,7 @@ class _Md3eSegmentedCapsuleBarPreviewState
     final AppLocalizations l10n = context.l10n;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 24),
-      child: SegmentedCapsuleBar(
+      child: ExpressiveSegmentedBar(
         segments: ManagedNamedFacetUi.capsuleSegments(l10n),
         selectedIndex: ManagedNamedFacetUi.indexOf(_facet),
         onSelected: (int index) {

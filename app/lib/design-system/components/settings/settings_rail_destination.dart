@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../list_detail/list_detail_nav_item.dart';
+import '../list_detail/expressive_nav_destination.dart';
 
-/// Wide list–detail rail capsule item（视觉由 [ListDetailNavItem] 统一提供）。
+/// Wide list–detail rail capsule item（视觉由 [ExpressiveNavDestination] 统一提供）。
 class SettingsRailDestination extends StatelessWidget {
   const SettingsRailDestination({
     super.key,
@@ -21,7 +21,7 @@ class SettingsRailDestination extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
-      child: ListDetailNavItem(
+      child: ExpressiveNavDestination(
         icon: icon,
         label: label,
         selected: selected,

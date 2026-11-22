@@ -40,11 +40,11 @@ class _SegmentHostState extends State<_SegmentHost> {
 
   @override
   Widget build(BuildContext context) {
-    return SegmentedCapsuleBar(
-      segments: const <SegmentedCapsuleSegment>[
-        SegmentedCapsuleSegment(label: 'Alpha'),
-        SegmentedCapsuleSegment(label: 'Beta'),
-        SegmentedCapsuleSegment(label: 'Gamma'),
+    return ExpressiveSegmentedBar(
+      segments: const <ExpressiveSegmentedSegment>[
+        ExpressiveSegmentedSegment(label: 'Alpha'),
+        ExpressiveSegmentedSegment(label: 'Beta'),
+        ExpressiveSegmentedSegment(label: 'Gamma'),
       ],
       selectedIndex: _selected,
       onSelected: select,

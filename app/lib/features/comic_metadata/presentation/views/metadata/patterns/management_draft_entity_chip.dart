@@ -89,7 +89,7 @@ class _ManagementDraftEntityChipState extends State<ManagementDraftEntityChip> {
 
     return TextFieldTapRegion(
       onTapOutside: M3EFocus.tapOutsideHandler(_focusNode),
-      child: SuggestionChipSurface(
+      child: ExpressiveSuggestionChipSurface(
         width: widget.width,
         staticChrome: true,
         editingFocusNode: _focusNode,

@@ -2,7 +2,6 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-import '../chips/outlined_meta_chip.dart';
 import '../menu/anchored_menu.dart';
 import 'comic_catalog_card_shell.dart';
 import 'comic_card.dart';
@@ -39,7 +38,7 @@ const double kComicListItemTagTopGap = 6;
 /// Fixed title slot height (single-line titleSmall).
 const double kComicListItemTitleSlotHeight = 20;
 
-/// Fixed Tag chip row height (compact [OutlinedMetaChip]).
+/// Fixed Tag chip row height (compact suggestion [M3EChip]).
 const double kComicListItemTagSlotHeight = 24;
 
 /// Fixed meta / page-label slot height (single-line labelSmall).
@@ -256,9 +255,9 @@ class ComicListItem extends StatelessWidget {
                         for (int i = 0; i < visibleTags.length; i++) ...<Widget>[
                           if (i > 0)
                             const SizedBox(width: kComicListItemTagChipGap),
-                          OutlinedMetaChip(
-                            text: visibleTags[i],
-                            compact: true,
+                          M3EChip(
+                            label: visibleTags[i],
+                            type: M3EChipType.suggestion,
                           ),
                         ],
                       ],
