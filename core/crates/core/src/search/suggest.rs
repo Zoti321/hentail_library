@@ -141,9 +141,10 @@ async fn dictionary_correction(
     }
     let prefix: String = token.chars().take(2).collect();
     let like = format!("{prefix}%");
+    // `tags.name` is the PK; junction tables use `tag_name` (FK → tags.name).
     let sql = if comic {
         "SELECT name FROM (
-            SELECT tag_name AS name FROM tags
+            SELECT name AS name FROM tags
             UNION SELECT name FROM authors
             UNION SELECT parody_name AS name FROM (
                 SELECT DISTINCT parody_name FROM comic_parodies

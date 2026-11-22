@@ -122,4 +122,25 @@ void main() {
       isEmpty,
     );
   });
+
+  test('catalogAsyncIsPending distinguishes reload from settled error', () {
+    final LibraryComicsCatalogState loaded = _catalog();
+    expect(
+      catalogAsyncIsPending(AsyncData<LibraryComicsCatalogState>(loaded)),
+      isFalse,
+    );
+    expect(
+      catalogAsyncIsPending(_loadingWithPrevious(loaded)),
+      isTrue,
+    );
+    expect(
+      catalogAsyncIsPending(
+        AsyncError<LibraryComicsCatalogState>(
+          StateError('fetch failed'),
+          StackTrace.empty,
+        ),
+      ),
+      isFalse,
+    );
+  });
 }

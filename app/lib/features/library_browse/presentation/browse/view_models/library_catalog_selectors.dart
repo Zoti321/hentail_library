@@ -61,6 +61,12 @@ int? stableCatalogDisplayedCount<T>(
   return readCount(snapshot);
 }
 
+/// True while the catalog future has not reached data or error yet (incl. reload).
+bool catalogAsyncIsPending<T>(AsyncValue<T> catalogAsync) {
+  return catalogAsync.isLoading ||
+      (!catalogAsync.hasValue && !catalogAsync.hasError);
+}
+
 /// 细粒度 UI 选择器：工具条/布局切换等局部组件直接订阅。
 final libraryDisplayTargetProvider = Provider<LibraryDisplayTarget>((Ref ref) {
   return ref.watch(

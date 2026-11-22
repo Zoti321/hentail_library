@@ -159,10 +159,18 @@ pub async fn fetch_series_browse_page(
             }
         }
     }
+    // Suggestions are best-effort: never fail an empty browse page on dictionary SQL.
     let suggestions = if page.total_count == 0 {
         if let Some(ref q) = query {
             if !q.trim().is_empty() {
-                crate::search::suggest_series_browse_relaxations(&db, q, has_facets).await?
+                match crate::search::suggest_series_browse_relaxations(&db, q, has_facets).await
+                {
+                    Ok(s) => s,
+                    Err(err) => {
+                        tracing::warn!(error = %err, "series browse relax suggestions failed");
+                        vec![]
+                    }
+                }
             } else {
                 vec![]
             }

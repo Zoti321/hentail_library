@@ -7,8 +7,9 @@ mod common;
 
 use hentai_core::ComicGrouping;
 use hentai_core::{
-    connection, create_local_library, fetch_comics_page, init_db_at_path, update_comic_user_meta,
-    ComicFilterDto, ComicSortFieldDto, ComicSortOptionDto, PageRequestDto, UpdateComicUserMetaDto,
+    connection, create_local_library, fetch_comics_browse_page, fetch_comics_page, init_db_at_path,
+    update_comic_user_meta, ComicFilterDto, ComicSortFieldDto, ComicSortOptionDto, PageRequestDto,
+    UpdateComicUserMetaDto,
 };
 use sea_orm::{ConnectionTrait, DatabaseConnection, Statement, Value};
 use tempfile::TempDir;
@@ -137,7 +138,7 @@ fn short_cjk_tag_query_filters_and_miss_is_empty_not_full_catalog() {
         assert_eq!(tag_hits, 1, "2-char tag must match via substring fallback");
 
         let miss = fetch_total(ComicFilterDto {
-            library_id: Some(library_id),
+            library_id: Some(library_id.clone()),
             query: Some("zzznomatchxyz999".to_string()),
             ..Default::default()
         })
@@ -146,5 +147,28 @@ fn short_cjk_tag_query_filters_and_miss_is_empty_not_full_catalog() {
             miss, 0,
             "non-matching query must be empty, not full catalog ({unfiltered})"
         );
+
+        // Browse page runs dictionary suggestions on zero hits; that path must
+        // not Err (previously used tags.tag_name — column is tags.name).
+        let browse = fetch_comics_browse_page(
+            PageRequestDto {
+                page: 1,
+                page_size: 48,
+            },
+            ComicFilterDto {
+                library_id: Some(library_id),
+                query: Some("11111111111".to_string()),
+                ..Default::default()
+            },
+            ComicGrouping::None,
+            ComicSortOptionDto {
+                field: ComicSortFieldDto::Title,
+                descending: false,
+            },
+        )
+        .await
+        .expect("zero-hit browse must succeed even when suggestions run");
+        assert_eq!(browse.total_count, 0);
+        assert!(browse.items.is_empty());
     });
 }

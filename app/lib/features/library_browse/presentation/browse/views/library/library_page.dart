@@ -274,7 +274,23 @@ class _LibraryTabScrollView extends ConsumerWidget {
       LibraryDisplayTarget.series =>
         ref.watch(libraryDisplayedSeriesCountProvider),
     };
+    final bool catalogPending = switch (target) {
+      LibraryDisplayTarget.comics => catalogAsyncIsPending(
+        ref.watch(libraryComicsCatalogControllerProvider),
+      ),
+      LibraryDisplayTarget.series => catalogAsyncIsPending(
+        ref.watch(librarySeriesCatalogControllerProvider),
+      ),
+    };
     final bool hasSearchQuery = keyword.isNotEmpty;
+    // 有关键词时：结算后才显示结果数（含 0）；重载中不闪旧全量。
+    final String? matchCountLabel = !hasSearchQuery
+        ? null
+        : settledResultCount != null
+        ? context.l10n.filterResultCount(settledResultCount)
+        : catalogPending
+        ? null
+        : context.l10n.filterResultCount(0);
 
     return CustomScrollView(
       controller: scrollController,
@@ -313,10 +329,7 @@ class _LibraryTabScrollView extends ConsumerWidget {
                     controller: searchController,
                     hintText: context.l10n.librarySearchHint,
                     notifyOnChange: false,
-                    // 仅在 catalog 已按当前关键词结算后展示；重载中不闪旧全量。
-                    matchCountLabel: hasSearchQuery && settledResultCount != null
-                        ? context.l10n.filterResultCount(settledResultCount)
-                        : null,
+                    matchCountLabel: matchCountLabel,
                     onChanged: (String value) {
                       // 仅清空时同步（清除钮 / 删空）；逐字输入不触发查询。
                       if (value.isEmpty) {
@@ -505,10 +518,16 @@ abstract final class _LibraryCatalogSlivers {
         },
       ),
     );
+    final AsyncValue<LibraryComicsCatalogState> comicsAsync = ref.watch(
+      libraryComicsCatalogControllerProvider,
+    );
+    final AsyncValue<LibrarySeriesCatalogState> seriesAsync = ref.watch(
+      librarySeriesCatalogControllerProvider,
+    );
     final LibraryComicsCatalogState? comicsCatalog =
         target == LibraryDisplayTarget.comics
         ? stableCatalogSnapshot(
-            ref.watch(libraryComicsCatalogControllerProvider),
+            comicsAsync,
             expectedFilterQuery: keyword,
             readFilterQuery: (LibraryComicsCatalogState state) =>
                 state.filterQuery,
@@ -517,7 +536,7 @@ abstract final class _LibraryCatalogSlivers {
     final LibrarySeriesCatalogState? seriesCatalog =
         target == LibraryDisplayTarget.series
         ? stableCatalogSnapshot(
-            ref.watch(librarySeriesCatalogControllerProvider),
+            seriesAsync,
             expectedFilterQuery: keyword,
             readFilterQuery: (LibrarySeriesCatalogState state) =>
                 state.filterQuery,
@@ -537,8 +556,11 @@ abstract final class _LibraryCatalogSlivers {
       context,
       ref,
       target: target,
+      keyword: keyword,
       comicsCatalog: comicsCatalog,
       seriesCatalog: seriesCatalog,
+      comicsAsync: comicsAsync,
+      seriesAsync: seriesAsync,
       selection: selection,
       viewMode: viewMode,
       readPages: readPages,
@@ -595,9 +617,12 @@ abstract final class _LibraryCatalogSlivers {
     BuildContext context,
     WidgetRef ref, {
     required LibraryDisplayTarget target,
+    required String keyword,
     required CatalogViewMode viewMode,
     required LibraryComicsCatalogState? comicsCatalog,
     required LibrarySeriesCatalogState? seriesCatalog,
+    required AsyncValue<LibraryComicsCatalogState> comicsAsync,
+    required AsyncValue<LibrarySeriesCatalogState> seriesAsync,
     required CatalogSelectionState selection,
     required Map<String, int> readPages,
   }) {
@@ -606,7 +631,13 @@ abstract final class _LibraryCatalogSlivers {
     switch (target) {
       case LibraryDisplayTarget.comics:
         if (comicsCatalog == null) {
-          return const <Widget>[_LibraryLoadingSliver()];
+          return <Widget>[
+            _pendingCatalogSliver(
+              l10n: l10n,
+              keyword: keyword,
+              catalogAsync: comicsAsync,
+            ),
+          ];
         }
         if (comicsCatalog.items.isEmpty) {
           return <Widget>[
@@ -706,7 +737,13 @@ abstract final class _LibraryCatalogSlivers {
         ];
       case LibraryDisplayTarget.series:
         if (seriesCatalog == null) {
-          return const <Widget>[_LibraryLoadingSliver()];
+          return <Widget>[
+            _pendingCatalogSliver(
+              l10n: l10n,
+              keyword: keyword,
+              catalogAsync: seriesAsync,
+            ),
+          ];
         }
         if (seriesCatalog.items.isEmpty) {
           return <Widget>[
@@ -792,15 +829,38 @@ abstract final class _LibraryCatalogSlivers {
   }
 }
 
+/// 无可用快照时：仍在加载 → 居中进度；已结算（含 error）且有关键词 → 无匹配空态。
+Widget _pendingCatalogSliver<T>({
+  required AppLocalizations l10n,
+  required String keyword,
+  required AsyncValue<T> catalogAsync,
+}) {
+  if (catalogAsyncIsPending(catalogAsync)) {
+    return const _LibraryLoadingSliver();
+  }
+  if (keyword.isNotEmpty) {
+    return _LibraryEmptySliver(title: l10n.libraryNoMatchTitle);
+  }
+  return const _LibraryLoadingSliver();
+}
+
 class _LibraryLoadingSliver extends StatelessWidget {
   const _LibraryLoadingSliver();
 
   @override
   Widget build(BuildContext context) {
-    return const SliverToBoxAdapter(
-      child: Padding(
-        padding: EdgeInsets.symmetric(vertical: 48),
-        child: Center(child: CircularProgressIndicator()),
+    // Roughly mid-content: short vertical padding parked the spinner under the
+    // search bar; avoid SliverFillRemaining here (sibling bottom inset follows).
+    final double bodyHeight = MediaQuery.sizeOf(context).height * 0.45;
+    return SliverToBoxAdapter(
+      child: SizedBox(
+        height: bodyHeight,
+        child: const Center(
+          child: M3ELoadingIndicator(
+            variant: M3ELoadingIndicatorVariant.defaultStyle,
+            size: 48,
+          ),
+        ),
       ),
     );
   }
