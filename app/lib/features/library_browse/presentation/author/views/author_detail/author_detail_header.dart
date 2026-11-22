@@ -15,7 +15,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
-const double _bannerHeight = 152;
+const double _bannerHeight = 160;
 const double _avatarSize = 96;
 const double _avatarRingWidth = 4;
 
@@ -53,6 +53,9 @@ class AuthorDetailHeader extends ConsumerWidget {
                   slot: AuthorImageSlot.background,
                   hasImage: image.hasUserImage(AuthorImageSlot.background),
                   alignment: _bannerAlignment,
+                  borderRadius: const BorderRadius.vertical(
+                    top: Radius.circular(kTonalSurfaceRadius),
+                  ),
                   empty: ColoredBox(
                     color: cs.surfaceContainerHighest,
                     child: Icon(
@@ -75,6 +78,7 @@ class AuthorDetailHeader extends ConsumerWidget {
                       authorId: detail.id,
                       slot: AuthorImageSlot.avatar,
                       hasImage: image.hasUserImage(AuthorImageSlot.avatar),
+                      clipOval: true,
                       empty: ColoredBox(
                         color: cs.surfaceContainerHighest,
                         child: Icon(
@@ -100,8 +104,8 @@ class AuthorDetailHeader extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
-                _AuthorNameRow(detail: detail),
-                SizedBox(height: theme.spacing.sm),
+                _AuthorIdentityBlock(detail: detail),
+                SizedBox(height: theme.spacing.md),
                 AuthorDetailLinks(detail: detail),
               ],
             ),
@@ -119,6 +123,8 @@ class _AuthorImageSlot extends ConsumerWidget {
     required this.hasImage,
     required this.empty,
     this.alignment = Alignment.center,
+    this.borderRadius,
+    this.clipOval = false,
   });
 
   final int authorId;
@@ -126,26 +132,45 @@ class _AuthorImageSlot extends ConsumerWidget {
   final bool hasImage;
   final Widget empty;
   final AlignmentGeometry alignment;
+  final BorderRadius? borderRadius;
+  final bool clipOval;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: () => unawaited(_pickAndSet(context, ref)),
-      onLongPress: hasImage
-          ? () => unawaited(_clear(context, ref))
-          : null,
-      child: Stack(
-        fit: StackFit.expand,
-        children: <Widget>[
-          empty,
-          if (hasImage)
-            AuthorImageView(
-              authorId: authorId,
-              slot: slot,
-              alignment: alignment,
-            ),
-        ],
+    final M3EColorScheme cs = M3ETheme.of(context).colorScheme;
+    final ShapeBorder? customBorder = clipOval
+        ? const CircleBorder()
+        : (borderRadius != null ? RoundedRectangleBorder(borderRadius: borderRadius!) : null);
+
+    Widget content = Stack(
+      fit: StackFit.expand,
+      children: <Widget>[
+        empty,
+        if (hasImage)
+          AuthorImageView(
+            authorId: authorId,
+            slot: slot,
+            alignment: alignment,
+          ),
+      ],
+    );
+
+    if (clipOval) {
+      content = ClipOval(child: content);
+    } else if (borderRadius != null) {
+      content = ClipRRect(borderRadius: borderRadius!, child: content);
+    }
+
+    return Material(
+      type: MaterialType.transparency,
+      child: InkWell(
+        onTap: () => unawaited(_pickAndSet(context, ref)),
+        onLongPress: hasImage
+            ? () => unawaited(_clear(context, ref))
+            : null,
+        customBorder: customBorder,
+        overlayColor: m3eStateLayerOverlay(cs.onSurface),
+        child: content,
       ),
     );
   }
@@ -209,9 +234,9 @@ class _AuthorAvatarRing extends StatelessWidget {
   }
 }
 
-/// 作者名 + 编辑按钮；打开自适应「编辑作者」对话框。
-class _AuthorNameRow extends ConsumerWidget {
-  const _AuthorNameRow({required this.detail});
+/// 显示名 + Verified badge + 编辑；无 Author alias。
+class _AuthorIdentityBlock extends ConsumerWidget {
+  const _AuthorIdentityBlock({required this.detail});
 
   final AuthorDetail detail;
 
@@ -231,7 +256,12 @@ class _AuthorNameRow extends ConsumerWidget {
         if (detail.verified) ...<Widget>[
           Tooltip(
             message: l10n.authorDetailVerified,
-            child: Icon(Symbols.verified, size: 22, color: cs.primary),
+            child: Icon(
+              Symbols.verified,
+              size: 22,
+              color: cs.primary,
+              semanticLabel: l10n.authorDetailVerified,
+            ),
           ),
           SizedBox(width: theme.spacing.xs),
         ],

@@ -4,12 +4,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hentai_library/features/comic_metadata/public/providers/comic_metadata_repository_providers.dart';
 import 'package:hentai_library/features/library_browse/presentation/author/views/author_detail/author_detail_body.dart';
+import 'package:hentai_library/features/library_browse/presentation/author/widgets/fanbox_brand_icon.dart';
 import 'package:hentai_library/features/comic_metadata/public/comic_metadata_entities.dart';
 import 'package:hentai_library/design-system/design_system.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:riverpod/misc.dart' show Override;
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:simple_icons/simple_icons.dart';
 
 import '../../../../../../../widgetbook/lab/theme/md3e_theme.dart';
 import '../../../../../../support/fakes/author_repository_test_fakes.dart';
@@ -146,12 +149,48 @@ void main() {
     expect(repo.deletedLinks, <(int, int)>[(1, 7)]);
   });
 
-  testWidgets('verified badge uses primary color', (WidgetTester tester) async {
+  testWidgets('verified badge uses primary color without alias rows', (
+    WidgetTester tester,
+  ) async {
     await _pumpBody(tester, _StubAuthorRepository());
 
     final Icon badge = tester.widget<Icon>(find.byIcon(Symbols.verified));
     final M3EThemeData theme = M3ETheme.of(tester.element(find.text('Alice')));
     expect(badge.color, theme.colorScheme.primary);
+    expect(find.textContaining('alias'), findsNothing);
+    expect(find.textContaining('别名'), findsNothing);
+  });
+
+  testWidgets('brand chips render for creative platforms', (
+    WidgetTester tester,
+  ) async {
+    final _StubAuthorRepository repo = _StubAuthorRepository()
+      ..links = <AuthorLink>[
+        (
+          id: 1,
+          platform: AuthorLinkPlatform.pixiv,
+          url: 'https://www.pixiv.net/users/42',
+          sortKey: 0,
+        ),
+        (
+          id: 2,
+          platform: AuthorLinkPlatform.fanbox,
+          url: 'https://alice.fanbox.cc/',
+          sortKey: 1,
+        ),
+        (
+          id: 3,
+          platform: AuthorLinkPlatform.other,
+          url: 'https://example.com/me',
+          sortKey: 2,
+        ),
+      ];
+    await _pumpBody(tester, repo);
+
+    expect(find.byIcon(SimpleIcons.pixiv), findsOneWidget);
+    expect(find.byType(FanboxBrandIcon), findsOneWidget);
+    expect(find.byIcon(LucideIcons.globe), findsOneWidget);
+    expect(find.byIcon(Symbols.verified), findsOneWidget);
   });
 
   testWidgets('link chip always shows M3E remove control', (

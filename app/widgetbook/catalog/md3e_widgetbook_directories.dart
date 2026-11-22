@@ -12,8 +12,10 @@ import 'package:hentai_library/features/reading_history/presentation/widgets/rea
 import 'package:hentai_library/features/comic/presentation/patterns/comic_detail/comic_detail_metadata_tags_section.dart';
 import 'package:hentai_library/shared/ui/shell/desktop_shell.dart';
 
+import '../hosts/md3e_author_detail_page_lab_host.dart';
 import '../hosts/md3e_home_page_lab_host.dart';
 import '../hosts/resource_metadata_media_preview.dart';
+import '../preview/md3e_author_detail_page_preview_data.dart';
 
 import 'package:hentai_library/features/comic_trash/presentation/views/trash/trash_purge_dialog.dart';
 
@@ -549,6 +551,25 @@ List<WidgetbookNode> buildMd3eWidgetbookDirectories() {
                   name: 'Responsive · viewport addon',
                   builder: (BuildContext context) => Md3eWidgetbookScope(
                     child: _md3eSeriesDetailPageKnobsPreview(context),
+                  ),
+                ),
+              ],
+            ),
+            WidgetbookComponent(
+              name: 'AuthorDetailLayout',
+              useCases: <WidgetbookUseCase>[
+                WidgetbookUseCase(
+                  name: 'Empty header',
+                  builder: (BuildContext context) => Md3eWidgetbookScope(
+                    child: AuthorDetailPageLabHost(
+                      detail: Md3eAuthorDetailPagePreviewData.emptyHeader(),
+                    ),
+                  ),
+                ),
+                WidgetbookUseCase(
+                  name: 'Brand chips · verified · viewport addon',
+                  builder: (BuildContext context) => const Md3eWidgetbookScope(
+                    child: AuthorDetailPageLabHost(),
                   ),
                 ),
               ],

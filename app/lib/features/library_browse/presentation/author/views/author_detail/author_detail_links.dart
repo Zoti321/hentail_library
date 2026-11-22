@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:hentai_library/l10n/app_localizations.dart';
 import 'package:hentai_library/shared/ui/l10n/app_localizations_x.dart';
 import 'package:hentai_library/features/library_browse/presentation/author/view_models/author_detail_notifier.dart';
+import 'package:hentai_library/features/library_browse/presentation/author/widgets/author_link_platform_icon.dart';
 import 'package:hentai_library/features/library_browse/presentation/providers/author_link_providers.dart';
 import 'package:hentai_library/features/comic_metadata/public/comic_metadata_entities.dart';
 import 'package:hentai_library/shared/ui/widgets/feedback/app_snackbar.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 
 /// Author link chip 列表：打开与删除；添加/改名走「编辑作者」对话框。
@@ -62,7 +62,7 @@ class AuthorDetailLinks extends ConsumerWidget {
             child: M3EChip(
               label: _linkChipLabel(l10n, link),
               type: M3EChipType.suggestion,
-              leading: Icon(_platformIcon(link.platform), size: 16),
+              leading: AuthorLinkPlatformIcon(platform: link.platform),
               onPressed: () => _openLink(context, ref, link.url),
               onDeleted: () => _deleteLink(context, ref, link),
             ),
@@ -70,17 +70,6 @@ class AuthorDetailLinks extends ConsumerWidget {
       ],
     );
   }
-}
-
-IconData _platformIcon(AuthorLinkPlatform platform) {
-  return switch (platform) {
-    AuthorLinkPlatform.pixiv => LucideIcons.palette,
-    AuthorLinkPlatform.x => LucideIcons.x,
-    AuthorLinkPlatform.patreon => LucideIcons.heart,
-    AuthorLinkPlatform.fanbox => LucideIcons.brush,
-    AuthorLinkPlatform.discord => LucideIcons.messageCircle,
-    AuthorLinkPlatform.other => LucideIcons.globe,
-  };
 }
 
 String _platformLabel(AppLocalizations l10n, AuthorLinkPlatform platform) {
