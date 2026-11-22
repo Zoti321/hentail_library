@@ -45,6 +45,7 @@ Widget buildSeriesMemberCardSlot(SeriesMemberCardArgs args, Widget child) {
       pageCount: args.pageCount ?? 0,
       path: args.path,
       tagNames: const <String>[],
+      searchSnippet: null,
     ),
     child: child,
   );

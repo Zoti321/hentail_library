@@ -66,15 +66,60 @@ pub async fn fetch_comics_browse_page(
     grouping: ComicGrouping,
     sort: ComicSortOptionDto,
 ) -> Result<PagedComicBrowseResultDto, HentaiError> {
+    let query = filter.query.clone();
+    let has_facets = comic_filter_has_active_facets(&filter);
     let page = fetch_comics_page_ids(request, filter, grouping, sort).await?;
     let db = connection()?;
-    let items = load_comics_browse_ordered(&db, page.comic_ids).await?;
+    let mut items = load_comics_browse_ordered(&db, page.comic_ids.clone()).await?;
+    if let Some(ref q) = query {
+        if !q.trim().is_empty() {
+            let snippets =
+                crate::search::comic_snippets_for_ids(&db, &page.comic_ids, q).await?;
+            for item in &mut items {
+                item.search_snippet = snippets.get(&item.comic_id).cloned();
+            }
+        }
+    }
+    let suggestions = if page.total_count == 0 {
+        if let Some(ref q) = query {
+            if !q.trim().is_empty() {
+                crate::search::suggest_comic_browse_relaxations(&db, q, has_facets).await?
+            } else {
+                vec![]
+            }
+        } else {
+            vec![]
+        }
+    } else {
+        vec![]
+    };
     Ok(PagedComicBrowseResultDto {
         items,
         total_count: page.total_count,
         page: page.page,
         page_size: page.page_size,
+        suggestions,
     })
+}
+
+fn comic_filter_has_active_facets(filter: &ComicFilterDto) -> bool {
+    !filter.resource_types.is_empty()
+        || !filter.content_ratings.is_empty()
+        || !filter.tags_all.is_empty()
+        || !filter.tags_any.is_empty()
+        || !filter.tags_exclude.is_empty()
+        || !filter.authors_all.is_empty()
+        || !filter.authors_any.is_empty()
+        || !filter.authors_exclude.is_empty()
+        || !filter.languages.is_empty()
+        || !filter.parodies_all.is_empty()
+        || !filter.parodies_any.is_empty()
+        || !filter.parodies_exclude.is_empty()
+        || !filter.characters_all.is_empty()
+        || !filter.characters_any.is_empty()
+        || !filter.characters_exclude.is_empty()
+        || filter.needs_metadata_only
+        || !filter.show_r18
 }
 
 struct ComicsPageIds {
@@ -626,6 +671,7 @@ async fn load_comics_browse_ordered(
             title: meta.title.clone(),
             page_count: meta.page_count,
             tag_names,
+            search_snippet: None,
         });
     }
     Ok(result)

@@ -24,7 +24,15 @@ abstract class SeriesRepository {
   /// 库浏览列表瘦投影（不传成员 items）。
   ///
   /// record 形状被壳的 `SeriesBrowseViewObject` typedef 镜像（ADR-0040）。
-  Future<PagedResult<({String id, String name, int volumeCount})>>
+  Future<
+    ({
+      PagedResult<
+        ({String id, String name, int volumeCount, String? searchSnippet})
+      >
+      page,
+      List<({String kind, String label, String? replacementQuery})> suggestions,
+    })
+  >
   fetchBrowsePage({
     required PageRequest request,
     required LibrarySeriesFilter filter,

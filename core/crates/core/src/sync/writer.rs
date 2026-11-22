@@ -109,6 +109,7 @@ pub(crate) async fn apply_scan_replace_plan_in(
     normalize_reading_history_titles(txn).await?;
     purge_expired_reading_histories(txn).await?;
     rebuild_series_from_comics(txn, Some(library_id)).await?;
+    crate::search::upsert_series_search_docs_for_library(txn, Some(library_id)).await?;
     Ok(())
 }
 
@@ -144,6 +145,15 @@ pub async fn clear_comics_for_library(
             .exec(db)
             .await
             .map_err(|e| map_db_err(&e))?;
+        db.execute(Statement::from_sql_and_values(
+            sea_orm::DatabaseBackend::Sqlite,
+            "DELETE FROM series_search_doc WHERE library_id = ?",
+            [sea_orm::Value::String(Some(Box::new(
+                library_id.to_string(),
+            )))],
+        ))
+        .await
+        .map_err(|e| map_db_err(&e))?;
         return Ok(0);
     }
     let txn = db.begin().await.map_err(|e| map_db_err(&e))?;
@@ -151,6 +161,15 @@ pub async fn clear_comics_for_library(
     txn.execute(Statement::from_sql_and_values(
         sea_orm::DatabaseBackend::Sqlite,
         "DELETE FROM series WHERE library_id = ?",
+        [sea_orm::Value::String(Some(Box::new(
+            library_id.to_string(),
+        )))],
+    ))
+    .await
+    .map_err(|e| map_db_err(&e))?;
+    txn.execute(Statement::from_sql_and_values(
+        sea_orm::DatabaseBackend::Sqlite,
+        "DELETE FROM series_search_doc WHERE library_id = ?",
         [sea_orm::Value::String(Some(Box::new(
             library_id.to_string(),
         )))],

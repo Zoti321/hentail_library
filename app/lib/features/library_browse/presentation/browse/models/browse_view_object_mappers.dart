@@ -65,5 +65,6 @@ ComicBrowseViewObject comicBrowseViewObjectFromComic(Comic comic) {
     pageCount: comic.pageCount,
     path: comic.path,
     tagNames: _topNaturalTagNames(comic),
+    searchSnippet: null,
   );
 }

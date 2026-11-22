@@ -245,7 +245,9 @@ _Avoid_: fuzzy/full-text search engine, pinyin catalog index.
 **Smart facet match**: Default-enabled application preference improving metadata-form candidate order, never auto-selecting or inventing names. Author signals use whole dictionary names as case-insensitive substrings in title, filename without extension and relative parent path segments; independent matching sources raise rank, identical title/filename count once, and brackets are not specially parsed. Other name facets use attachments of sibling Comics in the same non-root Folder series. Signal matches precede attachment count and show their source; the toggle lives in Settings only.
 _Avoid_: automatic tagging, suggested values written without selection.
 
-**Comic catalog query**: Shared Library/search query: Dart assembles filter intent; core owns SQL predicates and typed facet helpers.
+**Comic catalog query**: Shared Library/search query: Dart assembles filter intent; core owns SQL predicates and typed facet helpers. Browse keyword uses FTS5 search documents (ADR-0068), not title-only `LIKE`.
+
+**Search document**: Per-Comic / per-Series SQLite row feeding an FTS5 trigram index (title/name, authors, tags, characters, parodies, description or folder text). Maintained on Library sync and metadata writes; browse keyword MATCH filters candidates before facet AND and user sort (ADR-0068).
 _Avoid_: duplicate Flutter WHERE implementation, in-memory matches.
 
 **Language**: A single Comic text-language value, canonically Chinese, Japanese, English, Korean, Spanish or Other; absence means unknown. Localize known names for display and preserve unrecognized imported values; unrelated to interface locale. ADR-0057.

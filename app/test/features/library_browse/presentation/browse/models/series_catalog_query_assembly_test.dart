@@ -22,5 +22,13 @@ void main() {
       );
       expect(filter.query, isNull);
     });
+
+    test('buildListFilter keeps plus/comma delimiters in query', () {
+      final LibrarySeriesFilter filter = assembly.buildListFilter(
+        ageRestriction: LibraryAgeRestrictionFilter.unrestricted,
+        keyword: '  a+b,c  ',
+      );
+      expect(filter.query, 'a+b,c');
+    });
   });
 }

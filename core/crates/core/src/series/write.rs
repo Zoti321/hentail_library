@@ -32,6 +32,7 @@ pub(crate) async fn refresh_series_name_from_folder(
     active.name_sort_key = Set(compute_sort_key(&merged_name));
     active.name = Set(merged_name);
     active.update(&txn).await.map_err(|e| map_db_err(&e))?;
+    crate::search::upsert_series_search_doc(&txn, series_id).await?;
     txn.commit().await.map_err(|e| map_db_err(&e))?;
     crate::revision::notify_committed();
     Ok(())
@@ -125,6 +126,7 @@ pub async fn update_series_user_meta(
         apply_series_lock(&mut active, field, true);
     }
     active.update(&db).await.map_err(|e| map_db_err(&e))?;
+    crate::search::upsert_series_search_doc(&db, series_id).await?;
     crate::revision::notify_committed();
     Ok(())
 }

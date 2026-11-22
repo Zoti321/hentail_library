@@ -55,18 +55,28 @@ class _CountingSeriesRepo implements SeriesRepository {
   }
 
   @override
-  Future<PagedResult<SeriesBrowseViewObject>> fetchBrowsePage({
+  Future<
+    ({
+      PagedResult<SeriesBrowseViewObject> page,
+      List<({String kind, String label, String? replacementQuery})> suggestions,
+    })
+  >
+  fetchBrowsePage({
     required PageRequest request,
     required LibrarySeriesFilter filter,
     required LibrarySeriesGrouping grouping,
     required LibrarySeriesSortOption sortOption,
   }) async {
     fetchCount++;
-    return PagedResult<SeriesBrowseViewObject>(
-      items: const <SeriesBrowseViewObject>[],
-      page: request.page,
-      pageSize: request.pageSize,
-      totalCount: 0,
+    return (
+      page: PagedResult<SeriesBrowseViewObject>(
+        items: const <SeriesBrowseViewObject>[],
+        page: request.page,
+        pageSize: request.pageSize,
+        totalCount: 0,
+      ),
+      suggestions:
+          const <({String kind, String label, String? replacementQuery})>[],
     );
   }
 

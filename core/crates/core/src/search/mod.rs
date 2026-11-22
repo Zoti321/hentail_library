@@ -1,0 +1,18 @@
+//! Catalog FTS5 search documents (Comic / Series browse keyword).
+
+mod match_query;
+mod maintain;
+mod snippet;
+mod suggest;
+
+pub use match_query::{build_fts_match_query, escape_fts_token};
+pub use maintain::{
+    delete_comic_search_docs, delete_series_search_docs, refresh_comic_search_doc_by_id,
+    refresh_search_docs_for_comic_ids, refresh_series_search_docs_for_comic,
+    reindex_all_search_docs, upsert_comic_search_doc, upsert_comic_search_docs_from_dtos,
+    upsert_series_search_doc, upsert_series_search_docs_for_library,
+};
+pub use snippet::{comic_snippets_for_ids, series_snippets_for_ids};
+pub use suggest::{
+    suggest_comic_browse_relaxations, suggest_series_browse_relaxations, SearchRelaxSuggestionDto,
+};

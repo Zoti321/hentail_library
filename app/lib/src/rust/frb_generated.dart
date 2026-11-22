@@ -7317,14 +7317,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ComicBrowseItemDto dco_decode_comic_browse_item_dto(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 5)
-      throw Exception('unexpected arr length: expect 5 but see ${arr.length}');
+    if (arr.length != 6)
+      throw Exception('unexpected arr length: expect 6 but see ${arr.length}');
     return ComicBrowseItemDto(
       comicId: dco_decode_String(arr[0]),
       path: dco_decode_String(arr[1]),
       title: dco_decode_String(arr[2]),
       pageCount: dco_decode_i_32(arr[3]),
       tagNames: dco_decode_list_String(arr[4]),
+      searchSnippet: dco_decode_opt_String(arr[5]),
     );
   }
 
@@ -8127,6 +8128,16 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  List<SearchRelaxSuggestionDto> dco_decode_list_search_relax_suggestion_dto(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>)
+        .map(dco_decode_search_relax_suggestion_dto)
+        .toList();
+  }
+
+  @protected
   List<SeriesBrowseItemDto> dco_decode_list_series_browse_item_dto(
     dynamic raw,
   ) {
@@ -8484,13 +8495,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 4)
-      throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
+    if (arr.length != 5)
+      throw Exception('unexpected arr length: expect 5 but see ${arr.length}');
     return PagedComicBrowseResultDto(
       items: dco_decode_list_comic_browse_item_dto(arr[0]),
       totalCount: dco_decode_i_64(arr[1]),
       page: dco_decode_i_32(arr[2]),
       pageSize: dco_decode_i_32(arr[3]),
+      suggestions: dco_decode_list_search_relax_suggestion_dto(arr[4]),
     );
   }
 
@@ -8542,13 +8554,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 4)
-      throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
+    if (arr.length != 5)
+      throw Exception('unexpected arr length: expect 5 but see ${arr.length}');
     return PagedSeriesBrowseResultDto(
       items: dco_decode_list_series_browse_item_dto(arr[0]),
       totalCount: dco_decode_i_64(arr[1]),
       page: dco_decode_i_32(arr[2]),
       pageSize: dco_decode_i_32(arr[3]),
+      suggestions: dco_decode_list_search_relax_suggestion_dto(arr[4]),
     );
   }
 
@@ -8831,15 +8844,29 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  SeriesBrowseItemDto dco_decode_series_browse_item_dto(dynamic raw) {
+  SearchRelaxSuggestionDto dco_decode_search_relax_suggestion_dto(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
     if (arr.length != 3)
       throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
+    return SearchRelaxSuggestionDto(
+      kind: dco_decode_String(arr[0]),
+      label: dco_decode_String(arr[1]),
+      replacementQuery: dco_decode_opt_String(arr[2]),
+    );
+  }
+
+  @protected
+  SeriesBrowseItemDto dco_decode_series_browse_item_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 4)
+      throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
     return SeriesBrowseItemDto(
       seriesId: dco_decode_String(arr[0]),
       name: dco_decode_String(arr[1]),
       volumeCount: dco_decode_i_32(arr[2]),
+      searchSnippet: dco_decode_opt_String(arr[3]),
     );
   }
 
@@ -9894,12 +9921,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_title = sse_decode_String(deserializer);
     var var_pageCount = sse_decode_i_32(deserializer);
     var var_tagNames = sse_decode_list_String(deserializer);
+    var var_searchSnippet = sse_decode_opt_String(deserializer);
     return ComicBrowseItemDto(
       comicId: var_comicId,
       path: var_path,
       title: var_title,
       pageCount: var_pageCount,
       tagNames: var_tagNames,
+      searchSnippet: var_searchSnippet,
     );
   }
 
@@ -11002,6 +11031,20 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  List<SearchRelaxSuggestionDto> sse_decode_list_search_relax_suggestion_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <SearchRelaxSuggestionDto>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_search_relax_suggestion_dto(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
   List<SeriesBrowseItemDto> sse_decode_list_series_browse_item_dto(
     SseDeserializer deserializer,
   ) {
@@ -11518,11 +11561,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_totalCount = sse_decode_i_64(deserializer);
     var var_page = sse_decode_i_32(deserializer);
     var var_pageSize = sse_decode_i_32(deserializer);
+    var var_suggestions = sse_decode_list_search_relax_suggestion_dto(
+      deserializer,
+    );
     return PagedComicBrowseResultDto(
       items: var_items,
       totalCount: var_totalCount,
       page: var_page,
       pageSize: var_pageSize,
+      suggestions: var_suggestions,
     );
   }
 
@@ -11586,11 +11633,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_totalCount = sse_decode_i_64(deserializer);
     var var_page = sse_decode_i_32(deserializer);
     var var_pageSize = sse_decode_i_32(deserializer);
+    var var_suggestions = sse_decode_list_search_relax_suggestion_dto(
+      deserializer,
+    );
     return PagedSeriesBrowseResultDto(
       items: var_items,
       totalCount: var_totalCount,
       page: var_page,
       pageSize: var_pageSize,
+      suggestions: var_suggestions,
     );
   }
 
@@ -11919,6 +11970,21 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  SearchRelaxSuggestionDto sse_decode_search_relax_suggestion_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_kind = sse_decode_String(deserializer);
+    var var_label = sse_decode_String(deserializer);
+    var var_replacementQuery = sse_decode_opt_String(deserializer);
+    return SearchRelaxSuggestionDto(
+      kind: var_kind,
+      label: var_label,
+      replacementQuery: var_replacementQuery,
+    );
+  }
+
+  @protected
   SeriesBrowseItemDto sse_decode_series_browse_item_dto(
     SseDeserializer deserializer,
   ) {
@@ -11926,10 +11992,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_seriesId = sse_decode_String(deserializer);
     var var_name = sse_decode_String(deserializer);
     var var_volumeCount = sse_decode_i_32(deserializer);
+    var var_searchSnippet = sse_decode_opt_String(deserializer);
     return SeriesBrowseItemDto(
       seriesId: var_seriesId,
       name: var_name,
       volumeCount: var_volumeCount,
+      searchSnippet: var_searchSnippet,
     );
   }
 
@@ -13174,6 +13242,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_String(self.title, serializer);
     sse_encode_i_32(self.pageCount, serializer);
     sse_encode_list_String(self.tagNames, serializer);
+    sse_encode_opt_String(self.searchSnippet, serializer);
   }
 
   @protected
@@ -14062,6 +14131,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_list_search_relax_suggestion_dto(
+    List<SearchRelaxSuggestionDto> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_search_relax_suggestion_dto(item, serializer);
+    }
+  }
+
+  @protected
   void sse_encode_list_series_browse_item_dto(
     List<SeriesBrowseItemDto> self,
     SseSerializer serializer,
@@ -14541,6 +14622,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_i_64(self.totalCount, serializer);
     sse_encode_i_32(self.page, serializer);
     sse_encode_i_32(self.pageSize, serializer);
+    sse_encode_list_search_relax_suggestion_dto(self.suggestions, serializer);
   }
 
   @protected
@@ -14589,6 +14671,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_i_64(self.totalCount, serializer);
     sse_encode_i_32(self.page, serializer);
     sse_encode_i_32(self.pageSize, serializer);
+    sse_encode_list_search_relax_suggestion_dto(self.suggestions, serializer);
   }
 
   @protected
@@ -14839,6 +14922,17 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_search_relax_suggestion_dto(
+    SearchRelaxSuggestionDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.kind, serializer);
+    sse_encode_String(self.label, serializer);
+    sse_encode_opt_String(self.replacementQuery, serializer);
+  }
+
+  @protected
   void sse_encode_series_browse_item_dto(
     SeriesBrowseItemDto self,
     SseSerializer serializer,
@@ -14847,6 +14941,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_String(self.seriesId, serializer);
     sse_encode_String(self.name, serializer);
     sse_encode_i_32(self.volumeCount, serializer);
+    sse_encode_opt_String(self.searchSnippet, serializer);
   }
 
   @protected

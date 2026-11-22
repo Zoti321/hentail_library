@@ -74,6 +74,7 @@ class ComicCard extends StatelessWidget {
     required this.title,
     required this.cover,
     this.subtitle,
+    this.subtitleSpan,
     this.onTap,
     this.enabled = true,
     this.visualState,
@@ -88,6 +89,9 @@ class ComicCard extends StatelessWidget {
 
   final String title;
   final String? subtitle;
+
+  /// When set, painted instead of [subtitle] (e.g. FTS snippet marks).
+  final InlineSpan? subtitleSpan;
   final Widget cover;
   final VoidCallback? onTap;
 
@@ -180,7 +184,14 @@ class ComicCard extends StatelessWidget {
                 text: title,
                 style: comicCatalogTitleStyle(type, scheme),
               ),
-              if (subtitle != null)
+              if (subtitleSpan != null)
+                Text.rich(
+                  subtitleSpan!,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: comicCatalogSubtitleStyle(type, scheme),
+                )
+              else if (subtitle != null)
                 Text(
                   subtitle!,
                   maxLines: 1,

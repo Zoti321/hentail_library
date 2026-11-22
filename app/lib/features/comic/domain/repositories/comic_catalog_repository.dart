@@ -1,3 +1,4 @@
+import 'package:hentai_library/features/comic/domain/value_objects/browse_search_suggestion.dart';
 import 'package:hentai_library/features/comic/domain/value_objects/library_comic_grouping.dart';
 import 'package:hentai_library/features/comic/domain/value_objects/library_comic_filter.dart';
 import 'package:hentai_library/features/comic/domain/value_objects/library_comic_sort_option.dart';
@@ -20,15 +21,20 @@ abstract class ComicCatalogRepository {
   ///
   /// record 形状被壳的 `ComicBrowseViewObject` typedef 镜像（ADR-0040）。
   Future<
-    PagedResult<
-      ({
-        String comicId,
-        String title,
-        int pageCount,
-        String path,
-        List<String> tagNames,
-      })
-    >
+    ({
+      PagedResult<
+        ({
+          String comicId,
+          String title,
+          int pageCount,
+          String path,
+          List<String> tagNames,
+          String? searchSnippet,
+        })
+      >
+      page,
+      List<BrowseSearchSuggestion> suggestions,
+    })
   >
   fetchComicsBrowsePage({
     required PageRequest request,

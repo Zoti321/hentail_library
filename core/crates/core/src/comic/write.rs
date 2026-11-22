@@ -192,6 +192,8 @@ pub(crate) async fn update_comic_user_meta_in<C: ConnectionTrait>(
     if meta_touched {
         touch_comic(db, comic_id).await?;
         crate::resource_metadata::record_change_in(db, comic_id, writeback_before).await?;
+        crate::search::refresh_comic_search_doc_by_id(db, comic_id).await?;
+        crate::search::refresh_series_search_docs_for_comic(db, comic_id).await?;
     }
     Ok(())
 }

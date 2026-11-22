@@ -8,10 +8,10 @@ class LibraryQueryIntent {
     this.displayTarget = LibraryDisplayTarget.comics,
   });
 
-  /// Comics Tab 标题关键词（会话级，不落盘）。
+  /// Comics Tab 浏览关键词（标题或标签模糊；会话级，不落盘）。
   final String comicKeyword;
 
-  /// Series Tab 名称关键词（会话级，不落盘）。
+  /// Series Tab 浏览关键词（系列名或成员标签模糊；会话级，不落盘）。
   final String seriesKeyword;
 
   final LibraryDisplayTarget displayTarget;

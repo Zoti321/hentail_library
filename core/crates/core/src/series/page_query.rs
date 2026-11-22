@@ -86,6 +86,26 @@ fn user_sort_order_by(sort: &SeriesSortOptionDto) -> String {
     }
 }
 
+/// FTS5 MATCH against series_search_fts (name/authors/tags/characters/parodies/folder).
+fn push_series_browse_query_predicate(
+    parts: &mut Vec<String>,
+    values: &mut Vec<Value>,
+    query: &str,
+) {
+    let Some(match_q) = crate::search::build_fts_match_query(query) else {
+        return;
+    };
+    parts.push(
+        "s.series_id IN (\
+         SELECT d.series_id FROM series_search_doc d \
+         WHERE d.rowid IN (\
+           SELECT rowid FROM series_search_fts WHERE series_search_fts MATCH ?\
+         ))"
+            .to_string(),
+    );
+    push_sqlite_text(values, match_q);
+}
+
 fn build_where_clause(filter: &SeriesFilterDto, values: &mut Vec<Value>) -> String {
     let mut parts = vec![series_browsable_sql("s.series_id")];
     if let Some(library_id) = &filter.library_id {
@@ -110,8 +130,7 @@ fn build_where_clause(filter: &SeriesFilterDto, values: &mut Vec<Value>) -> Stri
         parts.push(format!("NOT {visible_r18_member}"));
     }
     if let Some(query) = &filter.query {
-        parts.push("lower(s.name) LIKE ?".to_string());
-        push_sqlite_text(values, format!("%{query}%"));
+        push_series_browse_query_predicate(&mut parts, values, query);
     }
     if let Some(status) = &filter.serialization_status {
         parts.push("s.serialization_status = ?".to_string());
@@ -220,7 +239,7 @@ mod tests {
     }
 
     #[test]
-    fn query_searches_name_only() {
+    fn query_uses_series_search_fts_match() {
         let query = build_ids_page_query(
             &SeriesFilterDto {
                 query: Some("alpha".to_string()),
@@ -232,12 +251,36 @@ mod tests {
             10,
             0,
         );
-        assert!(query.sql.contains("lower(s.name) LIKE ?"));
-        assert!(!query.sql.contains("folder_path) LIKE"));
+        assert!(query.sql.contains("series_search_fts MATCH ?"));
+        assert!(query.sql.contains("series_search_doc"));
+        assert!(!query.sql.contains("lower(s.name) LIKE"));
         assert_eq!(query.values.len(), 3);
         match &query.values[0] {
-            Value::String(Some(s)) => assert_eq!(s.as_str(), "%alpha%"),
-            other => panic!("expected query binding, got {other:?}"),
+            Value::String(Some(s)) => assert_eq!(s.as_str(), "\"alpha\""),
+            other => panic!("expected MATCH binding, got {other:?}"),
+        }
+    }
+
+    #[test]
+    fn query_splits_plus_and_comma_as_or_tokens() {
+        for raw in ["a+b", "a,b"] {
+            let query = build_ids_page_query(
+                &SeriesFilterDto {
+                    query: Some(raw.to_string()),
+                    ..Default::default()
+                },
+                &SeriesSortOptionDto::default(),
+                SeriesGrouping::None,
+                None,
+                10,
+                0,
+            );
+            assert!(query.sql.contains("series_search_fts MATCH ?"));
+            assert_eq!(query.values.len(), 3, "bindings for {raw}");
+            match &query.values[0] {
+                Value::String(Some(s)) => assert_eq!(s.as_str(), "\"a\" OR \"b\""),
+                other => panic!("expected OR MATCH for {raw}, got {other:?}"),
+            }
         }
     }
 }

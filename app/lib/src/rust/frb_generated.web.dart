@@ -538,6 +538,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  List<SearchRelaxSuggestionDto> dco_decode_list_search_relax_suggestion_dto(
+    dynamic raw,
+  );
+
+  @protected
   List<SeriesBrowseItemDto> dco_decode_list_series_browse_item_dto(dynamic raw);
 
   @protected
@@ -783,6 +788,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   ScanIntervalDto dco_decode_scan_interval_dto(dynamic raw);
+
+  @protected
+  SearchRelaxSuggestionDto dco_decode_search_relax_suggestion_dto(dynamic raw);
 
   @protected
   SeriesBrowseItemDto dco_decode_series_browse_item_dto(dynamic raw);
@@ -1524,6 +1532,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  List<SearchRelaxSuggestionDto> sse_decode_list_search_relax_suggestion_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   List<SeriesBrowseItemDto> sse_decode_list_series_browse_item_dto(
     SseDeserializer deserializer,
   );
@@ -1821,6 +1834,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   ScanIntervalDto sse_decode_scan_interval_dto(SseDeserializer deserializer);
+
+  @protected
+  SearchRelaxSuggestionDto sse_decode_search_relax_suggestion_dto(
+    SseDeserializer deserializer,
+  );
 
   @protected
   SeriesBrowseItemDto sse_decode_series_browse_item_dto(
@@ -2758,6 +2776,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_list_search_relax_suggestion_dto(
+    List<SearchRelaxSuggestionDto> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_list_series_browse_item_dto(
     List<SeriesBrowseItemDto> self,
     SseSerializer serializer,
@@ -3123,6 +3147,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_scan_interval_dto(
     ScanIntervalDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_search_relax_suggestion_dto(
+    SearchRelaxSuggestionDto self,
     SseSerializer serializer,
   );
 

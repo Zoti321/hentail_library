@@ -5,4 +5,5 @@ typedef ComicBrowseViewObject = ({
   int pageCount,
   String path,
   List<String> tagNames,
+  String? searchSnippet,
 });

@@ -259,6 +259,9 @@ pub struct ComicBrowseItemDto {
     pub page_count: i32,
     /// Natural-sorted Tag names, capped at 3 for list-card chips.
     pub tag_names: Vec<String>,
+    /// FTS hit snippet with `<<` / `>>` markers; `None` when no keyword query.
+    #[serde(default)]
+    pub search_snippet: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -267,6 +270,9 @@ pub struct PagedComicBrowseResultDto {
     pub total_count: i64,
     pub page: i32,
     pub page_size: i32,
+    /// Populated when `total_count == 0` and a keyword was provided.
+    #[serde(default)]
+    pub suggestions: Vec<crate::search::SearchRelaxSuggestionDto>,
 }
 
 #[must_use]

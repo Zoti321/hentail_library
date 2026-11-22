@@ -16,7 +16,7 @@ import 'sync.dart';
 part 'comic.freezed.dart';
 
 // These functions are ignored because they are not marked as `pub`: `map_bulk_patch`, `map_multi_value_op`, `map_multi_value_patch`, `map_published_at_patch`, `map_scalar_patch`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`
 
 void initDbFrb({required String appDataDir, required String dbFileName}) =>
     RustLib.instance.api.crateApiComicInitDbFrb(
@@ -200,6 +200,7 @@ class ComicBrowseItemDto {
   final String title;
   final int pageCount;
   final List<String> tagNames;
+  final String? searchSnippet;
 
   const ComicBrowseItemDto({
     required this.comicId,
@@ -207,6 +208,7 @@ class ComicBrowseItemDto {
     required this.title,
     required this.pageCount,
     required this.tagNames,
+    this.searchSnippet,
   });
 
   @override
@@ -215,7 +217,8 @@ class ComicBrowseItemDto {
       path.hashCode ^
       title.hashCode ^
       pageCount.hashCode ^
-      tagNames.hashCode;
+      tagNames.hashCode ^
+      searchSnippet.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -226,7 +229,8 @@ class ComicBrowseItemDto {
           path == other.path &&
           title == other.title &&
           pageCount == other.pageCount &&
-          tagNames == other.tagNames;
+          tagNames == other.tagNames &&
+          searchSnippet == other.searchSnippet;
 }
 
 class ComicDto {
@@ -592,17 +596,23 @@ class PagedComicBrowseResultDto {
   final PlatformInt64 totalCount;
   final int page;
   final int pageSize;
+  final List<SearchRelaxSuggestionDto> suggestions;
 
   const PagedComicBrowseResultDto({
     required this.items,
     required this.totalCount,
     required this.page,
     required this.pageSize,
+    required this.suggestions,
   });
 
   @override
   int get hashCode =>
-      items.hashCode ^ totalCount.hashCode ^ page.hashCode ^ pageSize.hashCode;
+      items.hashCode ^
+      totalCount.hashCode ^
+      page.hashCode ^
+      pageSize.hashCode ^
+      suggestions.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -612,7 +622,8 @@ class PagedComicBrowseResultDto {
           items == other.items &&
           totalCount == other.totalCount &&
           page == other.page &&
-          pageSize == other.pageSize;
+          pageSize == other.pageSize &&
+          suggestions == other.suggestions;
 }
 
 class PagedComicResultDto {
@@ -690,6 +701,31 @@ sealed class ScalarPatchFrbDto with _$ScalarPatchFrbDto {
   const factory ScalarPatchFrbDto.replace(String field0) =
       ScalarPatchFrbDto_Replace;
   const factory ScalarPatchFrbDto.clear() = ScalarPatchFrbDto_Clear;
+}
+
+class SearchRelaxSuggestionDto {
+  final String kind;
+  final String label;
+  final String? replacementQuery;
+
+  const SearchRelaxSuggestionDto({
+    required this.kind,
+    required this.label,
+    this.replacementQuery,
+  });
+
+  @override
+  int get hashCode =>
+      kind.hashCode ^ label.hashCode ^ replacementQuery.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is SearchRelaxSuggestionDto &&
+          runtimeType == other.runtimeType &&
+          kind == other.kind &&
+          label == other.label &&
+          replacementQuery == other.replacementQuery;
 }
 
 class SetComicMetaLocksFrbDto {

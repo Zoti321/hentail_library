@@ -59,6 +59,7 @@ async fn delete_comics_side_effects_batch(
     ))
     .await
     .map_err(|e| map_db_err(&e))?;
+    crate::search::delete_comic_search_docs(db, comic_ids).await?;
     db.execute(Statement::from_sql_and_values(
         sea_orm::DatabaseBackend::Sqlite,
         format!("DELETE FROM comics WHERE comic_id IN ({placeholders})"),
@@ -127,7 +128,8 @@ async fn upsert_single_comic(
     let last_updated_at = if changed { now } else { comic.last_updated_at };
     insert_comic_row(db, comic, created_at, last_updated_at).await?;
     insert_comic_meta_row(db, comic).await?;
-    replace_comic_junction_facets(db, comic).await
+    replace_comic_junction_facets(db, comic).await?;
+    crate::search::upsert_comic_search_doc(db, comic).await
 }
 
 async fn insert_comic_row(

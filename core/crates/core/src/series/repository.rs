@@ -61,6 +61,7 @@ pub struct SeriesBrowseItemDto {
     pub series_id: String,
     pub name: String,
     pub volume_count: i32,
+    pub search_snippet: Option<String>,
 }
 
 #[derive(Debug, Clone)]
@@ -69,6 +70,7 @@ pub struct PagedSeriesBrowseResultDto {
     pub total_count: i64,
     pub page: i32,
     pub page_size: i32,
+    pub suggestions: Vec<crate::search::SearchRelaxSuggestionDto>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -143,15 +145,44 @@ pub async fn fetch_series_browse_page(
     grouping: SeriesGrouping,
     sort: SeriesSortOptionDto,
 ) -> Result<PagedSeriesBrowseResultDto, HentaiError> {
+    let query = filter.query.clone();
+    let has_facets = series_filter_has_active_facets(&filter);
     let page = fetch_series_page_ids(request, filter, grouping, sort).await?;
     let db = connection()?;
-    let items = load_series_browse_by_ids(&db, page.series_ids).await?;
+    let mut items = load_series_browse_by_ids(&db, page.series_ids.clone()).await?;
+    if let Some(ref q) = query {
+        if !q.trim().is_empty() {
+            let snippets =
+                crate::search::series_snippets_for_ids(&db, &page.series_ids, q).await?;
+            for item in &mut items {
+                item.search_snippet = snippets.get(&item.series_id).cloned();
+            }
+        }
+    }
+    let suggestions = if page.total_count == 0 {
+        if let Some(ref q) = query {
+            if !q.trim().is_empty() {
+                crate::search::suggest_series_browse_relaxations(&db, q, has_facets).await?
+            } else {
+                vec![]
+            }
+        } else {
+            vec![]
+        }
+    } else {
+        vec![]
+    };
     Ok(PagedSeriesBrowseResultDto {
         items,
         total_count: page.total_count,
         page: page.page,
         page_size: page.page_size,
+        suggestions,
     })
+}
+
+fn series_filter_has_active_facets(filter: &SeriesFilterDto) -> bool {
+    filter.r18_only || !filter.show_r18 || filter.serialization_status.is_some()
 }
 
 struct SeriesPageIds {
@@ -920,6 +951,7 @@ async fn load_series_browse_by_ids(
                 series_id: row.series_id,
                 name: row.name,
                 volume_count: volume_counts.get(&id).copied().unwrap_or(0),
+                search_snippet: None,
             })
         })
         .collect())

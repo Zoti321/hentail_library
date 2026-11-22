@@ -319,6 +319,7 @@ pub struct SeriesBrowseItemDto {
     pub series_id: String,
     pub name: String,
     pub volume_count: i32,
+    pub search_snippet: Option<String>,
 }
 
 #[derive(Debug, Clone)]
@@ -327,6 +328,7 @@ pub struct PagedSeriesBrowseResultDto {
     pub total_count: i64,
     pub page: i32,
     pub page_size: i32,
+    pub suggestions: Vec<super::comic::SearchRelaxSuggestionDto>,
 }
 
 impl From<CoreSeriesBrowse> for SeriesBrowseItemDto {
@@ -335,6 +337,7 @@ impl From<CoreSeriesBrowse> for SeriesBrowseItemDto {
             series_id: value.series_id,
             name: value.name,
             volume_count: value.volume_count,
+            search_snippet: value.search_snippet,
         }
     }
 }
@@ -350,6 +353,11 @@ impl From<CorePagedSeriesBrowse> for PagedSeriesBrowseResultDto {
             total_count: value.total_count,
             page: value.page,
             page_size: value.page_size,
+            suggestions: value
+                .suggestions
+                .into_iter()
+                .map(super::comic::SearchRelaxSuggestionDto::from)
+                .collect(),
         }
     }
 }

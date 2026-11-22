@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:hentai_library/features/comic/domain/value_objects/browse_search_suggestion.dart';
 import 'package:hentai_library/features/library_browse/presentation/browse/models/series_browse_view_object.dart';
 import 'package:hentai_library/shared/domain/models/enums.dart';
 import 'package:hentai_library/shared/domain/models/value_objects/page_jump.dart';
@@ -64,7 +65,12 @@ class LibrarySeriesCatalogController extends _$LibrarySeriesCatalogController {
     );
 
     final String keyword = ref.read(libraryQueryIntentProvider).seriesKeyword;
-    final PagedResult<SeriesBrowseViewObject> page = await _fetchPage();
+    var suggestions = const <BrowseSearchSuggestion>[];
+    final PagedResult<SeriesBrowseViewObject> page = await _fetchPage(
+      onSuggestions: (List<BrowseSearchSuggestion> next) {
+        suggestions = next;
+      },
+    );
     final int tableTotalCount = await ref.read(seriesRepoProvider).countAll();
 
     return LibrarySeriesCatalogState(
@@ -78,10 +84,14 @@ class LibrarySeriesCatalogController extends _$LibrarySeriesCatalogController {
       filterQuery: keyword,
       isSeriesTableEmpty:
           revisionState.hasReceivedFirstEmit && tableTotalCount == 0,
+      suggestions: suggestions,
     );
   }
 
-  Future<PagedResult<SeriesBrowseViewObject>> _fetchPage() {
+  Future<PagedResult<SeriesBrowseViewObject>> _fetchPage({
+    required void Function(List<BrowseSearchSuggestion> suggestions)
+    onSuggestions,
+  }) {
     final LibrarySeriesFilter filter = ref.read(
       librarySeriesFiltersQueryProvider,
     );
@@ -94,14 +104,25 @@ class LibrarySeriesCatalogController extends _$LibrarySeriesCatalogController {
     final int pageSize = ref.read(librarySeriesTabPageSizeProvider);
     return _pagination.fetchPage<SeriesBrowseViewObject>(
       pageSize: pageSize,
-      fetch: (request) => ref
-          .read(seriesRepoProvider)
-          .fetchBrowsePage(
-            request: request,
-            filter: filter,
-            grouping: grouping,
-            sortOption: sortOption,
-          ),
+      fetch: (request) async {
+        final (:page, :suggestions) = await ref
+            .read(seriesRepoProvider)
+            .fetchBrowsePage(
+              request: request,
+              filter: filter,
+              grouping: grouping,
+              sortOption: sortOption,
+            );
+        onSuggestions(<BrowseSearchSuggestion>[
+          for (final s in suggestions)
+            BrowseSearchSuggestion(
+              kind: s.kind,
+              label: s.label,
+              replacementQuery: s.replacementQuery,
+            ),
+        ]);
+        return page;
+      },
     );
   }
 

@@ -79,13 +79,18 @@ pub async fn rebuild_series_from_comics<C: ConnectionTrait>(
             .collect()
     };
 
+    let mut removed_series_ids = Vec::new();
     for row in existing_rows {
         if !active_series_ids.contains(&row.series_id) {
+            removed_series_ids.push(row.series_id.clone());
             Series::delete_by_id(row.series_id)
                 .exec(db)
                 .await
                 .map_err(|e| crate::db::map_db_err(&e))?;
         }
+    }
+    if !removed_series_ids.is_empty() {
+        crate::search::delete_series_search_docs(db, &removed_series_ids).await?;
     }
 
     // Clear old memberships for comics we are about to rewrite so insert order

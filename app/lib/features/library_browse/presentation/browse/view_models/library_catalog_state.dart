@@ -1,3 +1,4 @@
+import 'package:hentai_library/features/comic/domain/value_objects/browse_search_suggestion.dart';
 import 'package:hentai_library/features/library_browse/presentation/browse/models/comic_browse_view_object.dart';
 import 'package:hentai_library/features/library_browse/presentation/browse/models/series_browse_view_object.dart';
 import 'package:hentai_library/shared/ui/catalog/pagination/library_pagination.dart';
@@ -11,6 +12,7 @@ class LibraryComicsCatalogState {
     required this.hasReceivedFirstEmit,
     required this.isComicTableEmpty,
     this.showPagination = true,
+    this.suggestions = const <BrowseSearchSuggestion>[],
   });
 
   final List<ComicBrowseViewObject> items;
@@ -19,6 +21,7 @@ class LibraryComicsCatalogState {
   final bool hasReceivedFirstEmit;
   final bool isComicTableEmpty;
   final bool showPagination;
+  final List<BrowseSearchSuggestion> suggestions;
 
   int get displayedCount => pagination.totalCount;
 }
@@ -31,6 +34,7 @@ class LibrarySeriesCatalogState {
     required this.filterQuery,
     required this.isSeriesTableEmpty,
     this.showPagination = true,
+    this.suggestions = const <BrowseSearchSuggestion>[],
   });
 
   final List<SeriesBrowseViewObject> items;
@@ -38,6 +42,7 @@ class LibrarySeriesCatalogState {
   final String filterQuery;
   final bool isSeriesTableEmpty;
   final bool showPagination;
+  final List<BrowseSearchSuggestion> suggestions;
 
   int get displayedCount => pagination.totalCount;
 }

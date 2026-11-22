@@ -456,6 +456,7 @@ async fn delete_named_facet_by_names_locked(
         .map(|name| Value::String(Some(Box::new(name))))
         .collect::<Vec<_>>();
     let captured = capture_facet_writeback(&txn, facet, &placeholders, values.clone()).await?;
+    let comic_ids: Vec<String> = captured.iter().map(|(id, _)| id.clone()).collect();
     txn.execute(Statement::from_sql_and_values(
         sea_orm::DatabaseBackend::Sqlite,
         format!("DELETE FROM {dict} WHERE name IN ({placeholders})"),
@@ -464,6 +465,7 @@ async fn delete_named_facet_by_names_locked(
     .await
     .map_err(|e| map_db_err(&e))?;
     crate::resource_metadata::record_affected_in(&txn, captured).await?;
+    crate::search::refresh_search_docs_for_comic_ids(&txn, &comic_ids).await?;
     txn.commit().await.map_err(|e| map_db_err(&e))?;
     crate::revision::notify_committed();
     Ok(())
@@ -487,6 +489,7 @@ async fn rename_named_facet_name_locked(
     let dict = facet.dict_table();
     let name_col = facet.junction_name_column();
     let captured = capture_facet_writeback(&txn, facet, "?", vec![old_name.into()]).await?;
+    let comic_ids: Vec<String> = captured.iter().map(|(id, _)| id.clone()).collect();
 
     txn.execute(Statement::from_sql_and_values(
         sea_orm::DatabaseBackend::Sqlite,
@@ -518,6 +521,7 @@ async fn rename_named_facet_name_locked(
     .map_err(|e| map_db_err(&e))?;
 
     crate::resource_metadata::record_affected_in(&txn, captured).await?;
+    crate::search::refresh_search_docs_for_comic_ids(&txn, &comic_ids).await?;
     txn.commit().await.map_err(|e| map_db_err(&e))?;
     crate::revision::notify_committed();
     Ok(())
@@ -551,6 +555,7 @@ async fn merge_named_facet_name_locked(
     let dict = facet.dict_table();
     let name_col = facet.junction_name_column();
     let captured = capture_facet_writeback(&txn, facet, "?", vec![source.into()]).await?;
+    let comic_ids: Vec<String> = captured.iter().map(|(id, _)| id.clone()).collect();
 
     for (name, label) in [(source, "源名称"), (target, "目标名称")] {
         let rows = txn
@@ -596,6 +601,7 @@ async fn merge_named_facet_name_locked(
     .await
     .map_err(|e| map_db_err(&e))?;
     crate::resource_metadata::record_affected_in(&txn, captured).await?;
+    crate::search::refresh_search_docs_for_comic_ids(&txn, &comic_ids).await?;
     txn.commit().await.map_err(|e| map_db_err(&e))?;
     crate::revision::notify_committed();
     Ok(())

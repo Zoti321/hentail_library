@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:hentai_library/features/series/public/l10n/series_l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:hentai_library/design-system/design_system.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hentai_library/l10n/app_localizations.dart';
 import 'package:hentai_library/shared/ui/l10n/app_localizations_x.dart';
+import 'package:hentai_library/features/comic/domain/value_objects/browse_search_suggestion.dart';
 import 'package:hentai_library/features/library_browse/presentation/browse/models/comic_browse_view_object.dart';
 import 'package:hentai_library/features/library_browse/presentation/browse/models/series_browse_view_object.dart';
 import 'package:hentai_library/features/series/public/ui/series_card_actions.dart';
@@ -20,6 +23,7 @@ import 'package:hentai_library/features/library_browse/presentation/browse/view_
 import 'package:hentai_library/shared/ui/catalog/selection/catalog_selection_notifier.dart';
 import 'package:hentai_library/features/library_browse/presentation/browse/views/library/library_filter_sort_sheet.dart';
 import 'package:hentai_library/features/library_browse/presentation/browse/views/library/library_overflow_entries.dart';
+import 'package:hentai_library/features/library_browse/presentation/browse/views/library/search_snippet_spans.dart';
 import 'package:hentai_library/shared/ui/catalog/selection/library_selection_header.dart';
 import 'package:hentai_library/features/comic/public/providers/comic_cover_providers.dart';
 import 'package:hentai_library/features/comic/public/providers/comic_detail_providers.dart';
@@ -590,6 +594,9 @@ abstract final class _LibraryCatalogSlivers {
               title: comicsCatalog.isComicTableEmpty
                   ? l10n.libraryEmptyTitle
                   : l10n.libraryNoMatchTitle,
+              suggestions: comicsCatalog.isComicTableEmpty
+                  ? const <BrowseSearchSuggestion>[]
+                  : comicsCatalog.suggestions,
             ),
           ];
         }
@@ -605,6 +612,7 @@ abstract final class _LibraryCatalogSlivers {
                   enabled: !librarySelection,
                   child: ComicListItem(
                     title: comic.title,
+                    author: plainSearchSnippet(comic.searchSnippet),
                     pageLabel: l10n.comicDetailPageCount(comic.pageCount),
                     tagLabels: comic.tagNames,
                     cover: ComicCoverContent(
@@ -635,13 +643,27 @@ abstract final class _LibraryCatalogSlivers {
             itemBuilder:
                 (BuildContext context, int index, CatalogGridLayout _) {
                   final ComicBrowseViewObject comic = comics[index];
+                  final TextStyle subStyle = Theme.of(context)
+                      .textTheme
+                      .bodySmall!;
+                  final InlineSpan? snippetSpan = searchSnippetSpans(
+                    comic.searchSnippet,
+                    baseStyle: subStyle,
+                    markStyle: subStyle.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: Theme.of(context).colorScheme.primary,
+                    ),
+                  );
                   return ComicCardActions.fromBrowse(
                     key: ValueKey<String>(comic.comicId),
                     item: comic,
                     enabled: !librarySelection,
                     child: ComicCard(
                       title: comic.title,
-                      subtitle: l10n.comicDetailPageCount(comic.pageCount),
+                      subtitle: snippetSpan == null
+                          ? l10n.comicDetailPageCount(comic.pageCount)
+                          : null,
+                      subtitleSpan: snippetSpan,
                       cover: ComicCoverContent(
                         comicId: comic.comicId,
                         gridIndex: index,
@@ -672,6 +694,9 @@ abstract final class _LibraryCatalogSlivers {
               title: seriesCatalog.isSeriesTableEmpty
                   ? l10n.librarySeriesEmptyTitle
                   : l10n.libraryNoMatchTitle,
+              suggestions: seriesCatalog.isSeriesTableEmpty
+                  ? const <BrowseSearchSuggestion>[]
+                  : seriesCatalog.suggestions,
             ),
           ];
         }
@@ -687,6 +712,7 @@ abstract final class _LibraryCatalogSlivers {
                   enabled: !librarySelection,
                   child: ComicListItem(
                     title: s.name,
+                    author: plainSearchSnippet(s.searchSnippet),
                     pageLabel: context.l10n.seriesVolumeCountLabel(
                       s.volumeCount,
                     ),
@@ -710,15 +736,27 @@ abstract final class _LibraryCatalogSlivers {
             itemBuilder:
                 (BuildContext context, int index, CatalogGridLayout _) {
                   final SeriesBrowseViewObject s = series[index];
+                  final TextStyle subStyle = Theme.of(context)
+                      .textTheme
+                      .bodySmall!;
+                  final InlineSpan? snippetSpan = searchSnippetSpans(
+                    s.searchSnippet,
+                    baseStyle: subStyle,
+                    markStyle: subStyle.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: Theme.of(context).colorScheme.primary,
+                    ),
+                  );
                   return SeriesCardActions.fromBrowse(
                     key: ValueKey<String>('library-series-${s.id}'),
                     item: (seriesId: s.id, name: s.name),
                     enabled: !librarySelection,
                     child: ComicCard(
                       title: s.name,
-                      subtitle: context.l10n.seriesVolumeCountLabel(
-                        s.volumeCount,
-                      ),
+                      subtitle: snippetSpan == null
+                          ? context.l10n.seriesVolumeCountLabel(s.volumeCount)
+                          : null,
+                      subtitleSpan: snippetSpan,
                       cover: SeriesCoverContent(
                         seriesId: s.id,
                         gridIndex: index,
@@ -748,23 +786,59 @@ class _LibraryLoadingSliver extends StatelessWidget {
   }
 }
 
-class _LibraryEmptySliver extends StatelessWidget {
-  const _LibraryEmptySliver({required this.title});
+class _LibraryEmptySliver extends ConsumerWidget {
+  const _LibraryEmptySliver({
+    required this.title,
+    this.suggestions = const <BrowseSearchSuggestion>[],
+  });
 
   final String title;
+  final List<BrowseSearchSuggestion> suggestions;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final ColorScheme scheme = Theme.of(context).colorScheme;
     return SliverToBoxAdapter(
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 64),
-        child: Center(
-          child: Text(
-            title,
-            style: TextStyle(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
+        padding: const EdgeInsets.symmetric(vertical: 64, horizontal: 24),
+        child: Column(
+          children: <Widget>[
+            Text(
+              title,
+              textAlign: TextAlign.center,
+              style: TextStyle(color: scheme.onSurfaceVariant),
             ),
-          ),
+            if (suggestions.isNotEmpty) ...<Widget>[
+              const SizedBox(height: 16),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                alignment: WrapAlignment.center,
+                children: <Widget>[
+                  for (final BrowseSearchSuggestion s in suggestions)
+                    ActionChip(
+                      label: Text(s.label),
+                      onPressed: () {
+                        if (s.kind == 'clear_facets') {
+                          unawaited(
+                            ref
+                                .read(libraryPageFacadeProvider.notifier)
+                                .resetFilters(clearKeyword: false),
+                          );
+                          return;
+                        }
+                        final String? next = s.replacementQuery;
+                        if (next != null) {
+                          ref
+                              .read(libraryPageFacadeProvider.notifier)
+                              .commitKeyword(next);
+                        }
+                      },
+                    ),
+                ],
+              ),
+            ],
+          ],
         ),
       ),
     );

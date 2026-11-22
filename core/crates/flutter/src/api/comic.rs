@@ -250,6 +250,24 @@ pub struct ComicBrowseItemDto {
     pub title: String,
     pub page_count: i32,
     pub tag_names: Vec<String>,
+    pub search_snippet: Option<String>,
+}
+
+#[derive(Debug, Clone)]
+pub struct SearchRelaxSuggestionDto {
+    pub kind: String,
+    pub label: String,
+    pub replacement_query: Option<String>,
+}
+
+impl From<hentai_core::SearchRelaxSuggestionDto> for SearchRelaxSuggestionDto {
+    fn from(value: hentai_core::SearchRelaxSuggestionDto) -> Self {
+        Self {
+            kind: value.kind,
+            label: value.label,
+            replacement_query: value.replacement_query,
+        }
+    }
 }
 
 #[derive(Debug, Clone)]
@@ -258,6 +276,7 @@ pub struct PagedComicBrowseResultDto {
     pub total_count: i64,
     pub page: i32,
     pub page_size: i32,
+    pub suggestions: Vec<SearchRelaxSuggestionDto>,
 }
 
 impl From<hentai_core::ComicBrowseItemDto> for ComicBrowseItemDto {
@@ -268,6 +287,7 @@ impl From<hentai_core::ComicBrowseItemDto> for ComicBrowseItemDto {
             title: value.title,
             page_count: value.page_count,
             tag_names: value.tag_names,
+            search_snippet: value.search_snippet,
         }
     }
 }
@@ -283,6 +303,11 @@ impl From<hentai_core::PagedComicBrowseResultDto> for PagedComicBrowseResultDto 
             total_count: value.total_count,
             page: value.page,
             page_size: value.page_size,
+            suggestions: value
+                .suggestions
+                .into_iter()
+                .map(SearchRelaxSuggestionDto::from)
+                .collect(),
         }
     }
 }

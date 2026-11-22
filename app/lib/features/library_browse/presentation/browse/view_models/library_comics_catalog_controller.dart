@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:hentai_library/features/comic/domain/value_objects/browse_search_suggestion.dart';
 import 'package:hentai_library/features/comic/public.dart';
 import 'package:hentai_library/features/library_admin/public.dart';
 import 'package:hentai_library/features/library_browse/domain/browse/library_comic_browse_preferences.dart';
@@ -64,7 +65,12 @@ class LibraryComicsCatalogController extends _$LibraryComicsCatalogController {
     }
 
     final String keyword = ref.read(libraryQueryIntentProvider).comicKeyword;
-    final PagedResult<ComicBrowseViewObject> page = await _fetchPage();
+    var suggestions = const <BrowseSearchSuggestion>[];
+    final PagedResult<ComicBrowseViewObject> page = await _fetchPage(
+      onSuggestions: (List<BrowseSearchSuggestion> next) {
+        suggestions = next;
+      },
+    );
     final int tableTotalCount = await ref
         .read(comicCatalogRepositoryProvider)
         .countAll();
@@ -81,10 +87,14 @@ class LibraryComicsCatalogController extends _$LibraryComicsCatalogController {
       hasReceivedFirstEmit: revisionState.hasReceivedFirstEmit,
       isComicTableEmpty:
           revisionState.hasReceivedFirstEmit && tableTotalCount == 0,
+      suggestions: suggestions,
     );
   }
 
-  Future<PagedResult<ComicBrowseViewObject>> _fetchPage() {
+  Future<PagedResult<ComicBrowseViewObject>> _fetchPage({
+    required void Function(List<BrowseSearchSuggestion> suggestions)
+    onSuggestions,
+  }) {
     final LibraryComicFilter filter = ref.read(libraryComicFilterQueryProvider);
     final LibraryComicBrowsePreferences filters =
         ref.read(libraryComicFiltersProvider).value ??
@@ -92,14 +102,18 @@ class LibraryComicsCatalogController extends _$LibraryComicsCatalogController {
     final int pageSize = ref.read(libraryComicsTabPageSizeProvider);
     return _pagination.fetchPage<ComicBrowseViewObject>(
       pageSize: pageSize,
-      fetch: (request) => ref
-          .read(comicCatalogRepositoryProvider)
-          .fetchComicsBrowsePage(
-            request: request,
-            filter: filter,
-            grouping: filters.grouping,
-            sortOption: filters.sortOption,
-          ),
+      fetch: (request) async {
+        final (:page, :suggestions) = await ref
+            .read(comicCatalogRepositoryProvider)
+            .fetchComicsBrowsePage(
+              request: request,
+              filter: filter,
+              grouping: filters.grouping,
+              sortOption: filters.sortOption,
+            );
+        onSuggestions(suggestions);
+        return page;
+      },
     );
   }
 

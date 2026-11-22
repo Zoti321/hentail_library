@@ -146,3 +146,4 @@ Accepted | Superseded by ADR-000N | Deprecated
 | [0065](./0065-page-image-max-edge-decode-safety.md) | Page image max-edge decode safety | Accepted; supersedes ADR-0060 decode-size-cap bullet |
 | [0066](./0066-image-set-image-dimensions.md) | Image set image dimensions in catalog | Accepted |
 | [0067](./0067-image-set-catalog-cover.md) | Image set catalog cover persistence | Accepted |
+| [0068](./0068-catalog-fts5-search-documents.md) | Catalog FTS5 search documents | Accepted |

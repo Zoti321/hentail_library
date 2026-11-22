@@ -300,7 +300,7 @@ pub async fn delete_authors_by_ids<C: ConnectionTrait>(
         .into_iter()
         .map(|row| row.try_get("", "comic_id").map_err(|e| map_db_err(&e)))
         .collect::<Result<Vec<String>, _>>()?;
-    let captured = crate::resource_metadata::capture_affected_in(db, affected).await?;
+    let captured = crate::resource_metadata::capture_affected_in(db, affected.clone()).await?;
     db.execute(Statement::from_sql_and_values(
         sea_orm::DatabaseBackend::Sqlite,
         format!("DELETE FROM author_links WHERE author_id IN ({placeholders})"),
@@ -323,6 +323,7 @@ pub async fn delete_authors_by_ids<C: ConnectionTrait>(
     .await
     .map_err(|e| map_db_err(&e))?;
     crate::resource_metadata::record_affected_in(db, captured).await?;
+    crate::search::refresh_search_docs_for_comic_ids(db, &affected).await?;
     Ok(())
 }
 
@@ -388,7 +389,7 @@ pub async fn rename_author_by_id<C: ConnectionTrait>(
         .into_iter()
         .map(|row| row.try_get("", "comic_id").map_err(|e| map_db_err(&e)))
         .collect::<Result<Vec<String>, _>>()?;
-    let captured = crate::resource_metadata::capture_affected_in(db, affected).await?;
+    let captured = crate::resource_metadata::capture_affected_in(db, affected.clone()).await?;
     db.execute(Statement::from_sql_and_values(
         sea_orm::DatabaseBackend::Sqlite,
         "UPDATE authors SET name = ? WHERE id = ?",
@@ -397,6 +398,7 @@ pub async fn rename_author_by_id<C: ConnectionTrait>(
     .await
     .map_err(|e| map_db_err(&e))?;
     crate::resource_metadata::record_affected_in(db, captured).await?;
+    crate::search::refresh_search_docs_for_comic_ids(db, &affected).await?;
     Ok(())
 }
 

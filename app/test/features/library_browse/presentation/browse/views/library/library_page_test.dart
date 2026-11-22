@@ -47,7 +47,7 @@ ComicBrowseViewObject _comicViewObject(String id, String title) {
 }
 
 SeriesBrowseViewObject _seriesViewObject(String id, String name) {
-  return (id: id, name: name, volumeCount: 0);
+  return (id: id, name: name, volumeCount: 0, searchSnippet: null);
 }
 
 const LibraryPagination _onePage = LibraryPagination(

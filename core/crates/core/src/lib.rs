@@ -45,6 +45,8 @@ pub mod resource_metadata;
 pub mod resource_verification;
 pub mod revision;
 pub mod runtime;
+pub mod search;
+pub use search::SearchRelaxSuggestionDto;
 pub mod series;
 pub mod series_id;
 pub mod sync;

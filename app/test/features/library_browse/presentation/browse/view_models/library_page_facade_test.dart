@@ -1,5 +1,6 @@
 import 'package:hentai_library/composition/modules/library_browse/library_browse_preferences_overrides.dart';
 import 'package:flutter/widgets.dart';
+import 'package:hentai_library/features/comic/domain/value_objects/browse_search_suggestion.dart';
 import 'package:hentai_library/features/comic/domain/value_objects/library_comic_grouping.dart';
 import 'package:hentai_library/composition/composition_overrides.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -64,17 +65,26 @@ class _FakeComicRepo implements ComicCatalogRepository {
   }
 
   @override
-  Future<PagedResult<ComicBrowseViewObject>> fetchComicsBrowsePage({
+  Future<
+    ({
+      PagedResult<ComicBrowseViewObject> page,
+      List<BrowseSearchSuggestion> suggestions,
+    })
+  >
+  fetchComicsBrowsePage({
     required PageRequest request,
     required LibraryComicFilter filter,
     required LibraryComicGrouping grouping,
     required LibraryComicSortOption sortOption,
   }) async {
-    return PagedResult<ComicBrowseViewObject>(
-      items: const <ComicBrowseViewObject>[],
-      page: request.page,
-      pageSize: request.pageSize,
-      totalCount: 250,
+    return (
+      page: PagedResult<ComicBrowseViewObject>(
+        items: const <ComicBrowseViewObject>[],
+        page: request.page,
+        pageSize: request.pageSize,
+        totalCount: 250,
+      ),
+      suggestions: const <BrowseSearchSuggestion>[],
     );
   }
 
@@ -102,17 +112,27 @@ class _FakeSeriesRepo implements SeriesRepository {
   }
 
   @override
-  Future<PagedResult<SeriesBrowseViewObject>> fetchBrowsePage({
+  Future<
+    ({
+      PagedResult<SeriesBrowseViewObject> page,
+      List<({String kind, String label, String? replacementQuery})> suggestions,
+    })
+  >
+  fetchBrowsePage({
     required PageRequest request,
     required LibrarySeriesFilter filter,
     required LibrarySeriesGrouping grouping,
     required LibrarySeriesSortOption sortOption,
   }) async {
-    return PagedResult<SeriesBrowseViewObject>(
-      items: const <SeriesBrowseViewObject>[],
-      page: request.page,
-      pageSize: request.pageSize,
-      totalCount: 250,
+    return (
+      page: PagedResult<SeriesBrowseViewObject>(
+        items: const <SeriesBrowseViewObject>[],
+        page: request.page,
+        pageSize: request.pageSize,
+        totalCount: 250,
+      ),
+      suggestions:
+          const <({String kind, String label, String? replacementQuery})>[],
     );
   }
 
