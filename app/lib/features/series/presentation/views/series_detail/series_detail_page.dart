@@ -203,12 +203,6 @@ class _SeriesDetailCatalogLayout extends ConsumerWidget {
           onPressed: () => _refreshMetadata(context, ref, series),
         ),
         M3EMenuEntry(
-          label: l10n.seriesReorderEnter,
-          leading: const Icon(LucideIcons.gripVertical),
-          onPressed: () =>
-              ref.read(seriesReorderModeProvider.notifier).enter(seriesId),
-        ),
-        M3EMenuEntry(
           label: l10n.catalogSelectionEnter,
           leading: const Icon(LucideIcons.squareCheck),
           onPressed: () => ref

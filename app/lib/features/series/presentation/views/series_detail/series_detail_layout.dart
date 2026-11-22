@@ -11,7 +11,6 @@ import 'package:hentai_library/shared/presentation/providers/series_slot_provide
 import 'package:hentai_library/features/series/presentation/patterns/series_detail/series_detail_comics_section.dart';
 import 'package:hentai_library/features/series/presentation/patterns/series_detail/series_detail_intro_section.dart';
 import 'package:hentai_library/features/series/presentation/patterns/series_detail/series_detail_page_header.dart';
-import 'package:hentai_library/features/series/presentation/patterns/series_detail/series_reorder_header.dart';
 import 'package:hentai_library/features/series/presentation/view_models/series_reorder_mode_notifier.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_symbols_icons/symbols.dart';
@@ -95,12 +94,6 @@ class _SeriesDetailPageState extends ConsumerState<SeriesDetailLayout> {
         onPressed: () {},
       ),
       M3EMenuEntry(
-        label: l10n.seriesReorderEnter,
-        leading: const Icon(Symbols.drag_indicator),
-        onPressed: () =>
-            ref.read(seriesReorderModeProvider.notifier).enter(widget.seriesId),
-      ),
-      M3EMenuEntry(
         label: l10n.catalogSelectionEnter,
         leading: const Icon(Symbols.check_box),
         onPressed: () {},
@@ -180,9 +173,7 @@ class _SeriesDetailPageState extends ConsumerState<SeriesDetailLayout> {
         if (item.comic != null) item.comic!.comicId,
     ];
 
-    final Widget modeHeader = seriesReorder
-        ? const SeriesReorderHeader()
-        : seriesSelection
+    final Widget modeHeader = seriesSelection
         ? LibrarySelectionHeader(
             pageComicIds: pageComicIds,
             onEditMetadata: ref.watch(seriesMemberSelectionActionsSlotProvider),
@@ -195,14 +186,10 @@ class _SeriesDetailPageState extends ConsumerState<SeriesDetailLayout> {
             onPageSizeChanged: _setPageSize,
           );
 
-    final Object switchKey = seriesReorder
-        ? 'reorder'
-        : seriesSelection
-        ? 'selection'
-        : 'browse';
+    final Object switchKey = seriesSelection ? 'selection' : 'browse';
     final Widget header = ModeChromeTransition(
       switchKey: switchKey,
-      reverse: !seriesSelection && !seriesReorder,
+      reverse: !seriesSelection,
       child: modeHeader,
     );
 

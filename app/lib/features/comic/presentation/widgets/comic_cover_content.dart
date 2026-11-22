@@ -62,9 +62,12 @@ class ComicCoverContent extends ConsumerWidget {
     }
     final ComicCoverState state = ref.watch(comicCoverProvider(comicId));
 
+    // Drag proxy rebuilds the same comic cover in the overlay; a second Hero
+    // with the same tag fights the opacity-0 source and flashes on drop.
+    final bool dragProxy = ReorderableCatalogDragProxyScope.maybeOf(context);
     Widget result = CoverHero.wrap(
       tag: CatalogCoverHero.comicTag(comicId),
-      enabled: enableHero,
+      enabled: enableHero && !dragProxy,
       child: ComicCoverRenderer(
         state: state,
         variant: paintVariant,

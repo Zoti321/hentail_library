@@ -2930,30 +2930,6 @@ abstract class AppLocalizations {
   /// **'系列内暂无漫画'**
   String get seriesDetailNoComics;
 
-  /// No description provided for @seriesReorderEnter.
-  ///
-  /// In zh, this message translates to:
-  /// **'重新排序'**
-  String get seriesReorderEnter;
-
-  /// No description provided for @seriesReorderExit.
-  ///
-  /// In zh, this message translates to:
-  /// **'取消排序'**
-  String get seriesReorderExit;
-
-  /// No description provided for @seriesReorderDone.
-  ///
-  /// In zh, this message translates to:
-  /// **'完成'**
-  String get seriesReorderDone;
-
-  /// No description provided for @seriesReorderModeLabel.
-  ///
-  /// In zh, this message translates to:
-  /// **'拖拽调整本页漫画顺序'**
-  String get seriesReorderModeLabel;
-
   /// No description provided for @seriesReorderPersistFailed.
   ///
   /// In zh, this message translates to:

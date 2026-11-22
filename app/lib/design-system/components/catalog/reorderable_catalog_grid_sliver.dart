@@ -24,9 +24,36 @@ final SpringDescription _liftSpring = _spring(3800, 1);
 final SpringDescription _shiftSpring = _spring(380, 0.8);
 
 const double _kLiftOffset = 12;
-const double _kDragElevation = 8;
 const double _kAutoScrollEdge = 56;
 const double _kAutoScrollMaxStep = 18;
+
+/// Marks the overlay proxy build of [ReorderableCatalogGridSliver.itemBuilder].
+///
+/// Item builders that render [ComicCard] / [M3ECard] should set `dragged: true`
+/// (e.g. [ComicCardVisualState.dragged]) when [active] is true.
+class ReorderableCatalogDragProxyScope extends InheritedWidget {
+  const ReorderableCatalogDragProxyScope({
+    super.key,
+    required this.active,
+    required super.child,
+  });
+
+  final bool active;
+
+  static bool maybeOf(BuildContext context) {
+    return context
+            .dependOnInheritedWidgetOfExactType<
+              ReorderableCatalogDragProxyScope
+            >()
+            ?.active ??
+        false;
+  }
+
+  @override
+  bool updateShouldNotify(ReorderableCatalogDragProxyScope oldWidget) {
+    return active != oldWidget.active;
+  }
+}
 
 /// 页内可拖拽排序的书库网格（[CatalogGridSliver] 几何 + 自研长按拖拽）。
 ///
@@ -34,6 +61,9 @@ const double _kAutoScrollMaxStep = 18;
 /// - 槽位由固定 [CatalogGridLayout] 推算（均匀 cell），不依赖全量 GlobalKey。
 /// - [onReorder] 使用 Flutter [ReorderCallback] 约定（配合 `applyReorder`）。
 /// - [onEnterReorderMode]：浏览态长按时先回调（可同步进入模式），同一手势继续拖拽。
+/// - [onDragSessionEnded]：投放 settle / 硬取消结束后调用（无论是否触发 [onReorder]）。
+/// - 子项以 [itemKeyOf] 为 [ValueKey] + [SliverChildBuilderDelegate.findChildIndexCallback]
+///   重排，避免按 index 原地更新导致封面 State 互换闪烁。
 class ReorderableCatalogGridSliver extends StatefulWidget {
   const ReorderableCatalogGridSliver({
     super.key,
@@ -43,6 +73,7 @@ class ReorderableCatalogGridSliver extends StatefulWidget {
     this.itemKeyOf,
     this.enabled = true,
     this.onEnterReorderMode,
+    this.onDragSessionEnded,
     this.horizontalMargin,
     this.hasSubtitle = true,
   });
@@ -57,6 +88,9 @@ class ReorderableCatalogGridSliver extends StatefulWidget {
 
   /// 长按且尚未处于可拖状态时调用（例如进入 Series reorder mode）。
   final VoidCallback? onEnterReorderMode;
+
+  /// 拖拽会话结束（放下 settle 完成或硬取消）。在可选的 [onReorder] 之后调用。
+  final VoidCallback? onDragSessionEnded;
 
   final double? horizontalMargin;
   final bool hasSubtitle;
@@ -92,7 +126,6 @@ class _ReorderableCatalogGridSliverState
   int? _dropFrom;
   int? _dropTo;
   bool _settling = false;
-  int _cellEpoch = 0;
   Size _dragSize = Size.zero;
   Offset _pointerGlobal = Offset.zero;
   Offset _grabGlobal = Offset.zero;
@@ -461,23 +494,26 @@ class _ReorderableCatalogGridSliverState
 
     _settle.stop();
     _settle.value = 0;
-    _cellEpoch++;
     _lift.stop();
     _lift.value = 0;
+    // Clear goals before zeroing controllers: `_currentOffset` lerps from/to by
+    // controller value; setting value=0 first would snap to `_offsetFrom`.
+    _offsetGoals.clear();
+    _offsetFrom.clear();
     for (final AnimationController c in _offsets.values) {
       c.stop();
       c.value = 0;
     }
-    _offsetGoals.clear();
-    _offsetFrom.clear();
 
     if (from != null && to != null && from != to) {
       widget.onReorder(from, to > from ? to + 1 : to);
     }
+    widget.onDragSessionEnded?.call();
     setState(() {});
   }
 
   void _cancelDragHard() {
+    final bool hadSession = _dragIndex != null || _settling;
     _cancelLongPress();
     _detachPointerRouter();
     _stopAutoScroll();
@@ -494,12 +530,15 @@ class _ReorderableCatalogGridSliverState
     _lift.value = 0;
     _settle.stop();
     _settle.value = 0;
+    _offsetGoals.clear();
+    _offsetFrom.clear();
     for (final AnimationController c in _offsets.values) {
       c.stop();
       c.value = 0;
     }
-    _offsetGoals.clear();
-    _offsetFrom.clear();
+    if (hadSession) {
+      widget.onDragSessionEnded?.call();
+    }
   }
 
   // ---- overlay / auto-scroll ----
@@ -525,17 +564,17 @@ class _ReorderableCatalogGridSliverState
     if (from == null || layout == null) {
       return const SizedBox.shrink();
     }
-    final M3EColorScheme scheme = M3ETheme.of(context).colorScheme;
     final Widget content = IgnorePointer(
-      child: Material(
-        elevation: _kDragElevation,
-        color: scheme.surfaceContainerHigh,
-        borderRadius: BorderRadius.circular(12),
-        clipBehavior: Clip.antiAlias,
-        child: SizedBox(
-          width: _dragSize.width,
-          height: _dragSize.height,
-          child: widget.itemBuilder(context, from, layout),
+      child: ReorderableCatalogDragProxyScope(
+        active: true,
+        child: Builder(
+          builder: (BuildContext proxyContext) {
+            return SizedBox(
+              width: _dragSize.width,
+              height: _dragSize.height,
+              child: widget.itemBuilder(proxyContext, from, layout),
+            );
+          },
         ),
       ),
     );
@@ -648,13 +687,29 @@ class _ReorderableCatalogGridSliverState
             gridDelegate: catalogGridDelegate(layout),
             delegate: SliverChildBuilderDelegate(
               (BuildContext context, int index) {
-                return _GridCell(
-                  state: this,
-                  index: index,
-                  layout: layout,
+                final Object id = _idOf(index);
+                return CatalogGridCell(
+                  key: ValueKey<Object>(id),
+                  child: _GridCell(
+                    state: this,
+                    index: index,
+                    layout: layout,
+                  ),
                 );
               },
               childCount: widget.itemCount,
+              findChildIndexCallback: (Key key) {
+                if (key is! ValueKey) {
+                  return null;
+                }
+                final Object? id = key.value;
+                for (int i = 0; i < widget.itemCount; i++) {
+                  if (_idOf(i) == id) {
+                    return i;
+                  }
+                }
+                return null;
+              },
               addAutomaticKeepAlives: true,
             ),
           ),
@@ -679,40 +734,30 @@ class _GridCell extends StatelessWidget {
   Widget build(BuildContext context) {
     final Object id = state._idOf(index);
     final Widget card = KeyedSubtree(
-      key: ValueKey<int>(state._cellEpoch),
-      child: state.widget.itemBuilder(context, index, layout),
-    );
-    final Widget keyed = KeyedSubtree(
       key: state._cellKey(id),
-      child: card,
+      child: state.widget.itemBuilder(context, index, layout),
     );
     final Widget listening = Listener(
       behavior: HitTestBehavior.translucent,
       onPointerDown: (PointerDownEvent event) =>
           state._onCellPointerDown(index, event),
-      child: keyed,
+      child: card,
     );
 
-    final Widget body = state._dragIndex == index
-        ? IgnorePointer(
-            child: Opacity(opacity: 0, child: listening),
-          )
-        : AnimatedBuilder(
-            animation: state._offsetCtrl(index),
-            child: listening,
-            builder: (BuildContext context, Widget? child) {
-              return Transform.translate(
-                offset: state._currentOffset(index),
-                child: child,
-              );
-            },
-          );
-
-    return CatalogGridCell(
-      child: KeyedSubtree(
-        key: ValueKey<Object>(id),
-        child: body,
-      ),
+    if (state._dragIndex == index) {
+      return IgnorePointer(
+        child: Opacity(opacity: 0, child: listening),
+      );
+    }
+    return AnimatedBuilder(
+      animation: state._offsetCtrl(index),
+      child: listening,
+      builder: (BuildContext context, Widget? child) {
+        return Transform.translate(
+          offset: state._currentOffset(index),
+          child: child,
+        );
+      },
     );
   }
 }

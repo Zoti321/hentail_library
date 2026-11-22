@@ -1675,18 +1675,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get seriesDetailNoComics => 'No comics in this series';
 
   @override
-  String get seriesReorderEnter => 'Reorder comics';
-
-  @override
-  String get seriesReorderExit => 'Cancel reorder';
-
-  @override
-  String get seriesReorderDone => 'Done';
-
-  @override
-  String get seriesReorderModeLabel => 'Reorder comics on this page';
-
-  @override
   String get seriesReorderPersistFailed => 'Failed to save comic order';
 
   @override

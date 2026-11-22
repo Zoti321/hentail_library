@@ -81,6 +81,11 @@ class SeriesDetailComicsCatalogController
     _pagination.refresh();
     ref.invalidateSelf();
   }
+
+  /// Reload the current page without resetting pagination to page 1.
+  void reloadKeepingPage() {
+    ref.invalidateSelf();
+  }
 }
 
 @Riverpod(keepAlive: true)
