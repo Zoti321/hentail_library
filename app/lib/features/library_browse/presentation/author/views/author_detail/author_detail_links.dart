@@ -7,9 +7,10 @@ import 'package:hentai_library/features/comic_metadata/public/comic_metadata_ent
 import 'package:hentai_library/shared/ui/widgets/feedback/app_snackbar.dart';
 import 'package:hentai_library/design-system/design_system.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:material_3_expressive/material_3_expressive.dart';
 
 /// Author link icon 列表：打开链接；增删改走「编辑作者」对话框。
+///
+/// 视觉仅图标；桌面悬停用手型光标 + [DesktopHoverLabel]（无 tooltip / 色块）。
 class AuthorDetailLinks extends ConsumerWidget {
   const AuthorDetailLinks({super.key, required this.detail});
 
@@ -35,21 +36,28 @@ class AuthorDetailLinks extends ConsumerWidget {
     final AppLocalizations l10n = context.l10n;
 
     return Wrap(
-      spacing: 4,
-      runSpacing: 4,
+      spacing: 8,
+      runSpacing: 8,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: <Widget>[
         for (final AuthorLink link in detail.links)
           DesktopHoverLabel(
             message: link.url,
             cursor: SystemMouseCursors.click,
-            child: M3EIconButton(
-              icon: AuthorLinkPlatformIcon(platform: link.platform),
-              variant: M3EIconButtonVariant.standard,
-              size: M3EIconButtonSize.sm,
-              tooltip: _platformLabel(l10n, link.platform),
-              semanticLabel: _platformLabel(l10n, link.platform),
-              onPressed: () => _openLink(context, ref, link.url),
+            child: Semantics(
+              button: true,
+              label: _platformLabel(l10n, link.platform),
+              child: GestureDetector(
+                onTap: () => _openLink(context, ref, link.url),
+                behavior: HitTestBehavior.opaque,
+                child: Padding(
+                  padding: const EdgeInsets.all(4),
+                  child: AuthorLinkPlatformIcon(
+                    platform: link.platform,
+                    size: 20,
+                  ),
+                ),
+              ),
             ),
           ),
       ],

@@ -10,7 +10,7 @@ import 'package:hentai_library/features/comic_metadata/public/comic_metadata_ent
 import 'package:hentai_library/design-system/design_system.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 
-/// 作者资料 Lab：顶栏随滚动 + 全宽横幅与窄列作品区。
+/// 作者资料 Lab：顶栏随滚动 + 全宽横幅与左对齐作品区。
 class AuthorDetailLayout extends StatefulWidget {
   const AuthorDetailLayout({
     super.key,
@@ -53,6 +53,7 @@ class _AuthorDetailPageState extends State<AuthorDetailLayout> {
     final double horizontalPadding = layout.horizontalInset;
     final M3EThemeData theme = M3ETheme.of(context);
     final double contentGap = theme.spacing.xxl;
+    final bool hasComics = widget.detail.comicCount > 0;
 
     final Widget header = AuthorDetailPageHeader(
       onBack: widget.onBack,
@@ -77,27 +78,35 @@ class _AuthorDetailPageState extends State<AuthorDetailLayout> {
                   detail: widget.detail,
                   contentMaxWidth: kAuthorDetailContentMaxWidth,
                   horizontalInset: horizontalPadding,
+                  bannerTopInset: theme.spacing.xxl,
                 ),
               ),
-              SliverPadding(
-                padding: EdgeInsets.fromLTRB(
-                  horizontalPadding,
-                  contentGap,
-                  horizontalPadding,
-                  layout.bodyBottomInset,
-                ),
-                sliver: SliverToBoxAdapter(
-                  child: Align(
-                    alignment: Alignment.topCenter,
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(
-                        maxWidth: kAuthorDetailContentMaxWidth,
+              if (hasComics)
+                SliverPadding(
+                  padding: EdgeInsets.fromLTRB(
+                    horizontalPadding,
+                    contentGap,
+                    horizontalPadding,
+                    layout.bodyBottomInset,
+                  ),
+                  sliver: SliverToBoxAdapter(
+                    child: Align(
+                      alignment: Alignment.topLeft,
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(
+                          maxWidth: kAuthorDetailContentMaxWidth,
+                        ),
+                        child: AuthorDetailComicsSection(
+                          detail: widget.detail,
+                        ),
                       ),
-                      child: AuthorDetailComicsSection(detail: widget.detail),
                     ),
                   ),
+                )
+              else
+                SliverToBoxAdapter(
+                  child: SizedBox(height: layout.bodyBottomInset),
                 ),
-              ),
             ],
           ),
           ExpressiveLibraryScrollToTopButton(

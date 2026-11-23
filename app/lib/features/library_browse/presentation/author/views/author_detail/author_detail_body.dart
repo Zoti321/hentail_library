@@ -33,7 +33,9 @@ class AuthorDetailBody extends ConsumerWidget {
           return Text(l10n.comicDetailNotFound);
         }
         final PageLayoutSpec layout = PageLayoutSpec.of(context);
-        final double gap = M3ETheme.of(context).spacing.xxl;
+        final M3EThemeData theme = M3ETheme.of(context);
+        final double gap = theme.spacing.xxl;
+        final bool hasComics = detail.comicCount > 0;
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
@@ -41,20 +43,25 @@ class AuthorDetailBody extends ConsumerWidget {
               detail: detail,
               contentMaxWidth: kAuthorDetailContentMaxWidth,
               horizontalInset: layout.horizontalInset,
+              bannerTopInset: theme.spacing.xxl,
             ),
-            SizedBox(height: gap),
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: layout.horizontalInset),
-              child: Align(
-                alignment: Alignment.topCenter,
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(
-                    maxWidth: kAuthorDetailContentMaxWidth,
+            if (hasComics) ...<Widget>[
+              SizedBox(height: gap),
+              Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: layout.horizontalInset,
+                ),
+                child: Align(
+                  alignment: Alignment.topLeft,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      maxWidth: kAuthorDetailContentMaxWidth,
+                    ),
+                    child: AuthorDetailComicsSection(detail: detail),
                   ),
-                  child: AuthorDetailComicsSection(detail: detail),
                 ),
               ),
-            ),
+            ],
           ],
         );
       },

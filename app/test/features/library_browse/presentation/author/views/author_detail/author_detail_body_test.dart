@@ -110,11 +110,13 @@ Future<void> _pumpBody(WidgetTester tester, _StubAuthorRepository repo) async {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('shows author name and comic count', (WidgetTester tester) async {
+  testWidgets('shows author name and hides empty comics section', (
+    WidgetTester tester,
+  ) async {
     await _pumpBody(tester, _StubAuthorRepository());
 
     expect(find.text('Alice'), findsWidgets);
-    expect(find.text('漫画 · 0'), findsOneWidget);
+    expect(find.text('漫画 · 0'), findsNothing);
   });
 
   testWidgets('page header edit button opens adaptive edit author dialog', (

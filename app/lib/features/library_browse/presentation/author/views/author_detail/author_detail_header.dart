@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
@@ -18,7 +17,7 @@ import 'package:material_symbols_icons/symbols.dart';
 
 const double _bannerHeight = 220;
 const double _avatarSize = 96;
-const double _avatarRingWidth = 4;
+const double _avatarRingWidth = 8;
 
 /// 横幅裁切偏上（人物面部多在上半部）。
 const Alignment _bannerAlignment = Alignment(0, -0.4);
@@ -32,82 +31,73 @@ const List<String> _kAuthorImageExtensions = <String>[
 
 enum _AuthorImageSlotPhase { idle, openingPicker, uploading }
 
-/// 作者详情头部：全宽横幅 + 重叠头像、名称与链接；slot 点按上传、长按清除。
+/// 作者详情头部：全宽横幅 + 左对齐重叠头像、名称与链接；slot 点按上传、长按清除。
 class AuthorDetailHeader extends ConsumerWidget {
   const AuthorDetailHeader({
     super.key,
     required this.detail,
     required this.contentMaxWidth,
     required this.horizontalInset,
+    this.bannerTopInset = 0,
   });
 
   final AuthorDetail detail;
   final double contentMaxWidth;
   final double horizontalInset;
+  final double bannerTopInset;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final M3EThemeData theme = M3ETheme.of(context);
     final M3EColorScheme cs = theme.colorScheme;
+    final Color canvas = labBrowseCanvasColor(cs);
     final AuthorImageRef image = detail.image;
     final double avatarOverlap = _avatarSize / 2;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        LayoutBuilder(
-          builder: (BuildContext context, BoxConstraints constraints) {
-            final double viewportWidth = constraints.maxWidth;
-            final double innerWidth = math.max(
-              0,
-              viewportWidth - 2 * horizontalInset,
-            );
-            final double columnWidth = math.min(contentMaxWidth, innerWidth);
-            final double columnLeft =
-                horizontalInset + (innerWidth - columnWidth) / 2;
-
-            return Stack(
-              clipBehavior: Clip.none,
-              children: <Widget>[
-                SizedBox(
-                  height: _bannerHeight,
-                  width: double.infinity,
+        if (bannerTopInset > 0) SizedBox(height: bannerTopInset),
+        Stack(
+          clipBehavior: Clip.none,
+          children: <Widget>[
+            SizedBox(
+              height: _bannerHeight,
+              width: double.infinity,
+              child: _AuthorImageSlot(
+                authorId: detail.id,
+                slot: AuthorImageSlot.background,
+                hasImage: image.hasUserImage(AuthorImageSlot.background),
+                alignment: _bannerAlignment,
+                empty: ColoredBox(color: cs.surfaceContainerHighest),
+              ),
+            ),
+            Positioned(
+              left: horizontalInset,
+              bottom: -avatarOverlap,
+              child: _AuthorAvatarRing(
+                ringColor: canvas,
+                child: SizedBox(
+                  width: _avatarSize,
+                  height: _avatarSize,
                   child: _AuthorImageSlot(
                     authorId: detail.id,
-                    slot: AuthorImageSlot.background,
-                    hasImage: image.hasUserImage(AuthorImageSlot.background),
-                    alignment: _bannerAlignment,
-                    empty: ColoredBox(color: cs.surfaceContainerHighest),
-                  ),
-                ),
-                Positioned(
-                  left: columnLeft,
-                  bottom: -avatarOverlap,
-                  child: _AuthorAvatarRing(
-                    ringColor: cs.surface,
-                    child: SizedBox(
-                      width: _avatarSize,
-                      height: _avatarSize,
-                      child: _AuthorImageSlot(
-                        authorId: detail.id,
-                        slot: AuthorImageSlot.avatar,
-                        hasImage: image.hasUserImage(AuthorImageSlot.avatar),
-                        clipOval: true,
-                        empty: ColoredBox(
-                          color: cs.surfaceContainerHighest,
-                          child: Icon(
-                            Symbols.add_photo_alternate,
-                            size: 32,
-                            color: cs.onSurfaceVariant,
-                          ),
-                        ),
+                    slot: AuthorImageSlot.avatar,
+                    hasImage: image.hasUserImage(AuthorImageSlot.avatar),
+                    clipOval: true,
+                    empty: ColoredBox(
+                      color: cs.surfaceContainerHighest,
+                      child: Icon(
+                        Symbols.person,
+                        size: 40,
+                        color: cs.onSurfaceVariant,
                       ),
                     ),
                   ),
                 ),
-              ],
-            );
-          },
+              ),
+            ),
+          ],
         ),
         SizedBox(height: avatarOverlap + theme.spacing.md),
         Padding(
@@ -118,11 +108,11 @@ class AuthorDetailHeader extends ConsumerWidget {
             theme.spacing.xl,
           ),
           child: Align(
-            alignment: Alignment.topCenter,
+            alignment: Alignment.topLeft,
             child: ConstrainedBox(
               constraints: BoxConstraints(maxWidth: contentMaxWidth),
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
                   _AuthorIdentityBlock(detail: detail),
                   SizedBox(height: theme.spacing.md),
@@ -164,7 +154,8 @@ class _AuthorImageSlotState extends ConsumerState<_AuthorImageSlot> {
   @override
   Widget build(BuildContext context) {
     final M3EColorScheme cs = M3ETheme.of(context).colorScheme;
-    final ShapeBorder? customBorder = widget.clipOval ? const CircleBorder() : null;
+    final ShapeBorder? customBorder =
+        widget.clipOval ? const CircleBorder() : null;
     final String? statusLabel = switch (_phase) {
       _AuthorImageSlotPhase.idle => null,
       _AuthorImageSlotPhase.openingPicker =>

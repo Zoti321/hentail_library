@@ -55,21 +55,15 @@ class AuthorDetailComicsSection extends StatelessWidget {
           ),
           SizedBox(height: theme.spacing.lg),
         ],
-        if (detail.topComics.isEmpty)
-          Text(
-            l10n.authorDetailComicsEmpty,
-            style: type.bodyMedium.copyWith(color: scheme.onSurfaceVariant),
-          )
-        else
-          Wrap(
-            alignment: WrapAlignment.start,
-            spacing: theme.spacing.sm,
-            runSpacing: theme.spacing.sm,
-            children: <Widget>[
-              for (final AuthorTopComic comic in detail.topComics)
-                _AuthorComicCoverCard(comic: comic),
-            ],
-          ),
+        Wrap(
+          alignment: WrapAlignment.start,
+          spacing: theme.spacing.sm,
+          runSpacing: theme.spacing.sm,
+          children: <Widget>[
+            for (final AuthorTopComic comic in detail.topComics)
+              _AuthorComicCoverCard(comic: comic),
+          ],
+        ),
       ],
     );
   }
