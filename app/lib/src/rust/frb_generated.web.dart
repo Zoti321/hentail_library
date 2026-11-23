@@ -148,6 +148,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   AuthorLinkFrbDto dco_decode_author_link_frb_dto(dynamic raw);
 
   @protected
+  AuthorLinkInputFrbDto dco_decode_author_link_input_frb_dto(dynamic raw);
+
+  @protected
   AuthorLinkPlatformFrb dco_decode_author_link_platform_frb(dynamic raw);
 
   @protected
@@ -451,6 +454,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<AuthorLinkFrbDto> dco_decode_list_author_link_frb_dto(dynamic raw);
 
   @protected
+  List<AuthorLinkInputFrbDto> dco_decode_list_author_link_input_frb_dto(
+    dynamic raw,
+  );
+
+  @protected
   List<AuthorTopComicFrbDto> dco_decode_list_author_top_comic_frb_dto(
     dynamic raw,
   );
@@ -515,6 +523,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   Int32List dco_decode_list_prim_i_32_strict(dynamic raw);
+
+  @protected
+  Int64List dco_decode_list_prim_i_64_strict(dynamic raw);
 
   @protected
   List<int> dco_decode_list_prim_u_8_loose(dynamic raw);
@@ -1028,6 +1039,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   AuthorLinkFrbDto sse_decode_author_link_frb_dto(SseDeserializer deserializer);
 
   @protected
+  AuthorLinkInputFrbDto sse_decode_author_link_input_frb_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   AuthorLinkPlatformFrb sse_decode_author_link_platform_frb(
     SseDeserializer deserializer,
   );
@@ -1429,6 +1445,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  List<AuthorLinkInputFrbDto> sse_decode_list_author_link_input_frb_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   List<AuthorTopComicFrbDto> sse_decode_list_author_top_comic_frb_dto(
     SseDeserializer deserializer,
   );
@@ -1505,6 +1526,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   Int32List sse_decode_list_prim_i_32_strict(SseDeserializer deserializer);
+
+  @protected
+  Int64List sse_decode_list_prim_i_64_strict(SseDeserializer deserializer);
 
   @protected
   List<int> sse_decode_list_prim_u_8_loose(SseDeserializer deserializer);
@@ -2143,6 +2167,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_author_link_input_frb_dto(
+    AuthorLinkInputFrbDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_author_link_platform_frb(
     AuthorLinkPlatformFrb self,
     SseSerializer serializer,
@@ -2638,6 +2668,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_list_author_link_input_frb_dto(
+    List<AuthorLinkInputFrbDto> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_list_author_top_comic_frb_dto(
     List<AuthorTopComicFrbDto> self,
     SseSerializer serializer,
@@ -2739,6 +2775,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_list_prim_i_32_strict(
     Int32List self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_prim_i_64_strict(
+    Int64List self,
     SseSerializer serializer,
   );
 

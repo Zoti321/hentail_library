@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:hentai_library/features/library_browse/presentation/author/actions/author_edit_presenters.dart';
 import 'package:hentai_library/features/library_browse/presentation/author/patterns/author_detail/author_detail_comics_section.dart';
 import 'package:hentai_library/features/library_browse/presentation/author/patterns/author_detail/author_detail_page_header.dart';
 import 'package:hentai_library/features/library_browse/presentation/author/patterns/author_detail/author_detail_page_metrics.dart';
@@ -51,7 +54,12 @@ class _AuthorDetailPageState extends State<AuthorDetailLayout> {
     final M3EThemeData theme = M3ETheme.of(context);
     final double contentGap = theme.spacing.xxl;
 
-    final Widget header = AuthorDetailPageHeader(onBack: widget.onBack);
+    final Widget header = AuthorDetailPageHeader(
+      onBack: widget.onBack,
+      onEdit: () => unawaited(
+        showAuthorEditDialog(context: context, detail: widget.detail),
+      ),
+    );
 
     final Widget body = Padding(
       padding: EdgeInsets.symmetric(horizontal: theme.spacing.xl),

@@ -139,4 +139,17 @@ class AuthorRepositoryImpl implements AuthorRepository {
   @override
   Future<void> deleteLink({required int authorId, required int linkId}) =>
       _adapter.deleteLink(authorId: authorId, linkId: linkId);
+
+  @override
+  Future<void> applyDetailEdit({
+    required int authorId,
+    String? newName,
+    required List<int> deleteLinkIds,
+    required List<({AuthorLinkPlatform platform, String url})> newLinks,
+  }) => _adapter.applyDetailEdit(
+    authorId: authorId,
+    newName: newName,
+    deleteLinkIds: deleteLinkIds,
+    newLinks: newLinks,
+  );
 }

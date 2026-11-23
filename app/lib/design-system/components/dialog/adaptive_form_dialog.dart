@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../overlays/overlay_route_scope.dart';
@@ -11,7 +13,7 @@ import 'package:material_3_expressive/material_3_expressive.dart';
 ///
 /// 宽度 < [Breakpoints.expanded]（840）时为全屏，否则为 M3EDialog 基础弹窗；
 /// 断点由应用主题 `dialogTheme.compactBreakpoint` 提供（见 `buildAppM3eThemeData`）。
-/// [form] 只传表单主体，标题与按钮由弹窗提供；基础变体下限制 [basicMaxWidth]。
+/// [form] 只传表单主体，标题与按钮由弹窗提供；[basicMaxWidth] 为内容区宽度上限。
 Future<T?> showAdaptiveFormDialog<T>(
   BuildContext context, {
   required String title,
@@ -24,9 +26,10 @@ Future<T?> showAdaptiveFormDialog<T>(
   final bool fullScreen = windowSizeClassOf(context)
       .usesMetadataEditFullScreenRoute;
   final M3EThemeData theme = M3ETheme.of(context);
-  final double contentWidth = fullScreen
-      ? basicMaxWidth
-      : MetadataEditFormMetrics.dialogContentMaxWidth(context);
+  final double contentWidth = math.min(
+    basicMaxWidth,
+    MetadataEditFormMetrics.dialogContentMaxWidth(context),
+  );
   final double contentHeight = MetadataEditFormMetrics.dialogContentMaxHeight(
     context,
   );
@@ -50,7 +53,7 @@ Future<T?> showAdaptiveFormDialog<T>(
         );
   final M3EThemeData themed = theme.copyWith(
     dialogTheme: theme.dialogTheme.copyWith(
-      maxWidth: MetadataEditFormMetrics.dialogShellMaxWidth(context),
+      maxWidth: contentWidth + theme.dialogTheme.padding.horizontal,
     ),
   );
   final M3EAdaptiveDialog adaptiveDialog = M3EAdaptiveDialog(

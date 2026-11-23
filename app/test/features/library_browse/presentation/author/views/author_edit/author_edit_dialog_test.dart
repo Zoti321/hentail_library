@@ -17,10 +17,21 @@ import '../../../../../../support/pump_localized_app.dart';
 import '../../../../../../../widgetbook/lab/theme/md3e_theme.dart';
 
 class _RecordingAuthorRepository extends EmptyAuthorRepository {
-  final List<(int, String)> renames = <(int, String)>[];
-  final List<(AuthorLinkPlatform, String)> addedLinks =
-      <(AuthorLinkPlatform, String)>[];
-  final List<(int, int)> deletedLinks = <(int, int)>[];
+  final List<(
+    int,
+    String?,
+    List<int>,
+    List<({AuthorLinkPlatform platform, String url})>,
+  )>
+  applyEdits =
+      <
+        (
+          int,
+          String?,
+          List<int>,
+          List<({AuthorLinkPlatform platform, String url})>,
+        )
+      >[];
   List<Author> authors = <Author>[
     Author(id: 1, name: 'Alice'),
     Author(id: 2, name: 'Bob'),
@@ -30,23 +41,13 @@ class _RecordingAuthorRepository extends EmptyAuthorRepository {
   Future<List<Author>> listAll() async => authors;
 
   @override
-  Future<void> renameById(int authorId, String newName) async {
-    renames.add((authorId, newName));
-  }
-
-  @override
-  Future<AuthorLink> addLink({
+  Future<void> applyDetailEdit({
     required int authorId,
-    required AuthorLinkPlatform platform,
-    required String url,
+    String? newName,
+    required List<int> deleteLinkIds,
+    required List<({AuthorLinkPlatform platform, String url})> newLinks,
   }) async {
-    addedLinks.add((platform, url));
-    return (id: 99, platform: platform, url: url, sortKey: 0);
-  }
-
-  @override
-  Future<void> deleteLink({required int authorId, required int linkId}) async {
-    deletedLinks.add((authorId, linkId));
+    applyEdits.add((authorId, newName, deleteLinkIds, newLinks));
   }
 
   @override
@@ -115,13 +116,11 @@ Future<AppLocalizations> _openDialog(
 }
 
 Finder _nameField() => find.byWidgetPredicate(
-  (Widget w) =>
-      w is OutlinedTextField && w.label == '显示名',
+  (Widget w) => w is OutlinedTextField && w.label == '名称',
 );
 
 Finder _urlField() => find.byWidgetPredicate(
-  (Widget w) =>
-      w is OutlinedTextField && w.label == '粘贴主页链接',
+  (Widget w) => w is OutlinedTextField && w.label == '粘贴链接',
 );
 
 void main() {
@@ -151,10 +150,12 @@ void main() {
     await tester.tap(find.text(l10n.commonSave));
     await tester.pumpAndSettle();
 
-    expect(repo.renames, <(int, String)>[(1, 'Carol')]);
-    expect(repo.deletedLinks, <(int, int)>[(1, 7)]);
-    expect(repo.addedLinks, <(AuthorLinkPlatform, String)>[
-      (AuthorLinkPlatform.x, 'https://x.com/carol'),
+    expect(repo.applyEdits, hasLength(1));
+    expect(repo.applyEdits.single.$1, 1);
+    expect(repo.applyEdits.single.$2, 'Carol');
+    expect(repo.applyEdits.single.$3, <int>[7]);
+    expect(repo.applyEdits.single.$4, <({AuthorLinkPlatform platform, String url})>[
+      (platform: AuthorLinkPlatform.x, url: 'https://x.com/carol'),
     ]);
     expect(find.text(l10n.authorDetailEditTitle), findsNothing);
   });
@@ -174,16 +175,14 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text(l10n.authorDetailNameEmpty), findsOneWidget);
-    expect(repo.renames, isEmpty);
-    expect(repo.addedLinks, isEmpty);
+    expect(repo.applyEdits, isEmpty);
 
     await tester.enterText(_nameField(), 'Alice');
     await tester.tap(find.text(l10n.commonSave));
     await tester.pumpAndSettle();
 
     expect(find.text(l10n.authorDetailInvalidProfileUrl), findsOneWidget);
-    expect(repo.renames, isEmpty);
-    expect(repo.addedLinks, isEmpty);
+    expect(repo.applyEdits, isEmpty);
   });
 
   testWidgets('duplicate display name is rejected before repository write', (
@@ -197,6 +196,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text(l10n.authorDetailNameDuplicate), findsOneWidget);
-    expect(repo.renames, isEmpty);
+    expect(repo.applyEdits, isEmpty);
   });
 }

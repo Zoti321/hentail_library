@@ -28,6 +28,10 @@ ADR-0025 made Author image depend on Creative platform HTTP adapters, `author_im
 - Existing platform-cached images are discarded on migration; users must re-upload.
 - FANBOX (and any brand missing from the icon pack) needs a small first-party glyph beside `simple_icons`.
 
+### Migration / cache wipe
+
+- SeaORM migration drops `author_image_cache` / platform columns. Legacy on-disk files under `image_cache/platform_image/` are removed by ImageCache **startup maintenance** (`wipe_legacy_platform_images`), not by the migrator touching the filesystem.
+
 ## References
 
 - ADR-0024 — Author stable identity and Creative platform links (identity / verification retained)

@@ -1,9 +1,12 @@
+import 'dart:typed_data';
+
 import 'package:hentai_library/composition/modules/library_browse/library_browse_preferences_overrides.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hentai_library/features/comic_metadata/public/providers/comic_metadata_repository_providers.dart';
 import 'package:hentai_library/features/library_browse/presentation/author/views/author_detail/author_detail_body.dart';
+import 'package:hentai_library/features/library_browse/presentation/author/views/author_detail/author_detail_layout.dart';
 import 'package:hentai_library/features/library_browse/presentation/author/widgets/fanbox_brand_icon.dart';
 import 'package:hentai_library/features/comic_metadata/public/comic_metadata_entities.dart';
 import 'package:hentai_library/design-system/design_system.dart';
@@ -114,22 +117,47 @@ void main() {
     expect(find.text('漫画 · 0'), findsOneWidget);
   });
 
-  testWidgets('edit button opens adaptive edit author dialog', (
+  testWidgets('page header edit button opens adaptive edit author dialog', (
     WidgetTester tester,
   ) async {
     final _StubAuthorRepository repo = _StubAuthorRepository();
-    await _pumpBody(tester, repo);
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    tester.view.physicalSize = const Size(1200, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+
+    final AuthorDetail detail = (await repo.getDetail(
+      authorId: 1,
+      showR18: true,
+    ))!;
+    final List<Override> overrides = <Override>[
+      ...libraryBrowsePreferencesOverrides(),
+      authorRepoProvider.overrideWithValue(repo),
+    ];
+    final M3EThemeData m3e = buildThemeData(brightness: Brightness.light);
+    await pumpLocalizedApp(
+      tester,
+      overrides: overrides,
+      theme: buildAppTheme(Brightness.light),
+      home: ThemeScope(
+        m3e: m3e,
+        child: Scaffold(
+          body: AuthorDetailLayout(detail: detail),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
 
     await tester.tap(find.byIcon(Symbols.edit));
     await tester.pumpAndSettle();
 
     expect(find.text('编辑作者'), findsOneWidget);
-    expect(find.text('显示名'), findsOneWidget);
-    expect(find.text('粘贴主页链接'), findsOneWidget);
+    expect(find.text('名称'), findsOneWidget);
+    expect(find.text('粘贴链接'), findsOneWidget);
     expect(repo.renames, isEmpty);
   });
 
-  testWidgets('link chip remove button deletes without confirm', (
+  testWidgets('link chips have no delete affordance on detail surface', (
     WidgetTester tester,
   ) async {
     final _StubAuthorRepository repo = _StubAuthorRepository()
@@ -143,10 +171,8 @@ void main() {
       ];
     await _pumpBody(tester, repo);
 
-    await tester.tap(find.byIcon(M3EIcons.close));
-    await tester.pumpAndSettle();
-
-    expect(repo.deletedLinks, <(int, int)>[(1, 7)]);
+    expect(find.byIcon(M3EIcons.close), findsNothing);
+    expect(repo.deletedLinks, isEmpty);
   });
 
   testWidgets('verified badge uses primary color without alias rows', (
@@ -193,7 +219,7 @@ void main() {
     expect(find.byIcon(Symbols.verified), findsOneWidget);
   });
 
-  testWidgets('link chip always shows M3E remove control', (
+  testWidgets('link chips stay without remove control on desktop', (
     WidgetTester tester,
   ) async {
     debugDefaultTargetPlatformOverride = TargetPlatform.windows;
@@ -210,10 +236,7 @@ void main() {
     await _pumpBody(tester, repo);
 
     expect(find.byType(M3EChip), findsWidgets);
-    expect(find.byIcon(M3EIcons.close), findsOneWidget);
-    await tester.tap(find.byIcon(M3EIcons.close));
-    await tester.pumpAndSettle();
-    expect(repo.deletedLinks, <(int, int)>[(1, 7)]);
+    expect(find.byIcon(M3EIcons.close), findsNothing);
     debugDefaultTargetPlatformOverride = null;
   });
 }

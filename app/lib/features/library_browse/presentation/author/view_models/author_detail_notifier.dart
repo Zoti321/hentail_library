@@ -129,7 +129,7 @@ class AuthorDetailCommands {
     _ref.invalidate(authorDetailProvider(authorId));
   }
 
-  /// 一次提交显示名与链接增删；成功后只刷新该 Author detail。
+  /// 一次提交显示名与链接增删（单 FRB 事务）；成功后只刷新该 Author detail。
   Future<void> saveEdit({
     required int authorId,
     required String currentName,
@@ -140,21 +140,16 @@ class AuthorDetailCommands {
   }) async {
     final AuthorRepository repo = _ref.read(authorRepoProvider);
     final String trimmed = newName.trim();
-    if (trimmed != currentName) {
-      await repo.renameById(authorId, trimmed);
-    }
-    for (final int linkId in originalLinkIds) {
-      if (!keptLinkIds.contains(linkId)) {
-        await repo.deleteLink(authorId: authorId, linkId: linkId);
-      }
-    }
-    for (final ({AuthorLinkPlatform platform, String url}) link in addedLinks) {
-      await repo.addLink(
-        authorId: authorId,
-        platform: link.platform,
-        url: link.url,
-      );
-    }
+    final List<int> deleteLinkIds = <int>[
+      for (final int linkId in originalLinkIds)
+        if (!keptLinkIds.contains(linkId)) linkId,
+    ];
+    await repo.applyDetailEdit(
+      authorId: authorId,
+      newName: trimmed == currentName ? null : trimmed,
+      deleteLinkIds: deleteLinkIds,
+      newLinks: addedLinks,
+    );
     if (_ref.mounted) {
       _ref.invalidate(authorDetailProvider(authorId));
     }

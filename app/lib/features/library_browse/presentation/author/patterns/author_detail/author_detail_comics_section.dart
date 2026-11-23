@@ -28,14 +28,22 @@ class AuthorDetailComicsSection extends StatelessWidget {
       ...detail.tags,
     ];
 
-    return ContentSection(
-      title: l10n.authorDetailComicsSection(detail.comicCount),
+    return TonalSurface(
       padding: EdgeInsets.all(theme.spacing.xl),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
+          Text(
+            l10n.authorDetailComicsSection(detail.comicCount),
+            style: type.titleSmall.copyWith(
+              fontWeight: FontWeight.w600,
+              color: scheme.onSurface,
+            ),
+          ),
+          SizedBox(height: theme.spacing.md),
           if (facets.isNotEmpty) ...<Widget>[
             Wrap(
+              alignment: WrapAlignment.start,
               spacing: kComicDetailMetaChipGap,
               runSpacing: kComicDetailMetaChipGap,
               children: <Widget>[
@@ -43,6 +51,7 @@ class AuthorDetailComicsSection extends StatelessWidget {
                   M3EChip(
                     label: '${item.name} ${item.attachmentCount}',
                     type: M3EChipType.suggestion,
+                    onPressed: () {},
                   ),
               ],
             ),
@@ -55,6 +64,7 @@ class AuthorDetailComicsSection extends StatelessWidget {
             )
           else
             Wrap(
+              alignment: WrapAlignment.start,
               spacing: theme.spacing.sm,
               runSpacing: theme.spacing.sm,
               children: <Widget>[
@@ -76,9 +86,9 @@ class _AuthorComicCoverCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final BorderRadius radius = const BorderRadius.all(Radius.circular(12));
-    return Tooltip(
+    return DesktopHoverLabel(
       message: comic.title,
-      waitDuration: const Duration(milliseconds: 600),
+      cursor: SystemMouseCursors.click,
       child: Semantics(
         button: true,
         label: comic.title,

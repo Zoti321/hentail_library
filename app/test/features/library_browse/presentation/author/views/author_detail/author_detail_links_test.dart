@@ -7,12 +7,12 @@ import 'package:hentai_library/features/comic_metadata/public/providers/comic_me
 import 'package:hentai_library/features/library_browse/presentation/author/views/author_detail/author_detail_links.dart';
 import 'package:hentai_library/features/library_browse/presentation/author/widgets/fanbox_brand_icon.dart';
 import 'package:hentai_library/features/library_browse/presentation/providers/author_link_providers.dart';
+import 'package:hentai_library/design-system/design_system.dart';
 import 'package:hentai_library/l10n/app_localizations.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:simple_icons/simple_icons.dart';
 
-import '../../../../../../support/fakes/author_repository_test_fakes.dart';
 import '../../../../../../support/pump_localized_app.dart';
 
 const _url = 'https://example.com/artist?id=42#gallery';
@@ -177,15 +177,13 @@ void main() {
     expect(find.byIcon(LucideIcons.palette), findsNothing);
   });
 
-  testWidgets('chip delete uses AuthorDetailCommands seam; no in-place URL edit', (
+  testWidgets('chips have no delete control; no in-place URL edit', (
     tester,
   ) async {
-    final repo = _RecordingAuthorRepository();
     await pumpLocalizedApp(
       tester,
       overrides: [
         openAuthorLinkCommandProvider.overrideWithValue((_) async {}),
-        authorRepoProvider.overrideWithValue(repo),
       ],
       home: Scaffold(
         body: AuthorDetailLinks(
@@ -202,23 +200,11 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.byIcon(M3EIcons.close), findsOneWidget);
+    expect(find.byIcon(M3EIcons.close), findsNothing);
     expect(find.byIcon(Icons.edit), findsNothing);
     expect(find.byIcon(Icons.edit_outlined), findsNothing);
-
-    await tester.tap(find.byIcon(M3EIcons.close));
-    await tester.pumpAndSettle();
-    expect(repo.deletedLinks, <(int, int)>[(1, 42)]);
+    expect(find.byType(DesktopHoverLabel), findsOneWidget);
   });
-}
-
-class _RecordingAuthorRepository extends EmptyAuthorRepository {
-  final List<(int, int)> deletedLinks = <(int, int)>[];
-
-  @override
-  Future<void> deleteLink({required int authorId, required int linkId}) async {
-    deletedLinks.add((authorId, linkId));
-  }
 }
 
 Future<AppLocalizations> _pumpLinks(

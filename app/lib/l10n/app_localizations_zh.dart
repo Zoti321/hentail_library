@@ -2821,7 +2821,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get authorDetailAddLink => '添加链接';
 
   @override
-  String get authorDetailLinkPasteHint => '粘贴主页链接';
+  String get authorDetailLinkPasteHint => '粘贴链接';
 
   @override
   String get authorDetailPlatformPixiv => 'Pixiv';
@@ -2872,7 +2872,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get authorDetailEditTitle => '编辑作者';
 
   @override
-  String get authorDetailDisplayNameLabel => '显示名';
+  String get authorDetailDisplayNameLabel => '名称';
 
   @override
   String get authorDetailNameEmpty => '显示名不能为空';
@@ -2884,9 +2884,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get authorDetailLinksSection => '链接';
 
   @override
-  String authorDetailAliases(String aliases) {
-    return '别名：$aliases';
-  }
+  String get authorDetailImageReadFailed => '无法读取所选图片';
 
   @override
   String get authorDetailInvalidUrl => '请输入以 http:// 或 https:// 开头且含主机名的链接';

@@ -5017,7 +5017,7 @@ abstract class AppLocalizations {
   /// No description provided for @authorDetailLinkPasteHint.
   ///
   /// In zh, this message translates to:
-  /// **'粘贴主页链接'**
+  /// **'粘贴链接'**
   String get authorDetailLinkPasteHint;
 
   /// No description provided for @authorDetailPlatformPixiv.
@@ -5107,7 +5107,7 @@ abstract class AppLocalizations {
   /// No description provided for @authorDetailDisplayNameLabel.
   ///
   /// In zh, this message translates to:
-  /// **'显示名'**
+  /// **'名称'**
   String get authorDetailDisplayNameLabel;
 
   /// No description provided for @authorDetailNameEmpty.
@@ -5128,11 +5128,11 @@ abstract class AppLocalizations {
   /// **'链接'**
   String get authorDetailLinksSection;
 
-  /// No description provided for @authorDetailAliases.
+  /// No description provided for @authorDetailImageReadFailed.
   ///
   /// In zh, this message translates to:
-  /// **'别名：{aliases}'**
-  String authorDetailAliases(String aliases);
+  /// **'无法读取所选图片'**
+  String get authorDetailImageReadFailed;
 
   /// No description provided for @authorDetailInvalidUrl.
   ///

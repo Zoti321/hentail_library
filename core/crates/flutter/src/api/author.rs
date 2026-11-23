@@ -1,13 +1,13 @@
 use hentai_core::{
-    add_author as core_add, add_author_link as core_add_link, clear_author_image as core_clear_image,
+    add_author as core_add, add_author_link as core_add_link,
+    apply_author_detail_edit as core_apply_detail_edit, clear_author_image as core_clear_image,
     delete_author_link as core_delete_link, delete_authors_by_names,
     fetch_authors_page_result as core_fetch_page, get_author_detail as core_detail,
     list_all_authors, list_author_links as core_list_links, load_author_image as core_load_image,
     load_author_image_thumbnail as core_load_thumbnail, rename_author as core_rename,
     rename_author_identity, resolve_author_image as core_image, set_author_image as core_set_image,
-    update_author_link as core_update_link, watch_authors,
-    AuthorIdentity, AuthorImageRef, AuthorImageSlot, AuthorImageSource, AuthorLinkDto,
-    AuthorLinkPlatform,
+    update_author_link as core_update_link, watch_authors, AuthorIdentity, AuthorImageRef,
+    AuthorImageSlot, AuthorImageSource, AuthorLinkDto, AuthorLinkPlatform,
 };
 
 use super::comic::PageRequestDto;
@@ -306,6 +306,34 @@ pub async fn delete_author_link_frb(author_id: i64, link_id: i64) -> Result<(), 
     core_delete_link(author_id, link_id)
         .await
         .map_err(HentaiErrorDto::from)
+}
+
+#[derive(Debug, Clone)]
+pub struct AuthorLinkInputFrbDto {
+    pub platform: AuthorLinkPlatformFrb,
+    pub url: String,
+}
+
+/// Rename + link delete/add in one Rust transaction (single notify).
+#[flutter_rust_bridge::frb]
+pub async fn apply_author_detail_edit_frb(
+    author_id: i64,
+    new_name: Option<String>,
+    delete_link_ids: Vec<i64>,
+    new_links: Vec<AuthorLinkInputFrbDto>,
+) -> Result<(), HentaiErrorDto> {
+    let links: Vec<(AuthorLinkPlatform, String)> = new_links
+        .into_iter()
+        .map(|link| (link.platform.into(), link.url))
+        .collect();
+    core_apply_detail_edit(
+        author_id,
+        new_name.as_deref(),
+        &delete_link_ids,
+        &links,
+    )
+    .await
+    .map_err(HentaiErrorDto::from)
 }
 
 #[flutter_rust_bridge::frb]

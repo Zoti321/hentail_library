@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:hentai_library/l10n/app_localizations.dart';
 import 'package:hentai_library/shared/ui/l10n/app_localizations_x.dart';
-import 'package:hentai_library/features/library_browse/presentation/author/view_models/author_detail_notifier.dart';
 import 'package:hentai_library/features/library_browse/presentation/author/widgets/author_link_platform_icon.dart';
 import 'package:hentai_library/features/library_browse/presentation/providers/author_link_providers.dart';
 import 'package:hentai_library/features/comic_metadata/public/comic_metadata_entities.dart';
 import 'package:hentai_library/shared/ui/widgets/feedback/app_snackbar.dart';
+import 'package:hentai_library/design-system/design_system.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 
-/// Author link chip 列表：打开与删除；添加/改名走「编辑作者」对话框。
+/// Author link chip 列表：打开链接；增删改走「编辑作者」对话框。
 class AuthorDetailLinks extends ConsumerWidget {
   const AuthorDetailLinks({super.key, required this.detail});
 
@@ -30,22 +30,6 @@ class AuthorDetailLinks extends ConsumerWidget {
     }
   }
 
-  Future<void> _deleteLink(
-    BuildContext context,
-    WidgetRef ref,
-    AuthorLink link,
-  ) async {
-    try {
-      await ref
-          .read(authorDetailCommandsProvider)
-          .deleteLink(authorId: detail.id, linkId: link.id);
-    } catch (error) {
-      if (context.mounted) {
-        showErrorSnackbar(context, error);
-      }
-    }
-  }
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final AppLocalizations l10n = context.l10n;
@@ -56,15 +40,13 @@ class AuthorDetailLinks extends ConsumerWidget {
       crossAxisAlignment: WrapCrossAlignment.center,
       children: <Widget>[
         for (final AuthorLink link in detail.links)
-          Tooltip(
-            message: l10n.authorDetailLinkTooltip(link.url),
-            waitDuration: const Duration(milliseconds: 500),
+          DesktopHoverLabel(
+            message: link.url,
             child: M3EChip(
               label: _linkChipLabel(l10n, link),
               type: M3EChipType.suggestion,
               leading: AuthorLinkPlatformIcon(platform: link.platform),
               onPressed: () => _openLink(context, ref, link.url),
-              onDeleted: () => _deleteLink(context, ref, link),
             ),
           ),
       ],

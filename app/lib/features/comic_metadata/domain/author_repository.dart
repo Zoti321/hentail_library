@@ -62,4 +62,12 @@ abstract class AuthorRepository {
   });
 
   Future<void> deleteLink({required int authorId, required int linkId});
+
+  /// Rename + link delete/add in one Rust transaction.
+  Future<void> applyDetailEdit({
+    required int authorId,
+    String? newName,
+    required List<int> deleteLinkIds,
+    required List<({AuthorLinkPlatform platform, String url})> newLinks,
+  });
 }

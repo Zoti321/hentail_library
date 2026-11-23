@@ -78,13 +78,16 @@ export 'components/catalog/comic_list_item.dart'
         kComicListItemTagTopGap,
         kComicListItemTitleSlotHeight,
         kComicListItemVerticalPadding;
-export 'components/catalog/overflow_title_hover_label.dart'
+export 'components/catalog/desktop_hover_label.dart'
     show
-        OverflowTitleHoverLabel,
+        DesktopHoverLabel,
         kOverflowTitleHoverCursorOffset,
+        kOverflowTitleHoverEdgeMargin,
         kOverflowTitleHoverLabelStyle,
         kOverflowTitleHoverMaxWidth,
         kOverflowTitleHoverWait;
+export 'components/catalog/overflow_title_hover_label.dart'
+    show OverflowTitleHoverLabel;
 export 'components/catalog/cover_read_progress_strip.dart'
     show
         CoverReadProgressStrip,

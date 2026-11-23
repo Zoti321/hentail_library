@@ -86,4 +86,12 @@ class EmptyAuthorRepository implements AuthorRepository {
 
   @override
   Future<void> deleteLink({required int authorId, required int linkId}) async {}
+
+  @override
+  Future<void> applyDetailEdit({
+    required int authorId,
+    String? newName,
+    required List<int> deleteLinkIds,
+    required List<({AuthorLinkPlatform platform, String url})> newLinks,
+  }) async {}
 }

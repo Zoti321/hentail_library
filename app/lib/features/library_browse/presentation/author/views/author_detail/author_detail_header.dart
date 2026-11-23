@@ -4,7 +4,6 @@ import 'dart:typed_data';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:hentai_library/shared/ui/l10n/app_localizations_x.dart';
-import 'package:hentai_library/features/library_browse/presentation/author/actions/author_edit_presenters.dart';
 import 'package:hentai_library/features/library_browse/presentation/author/view_models/author_detail_notifier.dart';
 import 'package:hentai_library/features/library_browse/presentation/author/views/author_detail/author_detail_links.dart';
 import 'package:hentai_library/features/library_browse/presentation/author/views/author_detail/author_image_view.dart';
@@ -70,7 +69,7 @@ class AuthorDetailHeader extends ConsumerWidget {
                 left: theme.spacing.xl,
                 bottom: -avatarOverlap,
                 child: _AuthorAvatarRing(
-                  ringColor: cs.surfaceContainerLow,
+                  ringColor: cs.surface,
                   child: SizedBox(
                     width: _avatarSize,
                     height: _avatarSize,
@@ -188,7 +187,7 @@ class _AuthorImageSlot extends ConsumerWidget {
     final Uint8List? bytes = file.bytes;
     if (bytes == null || bytes.isEmpty) {
       if (context.mounted) {
-        showErrorSnackbar(context, '无法读取所选图片');
+        showErrorSnackbar(context, context.l10n.authorDetailImageReadFailed);
       }
       return;
     }
@@ -234,14 +233,14 @@ class _AuthorAvatarRing extends StatelessWidget {
   }
 }
 
-/// 显示名 + Verified badge + 编辑；无 Author alias。
-class _AuthorIdentityBlock extends ConsumerWidget {
+/// 显示名 + Verified badge；无 Author alias。编辑入口在页头。
+class _AuthorIdentityBlock extends StatelessWidget {
   const _AuthorIdentityBlock({required this.detail});
 
   final AuthorDetail detail;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final l10n = context.l10n;
     final M3EThemeData theme = M3ETheme.of(context);
     final M3EColorScheme cs = theme.colorScheme;
@@ -251,7 +250,7 @@ class _AuthorIdentityBlock extends ConsumerWidget {
     );
 
     return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: <Widget>[
         if (detail.verified) ...<Widget>[
           Tooltip(
@@ -271,16 +270,6 @@ class _AuthorIdentityBlock extends ConsumerWidget {
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: nameStyle,
-          ),
-        ),
-        M3EIconButton(
-          icon: Icon(Symbols.edit, size: 18, color: cs.onSurfaceVariant),
-          variant: M3EIconButtonVariant.standard,
-          size: M3EIconButtonSize.sm,
-          tooltip: l10n.authorDetailEditTitle,
-          semanticLabel: l10n.authorDetailEditTitle,
-          onPressed: () => unawaited(
-            showAuthorEditDialog(context: context, detail: detail),
           ),
         ),
       ],

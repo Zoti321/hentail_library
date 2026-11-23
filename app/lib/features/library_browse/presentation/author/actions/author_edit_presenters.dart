@@ -26,6 +26,6 @@ Future<void> showAuthorEditDialog({
         unawaited(state.save());
       }
     },
-    basicMaxWidth: 560,
+    basicMaxWidth: MetadataEditFormMetrics.seriesMaxWidth,
   );
 }

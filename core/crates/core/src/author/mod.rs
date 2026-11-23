@@ -579,10 +579,21 @@ pub async fn add_author_link(
     platform: AuthorLinkPlatform,
     url: &str,
 ) -> Result<AuthorLinkDto, HentaiError> {
-    let url = validate_http_url(url)?;
     let db = connection()?;
     ensure_author_exists(&db, author_id).await?;
-    let next_key = next_link_sort_key(&db, author_id).await?;
+    let link = add_author_link_on(&db, author_id, platform, url).await?;
+    crate::revision::notify_committed();
+    Ok(link)
+}
+
+async fn add_author_link_on<C: ConnectionTrait>(
+    db: &C,
+    author_id: i64,
+    platform: AuthorLinkPlatform,
+    url: &str,
+) -> Result<AuthorLinkDto, HentaiError> {
+    let url = validate_http_url(url)?;
+    let next_key = next_link_sort_key(db, author_id).await?;
     let active = author_links::ActiveModel {
         id: sea_orm::ActiveValue::default(),
         author_id: Set(author_id),
@@ -592,17 +603,15 @@ pub async fn add_author_link(
         version: Set(1),
     };
     let inserted = AuthorLinks::insert(active)
-        .exec(&db)
+        .exec(db)
         .await
         .map_err(|e| map_db_err(&e))?;
-    let link = AuthorLinkDto {
+    Ok(AuthorLinkDto {
         id: inserted.last_insert_id,
         platform,
         url,
         sort_key: next_key,
-    };
-    crate::revision::notify_committed();
-    Ok(link)
+    })
 }
 
 pub async fn update_author_link(
@@ -636,17 +645,55 @@ pub async fn update_author_link(
 
 pub async fn delete_author_link(author_id: i64, link_id: i64) -> Result<(), HentaiError> {
     let db = connection()?;
+    delete_author_link_on(&db, author_id, link_id).await?;
+    crate::revision::notify_committed();
+    Ok(())
+}
+
+async fn delete_author_link_on<C: ConnectionTrait>(
+    db: &C,
+    author_id: i64,
+    link_id: i64,
+) -> Result<(), HentaiError> {
     let result = AuthorLinks::delete_many()
         .filter(author_links::Column::Id.eq(link_id))
         .filter(author_links::Column::AuthorId.eq(author_id))
-        .exec(&db)
+        .exec(db)
         .await
         .map_err(|e| map_db_err(&e))?;
     if result.rows_affected == 0 {
         return Err(HentaiError::validation("Author link 不存在"));
     }
-    crate::revision::notify_committed();
     Ok(())
+}
+
+/// Apply Author display-name rename and link add/delete in one library write + one DB transaction.
+///
+/// On success notifies once. Mid-command failures roll back without notification.
+pub async fn apply_author_detail_edit(
+    author_id: i64,
+    new_name: Option<&str>,
+    delete_link_ids: &[i64],
+    new_links: &[(AuthorLinkPlatform, String)],
+) -> Result<(), HentaiError> {
+    with_library_write(|| async {
+        let db = connection()?;
+        let txn = db.begin().await.map_err(|e| map_db_err(&e))?;
+        ensure_author_exists(&txn, author_id).await?;
+        if let Some(name) = new_name {
+            rename_author_by_id(&txn, author_id, name).await?;
+        }
+        for link_id in delete_link_ids {
+            delete_author_link_on(&txn, author_id, *link_id).await?;
+        }
+        for (platform, url) in new_links {
+            add_author_link_on(&txn, author_id, *platform, url).await?;
+        }
+        txn.commit().await.map_err(|e| map_db_err(&e))?;
+        crate::revision::notify_committed();
+        Ok(())
+    })
+    .await
 }
 
 pub async fn merge_author_links_by_name(

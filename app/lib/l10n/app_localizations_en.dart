@@ -2972,7 +2972,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authorDetailAddLink => 'Add link';
 
   @override
-  String get authorDetailLinkPasteHint => 'Paste a profile link';
+  String get authorDetailLinkPasteHint => 'Paste link';
 
   @override
   String get authorDetailPlatformPixiv => 'Pixiv';
@@ -3023,7 +3023,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authorDetailEditTitle => 'Edit author';
 
   @override
-  String get authorDetailDisplayNameLabel => 'Display name';
+  String get authorDetailDisplayNameLabel => 'Name';
 
   @override
   String get authorDetailNameEmpty => 'Display name cannot be empty';
@@ -3036,9 +3036,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authorDetailLinksSection => 'Links';
 
   @override
-  String authorDetailAliases(String aliases) {
-    return 'Aliases: $aliases';
-  }
+  String get authorDetailImageReadFailed => 'Could not read the selected image';
 
   @override
   String get authorDetailInvalidUrl =>

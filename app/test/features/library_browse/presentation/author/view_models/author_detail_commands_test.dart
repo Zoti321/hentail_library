@@ -12,11 +12,18 @@ import '../../../../../support/fakes/author_repository_test_fakes.dart';
 class _PendingAuthorRepository extends EmptyAuthorRepository {
   final Completer<void> completion = Completer<void>();
   bool hangRename = false;
+  bool hangApplyEdit = false;
+  Object? applyEditError;
   final List<(int, String)> renames = [];
   final List<(int, AuthorImageSlot, int)> sets = [];
   final List<(int, AuthorImageSlot)> clears = [];
-  final List<(int, int)> deletedLinkIds = [];
-  final List<(AuthorLinkPlatform, String)> addedLinks = [];
+  final List<(
+    int,
+    String?,
+    List<int>,
+    List<({AuthorLinkPlatform platform, String url})>,
+  )>
+  applyEdits = [];
 
   @override
   Future<void> renameById(int authorId, String newName) {
@@ -49,18 +56,20 @@ class _PendingAuthorRepository extends EmptyAuthorRepository {
   }
 
   @override
-  Future<void> deleteLink({required int authorId, required int linkId}) async {
-    deletedLinkIds.add((authorId, linkId));
-  }
-
-  @override
-  Future<AuthorLink> addLink({
+  Future<void> applyDetailEdit({
     required int authorId,
-    required AuthorLinkPlatform platform,
-    required String url,
-  }) async {
-    addedLinks.add((platform, url));
-    return (id: 99, platform: platform, url: url, sortKey: 0);
+    String? newName,
+    required List<int> deleteLinkIds,
+    required List<({AuthorLinkPlatform platform, String url})> newLinks,
+  }) {
+    applyEdits.add((authorId, newName, deleteLinkIds, newLinks));
+    if (applyEditError != null) {
+      return Future<void>.error(applyEditError!);
+    }
+    if (hangApplyEdit) {
+      return completion.future;
+    }
+    return Future<void>.value();
   }
 }
 
@@ -161,7 +170,7 @@ void main() {
     },
   );
 
-  test('saveEdit renames, deletes, adds, then refreshes detail once', () async {
+  test('saveEdit applies one detail edit then refreshes detail once', () async {
     final repo = _PendingAuthorRepository();
     var detailReads = 0;
     final detail = authorDetailProvider(5);
@@ -191,12 +200,48 @@ void main() {
     await container.pump();
     await container.read(detail.future);
 
-    expect(repo.renames, [(5, 'Carol')]);
-    expect(repo.deletedLinkIds, [(5, 7)]);
-    expect(repo.addedLinks, [
-      (AuthorLinkPlatform.x, 'https://x.com/carol'),
+    expect(repo.applyEdits, hasLength(1));
+    expect(repo.applyEdits.single.$1, 5);
+    expect(repo.applyEdits.single.$2, 'Carol');
+    expect(repo.applyEdits.single.$3, [7]);
+    expect(repo.applyEdits.single.$4, [
+      (platform: AuthorLinkPlatform.x, url: 'https://x.com/carol'),
     ]);
     expect(detailReads, 2);
+  });
+
+  test('saveEdit failure does not invalidate detail', () async {
+    final repo = _PendingAuthorRepository()
+      ..applyEditError = StateError('partial write');
+    var detailReads = 0;
+    final detail = authorDetailProvider(5);
+    final container = ProviderContainer(
+      overrides: [
+        authorRepoProvider.overrideWithValue(repo),
+        detail.overrideWith((_) async {
+          detailReads++;
+          return null;
+        }),
+      ],
+    );
+    addTearDown(container.dispose);
+    container.listen(detail, (_, _) {});
+    await container.read(detail.future);
+
+    await expectLater(
+      container.read(authorDetailCommandsProvider).saveEdit(
+        authorId: 5,
+        currentName: 'Alice',
+        newName: 'Carol',
+        originalLinkIds: const [7],
+        keptLinkIds: const <int>[],
+        addedLinks: const <({AuthorLinkPlatform platform, String url})>[],
+      ),
+      throwsA(isA<StateError>()),
+    );
+    await container.pump();
+    expect(repo.applyEdits, hasLength(1));
+    expect(detailReads, 1);
   });
 
   test('setImage and clearImage go through repository and refresh detail', () async {

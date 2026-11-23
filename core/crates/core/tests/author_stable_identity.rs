@@ -6,13 +6,14 @@ mod common;
 
 use hentai_core::ComicGrouping;
 use hentai_core::{
-    add_author, add_author_link, author_merge_unsupported_error, connection, count_all_authors,
-    count_author_attachments, create_local_library, delete_author_link, delete_authors_by_names,
-    fetch_author_name_page, fetch_comics_page, get_author_detail, init_db_at_path,
-    list_all_author_names, list_author_links, list_author_names_for_form,
-    list_distinct_author_names, rename_author, replace_comic_authors, replace_comic_named_facet,
-    resolve_author_image, trash_comics, update_author_link, AuthorImageSource, AuthorLinkPlatform,
-    ComicFilterDto, ComicSortOptionDto, JunctionNamedFacet, PageRequestDto,
+    add_author, add_author_link, apply_author_detail_edit, author_merge_unsupported_error,
+    connection, count_all_authors, count_author_attachments, create_local_library,
+    delete_author_link, delete_authors_by_names, fetch_author_name_page, fetch_comics_page,
+    get_author_detail, init_db_at_path, list_all_author_names, list_author_links,
+    list_author_names_for_form, list_distinct_author_names, rename_author, replace_comic_authors,
+    replace_comic_named_facet, resolve_author_image, trash_comics, update_author_link,
+    AuthorImageSource, AuthorLinkPlatform, ComicFilterDto, ComicSortOptionDto, JunctionNamedFacet,
+    PageRequestDto,
 };
 use sea_orm::{ConnectionTrait, Statement};
 use tempfile::TempDir;
@@ -622,6 +623,104 @@ fn author_entry_points_cover_listing_counts_and_rename_without_facet_dispatch() 
                 junction_tag_names(&db, "c1").await,
                 vec!["Alice".to_string()]
             );
+        });
+    });
+}
+
+#[test]
+fn apply_author_detail_edit_commits_rename_and_links_once() {
+    common::with_global_db(|| {
+        let temp = TempDir::new().expect("tempdir");
+        let db_path = common::create_fixture_db(temp.path());
+        let runtime = tokio::runtime::Runtime::new().expect("runtime");
+        runtime.block_on(async {
+            init_db_at_path(&db_path).await.expect("init_db");
+            let author = add_author("EditMe").await.expect("author");
+            let keep = add_author_link(
+                author.id,
+                AuthorLinkPlatform::Other,
+                "https://example.com/keep",
+            )
+            .await
+            .expect("keep link");
+            let drop = add_author_link(
+                author.id,
+                AuthorLinkPlatform::Other,
+                "https://example.com/drop",
+            )
+            .await
+            .expect("drop link");
+            let notifications = hentai_core::revision::notify_count();
+
+            apply_author_detail_edit(
+                author.id,
+                Some(" Edited "),
+                &[drop.id],
+                &[(
+                    AuthorLinkPlatform::Other,
+                    "https://example.com/new".to_string(),
+                )],
+            )
+            .await
+            .expect("apply edit");
+
+            assert_eq!(hentai_core::revision::notify_count(), notifications + 1);
+            let detail = get_author_detail(author.id, true)
+                .await
+                .expect("detail")
+                .expect("present");
+            assert_eq!(detail.identity.name, "Edited");
+            let urls: Vec<&str> = detail.links.iter().map(|l| l.url.as_str()).collect();
+            assert!(urls.contains(&"https://example.com/keep"));
+            assert!(urls.contains(&"https://example.com/new"));
+            assert!(!urls.contains(&"https://example.com/drop"));
+            assert_eq!(detail.links.iter().filter(|l| l.id == keep.id).count(), 1);
+        });
+    });
+}
+
+#[test]
+fn apply_author_detail_edit_rolls_back_on_failure_without_notify() {
+    common::with_global_db(|| {
+        let temp = TempDir::new().expect("tempdir");
+        let db_path = common::create_fixture_db(temp.path());
+        let runtime = tokio::runtime::Runtime::new().expect("runtime");
+        runtime.block_on(async {
+            init_db_at_path(&db_path).await.expect("init_db");
+            let author = add_author("Rollback").await.expect("author");
+            let _reserved = add_author("Taken").await.expect("reserved");
+            let link = add_author_link(
+                author.id,
+                AuthorLinkPlatform::Other,
+                "https://example.com/stay",
+            )
+            .await
+            .expect("link");
+            let notifications = hentai_core::revision::notify_count();
+
+            let err = apply_author_detail_edit(
+                author.id,
+                Some("Taken"),
+                &[link.id],
+                &[(
+                    AuthorLinkPlatform::Other,
+                    "https://example.com/should-not-exist".to_string(),
+                )],
+            )
+            .await
+            .expect_err("duplicate name");
+            assert!(err.message.contains("作者显示名已存在"), "{err:?}");
+            assert_eq!(hentai_core::revision::notify_count(), notifications);
+
+            let detail = get_author_detail(author.id, true)
+                .await
+                .expect("detail")
+                .expect("present");
+            assert_eq!(detail.identity.name, "Rollback");
+            assert_eq!(detail.links.len(), 1);
+            assert_eq!(detail.links[0].id, link.id);
+            let _guard = hentai_core::try_acquire_library_write_lock()
+                .expect("failure releases lock");
         });
     });
 }
