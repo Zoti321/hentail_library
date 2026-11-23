@@ -16,7 +16,6 @@ import 'package:simple_icons/simple_icons.dart';
 import '../../../../../../support/pump_localized_app.dart';
 
 const _url = 'https://example.com/artist?id=42#gallery';
-const _hostLabel = 'example.com';
 
 AuthorDetail _detailWith(List<AuthorLink> links) => AuthorDetail(
   id: 1,
@@ -67,10 +66,11 @@ void main() {
       calls.add(url);
       return response.future;
     });
-    expect(find.text(_hostLabel), findsOneWidget);
+    expect(find.text('example.com'), findsNothing);
+    expect(find.byIcon(LucideIcons.globe), findsOneWidget);
     expect(calls, isEmpty);
 
-    await tester.tap(find.text(_hostLabel));
+    await tester.tap(find.byIcon(LucideIcons.globe));
     await tester.pump();
     expect(calls, [_url]);
     response.complete();
@@ -88,7 +88,7 @@ void main() {
         calls.add(url);
         throw StateError('private-platform-failure');
       });
-      await tester.tap(find.text(_hostLabel));
+      await tester.tap(find.byIcon(LucideIcons.globe));
       await tester.pumpAndSettle();
       expect(calls, [_url]);
       expect(find.text(l10n.authorDetailOpenLinkFailed), findsOneWidget);
@@ -108,7 +108,7 @@ void main() {
       calls.add(url);
       return response.future;
     }, visible: visible);
-    await tester.tap(find.text(_hostLabel));
+    await tester.tap(find.byIcon(LucideIcons.globe));
     await tester.pump();
     expect(calls, [_url]);
     visible.value = false;

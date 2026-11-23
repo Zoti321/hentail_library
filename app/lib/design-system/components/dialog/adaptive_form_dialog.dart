@@ -56,34 +56,32 @@ Future<T?> showAdaptiveFormDialog<T>(
       maxWidth: contentWidth + theme.dialogTheme.padding.horizontal,
     ),
   );
-  final M3EAdaptiveDialog adaptiveDialog = M3EAdaptiveDialog(
-    title: title,
-    content: content,
-    confirmLabel: confirmLabel,
-    onConfirm: onConfirm,
-    dismissLabel: dismissLabel,
+  final OverlayRouteScopeSnapshot scope = OverlayRouteScopeSnapshot.capture(
+    context,
   );
+  final OverlayRouteScopeSnapshot scopedTheme = scope.withM3e(themed);
 
   if (fullScreen) {
-    return M3EDialog.showAdaptive<T>(
+    return M3EDialog.showFullScreen<T>(
       context,
       title: title,
-      content: content,
+      body: OverlayRouteScope(scope: scopedTheme, child: content),
       confirmLabel: confirmLabel,
-      dismissLabel: dismissLabel,
       onConfirm: onConfirm,
     );
   }
 
-  final OverlayRouteScopeSnapshot scope = OverlayRouteScopeSnapshot.capture(
-    context,
-  );
-
   return M3EDialog.show<T>(
     context,
     dialog: OverlayRouteScope(
-      scope: scope.withM3e(themed),
-      child: adaptiveDialog,
+      scope: scopedTheme,
+      child: M3EAdaptiveDialog(
+        title: title,
+        content: content,
+        confirmLabel: confirmLabel,
+        onConfirm: onConfirm,
+        dismissLabel: dismissLabel,
+      ),
     ),
   );
 }

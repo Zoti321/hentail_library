@@ -10,7 +10,7 @@ import 'package:hentai_library/features/comic_metadata/public/comic_metadata_ent
 import 'package:hentai_library/design-system/design_system.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 
-/// 作者资料 Lab：顶栏随滚动 + 窄列英雄区与作品 tonal 区块。
+/// 作者资料 Lab：顶栏随滚动 + 全宽横幅与窄列作品区。
 class AuthorDetailLayout extends StatefulWidget {
   const AuthorDetailLayout({
     super.key,
@@ -61,18 +61,6 @@ class _AuthorDetailPageState extends State<AuthorDetailLayout> {
       ),
     );
 
-    final Widget body = Padding(
-      padding: EdgeInsets.symmetric(horizontal: theme.spacing.xl),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          AuthorDetailHeader(detail: widget.detail),
-          SizedBox(height: contentGap),
-          AuthorDetailComicsSection(detail: widget.detail),
-        ],
-      ),
-    );
-
     return ColoredBox(
       color: labBrowseCanvasColor(scheme),
       child: Stack(
@@ -84,10 +72,17 @@ class _AuthorDetailPageState extends State<AuthorDetailLayout> {
               SliverToBoxAdapter(
                 child: PageHeaderChrome(layout: layout, child: header),
               ),
+              SliverToBoxAdapter(
+                child: AuthorDetailHeader(
+                  detail: widget.detail,
+                  contentMaxWidth: kAuthorDetailContentMaxWidth,
+                  horizontalInset: horizontalPadding,
+                ),
+              ),
               SliverPadding(
                 padding: EdgeInsets.fromLTRB(
                   horizontalPadding,
-                  layout.headerToBodyGap,
+                  contentGap,
                   horizontalPadding,
                   layout.bodyBottomInset,
                 ),
@@ -98,7 +93,7 @@ class _AuthorDetailPageState extends State<AuthorDetailLayout> {
                       constraints: const BoxConstraints(
                         maxWidth: kAuthorDetailContentMaxWidth,
                       ),
-                      child: body,
+                      child: AuthorDetailComicsSection(detail: widget.detail),
                     ),
                   ),
                 ),

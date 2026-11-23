@@ -153,7 +153,12 @@ void main() {
 
     expect(find.text('编辑作者'), findsOneWidget);
     expect(find.text('名称'), findsOneWidget);
-    expect(find.text('粘贴链接'), findsOneWidget);
+    expect(
+      find.byWidgetPredicate(
+        (Widget w) => w is OutlinedTextField && w.label == '链接',
+      ),
+      findsOneWidget,
+    );
     expect(repo.renames, isEmpty);
   });
 
@@ -219,7 +224,7 @@ void main() {
     expect(find.byIcon(Symbols.verified), findsOneWidget);
   });
 
-  testWidgets('link chips stay without remove control on desktop', (
+  testWidgets('link icons stay without remove control on desktop', (
     WidgetTester tester,
   ) async {
     debugDefaultTargetPlatformOverride = TargetPlatform.windows;
@@ -235,7 +240,7 @@ void main() {
       ];
     await _pumpBody(tester, repo);
 
-    expect(find.byType(M3EChip), findsWidgets);
+    expect(find.byIcon(SimpleIcons.pixiv), findsOneWidget);
     expect(find.byIcon(M3EIcons.close), findsNothing);
     debugDefaultTargetPlatformOverride = null;
   });

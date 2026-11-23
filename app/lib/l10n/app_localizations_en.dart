@@ -2972,7 +2972,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authorDetailAddLink => 'Add link';
 
   @override
-  String get authorDetailLinkPasteHint => 'Paste link';
+  String get authorDetailLinkPasteHint => 'Link';
+
+  @override
+  String get authorDetailOpeningFilePicker => 'Opening file picker…';
+
+  @override
+  String get authorDetailUploadingImage => 'Uploading image…';
 
   @override
   String get authorDetailPlatformPixiv => 'Pixiv';

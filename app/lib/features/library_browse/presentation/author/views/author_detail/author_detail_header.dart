@@ -1,8 +1,10 @@
 import 'dart:async';
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:hentai_library/shared/ui/l10n/app_localizations_x.dart';
 import 'package:hentai_library/features/library_browse/presentation/author/view_models/author_detail_notifier.dart';
 import 'package:hentai_library/features/library_browse/presentation/author/views/author_detail/author_detail_links.dart';
@@ -14,20 +16,34 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
-const double _bannerHeight = 160;
+const double _bannerHeight = 220;
 const double _avatarSize = 96;
 const double _avatarRingWidth = 4;
 
 /// 横幅裁切偏上（人物面部多在上半部）。
 const Alignment _bannerAlignment = Alignment(0, -0.4);
 
-const List<String> _kAuthorImageExtensions = <String>['jpg', 'jpeg', 'png', 'webp'];
+const List<String> _kAuthorImageExtensions = <String>[
+  'jpg',
+  'jpeg',
+  'png',
+  'webp',
+];
 
-/// 作者详情头部：横幅 + 重叠头像、名称与链接；slot 点按上传、长按清除。
+enum _AuthorImageSlotPhase { idle, openingPicker, uploading }
+
+/// 作者详情头部：全宽横幅 + 重叠头像、名称与链接；slot 点按上传、长按清除。
 class AuthorDetailHeader extends ConsumerWidget {
-  const AuthorDetailHeader({super.key, required this.detail});
+  const AuthorDetailHeader({
+    super.key,
+    required this.detail,
+    required this.contentMaxWidth,
+    required this.horizontalInset,
+  });
 
   final AuthorDetail detail;
+  final double contentMaxWidth;
+  final double horizontalInset;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -36,93 +52,98 @@ class AuthorDetailHeader extends ConsumerWidget {
     final AuthorImageRef image = detail.image;
     final double avatarOverlap = _avatarSize / 2;
 
-    return TonalSurface(
-      padding: EdgeInsets.zero,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          Stack(
-            clipBehavior: Clip.none,
-            children: <Widget>[
-              SizedBox(
-                height: _bannerHeight,
-                width: double.infinity,
-                child: _AuthorImageSlot(
-                  authorId: detail.id,
-                  slot: AuthorImageSlot.background,
-                  hasImage: image.hasUserImage(AuthorImageSlot.background),
-                  alignment: _bannerAlignment,
-                  borderRadius: const BorderRadius.vertical(
-                    top: Radius.circular(kTonalSurfaceRadius),
-                  ),
-                  empty: ColoredBox(
-                    color: cs.surfaceContainerHighest,
-                    child: Icon(
-                      Symbols.add_photo_alternate,
-                      size: 32,
-                      color: cs.onSurfaceVariant,
-                    ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        LayoutBuilder(
+          builder: (BuildContext context, BoxConstraints constraints) {
+            final double viewportWidth = constraints.maxWidth;
+            final double innerWidth = math.max(
+              0,
+              viewportWidth - 2 * horizontalInset,
+            );
+            final double columnWidth = math.min(contentMaxWidth, innerWidth);
+            final double columnLeft =
+                horizontalInset + (innerWidth - columnWidth) / 2;
+
+            return Stack(
+              clipBehavior: Clip.none,
+              children: <Widget>[
+                SizedBox(
+                  height: _bannerHeight,
+                  width: double.infinity,
+                  child: _AuthorImageSlot(
+                    authorId: detail.id,
+                    slot: AuthorImageSlot.background,
+                    hasImage: image.hasUserImage(AuthorImageSlot.background),
+                    alignment: _bannerAlignment,
+                    empty: ColoredBox(color: cs.surfaceContainerHighest),
                   ),
                 ),
-              ),
-              Positioned(
-                left: theme.spacing.xl,
-                bottom: -avatarOverlap,
-                child: _AuthorAvatarRing(
-                  ringColor: cs.surface,
-                  child: SizedBox(
-                    width: _avatarSize,
-                    height: _avatarSize,
-                    child: _AuthorImageSlot(
-                      authorId: detail.id,
-                      slot: AuthorImageSlot.avatar,
-                      hasImage: image.hasUserImage(AuthorImageSlot.avatar),
-                      clipOval: true,
-                      empty: ColoredBox(
-                        color: cs.surfaceContainerHighest,
-                        child: Icon(
-                          Symbols.add_photo_alternate,
-                          size: 32,
-                          color: cs.onSurfaceVariant,
+                Positioned(
+                  left: columnLeft,
+                  bottom: -avatarOverlap,
+                  child: _AuthorAvatarRing(
+                    ringColor: cs.surface,
+                    child: SizedBox(
+                      width: _avatarSize,
+                      height: _avatarSize,
+                      child: _AuthorImageSlot(
+                        authorId: detail.id,
+                        slot: AuthorImageSlot.avatar,
+                        hasImage: image.hasUserImage(AuthorImageSlot.avatar),
+                        clipOval: true,
+                        empty: ColoredBox(
+                          color: cs.surfaceContainerHighest,
+                          child: Icon(
+                            Symbols.add_photo_alternate,
+                            size: 32,
+                            color: cs.onSurfaceVariant,
+                          ),
                         ),
                       ),
                     ),
                   ),
                 ),
-              ),
-            ],
-          ),
-          SizedBox(height: avatarOverlap + theme.spacing.md),
-          Padding(
-            padding: EdgeInsets.fromLTRB(
-              theme.spacing.xl,
-              0,
-              theme.spacing.xl,
-              theme.spacing.xl,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: <Widget>[
-                _AuthorIdentityBlock(detail: detail),
-                SizedBox(height: theme.spacing.md),
-                AuthorDetailLinks(detail: detail),
               ],
+            );
+          },
+        ),
+        SizedBox(height: avatarOverlap + theme.spacing.md),
+        Padding(
+          padding: EdgeInsets.fromLTRB(
+            horizontalInset,
+            0,
+            horizontalInset,
+            theme.spacing.xl,
+          ),
+          child: Align(
+            alignment: Alignment.topCenter,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: contentMaxWidth),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  _AuthorIdentityBlock(detail: detail),
+                  SizedBox(height: theme.spacing.md),
+                  AuthorDetailLinks(detail: detail),
+                ],
+              ),
             ),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
 
-class _AuthorImageSlot extends ConsumerWidget {
+class _AuthorImageSlot extends ConsumerStatefulWidget {
   const _AuthorImageSlot({
     required this.authorId,
     required this.slot,
     required this.hasImage,
     required this.empty,
     this.alignment = Alignment.center,
-    this.borderRadius,
     this.clipOval = false,
   });
 
@@ -131,41 +152,85 @@ class _AuthorImageSlot extends ConsumerWidget {
   final bool hasImage;
   final Widget empty;
   final AlignmentGeometry alignment;
-  final BorderRadius? borderRadius;
   final bool clipOval;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_AuthorImageSlot> createState() => _AuthorImageSlotState();
+}
+
+class _AuthorImageSlotState extends ConsumerState<_AuthorImageSlot> {
+  _AuthorImageSlotPhase _phase = _AuthorImageSlotPhase.idle;
+
+  @override
+  Widget build(BuildContext context) {
     final M3EColorScheme cs = M3ETheme.of(context).colorScheme;
-    final ShapeBorder? customBorder = clipOval
-        ? const CircleBorder()
-        : (borderRadius != null ? RoundedRectangleBorder(borderRadius: borderRadius!) : null);
+    final ShapeBorder? customBorder = widget.clipOval ? const CircleBorder() : null;
+    final String? statusLabel = switch (_phase) {
+      _AuthorImageSlotPhase.idle => null,
+      _AuthorImageSlotPhase.openingPicker =>
+        context.l10n.authorDetailOpeningFilePicker,
+      _AuthorImageSlotPhase.uploading =>
+        context.l10n.authorDetailUploadingImage,
+    };
 
     Widget content = Stack(
       fit: StackFit.expand,
       children: <Widget>[
-        empty,
-        if (hasImage)
+        widget.empty,
+        if (widget.hasImage)
           AuthorImageView(
-            authorId: authorId,
-            slot: slot,
-            alignment: alignment,
+            authorId: widget.authorId,
+            slot: widget.slot,
+            alignment: widget.alignment,
+          ),
+        if (statusLabel != null)
+          ColoredBox(
+            color: cs.scrim.withValues(alpha: 0.45),
+            child: Center(
+              child: Semantics(
+                liveRegion: true,
+                label: statusLabel,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    SizedBox(
+                      width: 28,
+                      height: 28,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2.5,
+                        color: cs.onInverseSurface,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      child: Text(
+                        statusLabel,
+                        textAlign: TextAlign.center,
+                        style: M3ETheme.of(context).typeScale.labelMedium
+                            .copyWith(color: cs.onInverseSurface),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
           ),
       ],
     );
 
-    if (clipOval) {
+    if (widget.clipOval) {
       content = ClipOval(child: content);
-    } else if (borderRadius != null) {
-      content = ClipRRect(borderRadius: borderRadius!, child: content);
     }
 
     return Material(
       type: MaterialType.transparency,
       child: InkWell(
-        onTap: () => unawaited(_pickAndSet(context, ref)),
-        onLongPress: hasImage
-            ? () => unawaited(_clear(context, ref))
+        onTap: _phase == _AuthorImageSlotPhase.idle
+            ? () => unawaited(_pickAndSet())
+            : null,
+        onLongPress: widget.hasImage && _phase == _AuthorImageSlotPhase.idle
+            ? () => unawaited(_clear())
             : null,
         customBorder: customBorder,
         overlayColor: m3eStateLayerOverlay(cs.onSurface),
@@ -174,41 +239,72 @@ class _AuthorImageSlot extends ConsumerWidget {
     );
   }
 
-  Future<void> _pickAndSet(BuildContext context, WidgetRef ref) async {
-    final FilePickerResult? picked = await FilePicker.pickFiles(
-      type: FileType.custom,
-      allowedExtensions: _kAuthorImageExtensions,
-      withData: true,
-    );
-    if (picked == null || picked.files.isEmpty || !context.mounted) {
+  Future<void> _pickAndSet() async {
+    setState(() => _phase = _AuthorImageSlotPhase.openingPicker);
+    await SchedulerBinding.instance.endOfFrame;
+    if (!mounted) {
       return;
     }
+
+    FilePickerResult? picked;
+    try {
+      picked = await FilePicker.pickFiles(
+        type: FileType.custom,
+        allowedExtensions: _kAuthorImageExtensions,
+        withData: true,
+      );
+    } catch (error) {
+      if (!mounted) {
+        return;
+      }
+      setState(() => _phase = _AuthorImageSlotPhase.idle);
+      showErrorSnackbar(context, error);
+      return;
+    }
+
+    if (!mounted) {
+      return;
+    }
+    if (picked == null || picked.files.isEmpty) {
+      setState(() => _phase = _AuthorImageSlotPhase.idle);
+      return;
+    }
+
     final PlatformFile file = picked.files.single;
     final Uint8List? bytes = file.bytes;
     if (bytes == null || bytes.isEmpty) {
-      if (context.mounted) {
-        showErrorSnackbar(context, context.l10n.authorDetailImageReadFailed);
-      }
+      setState(() => _phase = _AuthorImageSlotPhase.idle);
+      showErrorSnackbar(context, context.l10n.authorDetailImageReadFailed);
       return;
     }
+
+    setState(() => _phase = _AuthorImageSlotPhase.uploading);
     try {
       await ref
           .read(authorDetailCommandsProvider)
-          .setImage(authorId: authorId, slot: slot, bytes: bytes);
+          .setImage(
+            authorId: widget.authorId,
+            slot: widget.slot,
+            bytes: bytes,
+          );
     } catch (error) {
-      if (context.mounted) {
+      if (mounted) {
         showErrorSnackbar(context, error);
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _phase = _AuthorImageSlotPhase.idle);
       }
     }
   }
 
-  Future<void> _clear(BuildContext context, WidgetRef ref) async {
+  Future<void> _clear() async {
     try {
       await ref
           .read(authorDetailCommandsProvider)
-          .clearImage(authorId: authorId, slot: slot);
+          .clearImage(authorId: widget.authorId, slot: widget.slot);
     } catch (error) {
-      if (context.mounted) {
+      if (mounted) {
         showErrorSnackbar(context, error);
       }
     }

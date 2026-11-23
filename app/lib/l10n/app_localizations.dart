@@ -5017,8 +5017,20 @@ abstract class AppLocalizations {
   /// No description provided for @authorDetailLinkPasteHint.
   ///
   /// In zh, this message translates to:
-  /// **'粘贴链接'**
+  /// **'链接'**
   String get authorDetailLinkPasteHint;
+
+  /// No description provided for @authorDetailOpeningFilePicker.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在打开文件选择器…'**
+  String get authorDetailOpeningFilePicker;
+
+  /// No description provided for @authorDetailUploadingImage.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在上传图片…'**
+  String get authorDetailUploadingImage;
 
   /// No description provided for @authorDetailPlatformPixiv.
   ///

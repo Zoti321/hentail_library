@@ -120,7 +120,7 @@ Finder _nameField() => find.byWidgetPredicate(
 );
 
 Finder _urlField() => find.byWidgetPredicate(
-  (Widget w) => w is OutlinedTextField && w.label == '粘贴链接',
+  (Widget w) => w is OutlinedTextField && w.label == '链接',
 );
 
 void main() {

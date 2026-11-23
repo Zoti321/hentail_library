@@ -2821,7 +2821,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get authorDetailAddLink => '添加链接';
 
   @override
-  String get authorDetailLinkPasteHint => '粘贴链接';
+  String get authorDetailLinkPasteHint => '链接';
+
+  @override
+  String get authorDetailOpeningFilePicker => '正在打开文件选择器…';
+
+  @override
+  String get authorDetailUploadingImage => '正在上传图片…';
 
   @override
   String get authorDetailPlatformPixiv => 'Pixiv';

@@ -148,7 +148,11 @@ class _ThemedApp extends StatelessWidget {
       locale: locale,
       // Prefer zh as first entry so unmatched device locales fall back to Chinese.
       supportedLocales: const <Locale>[Locale('zh'), Locale('en')],
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: <LocalizationsDelegate<dynamic>>[
+        ...AppLocalizations.localizationsDelegates,
+        // M3ETextField 选区菜单要 material_ui MaterialLocalizations（含 zh）。
+        material_ui.GlobalMaterialLocalizations.delegate,
+      ],
       title: appWindowTitle(),
       debugShowCheckedModeBanner: false,
       theme: light.material,
