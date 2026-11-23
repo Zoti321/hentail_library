@@ -1,4 +1,4 @@
-mod generate;
+pub(crate) mod generate;
 pub mod hd;
 mod queue;
 

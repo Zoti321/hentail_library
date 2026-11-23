@@ -100,7 +100,9 @@ class _AuthorImageViewState extends ConsumerState<AuthorImageView> {
                 alignment: widget.alignment,
                 cacheWidth: cacheSize.cacheWidth,
                 gaplessPlayback: true,
-                filterQuality: FilterQuality.low,
+                filterQuality: widget.slot == AuthorImageSlot.background
+                    ? FilterQuality.medium
+                    : FilterQuality.low,
                 errorBuilder:
                     (BuildContext context, Object error, StackTrace? stack) {
                       _reportOnce(

@@ -20,8 +20,8 @@ use crate::library_write::with_library_write;
 use crate::named_facet::NamedFacetFormEntry;
 
 pub use image::{
-    clear_author_image, load_author_image, load_author_image_thumbnail, resolve_author_image,
-    set_author_image, AuthorImageSlot,
+    clear_author_image, load_author_image, load_author_image_thumbnail,
+    regenerate_author_image_thumbnails, resolve_author_image, set_author_image, AuthorImageSlot,
 };
 pub use link_url::validate_author_link_url;
 

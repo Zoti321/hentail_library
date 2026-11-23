@@ -18,6 +18,8 @@ const EVICT_TARGET_PERCENT: u64 = 80;
 const COMIC_COVER_DIR: &str = "comic_cover";
 const AUTHOR_IMAGE_DIR: &str = "author_image";
 const LEGACY_PLATFORM_IMAGE_DIR: &str = "platform_image";
+/// Marker: Author thumbnail encode gen (background long-edge 1280 @ q90).
+const AUTHOR_THUMB_UPGRADE_MARKER: &str = "author_image_thumb_v2";
 const PARTIAL_PREFIX: &str = ".partial_";
 
 /// Comic HD cover cache key: source version (`modified_ms` + size) or page index.
@@ -269,7 +271,8 @@ impl ImageCache {
     }
 }
 
-/// Startup maintenance: wipe legacy platform partition, prune orphan comic covers, enforce limit.
+/// Startup maintenance: wipe legacy platform partition, upgrade Author thumbs,
+/// prune orphan comic covers, enforce limit.
 pub fn spawn_startup_maintenance() {
     std::thread::spawn(|| {
         if let Err(err) = run_startup_maintenance() {
@@ -284,6 +287,7 @@ fn run_startup_maintenance() -> Result<(), HentaiError> {
 
     let cache = ImageCache::app()?;
     let _ = cache.wipe_legacy_platform_images();
+    upgrade_author_image_thumbnails(&cache)?;
     let db = db::connection()?;
     let comic_ids: Vec<String> = crate::runtime::block_on(
         Comics::find()
@@ -295,6 +299,24 @@ fn run_startup_maintenance() -> Result<(), HentaiError> {
     .map_err(|err| db::map_db_err(&err))?;
     cache.prune_comic_covers(&comic_ids.into_iter().collect())?;
     cache.enforce_limit()
+}
+
+fn upgrade_author_image_thumbnails(cache: &ImageCache) -> Result<(), HentaiError> {
+    let marker = cache.root.join(AUTHOR_THUMB_UPGRADE_MARKER);
+    if marker.is_file() {
+        return Ok(());
+    }
+    let upgraded = crate::runtime::block_on(crate::author::regenerate_author_image_thumbnails())?;
+    tracing::info!(
+        upgraded,
+        "author image thumbnails upgraded to {}",
+        AUTHOR_THUMB_UPGRADE_MARKER
+    );
+    if let Some(parent) = marker.parent() {
+        fs::create_dir_all(parent).map_err(|e| map_io_err(&e))?;
+    }
+    fs::write(&marker, AUTHOR_THUMB_UPGRADE_MARKER.as_bytes()).map_err(|e| map_io_err(&e))?;
+    Ok(())
 }
 
 fn touch(path: &Path) {

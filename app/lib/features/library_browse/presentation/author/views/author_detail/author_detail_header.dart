@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:hentai_library/shared/ui/l10n/app_localizations_x.dart';
 import 'package:hentai_library/features/library_browse/presentation/author/view_models/author_detail_notifier.dart';
+import 'package:hentai_library/features/library_browse/presentation/author/patterns/author_detail/author_detail_page_metrics.dart';
 import 'package:hentai_library/features/library_browse/presentation/author/views/author_detail/author_detail_links.dart';
 import 'package:hentai_library/features/library_browse/presentation/author/views/author_detail/author_image_view.dart';
 import 'package:hentai_library/features/comic_metadata/public/comic_metadata_entities.dart';
@@ -15,7 +16,6 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
-const double _bannerHeight = 220;
 const double _avatarSize = 96;
 const double _avatarRingWidth = 8;
 
@@ -58,46 +58,55 @@ class AuthorDetailHeader extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         if (bannerTopInset > 0) SizedBox(height: bannerTopInset),
-        Stack(
-          clipBehavior: Clip.none,
-          children: <Widget>[
-            SizedBox(
-              height: _bannerHeight,
-              width: double.infinity,
-              child: _AuthorImageSlot(
-                authorId: detail.id,
-                slot: AuthorImageSlot.background,
-                hasImage: image.hasUserImage(AuthorImageSlot.background),
-                alignment: _bannerAlignment,
-                empty: ColoredBox(color: cs.surfaceContainerHighest),
-              ),
-            ),
-            Positioned(
-              left: horizontalInset,
-              bottom: -avatarOverlap,
-              child: _AuthorAvatarRing(
-                ringColor: canvas,
-                child: SizedBox(
-                  width: _avatarSize,
-                  height: _avatarSize,
+        LayoutBuilder(
+          builder: (BuildContext context, BoxConstraints constraints) {
+            final WindowSizeClass sizeClass = PageLayoutSpec.of(context).sizeClass;
+            final double bannerHeight = authorDetailBannerHeight(
+              width: constraints.maxWidth,
+              sizeClass: sizeClass,
+            );
+            return Stack(
+              clipBehavior: Clip.none,
+              children: <Widget>[
+                SizedBox(
+                  height: bannerHeight,
+                  width: double.infinity,
                   child: _AuthorImageSlot(
                     authorId: detail.id,
-                    slot: AuthorImageSlot.avatar,
-                    hasImage: image.hasUserImage(AuthorImageSlot.avatar),
-                    clipOval: true,
-                    empty: ColoredBox(
-                      color: cs.surfaceContainerHighest,
-                      child: Icon(
-                        Symbols.person,
-                        size: 40,
-                        color: cs.onSurfaceVariant,
+                    slot: AuthorImageSlot.background,
+                    hasImage: image.hasUserImage(AuthorImageSlot.background),
+                    alignment: _bannerAlignment,
+                    empty: ColoredBox(color: cs.surfaceContainerHighest),
+                  ),
+                ),
+                Positioned(
+                  left: horizontalInset,
+                  bottom: -avatarOverlap,
+                  child: _AuthorAvatarRing(
+                    ringColor: canvas,
+                    child: SizedBox(
+                      width: _avatarSize,
+                      height: _avatarSize,
+                      child: _AuthorImageSlot(
+                        authorId: detail.id,
+                        slot: AuthorImageSlot.avatar,
+                        hasImage: image.hasUserImage(AuthorImageSlot.avatar),
+                        clipOval: true,
+                        empty: ColoredBox(
+                          color: cs.surfaceContainerHighest,
+                          child: Icon(
+                            Symbols.person,
+                            size: 40,
+                            color: cs.onSurfaceVariant,
+                          ),
+                        ),
                       ),
                     ),
                   ),
                 ),
-              ),
-            ),
-          ],
+              ],
+            );
+          },
         ),
         SizedBox(height: avatarOverlap + theme.spacing.md),
         Padding(

@@ -149,7 +149,7 @@ pub fn encode_thumbnail_jpeg(source_bytes: &[u8]) -> Result<Option<Vec<u8>>, Hen
     Ok(Some(buf))
 }
 
-pub(super) fn flatten_alpha_on_white(img: &DynamicImage) -> DynamicImage {
+pub(crate) fn flatten_alpha_on_white(img: &DynamicImage) -> DynamicImage {
     if !img.color().has_alpha() {
         return img.clone();
     }
@@ -160,7 +160,7 @@ pub(super) fn flatten_alpha_on_white(img: &DynamicImage) -> DynamicImage {
     DynamicImage::ImageRgba8(canvas)
 }
 
-pub(super) fn resize_to_max_long_edge(img: &DynamicImage, max_long_edge: u32) -> DynamicImage {
+pub(crate) fn resize_to_max_long_edge(img: &DynamicImage, max_long_edge: u32) -> DynamicImage {
     let (w, h) = img.dimensions();
     let long_edge = w.max(h);
     if long_edge <= max_long_edge {

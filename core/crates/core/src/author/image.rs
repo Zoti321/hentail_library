@@ -11,13 +11,21 @@ use crate::entity::{author_image_thumbnails, prelude::*};
 use crate::error::HentaiError;
 use crate::image_cache::{AuthorImageKey, ImageCache};
 use crate::library_write::with_library_write;
+use crate::thumbnail::generate::{flatten_alpha_on_white, resize_to_max_long_edge};
 use crate::thumbnail::hd::encode_hd_image;
-use crate::thumbnail::encode_thumbnail_jpeg;
 
 use super::{ensure_author_exists, AuthorImageRef, AuthorImageSource};
 
 /// Max accepted upload payload before decode (~16 MiB).
 pub const AUTHOR_IMAGE_MAX_BYTES: usize = 16 * 1024 * 1024;
+
+/// Avatar thumbnail long edge (catalog-style).
+const AUTHOR_AVATAR_THUMB_MAX_EDGE: u32 = 512;
+/// Background thumbnail long edge — wide banners need more than comic-cover 512.
+const AUTHOR_BACKGROUND_THUMB_MAX_EDGE: u32 = 1280;
+const AUTHOR_THUMB_JPEG_QUALITY: u8 = 90;
+/// Stored background crop aspect (width / height); Pixiv-like 2:1 keeps vertical content.
+const BACKGROUND_ASPECT: f64 = 2.0;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum AuthorImageSlot {
@@ -31,6 +39,16 @@ impl AuthorImageSlot {
         match self {
             Self::Avatar => "avatar",
             Self::Background => "background",
+        }
+    }
+
+    pub fn parse(raw: &str) -> Result<Self, HentaiError> {
+        match raw {
+            "avatar" => Ok(Self::Avatar),
+            "background" => Ok(Self::Background),
+            other => Err(HentaiError::validation(format!(
+                "未知作者图片槽位: {other}"
+            ))),
         }
     }
 }
@@ -187,9 +205,27 @@ fn prepare_author_image(
         .write_to(&mut Cursor::new(&mut png), ImageFormat::Png)
         .map_err(|e| HentaiError::validation(e.to_string()))?;
     let hd = encode_hd_image(&png)?;
-    let thumbnail = encode_thumbnail_jpeg(&png)?
-        .ok_or_else(|| HentaiError::validation("无法生成作者图片缩略图"))?;
+    let thumbnail = encode_author_thumbnail_jpeg(&png, slot)?;
     Ok(PreparedAuthorImage { thumbnail, hd })
+}
+
+fn encode_author_thumbnail_jpeg(
+    source_bytes: &[u8],
+    slot: AuthorImageSlot,
+) -> Result<Vec<u8>, HentaiError> {
+    let img = image::load_from_memory(source_bytes)
+        .map_err(|e| HentaiError::validation(e.to_string()))?;
+    let flattened = flatten_alpha_on_white(&img);
+    let max_edge = match slot {
+        AuthorImageSlot::Avatar => AUTHOR_AVATAR_THUMB_MAX_EDGE,
+        AuthorImageSlot::Background => AUTHOR_BACKGROUND_THUMB_MAX_EDGE,
+    };
+    let resized = resize_to_max_long_edge(&flattened, max_edge);
+    let mut buf = Vec::new();
+    image::codecs::jpeg::JpegEncoder::new_with_quality(&mut buf, AUTHOR_THUMB_JPEG_QUALITY)
+        .encode_image(&resized.to_rgb8())
+        .map_err(|e| HentaiError::validation(e.to_string()))?;
+    Ok(buf)
 }
 
 fn crop_for_slot(img: &DynamicImage, slot: AuthorImageSlot) -> DynamicImage {
@@ -205,22 +241,77 @@ fn crop_for_slot(img: &DynamicImage, slot: AuthorImageSlot) -> DynamicImage {
             img.crop_imm(x, y, side, side)
         }
         AuthorImageSlot::Background => {
-            const TARGET: f64 = 3.0;
             let current = f64::from(w) / f64::from(h);
-            if (current - TARGET).abs() < f64::EPSILON {
+            if (current - BACKGROUND_ASPECT).abs() < f64::EPSILON {
                 return img.clone();
             }
-            if current > TARGET {
-                let new_w = ((f64::from(h) * TARGET).round() as u32).clamp(1, w);
+            if current > BACKGROUND_ASPECT {
+                let new_w = ((f64::from(h) * BACKGROUND_ASPECT).round() as u32).clamp(1, w);
                 let x = (w - new_w) / 2;
                 img.crop_imm(x, 0, new_w, h)
             } else {
-                let new_h = ((f64::from(w) / TARGET).round() as u32).clamp(1, h);
+                let new_h = ((f64::from(w) / BACKGROUND_ASPECT).round() as u32).clamp(1, h);
                 // Top-biased: keep the top of the frame.
                 img.crop_imm(0, 0, w, new_h)
             }
         }
     }
+}
+
+/// Rebuild thumbnail BLOBs from on-disk HD for every Author image row (quality upgrade).
+///
+/// Skips rows whose HD file is missing. Returns how many thumbnails were rewritten.
+pub async fn regenerate_author_image_thumbnails() -> Result<u32, HentaiError> {
+    with_library_write(|| async move {
+        let db = connection()?;
+        let rows = AuthorImageThumbnails::find()
+            .all(&db)
+            .await
+            .map_err(|e| map_db_err(&e))?;
+        let cache = ImageCache::app()?;
+        let mut upgraded = 0u32;
+        for row in rows {
+            let Ok(slot) = AuthorImageSlot::parse(row.slot.as_str()) else {
+                continue;
+            };
+            let Some(hd) = cache.read_author_image(&AuthorImageKey {
+                author_id: row.author_id,
+                slot: slot.as_str(),
+            }) else {
+                continue;
+            };
+            let Ok(thumbnail) = encode_author_thumbnail_jpeg(&hd, slot) else {
+                continue;
+            };
+            let active = author_image_thumbnails::ActiveModel {
+                author_id: Set(row.author_id),
+                slot: Set(row.slot),
+                thumbnail: Set(thumbnail),
+                updated_at: Set(now_ms()),
+            };
+            AuthorImageThumbnails::insert(active)
+                .on_conflict(
+                    sea_orm::sea_query::OnConflict::columns([
+                        author_image_thumbnails::Column::AuthorId,
+                        author_image_thumbnails::Column::Slot,
+                    ])
+                    .update_columns([
+                        author_image_thumbnails::Column::Thumbnail,
+                        author_image_thumbnails::Column::UpdatedAt,
+                    ])
+                    .to_owned(),
+                )
+                .exec(&db)
+                .await
+                .map_err(|e| map_db_err(&e))?;
+            upgraded = upgraded.saturating_add(1);
+        }
+        if upgraded > 0 {
+            crate::revision::notify_committed();
+        }
+        Ok(upgraded)
+    })
+    .await
 }
 
 #[cfg(test)]
@@ -245,10 +336,21 @@ mod tests {
     }
 
     #[test]
-    fn background_crop_is_three_to_one_top_biased() {
+    fn background_crop_is_two_to_one_top_biased() {
         let img = image::load_from_memory(&png_bytes(300, 300)).expect("load");
         let cropped = crop_for_slot(&img, AuthorImageSlot::Background);
-        assert_eq!(cropped.dimensions(), (300, 100));
+        assert_eq!(cropped.dimensions(), (300, 150));
+    }
+
+    #[test]
+    fn background_thumbnail_long_edge_is_larger_than_catalog_default() {
+        let src = png_bytes(1600, 800);
+        let prepared =
+            prepare_author_image(&src, AuthorImageSlot::Background).expect("prepare");
+        let thumb = image::load_from_memory(&prepared.thumbnail).expect("thumb");
+        let (w, h) = thumb.dimensions();
+        assert!(w.max(h) > 512, "got {w}x{h}");
+        assert!(w.max(h) <= AUTHOR_BACKGROUND_THUMB_MAX_EDGE);
     }
 
     #[test]
