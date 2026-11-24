@@ -7,17 +7,19 @@ import 'package:material_symbols_icons/symbols.dart';
 abstract final class ShellRailSymbols {
   static const IconData home = Symbols.home;
   static const IconData library = Symbols.auto_stories;
+  static const IconData history = Symbols.history;
   static const IconData settings = Symbols.settings;
 }
 
 /// Primary shell destination indices for the **Lab default** rail
-/// ([labDefaultShellRailDestinations]：首页 / 漫画库 / 设置；管理页经首页统计卡进入）。
+/// ([labDefaultShellRailDestinations]：首页 / 漫画库 / 历史 / 设置）。
 abstract final class ShellNavigation {
   static const int homeDestinationIndex = 0;
   static const int libraryDestinationIndex = 1;
-  static const int settingsDestinationIndex = 2;
+  static const int historyDestinationIndex = 2;
+  static const int settingsDestinationIndex = 3;
 
-  /// [ExpressiveNavigationRail.selectedIndex]：无对应 Rail 目的地（如 `/history`、`/metadata`）。
+  /// [ExpressiveNavigationRail.selectedIndex]：无对应 Rail 目的地（如 `/trash`、`/metadata`）。
   static const int noDestinationIndex = -1;
 
   static const double librarySecondaryPanelWidth = 280;
@@ -133,6 +135,11 @@ List<ShellRailDestination> labDefaultShellRailDestinations(
       label: l10n.libraryTitle,
       icon: ShellRailSymbols.library,
       isLibraryFlyoutAnchor: true,
+    ),
+    ShellRailDestination(
+      navId: 'history',
+      label: l10n.navHistory,
+      icon: ShellRailSymbols.history,
     ),
     ShellRailDestination(
       navId: 'settings',

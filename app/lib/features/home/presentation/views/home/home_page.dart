@@ -52,9 +52,7 @@ class HomePage extends ConsumerWidget {
       ),
       activityStats: activityStats,
       onOpenNavigation: appShellPageNavigationOpener(context),
-      // 与历史 / 垃圾桶同款：push + Shell fade-through，返回可走 reverse。
-      onOpenHistory: () => ref.read(appNavigatorProvider).pushHistory(),
-      onOpenTrash: () => ref.read(appNavigatorProvider).pushTrash(),
+      // 媒体与管理 tab：push + Shell fade-through，返回可走 reverse。
       onOpenMedia: () => ref.read(appNavigatorProvider).pushMedia(),
       onOpenAuthors: () =>
           ref.read(appNavigatorProvider).pushMetadata(tab: 'authors'),

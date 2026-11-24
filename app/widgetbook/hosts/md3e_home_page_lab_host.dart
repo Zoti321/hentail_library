@@ -15,7 +15,6 @@ import 'package:hentai_library/shared/ui/l10n/app_localizations_x.dart';
 import 'package:hentai_library/features/comic_metadata/public/ui/metadata_lab_patterns.dart';
 
 import '../preview/md3e_home_page_preview_data.dart';
-import 'md3e_history_browse_page_lab_host.dart';
 import 'md3e_management_browse_page_lab_host.dart';
 
 /// Lab-only snackbars：预览不接真实 Library sync / metadata refresh。
@@ -221,26 +220,6 @@ class _Md3eHomePageLabHostState extends State<HomePageLabHost> {
         totalDuration: Duration(hours: 3, minutes: 20),
       ),
       onOpenNavigation: widget.onOpenNavigation,
-      onOpenHistory: () {
-        unawaited(
-          Navigator.of(context).push<void>(
-            MaterialPageRoute<void>(
-              builder: (BuildContext context) =>
-                  HistoryBrowsePageLabHost(clock: DateTime(2026, 6, 15, 14)),
-            ),
-          ),
-        );
-      },
-      onOpenTrash: () {
-        unawaited(
-          Navigator.of(context).push<void>(
-            MaterialPageRoute<void>(
-              builder: (BuildContext context) =>
-                  Scaffold(body: Center(child: Text(context.l10n.navTrash))),
-            ),
-          ),
-        );
-      },
       onOpenAuthors: () => _openManagement(ManagedNamedFacetKind.author),
       onOpenParodies: () => _openManagement(ManagedNamedFacetKind.parody),
       onOpenCharacters: () => _openManagement(ManagedNamedFacetKind.character),

@@ -3081,6 +3081,42 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mediaResourceTotalSize => 'Resource total size';
 
   @override
+  String get mediaStorageSection => 'Storage';
+
+  @override
+  String get mediaStorageCaption =>
+      'Known catalog resource size relative to volume capacity; not exact disk usage.';
+
+  @override
+  String get mediaStorageEmpty =>
+      'No local libraries with volume capacity to show.';
+
+  @override
+  String mediaStorageVolumeSummary(String used, String total) {
+    return '$used / $total';
+  }
+
+  @override
+  String mediaStorageLibraryTooltip(String name, String size, String percent) {
+    return '$name: $size ($percent%)';
+  }
+
+  @override
+  String mediaStorageOtherTooltip(String size, String percent) {
+    return 'Other volume use: $size ($percent%)';
+  }
+
+  @override
+  String mediaStorageFreeTooltip(String size, String percent) {
+    return 'Available: $size ($percent%)';
+  }
+
+  @override
+  String mediaRemoteResourceSize(String size) {
+    return 'Remote library resource size: $size';
+  }
+
+  @override
   String mediaResourceSizeUnknown(int count) {
     return '$count with unknown size';
   }

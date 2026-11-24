@@ -1511,6 +1511,64 @@
   "mediaFileCount": "Files",
   "mediaImagePageCount": "Image pages",
   "mediaResourceTotalSize": "Resource total size",
+  "mediaStorageSection": "Storage",
+  "mediaStorageCaption": "Known catalog resource size relative to volume capacity; not exact disk usage.",
+  "mediaStorageEmpty": "No local libraries with volume capacity to show.",
+  "mediaStorageVolumeSummary": "{used} / {total}",
+  "@mediaStorageVolumeSummary": {
+    "placeholders": {
+      "used": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "mediaStorageLibraryTooltip": "{name}: {size} ({percent}%)",
+  "@mediaStorageLibraryTooltip": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "size": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "mediaStorageOtherTooltip": "Other volume use: {size} ({percent}%)",
+  "@mediaStorageOtherTooltip": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "mediaStorageFreeTooltip": "Available: {size} ({percent}%)",
+  "@mediaStorageFreeTooltip": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "mediaRemoteResourceSize": "Remote library resource size: {size}",
+  "@mediaRemoteResourceSize": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
   "mediaResourceSizeUnknown": "{count} with unknown size",
   "@mediaResourceSizeUnknown": {
     "placeholders": {

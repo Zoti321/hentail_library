@@ -951,6 +951,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   BigInt dco_decode_usize(dynamic raw);
 
   @protected
+  VolumeSpaceDto dco_decode_volume_space_dto(dynamic raw);
+
+  @protected
   WouldApplySampleDto dco_decode_would_apply_sample_dto(dynamic raw);
 
   @protected
@@ -2113,6 +2116,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   BigInt sse_decode_usize(SseDeserializer deserializer);
+
+  @protected
+  VolumeSpaceDto sse_decode_volume_space_dto(SseDeserializer deserializer);
 
   @protected
   WouldApplySampleDto sse_decode_would_apply_sample_dto(
@@ -3549,6 +3555,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_usize(BigInt self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_volume_space_dto(
+    VolumeSpaceDto self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_would_apply_sample_dto(

@@ -8,6 +8,7 @@ class FakeObservationGateway implements ObservationGateway {
     this.accounting,
     this.inventoryRows = const [],
     this.findings = const [],
+    this.volumes = const <String, VolumeSpace>{},
   });
 
   final List<MediaObservation> rows;
@@ -15,6 +16,7 @@ class FakeObservationGateway implements ObservationGateway {
   final StorageAccountingSummary? accounting;
   final List<InventoryRow> inventoryRows;
   final List<ReconciliationFinding> findings;
+  final Map<String, VolumeSpace> volumes;
 
   @override
   Future<MediaCheckSummary> checkLibrary(String libraryId) async {
@@ -58,6 +60,15 @@ class FakeObservationGateway implements ObservationGateway {
     return findings
         .where((row) => libraryId == null || row.libraryId == libraryId)
         .toList(growable: false);
+  }
+
+  @override
+  Future<VolumeSpace> volumeSpace(String path) async {
+    final VolumeSpace? space = volumes[path];
+    if (space == null) {
+      throw StateError('no volume for $path');
+    }
+    return space;
   }
 }
 

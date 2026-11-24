@@ -216,3 +216,23 @@ pub async fn query_reconciliation_findings_frb(
     .await?;
     Ok(rows.into_iter().map(map_finding).collect())
 }
+
+#[derive(Debug, Clone)]
+pub struct VolumeSpaceDto {
+    pub volume_key: String,
+    pub mount_path: String,
+    pub total_bytes: i64,
+    pub available_bytes: i64,
+}
+
+/// Local volume capacity for [path]; remote URL roots are rejected.
+#[flutter_rust_bridge::frb(sync)]
+pub fn query_volume_space_frb(path: String) -> Result<VolumeSpaceDto, HentaiErrorDto> {
+    let row = hentai_core::resource_analysis::query_volume_space(&path)?;
+    Ok(VolumeSpaceDto {
+        volume_key: row.volume_key,
+        mount_path: row.mount_path,
+        total_bytes: row.total_bytes,
+        available_bytes: row.available_bytes,
+    })
+}

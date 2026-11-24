@@ -1527,6 +1527,64 @@
   "mediaFileCount": "文件",
   "mediaImagePageCount": "图像页",
   "mediaResourceTotalSize": "资源总大小",
+  "mediaStorageSection": "存储空间",
+  "mediaStorageCaption": "各库资源已知大小相对卷容量；非精确磁盘占用。",
+  "mediaStorageEmpty": "暂无本地库可展示卷容量。",
+  "mediaStorageVolumeSummary": "{used} / {total}",
+  "@mediaStorageVolumeSummary": {
+    "placeholders": {
+      "used": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "mediaStorageLibraryTooltip": "{name}：{size}（{percent}%）",
+  "@mediaStorageLibraryTooltip": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "size": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "mediaStorageOtherTooltip": "卷上其它占用：{size}（{percent}%）",
+  "@mediaStorageOtherTooltip": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "mediaStorageFreeTooltip": "可用：{size}（{percent}%）",
+  "@mediaStorageFreeTooltip": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "mediaRemoteResourceSize": "远程库资源大小：{size}",
+  "@mediaRemoteResourceSize": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
   "mediaResourceSizeUnknown": "{count} 个大小未知",
   "@mediaResourceSizeUnknown": {
     "placeholders": {

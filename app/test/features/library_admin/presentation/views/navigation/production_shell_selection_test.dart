@@ -16,8 +16,11 @@ void main() {
     );
   });
 
-  test('history and trash still leave Rail empty', () {
-    expect(productionSelectedNavId(path: AppRoutes.history), isEmpty);
+  test('history selects Rail history; trash stays empty', () {
+    expect(
+      productionSelectedNavId(path: AppRoutes.history),
+      AppNavigation.navIdHistory,
+    );
     expect(productionSelectedNavId(path: AppRoutes.trash), isEmpty);
   });
 }

@@ -31,8 +31,6 @@ void main() {
                       finishedCount: 12,
                       totalDuration: Duration(hours: 3),
                     ),
-                    onOpenHistory: () {},
-                    onOpenTrash: () {},
                     onOpenTags: () => tagsOpened = true,
                   ),
                 ),
@@ -77,8 +75,6 @@ void main() {
             finishedCount: 12,
             totalDuration: Duration(hours: 3, minutes: 20),
           ),
-          onOpenHistory: () {},
-          onOpenTrash: () {},
           onOpenMedia: () {},
           libraryManagementSection: HomeLibraryManagementSection(
             libraries: HomePagePreviewData.sampleLibraries(),
@@ -93,12 +89,10 @@ void main() {
     expect(find.text(HomePageCopy.activityStatsTitle), findsOneWidget);
     expect(find.text('读完'), findsOneWidget);
     expect(find.text('阅读时长'), findsOneWidget);
-    expect(find.text('阅读历史'), findsOneWidget);
-    expect(find.text('查看阅读记录'), findsOneWidget);
-    expect(find.text('回收站'), findsOneWidget);
-    expect(find.text('可恢复或永久删除'), findsOneWidget);
+    expect(find.text('阅读历史'), findsNothing);
+    expect(find.text('回收站'), findsNothing);
     expect(find.text('媒体'), findsOneWidget);
-    expect(find.text('查看本地漫画资源的元数据写入概况。'), findsOneWidget);
+    expect(find.text('查看资源状态与存储、元数据写入与回收站概况。'), findsOneWidget);
     expect(find.text('进入'), findsNothing);
     expect(find.textContaining('2552'), findsOneWidget);
     expect(find.text('我的漫画库'), findsOneWidget);

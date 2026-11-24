@@ -65,6 +65,21 @@ class StorageAccountingSummary {
   final int resourceTotalSizeUnknownCount;
 }
 
+/// Local filesystem volume capacity for a library root (ADR-0070).
+class VolumeSpace {
+  const VolumeSpace({
+    required this.volumeKey,
+    required this.mountPath,
+    required this.totalBytes,
+    required this.availableBytes,
+  });
+
+  final String volumeKey;
+  final String mountPath;
+  final int totalBytes;
+  final int availableBytes;
+}
+
 class InventoryRow {
   const InventoryRow({
     required this.locationKey,
@@ -129,4 +144,7 @@ abstract interface class ObservationGateway {
     required bool showR18,
     String? libraryId,
   });
+
+  /// Local volume capacity for [path]; throws/fails for remote URL roots.
+  Future<VolumeSpace> volumeSpace(String path);
 }

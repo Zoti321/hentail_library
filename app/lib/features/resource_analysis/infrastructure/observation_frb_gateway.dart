@@ -115,6 +115,17 @@ class ObservationFrbGateway implements ObservationGateway {
         )
         .toList(growable: false);
   }
+
+  @override
+  Future<VolumeSpace> volumeSpace(String path) async {
+    final rust.VolumeSpaceDto row = rust.queryVolumeSpaceFrb(path: path);
+    return VolumeSpace(
+      volumeKey: row.volumeKey,
+      mountPath: row.mountPath,
+      totalBytes: row.totalBytes.toInt(),
+      availableBytes: row.availableBytes.toInt(),
+    );
+  }
 }
 
 ReconciliationFindingKind _mapFindingKind(rust.ReconciliationFindingKindDto value) {

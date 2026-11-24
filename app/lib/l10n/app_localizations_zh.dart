@@ -2926,6 +2926,40 @@ class AppLocalizationsZh extends AppLocalizations {
   String get mediaResourceTotalSize => '资源总大小';
 
   @override
+  String get mediaStorageSection => '存储空间';
+
+  @override
+  String get mediaStorageCaption => '各库资源已知大小相对卷容量；非精确磁盘占用。';
+
+  @override
+  String get mediaStorageEmpty => '暂无本地库可展示卷容量。';
+
+  @override
+  String mediaStorageVolumeSummary(String used, String total) {
+    return '$used / $total';
+  }
+
+  @override
+  String mediaStorageLibraryTooltip(String name, String size, String percent) {
+    return '$name：$size（$percent%）';
+  }
+
+  @override
+  String mediaStorageOtherTooltip(String size, String percent) {
+    return '卷上其它占用：$size（$percent%）';
+  }
+
+  @override
+  String mediaStorageFreeTooltip(String size, String percent) {
+    return '可用：$size（$percent%）';
+  }
+
+  @override
+  String mediaRemoteResourceSize(String size) {
+    return '远程库资源大小：$size';
+  }
+
+  @override
   String mediaResourceSizeUnknown(int count) {
     return '$count 个大小未知';
   }

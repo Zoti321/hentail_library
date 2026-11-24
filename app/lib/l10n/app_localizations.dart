@@ -5212,6 +5212,54 @@ abstract class AppLocalizations {
   /// **'资源总大小'**
   String get mediaResourceTotalSize;
 
+  /// No description provided for @mediaStorageSection.
+  ///
+  /// In zh, this message translates to:
+  /// **'存储空间'**
+  String get mediaStorageSection;
+
+  /// No description provided for @mediaStorageCaption.
+  ///
+  /// In zh, this message translates to:
+  /// **'各库资源已知大小相对卷容量；非精确磁盘占用。'**
+  String get mediaStorageCaption;
+
+  /// No description provided for @mediaStorageEmpty.
+  ///
+  /// In zh, this message translates to:
+  /// **'暂无本地库可展示卷容量。'**
+  String get mediaStorageEmpty;
+
+  /// No description provided for @mediaStorageVolumeSummary.
+  ///
+  /// In zh, this message translates to:
+  /// **'{used} / {total}'**
+  String mediaStorageVolumeSummary(String used, String total);
+
+  /// No description provided for @mediaStorageLibraryTooltip.
+  ///
+  /// In zh, this message translates to:
+  /// **'{name}：{size}（{percent}%）'**
+  String mediaStorageLibraryTooltip(String name, String size, String percent);
+
+  /// No description provided for @mediaStorageOtherTooltip.
+  ///
+  /// In zh, this message translates to:
+  /// **'卷上其它占用：{size}（{percent}%）'**
+  String mediaStorageOtherTooltip(String size, String percent);
+
+  /// No description provided for @mediaStorageFreeTooltip.
+  ///
+  /// In zh, this message translates to:
+  /// **'可用：{size}（{percent}%）'**
+  String mediaStorageFreeTooltip(String size, String percent);
+
+  /// No description provided for @mediaRemoteResourceSize.
+  ///
+  /// In zh, this message translates to:
+  /// **'远程库资源大小：{size}'**
+  String mediaRemoteResourceSize(String size);
+
   /// No description provided for @mediaResourceSizeUnknown.
   ///
   /// In zh, this message translates to:

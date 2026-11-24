@@ -12,7 +12,7 @@ import 'init.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
 // These functions are ignored because they are not marked as `pub`: `map_finding`, `map_inventory_row`, `map_observation`, `map_storage_summary`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`
 
 Future<List<MediaObservationDto>> queryMediaObservationsFrb({
   required bool showR18,
@@ -52,6 +52,12 @@ Future<List<ReconciliationFindingDto>> queryReconciliationFindingsFrb({
       showR18: showR18,
       libraryId: libraryId,
     );
+
+/// Local volume capacity for [path]; remote URL roots are rejected.
+VolumeSpaceDto queryVolumeSpaceFrb({required String path}) => RustLib
+    .instance
+    .api
+    .crateApiResourceAnalysisQueryVolumeSpaceFrb(path: path);
 
 class InventoryRowDto {
   final String locationKey;
@@ -294,4 +300,35 @@ class StorageAccountingSummaryDto {
           imagePageCount == other.imagePageCount &&
           resourceTotalSizeKnown == other.resourceTotalSizeKnown &&
           resourceTotalSizeUnknownCount == other.resourceTotalSizeUnknownCount;
+}
+
+class VolumeSpaceDto {
+  final String volumeKey;
+  final String mountPath;
+  final PlatformInt64 totalBytes;
+  final PlatformInt64 availableBytes;
+
+  const VolumeSpaceDto({
+    required this.volumeKey,
+    required this.mountPath,
+    required this.totalBytes,
+    required this.availableBytes,
+  });
+
+  @override
+  int get hashCode =>
+      volumeKey.hashCode ^
+      mountPath.hashCode ^
+      totalBytes.hashCode ^
+      availableBytes.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is VolumeSpaceDto &&
+          runtimeType == other.runtimeType &&
+          volumeKey == other.volumeKey &&
+          mountPath == other.mountPath &&
+          totalBytes == other.totalBytes &&
+          availableBytes == other.availableBytes;
 }

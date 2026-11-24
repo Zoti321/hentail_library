@@ -7,6 +7,7 @@ mod query;
 mod reconciliation;
 mod store;
 mod types;
+mod volume_space;
 
 pub use check::{
     check_library_resources, check_library_resources_with, check_one_comic,
@@ -17,4 +18,6 @@ pub use reconciliation::query_reconciliation_findings;
 pub use types::{
     InventoryRowDto, MediaCheckSummaryDto, MediaObservationAccessibility, MediaObservationDto,
     ReconciliationFindingDto, ReconciliationFindingKind, StorageAccountingSummaryDto,
+    VolumeSpaceDto,
 };
+pub use volume_space::query_volume_space;

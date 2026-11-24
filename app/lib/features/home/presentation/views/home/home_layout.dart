@@ -21,8 +21,6 @@ class HomeLayout extends StatelessWidget {
     required this.activityStats,
     required this.libraryManagementSection,
     this.onOpenNavigation,
-    this.onOpenHistory,
-    this.onOpenTrash,
     this.onOpenMedia,
     this.onOpenAuthors,
     this.onOpenParodies,
@@ -34,8 +32,6 @@ class HomeLayout extends StatelessWidget {
   final ReadingActivityStats activityStats;
   final Widget libraryManagementSection;
   final VoidCallback? onOpenNavigation;
-  final VoidCallback? onOpenHistory;
-  final VoidCallback? onOpenTrash;
   final VoidCallback? onOpenMedia;
   final VoidCallback? onOpenAuthors;
   final VoidCallback? onOpenParodies;
@@ -85,8 +81,6 @@ class HomeLayout extends StatelessWidget {
                   HomeAggregateStatsSection(
                     counts: aggregateCounts,
                     activityStats: activityStats,
-                    onOpenHistory: onOpenHistory,
-                    onOpenTrash: onOpenTrash,
                     onOpenAuthors: onOpenAuthors,
                     onOpenParodies: onOpenParodies,
                     onOpenCharacters: onOpenCharacters,

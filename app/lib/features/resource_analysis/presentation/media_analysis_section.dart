@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hentai_library/core/util/format_byte_size.dart';
 import 'package:hentai_library/design-system/design_system.dart';
 import 'package:hentai_library/features/app_settings/public.dart';
 import 'package:hentai_library/features/library_admin/public/contracts.dart';
 import 'package:hentai_library/features/library_admin/public/providers.dart';
 import 'package:hentai_library/features/resource_analysis/domain/observation_gateway.dart';
 import 'package:hentai_library/features/resource_analysis/presentation/observation_providers.dart';
+import 'package:hentai_library/features/resource_analysis/presentation/patterns/media_volume_storage.dart';
+import 'package:hentai_library/features/resource_analysis/presentation/patterns/media_volume_storage_bars.dart';
 import 'package:hentai_library/shared/ui/l10n/app_localizations_x.dart';
 import 'package:intl/intl.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
@@ -16,11 +17,15 @@ class MediaAnalysisOverview {
   const MediaAnalysisOverview({
     required this.accounting,
     required this.findings,
+    required this.volumeBars,
+    required this.remoteResourceTotalSizeKnown,
     this.lastCheckedAt,
   });
 
   final StorageAccountingSummary accounting;
   final List<ReconciliationFinding> findings;
+  final List<VolumeStorageBar> volumeBars;
+  final int remoteResourceTotalSizeKnown;
   final int? lastCheckedAt;
 
   int findingCount(ReconciliationFindingKind kind) =>
@@ -47,9 +52,43 @@ final mediaAnalysisOverviewProvider =
           lastCheckedAt = at;
         }
       }
+
+      final LibrariesState? librariesState =
+          ref.watch(librariesProvider).asData?.value;
+      final List<LocalLibrary> scoped =
+          (librariesState?.libraries ?? const <LocalLibrary>[])
+              .where(_isResourceAnalysisScope)
+              .toList(growable: false);
+
+      final List<LibraryVolumeContribution> contributions =
+          <LibraryVolumeContribution>[];
+      var remoteKnown = 0;
+      for (final LocalLibrary library in scoped) {
+        final StorageAccountingSummary perLibrary = await gateway
+            .storageAccounting(showR18: showR18, libraryId: library.libraryId);
+        if (isRemoteLibrary(library)) {
+          remoteKnown += perLibrary.resourceTotalSizeKnown;
+          continue;
+        }
+        try {
+          final VolumeSpace volume = await gateway.volumeSpace(library.rootPath);
+          contributions.add(
+            LibraryVolumeContribution(
+              library: library,
+              resourceTotalSizeKnown: perLibrary.resourceTotalSizeKnown,
+              volume: volume,
+            ),
+          );
+        } catch (_) {
+          // Volume probe failed (missing path, permission); skip bar segment.
+        }
+      }
+
       return MediaAnalysisOverview(
         accounting: accounting,
         findings: findings,
+        volumeBars: groupVolumeStorageBars(contributions),
+        remoteResourceTotalSizeKnown: remoteKnown,
         lastCheckedAt: lastCheckedAt,
       );
     });
@@ -206,15 +245,6 @@ class _AnalysisBody extends StatelessWidget {
       (l10n.mediaResourceCount, format.format(accounting.resourceCount), ''),
       (l10n.mediaFileCount, format.format(accounting.fileCount), ''),
       (l10n.mediaImagePageCount, format.format(accounting.imagePageCount), ''),
-      (
-        l10n.mediaResourceTotalSize,
-        accounting.resourceTotalSizeKnown.toReadableSize(),
-        accounting.resourceTotalSizeUnknownCount > 0
-            ? l10n.mediaResourceSizeUnknown(
-                accounting.resourceTotalSizeUnknownCount,
-              )
-            : '',
-      ),
     ];
 
     final findings = <(String, int)>[
@@ -314,6 +344,16 @@ class _AnalysisBody extends StatelessWidget {
                 ),
               ),
           ],
+        ),
+        SizedBox(height: theme.spacing.xl),
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: theme.spacing.lg),
+          child: MediaVolumeStorageBars(
+            volumes: overview.volumeBars,
+            remoteResourceTotalSizeKnown: overview.remoteResourceTotalSizeKnown,
+            resourceTotalSizeUnknownCount:
+                accounting.resourceTotalSizeUnknownCount,
+          ),
         ),
         SizedBox(height: theme.spacing.xl),
         Padding(

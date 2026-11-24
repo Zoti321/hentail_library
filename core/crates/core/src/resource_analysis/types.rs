@@ -68,6 +68,17 @@ pub struct StorageAccountingSummaryDto {
     pub resource_total_size_unknown_count: i64,
 }
 
+/// Local filesystem volume capacity for a library root path.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct VolumeSpaceDto {
+    /// Stable group / display key (e.g. `C:` or mount path).
+    pub volume_key: String,
+    /// Normalized mount path with `/` separators.
+    pub mount_path: String,
+    pub total_bytes: i64,
+    pub available_bytes: i64,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct InventoryRowDto {
     pub location_key: String,

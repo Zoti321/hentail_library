@@ -24,6 +24,11 @@ List<ShellRailDestination> productionShellRailDestinations(
       isLibraryFlyoutAnchor: true,
     ),
     ShellRailDestination(
+      navId: AppNavigation.navIdHistory,
+      label: l10n.navHistory,
+      icon: ShellRailSymbols.history,
+    ),
+    ShellRailDestination(
       navId: AppNavigation.navIdSettings,
       label: l10n.navSettings,
       icon: ShellRailSymbols.settings,
@@ -45,10 +50,9 @@ List<HomeLibraryDashboardRow> dashboardRowsForLibraries({
 
 String productionSelectedNavId({required String path}) {
   final String flatNavId = AppNavigation.activeNavIdForPath(path);
-  if (flatNavId == AppNavigation.navIdHistory ||
-      flatNavId == AppNavigation.navIdTrash ||
+  if (flatNavId == AppNavigation.navIdTrash ||
       flatNavId == AppNavigation.navIdMetadata) {
-    // 管理 / 历史 / 垃圾桶不在 Rail 上；保持无选中目的地。
+    // 管理 / 垃圾桶不在 Rail 上；保持无选中目的地。
     return '';
   }
   if (flatNavId.isNotEmpty) {

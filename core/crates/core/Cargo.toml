@@ -69,6 +69,7 @@ async-trait = "0.1"
 pdfium-render = "0.8"
 rusqlite = { version = "0.32", features = ["backup"] }
 lopdf = { version = "0.47.0", default-features = false, features = ["rayon"] }
+sysinfo = { version = "0.34", default-features = false, features = ["disk"] }
 
 [dev-dependencies]
 serde_json = "1"

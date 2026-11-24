@@ -14,6 +14,7 @@ class ObservationTestGateway implements ObservationGateway {
     ),
     this.inventoryRows = const <InventoryRow>[],
     this.findings = const <ReconciliationFinding>[],
+    this.volumes = const <String, VolumeSpace>{},
   });
 
   List<MediaObservation> rows;
@@ -21,6 +22,7 @@ class ObservationTestGateway implements ObservationGateway {
   StorageAccountingSummary accounting;
   List<InventoryRow> inventoryRows;
   List<ReconciliationFinding> findings;
+  Map<String, VolumeSpace> volumes;
   final List<String> checkedLibraries = <String>[];
 
   @override
@@ -68,5 +70,14 @@ class ObservationTestGateway implements ObservationGateway {
         .where((ReconciliationFinding row) =>
             libraryId == null || row.libraryId == libraryId)
         .toList(growable: false);
+  }
+
+  @override
+  Future<VolumeSpace> volumeSpace(String path) async {
+    final VolumeSpace? space = volumes[path];
+    if (space == null) {
+      throw StateError('no volume for $path');
+    }
+    return space;
   }
 }
