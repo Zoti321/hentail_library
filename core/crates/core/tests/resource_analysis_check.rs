@@ -133,3 +133,59 @@ fn fake_resource_access_permission_denied_is_distinct() {
     let err = fake.stat("/root/secret.cbz").unwrap_err();
     assert_eq!(err.code, hentai_core::HentaiErrorCode::PermissionDenied);
 }
+
+#[test]
+fn empty_catalog_check_clears_stale_observations() {
+    common::with_local_library(
+        "resource_analysis_empty_clear.sqlite",
+        &[("stale.cbz", 1)],
+        |library, runtime| {
+            runtime.block_on(async {
+                let mut fake = FakeResourceAccess::new();
+                let root = library.root_path.replace('\\', "/");
+                fake.insert_dir(&root);
+                fake.insert_file(format!("{root}/stale.cbz"), b"cbz");
+                let first = check_library_resources_with(&library.library_id, Some(&fake))
+                    .await
+                    .unwrap();
+                assert_eq!(first.checked_count, 1);
+                assert!(first.last_checked_at > 0);
+                assert_eq!(
+                    query_media_observations(Some(&library.library_id), true)
+                        .await
+                        .unwrap()
+                        .len(),
+                    1
+                );
+
+                let db = hentai_core::connection().unwrap();
+                db.execute(Statement::from_sql_and_values(
+                    DatabaseBackend::Sqlite,
+                    "UPDATE comics SET deleted_at = 1 WHERE library_id = ?",
+                    [library.library_id.clone().into()],
+                ))
+                .await
+                .unwrap();
+
+                let second = check_library_resources_with(&library.library_id, Some(&fake))
+                    .await
+                    .unwrap();
+                assert_eq!(second.checked_count, 0);
+                assert!(second.last_checked_at > 0);
+
+                let remaining: i64 = db
+                    .query_one(Statement::from_sql_and_values(
+                        DatabaseBackend::Sqlite,
+                        "SELECT COUNT(*) AS n FROM media_observations WHERE library_id = ?",
+                        [library.library_id.clone().into()],
+                    ))
+                    .await
+                    .unwrap()
+                    .unwrap()
+                    .try_get("", "n")
+                    .unwrap();
+                assert_eq!(remaining, 0, "empty catalog Check must clear stale rows");
+            });
+        },
+    );
+}

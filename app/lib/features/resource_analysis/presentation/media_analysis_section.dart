@@ -75,15 +75,17 @@ class _MediaAnalysisSectionState extends ConsumerState<MediaAnalysisSection> {
       _checking = true;
       _checkError = null;
     });
+    var checkedAny = false;
     try {
       final ObservationGateway gateway = ref.read(observationGatewayProvider);
       final LibrariesState? libraries = ref.read(librariesProvider).asData?.value;
       final Iterable<String> ids =
-          (libraries?.libraries ?? const <LocalLibrary>[]).map(
-            (LocalLibrary library) => library.libraryId,
-          );
+          (libraries?.libraries ?? const <LocalLibrary>[])
+              .where(_isResourceAnalysisScope)
+              .map((LocalLibrary library) => library.libraryId);
       for (final String libraryId in ids) {
         await gateway.checkLibrary(libraryId);
+        checkedAny = true;
       }
       if (!mounted) {
         return;
@@ -94,6 +96,12 @@ class _MediaAnalysisSectionState extends ConsumerState<MediaAnalysisSection> {
     } catch (_) {
       if (mounted) {
         setState(() => _checkError = context.l10n.mediaCheckFailed);
+        // Partial Check may have written observations; refresh even on failure.
+        if (checkedAny) {
+          final bool showR18 =
+              ref.read(settingsProvider).asData?.value.healthyMode == false;
+          ref.invalidate(mediaAnalysisOverviewProvider(showR18));
+        }
       }
     } finally {
       if (mounted) {
@@ -131,11 +139,33 @@ class _MediaAnalysisSectionState extends ConsumerState<MediaAnalysisSection> {
             padding: EdgeInsets.all(16),
             child: M3EProgressIndicator.linear(),
           ),
-          error: (Object error, StackTrace stack) => Text(l10n.shellLoadFailed),
+          error: (Object error, StackTrace stack) => Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(l10n.shellLoadFailed),
+              SizedBox(height: theme.spacing.md),
+              M3EButton(
+                onPressed: () =>
+                    ref.invalidate(mediaAnalysisOverviewProvider(showR18)),
+                label: Text(l10n.commonRetry),
+              ),
+            ],
+          ),
         ),
       ],
     );
   }
+}
+
+/// ADR-0070 analysis scope: Local/Remote Comic and Local Image set only.
+bool _isResourceAnalysisScope(LocalLibrary library) {
+  if (library.kind != 'local' && library.kind != 'remote') {
+    return false;
+  }
+  if (library.catalogKind == 'image_set') {
+    return library.kind == 'local';
+  }
+  return true;
 }
 
 class _AnalysisBody extends StatelessWidget {

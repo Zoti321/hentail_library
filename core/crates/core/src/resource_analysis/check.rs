@@ -26,11 +26,18 @@ struct ImageSetTarget {
     relative_path: String,
 }
 
+/// Explicit Media check for one Library via catalog [`ResourceAccess`].
+///
+/// # Errors
+/// Returns validation errors for unknown or out-of-scope libraries, and DB / access failures.
 pub async fn check_library_resources(library_id: &str) -> Result<MediaCheckSummaryDto, HentaiError> {
     check_library_resources_with(library_id, None).await
 }
 
-/// Explicit Media check. When [access_override] is set (tests), all Resources use it instead of catalog resolution.
+/// Explicit Media check. When `access_override` is set (tests), all Resources use it instead of catalog resolution.
+///
+/// # Errors
+/// Returns validation errors for unknown or out-of-scope libraries, and DB / access failures.
 pub async fn check_library_resources_with(
     library_id: &str,
     access_override: Option<&dyn ResourceAccess>,
@@ -43,7 +50,7 @@ pub async fn check_library_resources_with(
     let root_unreachable = if let Some(access) = access_override {
         probe_root_reachable(access, &library.root_path).is_err()
     } else if library.kind == "remote" {
-        remote_root_unreachable(&library).await
+        remote_root_unreachable(&library)
     } else {
         probe_root_reachable(local_access(), &library.root_path).is_err()
     };
@@ -53,7 +60,8 @@ pub async fn check_library_resources_with(
         build_comic_observations(&library, access_override, checked_at, root_unreachable).await?
     };
     let checked_count = i64::try_from(rows.len()).unwrap_or(i64::MAX);
-    let last_checked_at = replace_library_observations(library_id, rows).await?;
+    let last_checked_at =
+        replace_library_observations(library_id, rows, checked_at).await?;
     Ok(MediaCheckSummaryDto {
         library_id: library_id.to_string(),
         checked_count,
@@ -73,7 +81,7 @@ fn validate_analysis_scope(library: &LibraryDto) -> Result<(), HentaiError> {
     Ok(())
 }
 
-async fn remote_root_unreachable(library: &LibraryDto) -> bool {
+fn remote_root_unreachable(library: &LibraryDto) -> bool {
     let Some(password) = remote_password_for(&library.library_id).filter(|p| !p.is_empty()) else {
         return true;
     };
@@ -219,10 +227,18 @@ fn image_set_access_path(root: &str, relative_path: &str) -> String {
     }
 }
 
+/// Explicit Media check for one Comic Resource.
+///
+/// # Errors
+/// Returns validation / trash / DB errors, or access failures while probing.
 pub async fn check_one_comic(comic_id: &str) -> Result<super::types::MediaObservationDto, HentaiError> {
     check_one_comic_with(comic_id, None).await
 }
 
+/// Explicit Media check for one Comic, optionally overriding [`ResourceAccess`] (tests).
+///
+/// # Errors
+/// Returns validation / trash / DB errors, or access failures while probing.
 pub async fn check_one_comic_with(
     comic_id: &str,
     access_override: Option<&dyn ResourceAccess>,
@@ -242,7 +258,7 @@ pub async fn check_one_comic_with(
     let root_unreachable = if let Some(access) = access_override {
         probe_root_reachable(access, &library.root_path).is_err()
     } else if library.kind == "remote" {
-        remote_root_unreachable(&library).await
+        remote_root_unreachable(&library)
     } else {
         probe_root_reachable(local_access(), &library.root_path).is_err()
     };
@@ -261,15 +277,15 @@ pub async fn check_one_comic_with(
         root_unreachable,
     );
     super::store::upsert_single(&row).await?;
-    row_to_dto(&row, Some(comic_id.to_string()), None)
+    Ok(row_to_dto(&row, Some(comic_id.to_string()), None))
 }
 
 fn row_to_dto(
     row: &ObservationUpsert,
     comic_id: Option<String>,
     image_set_id: Option<String>,
-) -> Result<super::types::MediaObservationDto, HentaiError> {
-    Ok(super::types::MediaObservationDto {
+) -> super::types::MediaObservationDto {
+    super::types::MediaObservationDto {
         resource_key: row.resource_key.clone(),
         library_id: row.library_id.clone(),
         resource_kind: row.resource_kind.clone(),
@@ -281,5 +297,5 @@ fn row_to_dto(
         catalog_modified_ms: row.catalog_modified_ms,
         catalog_size: row.catalog_size,
         last_checked_at: row.last_checked_at,
-    })
+    }
 }

@@ -42,6 +42,7 @@ pub(crate) fn probe_root_reachable(
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 pub(crate) fn observe_resource(
     access: &dyn ResourceAccess,
     path: &str,
@@ -100,7 +101,7 @@ pub(crate) fn observe_resource(
                     Ok(Some((modified, observed_size))) => (
                         MediaObservationAccessibility::Accessible,
                         (modified > 0).then_some(modified),
-                        Some(i64::try_from(observed_size).unwrap_or(i64::MAX)),
+                        Some(observed_size),
                         None,
                     ),
                 }

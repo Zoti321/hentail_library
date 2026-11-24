@@ -13,6 +13,9 @@ const IMAGE_SET_CATALOG: &str = "image_set";
 
 /// Compare in-scope catalog entries to Media observations. Read-only: never acquires the
 /// library write lock and never mutates catalog tables.
+///
+/// # Errors
+/// Returns DB failures while loading catalog / observation rows.
 pub async fn query_reconciliation_findings(
     library_id: Option<&str>,
     show_r18: bool,
@@ -52,7 +55,9 @@ async fn load_comic_findings(
         values.push(id.into());
     }
     if !show_r18 {
-        sql.push_str(" AND m.content_rating != 'r18'");
+        sql.push_str(
+            " AND (m.content_rating IS NULL OR m.content_rating != 'r18')",
+        );
     }
     let rows = db
         .query_all(Statement::from_sql_and_values(
@@ -167,6 +172,7 @@ async fn load_image_set_findings(
     Ok(out)
 }
 
+#[allow(clippy::too_many_arguments)]
 fn classify_row(
     resource_kind: &str,
     resource_key: &str,
@@ -179,17 +185,15 @@ fn classify_row(
     catalog_modified_ms: Option<i64>,
     observed_modified_ms: Option<i64>,
 ) -> Option<ReconciliationFindingDto> {
-    let kind = if !has_observation {
-        ReconciliationFindingKind::Unchecked
-    } else {
+    let kind = if has_observation {
         match accessibility {
             Some(MediaObservationAccessibility::PathMissing) => {
                 ReconciliationFindingKind::MissingResource
             }
-            Some(MediaObservationAccessibility::PermissionDenied)
-            | Some(MediaObservationAccessibility::LibraryRootUnreachable) => {
-                ReconciliationFindingKind::Inaccessible
-            }
+            Some(
+                MediaObservationAccessibility::PermissionDenied
+                | MediaObservationAccessibility::LibraryRootUnreachable,
+            ) => ReconciliationFindingKind::Inaccessible,
             Some(MediaObservationAccessibility::Accessible) => {
                 if observation_changed(
                     catalog_size,
@@ -204,6 +208,8 @@ fn classify_row(
             }
             None => ReconciliationFindingKind::Unchecked,
         }
+    } else {
+        ReconciliationFindingKind::Unchecked
     };
     Some(ReconciliationFindingDto {
         kind,

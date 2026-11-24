@@ -11,6 +11,8 @@ pub enum MediaObservationAccessibility {
 }
 
 impl MediaObservationAccessibility {
+    /// Stable wire / DB token for this accessibility class.
+    #[must_use]
     pub fn as_str(self) -> &'static str {
         match self {
             Self::Accessible => "accessible",
@@ -20,6 +22,8 @@ impl MediaObservationAccessibility {
         }
     }
 
+    /// Parse a wire / DB token into an accessibility class.
+    #[must_use]
     pub fn parse(raw: &str) -> Option<Self> {
         match raw {
             "accessible" => Some(Self::Accessible),

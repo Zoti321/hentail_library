@@ -16,15 +16,9 @@ pub(crate) async fn upsert_single(row: &ObservationUpsert) -> Result<(), HentaiE
 pub(crate) async fn replace_library_observations(
     library_id: &str,
     rows: Vec<ObservationUpsert>,
+    checked_at: i64,
 ) -> Result<i64, HentaiError> {
-    if rows.is_empty() {
-        return Ok(0);
-    }
-    let checked_at = rows
-        .iter()
-        .map(|row| row.last_checked_at)
-        .max()
-        .unwrap_or(0);
+    // Always DELETE first — empty catalog must clear stale observations.
     let db = connection()?;
     let txn = db.begin().await.map_err(|e| map_db_err(&e))?;
     txn.execute(Statement::from_sql_and_values(

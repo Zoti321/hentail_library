@@ -7,6 +7,9 @@ use super::store::parse_accessibility;
 use super::types::MediaObservationDto;
 
 /// Read cached Media observations only; never touches [`ResourceAccess`].
+///
+/// # Errors
+/// Returns DB failures while reading the Media observation cache.
 pub async fn query_media_observations(
     library_id: Option<&str>,
     show_r18: bool,
@@ -48,7 +51,7 @@ async fn query_media_observations_impl(
         ))
         .await
         .map_err(|e| map_db_err(&e))?;
-  let mut out = Vec::with_capacity(rows.len());
+    let mut out = Vec::with_capacity(rows.len());
     for row in rows {
         let resource_key: String = row.try_get("", "resource_key").map_err(|e| map_db_err(&e))?;
         let resource_kind: String = row.try_get("", "resource_kind").map_err(|e| map_db_err(&e))?;

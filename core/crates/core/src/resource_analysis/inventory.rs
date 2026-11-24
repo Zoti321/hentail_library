@@ -12,6 +12,9 @@ const IMAGE_SET_CATALOG: &str = "image_set";
 use super::types::{InventoryRowDto, StorageAccountingSummaryDto};
 
 /// Catalog-only inventory and storage accounting; never touches [`ResourceAccess`].
+///
+/// # Errors
+/// Returns DB failures while aggregating inventory rows.
 pub async fn query_storage_accounting(
     library_id: Option<&str>,
     show_r18: bool,
@@ -43,6 +46,10 @@ pub async fn query_storage_accounting(
     })
 }
 
+/// Catalog-only inventory rows (deduped Resources); never touches [`ResourceAccess`].
+///
+/// # Errors
+/// Returns DB failures while loading inventory lines.
 pub async fn query_inventory(
     library_id: Option<&str>,
     show_r18: bool,

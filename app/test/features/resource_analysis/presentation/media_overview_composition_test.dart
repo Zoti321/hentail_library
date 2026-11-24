@@ -23,25 +23,27 @@ import '../../../support/fakes/settings_test_fakes.dart';
 import '../../../support/pump_localized_app.dart';
 
 class _Libraries extends LibrariesNotifier {
-  @override
-  Future<LibrariesState> build() async => const LibrariesState(
-    libraries: [
-      (
-        libraryId: 'lib',
-        kind: 'local',
-        catalogKind: 'comic',
-        rootPath: '/Comics',
-        name: '本地漫画库',
-        enabledResourceFormatCategories: [],
-        username: '',
-        allowHttp: false,
-        scanOnStartup: false,
-        scanInterval: ScanInterval.disabled,
-        pinned: false,
-        sidebarOrder: 0,
-      ),
-    ],
+  _Libraries([this.libraries = const <LocalLibrary>[_localComic]]);
+
+  final List<LocalLibrary> libraries;
+
+  static const LocalLibrary _localComic = (
+    libraryId: 'lib',
+    kind: 'local',
+    catalogKind: 'comic',
+    rootPath: '/Comics',
+    name: '本地漫画库',
+    enabledResourceFormatCategories: <ResourceFormatCategory>[],
+    username: '',
+    allowHttp: false,
+    scanOnStartup: false,
+    scanInterval: ScanInterval.disabled,
+    pinned: false,
+    sidebarOrder: 0,
   );
+
+  @override
+  Future<LibrariesState> build() async => LibrariesState(libraries: libraries);
 }
 
 class _TrashRepo implements ComicTrashRepository {
@@ -58,7 +60,31 @@ class _Navigator implements AppNavigator {
   dynamic noSuchMethod(Invocation invocation) => null;
 }
 
-Future<void> _pump(WidgetTester tester) async {
+LocalLibrary _library({
+  required String libraryId,
+  required String kind,
+  required String catalogKind,
+  required String name,
+}) => (
+  libraryId: libraryId,
+  kind: kind,
+  catalogKind: catalogKind,
+  rootPath: '/$libraryId',
+  name: name,
+  enabledResourceFormatCategories: const <ResourceFormatCategory>[],
+  username: '',
+  allowHttp: false,
+  scanOnStartup: false,
+  scanInterval: ScanInterval.disabled,
+  pinned: false,
+  sidebarOrder: 0,
+);
+
+Future<void> _pump(
+  WidgetTester tester, {
+  ObservationTestGateway? observation,
+  List<LocalLibrary>? libraries,
+}) async {
   configureTestView(tester, const Size(1200, 1400));
   await pumpLocalizedApp(
     tester,
@@ -66,31 +92,34 @@ Future<void> _pump(WidgetTester tester) async {
       ...domainEventBusOverrides(),
       writebackGatewayProvider.overrideWithValue(ResourceMetadataTestGateway()),
       observationGatewayProvider.overrideWithValue(
-        ObservationTestGateway(
-          rows: [
-            MediaObservation(
-              resourceKey: 'comic:a',
-              libraryId: 'lib',
-              resourceKind: 'comic',
-              accessibility: MediaObservationAccessibility.accessible,
-              lastCheckedAt: 1_700_000_000_000,
-              comicId: 'a',
+        observation ??
+            ObservationTestGateway(
+              rows: [
+                MediaObservation(
+                  resourceKey: 'comic:a',
+                  libraryId: 'lib',
+                  resourceKind: 'comic',
+                  accessibility: MediaObservationAccessibility.accessible,
+                  lastCheckedAt: 1_700_000_000_000,
+                  comicId: 'a',
+                ),
+              ],
+              findings: const [
+                ReconciliationFinding(
+                  kind: ReconciliationFindingKind.missingResource,
+                  libraryId: 'lib',
+                  resourceKey: 'comic:missing',
+                  resourceKind: 'comic',
+                  catalogEntryId: 'missing',
+                ),
+              ],
             ),
-          ],
-          findings: const [
-            ReconciliationFinding(
-              kind: ReconciliationFindingKind.missingResource,
-              libraryId: 'lib',
-              resourceKey: 'comic:missing',
-              resourceKind: 'comic',
-              catalogEntryId: 'missing',
-            ),
-          ],
-        ),
       ),
       comicTrashRepositoryProvider.overrideWithValue(_TrashRepo()),
       appNavigatorProvider.overrideWithValue(_Navigator()),
-      librariesProvider.overrideWith(_Libraries.new),
+      librariesProvider.overrideWith(
+        () => _Libraries(libraries ?? const <LocalLibrary>[_Libraries._localComic]),
+      ),
       settingsProvider.overrideWith(() => FakeSettingsNotifier()),
     ],
     home: M3ETheme(
@@ -138,6 +167,62 @@ void main() {
         ),
         findsOneWidget,
       );
+
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+  );
+
+  testWidgets(
+    'Check only probes analysis-scope libraries',
+    (WidgetTester tester) async {
+      final ObservationTestGateway observation = ObservationTestGateway();
+      await _pump(
+        tester,
+        observation: observation,
+        libraries: <LocalLibrary>[
+          _library(
+            libraryId: 'local-comic',
+            kind: 'local',
+            catalogKind: 'comic',
+            name: '本地漫画库',
+          ),
+          _library(
+            libraryId: 'remote-comic',
+            kind: 'remote',
+            catalogKind: 'comic',
+            name: '远程漫画库',
+          ),
+          _library(
+            libraryId: 'local-images',
+            kind: 'local',
+            catalogKind: 'image_set',
+            name: '本地图集库',
+          ),
+          _library(
+            libraryId: 'remote-images',
+            kind: 'remote',
+            catalogKind: 'image_set',
+            name: '远程图集库',
+          ),
+        ],
+      );
+      final AppLocalizations l10n = AppLocalizations.of(
+        tester.element(find.byType(MediaPage)),
+      );
+
+      await tester.scrollUntilVisible(
+        find.text(l10n.mediaCheckAction),
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.tap(find.text(l10n.mediaCheckAction));
+      await tester.pumpAndSettle();
+
+      expect(
+        observation.checkedLibraries,
+        unorderedEquals(<String>['local-comic', 'remote-comic', 'local-images']),
+      );
+      expect(observation.checkedLibraries, isNot(contains('remote-images')));
 
       await tester.pumpWidget(const SizedBox.shrink());
     },
