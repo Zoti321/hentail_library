@@ -5173,8 +5173,116 @@ abstract class AppLocalizations {
   /// No description provided for @mediaSubtitle.
   ///
   /// In zh, this message translates to:
-  /// **'查看本地漫画资源的元数据写入概况。'**
+  /// **'查看资源状态与存储、元数据写入与回收站概况。'**
   String get mediaSubtitle;
+
+  /// No description provided for @mediaAnalysisSection.
+  ///
+  /// In zh, this message translates to:
+  /// **'资源状态与存储'**
+  String get mediaAnalysisSection;
+
+  /// No description provided for @mediaCatalogEntryCount.
+  ///
+  /// In zh, this message translates to:
+  /// **'目录条目'**
+  String get mediaCatalogEntryCount;
+
+  /// No description provided for @mediaResourceCount.
+  ///
+  /// In zh, this message translates to:
+  /// **'资源'**
+  String get mediaResourceCount;
+
+  /// No description provided for @mediaFileCount.
+  ///
+  /// In zh, this message translates to:
+  /// **'文件'**
+  String get mediaFileCount;
+
+  /// No description provided for @mediaImagePageCount.
+  ///
+  /// In zh, this message translates to:
+  /// **'图像页'**
+  String get mediaImagePageCount;
+
+  /// No description provided for @mediaResourceTotalSize.
+  ///
+  /// In zh, this message translates to:
+  /// **'资源总大小'**
+  String get mediaResourceTotalSize;
+
+  /// No description provided for @mediaResourceSizeUnknown.
+  ///
+  /// In zh, this message translates to:
+  /// **'{count} 个大小未知'**
+  String mediaResourceSizeUnknown(int count);
+
+  /// No description provided for @mediaLastChecked.
+  ///
+  /// In zh, this message translates to:
+  /// **'上次检查：{time}'**
+  String mediaLastChecked(String time);
+
+  /// No description provided for @mediaLastCheckedNever.
+  ///
+  /// In zh, this message translates to:
+  /// **'尚未检查'**
+  String get mediaLastCheckedNever;
+
+  /// No description provided for @mediaObservationCached.
+  ///
+  /// In zh, this message translates to:
+  /// **'缓存结果，非实时扫描'**
+  String get mediaObservationCached;
+
+  /// No description provided for @mediaCheckAction.
+  ///
+  /// In zh, this message translates to:
+  /// **'检查'**
+  String get mediaCheckAction;
+
+  /// No description provided for @mediaReconciliationSection.
+  ///
+  /// In zh, this message translates to:
+  /// **'对账'**
+  String get mediaReconciliationSection;
+
+  /// No description provided for @mediaFindingUnchecked.
+  ///
+  /// In zh, this message translates to:
+  /// **'未检查'**
+  String get mediaFindingUnchecked;
+
+  /// No description provided for @mediaFindingMissing.
+  ///
+  /// In zh, this message translates to:
+  /// **'资源缺失'**
+  String get mediaFindingMissing;
+
+  /// No description provided for @mediaFindingChanged.
+  ///
+  /// In zh, this message translates to:
+  /// **'观测已变'**
+  String get mediaFindingChanged;
+
+  /// No description provided for @mediaFindingInaccessible.
+  ///
+  /// In zh, this message translates to:
+  /// **'不可访问'**
+  String get mediaFindingInaccessible;
+
+  /// No description provided for @mediaChecking.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在检查…'**
+  String get mediaChecking;
+
+  /// No description provided for @mediaCheckFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'检查失败，请重试。'**
+  String get mediaCheckFailed;
 
   /// No description provided for @writebackTitle.
   ///

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hentai_library/design-system/design_system.dart';
 import 'package:hentai_library/features/app_settings/public.dart';
+import 'package:hentai_library/features/comic_trash/public.dart';
 import 'package:hentai_library/features/library_admin/public/providers.dart';
 import 'package:hentai_library/features/resource_metadata/public/contracts.dart';
 import 'package:hentai_library/features/resource_metadata/public/providers.dart';
@@ -14,6 +15,7 @@ import 'package:hentai_library/shared/ui/navigation/pop_or_go_home.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
+import 'media_analysis_section.dart';
 import 'media_dashboard.dart';
 
 final _mediaOverviewProvider = FutureProvider.autoDispose
@@ -116,6 +118,8 @@ class _MediaPageState extends ConsumerState<MediaPage>
                     ),
                   ),
                   SizedBox(height: theme.spacing.xl),
+                  const MediaAnalysisSection(),
+                  SizedBox(height: theme.spacing.xl + theme.spacing.sm),
                   if (overview.hasError && overview.hasValue) ...[
                     _RefreshFailureBanner(message: l10n.mediaRefreshFailed),
                     SizedBox(height: theme.spacing.md),
@@ -129,6 +133,8 @@ class _MediaPageState extends ConsumerState<MediaPage>
                   ),
                   SizedBox(height: theme.spacing.xl + theme.spacing.sm),
                   const _LibraryWritingSettings(),
+                  SizedBox(height: theme.spacing.xl + theme.spacing.sm),
+                  const ComicTrashMediaSummary(),
                 ]),
               ),
             ),

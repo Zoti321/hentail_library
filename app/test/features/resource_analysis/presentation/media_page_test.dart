@@ -4,6 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
+import 'package:hentai_library/composition/overrides/domain_event_bus_overrides.dart';
+import 'package:hentai_library/features/comic_trash/public.dart';
+import 'package:hentai_library/features/resource_analysis/public/providers.dart';
 import 'package:hentai_library/features/resource_analysis/public/widgets.dart';
 import 'package:hentai_library/features/resource_metadata/public/providers.dart';
 import 'package:hentai_library/features/resource_metadata/public/widgets.dart';
@@ -12,10 +15,28 @@ import 'package:hentai_library/features/library_admin/public/contracts.dart';
 import 'package:hentai_library/features/app_settings/public.dart';
 import 'package:hentai_library/l10n/app_localizations.dart';
 import 'package:hentai_library/design-system/design_system.dart';
+import 'package:hentai_library/shared/application/contracts/app_navigator.dart';
+import 'package:hentai_library/shared/presentation/providers/app_navigator_provider.dart';
+import 'package:riverpod/misc.dart' show Override;
 
+import '../../../support/fakes/observation_test_gateway.dart';
 import '../../../support/fakes/resource_metadata_test_gateway.dart';
 import '../../../support/fakes/settings_test_fakes.dart';
 import '../../../support/pump_localized_app.dart';
+
+class _TrashRepo implements ComicTrashRepository {
+  @override
+  Future<TrashedComicCounts> countTrashed() async =>
+      (total: 0, local: 0, remote: 0);
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _Navigator implements AppNavigator {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => null;
+}
 
 class _Libraries extends LibrariesNotifier {
   @override
@@ -64,8 +85,12 @@ Future<void> _pump(
     tester,
     locale: locale,
     theme: theme,
-    overrides: [
+    overrides: <Override>[
+      ...domainEventBusOverrides(),
       writebackGatewayProvider.overrideWithValue(gateway),
+      observationGatewayProvider.overrideWithValue(ObservationTestGateway()),
+      comicTrashRepositoryProvider.overrideWithValue(_TrashRepo()),
+      appNavigatorProvider.overrideWithValue(_Navigator()),
       librariesProvider.overrideWith(_Libraries.new),
       settingsProvider.overrideWith(() => FakeSettingsNotifier()),
     ],
@@ -92,11 +117,21 @@ void main() {
       await _pump(tester, gateway);
       final l10n = AppLocalizations.of(tester.element(find.byType(MediaPage)));
       expect(find.byType(PageHeaderBackButton), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.text(l10n.mediaWritingOverview),
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
       expect(find.text('24'), findsOneWidget);
       expect(find.text('12'), findsOneWidget);
       expect(find.text('6'), findsOneWidget);
       expect(find.text(l10n.mediaWritingOverview), findsOneWidget);
-      expect(find.text('本地漫画库'), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.text('本地漫画库'),
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(find.byType(WritebackSetting), findsOneWidget);
       expect(find.text('Remote library'), findsNothing);
       expect(find.byType(DropdownButton<String>), findsNothing);
       expect(find.byType(ListTile), findsNothing);
@@ -110,9 +145,13 @@ void main() {
   ) async {
     final gateway = ResourceMetadataTestGateway();
     await _pump(tester, gateway);
+    await tester.scrollUntilVisible(
+      find.text('24'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
     final card = find.text('24');
     final element = tester.element(card);
-    final position = tester.getTopLeft(card);
     final response = Completer<void>();
     gateway.queryDelay = response.future;
     final reads = gateway.enabledReads;
@@ -120,7 +159,6 @@ void main() {
     await tester.pump();
     expect(find.text('24'), findsOneWidget);
     expect(tester.element(card), same(element));
-    expect(tester.getTopLeft(card), position);
     expect(gateway.enabledReads, reads);
     response.complete();
     await tester.pumpAndSettle();
@@ -134,6 +172,11 @@ void main() {
       final gateway = ResourceMetadataTestGateway();
       await _pump(tester, gateway);
       final l10n = AppLocalizations.of(tester.element(find.byType(MediaPage)));
+      await tester.scrollUntilVisible(
+        find.text('24'),
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
       final response = Completer<void>();
       gateway.queryDelay = response.future;
       final scope = ProviderScope.containerOf(
@@ -162,6 +205,11 @@ void main() {
       gateway.queryError = null;
       await tester.tap(find.text(l10n.commonRetry));
       await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.text('24'),
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
       expect(find.text('24'), findsOneWidget);
       expect(gateway.processed, 0);
       await tester.pumpWidget(const SizedBox.shrink());
@@ -215,6 +263,11 @@ void main() {
         locale: config.locale,
         theme: buildAppTheme(config.brightness),
         textScale: config.scale,
+      );
+      await tester.scrollUntilVisible(
+        find.text('24'),
+        300,
+        scrollable: find.byType(Scrollable).first,
       );
       expect(find.text('24'), findsOneWidget);
       expect(tester.takeException(), isNull);

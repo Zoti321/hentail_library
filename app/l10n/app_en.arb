@@ -1504,7 +1504,40 @@
   "authorDetailInvalidProfileUrl": "Creative platform links must be a profile page URL",
   "authorDetailOpenLinkFailed": "Could not open the link",
   "mediaTitle": "Media",
-  "mediaSubtitle": "An overview of metadata stored in your local Comic resources.",
+  "mediaSubtitle": "Overview of resource status and storage, metadata writing, and Comic trash.",
+  "mediaAnalysisSection": "Resource status and storage",
+  "mediaCatalogEntryCount": "Catalog entries",
+  "mediaResourceCount": "Resources",
+  "mediaFileCount": "Files",
+  "mediaImagePageCount": "Image pages",
+  "mediaResourceTotalSize": "Resource total size",
+  "mediaResourceSizeUnknown": "{count} with unknown size",
+  "@mediaResourceSizeUnknown": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mediaLastChecked": "Last checked: {time}",
+  "@mediaLastChecked": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "mediaLastCheckedNever": "Not checked yet",
+  "mediaObservationCached": "Cached results — not a live scan",
+  "mediaCheckAction": "Check",
+  "mediaReconciliationSection": "Reconciliation",
+  "mediaFindingUnchecked": "Unchecked",
+  "mediaFindingMissing": "Missing resource",
+  "mediaFindingChanged": "Observation changed",
+  "mediaFindingInaccessible": "Inaccessible",
+  "mediaChecking": "Checking…",
+  "mediaCheckFailed": "Check failed. Try again.",
+
   "writebackTitle": "Automatically write metadata to original files",
   "writebackDescription": "Write in-app metadata into original Comic resources. Enabling also processes existing Comics. Archives may be rewritten and other software can read this information. Failures retry automatically.",
   "writebackConfirmTitle": "Allow changes to original resources?",

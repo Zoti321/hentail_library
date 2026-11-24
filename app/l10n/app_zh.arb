@@ -1520,7 +1520,39 @@
   "authorDetailInvalidProfileUrl": "创作平台链接须为主页资料页地址",
   "authorDetailOpenLinkFailed": "无法打开链接",
   "mediaTitle": "媒体",
-  "mediaSubtitle": "查看本地漫画资源的元数据写入概况。",
+  "mediaSubtitle": "查看资源状态与存储、元数据写入与回收站概况。",
+  "mediaAnalysisSection": "资源状态与存储",
+  "mediaCatalogEntryCount": "目录条目",
+  "mediaResourceCount": "资源",
+  "mediaFileCount": "文件",
+  "mediaImagePageCount": "图像页",
+  "mediaResourceTotalSize": "资源总大小",
+  "mediaResourceSizeUnknown": "{count} 个大小未知",
+  "@mediaResourceSizeUnknown": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mediaLastChecked": "上次检查：{time}",
+  "@mediaLastChecked": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "mediaLastCheckedNever": "尚未检查",
+  "mediaObservationCached": "缓存结果，非实时扫描",
+  "mediaCheckAction": "检查",
+  "mediaReconciliationSection": "对账",
+  "mediaFindingUnchecked": "未检查",
+  "mediaFindingMissing": "资源缺失",
+  "mediaFindingChanged": "观测已变",
+  "mediaFindingInaccessible": "不可访问",
+  "mediaChecking": "正在检查…",
+  "mediaCheckFailed": "检查失败，请重试。",
   "writebackTitle": "自动将元数据写入原文件",
   "writebackDescription": "将应用内元数据写入原始漫画资源。开启后自动处理已有漫画；压缩包可能重写，其他软件可以读取这些信息。失败会自动重试。",
   "writebackConfirmTitle": "允许修改原始资源？",

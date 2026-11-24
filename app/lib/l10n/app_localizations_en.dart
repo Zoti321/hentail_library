@@ -3060,7 +3060,65 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mediaSubtitle =>
-      'An overview of metadata stored in your local Comic resources.';
+      'Overview of resource status and storage, metadata writing, and Comic trash.';
+
+  @override
+  String get mediaAnalysisSection => 'Resource status and storage';
+
+  @override
+  String get mediaCatalogEntryCount => 'Catalog entries';
+
+  @override
+  String get mediaResourceCount => 'Resources';
+
+  @override
+  String get mediaFileCount => 'Files';
+
+  @override
+  String get mediaImagePageCount => 'Image pages';
+
+  @override
+  String get mediaResourceTotalSize => 'Resource total size';
+
+  @override
+  String mediaResourceSizeUnknown(int count) {
+    return '$count with unknown size';
+  }
+
+  @override
+  String mediaLastChecked(String time) {
+    return 'Last checked: $time';
+  }
+
+  @override
+  String get mediaLastCheckedNever => 'Not checked yet';
+
+  @override
+  String get mediaObservationCached => 'Cached results — not a live scan';
+
+  @override
+  String get mediaCheckAction => 'Check';
+
+  @override
+  String get mediaReconciliationSection => 'Reconciliation';
+
+  @override
+  String get mediaFindingUnchecked => 'Unchecked';
+
+  @override
+  String get mediaFindingMissing => 'Missing resource';
+
+  @override
+  String get mediaFindingChanged => 'Observation changed';
+
+  @override
+  String get mediaFindingInaccessible => 'Inaccessible';
+
+  @override
+  String get mediaChecking => 'Checking…';
+
+  @override
+  String get mediaCheckFailed => 'Check failed. Try again.';
 
   @override
   String get writebackTitle => 'Automatically write metadata to original files';

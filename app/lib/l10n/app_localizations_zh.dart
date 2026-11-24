@@ -2905,7 +2905,65 @@ class AppLocalizationsZh extends AppLocalizations {
   String get mediaTitle => '媒体';
 
   @override
-  String get mediaSubtitle => '查看本地漫画资源的元数据写入概况。';
+  String get mediaSubtitle => '查看资源状态与存储、元数据写入与回收站概况。';
+
+  @override
+  String get mediaAnalysisSection => '资源状态与存储';
+
+  @override
+  String get mediaCatalogEntryCount => '目录条目';
+
+  @override
+  String get mediaResourceCount => '资源';
+
+  @override
+  String get mediaFileCount => '文件';
+
+  @override
+  String get mediaImagePageCount => '图像页';
+
+  @override
+  String get mediaResourceTotalSize => '资源总大小';
+
+  @override
+  String mediaResourceSizeUnknown(int count) {
+    return '$count 个大小未知';
+  }
+
+  @override
+  String mediaLastChecked(String time) {
+    return '上次检查：$time';
+  }
+
+  @override
+  String get mediaLastCheckedNever => '尚未检查';
+
+  @override
+  String get mediaObservationCached => '缓存结果，非实时扫描';
+
+  @override
+  String get mediaCheckAction => '检查';
+
+  @override
+  String get mediaReconciliationSection => '对账';
+
+  @override
+  String get mediaFindingUnchecked => '未检查';
+
+  @override
+  String get mediaFindingMissing => '资源缺失';
+
+  @override
+  String get mediaFindingChanged => '观测已变';
+
+  @override
+  String get mediaFindingInaccessible => '不可访问';
+
+  @override
+  String get mediaChecking => '正在检查…';
+
+  @override
+  String get mediaCheckFailed => '检查失败，请重试。';
 
   @override
   String get writebackTitle => '自动将元数据写入原文件';

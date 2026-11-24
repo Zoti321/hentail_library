@@ -54,6 +54,10 @@ String productionSelectedNavId({required String path}) {
   if (flatNavId.isNotEmpty) {
     return flatNavId;
   }
+  // `/media`（及同类无 flat id）不得回落到 Home。
+  if (path == AppRoutes.media) {
+    return '';
+  }
   if (AppRoutes.libraryIdFromPath(path) != null) {
     return AppNavigation.navIdLibrary;
   }
