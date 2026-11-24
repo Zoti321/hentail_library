@@ -151,3 +151,68 @@ pub async fn query_inventory_frb(
         hentai_core::resource_analysis::query_inventory(library_id.as_deref(), show_r18).await?;
     Ok(rows.into_iter().map(map_inventory_row).collect())
 }
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ReconciliationFindingKindDto {
+    Unchecked,
+    MissingResource,
+    ObservationChanged,
+    Inaccessible,
+}
+
+impl From<hentai_core::resource_analysis::ReconciliationFindingKind>
+    for ReconciliationFindingKindDto
+{
+    fn from(value: hentai_core::resource_analysis::ReconciliationFindingKind) -> Self {
+        use hentai_core::resource_analysis::ReconciliationFindingKind::*;
+        match value {
+            Unchecked => Self::Unchecked,
+            MissingResource => Self::MissingResource,
+            ObservationChanged => Self::ObservationChanged,
+            Inaccessible => Self::Inaccessible,
+        }
+    }
+}
+
+#[derive(Debug, Clone)]
+pub struct ReconciliationFindingDto {
+    pub kind: ReconciliationFindingKindDto,
+    pub library_id: String,
+    pub resource_key: String,
+    pub resource_kind: String,
+    pub catalog_entry_id: String,
+    pub accessibility: Option<MediaObservationAccessibilityDto>,
+    pub catalog_size: Option<i64>,
+    pub observed_size: Option<i64>,
+    pub catalog_modified_ms: Option<i64>,
+    pub observed_modified_ms: Option<i64>,
+}
+
+fn map_finding(
+    row: hentai_core::resource_analysis::ReconciliationFindingDto,
+) -> ReconciliationFindingDto {
+    ReconciliationFindingDto {
+        kind: row.kind.into(),
+        library_id: row.library_id,
+        resource_key: row.resource_key,
+        resource_kind: row.resource_kind,
+        catalog_entry_id: row.catalog_entry_id,
+        accessibility: row.accessibility.map(Into::into),
+        catalog_size: row.catalog_size,
+        observed_size: row.observed_size,
+        catalog_modified_ms: row.catalog_modified_ms,
+        observed_modified_ms: row.observed_modified_ms,
+    }
+}
+
+pub async fn query_reconciliation_findings_frb(
+    show_r18: bool,
+    library_id: Option<String>,
+) -> Result<Vec<ReconciliationFindingDto>, HentaiErrorDto> {
+    let rows = hentai_core::resource_analysis::query_reconciliation_findings(
+        library_id.as_deref(),
+        show_r18,
+    )
+    .await?;
+    Ok(rows.into_iter().map(map_finding).collect())
+}

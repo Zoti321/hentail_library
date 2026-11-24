@@ -11,8 +11,8 @@ import 'init.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These functions are ignored because they are not marked as `pub`: `map_inventory_row`, `map_observation`, `map_storage_summary`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`
+// These functions are ignored because they are not marked as `pub`: `map_finding`, `map_inventory_row`, `map_observation`, `map_storage_summary`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`
 
 Future<List<MediaObservationDto>> queryMediaObservationsFrb({
   required bool showR18,
@@ -43,6 +43,15 @@ Future<List<InventoryRowDto>> queryInventoryFrb({
   showR18: showR18,
   libraryId: libraryId,
 );
+
+Future<List<ReconciliationFindingDto>> queryReconciliationFindingsFrb({
+  required bool showR18,
+  String? libraryId,
+}) =>
+    RustLib.instance.api.crateApiResourceAnalysisQueryReconciliationFindingsFrb(
+      showR18: showR18,
+      libraryId: libraryId,
+    );
 
 class InventoryRowDto {
   final String locationKey;
@@ -180,6 +189,68 @@ class MediaObservationDto {
           catalogModifiedMs == other.catalogModifiedMs &&
           catalogSize == other.catalogSize &&
           lastCheckedAt == other.lastCheckedAt;
+}
+
+class ReconciliationFindingDto {
+  final ReconciliationFindingKindDto kind;
+  final String libraryId;
+  final String resourceKey;
+  final String resourceKind;
+  final String catalogEntryId;
+  final MediaObservationAccessibilityDto? accessibility;
+  final PlatformInt64? catalogSize;
+  final PlatformInt64? observedSize;
+  final PlatformInt64? catalogModifiedMs;
+  final PlatformInt64? observedModifiedMs;
+
+  const ReconciliationFindingDto({
+    required this.kind,
+    required this.libraryId,
+    required this.resourceKey,
+    required this.resourceKind,
+    required this.catalogEntryId,
+    this.accessibility,
+    this.catalogSize,
+    this.observedSize,
+    this.catalogModifiedMs,
+    this.observedModifiedMs,
+  });
+
+  @override
+  int get hashCode =>
+      kind.hashCode ^
+      libraryId.hashCode ^
+      resourceKey.hashCode ^
+      resourceKind.hashCode ^
+      catalogEntryId.hashCode ^
+      accessibility.hashCode ^
+      catalogSize.hashCode ^
+      observedSize.hashCode ^
+      catalogModifiedMs.hashCode ^
+      observedModifiedMs.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ReconciliationFindingDto &&
+          runtimeType == other.runtimeType &&
+          kind == other.kind &&
+          libraryId == other.libraryId &&
+          resourceKey == other.resourceKey &&
+          resourceKind == other.resourceKind &&
+          catalogEntryId == other.catalogEntryId &&
+          accessibility == other.accessibility &&
+          catalogSize == other.catalogSize &&
+          observedSize == other.observedSize &&
+          catalogModifiedMs == other.catalogModifiedMs &&
+          observedModifiedMs == other.observedModifiedMs;
+}
+
+enum ReconciliationFindingKindDto {
+  unchecked,
+  missingResource,
+  observationChanged,
+  inaccessible,
 }
 
 class StorageAccountingSummaryDto {

@@ -157,8 +157,9 @@ pub use reader::{
 };
 pub use resource_analysis::{
     check_library_resources, check_library_resources_with, check_one_comic, query_inventory,
-    query_media_observations, query_storage_accounting, InventoryRowDto, MediaCheckSummaryDto,
-    MediaObservationAccessibility, MediaObservationDto, StorageAccountingSummaryDto,
+    query_media_observations, query_reconciliation_findings, query_storage_accounting,
+    InventoryRowDto, MediaCheckSummaryDto, MediaObservationAccessibility, MediaObservationDto,
+    ReconciliationFindingDto, ReconciliationFindingKind, StorageAccountingSummaryDto,
 };
 pub use reading_activity::{
     add_reading_duration_ms, backfill_finished_comics_from_history, load_reading_activity_stats,

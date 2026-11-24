@@ -76,6 +76,28 @@ pub struct InventoryRowDto {
     pub image_page_count: i64,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum ReconciliationFindingKind {
+    Unchecked,
+    MissingResource,
+    ObservationChanged,
+    Inaccessible,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ReconciliationFindingDto {
+    pub kind: ReconciliationFindingKind,
+    pub library_id: String,
+    pub resource_key: String,
+    pub resource_kind: String,
+    pub catalog_entry_id: String,
+    pub accessibility: Option<MediaObservationAccessibility>,
+    pub catalog_size: Option<i64>,
+    pub observed_size: Option<i64>,
+    pub catalog_modified_ms: Option<i64>,
+    pub observed_modified_ms: Option<i64>,
+}
+
 pub(crate) struct ObservationUpsert {
     pub resource_key: String,
     pub library_id: String,

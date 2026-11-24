@@ -223,6 +223,10 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   MatchTierDto dco_decode_box_autoadd_match_tier_dto(dynamic raw);
 
   @protected
+  MediaObservationAccessibilityDto
+  dco_decode_box_autoadd_media_observation_accessibility_dto(dynamic raw);
+
+  @protected
   MultiValuePatchFrbDto dco_decode_box_autoadd_multi_value_patch_frb_dto(
     dynamic raw,
   );
@@ -550,6 +554,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<ReadingHistoryDto> dco_decode_list_reading_history_dto(dynamic raw);
 
   @protected
+  List<ReconciliationFindingDto> dco_decode_list_reconciliation_finding_dto(
+    dynamic raw,
+  );
+
+  @protected
   List<RemoteLibraryCredentialDto>
   dco_decode_list_remote_library_credential_dto(dynamic raw);
 
@@ -667,6 +676,10 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   MatchTierDto? dco_decode_opt_box_autoadd_match_tier_dto(dynamic raw);
 
   @protected
+  MediaObservationAccessibilityDto?
+  dco_decode_opt_box_autoadd_media_observation_accessibility_dto(dynamic raw);
+
+  @protected
   MultiValuePatchFrbDto? dco_decode_opt_box_autoadd_multi_value_patch_frb_dto(
     dynamic raw,
   );
@@ -775,6 +788,14 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   ReadingHistoryTimeSectionCountsDto
   dco_decode_reading_history_time_section_counts_dto(dynamic raw);
+
+  @protected
+  ReconciliationFindingDto dco_decode_reconciliation_finding_dto(dynamic raw);
+
+  @protected
+  ReconciliationFindingKindDto dco_decode_reconciliation_finding_kind_dto(
+    dynamic raw,
+  );
 
   @protected
   RefreshLibraryResultFrbDto dco_decode_refresh_library_result_frb_dto(
@@ -1160,6 +1181,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   MatchTierDto sse_decode_box_autoadd_match_tier_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  MediaObservationAccessibilityDto
+  sse_decode_box_autoadd_media_observation_accessibility_dto(
     SseDeserializer deserializer,
   );
 
@@ -1585,6 +1612,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  List<ReconciliationFindingDto> sse_decode_list_reconciliation_finding_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   List<RemoteLibraryCredentialDto>
   sse_decode_list_remote_library_credential_dto(SseDeserializer deserializer);
 
@@ -1728,6 +1760,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  MediaObservationAccessibilityDto?
+  sse_decode_opt_box_autoadd_media_observation_accessibility_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   MultiValuePatchFrbDto? sse_decode_opt_box_autoadd_multi_value_patch_frb_dto(
     SseDeserializer deserializer,
   );
@@ -1860,6 +1898,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   ReadingHistoryTimeSectionCountsDto
   sse_decode_reading_history_time_section_counts_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  ReconciliationFindingDto sse_decode_reconciliation_finding_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  ReconciliationFindingKindDto sse_decode_reconciliation_finding_kind_dto(
     SseDeserializer deserializer,
   );
 
@@ -2343,6 +2391,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_box_autoadd_match_tier_dto(
     MatchTierDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_media_observation_accessibility_dto(
+    MediaObservationAccessibilityDto self,
     SseSerializer serializer,
   );
 
@@ -2881,6 +2935,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_list_reconciliation_finding_dto(
+    List<ReconciliationFindingDto> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_list_remote_library_credential_dto(
     List<RemoteLibraryCredentialDto> self,
     SseSerializer serializer,
@@ -3061,6 +3121,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_opt_box_autoadd_media_observation_accessibility_dto(
+    MediaObservationAccessibilityDto? self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_opt_box_autoadd_multi_value_patch_frb_dto(
     MultiValuePatchFrbDto? self,
     SseSerializer serializer,
@@ -3222,6 +3288,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_reading_history_time_section_counts_dto(
     ReadingHistoryTimeSectionCountsDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_reconciliation_finding_dto(
+    ReconciliationFindingDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_reconciliation_finding_kind_dto(
+    ReconciliationFindingKindDto self,
     SseSerializer serializer,
   );
 

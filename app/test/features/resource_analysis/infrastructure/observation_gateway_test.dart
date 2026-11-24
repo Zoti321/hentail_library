@@ -7,12 +7,14 @@ class FakeObservationGateway implements ObservationGateway {
     this.summary,
     this.accounting,
     this.inventoryRows = const [],
+    this.findings = const [],
   });
 
   final List<MediaObservation> rows;
   final MediaCheckSummary? summary;
   final StorageAccountingSummary? accounting;
   final List<InventoryRow> inventoryRows;
+  final List<ReconciliationFinding> findings;
 
   @override
   Future<MediaCheckSummary> checkLibrary(String libraryId) async {
@@ -47,6 +49,16 @@ class FakeObservationGateway implements ObservationGateway {
   Future<List<InventoryRow>> inventory({required bool showR18, String? libraryId}) async {
     return inventoryRows;
   }
+
+  @override
+  Future<List<ReconciliationFinding>> reconciliationFindings({
+    required bool showR18,
+    String? libraryId,
+  }) async {
+    return findings
+        .where((row) => libraryId == null || row.libraryId == libraryId)
+        .toList(growable: false);
+  }
 }
 
 void main() {
@@ -74,5 +86,32 @@ void main() {
     expect(summary.catalogEntryCount, isNot(equals(summary.resourceCount)));
     expect(summary.resourceCount, isNot(equals(summary.fileCount)));
     expect(summary.fileCount, isNot(equals(summary.imagePageCount)));
+  });
+
+  test('fake gateway distinguishes unchecked from checked-missing findings', () async {
+    final gateway = FakeObservationGateway(
+      findings: [
+        const ReconciliationFinding(
+          kind: ReconciliationFindingKind.unchecked,
+          libraryId: 'lib',
+          resourceKey: 'comic:a',
+          resourceKind: 'comic',
+          catalogEntryId: 'a',
+        ),
+        const ReconciliationFinding(
+          kind: ReconciliationFindingKind.missingResource,
+          libraryId: 'lib',
+          resourceKey: 'comic:b',
+          resourceKind: 'comic',
+          catalogEntryId: 'b',
+          accessibility: MediaObservationAccessibility.pathMissing,
+        ),
+      ],
+    );
+    final rows = await gateway.reconciliationFindings(showR18: true, libraryId: 'lib');
+    expect(rows.map((f) => f.kind), containsAll([
+      ReconciliationFindingKind.unchecked,
+      ReconciliationFindingKind.missingResource,
+    ]));
   });
 }

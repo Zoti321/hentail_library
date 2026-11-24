@@ -86,4 +86,44 @@ class ObservationFrbGateway implements ObservationGateway {
         )
         .toList(growable: false);
   }
+
+  @override
+  Future<List<ReconciliationFinding>> reconciliationFindings({
+    required bool showR18,
+    String? libraryId,
+  }) async {
+    final rows = await rust.queryReconciliationFindingsFrb(
+      showR18: showR18,
+      libraryId: libraryId,
+    );
+    return rows
+        .map(
+          (row) => ReconciliationFinding(
+            kind: _mapFindingKind(row.kind),
+            libraryId: row.libraryId,
+            resourceKey: row.resourceKey,
+            resourceKind: row.resourceKind,
+            catalogEntryId: row.catalogEntryId,
+            accessibility: row.accessibility == null
+                ? null
+                : _mapAccessibility(row.accessibility!),
+            catalogSize: row.catalogSize?.toInt(),
+            observedSize: row.observedSize?.toInt(),
+            catalogModifiedMs: row.catalogModifiedMs?.toInt(),
+            observedModifiedMs: row.observedModifiedMs?.toInt(),
+          ),
+        )
+        .toList(growable: false);
+  }
+}
+
+ReconciliationFindingKind _mapFindingKind(rust.ReconciliationFindingKindDto value) {
+  return switch (value) {
+    rust.ReconciliationFindingKindDto.unchecked => ReconciliationFindingKind.unchecked,
+    rust.ReconciliationFindingKindDto.missingResource =>
+      ReconciliationFindingKind.missingResource,
+    rust.ReconciliationFindingKindDto.observationChanged =>
+      ReconciliationFindingKind.observationChanged,
+    rust.ReconciliationFindingKindDto.inaccessible => ReconciliationFindingKind.inaccessible,
+  };
 }

@@ -4,6 +4,7 @@ mod check;
 mod classify;
 mod inventory;
 mod query;
+mod reconciliation;
 mod store;
 mod types;
 
@@ -12,7 +13,8 @@ pub use check::{
 };
 pub use inventory::{query_inventory, query_storage_accounting};
 pub use query::query_media_observations;
+pub use reconciliation::query_reconciliation_findings;
 pub use types::{
     InventoryRowDto, MediaCheckSummaryDto, MediaObservationAccessibility, MediaObservationDto,
-    StorageAccountingSummaryDto,
+    ReconciliationFindingDto, ReconciliationFindingKind, StorageAccountingSummaryDto,
 };

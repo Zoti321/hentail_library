@@ -87,9 +87,46 @@ class InventoryRow {
   final int imagePageCount;
 }
 
+enum ReconciliationFindingKind {
+  unchecked,
+  missingResource,
+  observationChanged,
+  inaccessible,
+}
+
+class ReconciliationFinding {
+  const ReconciliationFinding({
+    required this.kind,
+    required this.libraryId,
+    required this.resourceKey,
+    required this.resourceKind,
+    required this.catalogEntryId,
+    this.accessibility,
+    this.catalogSize,
+    this.observedSize,
+    this.catalogModifiedMs,
+    this.observedModifiedMs,
+  });
+
+  final ReconciliationFindingKind kind;
+  final String libraryId;
+  final String resourceKey;
+  final String resourceKind;
+  final String catalogEntryId;
+  final MediaObservationAccessibility? accessibility;
+  final int? catalogSize;
+  final int? observedSize;
+  final int? catalogModifiedMs;
+  final int? observedModifiedMs;
+}
+
 abstract interface class ObservationGateway {
   Future<List<MediaObservation>> query({required bool showR18, String? libraryId});
   Future<MediaCheckSummary> checkLibrary(String libraryId);
   Future<StorageAccountingSummary> storageAccounting({required bool showR18, String? libraryId});
   Future<List<InventoryRow>> inventory({required bool showR18, String? libraryId});
+  Future<List<ReconciliationFinding>> reconciliationFindings({
+    required bool showR18,
+    String? libraryId,
+  });
 }
