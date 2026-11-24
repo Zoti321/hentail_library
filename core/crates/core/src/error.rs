@@ -18,6 +18,8 @@ pub enum HentaiErrorCode {
     RemoteTlsFailed,
     /// Resource access or reader open exceeded its deadline.
     TimedOut,
+    /// Local filesystem permission denied for a Resource path.
+    PermissionDenied,
     /// Comic is in trash and cannot be opened for reading.
     ComicTrashed,
 }
@@ -122,6 +124,14 @@ impl HentaiError {
     pub fn timed_out(message: impl Into<String>) -> Self {
         Self {
             code: HentaiErrorCode::TimedOut,
+            message: message.into(),
+            context: None,
+        }
+    }
+
+    pub fn permission_denied(message: impl Into<String>) -> Self {
+        Self {
+            code: HentaiErrorCode::PermissionDenied,
             message: message.into(),
             context: None,
         }

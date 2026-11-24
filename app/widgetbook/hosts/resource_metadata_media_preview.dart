@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hentai_library/features/media/public/widgets.dart';
+import 'package:hentai_library/features/resource_analysis/public/widgets.dart';
 import 'package:hentai_library/features/resource_metadata/public/contracts.dart';
 import 'package:hentai_library/features/resource_metadata/public/providers.dart';
 import 'package:hentai_library/features/library_admin/public/providers.dart';

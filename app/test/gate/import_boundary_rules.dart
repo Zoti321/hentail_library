@@ -19,6 +19,7 @@ const Set<String> kImportBoundaryModules = <String>{
   'comic_metadata',
   'app_settings',
   'metadata_backup',
+  'resource_analysis',
   'shared',
   'frb_generated',
 };

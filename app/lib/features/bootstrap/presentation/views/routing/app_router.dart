@@ -24,7 +24,7 @@ import 'package:hentai_library/features/comic_trash/public.dart';
 import 'package:hentai_library/shared/presentation/providers/browse_library_scope_providers.dart';
 import 'package:hentai_library/shared/ui/navigation/app_root_navigator_key.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:hentai_library/features/media/public/widgets.dart';
+import 'package:hentai_library/features/resource_analysis/public/widgets.dart';
 
 /// 设置页分区组合根（ADR-0046 §6）：`app_settings` 自有分类 + owner 分区。
 ///

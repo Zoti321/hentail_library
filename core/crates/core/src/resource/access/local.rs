@@ -128,5 +128,11 @@ fn map_local_io_error(prefix: &str, path: &Path, err: &std::io::Error) -> Hentai
     ) {
         return HentaiError::timed_out(format!("{prefix}: {} ({err})", path.display()));
     }
+    if matches!(kind, ErrorKind::PermissionDenied) {
+        return HentaiError::permission_denied(format!(
+            "{prefix}: {} ({err})",
+            path.display()
+        ));
+    }
     HentaiError::validation(format!("{prefix}: {} ({err})", path.display()))
 }

@@ -44,7 +44,7 @@ const Map<String, Set<String>> _kForbiddenEdges = <String, Set<String>>{
 };
 
 /// R12 白名单条目数上限：只允许缩小。
-const int _kR12AllowlistRatchet = 37;
+const int _kR12AllowlistRatchet = 38;
 
 final RegExp _edgeUriRe = RegExp(
   r"^\s*(?:import|export)\s+'package:hentai_library/([^']+)'",

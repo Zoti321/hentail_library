@@ -42,6 +42,7 @@ pub mod reader;
 pub mod reading_activity;
 pub mod resource;
 pub mod resource_metadata;
+pub mod resource_analysis;
 pub mod resource_verification;
 pub mod revision;
 pub mod runtime;
@@ -153,6 +154,10 @@ pub use reader::{
     open_reader_with, prefetch_reader_pages, session_path_and_type, writeback_after_open,
     writeback_with_access, ImageSetReaderSessionDto, ReaderPageCacheRequest, ReaderPageDto,
     ReaderPageListDto, ReaderPageRead, ReaderSessionRead,
+};
+pub use resource_analysis::{
+    check_library_resources, check_library_resources_with, check_one_comic, query_media_observations,
+    MediaCheckSummaryDto, MediaObservationAccessibility, MediaObservationDto,
 };
 pub use reading_activity::{
     add_reading_duration_ms, backfill_finished_comics_from_history, load_reading_activity_stats,

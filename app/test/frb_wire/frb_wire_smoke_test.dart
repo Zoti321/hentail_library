@@ -8,6 +8,7 @@ import 'package:hentai_library/src/rust/api/init.dart';
 import 'package:hentai_library/src/rust/api/metadata_backup.dart';
 import 'package:hentai_library/src/rust/api/reader.dart';
 import 'package:hentai_library/src/rust/api/reading_activity.dart';
+import 'package:hentai_library/src/rust/api/resource_analysis.dart';
 import 'package:hentai_library/src/rust/api/resource_verification.dart';
 import 'package:path/path.dart' as p;
 
@@ -46,6 +47,7 @@ void main() {
       initDbFrb(appDataDir: appDataDir.path, dbFileName: 'frb_wire');
 
       expect(await countAllComicsFrb(), 0);
+      expect(await queryMediaObservationsFrb(showR18: true), isEmpty);
       await expectLater(
         verifyComicResourceFrb(
           comicId: 'wire-missing-resource',

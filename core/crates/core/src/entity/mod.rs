@@ -19,6 +19,7 @@ pub mod image_set_thumbnails;
 pub mod image_sets;
 pub mod libraries;
 pub mod library_resource_snapshots;
+pub mod media_observations;
 pub mod parodies;
 pub mod saved_paths;
 pub mod series;
@@ -48,6 +49,7 @@ pub mod prelude {
     pub use super::image_sets::Entity as ImageSets;
     pub use super::libraries::Entity as Libraries;
     pub use super::library_resource_snapshots::Entity as LibraryResourceSnapshots;
+    pub use super::media_observations::Entity as MediaObservations;
     pub use super::parodies::Entity as Parodies;
     pub use super::saved_paths::Entity as SavedPaths;
     pub use super::series::Entity as Series;

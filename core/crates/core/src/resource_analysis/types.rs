@@ -1,0 +1,67 @@
+use serde::{Deserialize, Serialize};
+
+use crate::error::HentaiErrorCode;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum MediaObservationAccessibility {
+    Accessible,
+    PathMissing,
+    PermissionDenied,
+    LibraryRootUnreachable,
+}
+
+impl MediaObservationAccessibility {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Accessible => "accessible",
+            Self::PathMissing => "path_missing",
+            Self::PermissionDenied => "permission_denied",
+            Self::LibraryRootUnreachable => "library_root_unreachable",
+        }
+    }
+
+    pub fn parse(raw: &str) -> Option<Self> {
+        match raw {
+            "accessible" => Some(Self::Accessible),
+            "path_missing" => Some(Self::PathMissing),
+            "permission_denied" => Some(Self::PermissionDenied),
+            "library_root_unreachable" => Some(Self::LibraryRootUnreachable),
+            _ => None,
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct MediaObservationDto {
+    pub resource_key: String,
+    pub library_id: String,
+    pub resource_kind: String,
+    pub comic_id: Option<String>,
+    pub image_set_id: Option<String>,
+    pub accessibility: MediaObservationAccessibility,
+    pub observed_modified_ms: Option<i64>,
+    pub observed_size: Option<i64>,
+    pub catalog_modified_ms: Option<i64>,
+    pub catalog_size: Option<i64>,
+    pub last_checked_at: i64,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct MediaCheckSummaryDto {
+    pub library_id: String,
+    pub checked_count: i64,
+    pub last_checked_at: i64,
+}
+
+pub(crate) struct ObservationUpsert {
+    pub resource_key: String,
+    pub library_id: String,
+    pub resource_kind: String,
+    pub accessibility: MediaObservationAccessibility,
+    pub observed_modified_ms: Option<i64>,
+    pub observed_size: Option<i64>,
+    pub catalog_modified_ms: Option<i64>,
+    pub catalog_size: Option<i64>,
+    pub last_checked_at: i64,
+    pub last_error_code: Option<HentaiErrorCode>,
+}

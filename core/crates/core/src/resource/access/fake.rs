@@ -1,4 +1,4 @@
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::io::Cursor;
 
 use crate::error::HentaiError;
@@ -19,6 +19,7 @@ enum FakeNode {
 pub struct FakeResourceAccess {
     nodes: BTreeMap<String, FakeNode>,
     unreachable_message: Option<String>,
+    denied_locations: BTreeSet<String>,
 }
 
 impl FakeResourceAccess {
@@ -36,6 +37,12 @@ impl FakeResourceAccess {
         self.unreachable_message = None;
     }
 
+    /// Mark [location] as permission-denied for stat/list/open.
+    pub fn deny_location(&mut self, location: impl Into<String>) {
+        let location = normalize_fake_location(&location.into());
+        self.denied_locations.insert(location);
+    }
+
     fn ensure_reachable(&self) -> Result<(), HentaiError> {
         if let Some(message) = &self.unreachable_message {
             let lower = message.to_ascii_lowercase();
@@ -51,6 +58,16 @@ impl FakeResourceAccess {
                 return Err(HentaiError::remote_tls_failed(message.clone()));
             }
             return Err(HentaiError::remote_unreachable(message.clone()));
+        }
+        Ok(())
+    }
+
+    fn ensure_allowed(&self, location: &str) -> Result<(), HentaiError> {
+        let location = normalize_fake_location(location);
+        if self.denied_locations.contains(&location) {
+            return Err(HentaiError::permission_denied(format!(
+                "permission denied: {location}"
+            )));
         }
         Ok(())
     }
@@ -109,6 +126,7 @@ impl FakeResourceAccess {
 impl ResourceAccess for FakeResourceAccess {
     fn list(&self, location: &str) -> Result<Vec<ResourceEntry>, HentaiError> {
         self.ensure_reachable()?;
+        self.ensure_allowed(location)?;
         let location = normalize_fake_location(location);
         match self.nodes.get(&location) {
             Some(FakeNode::Dir) => {}
@@ -153,6 +171,7 @@ impl ResourceAccess for FakeResourceAccess {
 
     fn stat(&self, location: &str) -> Result<Option<ResourceStat>, HentaiError> {
         self.ensure_reachable()?;
+        self.ensure_allowed(location)?;
         let location = normalize_fake_location(location);
         Ok(match self.nodes.get(&location) {
             Some(FakeNode::Dir) => Some(ResourceStat {
@@ -171,6 +190,7 @@ impl ResourceAccess for FakeResourceAccess {
 
     fn open_stream(&self, location: &str) -> Result<ResourceStream, HentaiError> {
         self.ensure_reachable()?;
+        self.ensure_allowed(location)?;
         let location = normalize_fake_location(location);
         match self.nodes.get(&location) {
             Some(FakeNode::File { bytes, .. }) => Ok(Box::new(Cursor::new(bytes.clone()))),

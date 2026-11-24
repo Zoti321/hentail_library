@@ -25,6 +25,7 @@ import 'api/named_facet/types.dart';
 import 'api/named_facet_dictionary.dart';
 import 'api/reader.dart';
 import 'api/reading_activity.dart';
+import 'api/resource_analysis.dart';
 import 'api/resource_metadata.dart';
 import 'api/resource_verification.dart';
 import 'api/series.dart';
@@ -512,6 +513,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   dco_decode_list_library_sidebar_placement_dto(dynamic raw);
 
   @protected
+  List<MediaObservationDto> dco_decode_list_media_observation_dto(dynamic raw);
+
+  @protected
   List<NamedFacetFormEntryFrbDto>
   dco_decode_list_named_facet_form_entry_frb_dto(dynamic raw);
 
@@ -580,6 +584,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   MatchTierDto dco_decode_match_tier_dto(dynamic raw);
+
+  @protected
+  MediaCheckSummaryDto dco_decode_media_check_summary_dto(dynamic raw);
+
+  @protected
+  MediaObservationAccessibilityDto
+  dco_decode_media_observation_accessibility_dto(dynamic raw);
+
+  @protected
+  MediaObservationDto dco_decode_media_observation_dto(dynamic raw);
 
   @protected
   MediaOverviewDto dco_decode_media_overview_dto(dynamic raw);
@@ -1513,6 +1527,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   sse_decode_list_library_sidebar_placement_dto(SseDeserializer deserializer);
 
   @protected
+  List<MediaObservationDto> sse_decode_list_media_observation_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   List<NamedFacetFormEntryFrbDto>
   sse_decode_list_named_facet_form_entry_frb_dto(SseDeserializer deserializer);
 
@@ -1595,6 +1614,20 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   MatchTierDto sse_decode_match_tier_dto(SseDeserializer deserializer);
+
+  @protected
+  MediaCheckSummaryDto sse_decode_media_check_summary_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  MediaObservationAccessibilityDto
+  sse_decode_media_observation_accessibility_dto(SseDeserializer deserializer);
+
+  @protected
+  MediaObservationDto sse_decode_media_observation_dto(
+    SseDeserializer deserializer,
+  );
 
   @protected
   MediaOverviewDto sse_decode_media_overview_dto(SseDeserializer deserializer);
@@ -2755,6 +2788,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_list_media_observation_dto(
+    List<MediaObservationDto> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_list_named_facet_form_entry_frb_dto(
     List<NamedFacetFormEntryFrbDto> self,
     SseSerializer serializer,
@@ -2867,6 +2906,24 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_match_tier_dto(MatchTierDto self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_media_check_summary_dto(
+    MediaCheckSummaryDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_media_observation_accessibility_dto(
+    MediaObservationAccessibilityDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_media_observation_dto(
+    MediaObservationDto self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_media_overview_dto(
