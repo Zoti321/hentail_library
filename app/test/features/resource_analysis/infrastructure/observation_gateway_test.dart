@@ -2,10 +2,17 @@ import 'package:hentai_library/features/resource_analysis/domain/observation_gat
 import 'package:test/test.dart';
 
 class FakeObservationGateway implements ObservationGateway {
-  FakeObservationGateway({this.rows = const [], this.summary});
+  FakeObservationGateway({
+    this.rows = const [],
+    this.summary,
+    this.accounting,
+    this.inventoryRows = const [],
+  });
 
   final List<MediaObservation> rows;
   final MediaCheckSummary? summary;
+  final StorageAccountingSummary? accounting;
+  final List<InventoryRow> inventoryRows;
 
   @override
   Future<MediaCheckSummary> checkLibrary(String libraryId) async {
@@ -18,6 +25,27 @@ class FakeObservationGateway implements ObservationGateway {
     return rows
         .where((row) => libraryId == null || row.libraryId == libraryId)
         .toList(growable: false);
+  }
+
+  @override
+  Future<StorageAccountingSummary> storageAccounting({
+    required bool showR18,
+    String? libraryId,
+  }) async {
+    return accounting ??
+        const StorageAccountingSummary(
+          catalogEntryCount: 3,
+          resourceCount: 2,
+          fileCount: 4,
+          imagePageCount: 12,
+          resourceTotalSizeKnown: 100,
+          resourceTotalSizeUnknownCount: 1,
+        );
+  }
+
+  @override
+  Future<List<InventoryRow>> inventory({required bool showR18, String? libraryId}) async {
+    return inventoryRows;
   }
 }
 
@@ -38,5 +66,13 @@ void main() {
     final rows = await gateway.query(showR18: true, libraryId: 'lib');
     expect(rows, hasLength(1));
     expect(rows.single.lastCheckedAt, 42);
+  });
+
+  test('fake gateway exposes four distinct accounting counts', () async {
+    final gateway = FakeObservationGateway();
+    final summary = await gateway.storageAccounting(showR18: true);
+    expect(summary.catalogEntryCount, isNot(equals(summary.resourceCount)));
+    expect(summary.resourceCount, isNot(equals(summary.fileCount)));
+    expect(summary.fileCount, isNot(equals(summary.imagePageCount)));
   });
 }

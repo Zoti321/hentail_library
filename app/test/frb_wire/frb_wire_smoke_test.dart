@@ -48,6 +48,10 @@ void main() {
 
       expect(await countAllComicsFrb(), 0);
       expect(await queryMediaObservationsFrb(showR18: true), isEmpty);
+      final accounting = await queryStorageAccountingFrb(showR18: true);
+      expect(accounting.catalogEntryCount.toInt(), 0);
+      expect(accounting.resourceCount.toInt(), 0);
+      expect(await queryInventoryFrb(showR18: true), isEmpty);
       await expectLater(
         verifyComicResourceFrb(
           comicId: 'wire-missing-resource',

@@ -53,6 +53,29 @@ pub struct MediaCheckSummaryDto {
     pub last_checked_at: i64,
 }
 
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct StorageAccountingSummaryDto {
+    pub scope_library_id: Option<String>,
+    pub catalog_entry_count: i64,
+    pub resource_count: i64,
+    pub file_count: i64,
+    pub image_page_count: i64,
+    pub resource_total_size_known: i64,
+    pub resource_total_size_unknown_count: i64,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct InventoryRowDto {
+    pub location_key: String,
+    pub library_id: String,
+    pub resource_kind: String,
+    pub resource_type: String,
+    pub catalog_entry_ids: Vec<String>,
+    pub known_size: Option<i64>,
+    pub file_count: i64,
+    pub image_page_count: i64,
+}
+
 pub(crate) struct ObservationUpsert {
     pub resource_key: String,
     pub library_id: String,

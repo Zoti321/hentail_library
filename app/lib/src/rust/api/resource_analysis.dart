@@ -11,8 +11,8 @@ import 'init.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These functions are ignored because they are not marked as `pub`: `map_observation`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `clone`, `clone`, `eq`, `fmt`, `fmt`, `fmt`, `from`
+// These functions are ignored because they are not marked as `pub`: `map_inventory_row`, `map_observation`, `map_storage_summary`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`
 
 Future<List<MediaObservationDto>> queryMediaObservationsFrb({
   required bool showR18,
@@ -27,6 +27,69 @@ Future<MediaCheckSummaryDto> checkLibraryResourcesFrb({
 }) => RustLib.instance.api.crateApiResourceAnalysisCheckLibraryResourcesFrb(
   libraryId: libraryId,
 );
+
+Future<StorageAccountingSummaryDto> queryStorageAccountingFrb({
+  required bool showR18,
+  String? libraryId,
+}) => RustLib.instance.api.crateApiResourceAnalysisQueryStorageAccountingFrb(
+  showR18: showR18,
+  libraryId: libraryId,
+);
+
+Future<List<InventoryRowDto>> queryInventoryFrb({
+  required bool showR18,
+  String? libraryId,
+}) => RustLib.instance.api.crateApiResourceAnalysisQueryInventoryFrb(
+  showR18: showR18,
+  libraryId: libraryId,
+);
+
+class InventoryRowDto {
+  final String locationKey;
+  final String libraryId;
+  final String resourceKind;
+  final String resourceType;
+  final List<String> catalogEntryIds;
+  final PlatformInt64? knownSize;
+  final PlatformInt64 fileCount;
+  final PlatformInt64 imagePageCount;
+
+  const InventoryRowDto({
+    required this.locationKey,
+    required this.libraryId,
+    required this.resourceKind,
+    required this.resourceType,
+    required this.catalogEntryIds,
+    this.knownSize,
+    required this.fileCount,
+    required this.imagePageCount,
+  });
+
+  @override
+  int get hashCode =>
+      locationKey.hashCode ^
+      libraryId.hashCode ^
+      resourceKind.hashCode ^
+      resourceType.hashCode ^
+      catalogEntryIds.hashCode ^
+      knownSize.hashCode ^
+      fileCount.hashCode ^
+      imagePageCount.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is InventoryRowDto &&
+          runtimeType == other.runtimeType &&
+          locationKey == other.locationKey &&
+          libraryId == other.libraryId &&
+          resourceKind == other.resourceKind &&
+          resourceType == other.resourceType &&
+          catalogEntryIds == other.catalogEntryIds &&
+          knownSize == other.knownSize &&
+          fileCount == other.fileCount &&
+          imagePageCount == other.imagePageCount;
+}
 
 class MediaCheckSummaryDto {
   final String libraryId;
@@ -117,4 +180,47 @@ class MediaObservationDto {
           catalogModifiedMs == other.catalogModifiedMs &&
           catalogSize == other.catalogSize &&
           lastCheckedAt == other.lastCheckedAt;
+}
+
+class StorageAccountingSummaryDto {
+  final String? scopeLibraryId;
+  final PlatformInt64 catalogEntryCount;
+  final PlatformInt64 resourceCount;
+  final PlatformInt64 fileCount;
+  final PlatformInt64 imagePageCount;
+  final PlatformInt64 resourceTotalSizeKnown;
+  final PlatformInt64 resourceTotalSizeUnknownCount;
+
+  const StorageAccountingSummaryDto({
+    this.scopeLibraryId,
+    required this.catalogEntryCount,
+    required this.resourceCount,
+    required this.fileCount,
+    required this.imagePageCount,
+    required this.resourceTotalSizeKnown,
+    required this.resourceTotalSizeUnknownCount,
+  });
+
+  @override
+  int get hashCode =>
+      scopeLibraryId.hashCode ^
+      catalogEntryCount.hashCode ^
+      resourceCount.hashCode ^
+      fileCount.hashCode ^
+      imagePageCount.hashCode ^
+      resourceTotalSizeKnown.hashCode ^
+      resourceTotalSizeUnknownCount.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is StorageAccountingSummaryDto &&
+          runtimeType == other.runtimeType &&
+          scopeLibraryId == other.scopeLibraryId &&
+          catalogEntryCount == other.catalogEntryCount &&
+          resourceCount == other.resourceCount &&
+          fileCount == other.fileCount &&
+          imagePageCount == other.imagePageCount &&
+          resourceTotalSizeKnown == other.resourceTotalSizeKnown &&
+          resourceTotalSizeUnknownCount == other.resourceTotalSizeUnknownCount;
 }

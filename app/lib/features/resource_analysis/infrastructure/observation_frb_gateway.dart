@@ -47,4 +47,43 @@ class ObservationFrbGateway implements ObservationGateway {
         )
         .toList(growable: false);
   }
+
+  @override
+  Future<StorageAccountingSummary> storageAccounting({
+    required bool showR18,
+    String? libraryId,
+  }) async {
+    final summary = await rust.queryStorageAccountingFrb(
+      showR18: showR18,
+      libraryId: libraryId,
+    );
+    return StorageAccountingSummary(
+      scopeLibraryId: summary.scopeLibraryId,
+      catalogEntryCount: summary.catalogEntryCount.toInt(),
+      resourceCount: summary.resourceCount.toInt(),
+      fileCount: summary.fileCount.toInt(),
+      imagePageCount: summary.imagePageCount.toInt(),
+      resourceTotalSizeKnown: summary.resourceTotalSizeKnown.toInt(),
+      resourceTotalSizeUnknownCount: summary.resourceTotalSizeUnknownCount.toInt(),
+    );
+  }
+
+  @override
+  Future<List<InventoryRow>> inventory({required bool showR18, String? libraryId}) async {
+    final rows = await rust.queryInventoryFrb(showR18: showR18, libraryId: libraryId);
+    return rows
+        .map(
+          (row) => InventoryRow(
+            locationKey: row.locationKey,
+            libraryId: row.libraryId,
+            resourceKind: row.resourceKind,
+            resourceType: row.resourceType,
+            catalogEntryIds: row.catalogEntryIds,
+            knownSize: row.knownSize?.toInt(),
+            fileCount: row.fileCount.toInt(),
+            imagePageCount: row.imagePageCount.toInt(),
+          ),
+        )
+        .toList(growable: false);
+  }
 }

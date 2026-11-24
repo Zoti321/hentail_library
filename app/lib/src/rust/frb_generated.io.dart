@@ -417,6 +417,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  InventoryRowDto dco_decode_inventory_row_dto(dynamic raw);
+
+  @protected
   JunctionNamedFacetFrb dco_decode_junction_named_facet_frb(dynamic raw);
 
   @protected
@@ -499,6 +502,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<ImageSetSubmissionDto> dco_decode_list_image_set_submission_dto(
     dynamic raw,
   );
+
+  @protected
+  List<InventoryRowDto> dco_decode_list_inventory_row_dto(dynamic raw);
 
   @protected
   List<LibraryDto> dco_decode_list_library_dto(dynamic raw);
@@ -862,6 +868,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   SetSeriesMetaLocksDto dco_decode_set_series_meta_locks_dto(dynamic raw);
+
+  @protected
+  StorageAccountingSummaryDto dco_decode_storage_accounting_summary_dto(
+    dynamic raw,
+  );
 
   @protected
   SyncLibraryPhaseDto dco_decode_sync_library_phase_dto(dynamic raw);
@@ -1411,6 +1422,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  InventoryRowDto sse_decode_inventory_row_dto(SseDeserializer deserializer);
+
+  @protected
   JunctionNamedFacetFrb sse_decode_junction_named_facet_frb(
     SseDeserializer deserializer,
   );
@@ -1509,6 +1523,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<ImageSetSubmissionDto> sse_decode_list_image_set_submission_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<InventoryRowDto> sse_decode_list_inventory_row_dto(
     SseDeserializer deserializer,
   );
 
@@ -1966,6 +1985,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   SetSeriesMetaLocksDto sse_decode_set_series_meta_locks_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  StorageAccountingSummaryDto sse_decode_storage_accounting_summary_dto(
     SseDeserializer deserializer,
   );
 
@@ -2645,6 +2669,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_inventory_row_dto(
+    InventoryRowDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_junction_named_facet_frb(
     JunctionNamedFacetFrb self,
     SseSerializer serializer,
@@ -2764,6 +2794,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_list_image_set_submission_dto(
     List<ImageSetSubmissionDto> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_inventory_row_dto(
+    List<InventoryRowDto> self,
     SseSerializer serializer,
   );
 
@@ -3340,6 +3376,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_set_series_meta_locks_dto(
     SetSeriesMetaLocksDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_storage_accounting_summary_dto(
+    StorageAccountingSummaryDto self,
     SseSerializer serializer,
   );
 
