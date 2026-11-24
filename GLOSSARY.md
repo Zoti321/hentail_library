@@ -285,8 +285,29 @@ _Avoid_: UI catalog reload, Library sync, rescan.
 **Resource metadata embedding**: Persisting in-app Comic metadata into its original Local Resource for use outside the application. Distinct from Metadata refresh, which reads Resource metadata into the catalog, and Metadata backup, which creates a separate restore snapshot.
 _Avoid_: Metadata refresh, Library sync, metadata backup as synonyms for source modification.
 
-**Media page**: A Home-linked dashboard summarizing Local Comic Resources and automatic Resource metadata embedding, with per-Library opt-in settings. Individual Comic metadata inspection, Library management and Comic trash are deferred. ADR-0058.
-_Avoid_: global Library manager, metadata dictionary management, manual export queue.
+**Media page**: User-facing overview route that composes resource-status/storage summaries, Resource metadata embedding status and settings entry, and a Comic trash summary with trash-page entry. It owns layout and navigation into other modules’ public surfaces, not writeback execution, Comic purge rules, or Library management. ADR-0070 (supersedes ADR-0058 Media page scope).
+_Avoid_: global Library manager, metadata dictionary management, embedding executor ownership, Comic trash lifecycle ownership.
+
+**Resource status and storage analysis**: Feature module behind the Media page (`resource_analysis`): owns Inventory, Probing, Storage Accounting and Reconciliation as a query-side read model, and assembles the Media page from those capabilities plus other features’ public APIs. The product label remains Media. ADR-0070.
+_Avoid_: second catalog, Media as writeback/trash domain owner, exact disk-usage claims.
+
+**Catalog entry count**: Visible catalog holdings in analysis scope: non-trash Comics for Comic libraries; Image sets (not Image set images) for Image set libraries. Healthy mode applies.
+_Avoid_: single mixed “item count”, counting trash Comics, counting Image set images as entries.
+
+**Resource count**: Distinct Resources in analysis scope, deduplicated by Resource identity.
+_Avoid_: counting each catalog link as a separate Resource.
+
+**File count**: Enumerable files under Resources without expanding archive internals.
+_Avoid_: treating archive members as separate files for this count.
+
+**Image page count**: Reading-unit scale: Comic pages or Image set images in analysis scope.
+_Avoid_: equating with File count or Resource count.
+
+**Resource total size**: Deduplicated sum of known observed Resource byte sizes in a stated scope; unknown sizes are excluded from the sum and surfaced separately. Not exact disk usage when hard links, sparse files or allocation blocks are unaccounted for.
+_Avoid_: disk usage, allocated blocks, treating unknown size as zero.
+
+**Media observation**: Cached Probing result for a Resource (accessibility class, observed size/mtime, last checked time), distinct from a Library resource snapshot written on Comic sync commit. Opening the Media page reads observations; an explicit check refreshes them. ADR-0070.
+_Avoid_: treating sync success as a Media check, live scan on every Media open.
 
 **Metadata backup**: JSON snapshot of Comic user metadata, locks and orphan dictionary entries (`.hlmeta.json` / `.hlmeta.json.gz`), manually or automatically exported for external storage/restoration.
 _Avoid_: database backup, Resource snapshot.

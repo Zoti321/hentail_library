@@ -136,7 +136,7 @@ Accepted | Superseded by ADR-000N | Deprecated
 | [0055](./0055-content-verified-path-migration.md) | Content-verified Path migration | Accepted; extends ADR-0054 |
 | [0056](./0056-localized-date-picker.md) | Localized application-owned date picker | Accepted; supersedes ADR-0053 calendar locale restriction |
 | [0057](./0057-automatic-local-metadata-writeback.md) | Automatic Resource metadata embedding | Accepted; supersedes ADR-0007 Language cardinality and affected scan-source assumptions |
-| [0058](./0058-media-metadata-dashboard.md) | Media metadata dashboard | Accepted; supersedes ADR-0057 individual Comic inspection scope |
+| [0058](./0058-media-metadata-dashboard.md) | Media metadata dashboard | Accepted (historical); Media page composition superseded by ADR-0070 |
 | [0059](./0059-single-nightly-dart-test-run.md) | Single nightly Dart test run | Accepted; supersedes ADR-0018 separate nightly UI job |
 | [0060](./0060-page-image-fidelity-source-resolution.md) | Page image fidelity at source resolution | Accepted; decode-size-cap bullet partially superseded by ADR-0065 |
 | [0061](./0061-read-session-capabilities.md) | Multi-source Read session and Capabilities | Accepted; partially supersedes ADR-0005 comicId-only entry wording |
@@ -148,3 +148,4 @@ Accepted | Superseded by ADR-000N | Deprecated
 | [0067](./0067-image-set-catalog-cover.md) | Image set catalog cover persistence | Accepted |
 | [0068](./0068-catalog-fts5-search-documents.md) | Catalog FTS5 search documents | Accepted |
 | [0069](./0069-author-image-user-upload.md) | Author image is user-uploaded, not platform-fetched | Accepted; supersedes ADR-0025 |
+| [0070](./0070-media-resource-status-and-storage-analysis.md) | Media page composition and Resource status and storage analysis | Accepted; supersedes ADR-0058 Media page scope |

@@ -4,7 +4,7 @@
 
 Accepted. Implementation is tracked by the Resource metadata embedding issue family. This supersedes only the multi-value Language semantics and the absence of the newly supported Comic metadata scan sources in ADR-0007; its field-lock and nonempty scan-merge policies remain authoritative. The legacy language-list storage/wire shape remains compatible but contains at most one value.
 
-> ADR-0058 supersedes only the Media page scope below: it delivers aggregate overview and Library opt-in settings, deferring individual Comic inspection.
+> ADR-0058 superseded the Media page inspection scope below with an aggregate embedding dashboard. **ADR-0070** supersedes that Media page composition: overview assembly lives in Resource status and storage analysis (`resource_analysis`); embedding policies in this ADR remain authoritative.
 
 ## Context
 
