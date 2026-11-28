@@ -70,6 +70,10 @@ Map<String, dynamic> migrateAppSettingJson(Map<String, dynamic> json) {
     'defaultLibraryDisplayTarget',
     () => AppSettingDefaults.defaultLibraryDisplayTargetJsonId,
   );
+  migrated.putIfAbsent(
+    'libraryResourceProbeHintsEnabled',
+    () => AppSettingDefaults.libraryResourceProbeHintsEnabled,
+  );
   // 设置项仅保留 miSans / notoSans；旧 SC/JP 选项并入 Noto Sans。
   final Object? rawFont = migrated['fontPreference'];
   if (rawFont == 'notoSansSc' || rawFont == 'notoSansJp') {

@@ -799,6 +799,16 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String homeAlertPendingResources(
+    String libraryName,
+    int count,
+    int added,
+    int changed,
+  ) {
+    return '$libraryName：发现 $count 个新增或变更资源（新增 $added、变更 $changed）— 准备好后可仅同步此库';
+  }
+
+  @override
   String get homeStatSeries => '系列';
 
   @override
@@ -1565,6 +1575,13 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get settingsPreferLibraryRootSeriesDescription =>
       '在系列列表中，将库根系列固定显示在最前';
+
+  @override
+  String get settingsLibraryResourceProbeHintsLabel => '库资源探测提示';
+
+  @override
+  String get settingsLibraryResourceProbeHintsDescription =>
+      '开启后会在首页提示发现新增或变更的资源，仅刷新探测与提醒，不会自动开始库扫描。';
 
   @override
   String get librarySeriesSortName => '名称';
@@ -2542,6 +2559,16 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get scanScanningFiles => '正在扫描文件…';
+
+  @override
+  String scanAcceptedFilesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已接受 $count 个文件',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get scanComplete => '同步完成';

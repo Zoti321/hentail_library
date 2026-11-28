@@ -121,11 +121,13 @@ void main() {
       ],
       stats: const <HomeLibraryStat>[],
       now: _now,
-      scanInProgress: true,
+      scanRunning: true,
+      scanTargetLibraryId: 'a',
       metadataRefreshLibraryId: 'b',
     );
 
     expect(rows[0].scanInProgress, isTrue);
+    expect(rows[1].scanInProgress, isFalse);
     expect(rows[0].metadataRefreshInProgress, isFalse);
     expect(rows[1].metadataRefreshInProgress, isTrue);
     expect(rows[1].busy, isTrue);

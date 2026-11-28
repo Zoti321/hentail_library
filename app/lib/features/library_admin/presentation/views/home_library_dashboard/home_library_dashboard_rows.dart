@@ -8,7 +8,8 @@ List<HomeLibraryDashboardRow> buildHomeLibraryDashboardRows({
   required List<LocalLibrary> libraries,
   required List<HomeLibraryStat> stats,
   required DateTime now,
-  bool scanInProgress = false,
+  bool scanRunning = false,
+  String? scanTargetLibraryId,
   String? metadataRefreshLibraryId,
 }) {
   final Map<String, HomeLibraryStat> statsById = <String, HomeLibraryStat>{
@@ -42,7 +43,10 @@ List<HomeLibraryDashboardRow> buildHomeLibraryDashboardRows({
           lastSyncedAt: lastSyncedAt,
           hint: health.hint,
           staleDays: health.staleDays,
-          scanInProgress: scanInProgress,
+          scanInProgress:
+              scanRunning &&
+              (scanTargetLibraryId == null ||
+                  scanTargetLibraryId == library.libraryId),
           metadataRefreshInProgress:
               metadataRefreshLibraryId == library.libraryId,
         );

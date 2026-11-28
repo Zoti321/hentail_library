@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:hentai_library/l10n/app_localizations.dart';
+import 'package:hentai_library/features/library_admin/domain/library_sync_state.dart';
+import 'package:hentai_library/features/library_admin/domain/sync_library_types.dart';
+import 'package:hentai_library/features/library_admin/presentation/views/library_scan_progress_presentation.dart';
 import 'package:hentai_library/shared/ui/patterns/home/home_library_dashboard_models.dart';
 
 import 'package:intl/intl.dart';
@@ -51,10 +54,20 @@ String? homeLibrarySyncLine(BuildContext context, DateTime? at) {
 
 String? homeLibraryStatusLine(
   AppLocalizations l10n,
-  HomeLibraryDashboardRow row,
-) {
+  HomeLibraryDashboardRow row, {
+  LibrarySyncState? sync,
+}) {
   if (row.scanInProgress) {
-    return l10n.homeLibraryScanInProgressHint;
+    final SyncLibraryProgress? progress =
+        sync != null &&
+            sync.running &&
+            libraryScanAppliesToLibrary(
+              targetLibraryId: sync.targetLibraryId,
+              libraryId: row.libraryId,
+            )
+        ? sync.progress
+        : null;
+    return homeLibraryScanStatusLabel(l10n, progress: progress);
   }
   if (row.metadataRefreshInProgress) {
     return l10n.homeLibraryMetadataRefreshInProgressHint;

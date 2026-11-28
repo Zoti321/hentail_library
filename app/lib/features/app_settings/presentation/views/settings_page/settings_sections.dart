@@ -50,6 +50,9 @@ List<Widget> settingsSectionsFor(
           _SmartFacetMatchTile(),
           _HealthyModeTile(),
           _PreferLibraryRootSeriesTile(),
+          // Library resource probe hint preference lives here (not General):
+          // only refreshes Home probe alerts, never auto Library sync.
+          _LibraryResourceProbeHintsTile(),
         ],
       ),
     ],
@@ -291,6 +294,30 @@ class _HealthyModeTile extends ConsumerWidget {
       value: enabled,
       onChanged: (bool value) =>
           ref.read(settingsProvider.notifier).setHealthyMode(value),
+    );
+  }
+}
+
+class _LibraryResourceProbeHintsTile extends ConsumerWidget {
+  const _LibraryResourceProbeHintsTile();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final AppLocalizations l10n = context.l10n;
+    final bool enabled = ref.watch(
+      settingsProvider.select(
+        (AsyncValue<AppSetting> async) =>
+            async.asData?.value.libraryResourceProbeHintsEnabled ?? false,
+      ),
+    );
+    return SettingsSwitchTile(
+      leading: Symbols.manage_search,
+      title: Text(l10n.settingsLibraryResourceProbeHintsLabel),
+      description: Text(l10n.settingsLibraryResourceProbeHintsDescription),
+      value: enabled,
+      onChanged: (bool value) => ref
+          .read(settingsProvider.notifier)
+          .setLibraryResourceProbeHintsEnabled(value),
     );
   }
 }

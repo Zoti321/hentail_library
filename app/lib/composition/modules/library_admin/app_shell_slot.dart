@@ -8,6 +8,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hentai_library/shared/ui/l10n/app_localizations_x.dart';
 import 'package:hentai_library/features/library_admin/presentation/views/comic_metadata_bulk_patch_shell_feedback.dart';
 import 'package:hentai_library/features/library_admin/presentation/views/library_scan_shell_feedback.dart';
+import 'package:hentai_library/features/library_admin/presentation/views/library_scan_shell_progress.dart';
+import 'package:hentai_library/features/library_admin/domain/library_sync_state.dart';
+import 'package:hentai_library/features/library_admin/presentation/views/home_library_dashboard/home_library_dashboard_rows.dart';
 import 'package:hentai_library/features/library_admin/presentation/views/navigation/app_navigation.dart';
 import 'package:hentai_library/features/library_admin/presentation/views/navigation/production_shell_adapters.dart';
 import 'package:hentai_library/features/library_admin/public/providers/library_admin_state_providers.dart';
@@ -22,6 +25,7 @@ import 'package:hentai_library/features/home/public/providers/home_library_stats
 
 List<Widget> libraryAdminShellFeedbackBelowTitleBar() {
   return const <Widget>[
+    LibraryScanShellProgress(),
     LibraryScanShellFeedback(),
     ComicMetadataBulkPatchShellFeedback(),
   ];
@@ -44,9 +48,17 @@ AppShellNavigationSlot buildLibraryAdminAppShellNavigationSlot(
         data: (List<HomeLibraryStat> data) => data,
         orElse: () => const <HomeLibraryStat>[],
       );
-  final List<HomeLibraryDashboardRow> libraryRows = dashboardRowsForLibraries(
+  final LibrarySyncState sync = ref.watch(librarySyncStateProvider);
+  final String? metadataRefreshLibraryId = ref.watch(
+    libraryMetadataRefreshTargetLibraryIdStateProvider,
+  );
+  final List<HomeLibraryDashboardRow> libraryRows = buildHomeLibraryDashboardRows(
     libraries: libraries,
     stats: stats,
+    now: DateTime.now(),
+    scanRunning: sync.running,
+    scanTargetLibraryId: sync.targetLibraryId,
+    metadataRefreshLibraryId: metadataRefreshLibraryId,
   );
   final M3EColorScheme scheme = M3ETheme.of(context).colorScheme;
 

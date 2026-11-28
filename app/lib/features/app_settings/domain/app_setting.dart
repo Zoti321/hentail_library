@@ -86,6 +86,10 @@ abstract class AppSetting with _$AppSetting {
     /// Series 浏览：Library root series 固定排在列表最前（Library browse preference）。
     @Default(true) bool preferLibraryRootSeries,
 
+    /// 库资源 Probe 提示：仅用于刷新首页待入库告警，不触发自动扫描（ADR-0021）。
+    @Default(AppSettingDefaults.libraryResourceProbeHintsEnabled)
+    bool libraryResourceProbeHintsEnabled,
+
     /// Default library display target：进入库浏览时默认 Comics / Series。
     @Default(AppSettingDefaults.defaultLibraryDisplayTarget)
     // fromJson/toJson 需落在 factory 参数上，非 target 注解位置。

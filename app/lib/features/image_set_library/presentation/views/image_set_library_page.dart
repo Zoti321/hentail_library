@@ -9,6 +9,7 @@ import 'package:hentai_library/features/image_set_library/presentation/views/ima
 import 'package:hentai_library/shared/presentation/providers/app_navigator_provider.dart';
 import 'package:hentai_library/features/image_set_library/presentation/views/image_set_library_filter_sheet.dart';
 import 'package:hentai_library/features/library_admin/public.dart';
+import 'package:hentai_library/features/library_admin/public/ui/l10n/library_admin_l10n.dart';
 import 'package:hentai_library/features/library_browse/presentation/browse/patterns/library/library_page_header.dart';
 import 'package:hentai_library/l10n/app_localizations.dart';
 import 'package:hentai_library/shared/application/errors/error_message.dart';
@@ -77,15 +78,14 @@ class _ImageSetLibraryPageState extends ConsumerState<ImageSetLibraryPage> {
     final AppLocalizations l10n = context.l10n;
     final M3EThemeData theme = M3ETheme.of(context);
     final double horizontalInset = PageLayoutSpec.of(context).horizontalInset;
-    final bool busy = ref.watch(
-      librarySyncStateProvider.select((LibrarySyncState s) {
-        if (!s.running) {
-          return false;
-        }
-        final String? targetId = s.targetLibraryId;
-        return targetId == null || targetId == widget.libraryId;
-      }),
-    );
+    final LibrarySyncState syncState = ref.watch(librarySyncStateProvider);
+    final bool busy = () {
+      if (!syncState.running) {
+        return false;
+      }
+      final String? targetId = syncState.targetLibraryId;
+      return targetId == null || targetId == widget.libraryId;
+    }();
     final AsyncValue<ImageSetBrowsePreferences> prefsAsync = ref.watch(
       imageSetBrowsePreferencesProvider,
     );
@@ -129,7 +129,11 @@ class _ImageSetLibraryPageState extends ConsumerState<ImageSetLibraryPage> {
                     ),
                     SizedBox(height: theme.spacing.xs),
                     Text(
-                      l10n.imageSetLibrarySyncing,
+                      syncState.progress != null
+                          ? l10n.scanDialogRunningPhaseLabel(
+                              syncState.progress!,
+                            )
+                          : l10n.imageSetLibrarySyncing,
                       style: theme.typeScale.bodySmall.copyWith(
                         color: theme.colorScheme.onSurfaceVariant,
                       ),

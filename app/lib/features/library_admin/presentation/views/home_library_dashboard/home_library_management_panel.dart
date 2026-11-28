@@ -9,7 +9,7 @@ import 'package:hentai_library/features/library_admin/presentation/views/home_li
 import 'package:hentai_library/features/library_admin/presentation/views/home_library_dashboard/home_library_dashboard_rows.dart';
 import 'package:hentai_library/features/library_admin/presentation/views/home_library_dashboard/patterns/home_library_management_section.dart';
 import 'package:hentai_library/features/library_admin/domain/libraries_state.dart';
-import 'package:hentai_library/features/library_admin/domain/library_scan_activity_state.dart';
+import 'package:hentai_library/features/library_admin/domain/library_sync_state.dart';
 import 'package:hentai_library/features/library_admin/domain/library_sidebar_layout.dart';
 import 'package:hentai_library/features/library_admin/domain/metadata_refresh_types.dart';
 import 'package:hentai_library/features/library_admin/domain/sync_library_types.dart';
@@ -39,11 +39,7 @@ class HomeLibraryManagementPanel extends HookConsumerWidget {
         ?.value;
     final List<LocalLibrary> libraries =
         libraryState?.libraries ?? const <LocalLibrary>[];
-    final bool scanRunning = ref.watch(
-      libraryScanActivityStateProvider.select(
-        (LibraryScanActivityState activity) => activity.running,
-      ),
-    );
+    final LibrarySyncState sync = ref.watch(librarySyncStateProvider);
     final String? refreshingLibraryId = ref.watch(
       libraryMetadataRefreshTargetLibraryIdStateProvider,
     );
@@ -61,7 +57,8 @@ class HomeLibraryManagementPanel extends HookConsumerWidget {
       libraries: ordered,
       stats: stats,
       now: now,
-      scanInProgress: scanRunning,
+      scanRunning: sync.running,
+      scanTargetLibraryId: sync.targetLibraryId,
       metadataRefreshLibraryId: refreshingLibraryId,
     );
 

@@ -1544,6 +1544,17 @@ abstract class AppLocalizations {
   /// **'{libraryName} 距上次同步已 {days} 天，建议同步'**
   String homeAlertStaleSync(String libraryName, int days);
 
+  /// No description provided for @homeAlertPendingResources.
+  ///
+  /// In zh, this message translates to:
+  /// **'{libraryName}：发现 {count} 个新增或变更资源（新增 {added}、变更 {changed}）— 准备好后可仅同步此库'**
+  String homeAlertPendingResources(
+    String libraryName,
+    int count,
+    int added,
+    int changed,
+  );
+
   /// No description provided for @homeStatSeries.
   ///
   /// In zh, this message translates to:
@@ -2911,6 +2922,18 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'在系列列表中，将库根系列固定显示在最前'**
   String get settingsPreferLibraryRootSeriesDescription;
+
+  /// No description provided for @settingsLibraryResourceProbeHintsLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'库资源探测提示'**
+  String get settingsLibraryResourceProbeHintsLabel;
+
+  /// No description provided for @settingsLibraryResourceProbeHintsDescription.
+  ///
+  /// In zh, this message translates to:
+  /// **'开启后会在首页提示发现新增或变更的资源，仅刷新探测与提醒，不会自动开始库扫描。'**
+  String get settingsLibraryResourceProbeHintsDescription;
 
   /// No description provided for @librarySeriesSortName.
   ///
@@ -4679,6 +4702,12 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'正在扫描文件…'**
   String get scanScanningFiles;
+
+  /// No description provided for @scanAcceptedFilesCount.
+  ///
+  /// In zh, this message translates to:
+  /// **'{count, plural, other{已接受 {count} 个文件}}'**
+  String scanAcceptedFilesCount(int count);
 
   /// No description provided for @scanComplete.
   ///

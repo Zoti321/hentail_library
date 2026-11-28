@@ -22,6 +22,7 @@ import 'api/named_facet/form.dart';
 import 'api/named_facet/management.dart';
 import 'api/named_facet/types.dart';
 import 'api/named_facet_dictionary.dart';
+import 'api/probe.dart';
 import 'api/reader.dart';
 import 'api/reading_activity.dart';
 import 'api/resource_analysis.dart';
@@ -433,6 +434,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   LibraryHomeStatDto dco_decode_library_home_stat_dto(dynamic raw);
+
+  @protected
+  LibraryProbeResultDto dco_decode_library_probe_result_dto(dynamic raw);
 
   @protected
   LibrarySidebarPlacementDto dco_decode_library_sidebar_placement_dto(
@@ -1540,6 +1544,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   LibraryHomeStatDto sse_decode_library_home_stat_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  LibraryProbeResultDto sse_decode_library_probe_result_dto(
     SseDeserializer deserializer,
   );
 
@@ -2912,6 +2921,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_library_home_stat_dto(
     LibraryHomeStatDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_library_probe_result_dto(
+    LibraryProbeResultDto self,
     SseSerializer serializer,
   );
 

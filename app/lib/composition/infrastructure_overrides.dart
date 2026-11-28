@@ -8,6 +8,8 @@ import 'package:hentai_library/composition/modules/comic_metadata/comic_metadata
 import 'package:hentai_library/composition/modules/comic_trash/comic_trash_repository_factory.dart';
 import 'package:hentai_library/composition/modules/comic_collection/comic_collection_repository_factory.dart';
 import 'package:hentai_library/composition/modules/home/home_page_repository_factory.dart';
+import 'package:hentai_library/composition/modules/home/home_scan_command_factory.dart';
+import 'package:hentai_library/features/home/presentation/providers/home_scan_library_command_provider.dart';
 import 'package:hentai_library/composition/modules/library_admin/remote_library_credentials_port_factory.dart';
 import 'package:hentai_library/composition/modules/library_admin/library_repository_factory.dart';
 import 'package:hentai_library/composition/modules/reader/comic_page_source_port_factory.dart';
@@ -87,6 +89,7 @@ List<Override> infrastructureOverrides() => <Override>[
     (Ref ref) => createReadingHistoryRepository(),
   ),
   homePageRepoProvider.overrideWith((Ref ref) => createHomePageRepository()),
+  homeScanLibraryCommandProvider.overrideWith(createHomeScanLibraryCommand),
   nativeReaderPortProvider.overrideWith(createNativeReaderPort),
   comicTrashNativeReaderPortProvider.overrideWith(
     (Ref ref) =>

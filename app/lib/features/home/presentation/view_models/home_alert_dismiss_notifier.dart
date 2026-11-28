@@ -24,4 +24,14 @@ class HomeAlertDismissStore extends _$HomeAlertDismissStore {
         .clearForLibrary(libraryId);
     ref.invalidateSelf();
   }
+
+  Future<void> clearForLibraryKind(
+    String libraryId,
+    HomeLibraryAlertKind kind,
+  ) async {
+    await ref
+        .read(homeAlertDismissRepositoryProvider)
+        .clearForLibraryKind(libraryId, kind);
+    ref.invalidateSelf();
+  }
 }

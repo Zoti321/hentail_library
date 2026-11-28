@@ -21,4 +21,5 @@ abstract final class AppSettingDefaults {
   static const LibraryDisplayTarget defaultLibraryDisplayTarget =
       LibraryDisplayTarget.comics;
   static const String defaultLibraryDisplayTargetJsonId = 'comics';
+  static const bool libraryResourceProbeHintsEnabled = false;
 }

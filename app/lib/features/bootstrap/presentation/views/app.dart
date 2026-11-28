@@ -12,6 +12,7 @@ import 'package:hentai_library/features/app_settings/presentation/mappers/app_fo
 import 'package:hentai_library/features/app_settings/public.dart';
 import 'package:hentai_library/features/metadata_backup/public.dart';
 import 'package:hentai_library/features/bootstrap/presentation/view_models/app_startup_coordinator_notifier.dart';
+import 'package:hentai_library/features/home/presentation/view_models/home_probe_coordinator_notifier.dart';
 import 'package:hentai_library/features/bootstrap/presentation/views/routing/app_router.dart';
 import 'package:riverpod/misc.dart' show Override;
 import 'package:hentai_library/features/resource_metadata/public/widgets.dart';
@@ -43,6 +44,7 @@ class _AppRootState extends ConsumerState<_AppRoot> {
     // ADR-0039：在应用启动即订阅领域事件，避免发布时 reducer 尚未 build 而丢事件。
     ref.watch(domainEventRevisionsProvider);
     ref.watch(appStartupCoordinatorProvider);
+    ref.watch(homeProbeCoordinatorProvider);
     ref.watch(metadataAutoBackupCoordinatorProvider);
     ref.watch(appUpdateCoordinatorProvider);
 

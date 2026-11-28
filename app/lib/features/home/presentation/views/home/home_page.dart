@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hentai_library/features/home/presentation/providers/home_page_visibility_provider.dart';
 import 'package:hentai_library/features/home/presentation/view_models/home_page_dashboard_notifier.dart';
 import 'package:hentai_library/features/home/presentation/views/home/home_layout.dart';
 import 'package:hentai_library/features/reading_stats/public.dart';
@@ -10,12 +11,17 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 export 'package:hentai_library/features/home/presentation/views/home/home_layout.dart';
 
 /// 生产首页入口：把 provider 数据组装为 [HomeLayout]。
-class HomePage extends ConsumerWidget {
+class HomePage extends ConsumerStatefulWidget {
   const HomePage({super.key, this.libraryManagementSection});
 
   /// 由 bootstrap 注入的库管理面板（避免 home → library_admin，ADR-0045）。
   final Widget? libraryManagementSection;
 
+  @override
+  ConsumerState<HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends ConsumerState<HomePage> {
   static const HomePageCounts _emptyCounts = HomePageCounts(
     comicCount: 0,
     tagCount: 0,
@@ -27,7 +33,23 @@ class HomePage extends ConsumerWidget {
   );
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        ref.read(homePageVisibleProvider.notifier).setVisible(true);
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    ref.read(homePageVisibleProvider.notifier).setVisible(false);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final HomePageCounts counts = ref
         .watch(homePageCountsStreamProvider)
         .maybeWhen(
@@ -65,7 +87,7 @@ class HomePage extends ConsumerWidget {
       onOpenTags: () =>
           ref.read(appNavigatorProvider).pushMetadata(tab: 'tags'),
       libraryManagementSection:
-          libraryManagementSection ?? const SizedBox.shrink(),
+          widget.libraryManagementSection ?? const SizedBox.shrink(),
     );
   }
 }

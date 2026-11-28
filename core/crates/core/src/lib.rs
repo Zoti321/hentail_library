@@ -162,7 +162,10 @@ pub use metadata_provider::{
     MetadataWriteCapability,
 };
 pub use parody::{list_all_parodies, list_distinct_parodies};
-pub use probe::rebuild_snapshot_from_scan_items;
+pub use probe::{
+    probe_library, rebuild_snapshot_after_sync, rebuild_snapshot_from_scan_items,
+    LibraryProbeResultDto,
+};
 pub use reader::{
     clear_reader_page_cache, clear_reader_sessions, close_reader, load_image_set_page_bytes,
     load_page_bytes, load_page_list, load_reader_page, open_image_set_reader, open_reader,

@@ -364,6 +364,15 @@
     }
   },
   "homeAlertStaleSync": "{libraryName} 距上次同步已 {days} 天，建议同步",
+  "homeAlertPendingResources": "{libraryName}：发现 {count} 个新增或变更资源（新增 {added}、变更 {changed}）— 准备好后可仅同步此库",
+  "@homeAlertPendingResources": {
+    "placeholders": {
+      "libraryName": { "type": "String" },
+      "count": { "type": "int" },
+      "added": { "type": "int" },
+      "changed": { "type": "int" }
+    }
+  },
   "@homeAlertStaleSync": {
     "placeholders": {
       "libraryName": { "type": "String" },
@@ -714,6 +723,8 @@
   "libraryGroupBySerializationStatus": "按连载状态分组",
   "settingsPreferLibraryRootSeriesLabel": "置顶库根系列",
   "settingsPreferLibraryRootSeriesDescription": "在系列列表中，将库根系列固定显示在最前",
+  "settingsLibraryResourceProbeHintsLabel": "库资源探测提示",
+  "settingsLibraryResourceProbeHintsDescription": "开启后会在首页提示发现新增或变更的资源，仅刷新探测与提醒，不会自动开始库扫描。",
   "libraryGroupNone": "不分组",
   "libraryGroupBySerializationStatus": "按连载状态分组",
   "librarySeriesSortName": "名称",
@@ -1220,6 +1231,12 @@
   "scanWritingDb": "正在写入数据库…",
   "scanClearingLibrary": "正在清空漫画库…",
   "scanScanningFiles": "正在扫描文件…",
+  "scanAcceptedFilesCount": "{count, plural, other{已接受 {count} 个文件}}",
+  "@scanAcceptedFilesCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
   "scanComplete": "同步完成",
   "scanFailed": "同步失败",
   "scanCancelled": "已取消扫描",

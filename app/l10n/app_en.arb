@@ -364,6 +364,15 @@
     }
   },
   "homeAlertStaleSync": "{libraryName} last synced {days} days ago — sync recommended",
+  "homeAlertPendingResources": "{libraryName}: {count} new or changed resources ({added} added, {changed} changed) — sync this library when ready",
+  "@homeAlertPendingResources": {
+    "placeholders": {
+      "libraryName": { "type": "String" },
+      "count": { "type": "int" },
+      "added": { "type": "int" },
+      "changed": { "type": "int" }
+    }
+  },
   "@homeAlertStaleSync": {
     "placeholders": {
       "libraryName": { "type": "String" },
@@ -714,6 +723,8 @@
   "libraryGroupBySerializationStatus": "Group by serialization status",
   "settingsPreferLibraryRootSeriesLabel": "Pin library root series",
   "settingsPreferLibraryRootSeriesDescription": "Keep the library root series at the top of the series list",
+  "settingsLibraryResourceProbeHintsLabel": "Library resource probe hints",
+  "settingsLibraryResourceProbeHintsDescription": "When enabled, checks library folders for new or changed files and shows alerts on Home. Never starts library sync automatically.",
   "librarySeriesSortName": "Name",
   "librarySeriesSortComicCount": "Comic count",
   "librarySeriesSortRandom": "Random",
@@ -1218,6 +1229,12 @@
   "scanWritingDb": "Writing to database…",
   "scanClearingLibrary": "Clearing library…",
   "scanScanningFiles": "Scanning files…",
+  "scanAcceptedFilesCount": "{count, plural, =1{1 file accepted} other{{count} files accepted}}",
+  "@scanAcceptedFilesCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
   "scanComplete": "Sync complete",
   "scanFailed": "Sync failed",
   "scanCancelled": "Scan cancelled",

@@ -34,6 +34,17 @@ class HomeAlertDismissRepositoryImpl implements HomeAlertDismissRepository {
     await _writeMap(prefs, map);
   }
 
+  @override
+  Future<void> clearForLibraryKind(
+    String libraryId,
+    HomeLibraryAlertKind kind,
+  ) async {
+    final prefs = await SharedPreferences.getInstance();
+    final map = _readMap(prefs);
+    map.remove('$libraryId:${kind.name}');
+    await _writeMap(prefs, map);
+  }
+
   Future<void> _writeMap(
     SharedPreferences prefs,
     Map<String, HomeAlertDismissEntry> map,

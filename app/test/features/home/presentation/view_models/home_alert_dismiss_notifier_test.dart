@@ -123,4 +123,13 @@ class _DismissRepository implements HomeAlertDismissRepository {
     if (fail) throw StateError('storage unavailable');
     entries.removeWhere((key, _) => key.startsWith('$libraryId:'));
   }
+
+  @override
+  Future<void> clearForLibraryKind(
+    String libraryId,
+    HomeLibraryAlertKind kind,
+  ) async {
+    if (fail) throw StateError('storage unavailable');
+    entries.remove('$libraryId:${kind.name}');
+  }
 }

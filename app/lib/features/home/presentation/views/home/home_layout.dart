@@ -4,6 +4,7 @@ import 'package:hentai_library/features/home/presentation/l10n/home_l10n.dart';
 import 'package:hentai_library/features/home/presentation/views/home/home_page_metrics.dart';
 import 'package:hentai_library/features/home/presentation/views/home/patterns/home_aggregate_stats_section.dart';
 import 'package:hentai_library/features/home/presentation/views/home/patterns/home_bento_stat_card.dart';
+import 'package:hentai_library/features/home/presentation/views/home/patterns/home_library_alerts.dart';
 import 'package:hentai_library/features/home/presentation/views/home/patterns/home_page_header.dart';
 import 'package:hentai_library/features/home/presentation/views/home/patterns/home_shortcut_card_colors.dart';
 import 'package:hentai_library/features/reading_stats/public.dart';
@@ -79,6 +80,10 @@ class HomeLayout extends StatelessWidget {
                   ),
                   SizedBox(
                     height: HomePageMetrics.greetingToSectionSpacing(sizeClass),
+                  ),
+                  const HomeLibraryAlertStack(),
+                  SizedBox(
+                    height: HomePageMetrics.sectionVerticalSpacing(sizeClass),
                   ),
                   HomeAggregateStatsSection(
                     counts: aggregateCounts,

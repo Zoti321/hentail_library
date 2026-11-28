@@ -840,6 +840,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String homeAlertPendingResources(
+    String libraryName,
+    int count,
+    int added,
+    int changed,
+  ) {
+    return '$libraryName: $count new or changed resources ($added added, $changed changed) — sync this library when ready';
+  }
+
+  @override
   String get homeStatSeries => 'Series';
 
   @override
@@ -1668,6 +1678,14 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsPreferLibraryRootSeriesDescription =>
       'Keep the library root series at the top of the series list';
+
+  @override
+  String get settingsLibraryResourceProbeHintsLabel =>
+      'Library resource probe hints';
+
+  @override
+  String get settingsLibraryResourceProbeHintsDescription =>
+      'When enabled, checks library folders for new or changed files and shows alerts on Home. Never starts library sync automatically.';
 
   @override
   String get librarySeriesSortName => 'Name';
@@ -2671,6 +2689,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get scanScanningFiles => 'Scanning files…';
+
+  @override
+  String scanAcceptedFilesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count files accepted',
+      one: '1 file accepted',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get scanComplete => 'Sync complete';

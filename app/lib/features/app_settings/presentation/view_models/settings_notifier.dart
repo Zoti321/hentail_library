@@ -113,6 +113,14 @@ class SettingsNotifier extends _$SettingsNotifier {
     await updateSettings(current.copyWith(preferLibraryRootSeries: value));
   }
 
+  Future<void> setLibraryResourceProbeHintsEnabled(bool value) async {
+    final AppSetting? current = state.asData?.value;
+    if (current == null) return;
+    await updateSettings(
+      current.copyWith(libraryResourceProbeHintsEnabled: value),
+    );
+  }
+
   Future<void> setDefaultLibraryDisplayTarget(
     LibraryDisplayTarget value,
   ) async {

@@ -2,6 +2,7 @@ import 'package:hentai_library/infrastructure/frb/frb_call_guard.dart';
 import 'package:hentai_library/features/home/domain/home_page_read_models.dart';
 import 'package:hentai_library/features/home/domain/home_page_repository.dart';
 import 'package:hentai_library/src/rust/api/home.dart' as rust;
+import 'package:hentai_library/src/rust/api/probe.dart' as rust_probe;
 
 class HomePageRepositoryImpl implements HomePageRepository {
   const HomePageRepositoryImpl();
@@ -14,6 +15,22 @@ class HomePageRepositoryImpl implements HomePageRepository {
             rows.map(_mapAlert).toList(growable: false),
       ),
       fallbackMessage: '读取首页库提醒失败',
+    );
+  }
+
+  @override
+  Future<LibraryProbeResult> probeLibrary({
+    required String libraryId,
+    String? password,
+  }) {
+    return guardFrb(
+      () async => _mapProbeResult(
+        await rust_probe.probeLibraryFrb(
+          libraryId: libraryId,
+          password: password,
+        ),
+      ),
+      fallbackMessage: '探测库资源失败',
     );
   }
 
@@ -64,5 +81,18 @@ class HomePageRepositoryImpl implements HomePageRepository {
         HomeLibraryAlertKind.syncFailed,
       rust.HomeLibraryAlertKindDto.staleSync => HomeLibraryAlertKind.staleSync,
     };
+  }
+
+  LibraryProbeResult _mapProbeResult(rust_probe.LibraryProbeResultDto dto) {
+    return LibraryProbeResult(
+      libraryId: dto.libraryId,
+      addedCount: dto.addedCount,
+      changedCount: dto.changedCount,
+      removedCount: dto.removedCount,
+      unreachable: dto.unreachable,
+      errorMessage: dto.errorMessage,
+      probedAt: DateTime.fromMillisecondsSinceEpoch(dto.probedAtMs.toInt()),
+      baselineMissing: dto.baselineMissing,
+    );
   }
 }

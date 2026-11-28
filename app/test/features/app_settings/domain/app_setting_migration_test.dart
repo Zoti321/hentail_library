@@ -31,6 +31,12 @@ void main() {
       expect(setting.toJson()['readingMode'], 'dualPage');
     });
 
+    test('defaults libraryResourceProbeHintsEnabled to false', () {
+      final AppSetting setting = AppSetting.fromJson(<String, dynamic>{});
+
+      expect(setting.libraryResourceProbeHintsEnabled, isFalse);
+    });
+
     test(
       'drops legacy autoScan and enabledFormatGroups from AppSetting JSON',
       () {

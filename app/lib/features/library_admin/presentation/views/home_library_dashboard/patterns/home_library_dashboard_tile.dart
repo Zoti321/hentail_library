@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:hentai_library/features/library_admin/presentation/providers/library_admin_state_providers.dart';
 import 'package:hentai_library/l10n/app_localizations.dart';
 import 'package:hentai_library/shared/ui/l10n/app_localizations_x.dart';
 import 'package:hentai_library/design-system/design_system.dart';
@@ -70,19 +72,23 @@ class HomeLibraryDashboardTile extends StatelessWidget {
 
 void _doNothing() {}
 
-class _HomeLibraryRowContent extends StatelessWidget {
+class _HomeLibraryRowContent extends ConsumerWidget {
   const _HomeLibraryRowContent({required this.row});
 
   final HomeLibraryDashboardRow row;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final AppLocalizations l10n = context.l10n;
     final M3EColorScheme scheme = M3ETheme.of(context).colorScheme;
     final M3ETypeScale type = M3ETheme.of(context).typeScale;
 
     final String statsLine = homeLibraryStatsLine(l10n, row);
-    final String? statusLine = homeLibraryStatusLine(l10n, row);
+    final String? statusLine = homeLibraryStatusLine(
+      l10n,
+      row,
+      sync: ref.watch(librarySyncStateProvider),
+    );
     final String? syncLine = homeLibrarySyncLine(context, row.lastSyncedAt);
 
     return Row(
