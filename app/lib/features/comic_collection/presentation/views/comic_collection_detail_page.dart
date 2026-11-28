@@ -4,6 +4,7 @@ import 'package:hentai_library/design-system/design_system.dart';
 import 'package:hentai_library/features/comic/public.dart';
 import 'package:hentai_library/features/comic_collection/domain/comic_user_collection.dart';
 import 'package:hentai_library/features/comic_collection/presentation/providers/comic_collection_providers.dart';
+import 'package:hentai_library/features/comic_collection/presentation/views/comic_collection_async_body.dart';
 import 'package:hentai_library/features/comic_collection/presentation/views/comic_collection_dialogs.dart';
 import 'package:hentai_library/l10n/app_localizations.dart';
 import 'package:hentai_library/shared/ui/l10n/app_localizations_x.dart';
@@ -137,12 +138,16 @@ class ComicCollectionDetailPage extends ConsumerWidget {
                                   style: theme.typeScale.titleLarge,
                                 ),
                                 Text(
-                                  l10n.comicCollectionMemberCount(
-                                    collection.memberCount,
-                                  ),
+                                  readOnly
+                                      ? '${l10n.comicCollectionMemberCount(collection.memberCount)} · ${l10n.comicCollectionReadOnlyHint}'
+                                      : l10n.comicCollectionMemberCount(
+                                          collection.memberCount,
+                                        ),
                                   style: theme.typeScale.bodyMedium.copyWith(
                                     color: scheme.onSurfaceVariant,
                                   ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
                                 ),
                               ],
                             ),
@@ -230,7 +235,15 @@ class ComicCollectionDetailPage extends ConsumerWidget {
                   ),
                   error: (Object error, StackTrace stack) =>
                       SliverFillRemaining(
-                        child: Center(child: Text(error.toString())),
+                        hasScrollBody: false,
+                        child: comicCollectionLoadErrorBody(
+                          l10n: l10n,
+                          theme: theme,
+                          scheme: scheme,
+                          onRetry: () => ref.invalidate(
+                            _memberTitlesProvider(collection.memberComicIds),
+                          ),
+                        ),
                       ),
                 ),
               ],
@@ -238,7 +251,14 @@ class ComicCollectionDetailPage extends ConsumerWidget {
           },
           loading: () => const Center(child: M3EProgressIndicator.circular()),
           error: (Object error, StackTrace stack) =>
-              Center(child: Text(error.toString())),
+              comicCollectionLoadErrorBody(
+                l10n: l10n,
+                theme: theme,
+                scheme: scheme,
+                onRetry: () => ref.invalidate(
+                  comicCollectionsForLibraryProvider(libraryId),
+                ),
+              ),
         ),
       ),
     );

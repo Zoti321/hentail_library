@@ -22,8 +22,8 @@ class ImageSetTrashMediaSummary extends ConsumerWidget {
       tiles: <Widget>[
         summary.when(
           skipLoadingOnReload: true,
-          // Refresh affordance only — Image set trash page deferred (avoid nav chevron).
-          data: (TrashedImageSetCounts counts) => SettingsNavigationTile(
+          // Observation-only: refresh in place (SettingsActionTile — no nav chevron).
+          data: (TrashedImageSetCounts counts) => SettingsActionTile(
             leading: Symbols.delete_sweep,
             title: Text(l10n.mediaImageSetTrashTitle),
             description: Text(l10n.mediaImageSetTrashCaption),
@@ -32,18 +32,24 @@ class ImageSetTrashMediaSummary extends ConsumerWidget {
                 Localizations.localeOf(context).toLanguageTag(),
               ).format(counts.total),
             ),
-            trailing: const Icon(Symbols.refresh, size: 20),
+            trailing: Tooltip(
+              message: l10n.commonRefresh,
+              child: const Icon(Symbols.refresh, size: 20),
+            ),
             onTap: () => ref.invalidate(imageSetTrashMediaSummaryProvider),
           ),
           loading: () => const Padding(
             padding: EdgeInsets.all(16),
             child: M3EProgressIndicator.linear(),
           ),
-          error: (Object error, StackTrace stack) => SettingsNavigationTile(
+          error: (Object error, StackTrace stack) => SettingsActionTile(
             leading: Symbols.delete_sweep,
             title: Text(l10n.mediaImageSetTrashTitle),
             description: Text(l10n.shellLoadFailed),
-            trailing: const Icon(Symbols.refresh, size: 20),
+            trailing: Tooltip(
+              message: l10n.commonRetry,
+              child: const Icon(Symbols.refresh, size: 20),
+            ),
             onTap: () => ref.invalidate(imageSetTrashMediaSummaryProvider),
           ),
         ),

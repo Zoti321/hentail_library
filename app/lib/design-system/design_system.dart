@@ -262,7 +262,8 @@ export 'components/settings/settings_section.dart' show SettingsSection;
 export 'components/settings/settings_section_header.dart'
     show SettingsSectionHeader;
 export 'components/settings/settings_switch_tile.dart' show SettingsSwitchTile;
-export 'components/settings/settings_tile.dart' show SettingsNavigationTile;
+export 'components/settings/settings_tile.dart'
+    show SettingsActionTile, SettingsNavigationTile;
 export 'components/settings/settings_tile_label.dart'
     show SettingsTileLabel, settingsTileDisabledOn, settingsTileSecondaryColor;
 export 'components/settings/settings_tile_shell.dart' show SettingsTileShell;

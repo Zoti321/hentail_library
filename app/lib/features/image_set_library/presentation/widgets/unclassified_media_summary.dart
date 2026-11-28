@@ -32,8 +32,8 @@ class UnclassifiedMediaSummary extends ConsumerWidget {
             final NumberFormat format = NumberFormat.decimalPattern(
               Localizations.localeOf(context).toLanguageTag(),
             );
-            // Refresh affordance only — no destination page yet (avoid nav chevron).
-            return SettingsNavigationTile(
+            // Observation-only: refresh in place (SettingsActionTile — no nav chevron).
+            return SettingsActionTile(
               leading: Symbols.folder_off,
               title: Text(l10n.mediaUnclassifiedTitle),
               description: Text(
@@ -43,7 +43,10 @@ class UnclassifiedMediaSummary extends ConsumerWidget {
                 ),
               ),
               value: Text(format.format(totals.total)),
-              trailing: const Icon(Symbols.refresh, size: 20),
+              trailing: Tooltip(
+                message: l10n.commonRefresh,
+                child: const Icon(Symbols.refresh, size: 20),
+              ),
               onTap: () => ref.invalidate(unclassifiedMediaSummaryProvider),
             );
           },
@@ -51,11 +54,14 @@ class UnclassifiedMediaSummary extends ConsumerWidget {
             padding: EdgeInsets.all(16),
             child: M3EProgressIndicator.linear(),
           ),
-          error: (Object error, StackTrace stack) => SettingsNavigationTile(
+          error: (Object error, StackTrace stack) => SettingsActionTile(
             leading: Symbols.folder_off,
             title: Text(l10n.mediaUnclassifiedTitle),
             description: Text(l10n.shellLoadFailed),
-            trailing: const Icon(Symbols.refresh, size: 20),
+            trailing: Tooltip(
+              message: l10n.commonRetry,
+              child: const Icon(Symbols.refresh, size: 20),
+            ),
             onTap: () => ref.invalidate(unclassifiedMediaSummaryProvider),
           ),
         ),

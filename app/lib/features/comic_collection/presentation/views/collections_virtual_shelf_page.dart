@@ -3,12 +3,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hentai_library/design-system/design_system.dart';
 import 'package:hentai_library/features/comic_collection/domain/comic_collection_virtual_shelf.dart';
 import 'package:hentai_library/features/comic_collection/presentation/providers/comic_collection_providers.dart';
+import 'package:hentai_library/features/comic_collection/presentation/views/comic_collection_async_body.dart';
 import 'package:hentai_library/features/comic_collection/presentation/views/comic_collection_detail_page.dart';
 import 'package:hentai_library/l10n/app_localizations.dart';
 import 'package:hentai_library/shared/ui/layout/app_shell_navigation.dart';
 import 'package:hentai_library/shared/ui/l10n/app_localizations_x.dart';
 import 'package:hentai_library/shared/ui/navigation/pop_or_go_home.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 /// Cross-library read-only aggregation of comic collections.
 class CollectionsVirtualShelfPage extends ConsumerWidget {
@@ -117,7 +119,7 @@ class CollectionsVirtualShelfPage extends ConsumerWidget {
                           entry.collection.memberCount,
                         ),
                       ),
-                      trailing: const Icon(Icons.chevron_right),
+                      trailing: const Icon(Symbols.chevron_right),
                       onTap: () {
                         Navigator.of(context).push<void>(
                           MaterialPageRoute<void>(
@@ -150,7 +152,14 @@ class CollectionsVirtualShelfPage extends ConsumerWidget {
                 child: Center(child: M3EProgressIndicator.circular()),
               ),
               error: (Object error, StackTrace stack) => SliverFillRemaining(
-                child: Center(child: Text(error.toString())),
+                hasScrollBody: false,
+                child: comicCollectionLoadErrorBody(
+                  l10n: l10n,
+                  theme: theme,
+                  scheme: scheme,
+                  onRetry: () =>
+                      ref.invalidate(comicCollectionsVirtualShelfProvider),
+                ),
               ),
             ),
           ],

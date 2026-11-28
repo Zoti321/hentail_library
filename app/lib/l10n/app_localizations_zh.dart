@@ -238,7 +238,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get comicCollectionHomeEntryTitle => '跨库合集书架';
 
   @override
-  String get comicCollectionHomeEntryCaption => '浏览各库的合集';
+  String get comicCollectionHomeEntryCaption => '只读浏览各库合集';
+
+  @override
+  String get comicCollectionReadOnlyHint => '只读';
 
   @override
   String get imageSetFilterSortTitle => '图集筛选与排序';
@@ -2351,6 +2354,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get commonClose => '关闭';
+
+  @override
+  String get commonRefresh => '刷新';
 
   @override
   String get commonConfirm => '确认';

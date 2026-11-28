@@ -259,7 +259,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get comicCollectionHomeEntryCaption =>
-      'Browse collections across libraries';
+      'Read-only browse across libraries';
+
+  @override
+  String get comicCollectionReadOnlyHint => 'Read-only';
 
   @override
   String get imageSetFilterSortTitle => 'Image set filter & sort';
@@ -2481,6 +2484,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get commonClose => 'Close';
+
+  @override
+  String get commonRefresh => 'Refresh';
 
   @override
   String get commonConfirm => 'Confirm';

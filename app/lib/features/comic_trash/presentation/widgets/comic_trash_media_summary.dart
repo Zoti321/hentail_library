@@ -38,10 +38,15 @@ class ComicTrashMediaSummary extends ConsumerWidget {
             padding: EdgeInsets.all(16),
             child: M3EProgressIndicator.linear(),
           ),
-          error: (Object error, StackTrace stack) => SettingsNavigationTile(
+          // Error path retries in place — do not imply navigation.
+          error: (Object error, StackTrace stack) => SettingsActionTile(
             leading: Symbols.delete_outline,
             title: Text(l10n.navTrash),
             description: Text(l10n.shellLoadFailed),
+            trailing: Tooltip(
+              message: l10n.commonRetry,
+              child: const Icon(Symbols.refresh, size: 20),
+            ),
             onTap: () => ref.invalidate(comicTrashMediaSummaryProvider),
           ),
         ),

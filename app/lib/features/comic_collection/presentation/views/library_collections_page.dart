@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hentai_library/design-system/design_system.dart';
 import 'package:hentai_library/features/comic_collection/domain/comic_user_collection.dart';
 import 'package:hentai_library/features/comic_collection/presentation/providers/comic_collection_providers.dart';
+import 'package:hentai_library/features/comic_collection/presentation/views/comic_collection_async_body.dart';
 import 'package:hentai_library/features/comic_collection/presentation/views/comic_collection_detail_page.dart';
 import 'package:hentai_library/features/comic_collection/presentation/views/comic_collection_dialogs.dart';
 import 'package:hentai_library/l10n/app_localizations.dart';
@@ -96,12 +97,28 @@ class LibraryCollectionsPage extends ConsumerWidget {
                     child: Center(
                       child: Padding(
                         padding: EdgeInsets.symmetric(horizontal: horizontal),
-                        child: Text(
-                          l10n.comicCollectionLibraryEmpty,
-                          style: theme.typeScale.bodyLarge.copyWith(
-                            color: scheme.onSurfaceVariant,
-                          ),
-                          textAlign: TextAlign.center,
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: <Widget>[
+                            Text(
+                              l10n.comicCollectionLibraryEmpty,
+                              style: theme.typeScale.bodyLarge.copyWith(
+                                color: scheme.onSurfaceVariant,
+                              ),
+                              textAlign: TextAlign.center,
+                            ),
+                            SizedBox(height: theme.spacing.md),
+                            M3EButton(
+                              onPressed: () {
+                                // ignore: discarded_futures
+                                _create(context, ref);
+                              },
+                              style: M3EButtonStyle.filled,
+                              size: M3EButtonSize.sm,
+                              icon: const Icon(Symbols.add),
+                              label: Text(l10n.comicCollectionCreateAction),
+                            ),
+                          ],
                         ),
                       ),
                     ),
@@ -131,7 +148,7 @@ class LibraryCollectionsPage extends ConsumerWidget {
                             collection.memberCount,
                           ),
                         ),
-                        trailing: const Icon(Icons.chevron_right),
+                        trailing: const Icon(Symbols.chevron_right),
                         onTap: () => _openDetail(context, collection),
                       );
                     },
@@ -142,7 +159,15 @@ class LibraryCollectionsPage extends ConsumerWidget {
                 child: Center(child: M3EProgressIndicator.circular()),
               ),
               error: (Object error, StackTrace stack) => SliverFillRemaining(
-                child: Center(child: Text(error.toString())),
+                hasScrollBody: false,
+                child: comicCollectionLoadErrorBody(
+                  l10n: l10n,
+                  theme: theme,
+                  scheme: scheme,
+                  onRetry: () => ref.invalidate(
+                    comicCollectionsForLibraryProvider(libraryId),
+                  ),
+                ),
               ),
             ),
           ],

@@ -503,8 +503,14 @@ abstract class AppLocalizations {
   /// No description provided for @comicCollectionHomeEntryCaption.
   ///
   /// In zh, this message translates to:
-  /// **'浏览各库的合集'**
+  /// **'只读浏览各库合集'**
   String get comicCollectionHomeEntryCaption;
+
+  /// No description provided for @comicCollectionReadOnlyHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'只读'**
+  String get comicCollectionReadOnlyHint;
 
   /// No description provided for @imageSetFilterSortTitle.
   ///
@@ -4294,6 +4300,12 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'关闭'**
   String get commonClose;
+
+  /// No description provided for @commonRefresh.
+  ///
+  /// In zh, this message translates to:
+  /// **'刷新'**
+  String get commonRefresh;
 
   /// No description provided for @commonConfirm.
   ///
