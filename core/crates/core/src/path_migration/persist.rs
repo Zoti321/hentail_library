@@ -32,6 +32,8 @@ const COMIC_CHILD_TABLES: &[&str] = &[
     "comic_finished_marks",
     "comic_thumbnails",
     "series_items",
+    "comic_collection_members",
+    "comic_search_doc",
 ];
 
 /// Rekey 时按 `image_set_id` 批量重指的 Image set 子表（唯一来源）。

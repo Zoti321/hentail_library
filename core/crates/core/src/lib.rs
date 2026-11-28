@@ -19,6 +19,7 @@ extern crate self as hentai_core;
 pub mod author;
 pub mod character;
 pub mod comic;
+pub mod comic_collection;
 pub mod comic_id;
 pub mod db;
 pub mod db_snapshot;
@@ -70,6 +71,12 @@ pub use author::{
     AuthorLinkPlatform, AuthorTopComicDto, PagedAuthorIdentitiesDto, PagedAuthorNamesDto,
 };
 pub use character::{list_all_characters, list_distinct_characters};
+pub use comic_collection::{
+    add_comic_collection_members, comic_collection_id, create_comic_collection,
+    delete_comic_collection, get_comic_collection, list_comic_collections,
+    remove_comic_collection_members, rename_comic_collection, reorder_comic_collection_members,
+    ComicCollectionDto,
+};
 pub use comic::{
     apply_comic_metadata_bulk_patch, author_refs_from_names, count_all, count_trashed_comics,
     fetch_comics_browse_page, fetch_comics_page, fetch_trashed_comics_page, find_comic_by_id,

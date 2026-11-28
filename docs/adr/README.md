@@ -154,3 +154,5 @@ Accepted | Superseded by ADR-000N | Deprecated
 | [0073](./0073-ambiguous-path-migration-confirmation-gate.md) | Ambiguous content-digest path migration confirmation gate | Accepted; extends ADR-0055 |
 | [0074](./0074-image-set-content-verified-path-migration.md) | Image set content-verified Path migration (directory sets) | Accepted; extends ADR-0055 |
 | [0075](./0075-metadata-provider-port.md) | Metadata Provider port (embedded / sidecar / user import) | Accepted; extends ADR-0007/0057 read paths |
+| [0076](./0076-comic-user-collections.md) | Comic user collections (catalog-only) | Accepted |
+| [0077](./0077-named-facet-rename-merge-and-remote-root-remapping.md) | Named facet rename/merge and Remote root remapping | Accepted |

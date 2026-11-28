@@ -55,6 +55,8 @@ _Avoid_: restoring deleted files, clearing Image set image exclude.
 _Avoid_: automatic cleanup, confusing purge with Image set image exclude or on-disk mutation gates.
 
 **Image set submission**: An ordered curated membership subset of Image set images inside one Image set, with its own sort order. Members must belong to that Image set. Submissions are catalog-only; they do not create folders on disk. ADR-0064.
+
+**Comic user collection**: Catalog-only ordered membership of Comics inside one Library. Not a Catalog kind, Folder series, or disk folder. Membership follows `comic_id` (Path migration rekeys; unverified sync delete+insert drops the old id). ADR-0076.
 _Avoid_: 投稿 as an English domain term, second Image set, cross–Image set playlist.
 
 **Image set resource mutation**: Per Local Image set library opt-in (default off) that allows the app to copy image files into an Image set directory root or delete Image set image files on disk. When off, add/remove are exclude/include only. Distinct from Resource metadata embedding. ADR-0064/0071.

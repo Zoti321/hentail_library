@@ -13,6 +13,7 @@
 //! `preview_library_sync_plan`, `confirm_path_migration`, `reject_path_migration`,
 //! `import_comic_metadata`, `rename_author`, `delete_authors_by_names`,
 //! `rename_named_facet_name`, `delete_named_facet_by_names`, `merge_named_facet_name`,
+//! Comic user collection CRUD/membership, Remote root remapping,
 //! `clear_all_reading`.
 //! - Single-comic user writes do not take the lock, so one comic stays editable
 //!   while a library sync runs.
