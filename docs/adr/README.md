@@ -156,3 +156,4 @@ Accepted | Superseded by ADR-000N | Deprecated
 | [0075](./0075-metadata-provider-port.md) | Metadata Provider port (embedded / sidecar / user import) | Accepted; extends ADR-0007/0057 read paths |
 | [0076](./0076-comic-user-collections.md) | Comic user collections (catalog-only) | Accepted |
 | [0077](./0077-named-facet-rename-merge-and-remote-root-remapping.md) | Named facet rename/merge and Remote root remapping | Accepted |
+| [0078](./0078-series-scan-sources-remain-name-only.md) | Series scan sources remain name-only | Accepted; clarifies ADR-0007 Series scan-source contract |

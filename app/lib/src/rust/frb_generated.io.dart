@@ -531,6 +531,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   dco_decode_list_named_facet_form_entry_frb_dto(dynamic raw);
 
   @protected
+  List<NeedsMetadataRowDto> dco_decode_list_needs_metadata_row_dto(dynamic raw);
+
+  @protected
   List<NotFoundSampleDto> dco_decode_list_not_found_sample_dto(dynamic raw);
 
   @protected
@@ -662,6 +665,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   NamedFacetPagedNamesDto dco_decode_named_facet_paged_names_dto(dynamic raw);
+
+  @protected
+  NeedsMetadataRowDto dco_decode_needs_metadata_row_dto(dynamic raw);
 
   @protected
   NotFoundSampleDto dco_decode_not_found_sample_dto(dynamic raw);
@@ -1644,6 +1650,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   sse_decode_list_named_facet_form_entry_frb_dto(SseDeserializer deserializer);
 
   @protected
+  List<NeedsMetadataRowDto> sse_decode_list_needs_metadata_row_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   List<NotFoundSampleDto> sse_decode_list_not_found_sample_dto(
     SseDeserializer deserializer,
   );
@@ -1797,6 +1808,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   NamedFacetPagedNamesDto sse_decode_named_facet_paged_names_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  NeedsMetadataRowDto sse_decode_needs_metadata_row_dto(
     SseDeserializer deserializer,
   );
 
@@ -3025,6 +3041,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_list_needs_metadata_row_dto(
+    List<NeedsMetadataRowDto> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_list_not_found_sample_dto(
     List<NotFoundSampleDto> self,
     SseSerializer serializer,
@@ -3225,6 +3247,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_named_facet_paged_names_dto(
     NamedFacetPagedNamesDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_needs_metadata_row_dto(
+    NeedsMetadataRowDto self,
     SseSerializer serializer,
   );
 

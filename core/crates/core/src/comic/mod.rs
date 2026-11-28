@@ -15,6 +15,7 @@ pub use bulk_patch::{
     MultiValuePatch, PublishedAtPatch, ScalarPatch, BULK_PATCH_MAX_IDS,
 };
 pub(crate) use dto::single_language;
+pub(crate) use filter_predicate::NEEDS_METADATA_SQL;
 pub use dto::{
     author_refs_from_names, now_ms, parse_languages_json, serialize_languages, ComicAuthorDto,
     ComicBrowseItemDto, ComicDto, ComicFilterDto, ComicMetaLocks, ComicSortFieldDto,

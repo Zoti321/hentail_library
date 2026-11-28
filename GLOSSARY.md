@@ -184,8 +184,8 @@ _Avoid_: title inference, automatic title grouping.
 **Series folder information**: The folder location anchoring a Folder series. It does not describe a readable Comic Resource or the Series membership and order.
 _Avoid_: Series file, Series Resource.
 
-**Series metadata**: A Series' descriptive name, serialization status and planned volume count, together with their field locks. Membership and member order are separate facts.
-_Avoid_: Series contents, actual volume count as a synonym for planned volume count.
+**Series metadata**: A Series' descriptive name, serialization status and planned volume count, together with their field locks. Membership and member order are separate facts. Only the name has a Library scan source (folder basename); status and planned volumes are user editorial and are never filled from sidecar or member ComicInfo (ADR-0078).
+_Avoid_: Series contents, actual volume count as a synonym for planned volume count, Series sidecar as a Comic Metadata Provider envelope.
 
 **Library root series**: Folder series whose folder path equals its Library root.
 _Avoid_: pinned Series, separate isRoot entity.
@@ -270,7 +270,7 @@ _Avoid_: metadata DTO, generic Comic form.
 **Comic aggregate write set**: Comic row, metadata/field locks and facet junctions committed in one Rust transaction. Core owns partial updates, merging and atomicity; Dart only projects values and computes draft diffs. ADR-0002/0026/0041.
 _Avoid_: ComicAggregate class in Dart, frontend transaction.
 
-**Needs metadata**: No user metadata other than title: no facet attachments, languages, summary or release date, and rating unknown. Derived from current values regardless of provenance or field locks, not editing history.
+**Needs metadata**: No user metadata other than title: no facet attachments, languages, summary or release date, and rating unknown. Derived from current values regardless of provenance or field locks, not editing history. Resource status and storage analysis exposes a read-only work queue of matching Comics (Healthy mode + Comic trash exclusion); the queue does not auto-write metadata.
 _Avoid_: untagged, unedited, unstaged.
 
 **Catalog selection mode**: Temporary cross-page Comics-tab multi-selection supplying IDs for bulk patch; excludes Library/Series reorder modes. Clears on Library/filter/sort/route changes and is absent from search.

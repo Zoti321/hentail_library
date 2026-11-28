@@ -11,8 +11,8 @@ import 'init.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These functions are ignored because they are not marked as `pub`: `map_finding`, `map_inventory_row`, `map_observation`, `map_storage_summary`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`
+// These functions are ignored because they are not marked as `pub`: `map_finding`, `map_inventory_row`, `map_needs_metadata_row`, `map_observation`, `map_storage_summary`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`
 
 Future<List<MediaObservationDto>> queryMediaObservationsFrb({
   required bool showR18,
@@ -52,6 +52,15 @@ Future<List<ReconciliationFindingDto>> queryReconciliationFindingsFrb({
       showR18: showR18,
       libraryId: libraryId,
     );
+
+/// Read-only Needs metadata work queue; does not write catalog metadata.
+Future<List<NeedsMetadataRowDto>> queryNeedsMetadataFrb({
+  required bool showR18,
+  String? libraryId,
+}) => RustLib.instance.api.crateApiResourceAnalysisQueryNeedsMetadataFrb(
+  showR18: showR18,
+  libraryId: libraryId,
+);
 
 /// Local volume capacity for [path]; remote URL roots are rejected.
 VolumeSpaceDto queryVolumeSpaceFrb({required String path}) => RustLib
@@ -195,6 +204,30 @@ class MediaObservationDto {
           catalogModifiedMs == other.catalogModifiedMs &&
           catalogSize == other.catalogSize &&
           lastCheckedAt == other.lastCheckedAt;
+}
+
+class NeedsMetadataRowDto {
+  final String comicId;
+  final String libraryId;
+  final String title;
+
+  const NeedsMetadataRowDto({
+    required this.comicId,
+    required this.libraryId,
+    required this.title,
+  });
+
+  @override
+  int get hashCode => comicId.hashCode ^ libraryId.hashCode ^ title.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is NeedsMetadataRowDto &&
+          runtimeType == other.runtimeType &&
+          comicId == other.comicId &&
+          libraryId == other.libraryId &&
+          title == other.title;
 }
 
 class ReconciliationFindingDto {

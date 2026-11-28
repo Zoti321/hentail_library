@@ -113,6 +113,14 @@ pub struct ReconciliationFindingDto {
     pub observed_modified_ms: Option<i64>,
 }
 
+/// One Comic in the Needs metadata analysis work queue (read-only).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct NeedsMetadataRowDto {
+    pub comic_id: String,
+    pub library_id: String,
+    pub title: String,
+}
+
 pub(crate) struct ObservationUpsert {
     pub resource_key: String,
     pub library_id: String,

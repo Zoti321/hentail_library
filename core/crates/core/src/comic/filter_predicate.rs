@@ -170,8 +170,8 @@ fn push_facet_exclude_in_author_ids(
 
 /// **Needs metadata**: nothing but the title. Locks and physical fields are ignored;
 /// blank description / Language entries count as empty because the scan write
-/// path does not normalize them.
-const NEEDS_METADATA_SQL: &str = "(\
+/// path does not normalize them. Shared by catalog browse and Resource analysis.
+pub(crate) const NEEDS_METADATA_SQL: &str = "(\
      NOT EXISTS (SELECT 1 FROM comic_tags ct WHERE ct.comic_id = c.comic_id) \
      AND NOT EXISTS (SELECT 1 FROM comic_authors ca WHERE ca.comic_id = c.comic_id) \
      AND NOT EXISTS (SELECT 1 FROM comic_parodies cp WHERE cp.comic_id = c.comic_id) \

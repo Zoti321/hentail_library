@@ -218,6 +218,34 @@ pub async fn query_reconciliation_findings_frb(
 }
 
 #[derive(Debug, Clone)]
+pub struct NeedsMetadataRowDto {
+    pub comic_id: String,
+    pub library_id: String,
+    pub title: String,
+}
+
+fn map_needs_metadata_row(
+    row: hentai_core::resource_analysis::NeedsMetadataRowDto,
+) -> NeedsMetadataRowDto {
+    NeedsMetadataRowDto {
+        comic_id: row.comic_id,
+        library_id: row.library_id,
+        title: row.title,
+    }
+}
+
+/// Read-only Needs metadata work queue; does not write catalog metadata.
+pub async fn query_needs_metadata_frb(
+    show_r18: bool,
+    library_id: Option<String>,
+) -> Result<Vec<NeedsMetadataRowDto>, HentaiErrorDto> {
+    let rows =
+        hentai_core::resource_analysis::query_needs_metadata(library_id.as_deref(), show_r18)
+            .await?;
+    Ok(rows.into_iter().map(map_needs_metadata_row).collect())
+}
+
+#[derive(Debug, Clone)]
 pub struct VolumeSpaceDto {
     pub volume_key: String,
     pub mount_path: String,

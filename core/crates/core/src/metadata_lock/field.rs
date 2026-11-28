@@ -189,7 +189,7 @@ impl SeriesMetaField {
     }
 
     /// Only the folder name is derived from the Library; status and count are user-only, so
-    /// Library sync never rewrites them (ADR-0007). Declared contract, pinned by
+    /// Library sync never rewrites them (ADR-0007 / ADR-0078). Declared contract, pinned by
     /// `scan_sources_match_adr_0007`; the merge itself lives in `metadata_lock::series`.
     #[must_use]
     pub const fn has_scan_source(self) -> bool {
@@ -400,6 +400,7 @@ mod tests {
         assert_eq!(series_keys.len(), SeriesMetaField::ALL.len());
     }
 
+    /// ADR-0007 Comic fields all have scan sources; Series remains name-only (ADR-0078).
     #[test]
     fn scan_sources_match_adr_0007() {
         assert!(ComicMetaField::ALL
