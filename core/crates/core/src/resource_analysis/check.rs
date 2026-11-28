@@ -203,7 +203,8 @@ async fn load_image_set_targets(library_id: &str) -> Result<Vec<ImageSetTarget>,
     let rows = db
         .query_all(Statement::from_sql_and_values(
             DatabaseBackend::Sqlite,
-            "SELECT image_set_id, relative_path FROM image_sets WHERE library_id = ?",
+            "SELECT image_set_id, relative_path FROM image_sets \
+             WHERE library_id = ? AND deleted_at IS NULL",
             [library_id.into()],
         ))
         .await

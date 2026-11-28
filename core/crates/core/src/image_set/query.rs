@@ -20,6 +20,7 @@ use super::dto::{
     ImageSetFilterDto, ImageSetGroupingDto, ImageSetSortFieldDto, ImageSetSortOptionDto,
     PagedImageSetCatalogDto,
 };
+use super::visibility::visible_image_set_sql;
 
 const AUTHOR_BOUND_SQL: &str =
     "EXISTS (SELECT 1 FROM image_set_authors ja WHERE ja.image_set_id = s.image_set_id)";
@@ -117,7 +118,10 @@ fn item_from_row(row: &QueryResult) -> Result<ImageSetCatalogItemDto, HentaiErro
 }
 
 fn where_clause(filter: &ImageSetFilterDto, values: &mut Vec<Value>) -> String {
-    let mut parts = vec!["s.library_id = ?".to_string()];
+    let mut parts = vec![
+        "s.library_id = ?".to_string(),
+        visible_image_set_sql("s"),
+    ];
     push_facet(
         &mut parts,
         values,
@@ -216,7 +220,7 @@ async fn group_by_author(
             "SELECT ja.image_set_id, au.id, au.name FROM image_set_authors ja \
              INNER JOIN authors au ON au.id = ja.author_id \
              INNER JOIN image_sets s ON s.image_set_id = ja.image_set_id \
-             WHERE s.library_id = ?",
+             WHERE s.library_id = ? AND s.deleted_at IS NULL",
             [text(&filter.library_id)],
         ))
         .await

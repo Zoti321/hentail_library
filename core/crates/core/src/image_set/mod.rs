@@ -16,6 +16,8 @@ mod orchestrator;
 mod plan;
 mod query;
 mod submissions;
+mod trash;
+pub(crate) mod visibility;
 mod workspace;
 mod writer;
 
@@ -49,5 +51,10 @@ pub use submissions::{
     add_image_set_submission_members, create_image_set_submission, delete_image_set_submission,
     list_image_set_submissions, remove_image_set_submission_members, rename_image_set_submission,
     reorder_image_set_submission_members, ImageSetSubmissionDto,
+};
+pub use trash::{
+    count_trashed_image_sets, fetch_trashed_image_sets_page, is_image_set_trashed,
+    purge_image_sets, restore_image_sets, trash_image_sets, ImageSetPurgeResultDto,
+    PagedTrashedImageSetResultDto, TrashedImageSetCountsDto, TrashedImageSetDto,
 };
 pub use workspace::{reorder_image_set_images, set_image_set_images_excluded};

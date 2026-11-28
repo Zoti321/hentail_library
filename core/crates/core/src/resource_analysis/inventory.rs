@@ -176,7 +176,7 @@ async fn load_image_set_inventory_lines(
         JOIN libraries l ON l.library_id = s.library_id
         LEFT JOIN media_observations o
             ON o.resource_key = 'image_set:' || s.image_set_id AND o.library_id = s.library_id
-        WHERE l.kind = 'local' AND l.catalog_kind = ?",
+        WHERE l.kind = 'local' AND l.catalog_kind = ? AND s.deleted_at IS NULL",
     );
     let mut values: Vec<sea_orm::Value> = vec![IMAGE_SET_CATALOG.into()];
     if let Some(library_id) = library_id {

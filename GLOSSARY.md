@@ -45,6 +45,15 @@ _Avoid_: virtual Image set, virtual album, Workspace row/ID, aggregating across 
 **Image set image exclude**: User state that hides an Image set image from the default workspace view and default Read order while the catalog row remains. Sync that still observes the file does not clear the exclude. ADR-0064.
 _Avoid_: soft delete as disk deletion, trash for Image set images.
 
+**Image set trash**: Hide an entire Image set (directory set) from browse, search, cover targets, resource-analysis targets and Read while retaining catalog rows (including workspace exclude flags and submissions), metadata, and the on-disk folder for restore. Distinct from Image set image exclude. Sync that still observes the folder does not clear trash. ADR-0072.
+_Avoid_: trashing individual Image set images, operating-system recycle bin, archive.
+
+**Image set restore**: Restore browse/search/read visibility of a trashed Image set together with its retained workspace, metadata and submissions. ADR-0072.
+_Avoid_: restoring deleted files, clearing Image set image exclude.
+
+**Image set purge**: Explicit permanent removal of an already-trashed Image set. Local purge validates paths, deletes the set directory on disk, then clears catalog rows; missing directories count as success; disk deletion failure leaves the set trashed. Remote purge removes records only. Never automatic. ADR-0072.
+_Avoid_: automatic cleanup, confusing purge with Image set image exclude or on-disk mutation gates.
+
 **Image set submission**: An ordered curated membership subset of Image set images inside one Image set, with its own sort order. Members must belong to that Image set. Submissions are catalog-only; they do not create folders on disk. ADR-0064.
 _Avoid_: 投稿 as an English domain term, second Image set, cross–Image set playlist.
 

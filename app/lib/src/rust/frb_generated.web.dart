@@ -15,6 +15,7 @@ import 'api/comic_trash.dart';
 import 'api/history.dart';
 import 'api/home.dart';
 import 'api/image_set.dart';
+import 'api/image_set_trash.dart';
 import 'api/init.dart';
 import 'api/library.dart';
 import 'api/logging.dart';
@@ -398,6 +399,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ImageSetLibraryGatesDto dco_decode_image_set_library_gates_dto(dynamic raw);
 
   @protected
+  ImageSetPurgeResultFrbDto dco_decode_image_set_purge_result_frb_dto(
+    dynamic raw,
+  );
+
+  @protected
   ImageSetReaderSessionDto dco_decode_image_set_reader_session_dto(dynamic raw);
 
   @protected
@@ -587,6 +593,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<TrashedComicFrbDto> dco_decode_list_trashed_comic_frb_dto(dynamic raw);
 
   @protected
+  List<TrashedImageSetFrbDto> dco_decode_list_trashed_image_set_frb_dto(
+    dynamic raw,
+  );
+
+  @protected
   List<UnclassifiedResourceDto> dco_decode_list_unclassified_resource_dto(
     dynamic raw,
   );
@@ -757,6 +768,10 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  PagedTrashedImageSetResultFrbDto
+  dco_decode_paged_trashed_image_set_result_frb_dto(dynamic raw);
+
+  @protected
   PreviewImportComicMetadataResultDto
   dco_decode_preview_import_comic_metadata_result_dto(dynamic raw);
 
@@ -918,6 +933,14 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   TrashedComicFrbDto dco_decode_trashed_comic_frb_dto(dynamic raw);
+
+  @protected
+  TrashedImageSetCountsFrbDto dco_decode_trashed_image_set_counts_frb_dto(
+    dynamic raw,
+  );
+
+  @protected
+  TrashedImageSetFrbDto dco_decode_trashed_image_set_frb_dto(dynamic raw);
 
   @protected
   int dco_decode_u_32(dynamic raw);
@@ -1420,6 +1443,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  ImageSetPurgeResultFrbDto sse_decode_image_set_purge_result_frb_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   ImageSetReaderSessionDto sse_decode_image_set_reader_session_dto(
     SseDeserializer deserializer,
   );
@@ -1653,6 +1681,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  List<TrashedImageSetFrbDto> sse_decode_list_trashed_image_set_frb_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   List<UnclassifiedResourceDto> sse_decode_list_unclassified_resource_dto(
     SseDeserializer deserializer,
   );
@@ -1853,6 +1886,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   PagedTrashedComicResultFrbDto sse_decode_paged_trashed_comic_result_frb_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  PagedTrashedImageSetResultFrbDto
+  sse_decode_paged_trashed_image_set_result_frb_dto(
     SseDeserializer deserializer,
   );
 
@@ -2076,6 +2115,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   TrashedComicFrbDto sse_decode_trashed_comic_frb_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  TrashedImageSetCountsFrbDto sse_decode_trashed_image_set_counts_frb_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  TrashedImageSetFrbDto sse_decode_trashed_image_set_frb_dto(
     SseDeserializer deserializer,
   );
 
@@ -2689,6 +2738,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_image_set_purge_result_frb_dto(
+    ImageSetPurgeResultFrbDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_image_set_reader_session_dto(
     ImageSetReaderSessionDto self,
     SseSerializer serializer,
@@ -2989,6 +3044,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_list_trashed_image_set_frb_dto(
+    List<TrashedImageSetFrbDto> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_list_unclassified_resource_dto(
     List<UnclassifiedResourceDto> self,
     SseSerializer serializer,
@@ -3237,6 +3298,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_paged_trashed_comic_result_frb_dto(
     PagedTrashedComicResultFrbDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_paged_trashed_image_set_result_frb_dto(
+    PagedTrashedImageSetResultFrbDto self,
     SseSerializer serializer,
   );
 
@@ -3510,6 +3577,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_trashed_comic_frb_dto(
     TrashedComicFrbDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_trashed_image_set_counts_frb_dto(
+    TrashedImageSetCountsFrbDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_trashed_image_set_frb_dto(
+    TrashedImageSetFrbDto self,
     SseSerializer serializer,
   );
 

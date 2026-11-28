@@ -15,6 +15,8 @@ pub struct Model {
     pub name_locked: bool,
     /// Catalog insertion time (epoch ms); kept across syncs while the set exists.
     pub created_at: i64,
+    /// Trash timestamp (epoch ms); non-null means trashed (ADR-0072).
+    pub deleted_at: Option<i64>,
 }
 
 #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]

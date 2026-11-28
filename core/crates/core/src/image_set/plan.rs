@@ -111,13 +111,14 @@ fn build_desired_sets(
         let mut images: Vec<_> = images;
         images.retain(|image| seen.insert(image.image_set_image_id.clone()));
         let scanned = rel.rsplit('/').next().unwrap_or(rel);
-        let (name, name_locked, created_at) = match prior_set_by_rel.get(rel) {
+        let (name, name_locked, created_at, deleted_at) = match prior_set_by_rel.get(rel) {
             Some(p) => (
                 merge_scanned_text(p.name_locked, &p.name, scanned),
                 p.name_locked,
                 p.created_at,
+                p.deleted_at,
             ),
-            None => (scanned.to_string(), false, now_ms),
+            None => (scanned.to_string(), false, now_ms, None),
         };
         desired_sets.push(image_sets::Model {
             image_set_id: set_id,
@@ -127,6 +128,7 @@ fn build_desired_sets(
             is_root: false,
             name_locked,
             created_at,
+            deleted_at,
         });
         desired_images.extend(images);
     }

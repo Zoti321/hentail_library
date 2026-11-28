@@ -150,3 +150,4 @@ Accepted | Superseded by ADR-000N | Deprecated
 | [0069](./0069-author-image-user-upload.md) | Author image is user-uploaded, not platform-fetched | Accepted; supersedes ADR-0025 |
 | [0070](./0070-media-resource-status-and-storage-analysis.md) | Media page composition and Resource status and storage analysis | Accepted; supersedes ADR-0058 Media page scope |
 | [0071](./0071-image-set-conformance-and-unclassified.md) | Image set conformance layout and Unclassified resources | Accepted; supersedes ADR-0062 |
+| [0072](./0072-image-set-trash-before-purge.md) | Image set trash → purge (directory set granularity) | Accepted |

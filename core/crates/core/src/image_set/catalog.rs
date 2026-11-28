@@ -37,6 +37,7 @@ pub async fn list_image_sets(library_id: &str) -> Result<Vec<ImageSetDto>, Henta
     let db = connection()?;
     let mut rows = image_sets::Entity::find()
         .filter(image_sets::Column::LibraryId.eq(library_id))
+        .filter(image_sets::Column::DeletedAt.is_null())
         .all(&db)
         .await
         .map_err(|e| map_db_err(&e))?;

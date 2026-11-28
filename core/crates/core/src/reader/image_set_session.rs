@@ -29,6 +29,11 @@ pub async fn open_image_set_reader(
     image_set_id: &str,
     start_index: usize,
 ) -> Result<ImageSetReaderSessionDto, HentaiError> {
+    if crate::image_set::is_image_set_trashed(image_set_id).await? {
+        return Err(HentaiError::validation(format!(
+            "图集已删除，无法阅读：{image_set_id}"
+        )));
+    }
     let pages = list_image_set_images(library_id, image_set_id).await?;
     if pages.is_empty() {
         return Err(HentaiError::reader_invalid_content("图集内无图片"));
