@@ -276,60 +276,9 @@ async fn apply_image_set_rekey<C: ConnectionTrait>(
         .await
         .map_err(|e| map_db_err(&e))?;
 
-    let mut image_id_map: HashMap<String, String> = HashMap::new();
-    for image in &prior_images {
-        let new_carrier = rewrite_set_path_prefix(&image.carrier_relative_path, from_rel, to_rel)?;
-        let new_image_id = crate::image_set::ids::image_set_image_id(
-            &to.library_id,
-            &new_carrier,
-            &image.member_path,
-        );
-        image_id_map.insert(image.image_set_image_id.clone(), new_image_id.clone());
-        let row = image_set_images::ActiveModel {
-            image_set_image_id: Set(new_image_id),
-            library_id: Set(image.library_id.clone()),
-            image_set_id: Set(to_id.clone()),
-            carrier_relative_path: Set(new_carrier),
-            member_path: Set(image.member_path.clone()),
-            carrier_kind: Set(image.carrier_kind.clone()),
-            name: Set(image.name.clone()),
-            sort_order: Set(image.sort_order),
-            excluded: Set(image.excluded),
-            width: Set(image.width),
-            height: Set(image.height),
-        };
-        ImageSetImages::insert(row)
-            .exec(db)
-            .await
-            .map_err(|e| map_db_err(&e))?;
-    }
-
-    if let Some(thumb) = ImageSetThumbnails::find_by_id(from_id.clone())
-        .one(db)
-        .await
-        .map_err(|e| map_db_err(&e))?
-    {
-        let source_id = image_id_map
-            .get(&thumb.source_image_set_image_id)
-            .cloned()
-            .unwrap_or_else(|| thumb.source_image_set_image_id.clone());
-        let thumb_active = image_set_thumbnails::ActiveModel {
-            image_set_id: Set(to_id.clone()),
-            thumbnail: Set(thumb.thumbnail),
-            source_image_set_image_id: Set(source_id),
-            source_modified_ms: Set(thumb.source_modified_ms),
-            source_size: Set(thumb.source_size),
-            updated_at: Set(thumb.updated_at),
-        };
-        ImageSetThumbnails::insert(thumb_active)
-            .exec(db)
-            .await
-            .map_err(|e| map_db_err(&e))?;
-        ImageSetThumbnails::delete_by_id(from_id.clone())
-            .exec(db)
-            .await
-            .map_err(|e| map_db_err(&e))?;
-    }
+    let image_id_map =
+        reinsert_image_set_images(db, &prior_images, to, from_rel, to_rel).await?;
+    rekey_image_set_thumbnail(db, from_id, to_id, &image_id_map).await?;
 
     for table in IMAGE_SET_CHILD_TABLES {
         rekey_image_set_child_table(db, table, from_id, to_id).await?;
@@ -353,6 +302,79 @@ async fn apply_image_set_rekey<C: ConnectionTrait>(
             .map_err(|e| map_db_err(&e))?;
     }
     ImageSets::delete_by_id(from_id.clone())
+        .exec(db)
+        .await
+        .map_err(|e| map_db_err(&e))?;
+    Ok(())
+}
+
+async fn reinsert_image_set_images<C: ConnectionTrait>(
+    db: &C,
+    prior_images: &[image_set_images::Model],
+    to: &image_sets::Model,
+    from_rel: &str,
+    to_rel: &str,
+) -> Result<HashMap<String, String>, HentaiError> {
+    let mut image_id_map = HashMap::new();
+    for image in prior_images {
+        let new_carrier = rewrite_set_path_prefix(&image.carrier_relative_path, from_rel, to_rel)?;
+        let new_image_id = crate::image_set::ids::image_set_image_id(
+            &to.library_id,
+            &new_carrier,
+            &image.member_path,
+        );
+        image_id_map.insert(image.image_set_image_id.clone(), new_image_id.clone());
+        let row = image_set_images::ActiveModel {
+            image_set_image_id: Set(new_image_id),
+            library_id: Set(image.library_id.clone()),
+            image_set_id: Set(to.image_set_id.clone()),
+            carrier_relative_path: Set(new_carrier),
+            member_path: Set(image.member_path.clone()),
+            carrier_kind: Set(image.carrier_kind.clone()),
+            name: Set(image.name.clone()),
+            sort_order: Set(image.sort_order),
+            excluded: Set(image.excluded),
+            width: Set(image.width),
+            height: Set(image.height),
+        };
+        ImageSetImages::insert(row)
+            .exec(db)
+            .await
+            .map_err(|e| map_db_err(&e))?;
+    }
+    Ok(image_id_map)
+}
+
+async fn rekey_image_set_thumbnail<C: ConnectionTrait>(
+    db: &C,
+    from_id: &str,
+    to_id: &str,
+    image_id_map: &HashMap<String, String>,
+) -> Result<(), HentaiError> {
+    let Some(thumb) = ImageSetThumbnails::find_by_id(from_id.to_string())
+        .one(db)
+        .await
+        .map_err(|e| map_db_err(&e))?
+    else {
+        return Ok(());
+    };
+    let source_id = image_id_map
+        .get(&thumb.source_image_set_image_id)
+        .cloned()
+        .unwrap_or_else(|| thumb.source_image_set_image_id.clone());
+    let thumb_active = image_set_thumbnails::ActiveModel {
+        image_set_id: Set(to_id.to_string()),
+        thumbnail: Set(thumb.thumbnail),
+        source_image_set_image_id: Set(source_id),
+        source_modified_ms: Set(thumb.source_modified_ms),
+        source_size: Set(thumb.source_size),
+        updated_at: Set(thumb.updated_at),
+    };
+    ImageSetThumbnails::insert(thumb_active)
+        .exec(db)
+        .await
+        .map_err(|e| map_db_err(&e))?;
+    ImageSetThumbnails::delete_by_id(from_id.to_string())
         .exec(db)
         .await
         .map_err(|e| map_db_err(&e))?;

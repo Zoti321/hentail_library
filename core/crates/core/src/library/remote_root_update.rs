@@ -1,4 +1,4 @@
-//! Remote WebDAV Library root remapping (ADR-0077).
+//! Remote `WebDAV` Library root remapping (`ADR-0077`).
 
 use sea_orm::{ActiveModelTrait, Set, TransactionTrait};
 

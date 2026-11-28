@@ -11,6 +11,9 @@ use crate::resource_metadata::MetadataSnapshot;
 /// Apply a Provider snapshot as scan values under Metadata field locks (ADR-0075).
 ///
 /// Does not force-lock (unlike Metadata backup import). Physical Resource fields stay.
+///
+/// # Errors
+/// Returns validation (missing/trashed Comic, source changed, empty page count) or DB / write-lock failures.
 pub async fn apply_comic_metadata_provider(
     comic_id: &str,
     snapshot: &MetadataSnapshot,

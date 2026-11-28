@@ -19,7 +19,7 @@ pub(crate) fn apply_sidecar_to_parsed(
     let Some(snapshot) = read_sidecar_metadata(access, &parsed.path)? else {
         return Ok(());
     };
-    overlay_snapshot(parsed, snapshot);
+    overlay_snapshot(parsed, &snapshot);
     Ok(())
 }
 
@@ -88,7 +88,7 @@ fn parent_location(location: &str) -> Option<String> {
 
 /// Field-wise nonempty overlay onto embedded scan values (ADR-0075 / ADR-0007).
 /// Empty sidecar fields do not wipe embedded authors/tags/etc. before catalog merge.
-fn overlay_snapshot(parsed: &mut ParsedResource, snapshot: MetadataSnapshot) {
+fn overlay_snapshot(parsed: &mut ParsedResource, snapshot: &MetadataSnapshot) {
     if !snapshot.title.trim().is_empty() {
         parsed.title.clone_from(&snapshot.title);
     }
@@ -201,7 +201,7 @@ mod tests {
         };
         overlay_snapshot(
             &mut parsed,
-            MetadataSnapshot {
+            &MetadataSnapshot {
                 title: "Side".into(),
                 ..Default::default()
             },

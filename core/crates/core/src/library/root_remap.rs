@@ -1,4 +1,4 @@
-//! Shared Library root prefix remapping for Local and Remote (ADR-0077).
+//! Shared Library root prefix remapping for Local and Remote (`ADR-0077`).
 
 use std::path::{Path, PathBuf};
 
@@ -7,7 +7,7 @@ use crate::comic_id::normalize_path_for_key;
 /// Remap `path` from under `old_root` onto `new_root`, preserving the relative suffix
 /// (`old_root` / `new_root` URL or filesystem roots).
 ///
-/// Remote WebDAV URL roots use string prefix rules; Local filesystem roots use path strip.
+/// Remote `WebDAV` URL roots use string prefix rules; Local filesystem roots use path strip.
 #[must_use]
 pub(crate) fn remap_root_relative_path(path: &str, old_root: &str, new_root: &str) -> Option<String> {
     let normalized_path = normalize_path_for_key(path);

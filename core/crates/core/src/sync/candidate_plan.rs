@@ -65,6 +65,9 @@ pub struct LibrarySyncCandidatePlanDto {
 }
 
 /// Probe → fingerprint → plan without catalog commit; refreshes pending ambiguous rows.
+///
+/// # Errors
+/// Returns validation (missing/non-Comic library) or DB / write-lock / scan failures.
 pub async fn preview_library_sync_plan(
     library_id: &str,
 ) -> Result<LibrarySyncCandidatePlanDto, HentaiError> {
@@ -88,7 +91,7 @@ async fn preview_library_sync_plan_locked(
     let unique = dedupe_scanned(scan_items);
     sync_ambiguous_candidate_rows(&db, library_id, &analysis.ambiguous_buckets).await?;
     let existing_by_id = load_existing_comics_map(&db).await?;
-    Ok(build_candidate_plan_dto(
+    build_candidate_plan_dto(
         library_id,
         &plan,
         &analysis,
@@ -96,9 +99,13 @@ async fn preview_library_sync_plan_locked(
         &existing_by_id,
         &db,
     )
-    .await?)
+    .await
 }
 
+/// Mark an ambiguous path-migration candidate as confirmed (perfect matching).
+///
+/// # Errors
+/// Returns validation when the row is missing or another confirmed pair claims the same from/to.
 pub async fn confirm_path_migration(
     library_id: &str,
     from_comic_id: &str,
@@ -110,6 +117,10 @@ pub async fn confirm_path_migration(
     .await
 }
 
+/// Mark an ambiguous path-migration candidate as rejected.
+///
+/// # Errors
+/// Returns validation when the candidate row is missing, or DB / write-lock failures.
 pub async fn reject_path_migration(
     library_id: &str,
     from_comic_id: &str,
@@ -391,11 +402,6 @@ async fn build_candidate_plan_dto(
         .iter()
         .map(|m| m.scanned.comic.comic_id.clone())
         .collect();
-    let migrated_from: HashSet<String> = plan
-        .migrations
-        .iter()
-        .map(|m| m.from_comic_id.clone())
-        .collect();
 
     let removes: Vec<SyncPlanComicRefDto> = plan
         .removed_ids
@@ -450,8 +456,26 @@ async fn build_candidate_plan_dto(
         .collect();
 
     let status_by_pair = load_candidate_status_map(db, library_id).await?;
-    let ambiguous_migrations: Vec<SyncPlanAmbiguousDto> = analysis
-        .ambiguous_buckets
+    let ambiguous_migrations =
+        ambiguous_plan_dtos(&analysis.ambiguous_buckets, &status_by_pair, unique, existing_by_id);
+
+    Ok(LibrarySyncCandidatePlanDto {
+        library_id: library_id.to_string(),
+        adds,
+        removes,
+        eligible_migrations,
+        ambiguous_migrations,
+        confirmed_migrations,
+    })
+}
+
+fn ambiguous_plan_dtos(
+    buckets: &[DigestMigrationBucket],
+    status_by_pair: &HashMap<(String, String), String>,
+    unique: &HashMap<String, ScanItem>,
+    existing_by_id: &HashMap<String, crate::comic::ComicDto>,
+) -> Vec<SyncPlanAmbiguousDto> {
+    buckets
         .iter()
         .map(|bucket| {
             let mut pairs = Vec::new();
@@ -466,12 +490,10 @@ async fn build_candidate_plan_dto(
                         to_comic_id: to.clone(),
                         from_path: existing_by_id
                             .get(from)
-                            .map(|c| c.path.clone())
-                            .unwrap_or_default(),
+                            .map_or_else(String::new, |c| c.path.clone()),
                         to_path: unique
                             .get(to)
-                            .map(|item| item.path.clone())
-                            .unwrap_or_default(),
+                            .map_or_else(String::new, |item| item.path.clone()),
                         status,
                     });
                 }
@@ -482,17 +504,7 @@ async fn build_candidate_plan_dto(
                 pairs,
             }
         })
-        .collect();
-
-    let _ = migrated_from;
-    Ok(LibrarySyncCandidatePlanDto {
-        library_id: library_id.to_string(),
-        adds,
-        removes,
-        eligible_migrations,
-        ambiguous_migrations,
-        confirmed_migrations,
-    })
+        .collect()
 }
 
 fn migration_dto(

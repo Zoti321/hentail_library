@@ -154,6 +154,9 @@ pub struct NamedFacetFormEntry {
 }
 
 /// Delete all junction rows for `comic_id`, upsert names into the dictionary, then re-attach.
+///
+/// # Errors
+/// Returns DB failures while rewriting dictionary / junction rows.
 pub async fn replace_comic_named_facet<C: ConnectionTrait>(
     db: &C,
     facet: JunctionNamedFacet,
@@ -172,6 +175,9 @@ pub async fn replace_comic_named_facet<C: ConnectionTrait>(
 }
 
 /// Replace-all Image set bindings for one dictionary facet; same name rules as Comic.
+///
+/// # Errors
+/// Returns DB failures while rewriting dictionary / junction rows.
 pub async fn replace_image_set_named_facet<C: ConnectionTrait>(
     db: &C,
     facet: JunctionNamedFacet,
@@ -190,6 +196,9 @@ pub async fn replace_image_set_named_facet<C: ConnectionTrait>(
 }
 
 /// Names of one dictionary facet bound to one Image set (name ASC).
+///
+/// # Errors
+/// Returns DB failures while reading Image set junctions.
 pub async fn load_image_set_named_facet<C: ConnectionTrait>(
     db: &C,
     facet: JunctionNamedFacet,
@@ -259,6 +268,10 @@ async fn replace_owner_named_facet<C: ConnectionTrait>(
     Ok(())
 }
 
+/// All dictionary names for a facet (name ASC).
+///
+/// # Errors
+/// Returns DB failures while listing the dictionary table.
 pub async fn list_all_named_facet_names(
     facet: JunctionNamedFacet,
 ) -> Result<Vec<String>, HentaiError> {
@@ -279,6 +292,10 @@ pub async fn list_all_named_facet_names(
         .collect()
 }
 
+/// Count dictionary rows for a facet.
+///
+/// # Errors
+/// Returns DB failures while counting dictionary rows.
 pub async fn count_all_named_facet_names(facet: JunctionNamedFacet) -> Result<i64, HentaiError> {
     let db = connection()?;
     let dict = facet.dict_table();
@@ -298,6 +315,10 @@ pub async fn count_all_named_facet_names(facet: JunctionNamedFacet) -> Result<i6
         })
 }
 
+/// Management page slice: name + attachment count (Comic + Image set).
+///
+/// # Errors
+/// Returns DB failures while querying the dictionary listing.
 pub async fn fetch_named_facet_page(
     facet: JunctionNamedFacet,
     limit: i32,
@@ -338,6 +359,10 @@ pub struct PagedStringNamesDto {
     pub page_size: i32,
 }
 
+/// Paged dictionary facet names for management UIs.
+///
+/// # Errors
+/// Returns DB failures while counting or paging dictionary rows.
 pub async fn fetch_named_facet_names_page(
     facet: JunctionNamedFacet,
     request: crate::comic::PageRequestDto,
@@ -364,6 +389,9 @@ pub async fn fetch_named_facet_names_page(
 }
 
 /// Paged management-tab names (Author display names or dictionary facet names).
+///
+/// # Errors
+/// Returns validation for unexpected facet kinds, or DB failures from the owner listing.
 pub async fn fetch_management_facet_names_page(
     facet: ManagementFacetKind,
     request: crate::comic::PageRequestDto,
@@ -397,6 +425,10 @@ pub async fn fetch_management_facet_names_page(
     }
 }
 
+/// Distinct facet names attached to visible Comics in one Library.
+///
+/// # Errors
+/// Returns DB failures while resolving the Library or listing attachments.
 pub async fn list_distinct_named_facet_names(
     facet: JunctionNamedFacet,
     library_id: Option<String>,
@@ -421,6 +453,10 @@ pub async fn list_distinct_named_facet_names(
         .collect()
 }
 
+/// Insert a dictionary name if absent (`INSERT OR IGNORE`).
+///
+/// # Errors
+/// Returns DB failures while inserting the dictionary row.
 pub async fn add_named_facet_name(
     facet: JunctionNamedFacet,
     name: &str,
@@ -438,6 +474,10 @@ pub async fn add_named_facet_name(
     Ok(())
 }
 
+/// Delete dictionary names and cascade owner junctions (Comic + Image set).
+///
+/// # Errors
+/// Returns DB / write-lock failures while deleting names and refreshing dependents.
 pub async fn delete_named_facet_by_names(
     facet: JunctionNamedFacet,
     names: Vec<String>,
@@ -478,6 +518,10 @@ async fn delete_named_facet_by_names_locked(
     Ok(())
 }
 
+/// Rename a dictionary name; colliding targets merge (`ADR-0077`).
+///
+/// # Errors
+/// Returns validation for empty names, or DB / write-lock failures.
 pub async fn rename_named_facet_name(
     facet: JunctionNamedFacet,
     old_name: &str,
@@ -558,6 +602,9 @@ async fn rename_named_facet_name_locked(
 }
 
 /// Merge one dictionary Named facet name into another in a single transaction.
+///
+/// # Errors
+/// Returns validation (empty/identical names, missing source/target) or DB / write-lock failures.
 pub async fn merge_named_facet_name(
     facet: JunctionNamedFacet,
     source_name: &str,
@@ -663,9 +710,12 @@ async fn capture_facet_writeback(
     crate::resource_metadata::capture_affected_in(db, ids).await
 }
 
+/// Form picker candidates sorted by attachment count DESC, then name ASC.
 ///
-/// Sorted by attachment count descending, then name ascending. Does not mutate
-/// existing `list_all_named_facet_names` (name ASC) used by management UIs.
+/// Does not mutate `list_all_named_facet_names` (name ASC) used by management UIs.
+///
+/// # Errors
+/// Returns DB failures while listing dictionary rows with attachment counts.
 pub async fn list_named_facet_for_form(
     facet: JunctionNamedFacet,
 ) -> Result<Vec<NamedFacetFormEntry>, HentaiError> {
@@ -693,34 +743,32 @@ pub async fn list_named_facet_for_form(
         .collect()
 }
 
+/// Attachment count for one dictionary name (visible Comic + Image set).
+///
+/// # Errors
+/// Returns DB failures while counting junctions.
 pub async fn count_named_facet_attachments(
     facet: JunctionNamedFacet,
     name: &str,
 ) -> Result<i64, HentaiError> {
     let db = connection()?;
-    let junction = facet.junction_table();
-    let name_col = facet.junction_name_column();
-    let rows = db
-        .query_all(Statement::from_sql_and_values(
+    let row = db
+        .query_one(Statement::from_sql_and_values(
             sea_orm::DatabaseBackend::Sqlite,
-            format!(
-                "SELECT COUNT(*) FROM {junction} j WHERE j.{name_col} = ? AND {}",
-                visible_comic_id_sql("j.comic_id")
-            ),
+            format!("SELECT ({}) AS attachment_count", facet.attachment_count_expr("?")),
             [Value::String(Some(Box::new(name.to_string())))],
         ))
         .await
-        .map_err(|e| map_db_err(&e))?;
-    rows.into_iter()
-        .next()
-        .ok_or_else(|| HentaiError::db_query_failed("count row missing".to_string(), None))
-        .and_then(|row| {
-            row.try_get_by_index::<i64>(0)
-                .map_err(|e| HentaiError::db_query_failed(e.to_string(), None))
-        })
+        .map_err(|e| map_db_err(&e))?
+        .ok_or_else(|| HentaiError::db_query_failed("count row missing".to_string(), None))?;
+    row.try_get_by_index::<i64>(0)
+        .map_err(|e| HentaiError::db_query_failed(e.to_string(), None))
 }
 
 /// Batch attachment counts for the given dictionary names (missing names → 0).
+///
+/// # Errors
+/// Returns DB failures while counting junctions.
 pub async fn count_named_facet_attachments_batch(
     facet: JunctionNamedFacet,
     names: &[String],

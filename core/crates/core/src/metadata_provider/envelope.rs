@@ -4,6 +4,9 @@ use crate::resource_metadata::{read_comic_info, MetadataSnapshot, EXTENSION_VERS
 /// Parse a user-import Provider envelope: `ComicInfo` XML or version-1 extension JSON.
 ///
 /// Fail closed on malformed or unsupported payloads (ADR-0075).
+///
+/// # Errors
+/// Returns validation when UTF-8/XML/JSON is malformed or the extension version is unsupported.
 pub fn parse_metadata_provider_envelope(bytes: &[u8]) -> Result<MetadataSnapshot, HentaiError> {
     let text = std::str::from_utf8(bytes)
         .map_err(|_| HentaiError::validation("Metadata Provider envelope is not valid UTF-8"))?;

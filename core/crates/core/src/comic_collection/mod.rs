@@ -31,6 +31,10 @@ pub fn comic_collection_id(library_id: &str, name: &str, millis: i64) -> String 
     format!("{:x}", hasher.finalize())
 }
 
+/// List collections in a Comic library (visible members only).
+///
+/// # Errors
+/// Returns DB failures or when `library_id` is not a Comic library.
 pub async fn list_comic_collections(library_id: &str) -> Result<Vec<ComicCollectionDto>, HentaiError> {
     let db = connection()?;
     require_comic_library(&db, library_id).await?;
@@ -54,6 +58,10 @@ pub async fn list_comic_collections(library_id: &str) -> Result<Vec<ComicCollect
     Ok(out)
 }
 
+/// Load one collection with visible member ids.
+///
+/// # Errors
+/// Returns DB failures, missing collection, or library/collection mismatch.
 pub async fn get_comic_collection(
     library_id: &str,
     collection_id: &str,
@@ -69,6 +77,10 @@ pub async fn get_comic_collection(
     })
 }
 
+/// Create an empty collection; blank names become a timestamped default.
+///
+/// # Errors
+/// Returns DB failures, write-lock contention, or non-Comic library.
 pub async fn create_comic_collection(
     library_id: &str,
     name: &str,
@@ -98,6 +110,10 @@ pub async fn create_comic_collection(
     .await
 }
 
+/// Rename a collection; name must be non-empty after trim.
+///
+/// # Errors
+/// Returns validation, missing collection, or DB / write-lock failures.
 pub async fn rename_comic_collection(
     library_id: &str,
     collection_id: &str,
@@ -118,6 +134,10 @@ pub async fn rename_comic_collection(
     .await
 }
 
+/// Delete a collection and cascade its membership rows.
+///
+/// # Errors
+/// Returns missing collection or DB / write-lock failures.
 pub async fn delete_comic_collection(
     library_id: &str,
     collection_id: &str,
@@ -137,6 +157,10 @@ pub async fn delete_comic_collection(
     .await
 }
 
+/// Append Comics to a collection; already-attached ids are skipped.
+///
+/// # Errors
+/// Returns validation (duplicate ids in request, invisible Comic), or DB / write-lock failures.
 pub async fn add_comic_collection_members(
     library_id: &str,
     collection_id: &str,
@@ -187,6 +211,10 @@ pub async fn add_comic_collection_members(
     .await
 }
 
+/// Remove membership rows for the given Comic ids (no-op for unknown ids).
+///
+/// # Errors
+/// Returns missing collection or DB / write-lock failures.
 pub async fn remove_comic_collection_members(
     library_id: &str,
     collection_id: &str,
@@ -213,6 +241,9 @@ pub async fn remove_comic_collection_members(
 }
 
 /// Authoritative full membership reorder: `ordered_ids` must list every current member exactly once.
+///
+/// # Errors
+/// Returns validation when the list is incomplete/duplicated, or DB / write-lock failures.
 pub async fn reorder_comic_collection_members(
     library_id: &str,
     collection_id: &str,
