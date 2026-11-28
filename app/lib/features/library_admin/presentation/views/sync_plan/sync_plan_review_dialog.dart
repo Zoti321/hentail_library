@@ -47,7 +47,6 @@ class SyncPlanReviewDialog extends StatefulWidget {
 
 class _SyncPlanReviewDialogState extends State<SyncPlanReviewDialog> {
   late LibrarySyncCandidatePlan _plan;
-  bool _detailsExpanded = false;
   bool _busy = false;
   String? _busyPairKey;
   String? _error;
@@ -56,11 +55,6 @@ class _SyncPlanReviewDialogState extends State<SyncPlanReviewDialog> {
   void initState() {
     super.initState();
     _plan = widget.initialPlan;
-    _detailsExpanded =
-        _plan.adds.isNotEmpty ||
-        _plan.removes.isNotEmpty ||
-        _plan.eligibleMigrations.isNotEmpty ||
-        _plan.confirmedMigrations.isNotEmpty;
   }
 
   @override
@@ -68,7 +62,9 @@ class _SyncPlanReviewDialogState extends State<SyncPlanReviewDialog> {
     final AppLocalizations l10n = context.l10n;
     final bool canSync = !_busy && !_plan.hasPendingAmbiguous;
 
-    final double maxHeight = MediaQuery.sizeOf(context).height * 0.7;
+    final double textScale = MediaQuery.textScalerOf(context).scale(1);
+    final double maxHeight =
+        MediaQuery.sizeOf(context).height * (0.7 * textScale).clamp(0.7, 0.85);
 
     return M3EDialog(
       title: l10n.syncPlanReviewTitle,
@@ -143,11 +139,9 @@ class _SyncPlanReviewDialogState extends State<SyncPlanReviewDialog> {
                 if (_hasDetailLists) ...<Widget>[
                   const SizedBox(height: 8),
                   ExpansionTile(
-                    initiallyExpanded: _detailsExpanded,
+                    // Progressive disclosure: path lists behind the tile.
+                    initiallyExpanded: false,
                     title: Text(l10n.syncPlanReviewDetailsTitle),
-                    onExpansionChanged: (bool expanded) {
-                      setState(() => _detailsExpanded = expanded);
-                    },
                     children: <Widget>[
                       for (final SyncPlanMigration migration
                           in _plan.eligibleMigrations)
@@ -167,13 +161,21 @@ class _SyncPlanReviewDialogState extends State<SyncPlanReviewDialog> {
                         ListTile(
                           dense: true,
                           title: Text(l10n.syncPlanReviewAdds),
-                          subtitle: Text(ref.path),
+                          subtitle: Text(
+                            ref.path,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ),
                       for (final SyncPlanComicRef ref in _plan.removes)
                         ListTile(
                           dense: true,
                           title: Text(l10n.syncPlanReviewRemoves),
-                          subtitle: Text(ref.path),
+                          subtitle: Text(
+                            ref.path,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ),
                     ],
                   ),
@@ -352,7 +354,14 @@ class _AmbiguousPairCard extends StatelessWidget {
                       style: Theme.of(context).textTheme.labelMedium,
                     ),
                   ),
-                  Text(_statusLabel(l10n, pair.status)),
+                  const SizedBox(width: 8),
+                  Flexible(
+                    child: Text(
+                      _statusLabel(l10n, pair.status),
+                      textAlign: TextAlign.end,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
                 ],
               ),
               const SizedBox(height: 8),
@@ -378,8 +387,10 @@ class _AmbiguousPairCard extends StatelessWidget {
                     ),
                   )
                 else
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.end,
+                  Wrap(
+                    alignment: WrapAlignment.end,
+                    spacing: 8,
+                    runSpacing: 8,
                     children: <Widget>[
                       M3EButton(
                         onPressed: enabled ? onReject : null,
@@ -387,7 +398,6 @@ class _AmbiguousPairCard extends StatelessWidget {
                         size: M3EButtonSize.sm,
                         label: Text(l10n.syncPlanReviewRejectAction),
                       ),
-                      const SizedBox(width: 8),
                       M3EButton(
                         onPressed: enabled ? onConfirm : null,
                         style: M3EButtonStyle.filled,

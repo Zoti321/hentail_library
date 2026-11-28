@@ -373,7 +373,7 @@ class _ExportLogsTile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final AppLocalizations l10n = context.l10n;
-    return SettingsNavigationTile(
+    return SettingsActionTile(
       leading: Symbols.article,
       title: Text(l10n.settingsExportLogsLabel),
       description: Text(l10n.settingsExportLogsDescription),
@@ -421,8 +421,8 @@ class _CheckUpdateTile extends ConsumerWidget {
       data: (String version) => l10n.settingsCurrentVersion(version),
       orElse: () => l10n.settingsCurrentVersionLoading,
     );
-    return SettingsNavigationTile(
-      leading: Symbols.info,
+    return SettingsActionTile(
+      leading: Symbols.system_update,
       title: Text(l10n.settingsCheckForUpdatesLabel),
       value: Text(versionLabel),
       onTap: versionAsync.isLoading

@@ -96,12 +96,16 @@ void main() {
     final Finder pairConfirm = find.text(l10n.syncPlanReviewConfirmAction);
     expect(pairConfirm, findsNWidgets(2));
 
+    await tester.ensureVisible(pairConfirm.first);
+    await tester.pumpAndSettle();
     await tester.tap(pairConfirm.first);
     await tester.pumpAndSettle();
 
     expect(find.text(l10n.syncPlanReviewConfirmSyncDisabled), findsOneWidget);
     expect(pairConfirm, findsOneWidget);
 
+    await tester.ensureVisible(pairConfirm);
+    await tester.pumpAndSettle();
     await tester.tap(pairConfirm);
     await tester.pumpAndSettle();
 

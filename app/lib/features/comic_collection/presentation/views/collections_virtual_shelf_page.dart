@@ -9,6 +9,7 @@ import 'package:hentai_library/l10n/app_localizations.dart';
 import 'package:hentai_library/shared/ui/layout/app_shell_navigation.dart';
 import 'package:hentai_library/shared/ui/l10n/app_localizations_x.dart';
 import 'package:hentai_library/shared/ui/navigation/pop_or_go_home.dart';
+import 'package:hentai_library/shared/ui/widgets/feedback/page_edge_state_body.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
@@ -75,16 +76,11 @@ class CollectionsVirtualShelfPage extends ConsumerWidget {
                 if (entries.isEmpty) {
                   return SliverFillRemaining(
                     hasScrollBody: false,
-                    child: Center(
-                      child: Padding(
-                        padding: EdgeInsets.symmetric(horizontal: horizontal),
-                        child: Text(
-                          l10n.comicCollectionVirtualShelfEmpty,
-                          style: theme.typeScale.bodyLarge.copyWith(
-                            color: scheme.onSurfaceVariant,
-                          ),
-                          textAlign: TextAlign.center,
-                        ),
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(horizontal: horizontal),
+                      child: PageEdgeStateBody(
+                        icon: Symbols.collections_bookmark,
+                        title: l10n.comicCollectionVirtualShelfEmpty,
                       ),
                     ),
                   );
@@ -155,8 +151,6 @@ class CollectionsVirtualShelfPage extends ConsumerWidget {
                 hasScrollBody: false,
                 child: comicCollectionLoadErrorBody(
                   l10n: l10n,
-                  theme: theme,
-                  scheme: scheme,
                   onRetry: () =>
                       ref.invalidate(comicCollectionsVirtualShelfProvider),
                 ),

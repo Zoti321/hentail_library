@@ -8,6 +8,7 @@ import 'package:hentai_library/features/comic_collection/presentation/views/comi
 import 'package:hentai_library/features/comic_collection/presentation/views/comic_collection_dialogs.dart';
 import 'package:hentai_library/l10n/app_localizations.dart';
 import 'package:hentai_library/shared/ui/l10n/app_localizations_x.dart';
+import 'package:hentai_library/shared/ui/widgets/feedback/page_edge_state_body.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
@@ -94,31 +95,20 @@ class LibraryCollectionsPage extends ConsumerWidget {
                 if (list.isEmpty) {
                   return SliverFillRemaining(
                     hasScrollBody: false,
-                    child: Center(
-                      child: Padding(
-                        padding: EdgeInsets.symmetric(horizontal: horizontal),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: <Widget>[
-                            Text(
-                              l10n.comicCollectionLibraryEmpty,
-                              style: theme.typeScale.bodyLarge.copyWith(
-                                color: scheme.onSurfaceVariant,
-                              ),
-                              textAlign: TextAlign.center,
-                            ),
-                            SizedBox(height: theme.spacing.md),
-                            M3EButton(
-                              onPressed: () {
-                                // ignore: discarded_futures
-                                _create(context, ref);
-                              },
-                              style: M3EButtonStyle.filled,
-                              size: M3EButtonSize.sm,
-                              icon: const Icon(Symbols.add),
-                              label: Text(l10n.comicCollectionCreateAction),
-                            ),
-                          ],
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(horizontal: horizontal),
+                      child: PageEdgeStateBody(
+                        icon: Symbols.collections_bookmark,
+                        title: l10n.comicCollectionLibraryEmpty,
+                        action: M3EButton(
+                          onPressed: () {
+                            // ignore: discarded_futures
+                            _create(context, ref);
+                          },
+                          style: M3EButtonStyle.filled,
+                          size: M3EButtonSize.sm,
+                          icon: const Icon(Symbols.add),
+                          label: Text(l10n.comicCollectionCreateAction),
                         ),
                       ),
                     ),
@@ -162,8 +152,6 @@ class LibraryCollectionsPage extends ConsumerWidget {
                 hasScrollBody: false,
                 child: comicCollectionLoadErrorBody(
                   l10n: l10n,
-                  theme: theme,
-                  scheme: scheme,
                   onRetry: () => ref.invalidate(
                     comicCollectionsForLibraryProvider(libraryId),
                   ),

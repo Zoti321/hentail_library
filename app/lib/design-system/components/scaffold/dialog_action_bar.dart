@@ -45,8 +45,11 @@ class DialogActionBar extends StatelessWidget {
           )
         : M3EButtonDecoration(textStyle: labelStyle);
 
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.end,
+    // Wrap so long disabled labels / large text do not clip beside Cancel.
+    return Wrap(
+      alignment: WrapAlignment.end,
+      spacing: 8,
+      runSpacing: 8,
       children: <Widget>[
         M3EButton(
           onPressed: saving ? null : onCancel,
@@ -54,7 +57,6 @@ class DialogActionBar extends StatelessWidget {
           decoration: M3EButtonDecoration(textStyle: labelStyle),
           label: Text(cancelLabel),
         ),
-        const SizedBox(width: 8),
         M3EButton(
           onPressed: confirmActive ? onConfirm : null,
           style: M3EButtonStyle.filled,

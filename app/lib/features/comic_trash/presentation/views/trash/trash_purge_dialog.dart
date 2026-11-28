@@ -55,7 +55,9 @@ class _TrashPurgeConfirmDialogState extends State<TrashPurgeConfirmDialog> {
     final bool needsAcknowledgement = purgeRequiresAcknowledgement(counts);
     final bool canConfirm = !needsAcknowledgement || _acknowledged;
 
-    final double maxHeight = MediaQuery.sizeOf(context).height * 0.7;
+    final double textScale = MediaQuery.textScalerOf(context).scale(1);
+    final double maxHeight =
+        MediaQuery.sizeOf(context).height * (0.7 * textScale).clamp(0.7, 0.85);
     final M3ESpacing spacing = theme.spacing;
 
     return M3EDialog(

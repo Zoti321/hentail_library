@@ -243,19 +243,19 @@ List<Widget> labMockSectionsForCategory(
       SettingsSection(
         title: Text(l10n.settingsMetadataBackupManualGroupTitle),
         tiles: <Widget>[
-          SettingsNavigationTile(
+          SettingsActionTile(
             leading: Symbols.upload,
             title: Text(l10n.settingsMetadataBackupNowLabel),
             description: Text(l10n.settingsMetadataBackupNowDescription),
             onTap: () {},
           ),
-          SettingsNavigationTile(
+          SettingsActionTile(
             leading: Symbols.folder_open,
             title: Text(l10n.settingsMetadataBackupOpenFolderLabel),
             description: Text(l10n.settingsMetadataBackupOpenFolderDescription),
             onTap: () {},
           ),
-          SettingsNavigationTile(
+          SettingsActionTile(
             leading: Symbols.restore,
             title: Text(l10n.settingsMetadataBackupImportLabel),
             description: Text(l10n.settingsMetadataBackupImportDescription),

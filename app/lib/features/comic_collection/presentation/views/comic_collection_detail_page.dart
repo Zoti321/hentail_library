@@ -8,6 +8,7 @@ import 'package:hentai_library/features/comic_collection/presentation/views/comi
 import 'package:hentai_library/features/comic_collection/presentation/views/comic_collection_dialogs.dart';
 import 'package:hentai_library/l10n/app_localizations.dart';
 import 'package:hentai_library/shared/ui/l10n/app_localizations_x.dart';
+import 'package:hentai_library/shared/ui/widgets/feedback/page_edge_state_body.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
@@ -180,13 +181,9 @@ class ComicCollectionDetailPage extends ConsumerWidget {
                     if (collection.memberComicIds.isEmpty) {
                       return SliverFillRemaining(
                         hasScrollBody: false,
-                        child: Center(
-                          child: Text(
-                            l10n.comicCollectionMembersEmpty,
-                            style: theme.typeScale.bodyLarge.copyWith(
-                              color: scheme.onSurfaceVariant,
-                            ),
-                          ),
+                        child: PageEdgeStateBody(
+                          icon: Symbols.menu_book,
+                          title: l10n.comicCollectionMembersEmpty,
                         ),
                       );
                     }
@@ -238,8 +235,6 @@ class ComicCollectionDetailPage extends ConsumerWidget {
                         hasScrollBody: false,
                         child: comicCollectionLoadErrorBody(
                           l10n: l10n,
-                          theme: theme,
-                          scheme: scheme,
                           onRetry: () => ref.invalidate(
                             _memberTitlesProvider(collection.memberComicIds),
                           ),
@@ -253,8 +248,6 @@ class ComicCollectionDetailPage extends ConsumerWidget {
           error: (Object error, StackTrace stack) =>
               comicCollectionLoadErrorBody(
                 l10n: l10n,
-                theme: theme,
-                scheme: scheme,
                 onRetry: () => ref.invalidate(
                   comicCollectionsForLibraryProvider(libraryId),
                 ),

@@ -13,6 +13,7 @@ import 'package:hentai_library/features/resource_metadata/public/widgets.dart';
 import 'package:hentai_library/shared/ui/l10n/app_localizations_x.dart';
 import 'package:hentai_library/shared/ui/layout/app_shell_navigation.dart';
 import 'package:hentai_library/shared/ui/navigation/pop_or_go_home.dart';
+import 'package:hentai_library/shared/ui/widgets/feedback/page_edge_state_body.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
@@ -223,34 +224,12 @@ class _OverviewError extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final theme = M3ETheme.of(context);
-    final scheme = theme.colorScheme;
-    final layout = PageLayoutSpec.of(context);
-    return Padding(
-      padding: EdgeInsets.symmetric(vertical: layout.stateTopInset),
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 360),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Symbols.cloud_off, size: 48, color: scheme.outline),
-              SizedBox(height: theme.spacing.sm),
-              Text(
-                l10n.shellLoadFailed,
-                textAlign: TextAlign.center,
-                style: theme.typeScale.titleMedium.copyWith(
-                  color: scheme.onSurface,
-                ),
-              ),
-              SizedBox(height: theme.spacing.md),
-              M3EButton(
-                onPressed: onRetry,
-                label: Text(l10n.commonRetry),
-              ),
-            ],
-          ),
-        ),
+    return PageEdgeStateBody(
+      icon: Symbols.cloud_off,
+      title: l10n.shellLoadFailed,
+      action: M3EButton(
+        onPressed: onRetry,
+        label: Text(l10n.commonRetry),
       ),
     );
   }
