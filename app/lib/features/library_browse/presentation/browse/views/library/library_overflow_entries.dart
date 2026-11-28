@@ -6,6 +6,7 @@ import 'package:hentai_library/shared/ui/catalog/selection/catalog_selection_not
 import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_page_comics_providers.dart';
 import 'package:hentai_library/shared/presentation/providers/browse_library_scope_providers.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
+import 'package:hentai_library/features/comic_collection/public.dart';
 import 'package:hentai_library/features/library_admin/public.dart';
 
 List<M3EMenuNode> buildLibraryOverflowEntries({
@@ -25,6 +26,17 @@ List<M3EMenuNode> buildLibraryOverflowEntries({
     ];
   }
   final String? browseLibraryId = ref.read(browseLibraryIdProvider);
+  final bool comicLibrary = () {
+    if (browseLibraryId == null) {
+      return false;
+    }
+    final LocalLibrary? library = ref
+        .read(librariesStateProvider)
+        .asData
+        ?.value
+        .findById(browseLibraryId);
+    return library != null && isComicLibrary(library);
+  }();
   return <M3EMenuNode>[
     M3EMenuEntry(
       label: l10n.libraryRefresh,
@@ -36,6 +48,20 @@ List<M3EMenuNode> buildLibraryOverflowEntries({
         label: l10n.catalogSelectionEnter,
         leading: const Icon(Icons.checklist),
         onPressed: () => ref.read(catalogSelectionProvider.notifier).enter(),
+      ),
+    if (comicLibrary && browseLibraryId != null)
+      M3EMenuEntry(
+        label: l10n.comicCollectionOverflowEntry,
+        leading: const Icon(Icons.collections_bookmark_outlined),
+        onPressed: () {
+          Navigator.of(context).push<void>(
+            MaterialPageRoute<void>(
+              builder: (BuildContext context) => LibraryCollectionsPage(
+                libraryId: browseLibraryId,
+              ),
+            ),
+          );
+        },
       ),
     M3EMenuEntry(
       label: l10n.libraryScan,

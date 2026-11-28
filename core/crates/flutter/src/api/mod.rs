@@ -1,5 +1,6 @@
 pub mod author;
 pub mod comic;
+pub mod comic_collection;
 pub mod comic_trash;
 pub mod history;
 pub mod home;
@@ -25,6 +26,7 @@ pub mod thumbnail;
 
 pub use author::*;
 pub use comic::*;
+pub use comic_collection::*;
 pub use comic_trash::*;
 pub use history::*;
 pub use home::*;

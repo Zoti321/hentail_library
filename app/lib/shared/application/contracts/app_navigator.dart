@@ -39,6 +39,8 @@ abstract class AppNavigator {
   /// 首页下钻媒体概览（压栈；与 [pushHistory] / [pushTrash] 同款）。
   void pushMedia();
 
+  void pushCollections();
+
   void goSettings();
 
   // ---- detail intents ----

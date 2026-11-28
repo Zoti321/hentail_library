@@ -21,6 +21,7 @@ import 'package:hentai_library/shared/application/navigation/app_routes.dart';
 import 'package:hentai_library/features/bootstrap/presentation/views/application_shell.dart';
 import 'package:hentai_library/features/bootstrap/presentation/views/routing/shared_content_routes.dart';
 import 'package:hentai_library/features/comic_trash/public.dart';
+import 'package:hentai_library/features/comic_collection/public.dart';
 import 'package:hentai_library/shared/presentation/providers/browse_library_scope_providers.dart';
 import 'package:hentai_library/shared/ui/navigation/app_root_navigator_key.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -163,6 +164,15 @@ final GoRouter appRouter = GoRouter(
           name: AppRoutes.trashName,
           pageBuilder: (BuildContext context, GoRouterState state) =>
               buildShellNavPage(state: state, child: const TrashPage()),
+        ),
+        GoRoute(
+          path: AppRoutes.collections,
+          name: AppRoutes.collectionsName,
+          pageBuilder: (BuildContext context, GoRouterState state) =>
+              buildShellNavPage(
+                state: state,
+                child: const CollectionsVirtualShelfPage(),
+              ),
         ),
         GoRoute(
           path: AppRoutes.settings,

@@ -11,6 +11,7 @@ abstract final class AppRoutes {
   static const String local = '/local';
   static const String history = '/history';
   static const String trash = '/trash';
+  static const String collections = '/collections';
   static const String settings = '/settings';
   static const String metadata = '/metadata';
   static const String libraries = '/libraries';
@@ -35,6 +36,7 @@ abstract final class AppRoutes {
   static const String localName = '本地漫画';
   static const String historyName = '历史记录';
   static const String trashName = '已删除';
+  static const String collectionsName = '跨库合集';
   static const String settingsName = '设置';
   static const String metadataName = '管理';
   static const String comicDetailName = '漫画详情';

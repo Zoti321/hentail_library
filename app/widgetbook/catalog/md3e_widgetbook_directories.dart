@@ -24,6 +24,7 @@ import '../hosts/md3e_history_browse_page_lab_host.dart';
 import '../preview/md3e_history_browse_page_preview_data.dart';
 import '../hosts/md3e_image_set_detail_page_lab_host.dart';
 import '../hosts/md3e_image_set_library_page_lab_host.dart';
+import '../hosts/md3e_comic_collection_lab_host.dart';
 import '../preview/md3e_image_set_browse_preview_data.dart';
 import '../lab/pages/library_browse_page.dart';
 import '../hosts/md3e_management_browse_page_lab_host.dart';
@@ -504,6 +505,39 @@ List<WidgetbookNode> buildMd3eWidgetbookDirectories() {
                   name: 'Responsive · viewport addon',
                   builder: (BuildContext context) => Md3eWidgetbookScope(
                     child: _md3eComicDetailPageKnobsPreview(context),
+                  ),
+                ),
+              ],
+            ),
+            WidgetbookComponent(
+              name: 'ComicCollection',
+              useCases: <WidgetbookUseCase>[
+                WidgetbookUseCase(
+                  name: 'Virtual shelf · populated',
+                  builder: (BuildContext context) => const Md3eWidgetbookScope(
+                    child: ComicCollectionVirtualShelfLabHost(),
+                  ),
+                ),
+                WidgetbookUseCase(
+                  name: 'Virtual shelf · empty',
+                  builder: (BuildContext context) => const Md3eWidgetbookScope(
+                    child: ComicCollectionVirtualShelfLabHost(
+                      scenario: ComicCollectionLabScenario.empty,
+                    ),
+                  ),
+                ),
+                WidgetbookUseCase(
+                  name: 'Library collections · populated',
+                  builder: (BuildContext context) => const Md3eWidgetbookScope(
+                    child: LibraryCollectionsPageLabHost(),
+                  ),
+                ),
+                WidgetbookUseCase(
+                  name: 'Library collections · empty',
+                  builder: (BuildContext context) => const Md3eWidgetbookScope(
+                    child: LibraryCollectionsPageLabHost(
+                      scenario: ComicCollectionLabScenario.empty,
+                    ),
                   ),
                 ),
               ],

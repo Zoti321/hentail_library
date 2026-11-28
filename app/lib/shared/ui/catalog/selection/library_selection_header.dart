@@ -12,12 +12,19 @@ typedef CatalogSelectionEditMetadataAction = Future<void> Function(
   List<String> ids,
 );
 
+typedef CatalogSelectionAddToCollectionAction = Future<void> Function(
+  BuildContext context,
+  WidgetRef ref,
+  List<String> ids,
+);
+
 /// 库页 / 系列详情选择模式页头（MD3E）：退出 / 全选本页 / 清空 / 批量编辑 / 已选数量。
 class LibrarySelectionHeader extends ConsumerWidget {
   const LibrarySelectionHeader({
     super.key,
     required this.pageComicIds,
     required this.onEditMetadata,
+    this.onAddToCollection,
   });
 
   /// 当前页可见漫画 id，供「全选本页」使用。
@@ -25,6 +32,9 @@ class LibrarySelectionHeader extends ConsumerWidget {
 
   /// 批量编辑元数据入口（comic owner 命令）。
   final CatalogSelectionEditMetadataAction onEditMetadata;
+
+  /// 加入合集（comic 库多选；可选）。
+  final CatalogSelectionAddToCollectionAction? onAddToCollection;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -67,6 +77,18 @@ class LibrarySelectionHeader extends ConsumerWidget {
                     selection.selectedIds.toList(growable: false),
                   ),
           ),
+          if (onAddToCollection != null)
+            IconButton(
+              icon: const Icon(Icons.collections_bookmark_outlined),
+              tooltip: l10n.comicCollectionAddToCollection,
+              onPressed: selection.count == 0
+                  ? null
+                  : () => onAddToCollection!(
+                      context,
+                      ref,
+                      selection.selectedIds.toList(growable: false),
+                    ),
+            ),
           const Spacer(),
           Text(
             l10n.catalogSelectionSelectedCount(selection.count),

@@ -6,6 +6,7 @@ import 'package:test/test.dart';
 void main() {
   test('activeNavIdForPath leaves /media with empty selection', () {
     expect(AppNavigation.activeNavIdForPath(AppRoutes.media), isEmpty);
+    expect(AppNavigation.activeNavIdForPath(AppRoutes.collections), isEmpty);
   });
 
   test('productionSelectedNavId does not select Home on /media', () {

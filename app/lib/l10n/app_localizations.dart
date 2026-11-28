@@ -392,6 +392,120 @@ abstract class AppLocalizations {
   /// **'从本图集挑选图片'**
   String get imageSetSubmissionPickMembersTitle;
 
+  /// No description provided for @comicCollectionLibraryTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'合集'**
+  String get comicCollectionLibraryTitle;
+
+  /// No description provided for @comicCollectionVirtualShelfTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'跨库合集书架'**
+  String get comicCollectionVirtualShelfTitle;
+
+  /// No description provided for @comicCollectionVirtualShelfReadOnlyBanner.
+  ///
+  /// In zh, this message translates to:
+  /// **'跨漫画库只读汇总。要在某库内编辑，请从该库溢出菜单进入「合集」。'**
+  String get comicCollectionVirtualShelfReadOnlyBanner;
+
+  /// No description provided for @comicCollectionVirtualShelfEmpty.
+  ///
+  /// In zh, this message translates to:
+  /// **'尚无合集。请在漫画库的溢出菜单中创建。'**
+  String get comicCollectionVirtualShelfEmpty;
+
+  /// No description provided for @comicCollectionCreateTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'新建合集'**
+  String get comicCollectionCreateTitle;
+
+  /// No description provided for @comicCollectionCreateAction.
+  ///
+  /// In zh, this message translates to:
+  /// **'创建'**
+  String get comicCollectionCreateAction;
+
+  /// No description provided for @comicCollectionRenameTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'重命名合集'**
+  String get comicCollectionRenameTitle;
+
+  /// No description provided for @comicCollectionNameLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'名称'**
+  String get comicCollectionNameLabel;
+
+  /// No description provided for @comicCollectionDeleteTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'删除合集'**
+  String get comicCollectionDeleteTitle;
+
+  /// No description provided for @comicCollectionDeleteBody.
+  ///
+  /// In zh, this message translates to:
+  /// **'确定删除合集「{name}」？仅移除目录中的成员关联。'**
+  String comicCollectionDeleteBody(String name);
+
+  /// No description provided for @comicCollectionLibraryEmpty.
+  ///
+  /// In zh, this message translates to:
+  /// **'本库尚无合集。'**
+  String get comicCollectionLibraryEmpty;
+
+  /// No description provided for @comicCollectionMembersEmpty.
+  ///
+  /// In zh, this message translates to:
+  /// **'此合集尚无漫画。'**
+  String get comicCollectionMembersEmpty;
+
+  /// No description provided for @comicCollectionMemberCount.
+  ///
+  /// In zh, this message translates to:
+  /// **'{count, plural, other{{count} 本漫画}}'**
+  String comicCollectionMemberCount(int count);
+
+  /// No description provided for @comicCollectionPickTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'加入合集'**
+  String get comicCollectionPickTitle;
+
+  /// No description provided for @comicCollectionRemoveMember.
+  ///
+  /// In zh, this message translates to:
+  /// **'移出合集'**
+  String get comicCollectionRemoveMember;
+
+  /// No description provided for @comicCollectionAddToCollection.
+  ///
+  /// In zh, this message translates to:
+  /// **'加入合集'**
+  String get comicCollectionAddToCollection;
+
+  /// No description provided for @comicCollectionOverflowEntry.
+  ///
+  /// In zh, this message translates to:
+  /// **'合集'**
+  String get comicCollectionOverflowEntry;
+
+  /// No description provided for @comicCollectionHomeEntryTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'跨库合集书架'**
+  String get comicCollectionHomeEntryTitle;
+
+  /// No description provided for @comicCollectionHomeEntryCaption.
+  ///
+  /// In zh, this message translates to:
+  /// **'浏览各库的合集'**
+  String get comicCollectionHomeEntryCaption;
+
   /// No description provided for @imageSetFilterSortTitle.
   ///
   /// In zh, this message translates to:

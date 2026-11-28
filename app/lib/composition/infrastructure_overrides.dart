@@ -6,6 +6,7 @@ import 'package:hentai_library/composition/modules/comic/comic_read_query.dart';
 import 'package:hentai_library/composition/modules/comic/comic_thumbnail_repository_factory.dart';
 import 'package:hentai_library/composition/modules/comic_metadata/comic_metadata_repository_factory.dart';
 import 'package:hentai_library/composition/modules/comic_trash/comic_trash_repository_factory.dart';
+import 'package:hentai_library/composition/modules/comic_collection/comic_collection_repository_factory.dart';
 import 'package:hentai_library/composition/modules/home/home_page_repository_factory.dart';
 import 'package:hentai_library/composition/modules/library_admin/remote_library_credentials_port_factory.dart';
 import 'package:hentai_library/composition/modules/library_admin/library_repository_factory.dart';
@@ -20,6 +21,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hentai_library/composition/adapters/comic_trash_reader_session_adapter.dart';
 import 'package:hentai_library/features/reader/public.dart';
 import 'package:hentai_library/features/comic_trash/public.dart';
+import 'package:hentai_library/features/comic_collection/public.dart';
 import 'package:hentai_library/features/comic_metadata/public.dart';
 import 'package:hentai_library/features/comic/public.dart';
 import 'package:hentai_library/features/series/public.dart';
@@ -50,6 +52,9 @@ List<Override> infrastructureOverrides() => <Override>[
   ),
   comicTrashRepositoryProvider.overrideWith(
     (Ref ref) => createComicTrashRepository(),
+  ),
+  comicCollectionRepositoryProvider.overrideWith(
+    (Ref ref) => createComicCollectionRepository(),
   ),
   comicCatalogRepositoryProvider.overrideWith(
     (Ref ref) => createComicCatalogRepository(),

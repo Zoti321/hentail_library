@@ -108,6 +108,39 @@
   "imageSetSubmissionRemoveMember": "Remove from submission",
   "imageSetSubmissionMembersEmpty": "This submission has no members yet.",
   "imageSetSubmissionPickMembersTitle": "Pick images from this set",
+  "comicCollectionLibraryTitle": "Collections",
+  "comicCollectionVirtualShelfTitle": "Collections shelf",
+  "comicCollectionVirtualShelfReadOnlyBanner": "Read-only view across all comic libraries. Open a collection from the library menu to edit.",
+  "comicCollectionVirtualShelfEmpty": "No collections yet. Create collections in a comic library overflow menu.",
+  "comicCollectionCreateTitle": "New collection",
+  "comicCollectionCreateAction": "Create",
+  "comicCollectionRenameTitle": "Rename collection",
+  "comicCollectionNameLabel": "Name",
+  "comicCollectionDeleteTitle": "Delete collection",
+  "comicCollectionDeleteBody": "Delete collection \"{name}\"? Member links are removed from the catalog only.",
+  "@comicCollectionDeleteBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "comicCollectionLibraryEmpty": "No collections in this library yet.",
+  "comicCollectionMembersEmpty": "This collection has no comics yet.",
+  "comicCollectionMemberCount": "{count, plural, =0{No comics} =1{1 comic} other{{count} comics}}",
+  "@comicCollectionMemberCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "comicCollectionPickTitle": "Add to collection",
+  "comicCollectionRemoveMember": "Remove from collection",
+  "comicCollectionAddToCollection": "Add to collection",
+  "comicCollectionOverflowEntry": "Collections",
+  "comicCollectionHomeEntryTitle": "Collections shelf",
+  "comicCollectionHomeEntryCaption": "Browse collections across libraries",
   "imageSetFilterSortTitle": "Image set filter & sort",
   "imageSetFilterApply": "Apply",
   "imageSetFilterReset": "Reset",

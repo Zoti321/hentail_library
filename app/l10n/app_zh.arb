@@ -108,6 +108,39 @@
   "imageSetSubmissionRemoveMember": "移出投稿",
   "imageSetSubmissionMembersEmpty": "此投稿尚无成员。",
   "imageSetSubmissionPickMembersTitle": "从本图集挑选图片",
+  "comicCollectionLibraryTitle": "合集",
+  "comicCollectionVirtualShelfTitle": "跨库合集书架",
+  "comicCollectionVirtualShelfReadOnlyBanner": "跨漫画库只读汇总。要在某库内编辑，请从该库溢出菜单进入「合集」。",
+  "comicCollectionVirtualShelfEmpty": "尚无合集。请在漫画库的溢出菜单中创建。",
+  "comicCollectionCreateTitle": "新建合集",
+  "comicCollectionCreateAction": "创建",
+  "comicCollectionRenameTitle": "重命名合集",
+  "comicCollectionNameLabel": "名称",
+  "comicCollectionDeleteTitle": "删除合集",
+  "comicCollectionDeleteBody": "确定删除合集「{name}」？仅移除目录中的成员关联。",
+  "@comicCollectionDeleteBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "comicCollectionLibraryEmpty": "本库尚无合集。",
+  "comicCollectionMembersEmpty": "此合集尚无漫画。",
+  "comicCollectionMemberCount": "{count, plural, other{{count} 本漫画}}",
+  "@comicCollectionMemberCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "comicCollectionPickTitle": "加入合集",
+  "comicCollectionRemoveMember": "移出合集",
+  "comicCollectionAddToCollection": "加入合集",
+  "comicCollectionOverflowEntry": "合集",
+  "comicCollectionHomeEntryTitle": "跨库合集书架",
+  "comicCollectionHomeEntryCaption": "浏览各库的合集",
   "imageSetFilterSortTitle": "图集筛选与排序",
   "imageSetFilterApply": "应用",
   "imageSetFilterReset": "重置",

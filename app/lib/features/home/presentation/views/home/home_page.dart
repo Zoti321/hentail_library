@@ -54,6 +54,8 @@ class HomePage extends ConsumerWidget {
       onOpenNavigation: appShellPageNavigationOpener(context),
       // 媒体与管理 tab：push + Shell fade-through，返回可走 reverse。
       onOpenMedia: () => ref.read(appNavigatorProvider).pushMedia(),
+      onOpenCollections: () =>
+          ref.read(appNavigatorProvider).pushCollections(),
       onOpenAuthors: () =>
           ref.read(appNavigatorProvider).pushMetadata(tab: 'authors'),
       onOpenParodies: () =>

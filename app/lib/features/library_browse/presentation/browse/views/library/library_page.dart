@@ -17,6 +17,7 @@ import 'package:hentai_library/features/library_browse/presentation/browse/view_
 import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_series_catalog_controller.dart';
 import 'package:hentai_library/features/library_browse/presentation/browse/views/library/library_catalog_content.dart';
 import 'package:hentai_library/features/library_browse/presentation/browse/views/library/library_filter_sort_sheet.dart';
+import 'package:hentai_library/features/comic_collection/public.dart';
 import 'package:hentai_library/features/library_browse/presentation/browse/views/library/library_overflow_entries.dart';
 import 'package:hentai_library/shared/domain/models/enums.dart';
 import 'package:hentai_library/shared/presentation/providers/browse_library_scope_providers.dart';
@@ -365,6 +366,23 @@ class _LibraryModeHeader extends ConsumerWidget {
       ),
     );
 
+    final String? browseLibraryId = ref.watch(browseLibraryIdProvider);
+    final bool comicLibrary = ref.watch(
+      librariesStateProvider.select((AsyncValue<LibrariesState> async) {
+        if (browseLibraryId == null) {
+          return false;
+        }
+        final LocalLibrary? library =
+            async.asData?.value.findById(browseLibraryId);
+        return library != null && isComicLibrary(library);
+      }),
+    );
+    final LibraryDisplayTarget target = ref.watch(
+      libraryPageFacadeProvider.select(
+        (LibraryPageFacadeState state) => state.displayTarget,
+      ),
+    );
+
     final Widget modeHeader = librarySelection
         ? LibrarySelectionHeader(
             onEditMetadata:
@@ -375,6 +393,21 @@ class _LibraryModeHeader extends ConsumerWidget {
                       ids,
                       exitSelectionOnDone: true,
                     ),
+            onAddToCollection: comicLibrary &&
+                    target == LibraryDisplayTarget.comics &&
+                    browseLibraryId != null
+                ? (
+                    BuildContext context,
+                    WidgetRef ref,
+                    List<String> ids,
+                  ) =>
+                    openAddComicsToComicCollectionFlow(
+                      context: context,
+                      ref: ref,
+                      libraryId: browseLibraryId,
+                      comicIds: ids,
+                    )
+                : null,
             pageComicIds: () {
               final String keyword = ref.watch(
                 libraryQueryIntentProvider.select(

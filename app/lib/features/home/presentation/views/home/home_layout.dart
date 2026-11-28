@@ -22,6 +22,7 @@ class HomeLayout extends StatelessWidget {
     required this.libraryManagementSection,
     this.onOpenNavigation,
     this.onOpenMedia,
+    this.onOpenCollections,
     this.onOpenAuthors,
     this.onOpenParodies,
     this.onOpenCharacters,
@@ -33,6 +34,7 @@ class HomeLayout extends StatelessWidget {
   final Widget libraryManagementSection;
   final VoidCallback? onOpenNavigation;
   final VoidCallback? onOpenMedia;
+  final VoidCallback? onOpenCollections;
   final VoidCallback? onOpenAuthors;
   final VoidCallback? onOpenParodies;
   final VoidCallback? onOpenCharacters;
@@ -86,31 +88,55 @@ class HomeLayout extends StatelessWidget {
                     onOpenCharacters: onOpenCharacters,
                     onOpenTags: onOpenTags,
                   ),
-                  if (onOpenMedia != null) ...<Widget>[
+                  if (onOpenMedia != null || onOpenCollections != null) ...<Widget>[
                     SizedBox(
                       height: HomePageMetrics.sectionVerticalSpacing(
                         sizeClass,
                       ),
                     ),
-                    HomeBentoStatCard(
-                      label: l10n.mediaTitle,
-                      caption: l10n.mediaSubtitle,
-                      icon: Symbols.perm_media,
-                      backgroundColor: HomeShortcutCardColors.mediaBackground(
-                        scheme,
+                    if (onOpenMedia != null)
+                      HomeBentoStatCard(
+                        label: l10n.mediaTitle,
+                        caption: l10n.mediaSubtitle,
+                        icon: Symbols.perm_media,
+                        backgroundColor: HomeShortcutCardColors.mediaBackground(
+                          scheme,
+                        ),
+                        onBackgroundColor:
+                            HomeShortcutCardColors.mediaForeground(scheme),
+                        borderRadius: const BorderRadius.only(
+                          topLeft: Radius.circular(28),
+                          topRight: Radius.circular(12),
+                          bottomLeft: Radius.circular(12),
+                          bottomRight: Radius.circular(28),
+                        ),
+                        layout: HomeBentoStatLayout.shortcut,
+                        minHeight: 104,
+                        onPressed: onOpenMedia,
                       ),
-                      onBackgroundColor:
-                          HomeShortcutCardColors.mediaForeground(scheme),
-                      borderRadius: const BorderRadius.only(
-                        topLeft: Radius.circular(28),
-                        topRight: Radius.circular(12),
-                        bottomLeft: Radius.circular(12),
-                        bottomRight: Radius.circular(28),
+                    if (onOpenMedia != null && onOpenCollections != null)
+                      SizedBox(
+                        height: HomePageMetrics.sectionVerticalSpacing(
+                          sizeClass,
+                        ),
                       ),
-                      layout: HomeBentoStatLayout.shortcut,
-                      minHeight: 104,
-                      onPressed: onOpenMedia,
-                    ),
+                    if (onOpenCollections != null)
+                      HomeBentoStatCard(
+                        label: l10n.comicCollectionHomeEntryTitle,
+                        caption: l10n.comicCollectionHomeEntryCaption,
+                        icon: Symbols.collections_bookmark,
+                        backgroundColor: scheme.surfaceContainerHigh,
+                        onBackgroundColor: scheme.onSurface,
+                        borderRadius: const BorderRadius.only(
+                          topLeft: Radius.circular(12),
+                          topRight: Radius.circular(28),
+                          bottomLeft: Radius.circular(28),
+                          bottomRight: Radius.circular(12),
+                        ),
+                        layout: HomeBentoStatLayout.shortcut,
+                        minHeight: 88,
+                        onPressed: onOpenCollections,
+                      ),
                   ],
                   SizedBox(
                     height: HomePageMetrics.sectionVerticalSpacing(sizeClass),

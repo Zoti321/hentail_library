@@ -64,6 +64,9 @@ class GoRouterAppNavigator implements AppNavigator {
   void pushMedia() => _router.push(AppRoutes.media);
 
   @override
+  void pushCollections() => _router.push(AppRoutes.collections);
+
+  @override
   void goSettings() => _router.go(AppRoutes.settings);
 
   @override

@@ -8,6 +8,7 @@
 
 import 'api/author.dart';
 import 'api/comic.dart';
+import 'api/comic_collection.dart';
 import 'api/comic_trash.dart';
 import 'api/history.dart';
 import 'api/home.dart';
@@ -303,6 +304,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ComicBrowseItemDto dco_decode_comic_browse_item_dto(dynamic raw);
 
   @protected
+  ComicCollectionFrbDto dco_decode_comic_collection_frb_dto(dynamic raw);
+
+  @protected
   ComicDto dco_decode_comic_dto(dynamic raw);
 
   @protected
@@ -477,6 +481,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<ComicBrowseItemDto> dco_decode_list_comic_browse_item_dto(dynamic raw);
+
+  @protected
+  List<ComicCollectionFrbDto> dco_decode_list_comic_collection_frb_dto(
+    dynamic raw,
+  );
 
   @protected
   List<ComicDto> dco_decode_list_comic_dto(dynamic raw);
@@ -1354,6 +1363,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  ComicCollectionFrbDto sse_decode_comic_collection_frb_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   ComicDto sse_decode_comic_dto(SseDeserializer deserializer);
 
   @protected
@@ -1584,6 +1598,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<ComicBrowseItemDto> sse_decode_list_comic_browse_item_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<ComicCollectionFrbDto> sse_decode_list_comic_collection_frb_dto(
     SseDeserializer deserializer,
   );
 
@@ -2669,6 +2688,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_comic_collection_frb_dto(
+    ComicCollectionFrbDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_comic_dto(ComicDto self, SseSerializer serializer);
 
   @protected
@@ -2956,6 +2981,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_list_comic_browse_item_dto(
     List<ComicBrowseItemDto> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_comic_collection_frb_dto(
+    List<ComicCollectionFrbDto> self,
     SseSerializer serializer,
   );
 

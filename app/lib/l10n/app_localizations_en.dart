@@ -189,6 +189,79 @@ class AppLocalizationsEn extends AppLocalizations {
   String get imageSetSubmissionPickMembersTitle => 'Pick images from this set';
 
   @override
+  String get comicCollectionLibraryTitle => 'Collections';
+
+  @override
+  String get comicCollectionVirtualShelfTitle => 'Collections shelf';
+
+  @override
+  String get comicCollectionVirtualShelfReadOnlyBanner =>
+      'Read-only view across all comic libraries. Open a collection from the library menu to edit.';
+
+  @override
+  String get comicCollectionVirtualShelfEmpty =>
+      'No collections yet. Create collections in a comic library overflow menu.';
+
+  @override
+  String get comicCollectionCreateTitle => 'New collection';
+
+  @override
+  String get comicCollectionCreateAction => 'Create';
+
+  @override
+  String get comicCollectionRenameTitle => 'Rename collection';
+
+  @override
+  String get comicCollectionNameLabel => 'Name';
+
+  @override
+  String get comicCollectionDeleteTitle => 'Delete collection';
+
+  @override
+  String comicCollectionDeleteBody(String name) {
+    return 'Delete collection \"$name\"? Member links are removed from the catalog only.';
+  }
+
+  @override
+  String get comicCollectionLibraryEmpty =>
+      'No collections in this library yet.';
+
+  @override
+  String get comicCollectionMembersEmpty =>
+      'This collection has no comics yet.';
+
+  @override
+  String comicCollectionMemberCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count comics',
+      one: '1 comic',
+      zero: 'No comics',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get comicCollectionPickTitle => 'Add to collection';
+
+  @override
+  String get comicCollectionRemoveMember => 'Remove from collection';
+
+  @override
+  String get comicCollectionAddToCollection => 'Add to collection';
+
+  @override
+  String get comicCollectionOverflowEntry => 'Collections';
+
+  @override
+  String get comicCollectionHomeEntryTitle => 'Collections shelf';
+
+  @override
+  String get comicCollectionHomeEntryCaption =>
+      'Browse collections across libraries';
+
+  @override
   String get imageSetFilterSortTitle => 'Image set filter & sort';
 
   @override

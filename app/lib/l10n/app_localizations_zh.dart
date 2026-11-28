@@ -174,6 +174,73 @@ class AppLocalizationsZh extends AppLocalizations {
   String get imageSetSubmissionPickMembersTitle => '从本图集挑选图片';
 
   @override
+  String get comicCollectionLibraryTitle => '合集';
+
+  @override
+  String get comicCollectionVirtualShelfTitle => '跨库合集书架';
+
+  @override
+  String get comicCollectionVirtualShelfReadOnlyBanner =>
+      '跨漫画库只读汇总。要在某库内编辑，请从该库溢出菜单进入「合集」。';
+
+  @override
+  String get comicCollectionVirtualShelfEmpty => '尚无合集。请在漫画库的溢出菜单中创建。';
+
+  @override
+  String get comicCollectionCreateTitle => '新建合集';
+
+  @override
+  String get comicCollectionCreateAction => '创建';
+
+  @override
+  String get comicCollectionRenameTitle => '重命名合集';
+
+  @override
+  String get comicCollectionNameLabel => '名称';
+
+  @override
+  String get comicCollectionDeleteTitle => '删除合集';
+
+  @override
+  String comicCollectionDeleteBody(String name) {
+    return '确定删除合集「$name」？仅移除目录中的成员关联。';
+  }
+
+  @override
+  String get comicCollectionLibraryEmpty => '本库尚无合集。';
+
+  @override
+  String get comicCollectionMembersEmpty => '此合集尚无漫画。';
+
+  @override
+  String comicCollectionMemberCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 本漫画',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get comicCollectionPickTitle => '加入合集';
+
+  @override
+  String get comicCollectionRemoveMember => '移出合集';
+
+  @override
+  String get comicCollectionAddToCollection => '加入合集';
+
+  @override
+  String get comicCollectionOverflowEntry => '合集';
+
+  @override
+  String get comicCollectionHomeEntryTitle => '跨库合集书架';
+
+  @override
+  String get comicCollectionHomeEntryCaption => '浏览各库的合集';
+
+  @override
   String get imageSetFilterSortTitle => '图集筛选与排序';
 
   @override
