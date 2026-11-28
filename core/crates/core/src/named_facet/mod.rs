@@ -484,17 +484,40 @@ async fn rename_named_facet_name_locked(
     old_name: &str,
     new_name: &str,
 ) -> Result<(), HentaiError> {
+    let old = old_name.trim();
+    let new = new_name.trim();
+    if old.is_empty() || new.is_empty() {
+        return Err(HentaiError::validation("改名名称不能为空"));
+    }
+    if old == new {
+        return Ok(());
+    }
+
     let db = connection()?;
-    let txn = db.begin().await.map_err(|e| map_db_err(&e))?;
     let dict = facet.dict_table();
+    let target_exists = !db
+        .query_all(Statement::from_sql_and_values(
+            sea_orm::DatabaseBackend::Sqlite,
+            format!("SELECT 1 FROM {dict} WHERE name = ? LIMIT 1"),
+            [Value::String(Some(Box::new(new.to_string())))],
+        ))
+        .await
+        .map_err(|e| map_db_err(&e))?
+        .is_empty();
+    // Name-keyed facets: rename onto an existing name is merge (ADR-0077).
+    if target_exists {
+        return merge_named_facet_name_locked(facet, old, new).await;
+    }
+
+    let txn = db.begin().await.map_err(|e| map_db_err(&e))?;
     let name_col = facet.junction_name_column();
-    let captured = capture_facet_writeback(&txn, facet, "?", vec![old_name.into()]).await?;
+    let captured = capture_facet_writeback(&txn, facet, "?", vec![old.into()]).await?;
     let comic_ids: Vec<String> = captured.iter().map(|(id, _)| id.clone()).collect();
 
     txn.execute(Statement::from_sql_and_values(
         sea_orm::DatabaseBackend::Sqlite,
         format!("INSERT OR IGNORE INTO {dict} (name) VALUES (?)"),
-        [Value::String(Some(Box::new(new_name.to_string())))],
+        [Value::String(Some(Box::new(new.to_string())))],
     ))
     .await
     .map_err(|e| map_db_err(&e))?;
@@ -504,8 +527,8 @@ async fn rename_named_facet_name_locked(
             sea_orm::DatabaseBackend::Sqlite,
             format!("UPDATE {junction} SET {name_col} = ? WHERE {name_col} = ?"),
             [
-                Value::String(Some(Box::new(new_name.to_string()))),
-                Value::String(Some(Box::new(old_name.to_string()))),
+                Value::String(Some(Box::new(new.to_string()))),
+                Value::String(Some(Box::new(old.to_string()))),
             ],
         ))
         .await
@@ -515,7 +538,7 @@ async fn rename_named_facet_name_locked(
     txn.execute(Statement::from_sql_and_values(
         sea_orm::DatabaseBackend::Sqlite,
         format!("DELETE FROM {dict} WHERE name = ?"),
-        [Value::String(Some(Box::new(old_name.to_string())))],
+        [Value::String(Some(Box::new(old.to_string())))],
     ))
     .await
     .map_err(|e| map_db_err(&e))?;

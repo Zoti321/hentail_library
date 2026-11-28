@@ -1,7 +1,6 @@
 //! Local Library root update and Path migration during root change.
 
 use std::collections::HashMap;
-use std::path::{Path, PathBuf};
 
 use sea_orm::{
     ActiveModelTrait, ColumnTrait, ConnectionTrait, EntityTrait, QueryFilter, Set, Statement,
@@ -16,6 +15,7 @@ use crate::entity::{libraries, prelude::*};
 use crate::error::HentaiError;
 use crate::history::reading_history_retention_cutoff_ms;
 use crate::library::dto::{is_image_set_catalog, model_to_dto, LibraryDto, KIND_LOCAL};
+use crate::library::root_remap::remap_root_relative_path;
 use crate::library_write::with_library_write;
 use crate::path_migration::{
     apply_comic_rekeys, apply_series_rekeys, ComicMigration, SeriesMigrationPair,
@@ -69,7 +69,7 @@ async fn update_local_library_root_locked(id: &str, root: &str) -> Result<Librar
     // Image set catalog rows are relative-path keyed within library_id; updating root_path
     // preserves Image set / Image set image identity without comic/series rekeys (#600).
     if should_migrate && !is_image_set_catalog(&model.catalog_kind) {
-        migrate_local_library_root_rows(&txn, id, &old_root, root).await?;
+        migrate_library_root_rows_with(&txn, id, &old_root, root, local_access()).await?;
     }
 
     let mut active: libraries::ActiveModel = model.into();
@@ -81,24 +81,27 @@ async fn update_local_library_root_locked(id: &str, root: &str) -> Result<Librar
     Ok(model_to_dto(updated))
 }
 
-async fn migrate_local_library_root_rows<C: ConnectionTrait>(
+/// Remap Comics/Series under a Library root using [access] to verify targets (ADR-0077).
+pub(crate) async fn migrate_library_root_rows_with<C: ConnectionTrait>(
     db: &C,
     library_id: &str,
     old_root: &str,
     new_root: &str,
+    access: &dyn ResourceAccess,
 ) -> Result<(), HentaiError> {
     let comic_migrations =
-        load_local_root_comic_migrations(db, library_id, old_root, new_root).await?;
+        load_root_comic_migrations(db, library_id, old_root, new_root, access).await?;
     apply_comic_rekeys(db, &comic_migrations).await?;
-    rekey_local_root_series(db, library_id, old_root, new_root).await?;
+    rekey_root_series(db, library_id, old_root, new_root, access).await?;
     Ok(())
 }
 
-async fn load_local_root_comic_migrations<C: ConnectionTrait>(
+async fn load_root_comic_migrations<C: ConnectionTrait>(
     db: &C,
     library_id: &str,
     old_root: &str,
     new_root: &str,
+    access: &dyn ResourceAccess,
 ) -> Result<Vec<ComicMigration>, HentaiError> {
     let comics = load_full_comics_for_library(db, library_id).await?;
     let mut migrations = Vec::new();
@@ -107,7 +110,7 @@ async fn load_local_root_comic_migrations<C: ConnectionTrait>(
         let Some(new_path) = remap_root_relative_path(&comic.path, old_root, new_root) else {
             continue;
         };
-        if !target_resource_matches_kind(&new_path, &comic.resource_type)? {
+        if !target_resource_matches_kind(access, &new_path, &comic.resource_type)? {
             continue;
         }
         let new_id = crate::comic_id::comic_id_from_path(&new_path);
@@ -125,11 +128,12 @@ async fn load_local_root_comic_migrations<C: ConnectionTrait>(
     Ok(migrations)
 }
 
-async fn rekey_local_root_series<C: ConnectionTrait>(
+async fn rekey_root_series<C: ConnectionTrait>(
     db: &C,
     library_id: &str,
     old_root: &str,
     new_root: &str,
+    access: &dyn ResourceAccess,
 ) -> Result<(), HentaiError> {
     let rows = Series::find()
         .filter(crate::entity::series::Column::LibraryId.eq(library_id))
@@ -142,7 +146,7 @@ async fn rekey_local_root_series<C: ConnectionTrait>(
         else {
             continue;
         };
-        if !target_resource_is_dir(&new_folder_path)? {
+        if !target_resource_is_dir(access, &new_folder_path)? {
             continue;
         }
         let new_series_id = series_id_from_folder_path(&new_folder_path);
@@ -159,24 +163,12 @@ async fn rekey_local_root_series<C: ConnectionTrait>(
     Ok(())
 }
 
-fn remap_root_relative_path(path: &str, old_root: &str, new_root: &str) -> Option<String> {
-    let normalized_path = normalize_path_for_key(path);
-    let normalized_old_root = normalize_path_for_key(old_root);
-    if normalized_path.is_empty() || normalized_old_root.is_empty() {
-        return None;
-    }
-    let rel = Path::new(&normalized_path)
-        .strip_prefix(Path::new(&normalized_old_root))
-        .ok()?;
-    let mut next = PathBuf::from(new_root.trim());
-    if rel != Path::new("") {
-        next.push(rel);
-    }
-    Some(next.to_string_lossy().into_owned())
-}
-
-fn target_resource_matches_kind(path: &str, resource_type: &str) -> Result<bool, HentaiError> {
-    let Some(stat) = local_access().stat(path)? else {
+fn target_resource_matches_kind(
+    access: &dyn ResourceAccess,
+    path: &str,
+    resource_type: &str,
+) -> Result<bool, HentaiError> {
+    let Some(stat) = access.stat(path)? else {
         return Ok(false);
     };
     let expected_kind = if resource_type == "dir" {
@@ -187,8 +179,8 @@ fn target_resource_matches_kind(path: &str, resource_type: &str) -> Result<bool,
     Ok(stat.kind == expected_kind)
 }
 
-fn target_resource_is_dir(path: &str) -> Result<bool, HentaiError> {
-    let Some(stat) = local_access().stat(path)? else {
+fn target_resource_is_dir(access: &dyn ResourceAccess, path: &str) -> Result<bool, HentaiError> {
+    let Some(stat) = access.stat(path)? else {
         return Ok(false);
     };
     Ok(stat.kind == ResourceKind::Dir)

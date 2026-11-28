@@ -319,9 +319,10 @@ pub async fn update_remote_library(
         }
     }
 
-    update_existing_remote(model, &root, &user, allow_http).await
+    super::remote_root_update::update_remote_library_root(model, &root, &user, allow_http).await
 }
 
+/// Idempotent create path: update credentials/root without Path migration intent.
 pub(crate) async fn update_existing_remote(
     model: libraries::Model,
     root: &str,
@@ -333,6 +334,15 @@ pub(crate) async fn update_existing_remote(
             "仅 Remote library 可更新 WebDAV 根",
         ));
     }
+    // Same root + credential refresh: no remapping. Root change on create-idempotent
+    // still goes through remapping when the caller uses update_remote_library.
+    let old_root = model.root_path.clone();
+    if normalize_webdav_comparable(&old_root) != normalize_webdav_comparable(root) {
+        return super::remote_root_update::update_remote_library_root(
+            model, root, username, allow_http,
+        )
+        .await;
+    }
     let db = connection()?;
     let mut active: libraries::ActiveModel = model.into();
     active.root_path = Set(root.to_string());
@@ -341,6 +351,10 @@ pub(crate) async fn update_existing_remote(
     let updated = active.update(&db).await.map_err(|e| map_db_err(&e))?;
     crate::revision::notify_committed();
     Ok(model_to_dto(updated))
+}
+
+fn normalize_webdav_comparable(root: &str) -> String {
+    root.trim().trim_end_matches('/').to_ascii_lowercase()
 }
 
 pub async fn delete_library(library_id: &str) -> Result<(), HentaiError> {

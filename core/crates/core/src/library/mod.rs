@@ -2,6 +2,8 @@ mod crud;
 mod dto;
 mod local_root_update;
 mod remote_access;
+mod remote_root_update;
+mod root_remap;
 mod webdav_root;
 
 pub use crud::{
