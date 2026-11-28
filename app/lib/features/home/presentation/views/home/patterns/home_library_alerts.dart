@@ -125,23 +125,23 @@ class _HomeLibraryAlertCard extends ConsumerWidget {
                     spacing: theme.spacing.sm,
                     runSpacing: theme.spacing.xs,
                     children: <Widget>[
-                      FilledButton.icon(
-                        onPressed: () => _syncLibrary(context, ref),
+                      M3EButton(
+                        onPressed: () {
+                          // ignore: discarded_futures
+                          _syncLibrary(context, ref);
+                        },
+                        style: M3EButtonStyle.filled,
+                        size: M3EButtonSize.sm,
                         icon: const Icon(Symbols.document_scanner, size: 16),
                         label: Text(l10n.homeScanLibrary),
-                        style: FilledButton.styleFrom(
-                          visualDensity: VisualDensity.compact,
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 8,
-                          ),
-                        ),
                       ),
-                      TextButton(
+                      M3EButton(
                         onPressed: () => ref
                             .read(homeAlertDismissStoreProvider.notifier)
                             .dismiss(alert),
-                        child: Text(l10n.homeAlertDismissLater),
+                        style: M3EButtonStyle.text,
+                        size: M3EButtonSize.sm,
+                        label: Text(l10n.homeAlertDismissLater),
                       ),
                     ],
                   ),
@@ -155,10 +155,7 @@ class _HomeLibraryAlertCard extends ConsumerWidget {
   }
 
   Future<void> _syncLibrary(BuildContext context, WidgetRef ref) async {
-    await ref.read(homeScanLibraryCommandProvider)(
-      context,
-      alert.libraryId,
-    );
+    await ref.read(homeScanLibraryCommandProvider)(context, alert.libraryId);
     if (!context.mounted) {
       return;
     }

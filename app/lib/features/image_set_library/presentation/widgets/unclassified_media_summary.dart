@@ -32,6 +32,7 @@ class UnclassifiedMediaSummary extends ConsumerWidget {
             final NumberFormat format = NumberFormat.decimalPattern(
               Localizations.localeOf(context).toLanguageTag(),
             );
+            // Refresh affordance only — no destination page yet (avoid nav chevron).
             return SettingsNavigationTile(
               leading: Symbols.folder_off,
               title: Text(l10n.mediaUnclassifiedTitle),
@@ -42,6 +43,7 @@ class UnclassifiedMediaSummary extends ConsumerWidget {
                 ),
               ),
               value: Text(format.format(totals.total)),
+              trailing: const Icon(Symbols.refresh, size: 20),
               onTap: () => ref.invalidate(unclassifiedMediaSummaryProvider),
             );
           },
@@ -53,6 +55,7 @@ class UnclassifiedMediaSummary extends ConsumerWidget {
             leading: Symbols.folder_off,
             title: Text(l10n.mediaUnclassifiedTitle),
             description: Text(l10n.shellLoadFailed),
+            trailing: const Icon(Symbols.refresh, size: 20),
             onTap: () => ref.invalidate(unclassifiedMediaSummaryProvider),
           ),
         ),

@@ -197,7 +197,8 @@ class ComicCollectionDetailPage extends ConsumerWidget {
                         separatorBuilder: (_, _) =>
                             SizedBox(height: theme.spacing.xs),
                         itemBuilder: (BuildContext context, int index) {
-                          final String comicId = collection.memberComicIds[index];
+                          final String comicId =
+                              collection.memberComicIds[index];
                           final String title =
                               titles[comicId] ??
                               comicTitleFallbackForDisplay(comicId);
@@ -225,17 +226,17 @@ class ComicCollectionDetailPage extends ConsumerWidget {
                     );
                   },
                   loading: () => const SliverFillRemaining(
-                    child: Center(child: CircularProgressIndicator()),
+                    child: Center(child: M3EProgressIndicator.circular()),
                   ),
-                  error: (Object error, StackTrace stack) => SliverFillRemaining(
-                    child: Center(child: Text(error.toString())),
-                  ),
+                  error: (Object error, StackTrace stack) =>
+                      SliverFillRemaining(
+                        child: Center(child: Text(error.toString())),
+                      ),
                 ),
               ],
             );
           },
-          loading: () =>
-              const Center(child: CircularProgressIndicator()),
+          loading: () => const Center(child: M3EProgressIndicator.circular()),
           error: (Object error, StackTrace stack) =>
               Center(child: Text(error.toString())),
         ),

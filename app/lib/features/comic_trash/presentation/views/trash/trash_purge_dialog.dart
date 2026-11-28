@@ -31,11 +31,7 @@ Future<bool> showTrashPurgeConfirmDialog({
 }
 
 class TrashPurgeConfirmDialog extends StatefulWidget {
-  const TrashPurgeConfirmDialog({
-    super.key,
-    this.title,
-    required this.impact,
-  });
+  const TrashPurgeConfirmDialog({super.key, this.title, required this.impact});
 
   final String? title;
   final PurgeImpactPreview impact;
@@ -211,25 +207,16 @@ class _PurgeImpactSection extends StatelessWidget {
           const SizedBox(height: 4),
           Text(l10n.comicPurgeImpactPaths, style: labelStyle),
           const SizedBox(height: 4),
-          ConstrainedBox(
-            constraints: const BoxConstraints(maxHeight: 140),
-            child: SingleChildScrollView(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  for (final String path in impact.samplePaths)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 4),
-                      child: SelectableText(
-                        _ellipsisMiddlePath(path),
-                        style: pathStyle,
-                        maxLines: 2,
-                      ),
-                    ),
-                ],
+          // Samples are capped; scroll with the outer dialog content only.
+          for (final String path in impact.samplePaths)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: SelectableText(
+                _ellipsisMiddlePath(path),
+                style: pathStyle,
+                maxLines: 2,
               ),
             ),
-          ),
           if (impact.pathsTruncated && hiddenPaths > 0)
             Text(
               l10n.comicPurgeImpactPathsMore(hiddenPaths),

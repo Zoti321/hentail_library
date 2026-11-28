@@ -147,7 +147,7 @@ class CollectionsVirtualShelfPage extends ConsumerWidget {
                 );
               },
               loading: () => const SliverFillRemaining(
-                child: Center(child: CircularProgressIndicator()),
+                child: Center(child: M3EProgressIndicator.circular()),
               ),
               error: (Object error, StackTrace stack) => SliverFillRemaining(
                 child: Center(child: Text(error.toString())),

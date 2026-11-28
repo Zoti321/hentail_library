@@ -22,6 +22,7 @@ class ImageSetTrashMediaSummary extends ConsumerWidget {
       tiles: <Widget>[
         summary.when(
           skipLoadingOnReload: true,
+          // Refresh affordance only — Image set trash page deferred (avoid nav chevron).
           data: (TrashedImageSetCounts counts) => SettingsNavigationTile(
             leading: Symbols.delete_sweep,
             title: Text(l10n.mediaImageSetTrashTitle),
@@ -31,6 +32,7 @@ class ImageSetTrashMediaSummary extends ConsumerWidget {
                 Localizations.localeOf(context).toLanguageTag(),
               ).format(counts.total),
             ),
+            trailing: const Icon(Symbols.refresh, size: 20),
             onTap: () => ref.invalidate(imageSetTrashMediaSummaryProvider),
           ),
           loading: () => const Padding(
@@ -41,6 +43,7 @@ class ImageSetTrashMediaSummary extends ConsumerWidget {
             leading: Symbols.delete_sweep,
             title: Text(l10n.mediaImageSetTrashTitle),
             description: Text(l10n.shellLoadFailed),
+            trailing: const Icon(Symbols.refresh, size: 20),
             onTap: () => ref.invalidate(imageSetTrashMediaSummaryProvider),
           ),
         ),

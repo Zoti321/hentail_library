@@ -127,7 +127,9 @@ class LibraryCollectionsPage extends ConsumerWidget {
                         ),
                         title: Text(collection.name),
                         subtitle: Text(
-                          l10n.comicCollectionMemberCount(collection.memberCount),
+                          l10n.comicCollectionMemberCount(
+                            collection.memberCount,
+                          ),
                         ),
                         trailing: const Icon(Icons.chevron_right),
                         onTap: () => _openDetail(context, collection),
@@ -137,7 +139,7 @@ class LibraryCollectionsPage extends ConsumerWidget {
                 );
               },
               loading: () => const SliverFillRemaining(
-                child: Center(child: CircularProgressIndicator()),
+                child: Center(child: M3EProgressIndicator.circular()),
               ),
               error: (Object error, StackTrace stack) => SliverFillRemaining(
                 child: Center(child: Text(error.toString())),

@@ -5,11 +5,10 @@ import 'package:hentai_library/l10n/app_localizations.dart';
 import 'package:hentai_library/shared/ui/l10n/app_localizations_x.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 
-typedef SyncPlanPairDecision =
-    Future<void> Function({
-      required String fromComicId,
-      required String toComicId,
-    });
+typedef SyncPlanPairDecision = Future<void> Function({
+  required String fromComicId,
+  required String toComicId,
+});
 
 /// Returns `true` when the user confirms sync after reviewing the plan.
 Future<bool> showSyncPlanReviewDialog({
@@ -69,119 +68,118 @@ class _SyncPlanReviewDialogState extends State<SyncPlanReviewDialog> {
     final AppLocalizations l10n = context.l10n;
     final bool canSync = !_busy && !_plan.hasPendingAmbiguous;
 
+    final double maxHeight = MediaQuery.sizeOf(context).height * 0.7;
+
     return M3EDialog(
       title: l10n.syncPlanReviewTitle,
       content: SizedBox(
         width: double.infinity,
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Text(l10n.syncPlanReviewIntro),
-              const SizedBox(height: 16),
-              _SummaryLine(
-                label: l10n.syncPlanReviewAdds,
-                value: _plan.adds.length.toString(),
-              ),
-              _SummaryLine(
-                label: l10n.syncPlanReviewRemoves,
-                value: _plan.removes.length.toString(),
-              ),
-              _SummaryLine(
-                label: l10n.syncPlanReviewEligibleMigrations,
-                value: _plan.eligibleMigrations.length.toString(),
-              ),
-              _SummaryLine(
-                label: l10n.syncPlanReviewConfirmedMigrations,
-                value: _plan.confirmedMigrations.length.toString(),
-              ),
-              _SummaryLine(
-                label: l10n.syncPlanReviewPendingAmbiguous,
-                value: _plan.pendingAmbiguousPairCount.toString(),
-              ),
-              if (_plan.hasPendingAmbiguous) ...<Widget>[
-                const SizedBox(height: 8),
-                Text(
-                  l10n.syncPlanReviewAmbiguousGateHint,
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
-              ],
-              if (_error != null) ...<Widget>[
-                const SizedBox(height: 8),
-                Text(
-                  _error!,
-                  style: TextStyle(
-                    color: M3ETheme.of(context).colorScheme.error,
-                  ),
-                ),
-              ],
-              if (_plan.ambiguousMigrations.any(
-                (SyncPlanAmbiguousBucket b) => b.pairs.isNotEmpty,
-              )) ...<Widget>[
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: maxHeight),
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(l10n.syncPlanReviewIntro),
                 const SizedBox(height: 16),
-                Text(
-                  l10n.syncPlanReviewAmbiguousSection,
-                  style: Theme.of(context).textTheme.titleSmall,
+                _SummaryLine(
+                  label: l10n.syncPlanReviewAdds,
+                  value: _plan.adds.length.toString(),
                 ),
-                const SizedBox(height: 8),
-                for (final SyncPlanAmbiguousBucket bucket
-                    in _plan.ambiguousMigrations)
-                  for (final SyncPlanAmbiguousPair pair in bucket.pairs)
-                    _AmbiguousPairCard(
-                      pair: pair,
-                      digest: bucket.digest,
-                      busy: _busyPairKey == _pairKey(pair),
-                      enabled: !_busy,
-                      onConfirm: () => _decide(
-                        pair: pair,
-                        confirm: true,
-                      ),
-                      onReject: () => _decide(
-                        pair: pair,
-                        confirm: false,
-                      ),
+                _SummaryLine(
+                  label: l10n.syncPlanReviewRemoves,
+                  value: _plan.removes.length.toString(),
+                ),
+                _SummaryLine(
+                  label: l10n.syncPlanReviewEligibleMigrations,
+                  value: _plan.eligibleMigrations.length.toString(),
+                ),
+                _SummaryLine(
+                  label: l10n.syncPlanReviewConfirmedMigrations,
+                  value: _plan.confirmedMigrations.length.toString(),
+                ),
+                _SummaryLine(
+                  label: l10n.syncPlanReviewPendingAmbiguous,
+                  value: _plan.pendingAmbiguousPairCount.toString(),
+                ),
+                if (_plan.hasPendingAmbiguous) ...<Widget>[
+                  const SizedBox(height: 8),
+                  Text(
+                    l10n.syncPlanReviewAmbiguousGateHint,
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ],
+                if (_error != null) ...<Widget>[
+                  const SizedBox(height: 8),
+                  Text(
+                    _error!,
+                    style: TextStyle(
+                      color: M3ETheme.of(context).colorScheme.error,
                     ),
+                  ),
+                ],
+                if (_plan.ambiguousMigrations.any(
+                  (SyncPlanAmbiguousBucket b) => b.pairs.isNotEmpty,
+                )) ...<Widget>[
+                  const SizedBox(height: 16),
+                  Text(
+                    l10n.syncPlanReviewAmbiguousSection,
+                    style: Theme.of(context).textTheme.titleSmall,
+                  ),
+                  const SizedBox(height: 8),
+                  for (final SyncPlanAmbiguousBucket bucket
+                      in _plan.ambiguousMigrations)
+                    for (final SyncPlanAmbiguousPair pair in bucket.pairs)
+                      _AmbiguousPairCard(
+                        pair: pair,
+                        digest: bucket.digest,
+                        busy: _busyPairKey == _pairKey(pair),
+                        enabled: !_busy,
+                        onConfirm: () => _decide(pair: pair, confirm: true),
+                        onReject: () => _decide(pair: pair, confirm: false),
+                      ),
+                ],
+                if (_hasDetailLists) ...<Widget>[
+                  const SizedBox(height: 8),
+                  ExpansionTile(
+                    initiallyExpanded: _detailsExpanded,
+                    title: Text(l10n.syncPlanReviewDetailsTitle),
+                    onExpansionChanged: (bool expanded) {
+                      setState(() => _detailsExpanded = expanded);
+                    },
+                    children: <Widget>[
+                      for (final SyncPlanMigration migration
+                          in _plan.eligibleMigrations)
+                        _PathDetailTile(
+                          title: l10n.syncPlanReviewEligibleMigrations,
+                          fromPath: migration.fromPath,
+                          toPath: migration.toPath,
+                        ),
+                      for (final SyncPlanMigration migration
+                          in _plan.confirmedMigrations)
+                        _PathDetailTile(
+                          title: l10n.syncPlanReviewConfirmedMigrations,
+                          fromPath: migration.fromPath,
+                          toPath: migration.toPath,
+                        ),
+                      for (final SyncPlanComicRef ref in _plan.adds)
+                        ListTile(
+                          dense: true,
+                          title: Text(l10n.syncPlanReviewAdds),
+                          subtitle: Text(ref.path),
+                        ),
+                      for (final SyncPlanComicRef ref in _plan.removes)
+                        ListTile(
+                          dense: true,
+                          title: Text(l10n.syncPlanReviewRemoves),
+                          subtitle: Text(ref.path),
+                        ),
+                    ],
+                  ),
+                ],
               ],
-              if (_hasDetailLists) ...<Widget>[
-                const SizedBox(height: 8),
-                ExpansionTile(
-                  initiallyExpanded: _detailsExpanded,
-                  title: Text(l10n.syncPlanReviewDetailsTitle),
-                  onExpansionChanged: (bool expanded) {
-                    setState(() => _detailsExpanded = expanded);
-                  },
-                  children: <Widget>[
-                    for (final SyncPlanMigration migration
-                        in _plan.eligibleMigrations)
-                      _PathDetailTile(
-                        title: l10n.syncPlanReviewEligibleMigrations,
-                        fromPath: migration.fromPath,
-                        toPath: migration.toPath,
-                      ),
-                    for (final SyncPlanMigration migration
-                        in _plan.confirmedMigrations)
-                      _PathDetailTile(
-                        title: l10n.syncPlanReviewConfirmedMigrations,
-                        fromPath: migration.fromPath,
-                        toPath: migration.toPath,
-                      ),
-                    for (final SyncPlanComicRef ref in _plan.adds)
-                      ListTile(
-                        dense: true,
-                        title: Text(l10n.syncPlanReviewAdds),
-                        subtitle: Text(ref.path),
-                      ),
-                    for (final SyncPlanComicRef ref in _plan.removes)
-                      ListTile(
-                        dense: true,
-                        title: Text(l10n.syncPlanReviewRemoves),
-                        subtitle: Text(ref.path),
-                      ),
-                  ],
-                ),
-              ],
-            ],
+            ),
           ),
         ),
       ),
@@ -372,21 +370,29 @@ class _AmbiguousPairCard extends StatelessWidget {
                     child: SizedBox(
                       width: 20,
                       height: 20,
-                      child: CircularProgressIndicator(strokeWidth: 2),
+                      child: M3EProgressIndicator.circular(
+                        size: 20,
+                        strokeWidth: 2,
+                        showTrack: false,
+                      ),
                     ),
                   )
                 else
                   Row(
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: <Widget>[
-                      TextButton(
+                      M3EButton(
                         onPressed: enabled ? onReject : null,
-                        child: Text(l10n.syncPlanReviewRejectAction),
+                        style: M3EButtonStyle.text,
+                        size: M3EButtonSize.sm,
+                        label: Text(l10n.syncPlanReviewRejectAction),
                       ),
                       const SizedBox(width: 8),
-                      FilledButton(
+                      M3EButton(
                         onPressed: enabled ? onConfirm : null,
-                        child: Text(l10n.syncPlanReviewConfirmAction),
+                        style: M3EButtonStyle.filled,
+                        size: M3EButtonSize.sm,
+                        label: Text(l10n.syncPlanReviewConfirmAction),
                       ),
                     ],
                   ),

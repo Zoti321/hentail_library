@@ -45,7 +45,8 @@ class _ComicCollectionNameDialog extends StatefulWidget {
       _ComicCollectionNameDialogState();
 }
 
-class _ComicCollectionNameDialogState extends State<_ComicCollectionNameDialog> {
+class _ComicCollectionNameDialogState
+    extends State<_ComicCollectionNameDialog> {
   late final TextEditingController _controller;
 
   @override
@@ -143,9 +144,10 @@ Future<ComicUserCollection?> showComicCollectionPickDialog({
       actions: <Widget>[
         Align(
           alignment: Alignment.centerRight,
-          child: TextButton(
+          child: M3EButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: Text(l10n.commonCancel),
+            style: M3EButtonStyle.text,
+            label: Text(l10n.commonCancel),
           ),
         ),
       ],
@@ -176,9 +178,10 @@ Future<void> openAddComicsToComicCollectionFlow({
         title: l10n.comicCollectionPickTitle,
         content: Text(l10n.comicCollectionLibraryEmpty),
         actions: <Widget>[
-          TextButton(
+          M3EButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: Text(l10n.commonClose),
+            style: M3EButtonStyle.text,
+            label: Text(l10n.commonClose),
           ),
         ],
       ),
