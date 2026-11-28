@@ -1,3 +1,5 @@
+use std::collections::HashMap;
+
 use sea_orm::{ColumnTrait, DatabaseConnection, EntityTrait, QueryFilter, TransactionTrait};
 
 use crate::comic::now_ms;
@@ -13,6 +15,11 @@ use crate::sync::{
 
 use super::dimensions::enrich_insert_dimensions;
 use super::discovery::observe_library;
+use super::fingerprint::{
+    load_set_fingerprints, prepare_image_set_content_fingerprints, store_set_fingerprint,
+    SetDigestObs,
+};
+use super::ids::image_set_id;
 use super::plan::{plan_image_set_sync, ImageSetPlan, PriorCatalog};
 use super::writer::apply_image_set_plan;
 
@@ -44,7 +51,27 @@ pub(crate) async fn sync_image_set_library(
     let Some(obs) = observe_library(root, handle)? else {
         return Ok(None);
     };
-    let mut plan = plan_image_set_sync(library_id, &obs, &prior, now_ms());
+    emit(progress(SyncLibraryPhaseDto::Scanning, 0, None));
+    let Some(digest_by_rel) = prepare_image_set_content_fingerprints(
+        db,
+        library_id,
+        root,
+        &obs.sets,
+        handle,
+    )
+    .await?
+    else {
+        return Ok(None);
+    };
+    let stored = load_set_fingerprints(db, library_id).await?;
+    let mut plan = plan_image_set_sync(
+        library_id,
+        &obs,
+        &prior,
+        now_ms(),
+        &digest_by_rel,
+        &stored,
+    );
     enrich_insert_dimensions(root, &mut plan.images_insert);
     emit(progress(SyncLibraryPhaseDto::WritingDb, 0, None));
 
@@ -64,6 +91,7 @@ pub(crate) async fn sync_image_set_library(
         return Ok(None);
     }
     txn.commit().await.map_err(|e| map_db_err(&e))?;
+    persist_set_fingerprints(db, library_id, &obs, &digest_by_rel).await?;
     crate::revision::notify_committed();
 
     let cover_targets = super::cover::list_image_set_cover_targets(library_id).await?;
@@ -77,6 +105,7 @@ pub(crate) async fn sync_image_set_library(
     }
 
     tracing::info!(
+        migrated = plan.migrated_count,
         added = plan.images_insert.len(),
         removed = plan.images_delete.len(),
         unclassified_upsert = plan.unclassified_insert.len(),
@@ -115,6 +144,25 @@ async fn load_prior(
     })
 }
 
+async fn persist_set_fingerprints(
+    db: &DatabaseConnection,
+    library_id: &str,
+    obs: &super::discovery::LibraryObs,
+    digest_by_rel: &HashMap<String, SetDigestObs>,
+) -> Result<(), HentaiError> {
+    for set in &obs.sets {
+        if !set.complete {
+            continue;
+        }
+        let Some(observed) = digest_by_rel.get(&set.relative_path) else {
+            continue;
+        };
+        let id = image_set_id(library_id, &set.relative_path);
+        store_set_fingerprint(db, &id, observed).await?;
+    }
+    Ok(())
+}
+
 fn success_progress(plan: &ImageSetPlan) -> SyncLibraryProgressDto {
     let mut done = progress(
         SyncLibraryPhaseDto::WritingDb,
@@ -125,6 +173,7 @@ fn success_progress(plan: &ImageSetPlan) -> SyncLibraryProgressDto {
     done.added_count = Some(crate::util::usize_to_i32(plan.images_insert.len()));
     done.removed_count = Some(crate::util::usize_to_i32(plan.images_delete.len()));
     done.kept_count = Some(crate::util::usize_to_i32(plan.kept_count));
+    done.migrated_count = Some(crate::util::usize_to_i32(plan.migrated_count));
     done
 }
 

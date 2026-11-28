@@ -3,10 +3,12 @@
 //! 与 [`super::pairing`] 同属一个 Path migration 模块。本模块只负责数据库写入，
 //! 且**不自行开启事务**——调用方（Library sync 或 Local 改根）持有事务，保证整轮写入原子。
 
-use sea_orm::{ConnectionTrait, EntityTrait, Set, Statement};
+use std::collections::HashMap;
+
+use sea_orm::{ColumnTrait, ConnectionTrait, EntityTrait, QueryFilter, Set, Statement};
 
 use crate::db::map_db_err;
-use crate::entity::{comic_meta, comics, prelude::*};
+use crate::entity::{comic_meta, comics, image_set_images, image_set_thumbnails, image_sets, prelude::*};
 use crate::error::HentaiError;
 use crate::series_id::series_name_from_folder_path;
 use crate::util::compute_sort_key;
@@ -31,6 +33,31 @@ const COMIC_CHILD_TABLES: &[&str] = &[
     "comic_thumbnails",
     "series_items",
 ];
+
+/// Rekey 时按 `image_set_id` 批量重指的 Image set 子表（唯一来源）。
+pub const IMAGE_SET_CHILD_TABLES: &[&str] = &[
+    "image_set_authors",
+    "image_set_tags",
+    "image_set_parodies",
+    "image_set_characters",
+    "image_set_submissions",
+    "image_set_content_fingerprints",
+];
+
+#[cfg(test)]
+const IMAGE_SET_REKEY_VIA_REINSERT: &[&str] = &[
+    "image_sets",
+    "image_set_images",
+    "image_set_thumbnails",
+    "image_set_submission_members",
+];
+
+#[derive(Debug, Clone)]
+pub(crate) struct ImageSetMigration {
+    pub from_image_set_id: String,
+    pub from_relative_path: String,
+    pub to_set: image_sets::Model,
+}
 
 /// 带 `comic_id`、但在 rekey 时由显式 re-insert 处理（非批量 UPDATE）的表。
 /// 仅守卫测试使用；生产路径不读取它。
@@ -198,6 +225,175 @@ async fn apply_series_rekey<C: ConnectionTrait>(
     Ok(())
 }
 
+/// 批量 rekey Image set（参与调用方事务）。
+pub(crate) async fn apply_image_set_rekeys<C: ConnectionTrait>(
+    db: &C,
+    migrations: &[ImageSetMigration],
+) -> Result<(), HentaiError> {
+    for migration in migrations {
+        apply_image_set_rekey(db, migration).await?;
+    }
+    Ok(())
+}
+
+async fn apply_image_set_rekey<C: ConnectionTrait>(
+    db: &C,
+    migration: &ImageSetMigration,
+) -> Result<(), HentaiError> {
+    let from_id = &migration.from_image_set_id;
+    let to = &migration.to_set;
+    let to_id = &to.image_set_id;
+    let from_rel = &migration.from_relative_path;
+    let to_rel = &to.relative_path;
+
+    let Some(from_row) = ImageSets::find_by_id(from_id.clone())
+        .one(db)
+        .await
+        .map_err(|e| map_db_err(&e))?
+    else {
+        return Ok(());
+    };
+
+    let scanned = to_rel.rsplit('/').next().unwrap_or(to_rel.as_str());
+    let name = crate::metadata_lock::merge_scanned_text(from_row.name_locked, &from_row.name, scanned);
+    let active = image_sets::ActiveModel {
+        image_set_id: Set(to_id.clone()),
+        library_id: Set(to.library_id.clone()),
+        relative_path: Set(to_rel.clone()),
+        name: Set(name),
+        is_root: Set(to.is_root),
+        name_locked: Set(from_row.name_locked),
+        created_at: Set(from_row.created_at),
+        deleted_at: Set(from_row.deleted_at),
+    };
+    ImageSets::insert(active).exec(db).await.map_err(|e| map_db_err(&e))?;
+
+    let prior_images = ImageSetImages::find()
+        .filter(image_set_images::Column::ImageSetId.eq(from_id.as_str()))
+        .all(db)
+        .await
+        .map_err(|e| map_db_err(&e))?;
+
+    let mut image_id_map: HashMap<String, String> = HashMap::new();
+    for image in &prior_images {
+        let new_carrier = rewrite_set_path_prefix(&image.carrier_relative_path, from_rel, to_rel)?;
+        let new_image_id = crate::image_set::ids::image_set_image_id(
+            &to.library_id,
+            &new_carrier,
+            &image.member_path,
+        );
+        image_id_map.insert(image.image_set_image_id.clone(), new_image_id.clone());
+        let row = image_set_images::ActiveModel {
+            image_set_image_id: Set(new_image_id),
+            library_id: Set(image.library_id.clone()),
+            image_set_id: Set(to_id.clone()),
+            carrier_relative_path: Set(new_carrier),
+            member_path: Set(image.member_path.clone()),
+            carrier_kind: Set(image.carrier_kind.clone()),
+            name: Set(image.name.clone()),
+            sort_order: Set(image.sort_order),
+            excluded: Set(image.excluded),
+            width: Set(image.width),
+            height: Set(image.height),
+        };
+        ImageSetImages::insert(row)
+            .exec(db)
+            .await
+            .map_err(|e| map_db_err(&e))?;
+    }
+
+    if let Some(thumb) = ImageSetThumbnails::find_by_id(from_id.clone())
+        .one(db)
+        .await
+        .map_err(|e| map_db_err(&e))?
+    {
+        let source_id = image_id_map
+            .get(&thumb.source_image_set_image_id)
+            .cloned()
+            .unwrap_or_else(|| thumb.source_image_set_image_id.clone());
+        let thumb_active = image_set_thumbnails::ActiveModel {
+            image_set_id: Set(to_id.clone()),
+            thumbnail: Set(thumb.thumbnail),
+            source_image_set_image_id: Set(source_id),
+            source_modified_ms: Set(thumb.source_modified_ms),
+            source_size: Set(thumb.source_size),
+            updated_at: Set(thumb.updated_at),
+        };
+        ImageSetThumbnails::insert(thumb_active)
+            .exec(db)
+            .await
+            .map_err(|e| map_db_err(&e))?;
+        ImageSetThumbnails::delete_by_id(from_id.clone())
+            .exec(db)
+            .await
+            .map_err(|e| map_db_err(&e))?;
+    }
+
+    for table in IMAGE_SET_CHILD_TABLES {
+        rekey_image_set_child_table(db, table, from_id, to_id).await?;
+    }
+    for (from_image_id, to_image_id) in &image_id_map {
+        rekey_reference_column(
+            db,
+            "image_set_submission_members",
+            "image_set_image_id",
+            from_image_id,
+            to_image_id,
+        )
+        .await?;
+    }
+    rekey_reference_column(db, "unclassified_resources", "image_set_id", from_id, to_id).await?;
+
+    for image in &prior_images {
+        ImageSetImages::delete_by_id(image.image_set_image_id.clone())
+            .exec(db)
+            .await
+            .map_err(|e| map_db_err(&e))?;
+    }
+    ImageSets::delete_by_id(from_id.clone())
+        .exec(db)
+        .await
+        .map_err(|e| map_db_err(&e))?;
+    Ok(())
+}
+
+fn rewrite_set_path_prefix(
+    carrier_relative_path: &str,
+    from_rel: &str,
+    to_rel: &str,
+) -> Result<String, HentaiError> {
+    if carrier_relative_path == from_rel {
+        return Ok(to_rel.to_string());
+    }
+    let suffix = carrier_relative_path
+        .strip_prefix(from_rel)
+        .ok_or_else(|| HentaiError::validation("Image carrier prefix mismatch"))?;
+    let suffix = suffix.strip_prefix('/').unwrap_or(suffix);
+    if suffix.is_empty() {
+        return Ok(to_rel.to_string());
+    }
+    Ok(format!("{to_rel}/{suffix}"))
+}
+
+async fn rekey_image_set_child_table<C: ConnectionTrait>(
+    db: &C,
+    table: &str,
+    from_id: &str,
+    to_id: &str,
+) -> Result<(), HentaiError> {
+    db.execute(Statement::from_sql_and_values(
+        sea_orm::DatabaseBackend::Sqlite,
+        format!("UPDATE {table} SET image_set_id = ? WHERE image_set_id = ?"),
+        [
+            sea_orm::Value::String(Some(Box::new(to_id.to_string()))),
+            sea_orm::Value::String(Some(Box::new(from_id.to_string()))),
+        ],
+    ))
+    .await
+    .map_err(|e| map_db_err(&e))?;
+    Ok(())
+}
+
 async fn rekey_comic_child_table<C: ConnectionTrait>(
     db: &C,
     table: &str,
@@ -297,6 +493,63 @@ mod tests {
             assert!(
                 covered,
                 "表 {table} 带 comic_id 列但未纳入 rekey；请加入 COMIC_CHILD_TABLES 或 COMIC_REKEY_VIA_REINSERT"
+            );
+        }
+    }
+
+    async fn tables_with_image_set_id() -> Vec<String> {
+        let db = Database::connect("sqlite::memory:")
+            .await
+            .expect("in-memory db");
+        crate::migration::Migrator::up(&db, None)
+            .await
+            .expect("run migrations");
+        let rows = db
+            .query_all(Statement::from_string(
+                sea_orm::DatabaseBackend::Sqlite,
+                "SELECT name FROM sqlite_master WHERE type = 'table'".to_string(),
+            ))
+            .await
+            .expect("list tables");
+        let mut with_image_set_id = Vec::new();
+        for row in rows {
+            let name: String = row.try_get_by_index(0).expect("table name");
+            let cols = db
+                .query_all(Statement::from_string(
+                    sea_orm::DatabaseBackend::Sqlite,
+                    format!("PRAGMA table_info('{name}')"),
+                ))
+                .await
+                .expect("table_info");
+            let has = cols.iter().any(|col| {
+                col.try_get_by_index::<String>(1)
+                    .map(|col_name| col_name == "image_set_id")
+                    .unwrap_or(false)
+            });
+            if has {
+                with_image_set_id.push(name);
+            }
+        }
+        with_image_set_id
+    }
+
+    #[tokio::test]
+    #[cfg_attr(miri, ignore = "sqlite/FFI unavailable under miri")]
+    async fn image_set_child_tables_cover_all_image_set_id_columns() {
+        let with_image_set_id = tables_with_image_set_id().await;
+        for table in IMAGE_SET_CHILD_TABLES {
+            assert!(
+                with_image_set_id.iter().any(|t| t == table),
+                "IMAGE_SET_CHILD_TABLES 中的 {table} 在 schema 中不存在或已无 image_set_id 列"
+            );
+        }
+        for table in &with_image_set_id {
+            let covered = IMAGE_SET_CHILD_TABLES.contains(&table.as_str())
+                || IMAGE_SET_REKEY_VIA_REINSERT.contains(&table.as_str())
+                || table == "unclassified_resources";
+            assert!(
+                covered,
+                "表 {table} 带 image_set_id 列但未纳入 rekey；请加入 IMAGE_SET_CHILD_TABLES 或 IMAGE_SET_REKEY_VIA_REINSERT"
             );
         }
     }

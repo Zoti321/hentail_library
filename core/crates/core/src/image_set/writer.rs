@@ -5,6 +5,8 @@ use crate::db::map_db_err;
 use crate::entity::{image_set_images, image_sets, unclassified_resources};
 use crate::error::HentaiError;
 
+use crate::path_migration::apply_image_set_rekeys;
+
 use super::plan::ImageSetPlan;
 
 const CHUNK: usize = 400;
@@ -15,6 +17,7 @@ pub(crate) async fn apply_image_set_plan(
     library_id: &str,
     plan: &ImageSetPlan,
 ) -> Result<(), HentaiError> {
+    apply_image_set_rekeys(txn, &plan.migrations).await?;
     for chunk in plan.images_delete.chunks(CHUNK) {
         image_set_images::Entity::delete_many()
             .filter(image_set_images::Column::ImageSetImageId.is_in(chunk.to_vec()))

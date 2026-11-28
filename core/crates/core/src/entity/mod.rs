@@ -11,6 +11,7 @@ pub mod comic_reading_histories;
 pub mod comic_tags;
 pub mod comic_thumbnails;
 pub mod comics;
+pub mod image_set_content_fingerprints;
 pub mod image_set_images;
 pub mod image_set_submission_members;
 pub mod image_set_submissions;
@@ -42,6 +43,7 @@ pub mod prelude {
     pub use super::comic_tags::Entity as ComicTags;
     pub use super::comic_thumbnails::Entity as ComicThumbnails;
     pub use super::comics::Entity as Comics;
+    pub use super::image_set_content_fingerprints::Entity as ImageSetContentFingerprints;
     pub use super::image_set_images::Entity as ImageSetImages;
     pub use super::image_set_submission_members::Entity as ImageSetSubmissionMembers;
     pub use super::image_set_submissions::Entity as ImageSetSubmissions;

@@ -12,4 +12,6 @@ pub use pairing::{
     migrated_id_sets, ComicMigration, ComicMigrationPair, ResourceFingerprint, SeriesMigrationPair,
 };
 
-pub(crate) use persist::{apply_comic_rekeys, apply_series_rekeys};
+pub(crate) use persist::{apply_comic_rekeys, apply_image_set_rekeys, apply_series_rekeys};
+pub use persist::IMAGE_SET_CHILD_TABLES;
+pub(crate) use persist::ImageSetMigration;

@@ -152,3 +152,4 @@ Accepted | Superseded by ADR-000N | Deprecated
 | [0071](./0071-image-set-conformance-and-unclassified.md) | Image set conformance layout and Unclassified resources | Accepted; supersedes ADR-0062 |
 | [0072](./0072-image-set-trash-before-purge.md) | Image set trash → purge (directory set granularity) | Accepted |
 | [0073](./0073-ambiguous-path-migration-confirmation-gate.md) | Ambiguous content-digest path migration confirmation gate | Accepted; extends ADR-0055 |
+| [0074](./0074-image-set-content-verified-path-migration.md) | Image set content-verified Path migration (directory sets) | Accepted; extends ADR-0055 |

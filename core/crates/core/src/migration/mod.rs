@@ -44,6 +44,7 @@ mod m20261124_000041_media_observations;
 mod m20261128_000042_unclassified_resources;
 mod m20261128_000043_image_set_trash;
 mod m20261128_000044_path_migration_candidates;
+mod m20261128_000045_image_set_content_fingerprints;
 
 pub struct Migrator;
 
@@ -94,6 +95,7 @@ impl MigratorTrait for Migrator {
             Box::new(m20261128_000042_unclassified_resources::Migration),
             Box::new(m20261128_000043_image_set_trash::Migration),
             Box::new(m20261128_000044_path_migration_candidates::Migration),
+            Box::new(m20261128_000045_image_set_content_fingerprints::Migration),
         ]
     }
 }

@@ -6,7 +6,9 @@ use crate::util::natural_sort::compare_filename_natural;
 
 use super::discovery::{LibraryObs, SetObs, UnclassifiedKind, UnclassifiedObs};
 use super::dto::CarrierKind;
+use super::fingerprint::{SetDigestObs, StoredSetFingerprint};
 use super::ids::{image_set_id, image_set_image_id};
+use crate::path_migration::ImageSetMigration;
 
 /// Catalog rows of one Image set library as last committed.
 #[derive(Default)]
@@ -27,6 +29,8 @@ pub(crate) struct ImageSetPlan {
     pub images_delete: Vec<String>,
     pub unclassified_insert: Vec<unclassified_resources::Model>,
     pub unclassified_delete: Vec<String>,
+    pub migrations: Vec<ImageSetMigration>,
+    pub migrated_count: usize,
     pub kept_count: usize,
     pub warnings: Vec<String>,
 }
@@ -37,6 +41,8 @@ pub(crate) fn plan_image_set_sync(
     obs: &LibraryObs,
     prior: &PriorCatalog,
     now_ms: i64,
+    digest_by_rel: &HashMap<String, SetDigestObs>,
+    stored: &HashMap<String, StoredSetFingerprint>,
 ) -> ImageSetPlan {
     let (images_by_set, prior_set_by_rel) = index_prior_catalog(prior);
     let obs_by_rel: HashMap<&str, &SetObs> = obs
@@ -58,13 +64,100 @@ pub(crate) fn plan_image_set_sync(
         &obs_by_rel,
     );
     let desired_unclassified = build_desired_unclassified(library_id, now_ms, obs, prior);
+    let migrations = detect_content_digest_migrations(
+        prior,
+        &desired_sets,
+        digest_by_rel,
+        stored,
+    );
+    let migrated_from: HashSet<String> = migrations
+        .iter()
+        .map(|m| m.from_image_set_id.clone())
+        .collect();
+    let migrated_to: HashSet<String> = migrations
+        .iter()
+        .map(|m| m.to_set.image_set_id.clone())
+        .collect();
     diff(
         obs,
         prior,
         &desired_sets,
         &desired_images,
         &desired_unclassified,
+        &migrated_from,
+        &migrated_to,
+        migrations,
     )
+}
+
+fn detect_content_digest_migrations(
+    prior: &PriorCatalog,
+    desired_sets: &[image_sets::Model],
+    digest_by_rel: &HashMap<String, SetDigestObs>,
+    stored: &HashMap<String, StoredSetFingerprint>,
+) -> Vec<ImageSetMigration> {
+    let prior_by_id: HashMap<&str, &image_sets::Model> = prior
+        .sets
+        .iter()
+        .map(|s| (s.image_set_id.as_str(), s))
+        .collect();
+    let desired_by_id: HashMap<&str, &image_sets::Model> = desired_sets
+        .iter()
+        .map(|s| (s.image_set_id.as_str(), s))
+        .collect();
+    let prior_ids: HashSet<&str> = prior.sets.iter().map(|s| s.image_set_id.as_str()).collect();
+    let desired_ids: HashSet<&str> = desired_sets.iter().map(|s| s.image_set_id.as_str()).collect();
+    let removed: Vec<&image_sets::Model> = prior
+        .sets
+        .iter()
+        .filter(|s| !desired_ids.contains(s.image_set_id.as_str()))
+        .collect();
+    let added: Vec<&image_sets::Model> = desired_sets
+        .iter()
+        .filter(|s| !prior_ids.contains(s.image_set_id.as_str()))
+        .collect();
+
+    let mut removed_by_digest: HashMap<String, Vec<&image_sets::Model>> = HashMap::new();
+    for set in removed {
+        let Some(old) = stored.get(&set.image_set_id) else {
+            continue;
+        };
+        removed_by_digest
+            .entry(old.digest.clone())
+            .or_default()
+            .push(set);
+    }
+    let mut added_by_digest: HashMap<String, Vec<&image_sets::Model>> = HashMap::new();
+    for set in added {
+        let Some(observed) = digest_by_rel.get(&set.relative_path) else {
+            continue;
+        };
+        let Some(digest) = &observed.digest else {
+            continue;
+        };
+        added_by_digest.entry(digest.clone()).or_default().push(set);
+    }
+
+    let mut migrations = Vec::new();
+    for (digest, from_sets) in removed_by_digest {
+        let Some(to_sets) = added_by_digest.get(&digest) else {
+            continue;
+        };
+        if from_sets.len() == 1 && to_sets.len() == 1 {
+            let from = from_sets[0];
+            let to = to_sets[0];
+            migrations.push(ImageSetMigration {
+                from_image_set_id: from.image_set_id.clone(),
+                from_relative_path: from.relative_path.clone(),
+                to_set: (*to).clone(),
+            });
+        }
+    }
+    migrations.retain(|migration| {
+        prior_by_id.contains_key(migration.from_image_set_id.as_str())
+            && desired_by_id.contains_key(migration.to_set.image_set_id.as_str())
+    });
+    migrations
 }
 
 type ImagesBySet<'a> = HashMap<&'a str, Vec<&'a image_set_images::Model>>;
@@ -243,6 +336,9 @@ fn diff(
     desired_sets: &[image_sets::Model],
     desired_images: &[image_set_images::Model],
     desired_unclassified: &[unclassified_resources::Model],
+    migrated_from: &HashSet<String>,
+    migrated_to: &HashSet<String>,
+    migrations: Vec<ImageSetMigration>,
 ) -> ImageSetPlan {
     let prior_sets: HashMap<&str, &image_sets::Model> = prior
         .sets
@@ -275,7 +371,10 @@ fn diff(
     ImageSetPlan {
         sets_insert: desired_sets
             .iter()
-            .filter(|s| !prior_sets.contains_key(s.image_set_id.as_str()))
+            .filter(|s| {
+                !prior_sets.contains_key(s.image_set_id.as_str())
+                    && !migrated_to.contains(&s.image_set_id)
+            })
             .cloned()
             .collect(),
         sets_update: desired_sets
@@ -290,13 +389,19 @@ fn diff(
         sets_delete: prior
             .sets
             .iter()
-            .filter(|s| !desired_set_ids.contains(s.image_set_id.as_str()))
+            .filter(|s| {
+                !desired_set_ids.contains(s.image_set_id.as_str())
+                    && !migrated_from.contains(&s.image_set_id)
+            })
             .map(|s| s.image_set_id.clone())
             .collect(),
         images_insert: {
             let mut inserts: Vec<_> = desired_images
                 .iter()
-                .filter(|i| !prior_images.contains_key(i.image_set_image_id.as_str()))
+                .filter(|i| {
+                    !prior_images.contains_key(i.image_set_image_id.as_str())
+                        && !migrated_to.contains(&i.image_set_id)
+                })
                 .cloned()
                 .collect();
             assign_append_sort_orders(&mut inserts, &prior.images);
@@ -305,7 +410,10 @@ fn diff(
         images_delete: prior
             .images
             .iter()
-            .filter(|i| !desired_image_ids.contains(i.image_set_image_id.as_str()))
+            .filter(|i| {
+                !desired_image_ids.contains(i.image_set_image_id.as_str())
+                    && !migrated_from.contains(&i.image_set_id)
+            })
             .map(|i| i.image_set_image_id.clone())
             .collect(),
         unclassified_insert: desired_unclassified
@@ -331,6 +439,8 @@ fn diff(
             .iter()
             .filter(|i| prior_images.contains_key(i.image_set_image_id.as_str()))
             .count(),
+        migrated_count: migrations.len(),
+        migrations,
         warnings: obs.warnings.clone(),
     }
 }

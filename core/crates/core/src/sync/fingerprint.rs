@@ -83,7 +83,7 @@ pub async fn prepare_content_fingerprints(
     Ok(true)
 }
 
-fn hash_file(
+pub(crate) fn hash_file(
     access: &dyn ResourceAccess,
     path: &str,
     handle: &SyncHandle,
