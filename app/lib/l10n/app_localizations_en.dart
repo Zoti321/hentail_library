@@ -3200,13 +3200,42 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mediaSubtitle =>
-      'Overview of resource status and storage, metadata writing, and Comic trash.';
+      'Overview of resource status and storage, metadata writing, Unclassified resources, and trash.';
 
   @override
   String get mediaAnalysisSection => 'Resource status and storage';
 
   @override
-  String get mediaCatalogEntryCount => 'Catalog entries';
+  String get mediaCatalogEntryCount => 'Catalog entry count';
+
+  @override
+  String get mediaObservationExplainer =>
+      'This section shows Media observation (the Check probe cache). A Library resource snapshot is written by Library sync; a successful sync is not a fresh Media check.';
+
+  @override
+  String get mediaUnclassifiedSection => 'Unclassified resource';
+
+  @override
+  String get mediaUnclassifiedTitle => 'Unclassified resources';
+
+  @override
+  String mediaUnclassifiedCaption(String rootCount, String underSetCount) {
+    return 'Library root $rootCount · under Image sets $underSetCount (excluded from Catalog entry count)';
+  }
+
+  @override
+  String get mediaUnclassifiedNoImageSetLibraries =>
+      'No Local Image set library yet.';
+
+  @override
+  String get mediaImageSetTrashSection => 'Image set trash';
+
+  @override
+  String get mediaImageSetTrashTitle => 'Image set trash';
+
+  @override
+  String get mediaImageSetTrashCaption =>
+      'Count of trashed Image sets; Media does not run cleanup or purge.';
 
   @override
   String get mediaResourceCount => 'Resources';
@@ -3270,7 +3299,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mediaLastCheckedNever => 'Not checked yet';
 
   @override
-  String get mediaObservationCached => 'Cached results — not a live scan';
+  String get mediaObservationCached =>
+      'Cached Media observation — not a live scan or Library resource snapshot';
 
   @override
   String get mediaCheckAction => 'Check';

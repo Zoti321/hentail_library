@@ -5419,7 +5419,7 @@ abstract class AppLocalizations {
   /// No description provided for @mediaSubtitle.
   ///
   /// In zh, this message translates to:
-  /// **'查看资源状态与存储、元数据写入与回收站概况。'**
+  /// **'查看资源状态与存储、元数据写入、Unclassified resource 与回收站概况。'**
   String get mediaSubtitle;
 
   /// No description provided for @mediaAnalysisSection.
@@ -5431,8 +5431,56 @@ abstract class AppLocalizations {
   /// No description provided for @mediaCatalogEntryCount.
   ///
   /// In zh, this message translates to:
-  /// **'目录条目'**
+  /// **'Catalog entry count'**
   String get mediaCatalogEntryCount;
+
+  /// No description provided for @mediaObservationExplainer.
+  ///
+  /// In zh, this message translates to:
+  /// **'此处为 Media observation（显式 Check 的探测缓存）。Library resource snapshot 由 Library sync 写入，同步成功不等于已完成 Media 检查。'**
+  String get mediaObservationExplainer;
+
+  /// No description provided for @mediaUnclassifiedSection.
+  ///
+  /// In zh, this message translates to:
+  /// **'Unclassified resource'**
+  String get mediaUnclassifiedSection;
+
+  /// No description provided for @mediaUnclassifiedTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'未分类资源'**
+  String get mediaUnclassifiedTitle;
+
+  /// No description provided for @mediaUnclassifiedCaption.
+  ///
+  /// In zh, this message translates to:
+  /// **'库根 {rootCount} · Image set 下 {underSetCount}（不计入 Catalog entry count）'**
+  String mediaUnclassifiedCaption(String rootCount, String underSetCount);
+
+  /// No description provided for @mediaUnclassifiedNoImageSetLibraries.
+  ///
+  /// In zh, this message translates to:
+  /// **'当前没有 Local Image set library。'**
+  String get mediaUnclassifiedNoImageSetLibraries;
+
+  /// No description provided for @mediaImageSetTrashSection.
+  ///
+  /// In zh, this message translates to:
+  /// **'Image set trash'**
+  String get mediaImageSetTrashSection;
+
+  /// No description provided for @mediaImageSetTrashTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'图集回收站'**
+  String get mediaImageSetTrashTitle;
+
+  /// No description provided for @mediaImageSetTrashCaption.
+  ///
+  /// In zh, this message translates to:
+  /// **'已 trash 的 Image set 数量；清理/purge 不由 Media 执行。'**
+  String get mediaImageSetTrashCaption;
 
   /// No description provided for @mediaResourceCount.
   ///
@@ -5527,7 +5575,7 @@ abstract class AppLocalizations {
   /// No description provided for @mediaObservationCached.
   ///
   /// In zh, this message translates to:
-  /// **'缓存结果，非实时扫描'**
+  /// **'缓存的 Media observation — 非实时扫描，也非 Library resource snapshot'**
   String get mediaObservationCached;
 
   /// No description provided for @mediaCheckAction.

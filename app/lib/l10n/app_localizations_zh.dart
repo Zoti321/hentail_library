@@ -3042,13 +3042,42 @@ class AppLocalizationsZh extends AppLocalizations {
   String get mediaTitle => '媒体';
 
   @override
-  String get mediaSubtitle => '查看资源状态与存储、元数据写入与回收站概况。';
+  String get mediaSubtitle => '查看资源状态与存储、元数据写入、Unclassified resource 与回收站概况。';
 
   @override
   String get mediaAnalysisSection => '资源状态与存储';
 
   @override
-  String get mediaCatalogEntryCount => '目录条目';
+  String get mediaCatalogEntryCount => 'Catalog entry count';
+
+  @override
+  String get mediaObservationExplainer =>
+      '此处为 Media observation（显式 Check 的探测缓存）。Library resource snapshot 由 Library sync 写入，同步成功不等于已完成 Media 检查。';
+
+  @override
+  String get mediaUnclassifiedSection => 'Unclassified resource';
+
+  @override
+  String get mediaUnclassifiedTitle => '未分类资源';
+
+  @override
+  String mediaUnclassifiedCaption(String rootCount, String underSetCount) {
+    return '库根 $rootCount · Image set 下 $underSetCount（不计入 Catalog entry count）';
+  }
+
+  @override
+  String get mediaUnclassifiedNoImageSetLibraries =>
+      '当前没有 Local Image set library。';
+
+  @override
+  String get mediaImageSetTrashSection => 'Image set trash';
+
+  @override
+  String get mediaImageSetTrashTitle => '图集回收站';
+
+  @override
+  String get mediaImageSetTrashCaption =>
+      '已 trash 的 Image set 数量；清理/purge 不由 Media 执行。';
 
   @override
   String get mediaResourceCount => '资源';
@@ -3110,7 +3139,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get mediaLastCheckedNever => '尚未检查';
 
   @override
-  String get mediaObservationCached => '缓存结果，非实时扫描';
+  String get mediaObservationCached =>
+      '缓存的 Media observation — 非实时扫描，也非 Library resource snapshot';
 
   @override
   String get mediaCheckAction => '检查';

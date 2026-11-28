@@ -24,11 +24,14 @@ import 'package:hentai_library/features/image_set_library/application/update_ima
 import 'package:hentai_library/features/image_set_library/application/update_image_set_name_use_case.dart';
 import 'package:hentai_library/features/image_set_library/domain/image_set_reader_entry.dart';
 import 'package:hentai_library/shared/presentation/providers/domain_event_bus_providers.dart';
+import 'package:hentai_library/features/image_set_library/infrastructure/adapters/image_set_trash_frb_adapter.dart';
+import 'package:hentai_library/features/image_set_library/infrastructure/adapters/unclassified_resources_frb_adapter.dart';
 import 'package:hentai_library/features/image_set_library/infrastructure/repositories/image_set_browse_preferences_repository_impl.dart';
 import 'package:hentai_library/features/image_set_library/infrastructure/repositories/image_set_repository_impl.dart';
 import 'package:hentai_library/features/image_set_library/presentation/providers/image_set_browse_providers.dart';
 import 'package:hentai_library/features/image_set_library/presentation/providers/image_set_cover_providers.dart';
 import 'package:hentai_library/features/image_set_library/presentation/providers/image_set_library_providers.dart';
+import 'package:hentai_library/features/image_set_library/presentation/providers/image_set_media_summary_providers.dart';
 import 'package:hentai_library/features/library_admin/public.dart';
 import 'package:hentai_library/shared/presentation/providers/app_navigator_provider.dart';
 import 'package:riverpod/misc.dart' show Override;
@@ -76,6 +79,10 @@ List<Override> imageSetLibraryOverrides() {
   final SetImageSetResourceMutationUseCase setResourceMutation =
       SetImageSetResourceMutationUseCase(repository);
   return <Override>[
+    unclassifiedResourcesPortProvider.overrideWithValue(
+      const UnclassifiedResourcesFrbAdapter(),
+    ),
+    imageSetTrashPortProvider.overrideWithValue(const ImageSetTrashFrbAdapter()),
     imageSetListQueryProvider.overrideWithValue(loadSets.call),
     imageSetCatalogPageQueryProvider.overrideWithValue(loadCatalogPage.call),
     imageSetBrowsePreferencesRepositoryProvider.overrideWithValue(

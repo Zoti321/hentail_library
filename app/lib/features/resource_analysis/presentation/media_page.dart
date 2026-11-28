@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hentai_library/design-system/design_system.dart';
 import 'package:hentai_library/features/app_settings/public.dart';
 import 'package:hentai_library/features/comic_trash/public.dart';
+import 'package:hentai_library/features/image_set_library/public.dart';
 import 'package:hentai_library/features/library_admin/public/providers.dart';
 import 'package:hentai_library/features/resource_metadata/public/contracts.dart';
 import 'package:hentai_library/features/resource_metadata/public/providers.dart';
@@ -134,7 +135,11 @@ class _MediaPageState extends ConsumerState<MediaPage>
                   SizedBox(height: theme.spacing.xl + theme.spacing.sm),
                   const _LibraryWritingSettings(),
                   SizedBox(height: theme.spacing.xl + theme.spacing.sm),
+                  const UnclassifiedMediaSummary(),
+                  SizedBox(height: theme.spacing.xl + theme.spacing.sm),
                   const ComicTrashMediaSummary(),
+                  SizedBox(height: theme.spacing.xl + theme.spacing.sm),
+                  const ImageSetTrashMediaSummary(),
                 ]),
               ),
             ),

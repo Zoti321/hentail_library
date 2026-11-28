@@ -1552,9 +1552,27 @@
   "authorDetailInvalidProfileUrl": "Creative platform links must be a profile page URL",
   "authorDetailOpenLinkFailed": "Could not open the link",
   "mediaTitle": "Media",
-  "mediaSubtitle": "Overview of resource status and storage, metadata writing, and Comic trash.",
+  "mediaSubtitle": "Overview of resource status and storage, metadata writing, Unclassified resources, and trash.",
   "mediaAnalysisSection": "Resource status and storage",
-  "mediaCatalogEntryCount": "Catalog entries",
+  "mediaCatalogEntryCount": "Catalog entry count",
+  "mediaObservationExplainer": "This section shows Media observation (the Check probe cache). A Library resource snapshot is written by Library sync; a successful sync is not a fresh Media check.",
+  "mediaUnclassifiedSection": "Unclassified resource",
+  "mediaUnclassifiedTitle": "Unclassified resources",
+  "mediaUnclassifiedCaption": "Library root {rootCount} · under Image sets {underSetCount} (excluded from Catalog entry count)",
+  "@mediaUnclassifiedCaption": {
+    "placeholders": {
+      "rootCount": {
+        "type": "String"
+      },
+      "underSetCount": {
+        "type": "String"
+      }
+    }
+  },
+  "mediaUnclassifiedNoImageSetLibraries": "No Local Image set library yet.",
+  "mediaImageSetTrashSection": "Image set trash",
+  "mediaImageSetTrashTitle": "Image set trash",
+  "mediaImageSetTrashCaption": "Count of trashed Image sets; Media does not run cleanup or purge.",
   "mediaResourceCount": "Resources",
   "mediaFileCount": "Files",
   "mediaImagePageCount": "Image pages",
@@ -1634,7 +1652,7 @@
     }
   },
   "mediaLastCheckedNever": "Not checked yet",
-  "mediaObservationCached": "Cached results — not a live scan",
+  "mediaObservationCached": "Cached Media observation — not a live scan or Library resource snapshot",
   "mediaCheckAction": "Check",
   "mediaReconciliationSection": "Reconciliation",
   "mediaFindingUnchecked": "Unchecked",

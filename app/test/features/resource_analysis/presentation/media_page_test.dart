@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:hentai_library/composition/overrides/domain_event_bus_overrides.dart';
 import 'package:hentai_library/features/comic_trash/public.dart';
+import 'package:hentai_library/features/image_set_library/public.dart';
 import 'package:hentai_library/features/resource_analysis/public/providers.dart';
 import 'package:hentai_library/features/resource_analysis/public/widgets.dart';
 import 'package:hentai_library/features/resource_metadata/public/providers.dart';
@@ -31,6 +32,24 @@ class _TrashRepo implements ComicTrashRepository {
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _UnclassifiedPort implements UnclassifiedResourcesPort {
+  @override
+  Future<UnclassifiedResourcesSummary> summarize({
+    required String libraryId,
+  }) async => UnclassifiedResourcesSummary(
+    libraryId: libraryId,
+    total: 0,
+    rootCount: 0,
+    underSetCount: 0,
+  );
+}
+
+class _ImageSetTrashPort implements ImageSetTrashPort {
+  @override
+  Future<TrashedImageSetCounts> countTrashed() async =>
+      (total: 0, local: 0, remote: 0);
 }
 
 class _Navigator implements AppNavigator {
@@ -90,6 +109,8 @@ Future<void> _pump(
       writebackGatewayProvider.overrideWithValue(gateway),
       observationGatewayProvider.overrideWithValue(ObservationTestGateway()),
       comicTrashRepositoryProvider.overrideWithValue(_TrashRepo()),
+      unclassifiedResourcesPortProvider.overrideWithValue(_UnclassifiedPort()),
+      imageSetTrashPortProvider.overrideWithValue(_ImageSetTrashPort()),
       appNavigatorProvider.overrideWithValue(_Navigator()),
       librariesProvider.overrideWith(_Libraries.new),
       settingsProvider.overrideWith(() => FakeSettingsNotifier()),

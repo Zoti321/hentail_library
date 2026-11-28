@@ -270,6 +270,13 @@ class _AnalysisBody extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
+          l10n.mediaObservationExplainer,
+          style: theme.typeScale.bodySmall.copyWith(
+            color: scheme.onSurfaceVariant,
+          ),
+        ),
+        SizedBox(height: theme.spacing.sm),
+        Text(
           overview.lastCheckedAt == null
               ? l10n.mediaLastCheckedNever
               : l10n.mediaLastChecked(lastCheckedLabel!),

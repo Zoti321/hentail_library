@@ -11,3 +11,7 @@ export 'package:hentai_library/features/image_set_library/domain/image_set_reade
 export 'package:hentai_library/features/image_set_library/domain/image_set_repository.dart';
 export 'package:hentai_library/features/image_set_library/domain/image_set_submission.dart';
 export 'package:hentai_library/features/image_set_library/domain/image_set_sync_outcome.dart';
+export 'package:hentai_library/features/image_set_library/domain/image_set_trash_counts.dart';
+export 'package:hentai_library/features/image_set_library/domain/image_set_trash_port.dart';
+export 'package:hentai_library/features/image_set_library/domain/unclassified_resources.dart';
+export 'package:hentai_library/features/image_set_library/domain/unclassified_resources_port.dart';

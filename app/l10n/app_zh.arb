@@ -1568,9 +1568,27 @@
   "authorDetailInvalidProfileUrl": "创作平台链接须为主页资料页地址",
   "authorDetailOpenLinkFailed": "无法打开链接",
   "mediaTitle": "媒体",
-  "mediaSubtitle": "查看资源状态与存储、元数据写入与回收站概况。",
+  "mediaSubtitle": "查看资源状态与存储、元数据写入、Unclassified resource 与回收站概况。",
   "mediaAnalysisSection": "资源状态与存储",
-  "mediaCatalogEntryCount": "目录条目",
+  "mediaCatalogEntryCount": "Catalog entry count",
+  "mediaObservationExplainer": "此处为 Media observation（显式 Check 的探测缓存）。Library resource snapshot 由 Library sync 写入，同步成功不等于已完成 Media 检查。",
+  "mediaUnclassifiedSection": "Unclassified resource",
+  "mediaUnclassifiedTitle": "未分类资源",
+  "mediaUnclassifiedCaption": "库根 {rootCount} · Image set 下 {underSetCount}（不计入 Catalog entry count）",
+  "@mediaUnclassifiedCaption": {
+    "placeholders": {
+      "rootCount": {
+        "type": "String"
+      },
+      "underSetCount": {
+        "type": "String"
+      }
+    }
+  },
+  "mediaUnclassifiedNoImageSetLibraries": "当前没有 Local Image set library。",
+  "mediaImageSetTrashSection": "Image set trash",
+  "mediaImageSetTrashTitle": "图集回收站",
+  "mediaImageSetTrashCaption": "已 trash 的 Image set 数量；清理/purge 不由 Media 执行。",
   "mediaResourceCount": "资源",
   "mediaFileCount": "文件",
   "mediaImagePageCount": "图像页",
@@ -1650,7 +1668,7 @@
     }
   },
   "mediaLastCheckedNever": "尚未检查",
-  "mediaObservationCached": "缓存结果，非实时扫描",
+  "mediaObservationCached": "缓存的 Media observation — 非实时扫描，也非 Library resource snapshot",
   "mediaCheckAction": "检查",
   "mediaReconciliationSection": "对账",
   "mediaFindingUnchecked": "未检查",

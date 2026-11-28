@@ -4,6 +4,7 @@ import 'package:hentai_library/composition/overrides/domain_event_bus_overrides.
 import 'package:hentai_library/design-system/design_system.dart';
 import 'package:hentai_library/features/app_settings/public.dart';
 import 'package:hentai_library/features/comic_trash/public.dart';
+import 'package:hentai_library/features/image_set_library/public.dart';
 import 'package:hentai_library/features/library_admin/public/contracts.dart';
 import 'package:hentai_library/features/library_admin/public/providers.dart';
 import 'package:hentai_library/features/resource_analysis/domain/observation_gateway.dart';
@@ -53,6 +54,24 @@ class _TrashRepo implements ComicTrashRepository {
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _UnclassifiedPort implements UnclassifiedResourcesPort {
+  @override
+  Future<UnclassifiedResourcesSummary> summarize({
+    required String libraryId,
+  }) async => UnclassifiedResourcesSummary(
+    libraryId: libraryId,
+    total: 5,
+    rootCount: 2,
+    underSetCount: 3,
+  );
+}
+
+class _ImageSetTrashPort implements ImageSetTrashPort {
+  @override
+  Future<TrashedImageSetCounts> countTrashed() async =>
+      (total: 4, local: 4, remote: 0);
 }
 
 class _Navigator implements AppNavigator {
@@ -116,6 +135,8 @@ Future<void> _pump(
             ),
       ),
       comicTrashRepositoryProvider.overrideWithValue(_TrashRepo()),
+      unclassifiedResourcesPortProvider.overrideWithValue(_UnclassifiedPort()),
+      imageSetTrashPortProvider.overrideWithValue(_ImageSetTrashPort()),
       appNavigatorProvider.overrideWithValue(_Navigator()),
       librariesProvider.overrideWith(
         () => _Libraries(libraries ?? const <LocalLibrary>[_Libraries._localComic]),
@@ -132,14 +153,26 @@ Future<void> _pump(
 
 void main() {
   testWidgets(
-    'Media overview composes analysis, writeback, and Comic trash blocks',
+    'Media overview composes analysis, writeback, unclassified, and trash blocks',
     (WidgetTester tester) async {
-      await _pump(tester);
+      await _pump(
+        tester,
+        libraries: <LocalLibrary>[
+          _Libraries._localComic,
+          _library(
+            libraryId: 'local-images',
+            kind: 'local',
+            catalogKind: 'image_set',
+            name: '本地图集库',
+          ),
+        ],
+      );
       final AppLocalizations l10n = AppLocalizations.of(
         tester.element(find.byType(MediaPage)),
       );
 
       expect(find.text(l10n.mediaAnalysisSection), findsOneWidget);
+      expect(find.text(l10n.mediaObservationExplainer), findsOneWidget);
       expect(find.text(l10n.mediaObservationCached), findsOneWidget);
       expect(find.text(l10n.mediaCheckAction), findsOneWidget);
       expect(find.text(l10n.mediaReconciliationSection), findsOneWidget);
@@ -148,15 +181,28 @@ void main() {
 
       expect(find.text(l10n.mediaWritingOverview), findsOneWidget);
       await tester.scrollUntilVisible(
-        find.byType(WritebackSetting),
-        300,
+        find.text(l10n.mediaLibrarySettings),
+        400,
         scrollable: find.byType(Scrollable).first,
       );
-      expect(find.byType(WritebackSetting), findsOneWidget);
+
+      await tester.scrollUntilVisible(
+        find.text(l10n.mediaUnclassifiedSection),
+        400,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(find.byType(UnclassifiedMediaSummary), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(UnclassifiedMediaSummary),
+          matching: find.text('5'),
+        ),
+        findsOneWidget,
+      );
 
       await tester.scrollUntilVisible(
         find.byType(ComicTrashMediaSummary),
-        300,
+        400,
         scrollable: find.byType(Scrollable).first,
       );
       expect(find.byType(ComicTrashMediaSummary), findsOneWidget);
@@ -164,6 +210,20 @@ void main() {
         find.descendant(
           of: find.byType(ComicTrashMediaSummary),
           matching: find.text('3'),
+        ),
+        findsOneWidget,
+      );
+
+      await tester.scrollUntilVisible(
+        find.text(l10n.mediaImageSetTrashSection),
+        400,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(find.byType(ImageSetTrashMediaSummary), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(ImageSetTrashMediaSummary),
+          matching: find.text('4'),
         ),
         findsOneWidget,
       );
