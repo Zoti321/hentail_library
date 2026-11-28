@@ -6,7 +6,7 @@ use sea_orm::{
 };
 
 use crate::db::{connection, map_db_err};
-use crate::entity::{image_set_carriers, image_set_images, libraries};
+use crate::entity::{image_set_images, libraries};
 use crate::error::HentaiError;
 use crate::library::is_image_set_catalog;
 use crate::library_write::with_library_write;
@@ -31,7 +31,6 @@ pub async fn copy_images_into_image_set(
         let txn = db.begin().await.map_err(|e| map_db_err(&e))?;
         let lib = require_mutation_library(&txn, library_id).await?;
         let set = require_set(&txn, library_id, image_set_id).await?;
-        refuse_root_archive(&txn, library_id, &set.relative_path).await?;
 
         let set_dir = resolve_under_root(&lib.root_path, &set.relative_path)?;
         std::fs::create_dir_all(&set_dir).map_err(|e| {
@@ -122,7 +121,6 @@ pub async fn delete_image_set_images_on_disk(
         let txn = db.begin().await.map_err(|e| map_db_err(&e))?;
         let lib = require_mutation_library(&txn, library_id).await?;
         let set = require_set(&txn, library_id, image_set_id).await?;
-        refuse_root_archive(&txn, library_id, &set.relative_path).await?;
 
         let rows = load_set_images(&txn, library_id, image_set_id).await?;
         let by_id: HashMap<&str, &image_set_images::Model> = rows
@@ -139,6 +137,17 @@ pub async fn delete_image_set_images_on_disk(
             if row.carrier_kind != CarrierKind::Loose.as_str() || !row.member_path.is_empty() {
                 return Err(HentaiError::validation(
                     "仅支持删除散落图片；压缩包成员不支持磁盘变更".to_string(),
+                ));
+            }
+            let expected_prefix = format!("{}/", set.relative_path);
+            let Some(name) = row.carrier_relative_path.strip_prefix(&expected_prefix) else {
+                return Err(HentaiError::validation(
+                    "仅支持删除图集根目录散落图片".to_string(),
+                ));
+            };
+            if name.is_empty() || name.contains('/') {
+                return Err(HentaiError::validation(
+                    "仅支持删除图集根目录散落图片".to_string(),
                 ));
             }
             to_delete.push((*row).clone());
@@ -196,26 +205,6 @@ pub(crate) async fn require_mutation_library<C: ConnectionTrait>(
         return Err(HentaiError::validation("图集资源变更未开启".to_string()));
     }
     Ok(lib)
-}
-
-pub(crate) async fn refuse_root_archive<C: ConnectionTrait>(
-    db: &C,
-    library_id: &str,
-    relative_path: &str,
-) -> Result<(), HentaiError> {
-    let root_archive = image_set_carriers::Entity::find()
-        .filter(image_set_carriers::Column::LibraryId.eq(library_id))
-        .filter(image_set_carriers::Column::CarrierRelativePath.eq(relative_path))
-        .one(db)
-        .await
-        .map_err(|e| map_db_err(&e))?
-        .is_some();
-    if root_archive {
-        return Err(HentaiError::validation(
-            "根压缩包图集不支持资源变更".to_string(),
-        ));
-    }
-    Ok(())
 }
 
 fn validate_source_image(path: &Path) -> Result<(), HentaiError> {

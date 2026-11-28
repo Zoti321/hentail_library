@@ -6,11 +6,10 @@ use crate::error::HentaiError;
 use crate::library::is_image_set_catalog;
 use crate::library_write::with_library_write;
 
-/// Per Local Image set library opt-in gates (ADR-0064). Defaults false.
+/// Per Local Image set library opt-in gates (ADR-0064/0068). Default false.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ImageSetLibraryGatesDto {
     pub resource_mutation: bool,
-    pub managed_layout: bool,
 }
 
 pub async fn get_image_set_library_gates(
@@ -19,7 +18,6 @@ pub async fn get_image_set_library_gates(
     let lib = require_local_image_set_library(library_id).await?;
     Ok(ImageSetLibraryGatesDto {
         resource_mutation: lib.image_set_resource_mutation != 0,
-        managed_layout: lib.image_set_managed_layout != 0,
     })
 }
 
@@ -31,21 +29,6 @@ pub async fn set_image_set_resource_mutation(
         let lib = require_local_image_set_library(library_id).await?;
         let mut active: libraries::ActiveModel = lib.into();
         active.image_set_resource_mutation = Set(i32::from(enabled));
-        active.update(&connection()?).await.map_err(|e| map_db_err(&e))?;
-        crate::revision::notify_committed();
-        Ok(())
-    })
-    .await
-}
-
-pub async fn set_image_set_managed_layout(
-    library_id: &str,
-    enabled: bool,
-) -> Result<(), HentaiError> {
-    with_library_write(|| async {
-        let lib = require_local_image_set_library(library_id).await?;
-        let mut active: libraries::ActiveModel = lib.into();
-        active.image_set_managed_layout = Set(i32::from(enabled));
         active.update(&connection()?).await.map_err(|e| map_db_err(&e))?;
         crate::revision::notify_committed();
         Ok(())

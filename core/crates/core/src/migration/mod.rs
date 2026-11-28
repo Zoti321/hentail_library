@@ -41,6 +41,7 @@ mod m20261120_000038_image_set_thumbnails;
 mod m20261122_000039_catalog_search_fts;
 mod m20261123_000040_author_user_image;
 mod m20261124_000041_media_observations;
+mod m20261128_000042_unclassified_resources;
 
 pub struct Migrator;
 
@@ -88,6 +89,7 @@ impl MigratorTrait for Migrator {
             Box::new(m20261122_000039_catalog_search_fts::Migration),
             Box::new(m20261123_000040_author_user_image::Migration),
             Box::new(m20261124_000041_media_observations::Migration),
+            Box::new(m20261128_000042_unclassified_resources::Migration),
         ]
     }
 }

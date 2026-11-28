@@ -16,13 +16,11 @@ use crate::named_facet::JunctionNamedFacet;
 use crate::util::natural_sort::compare_filename_natural;
 
 use super::dto::{
-    ImageSetAuthorGroupDto, ImageSetCarrierShapeDto, ImageSetCatalogItemDto, ImageSetDto,
-    ImageSetFacetFilterDto, ImageSetFilterDto, ImageSetGroupingDto, ImageSetSortFieldDto,
-    ImageSetSortOptionDto, PagedImageSetCatalogDto,
+    ImageSetAuthorGroupDto, ImageSetCatalogItemDto, ImageSetDto, ImageSetFacetFilterDto,
+    ImageSetFilterDto, ImageSetGroupingDto, ImageSetSortFieldDto, ImageSetSortOptionDto,
+    PagedImageSetCatalogDto,
 };
 
-const ROOT_ARCHIVE_SQL: &str = "EXISTS (SELECT 1 FROM image_set_carriers k \
-     WHERE k.library_id = s.library_id AND k.carrier_relative_path = s.relative_path)";
 const AUTHOR_BOUND_SQL: &str =
     "EXISTS (SELECT 1 FROM image_set_authors ja WHERE ja.image_set_id = s.image_set_id)";
 
@@ -87,8 +85,7 @@ async fn load_items(
     let sql = format!(
         "SELECT s.image_set_id, s.library_id, s.relative_path, s.name, s.is_root, s.name_locked, \
          s.created_at, \
-         (SELECT COUNT(*) FROM image_set_images i WHERE i.image_set_id = s.image_set_id) AS image_count, \
-         {ROOT_ARCHIVE_SQL} AS root_archive \
+         (SELECT COUNT(*) FROM image_set_images i WHERE i.image_set_id = s.image_set_id) AS image_count \
          FROM image_sets s WHERE {where_clause}"
     );
     let rows = db
@@ -104,7 +101,6 @@ async fn load_items(
 
 fn item_from_row(row: &QueryResult) -> Result<ImageSetCatalogItemDto, HentaiError> {
     let get_err = |e: sea_orm::DbErr| HentaiError::db_query_failed(e.to_string(), None);
-    let root_archive: bool = row.try_get("", "root_archive").map_err(get_err)?;
     Ok(ImageSetCatalogItemDto {
         image_set: ImageSetDto {
             image_set_id: row.try_get("", "image_set_id").map_err(get_err)?,
@@ -116,11 +112,6 @@ fn item_from_row(row: &QueryResult) -> Result<ImageSetCatalogItemDto, HentaiErro
         },
         image_count: row.try_get("", "image_count").map_err(get_err)?,
         created_at: row.try_get("", "created_at").map_err(get_err)?,
-        carrier_shape: if root_archive {
-            ImageSetCarrierShapeDto::RootArchive
-        } else {
-            ImageSetCarrierShapeDto::Directory
-        },
         group_author: None,
     })
 }
@@ -156,11 +147,6 @@ fn where_clause(filter: &ImageSetFilterDto, values: &mut Vec<Value>) -> String {
             |ph| format!("{bound} AND lower(j.{name_col}) IN ({ph}))"),
             &format!("{bound})"),
         );
-    }
-    match filter.carrier_shape {
-        Some(ImageSetCarrierShapeDto::RootArchive) => parts.push(ROOT_ARCHIVE_SQL.to_string()),
-        Some(ImageSetCarrierShapeDto::Directory) => parts.push(format!("NOT {ROOT_ARCHIVE_SQL}")),
-        None => {}
     }
     if filter.require_images {
         parts.push(

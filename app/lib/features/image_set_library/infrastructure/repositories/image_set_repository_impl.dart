@@ -216,16 +216,6 @@ class ImageSetRepositoryImpl implements ImageSetRepository {
   );
 
   @override
-  Future<void> setManagedLayout(String libraryId, {required bool enabled}) =>
-      guardFrb(
-        () => rust.setImageSetManagedLayoutFrb(
-          libraryId: libraryId,
-          enabled: enabled,
-        ),
-        fallbackMessage: '设置图集托管布局失败',
-      );
-
-  @override
   Future<void> setImagesExcluded(
     String libraryId,
     String imageSetId,
@@ -376,16 +366,6 @@ class ImageSetRepositoryImpl implements ImageSetRepository {
     ),
     fallbackMessage: '删除图集磁盘图片失败',
   );
-
-  @override
-  Future<void> takeOverManagedLayout(String libraryId, String imageSetId) =>
-      guardFrb(
-        () => rust.takeOverImageSetManagedLayoutFrb(
-          libraryId: libraryId,
-          imageSetId: imageSetId,
-        ),
-        fallbackMessage: '托管布局接管失败',
-      );
 }
 
 ThumbnailPriorityDto _mapCoverPriority(ThumbnailPriority priority) {

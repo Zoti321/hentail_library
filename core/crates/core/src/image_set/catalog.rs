@@ -1,11 +1,11 @@
 use sea_orm::{ColumnTrait, EntityTrait, QueryFilter};
 
 use crate::db::{connection, map_db_err};
-use crate::entity::{image_set_images, image_sets};
+use crate::entity::{image_set_images, image_sets, unclassified_resources};
 use crate::error::HentaiError;
 use crate::util::natural_sort::compare_filename_natural;
 
-use super::dto::{ImageSetDto, ImageSetImageDto};
+use super::dto::{ImageSetDto, ImageSetImageDto, UnclassifiedResourceDto};
 
 fn image_set_image_from_row(row: image_set_images::Model) -> ImageSetImageDto {
     ImageSetImageDto {
@@ -93,4 +93,29 @@ pub async fn list_image_set_workspace_images(
         .map_err(|e| map_db_err(&e))?;
     sort_image_set_images(&mut rows);
     Ok(rows.into_iter().map(image_set_image_from_row).collect())
+}
+
+/// Unclassified resources of one library, ordered by relative path (for tests / future UI).
+pub async fn list_unclassified_resources(
+    library_id: &str,
+) -> Result<Vec<UnclassifiedResourceDto>, HentaiError> {
+    let db = connection()?;
+    let mut rows = unclassified_resources::Entity::find()
+        .filter(unclassified_resources::Column::LibraryId.eq(library_id))
+        .all(&db)
+        .await
+        .map_err(|e| map_db_err(&e))?;
+    rows.sort_by(|a, b| a.relative_path.cmp(&b.relative_path));
+    Ok(rows
+        .into_iter()
+        .map(|row| UnclassifiedResourceDto {
+            library_id: row.library_id,
+            relative_path: row.relative_path,
+            kind: row.kind,
+            observed_size: row.observed_size,
+            observed_modified_ms: row.observed_modified_ms,
+            image_set_id: row.image_set_id,
+            created_at: row.created_at,
+        })
+        .collect())
 }

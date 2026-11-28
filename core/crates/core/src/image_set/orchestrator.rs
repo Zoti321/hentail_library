@@ -2,7 +2,7 @@ use sea_orm::{ColumnTrait, DatabaseConnection, EntityTrait, QueryFilter, Transac
 
 use crate::comic::now_ms;
 use crate::db::map_db_err;
-use crate::entity::{image_set_carriers, image_set_images, image_sets};
+use crate::entity::{image_set_images, image_sets, unclassified_resources};
 use crate::error::HentaiError;
 use crate::library::{record_library_sync_failure, record_library_sync_success_in, LibraryDto};
 use crate::resource::local_access;
@@ -12,7 +12,7 @@ use crate::sync::{
 };
 
 use super::dimensions::enrich_insert_dimensions;
-use super::discovery::{observe_library, PriorCarrierStats};
+use super::discovery::observe_library;
 use super::plan::{plan_image_set_sync, ImageSetPlan, PriorCatalog};
 use super::writer::apply_image_set_plan;
 
@@ -41,17 +41,7 @@ pub(crate) async fn sync_image_set_library(
     emit(progress(SyncLibraryPhaseDto::Scanning, 0, None));
 
     let prior = load_prior(db, library_id).await?;
-    let prior_stats: PriorCarrierStats = prior
-        .carriers
-        .iter()
-        .map(|c| {
-            (
-                c.carrier_relative_path.clone(),
-                (c.observed_size, c.observed_modified_ms),
-            )
-        })
-        .collect();
-    let Some(obs) = observe_library(root, &prior_stats, handle)? else {
+    let Some(obs) = observe_library(root, handle)? else {
         return Ok(None);
     };
     let mut plan = plan_image_set_sync(library_id, &obs, &prior, now_ms());
@@ -89,6 +79,8 @@ pub(crate) async fn sync_image_set_library(
     tracing::info!(
         added = plan.images_insert.len(),
         removed = plan.images_delete.len(),
+        unclassified_upsert = plan.unclassified_insert.len(),
+        unclassified_removed = plan.unclassified_delete.len(),
         warnings = plan.warnings.len(),
         thumbnail_total,
         "image set sync write complete"
@@ -115,8 +107,8 @@ async fn load_prior(
             .all(db)
             .await
             .map_err(|e| map_db_err(&e))?,
-        carriers: image_set_carriers::Entity::find()
-            .filter(image_set_carriers::Column::LibraryId.eq(library_id))
+        unclassified: unclassified_resources::Entity::find()
+            .filter(unclassified_resources::Column::LibraryId.eq(library_id))
             .all(db)
             .await
             .map_err(|e| map_db_err(&e))?,
@@ -126,7 +118,8 @@ async fn load_prior(
 fn success_progress(plan: &ImageSetPlan) -> SyncLibraryProgressDto {
     let mut done = progress(
         SyncLibraryPhaseDto::WritingDb,
-        crate::util::usize_to_i32(plan.kept_count) + crate::util::usize_to_i32(plan.images_insert.len()),
+        crate::util::usize_to_i32(plan.kept_count)
+            + crate::util::usize_to_i32(plan.images_insert.len()),
         (!plan.warnings.is_empty()).then(|| plan.warnings.join("\n")),
     );
     done.added_count = Some(crate::util::usize_to_i32(plan.images_insert.len()));

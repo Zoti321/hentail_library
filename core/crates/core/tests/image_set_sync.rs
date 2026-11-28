@@ -1,6 +1,6 @@
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
-//! Image set discovery, persistence and manual sync (#584).
+//! Image set conformance discovery, Unclassified registration and manual sync (ADR-0068).
 
 mod common;
 
@@ -10,9 +10,10 @@ use std::path::{Path, PathBuf};
 
 use hentai_core::{
     cancel_sync, connection, create_image_set_local_library, create_sync_handle, delete_library,
-    init_db_at_path, list_image_set_images, list_image_sets, set_image_set_meta_locks,
-    sync_library, update_image_set_user_meta, HentaiError, ImageSetDto, SetImageSetMetaLocksDto,
-    SyncHandle, SyncLibraryProgressDto, SyncScanMode, UpdateImageSetUserMetaDto,
+    init_db_at_path, list_image_set_images, list_image_sets, list_unclassified_resources,
+    set_image_set_meta_locks, sync_library, update_image_set_user_meta, HentaiError, ImageSetDto,
+    SetImageSetMetaLocksDto, SyncHandle, SyncLibraryProgressDto, SyncScanMode,
+    UpdateImageSetUserMetaDto,
 };
 use sea_orm::{ConnectionTrait, DatabaseBackend, Statement};
 use tempfile::TempDir;
@@ -87,6 +88,17 @@ impl Fixture {
         })
     }
 
+    fn unclassified(&self) -> Vec<String> {
+        self.runtime.block_on(async {
+            list_unclassified_resources(&self.library_id)
+                .await
+                .expect("unclassified")
+                .into_iter()
+                .map(|row| format!("{} [{}]", row.relative_path, row.kind))
+                .collect()
+        })
+    }
+
     fn set(&self, relative_path: &str) -> ImageSetDto {
         self.runtime
             .block_on(list_image_sets(&self.library_id))
@@ -142,6 +154,7 @@ fn last_warning(events: &[SyncLibraryProgressDto]) -> Option<String> {
 fn layout_folder_and_root(root: &Path) {
     write_file(&root.join("rootonly.jpg"), b"img");
     write_file(&root.join("doc.pdf"), b"pdf");
+    write_file(&root.join("book.epub"), b"epub");
     write_file(&root.join("album1/01.jpg"), b"img");
     write_file(&root.join("album1/nested/02.png"), b"img");
     write_file(&root.join("album2/x.webp"), b"img");
@@ -149,35 +162,13 @@ fn layout_folder_and_root(root: &Path) {
 }
 
 #[test]
-fn folder_and_root_discover_sets_with_nested_flattened() {
+fn conformance_catalogues_root_loose_only_and_registers_unclassified() {
     common::with_global_db(|| {
         let fixture = Fixture::new("folder_root.sqlite");
         layout_folder_and_root(&fixture.root);
-
-        fixture.sync();
-
-        // Library-root loose images are ignored; empty first-level dirs are not sets.
-        assert_eq!(
-            fixture.catalog(),
-            vec![
-                "set \"album1\"",
-                "img album1/01.jpg #  loose",
-                "img album1/nested/02.png #  loose",
-                "set \"album2\"",
-                "img album2/x.webp #  loose",
-            ]
-        );
-    });
-}
-
-#[test]
-fn zip_and_root_archives_discover_members_by_entry_path() {
-    common::with_global_db(|| {
-        let fixture = Fixture::new("zip.sqlite");
-        common::write_cbz(&fixture.root.join("album3/pack.cbz"), 2);
         write_zip(
-            &fixture.root.join("album3/nested/deep.zip"),
-            &[("a/001.png", b"img"), ("readme.txt", b"text")],
+            &fixture.root.join("album1/pack.zip"),
+            &[("a.jpg", b"img")],
         );
         common::write_cbz(&fixture.root.join("root.zip"), 1);
 
@@ -186,43 +177,61 @@ fn zip_and_root_archives_discover_members_by_entry_path() {
         assert_eq!(
             fixture.catalog(),
             vec![
-                "set \"album3\"",
-                "img album3/nested/deep.zip # a/001.png zip",
-                "img album3/pack.cbz # 000.jpg zip",
-                "img album3/pack.cbz # 001.jpg zip",
-                "set \"root.zip\"",
-                "img root.zip # 000.jpg zip",
+                "set \"album1\"",
+                "img album1/01.jpg #  loose",
+                "set \"album2\"",
+                "img album2/x.webp #  loose",
+                "set \"empty\"",
+            ]
+        );
+        assert_eq!(
+            fixture.unclassified(),
+            vec![
+                "album1/nested/02.png [loose_image]",
+                "album1/pack.zip [zip]",
+                "root.zip [zip]",
+                "rootonly.jpg [loose_image]",
             ]
         );
     });
 }
 
 #[test]
-fn empty_root_archive_and_empty_folder_are_not_image_sets() {
+fn empty_first_level_directory_is_still_an_image_set() {
     common::with_global_db(|| {
-        let fixture = Fixture::new("empty_carriers.sqlite");
-        write_zip(&fixture.root.join("empty.zip"), &[("readme.txt", b"text")]);
-        write_file(&fixture.root.join("empty_dir/readme.txt"), b"text");
+        let fixture = Fixture::new("empty_dir.sqlite");
+        fs::create_dir_all(fixture.root.join("hollow")).expect("mkdir");
         write_file(&fixture.root.join("ignored.jpg"), b"img");
+        write_zip(&fixture.root.join("empty.zip"), &[("readme.txt", b"text")]);
 
         fixture.sync();
 
-        assert_eq!(fixture.catalog().len(), 0);
+        assert_eq!(fixture.catalog(), vec!["set \"hollow\""]);
+        assert_eq!(
+            fixture.unclassified(),
+            vec![
+                "empty.zip [zip]",
+                "ignored.jpg [loose_image]",
+            ]
+        );
     });
 }
 
 #[test]
-fn unchanged_archive_keeps_members_across_resync() {
+fn demotes_prior_nested_catalog_rows_to_unclassified() {
     common::with_global_db(|| {
-        let fixture = Fixture::new("unchanged_zip.sqlite");
-        common::write_cbz(&fixture.root.join("album3/pack.cbz"), 2);
+        let fixture = Fixture::new("demote.sqlite");
+        write_file(&fixture.root.join("album/root.jpg"), b"img");
+        write_file(&fixture.root.join("album/nested/deep.jpg"), b"img");
         fixture.sync();
-        let before = fixture.catalog();
-
-        let events = fixture.sync();
-
-        assert_eq!(fixture.catalog(), before);
-        assert_eq!(last_warning(&events), None);
+        assert_eq!(
+            fixture.catalog(),
+            vec!["set \"album\"", "img album/root.jpg #  loose"]
+        );
+        assert_eq!(
+            fixture.unclassified(),
+            vec!["album/nested/deep.jpg [loose_image]"]
+        );
     });
 }
 
@@ -240,38 +249,19 @@ fn removed_loose_image_disappears_on_next_sync() {
             fixture.catalog(),
             vec![
                 "set \"album1\"",
-                "img album1/nested/02.png #  loose",
                 "set \"album2\"",
                 "img album2/x.webp #  loose",
+                "set \"empty\"",
             ]
         );
+        assert!(fixture
+            .unclassified()
+            .contains(&"album1/nested/02.png [loose_image]".to_string()));
     });
 }
 
 #[test]
-fn unlistable_archive_keeps_prior_images_and_warns() {
-    common::with_global_db(|| {
-        let fixture = Fixture::new("bad_zip.sqlite");
-        let archive = fixture.root.join("album3/pack.cbz");
-        common::write_cbz(&archive, 2);
-        fixture.sync();
-        let before = fixture.catalog();
-
-        write_file(&archive, b"not a zip archive, size differs");
-        let events = fixture.sync();
-
-        assert_eq!(fixture.catalog(), before);
-        assert!(
-            last_warning(&events)
-                .expect("warning on success")
-                .contains("无法列出"),
-            "warning should name the unlistable archive"
-        );
-    });
-}
-
-#[test]
-fn missing_first_level_folder_removes_its_set() {
+fn missing_first_level_folder_removes_its_set_and_unclassified() {
     common::with_global_db(|| {
         let fixture = Fixture::new("missing_folder.sqlite");
         layout_folder_and_root(&fixture.root);
@@ -285,9 +275,13 @@ fn missing_first_level_folder_removes_its_set() {
             vec![
                 "set \"album1\"",
                 "img album1/01.jpg #  loose",
-                "img album1/nested/02.png #  loose",
+                "set \"empty\"",
             ]
         );
+        assert!(!fixture
+            .unclassified()
+            .iter()
+            .any(|line| line.starts_with("album2/")));
     });
 }
 
@@ -298,6 +292,7 @@ fn inaccessible_root_preserves_catalog_and_warns() {
         layout_folder_and_root(&fixture.root);
         fixture.sync();
         let before = fixture.catalog();
+        let before_unc = fixture.unclassified();
 
         let away = fixture.temp.path().join("pics_away");
         fs::rename(&fixture.root, &away).expect("hide root");
@@ -305,6 +300,7 @@ fn inaccessible_root_preserves_catalog_and_warns() {
         fs::rename(&away, &fixture.root).expect("restore root");
 
         assert_eq!(fixture.catalog(), before);
+        assert_eq!(fixture.unclassified(), before_unc);
         assert!(last_warning(&events)
             .expect("warning")
             .contains("已跳过不可读的图集库"),);
@@ -377,13 +373,11 @@ fn new_image_sets_take_basename_unlocked() {
     common::with_global_db(|| {
         let fixture = Fixture::new("name_new.sqlite");
         layout_folder_and_root(&fixture.root);
-        common::write_cbz(&fixture.root.join("root.zip"), 1);
         fixture.sync();
 
         let album = fixture.set("album1");
         assert_eq!(album.name, "album1");
         assert!(!album.name_locked);
-        assert_eq!(fixture.set("root.zip").name, "root.zip");
     });
 }
 
@@ -452,6 +446,7 @@ fn deleting_library_cascades_image_set_catalog() {
             .expect("delete");
 
         assert_eq!(fixture.catalog().len(), 0);
+        assert_eq!(fixture.unclassified().len(), 0);
     });
 }
 
@@ -503,88 +498,6 @@ fn workspace_list_honors_user_order_and_skips_excluded() {
                 .map(|i| i.name.as_str())
                 .collect::<Vec<_>>(),
             vec!["c.jpg", "a.jpg"]
-        );
-    });
-}
-
-#[test]
-fn multi_carrier_default_order_groups_by_carrier_then_member_natural() {
-    common::with_global_db(|| {
-        let fixture = Fixture::new("multi_carrier_order.sqlite");
-        // Basenames alone would order a.jpg before mid.jpg before z.jpg and shred carriers.
-        write_zip(
-            &fixture.root.join("album/early.zip"),
-            &[("z.jpg", b"z"), ("a.jpg", b"a")],
-        );
-        write_zip(
-            &fixture.root.join("album/late.zip"),
-            &[("m.jpg", b"m")],
-        );
-        write_file(&fixture.root.join("album/mid.jpg"), b"mid");
-        fixture.sync();
-        let set = fixture.set("album");
-        let images = fixture
-            .runtime
-            .block_on(list_image_set_images(&fixture.library_id, &set.image_set_id))
-            .expect("images");
-        let keys: Vec<(String, String, String)> = images
-            .iter()
-            .map(|i| {
-                (
-                    i.carrier_relative_path.clone(),
-                    i.member_path.clone(),
-                    i.name.clone(),
-                )
-            })
-            .collect();
-        assert_eq!(
-            keys,
-            vec![
-                (
-                    "album/early.zip".into(),
-                    "a.jpg".into(),
-                    "a.jpg".into(),
-                ),
-                (
-                    "album/early.zip".into(),
-                    "z.jpg".into(),
-                    "z.jpg".into(),
-                ),
-                (
-                    "album/late.zip".into(),
-                    "m.jpg".into(),
-                    "m.jpg".into(),
-                ),
-                ("album/mid.jpg".into(), String::new(), "mid.jpg".into()),
-            ]
-        );
-
-        // Resync must not rewrite existing workspace order.
-        fixture.runtime.block_on(async {
-            let db = connection().expect("db");
-            db.execute(Statement::from_string(
-                DatabaseBackend::Sqlite,
-                format!(
-                    "UPDATE image_set_images SET sort_order = 90 WHERE image_set_image_id = '{}';
-                     UPDATE image_set_images SET sort_order = 10 WHERE image_set_image_id = '{}';",
-                    images[0].image_set_image_id,
-                    images[3].image_set_image_id,
-                ),
-            ))
-            .await
-            .expect("bump orders");
-        });
-        fixture.sync();
-        let after = fixture
-            .runtime
-            .block_on(list_image_set_images(&fixture.library_id, &set.image_set_id))
-            .expect("images");
-        assert_eq!(
-            after
-                .iter()
-                .map(|i| i.name.as_str())
-                .collect::<Vec<_>>(),
-            vec!["z.jpg", "m.jpg", "mid.jpg", "a.jpg"]
         );
     });
 }
@@ -671,7 +584,7 @@ fn sync_preserves_exclude_and_appends_new_images_after_user_order() {
 }
 
 #[test]
-fn workspace_schema_has_submissions_and_library_gates() {
+fn workspace_schema_has_submissions_and_unclassified_table() {
     common::with_global_db(|| {
         let fixture = Fixture::new("workspace_schema.sqlite");
         fixture.runtime.block_on(async {
@@ -679,6 +592,7 @@ fn workspace_schema_has_submissions_and_library_gates() {
             for table in [
                 "image_set_submissions",
                 "image_set_submission_members",
+                "unclassified_resources",
             ] {
                 let rows = db
                     .query_all(Statement::from_string(
@@ -691,12 +605,20 @@ fn workspace_schema_has_submissions_and_library_gates() {
                     .expect("master");
                 assert!(!rows.is_empty(), "missing {table}");
             }
+            let carriers = db
+                .query_all(Statement::from_string(
+                    DatabaseBackend::Sqlite,
+                    "SELECT 1 FROM sqlite_master WHERE type='table' AND name='image_set_carriers'"
+                        .to_string(),
+                ))
+                .await
+                .expect("master");
+            assert!(carriers.is_empty(), "image_set_carriers must be dropped");
             let row = db
                 .query_one(Statement::from_string(
                     DatabaseBackend::Sqlite,
                     format!(
-                        "SELECT image_set_resource_mutation, image_set_managed_layout \
-                         FROM libraries WHERE library_id = '{}'",
+                        "SELECT image_set_resource_mutation FROM libraries WHERE library_id = '{}'",
                         fixture.library_id
                     ),
                 ))
@@ -706,11 +628,6 @@ fn workspace_schema_has_submissions_and_library_gates() {
             assert_eq!(
                 row.try_get::<i64>("", "image_set_resource_mutation")
                     .expect("mutation"),
-                0
-            );
-            assert_eq!(
-                row.try_get::<i64>("", "image_set_managed_layout")
-                    .expect("layout"),
                 0
             );
         });

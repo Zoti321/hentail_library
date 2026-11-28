@@ -11,7 +11,7 @@ use hentai_core::{
     create_image_set_local_library, create_local_library, create_sync_handle,
     get_image_set_library_gates, init_db_at_path, list_image_set_images,
     list_image_set_workspace_images, list_image_sets,
-    reorder_image_set_images, set_image_set_images_excluded, set_image_set_managed_layout,
+    reorder_image_set_images, set_image_set_images_excluded,
     set_image_set_resource_mutation, sync_library, HentaiErrorCode, SyncScanMode,
 };
 use tempfile::TempDir;
@@ -84,22 +84,16 @@ fn gates_default_off_and_toggle_on_local_image_set_library() {
             .block_on(get_image_set_library_gates(&fixture.library_id))
             .expect("get");
         assert!(!gates.resource_mutation);
-        assert!(!gates.managed_layout);
 
         fixture
             .runtime
             .block_on(set_image_set_resource_mutation(&fixture.library_id, true))
             .expect("mutation on");
-        fixture
-            .runtime
-            .block_on(set_image_set_managed_layout(&fixture.library_id, true))
-            .expect("layout on");
         let gates = fixture
             .runtime
             .block_on(get_image_set_library_gates(&fixture.library_id))
             .expect("get");
         assert!(gates.resource_mutation);
-        assert!(gates.managed_layout);
 
         fixture
             .runtime
@@ -110,7 +104,6 @@ fn gates_default_off_and_toggle_on_local_image_set_library() {
             .block_on(get_image_set_library_gates(&fixture.library_id))
             .expect("get");
         assert!(!gates.resource_mutation);
-        assert!(gates.managed_layout);
     });
 }
 

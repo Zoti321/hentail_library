@@ -1,4 +1,3 @@
-use std::collections::HashMap;
 use std::path::Path;
 
 use crate::error::HentaiError;
@@ -7,35 +6,46 @@ use crate::resource::{
     ResourceKind,
 };
 use crate::sync::SyncHandle;
+use crate::util::u64_to_i64;
 
-use super::archive_list::list_archive_image_members;
 use super::dto::CarrierKind;
 
-/// Prior `(size, modified_ms)` per archive carrier path; equal stat skips re-listing.
-pub(crate) type PriorCarrierStats = HashMap<String, (i64, i64)>;
-
-pub(crate) enum Listing {
-    Listed {
-        stat: (i64, i64),
-        members: Vec<String>,
-    },
-    Unchanged,
-    Unlistable,
+/// Kind string persisted on `unclassified_resources.kind`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum UnclassifiedKind {
+    LooseImage,
+    Zip,
+    Rar,
+    SevenZ,
 }
 
-pub(crate) struct CarrierObs {
-    pub relative_path: String,
-    pub kind: CarrierKind,
-    pub listing: Listing,
+impl UnclassifiedKind {
+    pub(crate) fn as_str(self) -> &'static str {
+        match self {
+            Self::LooseImage => "loose_image",
+            Self::Zip => "zip",
+            Self::Rar => "rar",
+            Self::SevenZ => "sevenz",
+        }
+    }
+
+    fn from_archive(kind: CarrierKind) -> Option<Self> {
+        match kind {
+            CarrierKind::Loose => None,
+            CarrierKind::Zip => Some(Self::Zip),
+            CarrierKind::Rar => Some(Self::Rar),
+            CarrierKind::SevenZ => Some(Self::SevenZ),
+        }
+    }
 }
 
-/// One first-level Image set (directory or root-level archive). `complete` is false when any
-/// directory under a folder set failed to list.
+/// One first-level directory Image set. `complete` is false when any directory under the set
+/// failed to list.
 pub(crate) struct SetObs {
     pub relative_path: String,
     pub complete: bool,
+    /// Loose images directly under the set root (`Set/name.ext` only).
     pub loose: Vec<String>,
-    pub carriers: Vec<CarrierObs>,
 }
 
 impl SetObs {
@@ -44,25 +54,34 @@ impl SetObs {
             relative_path: relative_path.to_string(),
             complete: true,
             loose: Vec::new(),
-            carriers: Vec::new(),
         }
     }
 }
 
+pub(crate) struct UnclassifiedObs {
+    pub relative_path: String,
+    pub kind: UnclassifiedKind,
+    pub observed_size: i64,
+    pub observed_modified_ms: i64,
+    /// First-level set directory name when the path lies under an Image set.
+    pub set_relative_path: Option<String>,
+}
+
 pub(crate) struct LibraryObs {
     pub sets: Vec<SetObs>,
+    pub unclassified: Vec<UnclassifiedObs>,
     pub warnings: Vec<String>,
 }
 
 /// `None` when the sync was cancelled mid-walk; the caller must not write.
 pub(crate) fn observe_library(
     root: &str,
-    prior: &PriorCarrierStats,
     handle: &SyncHandle,
 ) -> Result<Option<LibraryObs>, HentaiError> {
     let entries = local_access().list(root)?;
     let mut obs = LibraryObs {
         sets: Vec::new(),
+        unclassified: Vec::new(),
         warnings: Vec::new(),
     };
     for entry in &entries {
@@ -72,39 +91,36 @@ pub(crate) fn observe_library(
         match entry.kind {
             ResourceKind::Dir => {
                 let mut set = SetObs::new(&entry.name);
-                walk(
+                walk_set(
                     &entry.location,
                     &entry.name,
+                    &entry.name,
+                    true,
                     &mut set,
-                    prior,
+                    &mut obs.unclassified,
                     handle,
                     &mut obs.warnings,
                 );
                 obs.sets.push(set);
             }
             ResourceKind::File => {
-                // Library-root loose images are out of catalog. First-level archives are Image sets.
-                let path = Path::new(&entry.location);
-                if is_comic_image_extension(&extension_lower(path)) {
-                    continue;
+                if let Some(row) = classify_unclassified(entry, &entry.name, None, &mut obs.warnings)
+                {
+                    obs.unclassified.push(row);
                 }
-                let Some(kind) = CarrierKind::archive_for_path(path) else {
-                    continue;
-                };
-                let mut set = SetObs::new(&entry.name);
-                push_archive_carrier(entry, &entry.name, kind, &mut set, prior, &mut obs.warnings);
-                obs.sets.push(set);
             }
         }
     }
     Ok((!handle.is_cancelled()).then_some(obs))
 }
 
-fn walk(
+fn walk_set(
     location: &str,
+    set_relative_path: &str,
     relative_path: &str,
+    at_set_root: bool,
     set: &mut SetObs,
-    prior: &PriorCarrierStats,
+    unclassified: &mut Vec<UnclassifiedObs>,
     handle: &SyncHandle,
     warnings: &mut Vec<String>,
 ) {
@@ -113,7 +129,7 @@ fn walk(
         Err(err) => {
             set.complete = false;
             warnings.push(format!(
-                "图集目录无法完整枚举，保留已有图片: {relative_path}: {}",
+                "图集目录无法完整枚举，保留已有记录: {relative_path}: {}",
                 err.message
             ));
             return;
@@ -125,69 +141,79 @@ fn walk(
         }
         let child = format!("{relative_path}/{}", entry.name);
         match entry.kind {
-            ResourceKind::Dir => walk(&entry.location, &child, set, prior, handle, warnings),
-            ResourceKind::File => classify_file(entry, &child, set, prior, warnings),
+            ResourceKind::Dir => walk_set(
+                &entry.location,
+                set_relative_path,
+                &child,
+                false,
+                set,
+                unclassified,
+                handle,
+                warnings,
+            ),
+            ResourceKind::File if at_set_root => {
+                let path = Path::new(&entry.location);
+                if is_comic_image_extension(&extension_lower(path)) {
+                    set.loose.push(child);
+                } else if let Some(row) = classify_unclassified(
+                    entry,
+                    &child,
+                    Some(set_relative_path.to_string()),
+                    warnings,
+                ) {
+                    unclassified.push(row);
+                }
+            }
+            ResourceKind::File => {
+                if let Some(row) = classify_unclassified(
+                    entry,
+                    &child,
+                    Some(set_relative_path.to_string()),
+                    warnings,
+                ) {
+                    unclassified.push(row);
+                }
+            }
         }
     }
 }
 
-fn classify_file(
+fn classify_unclassified(
     entry: &ResourceEntry,
     relative_path: &str,
-    set: &mut SetObs,
-    prior: &PriorCarrierStats,
+    set_relative_path: Option<String>,
     warnings: &mut Vec<String>,
-) {
+) -> Option<UnclassifiedObs> {
     let path = Path::new(&entry.location);
-    if is_comic_image_extension(&extension_lower(path)) {
-        set.loose.push(relative_path.to_string());
-        return;
-    }
-    let Some(kind) = CarrierKind::archive_for_path(path) else {
-        return;
+    let kind = if is_comic_image_extension(&extension_lower(path)) {
+        UnclassifiedKind::LooseImage
+    } else {
+        let archive = CarrierKind::archive_for_path(path)?;
+        UnclassifiedKind::from_archive(archive)?
     };
-    push_archive_carrier(entry, relative_path, kind, set, prior, warnings);
-}
-
-fn push_archive_carrier(
-    entry: &ResourceEntry,
-    relative_path: &str,
-    kind: CarrierKind,
-    set: &mut SetObs,
-    prior: &PriorCarrierStats,
-    warnings: &mut Vec<String>,
-) {
-    let listing = match observe_listing(&entry.location, relative_path, kind, prior) {
-        Ok(listing) => listing,
+    let (observed_size, observed_modified_ms) = match file_stat(&entry.location) {
+        Ok(stat) => stat,
         Err(err) => {
             warnings.push(format!(
-                "图集压缩包无法列出，保留已有图片: {relative_path}: {}",
+                "未分类资源无法读取属性，已跳过: {relative_path}: {}",
                 err.message
             ));
-            Listing::Unlistable
+            return None;
         }
     };
-    set.carriers.push(CarrierObs {
+    Some(UnclassifiedObs {
         relative_path: relative_path.to_string(),
         kind,
-        listing,
-    });
+        observed_size,
+        observed_modified_ms,
+        set_relative_path,
+    })
 }
 
-fn observe_listing(
-    location: &str,
-    relative_path: &str,
-    kind: CarrierKind,
-    prior: &PriorCarrierStats,
-) -> Result<Listing, HentaiError> {
+fn file_stat(location: &str) -> Result<(i64, i64), HentaiError> {
     let stat = local_access()
         .stat(location)?
         .filter(|stat| stat.kind == ResourceKind::File)
-        .ok_or_else(|| HentaiError::validation("压缩包不存在或不是文件"))?;
-    let key = (crate::util::u64_to_i64(stat.size), stat.modified_ms);
-    if prior.get(relative_path) == Some(&key) {
-        return Ok(Listing::Unchanged);
-    }
-    let members = list_archive_image_members(Path::new(location), kind)?;
-    Ok(Listing::Listed { stat: key, members })
+        .ok_or_else(|| HentaiError::validation("文件不存在或不是文件"))?;
+    Ok((u64_to_i64(stat.size), stat.modified_ms))
 }

@@ -2,7 +2,6 @@ import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hentai_library/features/image_set_library/domain/image_set.dart';
-import 'package:hentai_library/features/image_set_library/domain/image_set_catalog_query.dart';
 import 'package:hentai_library/features/image_set_library/domain/image_set_facets.dart';
 import 'package:hentai_library/features/image_set_library/domain/image_set_library_gates.dart';
 import 'package:hentai_library/features/image_set_library/domain/image_set_facets_patch.dart';
@@ -77,8 +76,6 @@ typedef ImageSetLibraryGatesQuery =
     Future<ImageSetLibraryGates> Function(String libraryId);
 typedef ImageSetSetResourceMutationCommand =
     Future<void> Function(String libraryId, {required bool enabled});
-typedef ImageSetSetManagedLayoutCommand =
-    Future<void> Function(String libraryId, {required bool enabled});
 typedef ImageSetCopyImagesInCommand =
     Future<List<ImageSetImage>> Function(
       String libraryId,
@@ -91,8 +88,6 @@ typedef ImageSetDeleteImagesOnDiskCommand =
       String imageSetId,
       List<String> imageIds,
     );
-typedef ImageSetTakeOverManagedLayoutCommand =
-    Future<void> Function(String libraryId, String imageSetId);
 
 typedef ImageSetRouteKey = ({String libraryId, String imageSetId});
 
@@ -137,22 +132,12 @@ imageSetSetResourceMutationCommandProvider = requiredProvider(
   'imageSetSetResourceMutationCommandProvider',
 );
 
-final Provider<ImageSetSetManagedLayoutCommand>
-imageSetSetManagedLayoutCommandProvider = requiredProvider(
-  'imageSetSetManagedLayoutCommandProvider',
-);
-
 final Provider<ImageSetCopyImagesInCommand> imageSetCopyImagesInCommandProvider =
     requiredProvider('imageSetCopyImagesInCommandProvider');
 
 final Provider<ImageSetDeleteImagesOnDiskCommand>
 imageSetDeleteImagesOnDiskCommandProvider = requiredProvider(
   'imageSetDeleteImagesOnDiskCommandProvider',
-);
-
-final Provider<ImageSetTakeOverManagedLayoutCommand>
-imageSetTakeOverManagedLayoutCommandProvider = requiredProvider(
-  'imageSetTakeOverManagedLayoutCommandProvider',
 );
 
 /// 手动同步 command：复用 library_admin 扫描 run 并映射终态。

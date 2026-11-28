@@ -69,8 +69,6 @@ abstract interface class ImageSetRepository {
 
   Future<void> setResourceMutation(String libraryId, {required bool enabled});
 
-  Future<void> setManagedLayout(String libraryId, {required bool enabled});
-
   Future<void> setImagesExcluded(
     String libraryId,
     String imageSetId,
@@ -132,6 +130,4 @@ abstract interface class ImageSetRepository {
     String imageSetId,
     List<String> imageIds,
   );
-
-  Future<void> takeOverManagedLayout(String libraryId, String imageSetId);
 }

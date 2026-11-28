@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hentai_library/features/image_set_library/domain/image_set.dart';
-import 'package:hentai_library/features/image_set_library/domain/image_set_catalog_query.dart';
 import 'package:hentai_library/features/image_set_library/domain/image_set_library_gates.dart';
 import 'package:hentai_library/features/image_set_library/domain/image_set_facets.dart';
 import 'package:hentai_library/features/image_set_library/domain/image_set_image.dart';
@@ -15,7 +14,6 @@ import 'package:hentai_library/features/image_set_library/presentation/providers
 import 'package:hentai_library/design-system/design_system.dart';
 import 'package:hentai_library/shared/domain/models/enums.dart';
 import 'package:hentai_library/features/image_set_library/presentation/views/image_set_detail_page.dart';
-import 'package:hentai_library/features/image_set_library/presentation/views/image_set_image_tile.dart';
 import 'package:hentai_library/features/library_admin/public.dart';
 import 'package:riverpod/misc.dart' show Override;
 
@@ -96,7 +94,6 @@ class _Probe {
       <({String submissionId, List<String> ids})>[];
   ImageSetLibraryGates gates = const ImageSetLibraryGates(
     resourceMutation: false,
-    managedLayout: false,
   );
 }
 
@@ -167,9 +164,6 @@ List<Override> _overrides(
     imageSetCopyImagesInCommandProvider.overrideWithValue(
       (_, __, ___) async => const <ImageSetImage>[],
     ),
-    imageSetTakeOverManagedLayoutCommandProvider.overrideWithValue(
-      (_, __) async {},
-    ),
     imageSetSubmissionsQueryProvider.overrideWithValue(
       (String libraryId, String imageSetId) async => probe.submissions,
     ),
@@ -212,14 +206,12 @@ Future<void> _pumpDetail(
   WidgetTester tester, {
   required List<Override> overrides,
   ImageSet imageSet = _alpha,
-  ImageSetCarrierShape carrierShape = ImageSetCarrierShape.directory,
 }) => pumpLocalizedApp(
   tester,
   overrides: overrides,
   home: ImageSetDetailPage(
     libraryId: imageSet.libraryId,
     imageSet: imageSet,
-    carrierShape: carrierShape,
   ),
 );
 
@@ -399,26 +391,6 @@ void main() {
     expect(find.text('新建'), findsNothing);
   });
 
-  testWidgets('root archive shows unsupported copy when mutation enabled', (
-    WidgetTester tester,
-  ) async {
-    final _Probe probe = _Probe()
-      ..gates = const ImageSetLibraryGates(
-        resourceMutation: true,
-        managedLayout: false,
-      );
-    await _pumpDetail(
-      tester,
-      overrides: _overrides(probe),
-      carrierShape: ImageSetCarrierShape.rootArchive,
-    );
-    await tester.pumpAndSettle();
-
-    expect(find.text('根目录压缩包图集不支持资源变更。'), findsOneWidget);
-    expect(find.byKey(const Key('imageSetDetailAdd')), findsNothing);
-    expect(find.text('复制图片入库'), findsNothing);
-  });
-
   testWidgets('button pager pages grid and Reader uses workspace index', (
     WidgetTester tester,
   ) async {
@@ -485,10 +457,7 @@ void main() {
     WidgetTester tester,
   ) async {
     final _Probe probe = _Probe()
-      ..gates = const ImageSetLibraryGates(
-        resourceMutation: true,
-        managedLayout: false,
-      );
+      ..gates = const ImageSetLibraryGates(resourceMutation: true);
     await _pumpDetail(tester, overrides: _overrides(probe));
     await tester.pumpAndSettle();
 
@@ -514,10 +483,7 @@ void main() {
     WidgetTester tester,
   ) async {
     final _Probe probe = _Probe()
-      ..gates = const ImageSetLibraryGates(
-        resourceMutation: true,
-        managedLayout: false,
-      );
+      ..gates = const ImageSetLibraryGates(resourceMutation: true);
     await _pumpDetail(
       tester,
       overrides: _overrides(

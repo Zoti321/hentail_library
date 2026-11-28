@@ -157,7 +157,6 @@ List<Override> _overrides(_Probe probe, {LibrarySyncState sync = _idle}) {
                   imageSet: set,
                   imageCount: set.imageSetId == 'a' ? 2 : 0,
                   createdAt: 0,
-                  carrierShape: ImageSetCarrierShape.directory,
                 ),
               )
               .toList(),
@@ -187,10 +186,7 @@ List<Override> _overrides(_Probe probe, {LibrarySyncState sync = _idle}) {
           const <ImageSetSubmission>[],
     ),
     imageSetLibraryGatesQueryProvider.overrideWithValue(
-      (_) async => const ImageSetLibraryGates(
-        resourceMutation: false,
-        managedLayout: false,
-      ),
+      (_) async => const ImageSetLibraryGates(resourceMutation: false),
     ),
     imageSetFacetsQueryProvider.overrideWithValue(
       (String imageSetId) async => ImageSetFacets.empty,

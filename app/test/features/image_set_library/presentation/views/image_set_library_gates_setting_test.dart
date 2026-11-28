@@ -9,19 +9,14 @@ import '../../../../support/pump_localized_app.dart';
 
 class _GatesProbe {
   bool? lastMutation;
-  bool? lastManaged;
 
   Future<void> setMutation(String libraryId, {required bool enabled}) async {
     lastMutation = enabled;
   }
-
-  Future<void> setManaged(String libraryId, {required bool enabled}) async {
-    lastManaged = enabled;
-  }
 }
 
 void main() {
-  testWidgets('toggles resource mutation and managed layout via commands', (
+  testWidgets('toggles resource mutation via command', (
     WidgetTester tester,
   ) async {
     final _GatesProbe probe = _GatesProbe();
@@ -31,14 +26,10 @@ void main() {
         imageSetLibraryGatesQueryProvider.overrideWithValue(
           (_) async => const ImageSetLibraryGates(
             resourceMutation: false,
-            managedLayout: false,
           ),
         ),
         imageSetSetResourceMutationCommandProvider.overrideWithValue(
           probe.setMutation,
-        ),
-        imageSetSetManagedLayoutCommandProvider.overrideWithValue(
-          probe.setManaged,
         ),
       ],
       home: const Scaffold(
@@ -48,14 +39,10 @@ void main() {
     await tester.pumpAndSettle();
 
     final Finder switches = find.byType(Switch);
-    expect(switches, findsNWidgets(2));
+    expect(switches, findsOneWidget);
 
     await tester.tap(switches.at(0));
     await tester.pumpAndSettle();
     expect(probe.lastMutation, isTrue);
-
-    await tester.tap(switches.at(1));
-    await tester.pumpAndSettle();
-    expect(probe.lastManaged, isTrue);
   });
 }

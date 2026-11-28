@@ -201,11 +201,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  ImageSetCarrierShapeDto dco_decode_box_autoadd_image_set_carrier_shape_dto(
-    dynamic raw,
-  );
-
-  @protected
   ImageSetCoverDto dco_decode_box_autoadd_image_set_cover_dto(dynamic raw);
 
   @protected
@@ -371,9 +366,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   ImageSetAuthorGroupDto dco_decode_image_set_author_group_dto(dynamic raw);
-
-  @protected
-  ImageSetCarrierShapeDto dco_decode_image_set_carrier_shape_dto(dynamic raw);
 
   @protected
   ImageSetCatalogItemDto dco_decode_image_set_catalog_item_dto(dynamic raw);
@@ -664,10 +656,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ImageSetAuthorGroupDto? dco_decode_opt_box_autoadd_image_set_author_group_dto(
     dynamic raw,
   );
-
-  @protected
-  ImageSetCarrierShapeDto?
-  dco_decode_opt_box_autoadd_image_set_carrier_shape_dto(dynamic raw);
 
   @protected
   ImageSetCoverDto? dco_decode_opt_box_autoadd_image_set_cover_dto(dynamic raw);
@@ -1158,11 +1146,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  ImageSetCarrierShapeDto sse_decode_box_autoadd_image_set_carrier_shape_dto(
-    SseDeserializer deserializer,
-  );
-
-  @protected
   ImageSetCoverDto sse_decode_box_autoadd_image_set_cover_dto(
     SseDeserializer deserializer,
   );
@@ -1376,11 +1359,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   ImageSetAuthorGroupDto sse_decode_image_set_author_group_dto(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  ImageSetCarrierShapeDto sse_decode_image_set_carrier_shape_dto(
     SseDeserializer deserializer,
   );
 
@@ -1743,12 +1721,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   ImageSetAuthorGroupDto? sse_decode_opt_box_autoadd_image_set_author_group_dto(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  ImageSetCarrierShapeDto?
-  sse_decode_opt_box_autoadd_image_set_carrier_shape_dto(
     SseDeserializer deserializer,
   );
 
@@ -2365,12 +2337,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  void sse_encode_box_autoadd_image_set_carrier_shape_dto(
-    ImageSetCarrierShapeDto self,
-    SseSerializer serializer,
-  );
-
-  @protected
   void sse_encode_box_autoadd_image_set_cover_dto(
     ImageSetCoverDto self,
     SseSerializer serializer,
@@ -2634,12 +2600,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_image_set_author_group_dto(
     ImageSetAuthorGroupDto self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_image_set_carrier_shape_dto(
-    ImageSetCarrierShapeDto self,
     SseSerializer serializer,
   );
 
@@ -3105,12 +3065,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_opt_box_autoadd_image_set_author_group_dto(
     ImageSetAuthorGroupDto? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_image_set_carrier_shape_dto(
-    ImageSetCarrierShapeDto? self,
     SseSerializer serializer,
   );
 
