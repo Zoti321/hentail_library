@@ -19,12 +19,14 @@ class PathCompareBlock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final TextTheme textTheme = Theme.of(context).textTheme;
-    final M3EColorScheme scheme = M3ETheme.of(context).colorScheme;
-    final TextStyle pathStyle = (textTheme.bodyMedium ?? const TextStyle())
-        .copyWith(color: scheme.onSurface);
-    final TextStyle labelStyle = (textTheme.labelSmall ?? const TextStyle())
-        .copyWith(color: scheme.onSurfaceVariant);
+    final M3EThemeData theme = M3ETheme.of(context);
+    final M3EColorScheme scheme = theme.colorScheme;
+    final TextStyle pathStyle = theme.typeScale.bodyMedium.copyWith(
+      color: scheme.onSurface,
+    );
+    final TextStyle labelStyle = theme.typeScale.labelSmall.copyWith(
+      color: scheme.onSurfaceVariant,
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -33,7 +35,7 @@ class PathCompareBlock extends StatelessWidget {
           Text(fromLabel!, style: labelStyle)
         else
           const SizedBox.shrink(),
-        Text(fromPath, style: pathStyle, maxLines: 2, overflow: TextOverflow.ellipsis),
+        SelectableText(fromPath, style: pathStyle, maxLines: 2),
         Padding(
           padding: const EdgeInsets.symmetric(vertical: 4),
           child: Icon(
@@ -46,7 +48,7 @@ class PathCompareBlock extends StatelessWidget {
           Text(toLabel!, style: labelStyle)
         else
           const SizedBox.shrink(),
-        Text(toPath, style: pathStyle, maxLines: 2, overflow: TextOverflow.ellipsis),
+        SelectableText(toPath, style: pathStyle, maxLines: 2),
       ],
     );
   }

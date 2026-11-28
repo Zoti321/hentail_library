@@ -13,6 +13,7 @@ import 'package:hentai_library/features/library_admin/presentation/views/sync_pl
 import 'package:hentai_library/features/library_admin/public/providers/library_admin_state_providers.dart';
 import 'package:hentai_library/shared/application/errors/error_message.dart';
 import 'package:hentai_library/shared/ui/l10n/app_localizations_x.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
 
 /// Preview comic sync plan, gate ambiguous pairs, then start Library sync.
 ///
@@ -38,27 +39,30 @@ Future<void> reviewSyncPlanAndScan({
   }
 
   unawaited(
-    showDialog<void>(
-      context: context,
+    LabDialogPresenter.showBasic<void>(
+      context,
       barrierDismissible: false,
-      builder: (BuildContext dialogContext) {
-        return PopScope(
-          canPop: false,
-          child: AlertDialog(
-            content: Row(
-              children: <Widget>[
-                const SizedBox(
-                  width: 24,
-                  height: 24,
-                  child: CircularProgressIndicator(strokeWidth: 2),
+      dialog: PopScope(
+        canPop: false,
+        child: M3EDialog(
+          title: context.l10n.syncPlanReviewTitle,
+          content: Row(
+            children: <Widget>[
+              const SizedBox(
+                width: 24,
+                height: 24,
+                child: M3EProgressIndicator.circular(
+                  size: 24,
+                  strokeWidth: 2,
+                  showTrack: false,
                 ),
-                const SizedBox(width: 16),
-                Expanded(child: Text(dialogContext.l10n.syncPlanReviewLoading)),
-              ],
-            ),
+              ),
+              const SizedBox(width: 16),
+              Expanded(child: Text(context.l10n.syncPlanReviewLoading)),
+            ],
           ),
-        );
-      },
+        ),
+      ),
     ),
   );
 
@@ -74,7 +78,8 @@ Future<void> reviewSyncPlanAndScan({
   if (!context.mounted) {
     return;
   }
-  Navigator.of(context, rootNavigator: true).pop();
+  // LabDialogPresenter pushes with rootNavigator: false.
+  Navigator.of(context, rootNavigator: false).pop();
 
   if (previewError != null) {
     if (context.mounted) {

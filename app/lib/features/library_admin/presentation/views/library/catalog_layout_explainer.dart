@@ -137,7 +137,6 @@ class _KindSection extends StatelessWidget {
             SelectableText(
               exampleBody,
               style: textTheme.bodySmall?.copyWith(
-                fontFamily: 'monospace',
                 color: scheme.onSurface,
               ),
             ),
