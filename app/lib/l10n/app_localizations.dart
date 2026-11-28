@@ -2348,6 +2348,150 @@ abstract class AppLocalizations {
   /// **'深度扫描'**
   String get libraryDeepScan;
 
+  /// No description provided for @syncPlanReviewTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'同步计划审阅'**
+  String get syncPlanReviewTitle;
+
+  /// No description provided for @syncPlanReviewIntro.
+  ///
+  /// In zh, this message translates to:
+  /// **'确认将要发生的新增、移除与路径迁移。存在歧义配对时，须先确认或拒绝，再开始同步。'**
+  String get syncPlanReviewIntro;
+
+  /// No description provided for @syncPlanReviewLoading.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在生成同步计划…'**
+  String get syncPlanReviewLoading;
+
+  /// No description provided for @syncPlanReviewAdds.
+  ///
+  /// In zh, this message translates to:
+  /// **'新增'**
+  String get syncPlanReviewAdds;
+
+  /// No description provided for @syncPlanReviewRemoves.
+  ///
+  /// In zh, this message translates to:
+  /// **'移除'**
+  String get syncPlanReviewRemoves;
+
+  /// No description provided for @syncPlanReviewEligibleMigrations.
+  ///
+  /// In zh, this message translates to:
+  /// **'自动迁移'**
+  String get syncPlanReviewEligibleMigrations;
+
+  /// No description provided for @syncPlanReviewConfirmedMigrations.
+  ///
+  /// In zh, this message translates to:
+  /// **'已确认迁移'**
+  String get syncPlanReviewConfirmedMigrations;
+
+  /// No description provided for @syncPlanReviewPendingAmbiguous.
+  ///
+  /// In zh, this message translates to:
+  /// **'待确认歧义'**
+  String get syncPlanReviewPendingAmbiguous;
+
+  /// No description provided for @syncPlanReviewAmbiguousGateHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'请先处理全部待确认的歧义配对，才能开始同步。'**
+  String get syncPlanReviewAmbiguousGateHint;
+
+  /// No description provided for @syncPlanReviewAmbiguousSection.
+  ///
+  /// In zh, this message translates to:
+  /// **'歧义路径迁移'**
+  String get syncPlanReviewAmbiguousSection;
+
+  /// No description provided for @syncPlanReviewAmbiguousDigest.
+  ///
+  /// In zh, this message translates to:
+  /// **'内容指纹 {digest}'**
+  String syncPlanReviewAmbiguousDigest(String digest);
+
+  /// No description provided for @syncPlanReviewFromPath.
+  ///
+  /// In zh, this message translates to:
+  /// **'旧路径'**
+  String get syncPlanReviewFromPath;
+
+  /// No description provided for @syncPlanReviewToPath.
+  ///
+  /// In zh, this message translates to:
+  /// **'新路径'**
+  String get syncPlanReviewToPath;
+
+  /// No description provided for @syncPlanReviewStatusPending.
+  ///
+  /// In zh, this message translates to:
+  /// **'待确认'**
+  String get syncPlanReviewStatusPending;
+
+  /// No description provided for @syncPlanReviewStatusConfirmed.
+  ///
+  /// In zh, this message translates to:
+  /// **'已确认'**
+  String get syncPlanReviewStatusConfirmed;
+
+  /// No description provided for @syncPlanReviewStatusRejected.
+  ///
+  /// In zh, this message translates to:
+  /// **'已拒绝'**
+  String get syncPlanReviewStatusRejected;
+
+  /// No description provided for @syncPlanReviewConfirmAction.
+  ///
+  /// In zh, this message translates to:
+  /// **'确认保留连续性'**
+  String get syncPlanReviewConfirmAction;
+
+  /// No description provided for @syncPlanReviewRejectAction.
+  ///
+  /// In zh, this message translates to:
+  /// **'拒绝迁移'**
+  String get syncPlanReviewRejectAction;
+
+  /// No description provided for @syncPlanReviewRejectTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'拒绝路径迁移？'**
+  String get syncPlanReviewRejectTitle;
+
+  /// No description provided for @syncPlanReviewRejectBody.
+  ///
+  /// In zh, this message translates to:
+  /// **'拒绝后，同步会将旧路径当作移除、新路径当作新增导入，不会保留该配对的元数据连续性。'**
+  String get syncPlanReviewRejectBody;
+
+  /// No description provided for @syncPlanReviewRejectConfirm.
+  ///
+  /// In zh, this message translates to:
+  /// **'拒绝迁移'**
+  String get syncPlanReviewRejectConfirm;
+
+  /// No description provided for @syncPlanReviewDetailsTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'计划明细'**
+  String get syncPlanReviewDetailsTitle;
+
+  /// No description provided for @syncPlanReviewConfirmSync.
+  ///
+  /// In zh, this message translates to:
+  /// **'确认同步'**
+  String get syncPlanReviewConfirmSync;
+
+  /// No description provided for @syncPlanReviewConfirmSyncDisabled.
+  ///
+  /// In zh, this message translates to:
+  /// **'请先处理歧义配对'**
+  String get syncPlanReviewConfirmSyncDisabled;
+
   /// No description provided for @libraryScrollToTop.
   ///
   /// In zh, this message translates to:

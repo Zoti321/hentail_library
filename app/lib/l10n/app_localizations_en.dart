@@ -1353,6 +1353,84 @@ class AppLocalizationsEn extends AppLocalizations {
   String get libraryDeepScan => 'Deep scan';
 
   @override
+  String get syncPlanReviewTitle => 'Review sync plan';
+
+  @override
+  String get syncPlanReviewIntro =>
+      'Confirm upcoming adds, removals, and path migrations. Resolve every ambiguous pair before starting sync.';
+
+  @override
+  String get syncPlanReviewLoading => 'Building sync plan…';
+
+  @override
+  String get syncPlanReviewAdds => 'Adds';
+
+  @override
+  String get syncPlanReviewRemoves => 'Removes';
+
+  @override
+  String get syncPlanReviewEligibleMigrations => 'Auto migrations';
+
+  @override
+  String get syncPlanReviewConfirmedMigrations => 'Confirmed migrations';
+
+  @override
+  String get syncPlanReviewPendingAmbiguous => 'Pending ambiguous';
+
+  @override
+  String get syncPlanReviewAmbiguousGateHint =>
+      'Resolve all pending ambiguous pairs before starting sync.';
+
+  @override
+  String get syncPlanReviewAmbiguousSection => 'Ambiguous path migrations';
+
+  @override
+  String syncPlanReviewAmbiguousDigest(String digest) {
+    return 'Digest $digest';
+  }
+
+  @override
+  String get syncPlanReviewFromPath => 'Previous path';
+
+  @override
+  String get syncPlanReviewToPath => 'New path';
+
+  @override
+  String get syncPlanReviewStatusPending => 'Pending';
+
+  @override
+  String get syncPlanReviewStatusConfirmed => 'Confirmed';
+
+  @override
+  String get syncPlanReviewStatusRejected => 'Rejected';
+
+  @override
+  String get syncPlanReviewConfirmAction => 'Keep continuity';
+
+  @override
+  String get syncPlanReviewRejectAction => 'Reject migration';
+
+  @override
+  String get syncPlanReviewRejectTitle => 'Reject path migration?';
+
+  @override
+  String get syncPlanReviewRejectBody =>
+      'Rejecting treats the old path as a removal and the new path as a fresh import. Metadata continuity for this pair is not kept.';
+
+  @override
+  String get syncPlanReviewRejectConfirm => 'Reject migration';
+
+  @override
+  String get syncPlanReviewDetailsTitle => 'Plan details';
+
+  @override
+  String get syncPlanReviewConfirmSync => 'Confirm sync';
+
+  @override
+  String get syncPlanReviewConfirmSyncDisabled =>
+      'Resolve ambiguous pairs first';
+
+  @override
   String get libraryScrollToTop => 'Back to top';
 
   @override

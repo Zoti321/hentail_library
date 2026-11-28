@@ -6,6 +6,7 @@ import 'package:hentai_library/shared/ui/navigation/libraries_routes.dart';
 import 'package:hentai_library/shared/ui/l10n/app_localizations_x.dart';
 import 'package:hentai_library/features/library_admin/presentation/views/home_library_dashboard/patterns/home_library_delete_confirm_dialog.dart';
 import 'package:hentai_library/features/library_admin/presentation/views/library/library_form_dialog.dart';
+import 'package:hentai_library/features/library_admin/presentation/views/sync_plan/sync_plan_review_flow.dart';
 import 'package:hentai_library/shared/presentation/providers/app_navigator_provider.dart';
 import 'package:hentai_library/features/library_admin/public.dart';
 import 'package:hentai_library/shared/ui/contracts/library_browse_fallback_command.dart';
@@ -129,10 +130,14 @@ class _LibraryManagementAdapter implements LibraryManagementCommands {
     if (navigate && context.mounted) {
       _ref.read(appNavigatorProvider).goLibrary(libraryId);
     }
-    await _ref.read(startLibraryScanCommandProvider)(
+    if (!context.mounted) {
+      return;
+    }
+    await reviewSyncPlanAndScan(
+      context: context,
+      ref: _ref,
+      libraryId: libraryId,
       mode: mode,
-      targetLibraryId: libraryId,
-      silent: true,
     );
   }
 

@@ -599,6 +599,37 @@
   "libraryRefresh": "刷新",
   "libraryScan": "扫描",
   "libraryDeepScan": "深度扫描",
+  "syncPlanReviewTitle": "同步计划审阅",
+  "syncPlanReviewIntro": "确认将要发生的新增、移除与路径迁移。存在歧义配对时，须先确认或拒绝，再开始同步。",
+  "syncPlanReviewLoading": "正在生成同步计划…",
+  "syncPlanReviewAdds": "新增",
+  "syncPlanReviewRemoves": "移除",
+  "syncPlanReviewEligibleMigrations": "自动迁移",
+  "syncPlanReviewConfirmedMigrations": "已确认迁移",
+  "syncPlanReviewPendingAmbiguous": "待确认歧义",
+  "syncPlanReviewAmbiguousGateHint": "请先处理全部待确认的歧义配对，才能开始同步。",
+  "syncPlanReviewAmbiguousSection": "歧义路径迁移",
+  "syncPlanReviewAmbiguousDigest": "内容指纹 {digest}",
+  "@syncPlanReviewAmbiguousDigest": {
+    "placeholders": {
+      "digest": {
+        "type": "String"
+      }
+    }
+  },
+  "syncPlanReviewFromPath": "旧路径",
+  "syncPlanReviewToPath": "新路径",
+  "syncPlanReviewStatusPending": "待确认",
+  "syncPlanReviewStatusConfirmed": "已确认",
+  "syncPlanReviewStatusRejected": "已拒绝",
+  "syncPlanReviewConfirmAction": "确认保留连续性",
+  "syncPlanReviewRejectAction": "拒绝迁移",
+  "syncPlanReviewRejectTitle": "拒绝路径迁移？",
+  "syncPlanReviewRejectBody": "拒绝后，同步会将旧路径当作移除、新路径当作新增导入，不会保留该配对的元数据连续性。",
+  "syncPlanReviewRejectConfirm": "拒绝迁移",
+  "syncPlanReviewDetailsTitle": "计划明细",
+  "syncPlanReviewConfirmSync": "确认同步",
+  "syncPlanReviewConfirmSyncDisabled": "请先处理歧义配对",
   "libraryScrollToTop": "回到顶部",
   "libraryFilterSection": "筛选",
   "libraryGroupSection": "分组",

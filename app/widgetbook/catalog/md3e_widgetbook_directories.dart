@@ -40,6 +40,7 @@ import '../hosts/md3e_comic_metadata_edit_page_lab_host.dart';
 import 'package:hentai_library/features/library_admin/presentation/views/library/library_edit_page.dart';
 
 import '../hosts/md3e_library_edit_page_lab_host.dart';
+import '../hosts/md3e_sync_plan_review_dialog_lab_host.dart';
 
 import 'package:hentai_library/features/series/presentation/views/series_detail/series_detail_page_lab_host.dart';
 import 'package:hentai_library/features/comic/public/ui/comic_metadata_edit_draft.dart';
@@ -638,6 +639,17 @@ List<WidgetbookNode> buildMd3eWidgetbookDirectories() {
                     child: LibraryEditPageLabHost(
                       intent: LibraryEditPageIntent.editRemote,
                     ),
+                  ),
+                ),
+              ],
+            ),
+            WidgetbookComponent(
+              name: 'SyncPlanReviewDialog',
+              useCases: <WidgetbookUseCase>[
+                WidgetbookUseCase(
+                  name: 'Ambiguous pending',
+                  builder: (BuildContext context) => const Md3eWidgetbookScope(
+                    child: SyncPlanReviewDialogLabHost(),
                   ),
                 ),
               ],

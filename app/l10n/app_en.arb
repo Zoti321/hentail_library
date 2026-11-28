@@ -599,6 +599,37 @@
   "libraryRefresh": "Refresh",
   "libraryScan": "Scan",
   "libraryDeepScan": "Deep scan",
+  "syncPlanReviewTitle": "Review sync plan",
+  "syncPlanReviewIntro": "Confirm upcoming adds, removals, and path migrations. Resolve every ambiguous pair before starting sync.",
+  "syncPlanReviewLoading": "Building sync plan…",
+  "syncPlanReviewAdds": "Adds",
+  "syncPlanReviewRemoves": "Removes",
+  "syncPlanReviewEligibleMigrations": "Auto migrations",
+  "syncPlanReviewConfirmedMigrations": "Confirmed migrations",
+  "syncPlanReviewPendingAmbiguous": "Pending ambiguous",
+  "syncPlanReviewAmbiguousGateHint": "Resolve all pending ambiguous pairs before starting sync.",
+  "syncPlanReviewAmbiguousSection": "Ambiguous path migrations",
+  "syncPlanReviewAmbiguousDigest": "Digest {digest}",
+  "@syncPlanReviewAmbiguousDigest": {
+    "placeholders": {
+      "digest": {
+        "type": "String"
+      }
+    }
+  },
+  "syncPlanReviewFromPath": "Previous path",
+  "syncPlanReviewToPath": "New path",
+  "syncPlanReviewStatusPending": "Pending",
+  "syncPlanReviewStatusConfirmed": "Confirmed",
+  "syncPlanReviewStatusRejected": "Rejected",
+  "syncPlanReviewConfirmAction": "Keep continuity",
+  "syncPlanReviewRejectAction": "Reject migration",
+  "syncPlanReviewRejectTitle": "Reject path migration?",
+  "syncPlanReviewRejectBody": "Rejecting treats the old path as a removal and the new path as a fresh import. Metadata continuity for this pair is not kept.",
+  "syncPlanReviewRejectConfirm": "Reject migration",
+  "syncPlanReviewDetailsTitle": "Plan details",
+  "syncPlanReviewConfirmSync": "Confirm sync",
+  "syncPlanReviewConfirmSyncDisabled": "Resolve ambiguous pairs first",
   "libraryScrollToTop": "Back to top",
   "libraryFilterSection": "Filter",
   "libraryGroupSection": "Group",

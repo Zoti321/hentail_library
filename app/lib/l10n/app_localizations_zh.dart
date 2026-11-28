@@ -1260,6 +1260,81 @@ class AppLocalizationsZh extends AppLocalizations {
   String get libraryDeepScan => '深度扫描';
 
   @override
+  String get syncPlanReviewTitle => '同步计划审阅';
+
+  @override
+  String get syncPlanReviewIntro => '确认将要发生的新增、移除与路径迁移。存在歧义配对时，须先确认或拒绝，再开始同步。';
+
+  @override
+  String get syncPlanReviewLoading => '正在生成同步计划…';
+
+  @override
+  String get syncPlanReviewAdds => '新增';
+
+  @override
+  String get syncPlanReviewRemoves => '移除';
+
+  @override
+  String get syncPlanReviewEligibleMigrations => '自动迁移';
+
+  @override
+  String get syncPlanReviewConfirmedMigrations => '已确认迁移';
+
+  @override
+  String get syncPlanReviewPendingAmbiguous => '待确认歧义';
+
+  @override
+  String get syncPlanReviewAmbiguousGateHint => '请先处理全部待确认的歧义配对，才能开始同步。';
+
+  @override
+  String get syncPlanReviewAmbiguousSection => '歧义路径迁移';
+
+  @override
+  String syncPlanReviewAmbiguousDigest(String digest) {
+    return '内容指纹 $digest';
+  }
+
+  @override
+  String get syncPlanReviewFromPath => '旧路径';
+
+  @override
+  String get syncPlanReviewToPath => '新路径';
+
+  @override
+  String get syncPlanReviewStatusPending => '待确认';
+
+  @override
+  String get syncPlanReviewStatusConfirmed => '已确认';
+
+  @override
+  String get syncPlanReviewStatusRejected => '已拒绝';
+
+  @override
+  String get syncPlanReviewConfirmAction => '确认保留连续性';
+
+  @override
+  String get syncPlanReviewRejectAction => '拒绝迁移';
+
+  @override
+  String get syncPlanReviewRejectTitle => '拒绝路径迁移？';
+
+  @override
+  String get syncPlanReviewRejectBody =>
+      '拒绝后，同步会将旧路径当作移除、新路径当作新增导入，不会保留该配对的元数据连续性。';
+
+  @override
+  String get syncPlanReviewRejectConfirm => '拒绝迁移';
+
+  @override
+  String get syncPlanReviewDetailsTitle => '计划明细';
+
+  @override
+  String get syncPlanReviewConfirmSync => '确认同步';
+
+  @override
+  String get syncPlanReviewConfirmSyncDisabled => '请先处理歧义配对';
+
+  @override
   String get libraryScrollToTop => '回到顶部';
 
   @override

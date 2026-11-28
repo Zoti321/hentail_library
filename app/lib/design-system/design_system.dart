@@ -163,6 +163,7 @@ export 'components/list_detail/list_detail_detail_transition.dart'
     show ListDetailDetailTransition;
 export 'components/list_detail/expressive_nav_destination.dart'
     show ExpressiveNavDestination;
+export 'components/lists/path_compare_block.dart' show PathCompareBlock;
 export 'components/lists/reorder_exclude.dart'
     show ReorderExclude, isPointerInReorderExclude;
 export 'components/catalog/reorderable_catalog_grid_sliver.dart'
