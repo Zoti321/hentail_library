@@ -438,6 +438,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  LibrarySyncCandidatePlanDto dco_decode_library_sync_candidate_plan_dto(
+    dynamic raw,
+  );
+
+  @protected
   LibrarySyncCountsDto dco_decode_library_sync_counts_dto(dynamic raw);
 
   @protected
@@ -588,6 +593,26 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<SeriesItemDto> dco_decode_list_series_item_dto(dynamic raw);
+
+  @protected
+  List<SyncPlanAmbiguousDto> dco_decode_list_sync_plan_ambiguous_dto(
+    dynamic raw,
+  );
+
+  @protected
+  List<SyncPlanAmbiguousPairDto> dco_decode_list_sync_plan_ambiguous_pair_dto(
+    dynamic raw,
+  );
+
+  @protected
+  List<SyncPlanComicRefDto> dco_decode_list_sync_plan_comic_ref_dto(
+    dynamic raw,
+  );
+
+  @protected
+  List<SyncPlanMigrationDto> dco_decode_list_sync_plan_migration_dto(
+    dynamic raw,
+  );
 
   @protected
   List<TrashedComicFrbDto> dco_decode_list_trashed_comic_frb_dto(dynamic raw);
@@ -913,6 +938,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   SyncLibraryRouteDto dco_decode_sync_library_route_dto(dynamic raw);
+
+  @protected
+  SyncPlanAmbiguousDto dco_decode_sync_plan_ambiguous_dto(dynamic raw);
+
+  @protected
+  SyncPlanAmbiguousPairDto dco_decode_sync_plan_ambiguous_pair_dto(dynamic raw);
+
+  @protected
+  SyncPlanComicRefDto dco_decode_sync_plan_comic_ref_dto(dynamic raw);
+
+  @protected
+  SyncPlanMigrationDto dco_decode_sync_plan_migration_dto(dynamic raw);
 
   @protected
   SyncScanModeDto dco_decode_sync_scan_mode_dto(dynamic raw);
@@ -1494,6 +1531,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  LibrarySyncCandidatePlanDto sse_decode_library_sync_candidate_plan_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   LibrarySyncCountsDto sse_decode_library_sync_counts_dto(
     SseDeserializer deserializer,
   );
@@ -1672,6 +1714,26 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<SeriesItemDto> sse_decode_list_series_item_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<SyncPlanAmbiguousDto> sse_decode_list_sync_plan_ambiguous_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<SyncPlanAmbiguousPairDto> sse_decode_list_sync_plan_ambiguous_pair_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<SyncPlanComicRefDto> sse_decode_list_sync_plan_comic_ref_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<SyncPlanMigrationDto> sse_decode_list_sync_plan_migration_dto(
     SseDeserializer deserializer,
   );
 
@@ -2087,6 +2149,26 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   SyncLibraryRouteDto sse_decode_sync_library_route_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  SyncPlanAmbiguousDto sse_decode_sync_plan_ambiguous_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  SyncPlanAmbiguousPairDto sse_decode_sync_plan_ambiguous_pair_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  SyncPlanComicRefDto sse_decode_sync_plan_comic_ref_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  SyncPlanMigrationDto sse_decode_sync_plan_migration_dto(
     SseDeserializer deserializer,
   );
 
@@ -2801,6 +2883,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_library_sync_candidate_plan_dto(
+    LibrarySyncCandidatePlanDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_library_sync_counts_dto(
     LibrarySyncCountsDto self,
     SseSerializer serializer,
@@ -3034,6 +3122,30 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_list_series_item_dto(
     List<SeriesItemDto> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_sync_plan_ambiguous_dto(
+    List<SyncPlanAmbiguousDto> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_sync_plan_ambiguous_pair_dto(
+    List<SyncPlanAmbiguousPairDto> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_sync_plan_comic_ref_dto(
+    List<SyncPlanComicRefDto> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_sync_plan_migration_dto(
+    List<SyncPlanMigrationDto> self,
     SseSerializer serializer,
   );
 
@@ -3541,6 +3653,30 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_sync_library_route_dto(
     SyncLibraryRouteDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_sync_plan_ambiguous_dto(
+    SyncPlanAmbiguousDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_sync_plan_ambiguous_pair_dto(
+    SyncPlanAmbiguousPairDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_sync_plan_comic_ref_dto(
+    SyncPlanComicRefDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_sync_plan_migration_dto(
+    SyncPlanMigrationDto self,
     SseSerializer serializer,
   );
 

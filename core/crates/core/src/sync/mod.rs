@@ -7,6 +7,7 @@
 //! - Reader sessions are cleared inside the sync orchestrator after DB writes;
 //!   Flutter must not duplicate that invalidation.
 
+pub mod candidate_plan;
 pub mod dto;
 pub mod handle;
 pub mod orchestrator;
@@ -25,6 +26,11 @@ pub use dto::{
     SyncScanMode,
 };
 pub use handle::{cancel_sync, create_sync_handle, SyncHandle};
+pub use candidate_plan::{
+    confirm_path_migration, preview_library_sync_plan, reject_path_migration,
+    LibrarySyncCandidatePlanDto, SyncPlanAmbiguousDto, SyncPlanAmbiguousPairDto,
+    SyncPlanComicRefDto, SyncPlanMigrationDto,
+};
 pub use orchestrator::sync_library;
 pub use refresh::{
     refresh_comic_metadata, refresh_comic_metadata_with, refresh_library_metadata,

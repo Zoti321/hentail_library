@@ -185,11 +185,14 @@ pub use series_id::{
     folder_path_from_comic_path, series_id_from_folder_path, series_name_from_folder_path,
 };
 pub use sync::{
-    cancel_sync, comic_id_for_remote_location, create_sync_handle, refresh_comic_metadata,
-    refresh_library_metadata, refresh_series_metadata, scan_remote_lightweight, sync_library,
-    try_acquire_library_write_lock, LibrarySyncCountsDto, RefreshLibraryResultDto,
-    RefreshSeriesProgressDto, RefreshSeriesResultDto, RemoteScanOutcome, ResourceFormatCategory,
-    SyncHandle, SyncLibraryPhaseDto, SyncLibraryProgressDto, SyncLibraryRouteDto, SyncScanMode,
+    cancel_sync, comic_id_for_remote_location, confirm_path_migration, create_sync_handle,
+    preview_library_sync_plan, refresh_comic_metadata, refresh_library_metadata,
+    refresh_series_metadata, reject_path_migration, scan_remote_lightweight, sync_library,
+    try_acquire_library_write_lock, LibrarySyncCandidatePlanDto, LibrarySyncCountsDto,
+    RefreshLibraryResultDto, RefreshSeriesProgressDto, RefreshSeriesResultDto, RemoteScanOutcome,
+    ResourceFormatCategory, SyncHandle, SyncLibraryPhaseDto, SyncLibraryProgressDto,
+    SyncLibraryRouteDto, SyncPlanAmbiguousDto, SyncPlanAmbiguousPairDto, SyncPlanComicRefDto,
+    SyncPlanMigrationDto, SyncScanMode,
 };
 pub use tag::{import_tag_dictionary, TagDictionaryImportResult};
 pub use thumbnail::{

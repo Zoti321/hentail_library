@@ -151,3 +151,4 @@ Accepted | Superseded by ADR-000N | Deprecated
 | [0070](./0070-media-resource-status-and-storage-analysis.md) | Media page composition and Resource status and storage analysis | Accepted; supersedes ADR-0058 Media page scope |
 | [0071](./0071-image-set-conformance-and-unclassified.md) | Image set conformance layout and Unclassified resources | Accepted; supersedes ADR-0062 |
 | [0072](./0072-image-set-trash-before-purge.md) | Image set trash → purge (directory set granularity) | Accepted |
+| [0073](./0073-ambiguous-path-migration-confirmation-gate.md) | Ambiguous content-digest path migration confirmation gate | Accepted; extends ADR-0055 |

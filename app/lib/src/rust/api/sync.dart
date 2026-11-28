@@ -7,11 +7,12 @@
 // ignore_for_file: invalid_use_of_internal_member, unused_import, unnecessary_import
 
 import '../frb_generated.dart';
+import 'init.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These functions are ignored because they are not marked as `pub`: `failed_progress`, `map_phase`, `map_progress`, `map_route`, `map_scan_mode`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`
+// These functions are ignored because they are not marked as `pub`: `failed_progress`, `map_ambiguous_pair`, `map_ambiguous`, `map_candidate_plan`, `map_comic_ref`, `map_migration`, `map_phase`, `map_progress`, `map_route`, `map_scan_mode`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`
 
 SyncHandleDto createSyncHandleFrb() =>
     RustLib.instance.api.crateApiSyncCreateSyncHandleFrb();
@@ -39,8 +40,73 @@ Stream<SyncLibraryProgressDto> syncLibraryFrb({
   credentials: credentials,
 );
 
+Future<LibrarySyncCandidatePlanDto> previewLibrarySyncPlanFrb({
+  required String libraryId,
+}) => RustLib.instance.api.crateApiSyncPreviewLibrarySyncPlanFrb(
+  libraryId: libraryId,
+);
+
+Future<void> confirmPathMigrationFrb({
+  required String libraryId,
+  required String fromComicId,
+  required String toComicId,
+}) => RustLib.instance.api.crateApiSyncConfirmPathMigrationFrb(
+  libraryId: libraryId,
+  fromComicId: fromComicId,
+  toComicId: toComicId,
+);
+
+Future<void> rejectPathMigrationFrb({
+  required String libraryId,
+  required String fromComicId,
+  required String toComicId,
+}) => RustLib.instance.api.crateApiSyncRejectPathMigrationFrb(
+  libraryId: libraryId,
+  fromComicId: fromComicId,
+  toComicId: toComicId,
+);
+
 // Rust type: RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<SyncHandleDto>>
 abstract class SyncHandleDto implements RustOpaqueInterface {}
+
+class LibrarySyncCandidatePlanDto {
+  final String libraryId;
+  final List<SyncPlanComicRefDto> adds;
+  final List<SyncPlanComicRefDto> removes;
+  final List<SyncPlanMigrationDto> eligibleMigrations;
+  final List<SyncPlanAmbiguousDto> ambiguousMigrations;
+  final List<SyncPlanMigrationDto> confirmedMigrations;
+
+  const LibrarySyncCandidatePlanDto({
+    required this.libraryId,
+    required this.adds,
+    required this.removes,
+    required this.eligibleMigrations,
+    required this.ambiguousMigrations,
+    required this.confirmedMigrations,
+  });
+
+  @override
+  int get hashCode =>
+      libraryId.hashCode ^
+      adds.hashCode ^
+      removes.hashCode ^
+      eligibleMigrations.hashCode ^
+      ambiguousMigrations.hashCode ^
+      confirmedMigrations.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is LibrarySyncCandidatePlanDto &&
+          runtimeType == other.runtimeType &&
+          libraryId == other.libraryId &&
+          adds == other.adds &&
+          removes == other.removes &&
+          eligibleMigrations == other.eligibleMigrations &&
+          ambiguousMigrations == other.ambiguousMigrations &&
+          confirmedMigrations == other.confirmedMigrations;
+}
 
 class LibrarySyncCountsDto {
   final int dir;
@@ -196,5 +262,121 @@ class SyncLibraryProgressDto {
 }
 
 enum SyncLibraryRouteDto { noRootsNoop, noRootsCleared, withRoots }
+
+class SyncPlanAmbiguousDto {
+  final String resourceType;
+  final String digest;
+  final List<SyncPlanAmbiguousPairDto> pairs;
+
+  const SyncPlanAmbiguousDto({
+    required this.resourceType,
+    required this.digest,
+    required this.pairs,
+  });
+
+  @override
+  int get hashCode => resourceType.hashCode ^ digest.hashCode ^ pairs.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is SyncPlanAmbiguousDto &&
+          runtimeType == other.runtimeType &&
+          resourceType == other.resourceType &&
+          digest == other.digest &&
+          pairs == other.pairs;
+}
+
+class SyncPlanAmbiguousPairDto {
+  final String fromComicId;
+  final String toComicId;
+  final String fromPath;
+  final String toPath;
+  final String status;
+
+  const SyncPlanAmbiguousPairDto({
+    required this.fromComicId,
+    required this.toComicId,
+    required this.fromPath,
+    required this.toPath,
+    required this.status,
+  });
+
+  @override
+  int get hashCode =>
+      fromComicId.hashCode ^
+      toComicId.hashCode ^
+      fromPath.hashCode ^
+      toPath.hashCode ^
+      status.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is SyncPlanAmbiguousPairDto &&
+          runtimeType == other.runtimeType &&
+          fromComicId == other.fromComicId &&
+          toComicId == other.toComicId &&
+          fromPath == other.fromPath &&
+          toPath == other.toPath &&
+          status == other.status;
+}
+
+class SyncPlanComicRefDto {
+  final String comicId;
+  final String path;
+
+  const SyncPlanComicRefDto({required this.comicId, required this.path});
+
+  @override
+  int get hashCode => comicId.hashCode ^ path.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is SyncPlanComicRefDto &&
+          runtimeType == other.runtimeType &&
+          comicId == other.comicId &&
+          path == other.path;
+}
+
+class SyncPlanMigrationDto {
+  final String fromComicId;
+  final String toComicId;
+  final String fromPath;
+  final String toPath;
+  final String resourceType;
+  final String digest;
+
+  const SyncPlanMigrationDto({
+    required this.fromComicId,
+    required this.toComicId,
+    required this.fromPath,
+    required this.toPath,
+    required this.resourceType,
+    required this.digest,
+  });
+
+  @override
+  int get hashCode =>
+      fromComicId.hashCode ^
+      toComicId.hashCode ^
+      fromPath.hashCode ^
+      toPath.hashCode ^
+      resourceType.hashCode ^
+      digest.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is SyncPlanMigrationDto &&
+          runtimeType == other.runtimeType &&
+          fromComicId == other.fromComicId &&
+          toComicId == other.toComicId &&
+          fromPath == other.fromPath &&
+          toPath == other.toPath &&
+          resourceType == other.resourceType &&
+          digest == other.digest;
+}
 
 enum SyncScanModeDto { incremental, full }

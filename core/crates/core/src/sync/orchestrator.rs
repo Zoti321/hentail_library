@@ -18,8 +18,10 @@ use super::dto::{
     SyncScanMode,
 };
 use super::handle::SyncHandle;
+use super::candidate_plan::sync_ambiguous_candidates_for_plan;
 use super::plan::{
-    build_scan_replace_plan, load_existing_comics_map, load_thumbnail_stats, ComicScanReplacePlan,
+    build_scan_replace_plan_with_analysis, load_existing_comics_map, load_thumbnail_stats,
+    ComicScanReplacePlan,
 };
 use super::remote::{scan_remote_lightweight, RemoteScanOutcome};
 use super::scanner::{scan_roots_excluding, ScanContext, ScanItem};
@@ -489,7 +491,8 @@ where
     ));
 
     let snapshot_items = scan_items.clone();
-    let plan = build_scan_replace_plan(db, scan_items, library_id).await?;
+    let (plan, analysis) =
+        build_scan_replace_plan_with_analysis(db, scan_items, library_id).await?;
     if return_if_cancelled(handle, "writing_db") {
         return Ok(None);
     }
@@ -497,7 +500,7 @@ where
     if return_if_cancelled(handle, "snapshot_prepared") {
         return Ok(None);
     }
-    if !commit_scan_replace(db, handle, library_id, &plan, rows).await? {
+    if !commit_scan_replace(db, handle, library_id, &plan, &analysis, rows).await? {
         return Ok(None);
     }
     clear_reader_sessions();
@@ -577,10 +580,12 @@ async fn commit_scan_replace(
     handle: &SyncHandle,
     library_id: &str,
     plan: &ComicScanReplacePlan,
+    analysis: &super::plan::ContentDigestMigrationAnalysis,
     rows: Vec<crate::entity::library_resource_snapshots::ActiveModel>,
 ) -> Result<bool, HentaiError> {
     let txn = db.begin().await.map_err(|e| map_db_err(&e))?;
     let writes: Result<(), HentaiError> = async {
+        sync_ambiguous_candidates_for_plan(&txn, library_id, analysis).await?;
         apply_scan_replace_plan_in(&txn, plan, library_id).await?;
         replace_snapshot_in(&txn, library_id, rows).await?;
         record_library_sync_success_in(&txn, library_id).await?;

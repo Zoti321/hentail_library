@@ -31,17 +31,17 @@ pub struct ComicScanMigration {
     pub scanned: ScanItem,
 }
 
-struct IdDiff {
-    removed: HashSet<String>,
-    added: HashSet<String>,
-    kept: HashSet<String>,
+pub(crate) struct IdDiff {
+    pub(crate) removed: HashSet<String>,
+    pub(crate) added: HashSet<String>,
+    pub(crate) kept: HashSet<String>,
 }
 
-pub async fn build_scan_replace_plan(
+pub async fn build_scan_replace_plan_with_analysis(
     db: &DatabaseConnection,
     scanned: Vec<ScanItem>,
     library_id: &str,
-) -> Result<ComicScanReplacePlan, HentaiError> {
+) -> Result<(ComicScanReplacePlan, ContentDigestMigrationAnalysis), HentaiError> {
     let unique = dedupe_scanned(scanned);
     let scanned_ids: HashSet<String> = unique.keys().cloned().collect();
     let existing = load_comics_for_library(db, library_id).await?;
@@ -57,7 +57,10 @@ pub async fn build_scan_replace_plan(
     let existing_ids: HashSet<String> = existing_by_id.keys().cloned().collect();
     let id_diff = compute_id_diff(&existing_ids, &scanned_ids);
     let stored = super::fingerprint::load_fingerprints(db, library_id).await?;
-    let migration_pairs = content_digest_migration_pairs(&id_diff, &stored, &unique);
+    let analysis = analyze_content_digest_migrations(&id_diff, &stored, &unique);
+    let confirmed_pairs =
+        load_confirmed_digest_migration_pairs(db, library_id, &id_diff, &stored, &unique).await?;
+    let migration_pairs = merge_digest_migration_pairs(&analysis.auto_pairs, &confirmed_pairs);
     let (migrated_from_ids, migrated_to_ids) = migrated_id_sets(&migration_pairs);
     let migrations = build_migrations(&migration_pairs, &unique);
     let series_migrations =
@@ -109,7 +112,7 @@ pub async fn build_scan_replace_plan(
         )
         .await?
     };
-    Ok(ComicScanReplacePlan {
+    let plan = ComicScanReplacePlan {
         removed_ids,
         added_count: crate::util::usize_to_i32(added_ids.len()),
         kept_count: crate::util::usize_to_i32(kept_ids.len()),
@@ -120,7 +123,18 @@ pub async fn build_scan_replace_plan(
         existing_comic_ids: existing_ids,
         thumbnail_invalidated_comic_ids: thumbnail_invalidated,
         thumbnail_generation_targets: thumbnail_targets,
-    })
+    };
+    Ok((plan, analysis))
+}
+
+pub async fn build_scan_replace_plan(
+    db: &DatabaseConnection,
+    scanned: Vec<ScanItem>,
+    library_id: &str,
+) -> Result<ComicScanReplacePlan, HentaiError> {
+    Ok(build_scan_replace_plan_with_analysis(db, scanned, library_id)
+        .await?
+        .0)
 }
 
 async fn detect_series_migrations_for_library(
@@ -183,7 +197,7 @@ async fn load_series_membership_for_library(
     Ok((members_by_series, existing_series_ids))
 }
 
-fn dedupe_scanned(scanned: Vec<ScanItem>) -> HashMap<String, ScanItem> {
+pub(crate) fn dedupe_scanned(scanned: Vec<ScanItem>) -> HashMap<String, ScanItem> {
     let mut map = HashMap::new();
     for item in scanned {
         map.insert(item.comic.comic_id.clone(), item);
@@ -191,7 +205,7 @@ fn dedupe_scanned(scanned: Vec<ScanItem>) -> HashMap<String, ScanItem> {
     map
 }
 
-fn compute_id_diff(existing_ids: &HashSet<String>, scanned_ids: &HashSet<String>) -> IdDiff {
+pub(crate) fn compute_id_diff(existing_ids: &HashSet<String>, scanned_ids: &HashSet<String>) -> IdDiff {
     IdDiff {
         removed: existing_ids.difference(scanned_ids).cloned().collect(),
         added: scanned_ids.difference(existing_ids).cloned().collect(),
@@ -199,11 +213,25 @@ fn compute_id_diff(existing_ids: &HashSet<String>, scanned_ids: &HashSet<String>
     }
 }
 
-fn content_digest_migration_pairs(
+#[derive(Debug, Clone)]
+pub struct DigestMigrationBucket {
+    pub resource_type: String,
+    pub digest: String,
+    pub from_comic_ids: Vec<String>,
+    pub to_comic_ids: Vec<String>,
+}
+
+#[derive(Debug, Clone)]
+pub struct ContentDigestMigrationAnalysis {
+    pub auto_pairs: Vec<ComicMigrationPair>,
+    pub ambiguous_buckets: Vec<DigestMigrationBucket>,
+}
+
+fn digest_migration_buckets(
     id_diff: &IdDiff,
     stored: &HashMap<String, super::fingerprint::StoredFingerprint>,
     unique: &HashMap<String, ScanItem>,
-) -> Vec<ComicMigrationPair> {
+) -> HashMap<(String, String), (Vec<String>, Vec<String>)> {
     let mut removed_by_digest: HashMap<(String, String), Vec<String>> = HashMap::new();
     let mut added_by_digest: HashMap<(String, String), Vec<String>> = HashMap::new();
     for id in &id_diff.removed {
@@ -224,14 +252,101 @@ fn content_digest_migration_pairs(
     }
     removed_by_digest
         .into_iter()
-        .filter_map(|(digest, from)| {
-            let to = added_by_digest.get(&digest)?;
-            (from.len() == 1 && to.len() == 1).then(|| ComicMigrationPair {
-                from_comic_id: from[0].clone(),
-                to_comic_id: to[0].clone(),
-            })
+        .filter_map(|(key, from)| {
+            let to = added_by_digest.get(&key)?;
+            (!from.is_empty() && !to.is_empty()).then_some((key, (from, to.clone())))
         })
         .collect()
+}
+
+pub(crate) fn analyze_content_digest_migrations(
+    id_diff: &IdDiff,
+    stored: &HashMap<String, super::fingerprint::StoredFingerprint>,
+    unique: &HashMap<String, ScanItem>,
+) -> ContentDigestMigrationAnalysis {
+    let buckets = digest_migration_buckets(id_diff, stored, unique);
+    let mut auto_pairs = Vec::new();
+    let mut ambiguous_buckets = Vec::new();
+    for ((resource_type, digest), (from, to)) in buckets {
+        if from.len() == 1 && to.len() == 1 {
+            auto_pairs.push(ComicMigrationPair {
+                from_comic_id: from[0].clone(),
+                to_comic_id: to[0].clone(),
+            });
+        } else {
+            ambiguous_buckets.push(DigestMigrationBucket {
+                resource_type,
+                digest,
+                from_comic_ids: from,
+                to_comic_ids: to,
+            });
+        }
+    }
+    ContentDigestMigrationAnalysis {
+        auto_pairs,
+        ambiguous_buckets,
+    }
+}
+
+fn merge_digest_migration_pairs(
+    auto_pairs: &[ComicMigrationPair],
+    confirmed: &[ComicMigrationPair],
+) -> Vec<ComicMigrationPair> {
+    let mut pairs: Vec<ComicMigrationPair> = auto_pairs.to_vec();
+    for pair in confirmed {
+        if pairs
+            .iter()
+            .any(|existing| existing.from_comic_id == pair.from_comic_id)
+        {
+            continue;
+        }
+        pairs.push(pair.clone());
+    }
+    pairs
+}
+
+async fn load_confirmed_digest_migration_pairs(
+    db: &DatabaseConnection,
+    library_id: &str,
+    id_diff: &IdDiff,
+    stored: &HashMap<String, super::fingerprint::StoredFingerprint>,
+    unique: &HashMap<String, ScanItem>,
+) -> Result<Vec<ComicMigrationPair>, HentaiError> {
+    let rows = db
+        .query_all(Statement::from_sql_and_values(
+            sea_orm::DatabaseBackend::Sqlite,
+            "SELECT from_comic_id, to_comic_id FROM path_migration_candidates
+             WHERE library_id = ? AND status = 'confirmed'",
+            [library_id.into()],
+        ))
+        .await
+        .map_err(|e| map_db_err(&e))?;
+    let mut pairs = Vec::new();
+    for row in rows {
+        let from: String = row
+            .try_get("", "from_comic_id")
+            .map_err(|e| map_db_err(&e))?;
+        let to: String = row
+            .try_get("", "to_comic_id")
+            .map_err(|e| map_db_err(&e))?;
+        if !id_diff.removed.contains(&from) || !id_diff.added.contains(&to) {
+            continue;
+        }
+        let Some(old) = stored.get(&from) else {
+            continue;
+        };
+        let Some(digest) = unique.get(&to).and_then(|item| item.content_digest.as_ref()) else {
+            continue;
+        };
+        if old.resource_type != unique[&to].resource_type || old.digest != *digest {
+            continue;
+        }
+        pairs.push(ComicMigrationPair {
+            from_comic_id: from,
+            to_comic_id: to,
+        });
+    }
+    Ok(pairs)
 }
 
 fn build_migrations(

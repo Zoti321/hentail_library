@@ -10,6 +10,7 @@
 //! `sync_library`, `refresh_comic_metadata`, `refresh_series_metadata`,
 //! `refresh_library_metadata`, `apply_comic_metadata_bulk_patch`, `trash_comics`,
 //! `restore_comics`, `purge_comics`, `update_local_library_root`, `delete_library`,
+//! `preview_library_sync_plan`, `confirm_path_migration`, `reject_path_migration`,
 //! `import_comic_metadata`, `rename_author`, `delete_authors_by_names`,
 //! `rename_named_facet_name`, `delete_named_facet_by_names`, `merge_named_facet_name`,
 //! `clear_all_reading`.
