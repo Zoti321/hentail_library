@@ -585,6 +585,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<TrashedComicFrbDto> dco_decode_list_trashed_comic_frb_dto(dynamic raw);
 
   @protected
+  List<UnclassifiedResourceDto> dco_decode_list_unclassified_resource_dto(
+    dynamic raw,
+  );
+
+  @protected
   List<WouldApplySampleDto> dco_decode_list_would_apply_sample_dto(dynamic raw);
 
   @protected
@@ -920,6 +925,14 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   int dco_decode_u_8(dynamic raw);
+
+  @protected
+  UnclassifiedResourceDto dco_decode_unclassified_resource_dto(dynamic raw);
+
+  @protected
+  UnclassifiedResourceSummaryDto dco_decode_unclassified_resource_summary_dto(
+    dynamic raw,
+  );
 
   @protected
   void dco_decode_unit(dynamic raw);
@@ -1638,6 +1651,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  List<UnclassifiedResourceDto> sse_decode_list_unclassified_resource_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   List<WouldApplySampleDto> sse_decode_list_would_apply_sample_dto(
     SseDeserializer deserializer,
   );
@@ -2067,6 +2085,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   int sse_decode_u_8(SseDeserializer deserializer);
+
+  @protected
+  UnclassifiedResourceDto sse_decode_unclassified_resource_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  UnclassifiedResourceSummaryDto sse_decode_unclassified_resource_summary_dto(
+    SseDeserializer deserializer,
+  );
 
   @protected
   void sse_decode_unit(SseDeserializer deserializer);
@@ -2959,6 +2987,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_list_unclassified_resource_dto(
+    List<UnclassifiedResourceDto> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_list_would_apply_sample_dto(
     List<WouldApplySampleDto> self,
     SseSerializer serializer,
@@ -3485,6 +3519,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_u_8(int self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_unclassified_resource_dto(
+    UnclassifiedResourceDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_unclassified_resource_summary_dto(
+    UnclassifiedResourceSummaryDto self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_unit(void self, SseSerializer serializer);

@@ -21,7 +21,7 @@ mod writer;
 
 pub use catalog::{
     list_image_set_images, list_image_set_workspace_images, list_image_sets,
-    list_unclassified_resources,
+    list_unclassified_resources, summarize_unclassified_resources,
 };
 pub use cover::{
     enqueue_image_set_covers_low, ensure_image_set_cover, find_image_set_cover,
@@ -32,6 +32,7 @@ pub use dto::{
     ImageSetAuthorGroupDto, ImageSetCatalogItemDto, ImageSetDto, ImageSetFacetFilterDto,
     ImageSetFilterDto, ImageSetGroupingDto, ImageSetImageDto, ImageSetSortFieldDto,
     ImageSetSortOptionDto, PagedImageSetCatalogDto, UnclassifiedResourceDto,
+    UnclassifiedResourceSummaryDto,
 };
 pub use gates::{
     get_image_set_library_gates, set_image_set_resource_mutation, ImageSetLibraryGatesDto,

@@ -99,7 +99,7 @@ pub struct ImageSetCatalogItemDto {
     pub group_author: Option<ImageSetAuthorGroupDto>,
 }
 
-/// Persisted Unclassified resource row (ADR-0068); no product UI in the current delivery.
+/// Persisted Unclassified resource row (ADR-0071); management UI is deferred.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct UnclassifiedResourceDto {
     pub library_id: String,
@@ -109,6 +109,17 @@ pub struct UnclassifiedResourceDto {
     pub observed_modified_ms: i64,
     pub image_set_id: Option<String>,
     pub created_at: i64,
+}
+
+/// Library-scoped Unclassified counts for Home / Media composition (ADR-0071).
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct UnclassifiedResourceSummaryDto {
+    pub library_id: String,
+    pub total: i64,
+    /// Rows at the Library root (`image_set_id` is null).
+    pub root_count: i64,
+    /// Rows under a first-level Image set directory.
+    pub under_set_count: i64,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]

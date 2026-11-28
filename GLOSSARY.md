@@ -33,7 +33,7 @@ _Avoid_: album, Series, Comic, Library root image set, root-archive Image set, v
 **Image set image**: One catalogued loose image file directly under an Image set directory (set root). Byte-identical copies at different locations are distinct Image set images until a later content-identity decision says otherwise.
 _Avoid_: Set image as content-hash identity, Comic page as the Image set catalog entity, cataloguing nested-directory images, archive members, or Library-root loose images as Image set images.
 
-**Unclassified resource**: A persisted, library-scoped observation of a loose image or an image archive file (zip/rar/7z and cbz/cbr/cb7) that Image set sync registers but does not catalogue as an Image set or Image set image. Archives are whole-file rows; members are not expanded at sync. Epub and PDF are ignored. Paths under an Image set directory may record that set’s id without becoming catalog membership. Management UI is deferred. ADR-0071.
+**Unclassified resource**: A persisted, library-scoped observation of a loose image or an image archive file (zip/rar/7z and cbz/cbr/cb7) that Image set sync registers but does not catalogue as an Image set or Image set image. Archives are whole-file rows; members are not expanded at sync. Epub and PDF are ignored. Paths under an Image set directory may record that set’s id without becoming catalog membership. Public list/summary APIs and Home/Media inventory composition are available; management UI is deferred. Unclassified has no Content rating, so Healthy mode does not filter it. ADR-0071.
 _Avoid_: Library root image set, pending resource as Comic probe vocabulary, trash for Image set images, treating Unclassified as a second catalog kind.
 
 **Image set image dimensions**: The pixel width and height of one Image set image as catalog facts observed at sync or copy-in. They may be absent when probing fails or for rows catalogued before dimensions were stored. They are not a Reader decode cache.
@@ -291,8 +291,8 @@ _Avoid_: global Library manager, metadata dictionary management, embedding execu
 **Resource status and storage analysis**: Feature module behind the Media page (`resource_analysis`): owns Inventory, Probing, Storage Accounting and Reconciliation as a query-side read model, and assembles the Media page from those capabilities plus other features’ public APIs. The product label remains Media. ADR-0070.
 _Avoid_: second catalog, Media as writeback/trash domain owner, exact disk-usage claims.
 
-**Catalog entry count**: Visible catalog holdings in analysis scope: non-trash Comics for Comic libraries; Image sets (not Image set images) for Image set libraries. Healthy mode applies.
-_Avoid_: single mixed “item count”, counting trash Comics, counting Image set images as entries.
+**Catalog entry count**: Visible catalog holdings in analysis scope: non-trash Comics for Comic libraries; Image sets (not Image set images) for Image set libraries. Unclassified resources are inventory rows but not catalog entries. Healthy mode applies to Comics; Unclassified is unaffected.
+_Avoid_: single mixed “item count”, counting trash Comics, counting Image set images as entries, counting Unclassified as catalog entries.
 
 **Resource count**: Distinct Resources in analysis scope, deduplicated by Resource identity.
 _Avoid_: counting each catalog link as a separate Resource.

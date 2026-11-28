@@ -53,12 +53,14 @@ pub struct HomeRecentlyAddedDto {
     pub created_at_ms: i64,
 }
 
-/// 首页库列表的每库统计：可见漫画数、可浏览系列数、上次成功同步时间。
+/// 首页库列表的每库统计：可见漫画数、可浏览系列数、未分类数、上次成功同步时间。
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct LibraryHomeStatDto {
     pub library_id: String,
     pub comic_count: i32,
     pub series_count: i32,
+    /// Unclassified resource count (Image set libraries; 0 for Comic libraries).
+    pub unclassified_count: i32,
     pub last_successful_sync_at_ms: Option<i64>,
 }
 
@@ -170,6 +172,8 @@ fn library_stats_sql(exclude_r18: bool) -> String {
           WHERE c.library_id = l.library_id AND {}{comic_rating}) AS c_comic, \
          (SELECT COUNT(*) FROM series s \
           WHERE s.library_id = l.library_id AND {series_visible}{series_rating}) AS c_series, \
+         (SELECT COUNT(*) FROM unclassified_resources u \
+          WHERE u.library_id = l.library_id) AS c_unclassified, \
          l.last_successful_sync_at AS last_sync \
          FROM libraries l \
          ORDER BY l.sidebar_order ASC, l.library_id ASC",
@@ -302,6 +306,7 @@ async fn load_library_home_stats(
                 library_id: row.try_get("", "library_id").unwrap_or_default(),
                 comic_count: row.try_get::<i32>("", "c_comic").unwrap_or(0),
                 series_count: row.try_get::<i32>("", "c_series").unwrap_or(0),
+                unclassified_count: row.try_get::<i32>("", "c_unclassified").unwrap_or(0),
                 last_successful_sync_at_ms: row
                     .try_get::<Option<i64>>("", "last_sync")
                     .unwrap_or(None),

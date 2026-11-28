@@ -185,12 +185,14 @@ class LibraryHomeStatDto {
   final String libraryId;
   final int comicCount;
   final int seriesCount;
+  final int unclassifiedCount;
   final PlatformInt64? lastSuccessfulSyncAtMs;
 
   const LibraryHomeStatDto({
     required this.libraryId,
     required this.comicCount,
     required this.seriesCount,
+    required this.unclassifiedCount,
     this.lastSuccessfulSyncAtMs,
   });
 
@@ -199,6 +201,7 @@ class LibraryHomeStatDto {
       libraryId.hashCode ^
       comicCount.hashCode ^
       seriesCount.hashCode ^
+      unclassifiedCount.hashCode ^
       lastSuccessfulSyncAtMs.hashCode;
 
   @override
@@ -209,5 +212,6 @@ class LibraryHomeStatDto {
           libraryId == other.libraryId &&
           comicCount == other.comicCount &&
           seriesCount == other.seriesCount &&
+          unclassifiedCount == other.unclassifiedCount &&
           lastSuccessfulSyncAtMs == other.lastSuccessfulSyncAtMs;
 }

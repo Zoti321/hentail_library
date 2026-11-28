@@ -24,6 +24,7 @@ ADR-0062 treated nested directories and archives under a directory Image set as 
 - Next successful sync demotes prior nested and archive-member catalog rows and root-archive Image sets; eligible paths reappear as Unclassified resources.
 - Catalog filters and APIs that assumed root-archive sets or nested carriers are breaking removals.
 - Unclassified management UI is deferred; persistence and sync registration ship first.
+- Public read surfaces: `list_unclassified_resources`, `summarize_unclassified_resources` (total / root / under-set), `LibraryHomeStatDto.unclassified_count`, and inventory rows with `resource_kind = unclassified`. Healthy mode does not filter Unclassified rows (no content rating).
 
 ## References
 

@@ -8,6 +8,7 @@ use crate::error::HentaiError;
 use crate::sync::remote::normalize_remote_location_key;
 
 const IMAGE_SET_CATALOG: &str = "image_set";
+const UNCLASSIFIED_KIND: &str = "unclassified";
 
 use super::types::{InventoryRowDto, StorageAccountingSummaryDto};
 
@@ -20,8 +21,10 @@ pub async fn query_storage_accounting(
     show_r18: bool,
 ) -> Result<StorageAccountingSummaryDto, HentaiError> {
     let rows = query_inventory_rows(library_id, show_r18).await?;
+    // Unclassified is not a Catalog kind; exclude from catalog_entry_count (GLOSSARY).
     let catalog_entry_count = rows
         .iter()
+        .filter(|row| row.resource_kind != UNCLASSIFIED_KIND)
         .map(|row| i64::try_from(row.catalog_entry_ids.len()).unwrap_or(i64::MAX))
         .sum();
     let resource_count = i64::try_from(rows.len()).unwrap_or(i64::MAX);
@@ -63,7 +66,8 @@ async fn query_inventory_rows(
 ) -> Result<Vec<InventoryRowDto>, HentaiError> {
     let comics = load_comic_inventory_lines(library_id, show_r18).await?;
     let image_sets = load_image_set_inventory_lines(library_id).await?;
-    Ok(merge_inventory_lines(comics, image_sets))
+    let unclassified = load_unclassified_inventory_lines(library_id).await?;
+    Ok(merge_inventory_lines(comics, image_sets, unclassified))
 }
 
 struct ComicInventoryLine {
@@ -83,6 +87,14 @@ struct ImageSetInventoryLine {
     library_id: String,
     file_count: i64,
     image_page_count: i64,
+    known_size: Option<i64>,
+}
+
+struct UnclassifiedInventoryLine {
+    relative_path: String,
+    location_key: String,
+    library_id: String,
+    kind: String,
     known_size: Option<i64>,
 }
 
@@ -152,15 +164,13 @@ async fn load_image_set_inventory_lines(
     library_id: Option<&str>,
 ) -> Result<Vec<ImageSetInventoryLine>, HentaiError> {
     let db = connection()?;
+    // ADR-0071: archive carriers removed; only root loose Image set images remain catalogued.
     let mut sql = String::from(
         "SELECT s.image_set_id, s.library_id, s.relative_path, l.root_path,
-            (SELECT COUNT(*) FROM image_set_carriers k WHERE k.image_set_id = s.image_set_id) AS archive_carriers,
             (SELECT COUNT(*) FROM image_set_images i
                 WHERE i.image_set_id = s.image_set_id AND i.carrier_kind = 'loose') AS loose_files,
             (SELECT COUNT(*) FROM image_set_images i
                 WHERE i.image_set_id = s.image_set_id AND i.excluded = 0) AS image_pages,
-            (SELECT COALESCE(SUM(k.observed_size), 0) FROM image_set_carriers k
-                WHERE k.image_set_id = s.image_set_id) AS carrier_size_sum,
             o.accessibility, o.observed_size
         FROM image_sets s
         JOIN libraries l ON l.library_id = s.library_id
@@ -186,12 +196,8 @@ async fn load_image_set_inventory_lines(
             let relative_path: String =
                 row.try_get("", "relative_path").map_err(|e| map_db_err(&e))?;
             let root_path: String = row.try_get("", "root_path").map_err(|e| map_db_err(&e))?;
-            let archive_carriers: i64 =
-                row.try_get("", "archive_carriers").map_err(|e| map_db_err(&e))?;
             let loose_files: i64 = row.try_get("", "loose_files").map_err(|e| map_db_err(&e))?;
             let image_pages: i64 = row.try_get("", "image_pages").map_err(|e| map_db_err(&e))?;
-            let carrier_size_sum: i64 =
-                row.try_get("", "carrier_size_sum").map_err(|e| map_db_err(&e))?;
             let accessibility: Option<String> =
                 row.try_get("", "accessibility").map_err(|e| map_db_err(&e))?;
             let observed_size: Option<i64> =
@@ -201,13 +207,53 @@ async fn load_image_set_inventory_lines(
                 image_set_id,
                 location_key,
                 library_id,
-                file_count: archive_carriers + loose_files,
+                file_count: loose_files,
                 image_page_count: image_pages,
-                known_size: resolve_image_set_size(
-                    accessibility.as_deref(),
-                    observed_size,
-                    carrier_size_sum,
-                ),
+                known_size: resolve_observed_size(accessibility.as_deref(), observed_size),
+            })
+        })
+        .collect()
+}
+
+async fn load_unclassified_inventory_lines(
+    library_id: Option<&str>,
+) -> Result<Vec<UnclassifiedInventoryLine>, HentaiError> {
+    let db = connection()?;
+    let mut sql = String::from(
+        "SELECT u.library_id, u.relative_path, u.kind, u.observed_size, l.root_path
+         FROM unclassified_resources u
+         JOIN libraries l ON l.library_id = u.library_id
+         WHERE l.kind = 'local' AND l.catalog_kind = ?",
+    );
+    let mut values: Vec<sea_orm::Value> = vec![IMAGE_SET_CATALOG.into()];
+    if let Some(library_id) = library_id {
+        sql.push_str(" AND u.library_id = ?");
+        values.push(library_id.into());
+    }
+    sql.push_str(" ORDER BY u.library_id ASC, u.relative_path ASC");
+    let rows = db
+        .query_all(Statement::from_sql_and_values(DatabaseBackend::Sqlite, sql, values))
+        .await
+        .map_err(|e| map_db_err(&e))?;
+    rows.into_iter()
+        .map(|row| {
+            let library_id: String = row.try_get("", "library_id").map_err(|e| map_db_err(&e))?;
+            let relative_path: String =
+                row.try_get("", "relative_path").map_err(|e| map_db_err(&e))?;
+            let kind: String = row.try_get("", "kind").map_err(|e| map_db_err(&e))?;
+            let observed_size: i64 =
+                row.try_get("", "observed_size").map_err(|e| map_db_err(&e))?;
+            let root_path: String = row.try_get("", "root_path").map_err(|e| map_db_err(&e))?;
+            Ok(UnclassifiedInventoryLine {
+                relative_path: relative_path.clone(),
+                location_key: image_set_location_key(&root_path, &relative_path),
+                library_id,
+                kind,
+                known_size: if observed_size > 0 {
+                    Some(observed_size)
+                } else {
+                    None
+                },
             })
         })
         .collect()
@@ -216,6 +262,7 @@ async fn load_image_set_inventory_lines(
 fn merge_inventory_lines(
     comics: Vec<ComicInventoryLine>,
     image_sets: Vec<ImageSetInventoryLine>,
+    unclassified: Vec<UnclassifiedInventoryLine>,
 ) -> Vec<InventoryRowDto> {
     let mut by_key: HashMap<String, InventoryRowDto> = HashMap::new();
 
@@ -253,8 +300,23 @@ fn merge_inventory_lines(
         })
         .collect();
 
+    let mut unclassified_rows: Vec<InventoryRowDto> = unclassified
+        .into_iter()
+        .map(|line| InventoryRowDto {
+            location_key: line.location_key,
+            library_id: line.library_id,
+            resource_kind: UNCLASSIFIED_KIND.to_string(),
+            resource_type: line.kind,
+            catalog_entry_ids: vec![line.relative_path],
+            known_size: line.known_size,
+            file_count: 1,
+            image_page_count: 0,
+        })
+        .collect();
+
     let mut comic_rows: Vec<InventoryRowDto> = by_key.into_values().collect();
     comic_rows.append(&mut image_rows);
+    comic_rows.append(&mut unclassified_rows);
     comic_rows.sort_by(|a, b| {
         a.resource_kind
             .cmp(&b.resource_kind)
@@ -305,18 +367,11 @@ fn resolve_comic_size(
     None
 }
 
-fn resolve_image_set_size(
-    accessibility: Option<&str>,
-    observed_size: Option<i64>,
-    carrier_size_sum: i64,
-) -> Option<i64> {
+fn resolve_observed_size(accessibility: Option<&str>, observed_size: Option<i64>) -> Option<i64> {
     if accessibility == Some("accessible") {
         if let Some(size) = observed_size.filter(|s| *s > 0) {
             return Some(size);
         }
-    }
-    if carrier_size_sum > 0 {
-        return Some(carrier_size_sum);
     }
     None
 }

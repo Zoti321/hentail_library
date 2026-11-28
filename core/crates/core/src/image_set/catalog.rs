@@ -5,7 +5,9 @@ use crate::entity::{image_set_images, image_sets, unclassified_resources};
 use crate::error::HentaiError;
 use crate::util::natural_sort::compare_filename_natural;
 
-use super::dto::{ImageSetDto, ImageSetImageDto, UnclassifiedResourceDto};
+use super::dto::{
+    ImageSetDto, ImageSetImageDto, UnclassifiedResourceDto, UnclassifiedResourceSummaryDto,
+};
 
 fn image_set_image_from_row(row: image_set_images::Model) -> ImageSetImageDto {
     ImageSetImageDto {
@@ -95,7 +97,7 @@ pub async fn list_image_set_workspace_images(
     Ok(rows.into_iter().map(image_set_image_from_row).collect())
 }
 
-/// Unclassified resources of one library, ordered by relative path (for tests / future UI).
+/// Unclassified resources of one library, ordered by relative path.
 pub async fn list_unclassified_resources(
     library_id: &str,
 ) -> Result<Vec<UnclassifiedResourceDto>, HentaiError> {
@@ -106,16 +108,33 @@ pub async fn list_unclassified_resources(
         .await
         .map_err(|e| map_db_err(&e))?;
     rows.sort_by(|a, b| a.relative_path.cmp(&b.relative_path));
-    Ok(rows
-        .into_iter()
-        .map(|row| UnclassifiedResourceDto {
-            library_id: row.library_id,
-            relative_path: row.relative_path,
-            kind: row.kind,
-            observed_size: row.observed_size,
-            observed_modified_ms: row.observed_modified_ms,
-            image_set_id: row.image_set_id,
-            created_at: row.created_at,
-        })
-        .collect())
+    Ok(rows.into_iter().map(unclassified_from_row).collect())
+}
+
+/// Unclassified counts for one library (Healthy mode N/A — no content rating).
+pub async fn summarize_unclassified_resources(
+    library_id: &str,
+) -> Result<UnclassifiedResourceSummaryDto, HentaiError> {
+    let rows = list_unclassified_resources(library_id).await?;
+    let total = i64::try_from(rows.len()).unwrap_or(i64::MAX);
+    let root_count = i64::try_from(rows.iter().filter(|r| r.image_set_id.is_none()).count())
+        .unwrap_or(i64::MAX);
+    Ok(UnclassifiedResourceSummaryDto {
+        library_id: library_id.to_owned(),
+        total,
+        root_count,
+        under_set_count: total.saturating_sub(root_count),
+    })
+}
+
+fn unclassified_from_row(row: unclassified_resources::Model) -> UnclassifiedResourceDto {
+    UnclassifiedResourceDto {
+        library_id: row.library_id,
+        relative_path: row.relative_path,
+        kind: row.kind,
+        observed_size: row.observed_size,
+        observed_modified_ms: row.observed_modified_ms,
+        image_set_id: row.image_set_id,
+        created_at: row.created_at,
+    }
 }

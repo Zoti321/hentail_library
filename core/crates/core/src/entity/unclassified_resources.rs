@@ -1,6 +1,6 @@
 use sea_orm::entity::prelude::*;
 
-/// Deferred Image set library observation (ADR-0068): loose image or whole image archive.
+/// Deferred Image set library observation (ADR-0071): loose image or whole image archive.
 #[derive(Clone, Debug, PartialEq, Eq, DeriveEntityModel)]
 #[sea_orm(table_name = "unclassified_resources")]
 pub struct Model {

@@ -119,6 +119,9 @@ fn image_set_library_included_in_inventory() {
         fs::create_dir_all(root.join("album")).expect("mkdir");
         fs::write(root.join("album/01.jpg"), b"img").expect("write");
         fs::write(root.join("album/02.jpg"), b"img").expect("write");
+        fs::write(root.join("rootonly.jpg"), b"img").expect("write root");
+        fs::create_dir_all(root.join("album/nested")).expect("mkdir nested");
+        fs::write(root.join("album/nested/deep.jpg"), b"img").expect("write nested");
         let runtime = tokio::runtime::Runtime::new().expect("runtime");
         let library_id = runtime.block_on(async {
             init_db_at_path(&temp.path().join("inventory_imageset.sqlite"))
@@ -143,14 +146,23 @@ fn image_set_library_included_in_inventory() {
             let summary = query_storage_accounting(Some(&library_id), true)
                 .await
                 .unwrap();
+            // One Image set catalog entry; Unclassified rows are resources but not catalog entries.
             assert_eq!(summary.catalog_entry_count, 1);
-            assert_eq!(summary.resource_count, 1);
-            assert_eq!(summary.file_count, 2);
+            assert_eq!(summary.resource_count, 3);
+            assert_eq!(summary.file_count, 4);
             assert_eq!(summary.image_page_count, 2);
 
             let rows = query_inventory(Some(&library_id), true).await.unwrap();
-            assert_eq!(rows.len(), 1);
-            assert_eq!(rows[0].resource_kind, "image_set");
+            assert_eq!(rows.len(), 3);
+            assert!(rows.iter().any(|r| r.resource_kind == "image_set"));
+            let unclassified: Vec<_> = rows
+                .iter()
+                .filter(|r| r.resource_kind == "unclassified")
+                .collect();
+            assert_eq!(unclassified.len(), 2);
+            assert!(unclassified
+                .iter()
+                .any(|r| r.catalog_entry_ids == ["rootonly.jpg"]));
         });
     });
 }

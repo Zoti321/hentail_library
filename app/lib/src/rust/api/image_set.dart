@@ -17,7 +17,7 @@ import 'thumbnail.dart';
 part 'image_set.freezed.dart';
 
 // These functions are ignored because they are not marked as `pub`: `map_cover_event`, `map_cover_priority`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`
 
 Future<List<ImageSetDto>> listImageSetsFrb({required String libraryId}) =>
     RustLib.instance.api.crateApiImageSetListImageSetsFrb(libraryId: libraryId);
@@ -37,6 +37,18 @@ Future<List<ImageSetImageDto>> listImageSetWorkspaceImagesFrb({
 }) => RustLib.instance.api.crateApiImageSetListImageSetWorkspaceImagesFrb(
   libraryId: libraryId,
   imageSetId: imageSetId,
+);
+
+Future<List<UnclassifiedResourceDto>> listUnclassifiedResourcesFrb({
+  required String libraryId,
+}) => RustLib.instance.api.crateApiImageSetListUnclassifiedResourcesFrb(
+  libraryId: libraryId,
+);
+
+Future<UnclassifiedResourceSummaryDto> summarizeUnclassifiedResourcesFrb({
+  required String libraryId,
+}) => RustLib.instance.api.crateApiImageSetSummarizeUnclassifiedResourcesFrb(
+  libraryId: libraryId,
 );
 
 /// One clamped page of the Image set catalog (filter / sort / Author grouping).
@@ -670,6 +682,82 @@ class PagedImageSetCatalogDto {
           totalCount == other.totalCount &&
           page == other.page &&
           pageSize == other.pageSize;
+}
+
+/// Persisted Unclassified resource (ADR-0071); management UI deferred.
+class UnclassifiedResourceDto {
+  final String libraryId;
+  final String relativePath;
+  final String kind;
+  final PlatformInt64 observedSize;
+  final PlatformInt64 observedModifiedMs;
+  final String? imageSetId;
+  final PlatformInt64 createdAt;
+
+  const UnclassifiedResourceDto({
+    required this.libraryId,
+    required this.relativePath,
+    required this.kind,
+    required this.observedSize,
+    required this.observedModifiedMs,
+    this.imageSetId,
+    required this.createdAt,
+  });
+
+  @override
+  int get hashCode =>
+      libraryId.hashCode ^
+      relativePath.hashCode ^
+      kind.hashCode ^
+      observedSize.hashCode ^
+      observedModifiedMs.hashCode ^
+      imageSetId.hashCode ^
+      createdAt.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is UnclassifiedResourceDto &&
+          runtimeType == other.runtimeType &&
+          libraryId == other.libraryId &&
+          relativePath == other.relativePath &&
+          kind == other.kind &&
+          observedSize == other.observedSize &&
+          observedModifiedMs == other.observedModifiedMs &&
+          imageSetId == other.imageSetId &&
+          createdAt == other.createdAt;
+}
+
+/// Unclassified counts for Home / Media composition.
+class UnclassifiedResourceSummaryDto {
+  final String libraryId;
+  final PlatformInt64 total;
+  final PlatformInt64 rootCount;
+  final PlatformInt64 underSetCount;
+
+  const UnclassifiedResourceSummaryDto({
+    required this.libraryId,
+    required this.total,
+    required this.rootCount,
+    required this.underSetCount,
+  });
+
+  @override
+  int get hashCode =>
+      libraryId.hashCode ^
+      total.hashCode ^
+      rootCount.hashCode ^
+      underSetCount.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is UnclassifiedResourceSummaryDto &&
+          runtimeType == other.runtimeType &&
+          libraryId == other.libraryId &&
+          total == other.total &&
+          rootCount == other.rootCount &&
+          underSetCount == other.underSetCount;
 }
 
 /// Replace-all facet patch (`None` = leave unchanged, empty = clear).

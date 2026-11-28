@@ -9,6 +9,7 @@ use hentai_core::{
     get_image_set_library_gates as core_get_gates, list_image_set_images as core_list_images,
     list_image_set_submissions as core_list_submissions,
     list_image_set_workspace_images as core_list_workspace_images, list_image_sets as core_list_sets,
+    list_unclassified_resources as core_list_unclassified,
     load_image_set_page_bytes as core_load_image_set_page_bytes,
     open_image_set_reader as core_open_image_set_reader,
     remove_image_set_submission_members as core_remove_submission_members,
@@ -18,6 +19,7 @@ use hentai_core::{
     set_image_set_images_excluded as core_set_excluded,
     set_image_set_meta_locks as core_set_meta_locks,
     set_image_set_resource_mutation as core_set_resource_mutation,
+    summarize_unclassified_resources as core_summarize_unclassified,
     update_image_set_facets as core_update_facets, update_image_set_user_meta as core_update_meta,
     watch_image_set_cover_events as core_watch_cover_events, ImageSetCoverDto as CoreCover,
     ImageSetCoverEvent as CoreCoverEvent, ImageSetDto as CoreImageSet,
@@ -25,6 +27,8 @@ use hentai_core::{
     ImageSetLibraryGatesDto as CoreGates, ImageSetReaderSessionDto as CoreImageSetReaderSession,
     ImageSetSortFieldDto as CoreSortField, ImageSetSubmissionDto as CoreSubmission,
     SetImageSetMetaLocksDto as CoreSetMetaLocks, ThumbnailPriority as CorePriority,
+    UnclassifiedResourceDto as CoreUnclassified,
+    UnclassifiedResourceSummaryDto as CoreUnclassifiedSummary,
     UpdateImageSetFacetsDto as CoreUpdateFacets, UpdateImageSetUserMetaDto as CoreUpdateMeta,
 };
 
@@ -112,6 +116,70 @@ pub async fn list_image_set_workspace_images_frb(
     core_list_workspace_images(&library_id, &image_set_id)
         .await
         .map(|rows| rows.into_iter().map(ImageSetImageDto::from).collect())
+        .map_err(HentaiErrorDto::from)
+}
+
+/// Persisted Unclassified resource (ADR-0071); management UI deferred.
+#[derive(Debug, Clone)]
+pub struct UnclassifiedResourceDto {
+    pub library_id: String,
+    pub relative_path: String,
+    pub kind: String,
+    pub observed_size: i64,
+    pub observed_modified_ms: i64,
+    pub image_set_id: Option<String>,
+    pub created_at: i64,
+}
+
+impl From<CoreUnclassified> for UnclassifiedResourceDto {
+    fn from(value: CoreUnclassified) -> Self {
+        Self {
+            library_id: value.library_id,
+            relative_path: value.relative_path,
+            kind: value.kind,
+            observed_size: value.observed_size,
+            observed_modified_ms: value.observed_modified_ms,
+            image_set_id: value.image_set_id,
+            created_at: value.created_at,
+        }
+    }
+}
+
+/// Unclassified counts for Home / Media composition.
+#[derive(Debug, Clone)]
+pub struct UnclassifiedResourceSummaryDto {
+    pub library_id: String,
+    pub total: i64,
+    pub root_count: i64,
+    pub under_set_count: i64,
+}
+
+impl From<CoreUnclassifiedSummary> for UnclassifiedResourceSummaryDto {
+    fn from(value: CoreUnclassifiedSummary) -> Self {
+        Self {
+            library_id: value.library_id,
+            total: value.total,
+            root_count: value.root_count,
+            under_set_count: value.under_set_count,
+        }
+    }
+}
+
+pub async fn list_unclassified_resources_frb(
+    library_id: String,
+) -> Result<Vec<UnclassifiedResourceDto>, HentaiErrorDto> {
+    core_list_unclassified(&library_id)
+        .await
+        .map(|rows| rows.into_iter().map(UnclassifiedResourceDto::from).collect())
+        .map_err(HentaiErrorDto::from)
+}
+
+pub async fn summarize_unclassified_resources_frb(
+    library_id: String,
+) -> Result<UnclassifiedResourceSummaryDto, HentaiErrorDto> {
+    core_summarize_unclassified(&library_id)
+        .await
+        .map(UnclassifiedResourceSummaryDto::from)
         .map_err(HentaiErrorDto::from)
 }
 

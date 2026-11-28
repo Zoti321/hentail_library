@@ -5,10 +5,11 @@ mod common;
 use std::path::Path;
 
 use hentai_core::{
-    comic_id_from_path, create_local_library, create_sync_handle, init_db_at_path, sync_library,
-    trash_comics, watch_library_home_stats, HentaiError, LibraryDto, LibraryHomeStatDto,
-    SyncScanMode,
+    comic_id_from_path, create_image_set_local_library, create_local_library, create_sync_handle,
+    init_db_at_path, sync_library, trash_comics, watch_library_home_stats, HentaiError, LibraryDto,
+    LibraryHomeStatDto, SyncScanMode,
 };
+use std::fs;
 use tempfile::TempDir;
 
 fn write_cbz(path: &Path, pages: usize) {
@@ -99,6 +100,8 @@ fn library_home_stats_count_visible_comics_series_and_sync_time_per_library() {
             let b = find(&rows, &lib_b.library_id);
             assert_eq!(b.comic_count, 1);
             assert_eq!(b.series_count, 1);
+            assert_eq!(a.unclassified_count, 0);
+            assert_eq!(b.unclassified_count, 0);
 
             trash_comics(vec![comic_id_from_path(&solo.to_string_lossy())])
                 .await
@@ -111,6 +114,33 @@ fn library_home_stats_count_visible_comics_series_and_sync_time_per_library() {
             let rows = stats(true).await;
             assert_eq!(find(&rows, &lib_a.library_id).comic_count, 2);
             assert_eq!(find(&rows, &lib_b.library_id).comic_count, 1);
+        });
+    });
+}
+
+#[test]
+fn library_home_stats_count_unclassified_for_image_set_libraries() {
+    run(|temp, runtime| {
+        let pics = temp.path().join("pics");
+        fs::create_dir_all(pics.join("album/nested")).expect("mkdir");
+        fs::write(pics.join("album/01.jpg"), b"img").expect("write");
+        fs::write(pics.join("rootonly.jpg"), b"img").expect("write");
+        fs::write(pics.join("album/nested/deep.jpg"), b"img").expect("write nested");
+
+        runtime.block_on(async {
+            init_db_at_path(&temp.path().join("stats_imageset.sqlite"))
+                .await
+                .expect("init");
+            let lib = create_image_set_local_library(&pics.to_string_lossy(), Some("Pics"))
+                .await
+                .expect("create");
+            sync(&lib).await;
+
+            let rows = stats(false).await;
+            let row = find(&rows, &lib.library_id);
+            assert_eq!(row.comic_count, 0);
+            assert_eq!(row.series_count, 0);
+            assert_eq!(row.unclassified_count, 2);
         });
     });
 }

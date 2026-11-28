@@ -1,6 +1,6 @@
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
-//! Image set conformance discovery, Unclassified registration and manual sync (ADR-0068).
+//! Image set conformance discovery, Unclassified registration and manual sync (ADR-0071).
 
 mod common;
 
@@ -11,9 +11,9 @@ use std::path::{Path, PathBuf};
 use hentai_core::{
     cancel_sync, connection, create_image_set_local_library, create_sync_handle, delete_library,
     init_db_at_path, list_image_set_images, list_image_sets, list_unclassified_resources,
-    set_image_set_meta_locks, sync_library, update_image_set_user_meta, HentaiError, ImageSetDto,
-    SetImageSetMetaLocksDto, SyncHandle, SyncLibraryProgressDto, SyncScanMode,
-    UpdateImageSetUserMetaDto,
+    set_image_set_meta_locks, summarize_unclassified_resources, sync_library,
+    update_image_set_user_meta, HentaiError, ImageSetDto, SetImageSetMetaLocksDto, SyncHandle,
+    SyncLibraryProgressDto, SyncScanMode, UpdateImageSetUserMetaDto,
 };
 use sea_orm::{ConnectionTrait, DatabaseBackend, Statement};
 use tempfile::TempDir;
@@ -193,6 +193,14 @@ fn conformance_catalogues_root_loose_only_and_registers_unclassified() {
                 "rootonly.jpg [loose_image]",
             ]
         );
+        let summary = fixture.runtime.block_on(async {
+            summarize_unclassified_resources(&fixture.library_id)
+                .await
+                .expect("summary")
+        });
+        assert_eq!(summary.total, 4);
+        assert_eq!(summary.root_count, 2);
+        assert_eq!(summary.under_set_count, 2);
     });
 }
 
