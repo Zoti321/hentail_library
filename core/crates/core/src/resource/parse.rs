@@ -266,17 +266,21 @@ pub fn parse_file_with(
         return Ok(None);
     }
     let ext = extension_lower(path);
-    match ext.as_str() {
-        ".zip" => parse_zip_archive_with(access, location, "zip"),
-        ".cbz" => parse_zip_archive_with(access, location, "cbz"),
-        ".epub" => parse_epub_with(access, location),
-        ".cbr" => parse_image_archive_with(access, location, "cbr", count_rar_images),
-        ".rar" => parse_image_archive_with(access, location, "rar", count_rar_images),
-        ".cb7" => parse_image_archive_with(access, location, "cb7", count_sevenz_images),
-        ".7z" => parse_image_archive_with(access, location, "sevenz", count_sevenz_images),
-        ".pdf" => parse_pdf_with(access, location),
-        _ => Ok(None),
+    let mut parsed = match ext.as_str() {
+        ".zip" => parse_zip_archive_with(access, location, "zip")?,
+        ".cbz" => parse_zip_archive_with(access, location, "cbz")?,
+        ".epub" => parse_epub_with(access, location)?,
+        ".cbr" => parse_image_archive_with(access, location, "cbr", count_rar_images)?,
+        ".rar" => parse_image_archive_with(access, location, "rar", count_rar_images)?,
+        ".cb7" => parse_image_archive_with(access, location, "cb7", count_sevenz_images)?,
+        ".7z" => parse_image_archive_with(access, location, "sevenz", count_sevenz_images)?,
+        ".pdf" => parse_pdf_with(access, location)?,
+        _ => None,
+    };
+    if let Some(ref mut resource) = parsed {
+        crate::metadata_provider::apply_sidecar_to_parsed(access, resource)?;
     }
+    Ok(parsed)
 }
 
 fn parse_path_bound_with<T>(

@@ -33,6 +33,7 @@ pub mod library;
 pub mod library_write;
 pub mod metadata_backup;
 pub mod metadata_lock;
+pub mod metadata_provider;
 pub mod migration;
 pub mod named_facet;
 pub mod parody;
@@ -148,6 +149,10 @@ pub use named_facet::{
     merge_named_facet_name, rename_named_facet_name, replace_comic_named_facet,
     replace_image_set_named_facet, JunctionNamedFacet, ManagementFacetKind, NamedFacetFormEntry,
     PagedStringNamesDto,
+};
+pub use metadata_provider::{
+    apply_comic_metadata_provider, metadata_write_capability, parse_metadata_provider_envelope,
+    MetadataWriteCapability,
 };
 pub use parody::{list_all_parodies, list_distinct_parodies};
 pub use probe::rebuild_snapshot_from_scan_items;

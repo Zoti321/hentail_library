@@ -52,10 +52,9 @@ async fn process_next_locked(now: i64) -> Result<bool, HentaiError> {
     let revision: i64 = row.try_get("", "revision").map_err(|e| map_db_err(&e))?;
     let path: String = row.try_get("", "path").map_err(|e| map_db_err(&e))?;
     let resource_type: String = row.try_get("", "resource_type").map_err(|e| map_db_err(&e))?;
-    if !matches!(
-        resource_type.as_str(),
-        "dir" | "zip" | "cbz" | "sevenz" | "cb7" | "epub" | "pdf"
-    ) {
+    if crate::metadata_provider::metadata_write_capability(&resource_type)
+        == crate::metadata_provider::MetadataWriteCapability::Unsupported
+    {
         db.execute(Statement::from_sql_and_values(DatabaseBackend::Sqlite,
             "UPDATE resource_metadata_jobs SET state = 'unsupported', error = ? WHERE comic_id = ? AND revision = ?",
             [format!("Writeback is not available for {resource_type} on this build").into(), id.into(), revision.into()],

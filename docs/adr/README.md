@@ -153,3 +153,4 @@ Accepted | Superseded by ADR-000N | Deprecated
 | [0072](./0072-image-set-trash-before-purge.md) | Image set trash → purge (directory set granularity) | Accepted |
 | [0073](./0073-ambiguous-path-migration-confirmation-gate.md) | Ambiguous content-digest path migration confirmation gate | Accepted; extends ADR-0055 |
 | [0074](./0074-image-set-content-verified-path-migration.md) | Image set content-verified Path migration (directory sets) | Accepted; extends ADR-0055 |
+| [0075](./0075-metadata-provider-port.md) | Metadata Provider port (embedded / sidecar / user import) | Accepted; extends ADR-0007/0057 read paths |
