@@ -1,7 +1,7 @@
 use crate::error::HentaiError;
 use crate::resource_metadata::{read_comic_info, MetadataSnapshot, EXTENSION_VERSION};
 
-/// Parse a user-import Provider envelope: ComicInfo XML or version-1 extension JSON.
+/// Parse a user-import Provider envelope: `ComicInfo` XML or version-1 extension JSON.
 ///
 /// Fail closed on malformed or unsupported payloads (ADR-0075).
 pub fn parse_metadata_provider_envelope(bytes: &[u8]) -> Result<MetadataSnapshot, HentaiError> {

@@ -43,7 +43,7 @@ pub async fn list_comic_collections(library_id: &str) -> Result<Vec<ComicCollect
         .map_err(|e| map_db_err(&e))?;
     let mut out = Vec::with_capacity(rows.len());
     for row in rows {
-        let member_comic_ids = load_member_ids(&db, &row.collection_id).await?;
+        let member_comic_ids = load_visible_member_ids(&db, &row.collection_id).await?;
         out.push(ComicCollectionDto {
             collection_id: row.collection_id,
             library_id: row.library_id,
@@ -60,7 +60,7 @@ pub async fn get_comic_collection(
 ) -> Result<ComicCollectionDto, HentaiError> {
     let db = connection()?;
     let row = require_collection(&db, library_id, collection_id).await?;
-    let member_comic_ids = load_member_ids(&db, collection_id).await?;
+    let member_comic_ids = load_visible_member_ids(&db, collection_id).await?;
     Ok(ComicCollectionDto {
         collection_id: row.collection_id,
         library_id: row.library_id,
@@ -152,11 +152,17 @@ pub async fn add_comic_collection_members(
         let existing = load_member_ids(&txn, collection_id).await?;
         let existing_set: HashSet<&str> = existing.iter().map(String::as_str).collect();
         let mut seen = HashSet::new();
+        let mut to_insert = Vec::new();
         for id in comic_ids {
             require_library_comic(&txn, library_id, id).await?;
-            if existing_set.contains(id.as_str()) || !seen.insert(id.as_str()) {
+            if !seen.insert(id.as_str()) {
                 return Err(HentaiError::validation(format!("合集成员重复: {id}")));
             }
+            // Idempotent for already-attached members; only reject duplicates in the request.
+            if existing_set.contains(id.as_str()) {
+                continue;
+            }
+            to_insert.push(id.clone());
         }
         let mut next = comic_collection_members::Entity::find()
             .filter(comic_collection_members::Column::CollectionId.eq(collection_id))
@@ -164,12 +170,11 @@ pub async fn add_comic_collection_members(
             .one(&txn)
             .await
             .map_err(|e| map_db_err(&e))?
-            .map(|row| row.sort_order.saturating_add(1))
-            .unwrap_or(0);
-        for id in comic_ids {
+            .map_or(0, |row| row.sort_order.saturating_add(1));
+        for id in to_insert {
             let row = comic_collection_members::ActiveModel {
                 collection_id: Set(collection_id.to_string()),
-                comic_id: Set(id.clone()),
+                comic_id: Set(id),
                 sort_order: Set(next),
             };
             row.insert(&txn).await.map_err(|e| map_db_err(&e))?;
@@ -244,7 +249,7 @@ pub async fn reorder_comic_collection_members(
         for (sort_order, id) in ordered_ids.iter().enumerate() {
             let row = by_id[id.as_str()];
             let mut active: comic_collection_members::ActiveModel = (*row).clone().into();
-            active.sort_order = Set(sort_order as i64);
+            active.sort_order = Set(crate::util::usize_to_i64(sort_order));
             active.update(&txn).await.map_err(|e| map_db_err(&e))?;
         }
         txn.commit().await.map_err(|e| map_db_err(&e))?;
@@ -344,4 +349,28 @@ async fn load_member_ids<C: ConnectionTrait>(
         .await
         .map_err(|e| map_db_err(&e))?;
     Ok(rows.into_iter().map(|row| row.comic_id).collect())
+}
+
+/// Browse-facing membership: hide Comic trash while retaining DB rows until purge (ADR-0076).
+async fn load_visible_member_ids<C: ConnectionTrait>(
+    db: &C,
+    collection_id: &str,
+) -> Result<Vec<String>, HentaiError> {
+    let visible = visible_comic_sql("c");
+    let rows = db
+        .query_all(sea_orm::Statement::from_sql_and_values(
+            sea_orm::DatabaseBackend::Sqlite,
+            format!(
+                "SELECT m.comic_id FROM comic_collection_members m
+                 JOIN comics c ON c.comic_id = m.comic_id
+                 WHERE m.collection_id = ? AND {visible}
+                 ORDER BY m.sort_order ASC, m.comic_id ASC"
+            ),
+            [sea_orm::Value::String(Some(Box::new(collection_id.to_string())))],
+        ))
+        .await
+        .map_err(|e| map_db_err(&e))?;
+    rows.into_iter()
+        .map(|row| row.try_get("", "comic_id").map_err(|e| map_db_err(&e)))
+        .collect()
 }

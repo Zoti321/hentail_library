@@ -101,40 +101,47 @@ impl JunctionNamedFacet {
         )
     }
 
-    /// Form picker candidates: name + global attachment count.
+    /// Form picker candidates: name + global attachment count (Comic + Image set).
     ///
     /// Order: `attachment_count` DESC, then `name` ASC. Unused dictionary rows are 0.
     #[must_use]
     pub fn form_listing_sql(self) -> String {
-        let dict = self.dict_table();
-        let junction = self.junction_table();
-        let visible = visible_comic_id_sql("j.comic_id");
-        let name_col = self.junction_name_column();
         format!(
-            "SELECT d.name AS name, COUNT(j.{name_col}) AS attachment_count \
-             FROM {dict} d \
-             LEFT JOIN {junction} j ON j.{name_col} = d.name AND {visible} \
-             GROUP BY d.name \
-             ORDER BY attachment_count DESC, d.name ASC"
+            "SELECT d.name AS name, ({}) AS attachment_count \
+             FROM {} d \
+             ORDER BY attachment_count DESC, d.name ASC",
+            self.attachment_count_expr("d.name"),
+            self.dict_table(),
         )
     }
 
-    /// Management page candidates: name + global attachment count.
+    /// Management page candidates: name + global attachment count (Comic + Image set).
     ///
     /// Order: `name` ASC (matches legacy management paging). Unused dictionary rows are 0.
     #[must_use]
     pub fn management_page_sql(self) -> String {
-        let dict = self.dict_table();
-        let junction = self.junction_table();
-        let visible = visible_comic_id_sql("j.comic_id");
-        let name_col = self.junction_name_column();
         format!(
-            "SELECT d.name AS name, COUNT(j.{name_col}) AS attachment_count \
-             FROM {dict} d \
-             LEFT JOIN {junction} j ON j.{name_col} = d.name AND {visible} \
-             GROUP BY d.name \
+            "SELECT d.name AS name, ({}) AS attachment_count \
+             FROM {} d \
              ORDER BY d.name ASC \
-             LIMIT ? OFFSET ?"
+             LIMIT ? OFFSET ?",
+            self.attachment_count_expr("d.name"),
+            self.dict_table(),
+        )
+    }
+
+    /// Visible Comic junctions + non-trashed Image set junctions (ADR-0077 dual owners).
+    fn attachment_count_expr(self, name_expr: &str) -> String {
+        let comic = self.junction_table();
+        let image_set = self.image_set_junction_table();
+        let name_col = self.junction_name_column();
+        let visible_comic = visible_comic_id_sql("cj.comic_id");
+        let visible_set = crate::image_set::visibility::visible_image_set_id_sql("ij.image_set_id");
+        format!(
+            "(SELECT COUNT(*) FROM {comic} cj \
+              WHERE cj.{name_col} = {name_expr} AND {visible_comic}) \
+             + (SELECT COUNT(*) FROM {image_set} ij \
+              WHERE ij.{name_col} = {name_expr} AND {visible_set})"
         )
     }
 }
@@ -796,6 +803,10 @@ mod tests {
             let sql = facet.form_listing_sql();
             assert!(sql.contains(facet.dict_table()), "{facet:?}");
             assert!(sql.contains(facet.junction_table()), "{facet:?}");
+            assert!(
+                sql.contains(facet.image_set_junction_table()),
+                "{facet:?}"
+            );
             assert!(sql.contains("attachment_count DESC"), "{facet:?}");
             assert!(sql.contains("d.name ASC"), "{facet:?}");
         }
@@ -811,6 +822,10 @@ mod tests {
             let sql = facet.management_page_sql();
             assert!(sql.contains(facet.dict_table()), "{facet:?}");
             assert!(sql.contains(facet.junction_table()), "{facet:?}");
+            assert!(
+                sql.contains(facet.image_set_junction_table()),
+                "{facet:?}"
+            );
             assert!(sql.contains("ORDER BY d.name ASC"), "{facet:?}");
             assert!(sql.contains("LIMIT ? OFFSET ?"), "{facet:?}");
             assert!(!sql.contains("attachment_count DESC"), "{facet:?}");

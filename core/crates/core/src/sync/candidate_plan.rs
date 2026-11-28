@@ -137,6 +137,32 @@ async fn set_path_migration_candidate_status(
     status: &str,
 ) -> Result<(), HentaiError> {
     let db = connection()?;
+    if status == "confirmed" {
+        // Perfect matching: one from and one to among confirmed rows (ADR-0073).
+        let conflict = db
+            .query_one(Statement::from_sql_and_values(
+                sea_orm::DatabaseBackend::Sqlite,
+                "SELECT 1 AS hit FROM path_migration_candidates
+                 WHERE library_id = ? AND status = 'confirmed'
+                   AND (from_comic_id = ? OR to_comic_id = ?)
+                   AND NOT (from_comic_id = ? AND to_comic_id = ?)
+                 LIMIT 1",
+                [
+                    library_id.into(),
+                    from_comic_id.into(),
+                    to_comic_id.into(),
+                    from_comic_id.into(),
+                    to_comic_id.into(),
+                ],
+            ))
+            .await
+            .map_err(|e| map_db_err(&e))?;
+        if conflict.is_some() {
+            return Err(HentaiError::validation(
+                "已有确认的路径迁移占用了同一源或目标漫画",
+            ));
+        }
+    }
     let updated = db
         .execute(Statement::from_sql_and_values(
             sea_orm::DatabaseBackend::Sqlite,

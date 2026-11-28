@@ -292,14 +292,18 @@ fn merge_digest_migration_pairs(
     auto_pairs: &[ComicMigrationPair],
     confirmed: &[ComicMigrationPair],
 ) -> Vec<ComicMigrationPair> {
-    let mut pairs: Vec<ComicMigrationPair> = auto_pairs.to_vec();
-    for pair in confirmed {
-        if pairs
-            .iter()
-            .any(|existing| existing.from_comic_id == pair.from_comic_id)
-        {
+    use std::collections::HashSet;
+
+    let mut pairs = Vec::new();
+    let mut used_from = HashSet::new();
+    let mut used_to = HashSet::new();
+    // Auto 1:1 first; confirmed fills remaining from/to without double-claiming a target.
+    for pair in auto_pairs.iter().chain(confirmed.iter()) {
+        if used_from.contains(&pair.from_comic_id) || used_to.contains(&pair.to_comic_id) {
             continue;
         }
+        used_from.insert(pair.from_comic_id.clone());
+        used_to.insert(pair.to_comic_id.clone());
         pairs.push(pair.clone());
     }
     pairs
@@ -476,4 +480,45 @@ pub async fn count_comic_ids_for_library(
         .ok_or_else(|| HentaiError::db_query_failed("count comics 无结果", None))?;
     row.try_get_by_index::<i64>(0)
         .map_err(|e| HentaiError::db_query_failed(e.to_string(), None))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn merge_digest_pairs_rejects_duplicate_targets() {
+        let auto = vec![ComicMigrationPair {
+            from_comic_id: "a".into(),
+            to_comic_id: "x".into(),
+        }];
+        let confirmed = vec![
+            ComicMigrationPair {
+                from_comic_id: "b".into(),
+                to_comic_id: "x".into(), // conflicts with auto target
+            },
+            ComicMigrationPair {
+                from_comic_id: "c".into(),
+                to_comic_id: "y".into(),
+            },
+            ComicMigrationPair {
+                from_comic_id: "d".into(),
+                to_comic_id: "y".into(), // conflicts with prior confirmed target
+            },
+        ];
+        let merged = merge_digest_migration_pairs(&auto, &confirmed);
+        assert_eq!(
+            merged,
+            vec![
+                ComicMigrationPair {
+                    from_comic_id: "a".into(),
+                    to_comic_id: "x".into(),
+                },
+                ComicMigrationPair {
+                    from_comic_id: "c".into(),
+                    to_comic_id: "y".into(),
+                },
+            ]
+        );
+    }
 }

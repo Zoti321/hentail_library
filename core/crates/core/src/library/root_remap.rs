@@ -4,7 +4,8 @@ use std::path::{Path, PathBuf};
 
 use crate::comic_id::normalize_path_for_key;
 
-/// Remap `path` from under `old_root` onto `new_root`, preserving the relative suffix.
+/// Remap `path` from under `old_root` onto `new_root`, preserving the relative suffix
+/// (`old_root` / `new_root` URL or filesystem roots).
 ///
 /// Remote WebDAV URL roots use string prefix rules; Local filesystem roots use path strip.
 #[must_use]

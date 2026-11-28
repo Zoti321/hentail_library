@@ -9,7 +9,6 @@ pub fn visible_image_set_sql(alias: &str) -> String {
 }
 
 /// Correlated `EXISTS` for tables keyed by `image_set_id` without joining `image_sets`.
-#[allow(dead_code)]
 pub fn visible_image_set_id_sql(image_set_id_expr: &str) -> String {
     format!(
         "EXISTS (SELECT 1 FROM image_sets vis_s \

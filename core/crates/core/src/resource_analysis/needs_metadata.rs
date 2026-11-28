@@ -29,7 +29,8 @@ pub async fn query_needs_metadata(
     );
     let mut values: Vec<sea_orm::Value> = Vec::new();
     if !show_r18 {
-        sql.push_str(" AND m.content_rating != 'r18'");
+        // Align with other resource_analysis Healthy filters (NULL-safe).
+        sql.push_str(" AND (m.content_rating IS NULL OR m.content_rating != 'r18')");
     }
     if let Some(library_id) = library_id {
         sql.push_str(" AND c.library_id = ?");
