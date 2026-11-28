@@ -70,6 +70,17 @@ Future<void> _pumpForm(
   await tester.tap(find.text('OPEN'));
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 300));
+  await _continueLayoutWizardIfPresent(tester);
+}
+
+Future<void> _continueLayoutWizardIfPresent(WidgetTester tester) async {
+  final Finder continueButton = find.text('继续填写');
+  if (continueButton.evaluate().isEmpty) {
+    return;
+  }
+  await tester.tap(continueButton.last);
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 300));
 }
 
 Finder _primaryButton(String label) {

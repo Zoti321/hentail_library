@@ -365,6 +365,68 @@ class AppLocalizationsZh extends AppLocalizations {
   String get dialogCreateLocalLibraryTitle => '添加本地库';
 
   @override
+  String get libraryCreateLayoutWizardTitle => '建库布局说明';
+
+  @override
+  String get libraryCreateLayoutWizardIntro =>
+      'Catalog kind 在创建时选定且之后不可更改。请先确认磁盘布局，再填写库名称与 Library root。';
+
+  @override
+  String get libraryCreateLayoutWizardContinue => '继续填写';
+
+  @override
+  String get libraryCreateLayoutWizardSelectedBadge => '本次创建';
+
+  @override
+  String get libraryCreateLayoutWizardComicTitle => 'Comic library';
+
+  @override
+  String get libraryCreateLayoutWizardComicBulletCatalog =>
+      '目录由 Comic 与 Folder series 组成。';
+
+  @override
+  String get libraryCreateLayoutWizardComicBulletFormats =>
+      '按启用的 Resource format category（文件夹、压缩包、PDF、EPUB 等）发现 Resource。';
+
+  @override
+  String get libraryCreateLayoutWizardComicBulletSeries =>
+      'Folder series 来自 Comic 的直接父目录（含 Library root）。';
+
+  @override
+  String get libraryCreateLayoutWizardComicExample =>
+      'Library root/\n  SeriesA/\n    vol01.cbz\n  standalone.pdf';
+
+  @override
+  String get libraryCreateLayoutWizardImageSetTitle => 'Image set library';
+
+  @override
+  String get libraryCreateLayoutWizardImageSetBulletSets =>
+      'Library root 下每个一级子目录都是一个 Image set（含空目录）。';
+
+  @override
+  String get libraryCreateLayoutWizardImageSetBulletImages =>
+      '仅该子目录根下的散装图片计入 Image set image。';
+
+  @override
+  String get libraryCreateLayoutWizardImageSetBulletUnclassified =>
+      '库根散装图与图片归档登记为 Unclassified resource，不入目录条目。';
+
+  @override
+  String get libraryCreateLayoutWizardImageSetBulletNested =>
+      'Image set 内的嵌套目录图片与归档成员不是 Image set image。';
+
+  @override
+  String get libraryCreateLayoutWizardImageSetExample =>
+      'Library root/\n  SetA/\n    a.jpg\n    nested/b.jpg   ← Unclassified\n  loose.jpg         ← Unclassified\n  pack.zip          ← Unclassified';
+
+  @override
+  String get libraryCreateLayoutWizardExampleLabel => '示例';
+
+  @override
+  String get libraryCreateLayoutWizardImmutableHint =>
+      'Unclassified resource 不是第二种 Catalog kind；管理界面后续提供。Comic library 与 Image set library 的根路径不可互相嵌套。';
+
+  @override
   String get dialogCreateRemoteLibraryTitle => '添加远程库';
 
   @override

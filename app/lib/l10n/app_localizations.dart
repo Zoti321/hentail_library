@@ -752,6 +752,108 @@ abstract class AppLocalizations {
   /// **'添加本地库'**
   String get dialogCreateLocalLibraryTitle;
 
+  /// No description provided for @libraryCreateLayoutWizardTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'建库布局说明'**
+  String get libraryCreateLayoutWizardTitle;
+
+  /// No description provided for @libraryCreateLayoutWizardIntro.
+  ///
+  /// In zh, this message translates to:
+  /// **'Catalog kind 在创建时选定且之后不可更改。请先确认磁盘布局，再填写库名称与 Library root。'**
+  String get libraryCreateLayoutWizardIntro;
+
+  /// No description provided for @libraryCreateLayoutWizardContinue.
+  ///
+  /// In zh, this message translates to:
+  /// **'继续填写'**
+  String get libraryCreateLayoutWizardContinue;
+
+  /// No description provided for @libraryCreateLayoutWizardSelectedBadge.
+  ///
+  /// In zh, this message translates to:
+  /// **'本次创建'**
+  String get libraryCreateLayoutWizardSelectedBadge;
+
+  /// No description provided for @libraryCreateLayoutWizardComicTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'Comic library'**
+  String get libraryCreateLayoutWizardComicTitle;
+
+  /// No description provided for @libraryCreateLayoutWizardComicBulletCatalog.
+  ///
+  /// In zh, this message translates to:
+  /// **'目录由 Comic 与 Folder series 组成。'**
+  String get libraryCreateLayoutWizardComicBulletCatalog;
+
+  /// No description provided for @libraryCreateLayoutWizardComicBulletFormats.
+  ///
+  /// In zh, this message translates to:
+  /// **'按启用的 Resource format category（文件夹、压缩包、PDF、EPUB 等）发现 Resource。'**
+  String get libraryCreateLayoutWizardComicBulletFormats;
+
+  /// No description provided for @libraryCreateLayoutWizardComicBulletSeries.
+  ///
+  /// In zh, this message translates to:
+  /// **'Folder series 来自 Comic 的直接父目录（含 Library root）。'**
+  String get libraryCreateLayoutWizardComicBulletSeries;
+
+  /// No description provided for @libraryCreateLayoutWizardComicExample.
+  ///
+  /// In zh, this message translates to:
+  /// **'Library root/\n  SeriesA/\n    vol01.cbz\n  standalone.pdf'**
+  String get libraryCreateLayoutWizardComicExample;
+
+  /// No description provided for @libraryCreateLayoutWizardImageSetTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'Image set library'**
+  String get libraryCreateLayoutWizardImageSetTitle;
+
+  /// No description provided for @libraryCreateLayoutWizardImageSetBulletSets.
+  ///
+  /// In zh, this message translates to:
+  /// **'Library root 下每个一级子目录都是一个 Image set（含空目录）。'**
+  String get libraryCreateLayoutWizardImageSetBulletSets;
+
+  /// No description provided for @libraryCreateLayoutWizardImageSetBulletImages.
+  ///
+  /// In zh, this message translates to:
+  /// **'仅该子目录根下的散装图片计入 Image set image。'**
+  String get libraryCreateLayoutWizardImageSetBulletImages;
+
+  /// No description provided for @libraryCreateLayoutWizardImageSetBulletUnclassified.
+  ///
+  /// In zh, this message translates to:
+  /// **'库根散装图与图片归档登记为 Unclassified resource，不入目录条目。'**
+  String get libraryCreateLayoutWizardImageSetBulletUnclassified;
+
+  /// No description provided for @libraryCreateLayoutWizardImageSetBulletNested.
+  ///
+  /// In zh, this message translates to:
+  /// **'Image set 内的嵌套目录图片与归档成员不是 Image set image。'**
+  String get libraryCreateLayoutWizardImageSetBulletNested;
+
+  /// No description provided for @libraryCreateLayoutWizardImageSetExample.
+  ///
+  /// In zh, this message translates to:
+  /// **'Library root/\n  SetA/\n    a.jpg\n    nested/b.jpg   ← Unclassified\n  loose.jpg         ← Unclassified\n  pack.zip          ← Unclassified'**
+  String get libraryCreateLayoutWizardImageSetExample;
+
+  /// No description provided for @libraryCreateLayoutWizardExampleLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'示例'**
+  String get libraryCreateLayoutWizardExampleLabel;
+
+  /// No description provided for @libraryCreateLayoutWizardImmutableHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'Unclassified resource 不是第二种 Catalog kind；管理界面后续提供。Comic library 与 Image set library 的根路径不可互相嵌套。'**
+  String get libraryCreateLayoutWizardImmutableHint;
+
   /// No description provided for @dialogCreateRemoteLibraryTitle.
   ///
   /// In zh, this message translates to:

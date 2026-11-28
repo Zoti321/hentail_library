@@ -5,7 +5,9 @@ import 'package:hentai_library/l10n/app_localizations.dart';
 import 'package:hentai_library/shared/ui/l10n/app_localizations_x.dart';
 import 'package:hentai_library/shared/application/logging/app_log.dart';
 import 'package:hentai_library/features/library_admin/presentation/providers/library_sync_providers.dart';
+import 'package:hentai_library/features/library_admin/presentation/views/library/catalog_layout_explainer.dart';
 import 'package:hentai_library/features/library_admin/presentation/views/library/library_confirm_dialog.dart';
+import 'package:hentai_library/features/library_admin/presentation/views/library/library_create_layout_wizard.dart';
 import 'package:hentai_library/features/library_admin/presentation/widgets/library_edit_form_metrics.dart';
 import 'package:hentai_library/features/library_admin/presentation/patterns/library_edit_form.dart';
 import 'package:hentai_library/features/library_admin/public/providers/library_admin_state_providers.dart';
@@ -22,15 +24,32 @@ import 'package:hentai_library/features/resource_metadata/public/widgets.dart';
 enum LibraryFormMode { createLocal, createImageSetLocal, createRemote, edit }
 
 /// 打开 Library 创建 / 编辑：[M3EDialog.showAdaptive]（宽 < 840 全屏，否则基础弹窗）。
+///
+/// Local Comic / Image set 创建先展示布局向导（#672），再进入表单。
 Future<void> showLibraryFormDialog({
   required BuildContext context,
   required LibraryFormMode mode,
   LocalLibrary? library,
-}) {
+}) async {
   assert(
     mode != LibraryFormMode.edit || library != null,
     'library is required for LibraryFormMode.edit',
   );
+  final CatalogLayoutFocus? layoutFocus = switch (mode) {
+    LibraryFormMode.createLocal => CatalogLayoutFocus.comic,
+    LibraryFormMode.createImageSetLocal => CatalogLayoutFocus.imageSet,
+    LibraryFormMode.createRemote || LibraryFormMode.edit => null,
+  };
+  if (layoutFocus != null) {
+    final bool continued = await showLibraryCreateLayoutWizard(
+      context: context,
+      focus: layoutFocus,
+    );
+    if (!continued || !context.mounted) {
+      return;
+    }
+  }
+
   final AppLocalizations l10n = context.l10n;
   final String title = _titleFor(l10n, mode);
   final bool isCreate = mode != LibraryFormMode.edit;
@@ -38,7 +57,7 @@ Future<void> showLibraryFormDialog({
   // 侧栏等非 MD3E 页面发起时，路由内同样需要 M3E 主题与应用字体。
   final M3EThemeData m3e = withAppFontFamily(M3ETheme.of(context));
 
-  return showAdaptiveFormDialog<void>(
+  await showAdaptiveFormDialog<void>(
     context,
     title: title,
     form: M3ETheme(

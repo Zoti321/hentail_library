@@ -391,6 +391,68 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dialogCreateLocalLibraryTitle => 'Add local library';
 
   @override
+  String get libraryCreateLayoutWizardTitle => 'Library layout guide';
+
+  @override
+  String get libraryCreateLayoutWizardIntro =>
+      'Catalog kind is chosen at creation and cannot change later. Confirm on-disk rules before entering the library name and Library root.';
+
+  @override
+  String get libraryCreateLayoutWizardContinue => 'Continue';
+
+  @override
+  String get libraryCreateLayoutWizardSelectedBadge => 'Creating this';
+
+  @override
+  String get libraryCreateLayoutWizardComicTitle => 'Comic library';
+
+  @override
+  String get libraryCreateLayoutWizardComicBulletCatalog =>
+      'The catalog is Comics and Folder series.';
+
+  @override
+  String get libraryCreateLayoutWizardComicBulletFormats =>
+      'Resources are discovered from enabled Resource format categories (folders, archives, PDF, EPUB, and so on).';
+
+  @override
+  String get libraryCreateLayoutWizardComicBulletSeries =>
+      'Folder series come from each Comic’s immediate parent directory, including the Library root.';
+
+  @override
+  String get libraryCreateLayoutWizardComicExample =>
+      'Library root/\n  SeriesA/\n    vol01.cbz\n  standalone.pdf';
+
+  @override
+  String get libraryCreateLayoutWizardImageSetTitle => 'Image set library';
+
+  @override
+  String get libraryCreateLayoutWizardImageSetBulletSets =>
+      'Every first-level subdirectory of the Library root is an Image set (including empty trees).';
+
+  @override
+  String get libraryCreateLayoutWizardImageSetBulletImages =>
+      'Only loose images directly under that subdirectory are Image set images.';
+
+  @override
+  String get libraryCreateLayoutWizardImageSetBulletUnclassified =>
+      'Library-root loose images and image archives become Unclassified resources, not catalog entries.';
+
+  @override
+  String get libraryCreateLayoutWizardImageSetBulletNested =>
+      'Nested directory images and archive members under an Image set are not Image set images.';
+
+  @override
+  String get libraryCreateLayoutWizardImageSetExample =>
+      'Library root/\n  SetA/\n    a.jpg\n    nested/b.jpg   ← Unclassified\n  loose.jpg         ← Unclassified\n  pack.zip          ← Unclassified';
+
+  @override
+  String get libraryCreateLayoutWizardExampleLabel => 'Example';
+
+  @override
+  String get libraryCreateLayoutWizardImmutableHint =>
+      'Unclassified resource is not a second Catalog kind; management UI comes later. Comic library and Image set library roots must not nest under each other.';
+
+  @override
   String get dialogCreateRemoteLibraryTitle => 'Add remote library';
 
   @override

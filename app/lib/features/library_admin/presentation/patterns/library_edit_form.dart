@@ -43,16 +43,24 @@ class _LibraryEditFormState extends State<LibraryEditForm> {
 
   bool get _isImageSet => widget.form.isImageSet;
 
-  List<_LibraryEditTab> get _tabs => _isRemote
-      ? const <_LibraryEditTab>[
-          _LibraryEditTab.general,
-          _LibraryEditTab.webDav,
-          _LibraryEditTab.scanner,
-        ]
-      : const <_LibraryEditTab>[
-          _LibraryEditTab.general,
-          _LibraryEditTab.scanner,
-        ];
+  List<_LibraryEditTab> get _tabs {
+    if (_isImageSet) {
+      return const <_LibraryEditTab>[_LibraryEditTab.general];
+    }
+    if (_isRemote) {
+      return const <_LibraryEditTab>[
+        _LibraryEditTab.general,
+        _LibraryEditTab.webDav,
+        _LibraryEditTab.scanner,
+      ];
+    }
+    return const <_LibraryEditTab>[
+      _LibraryEditTab.general,
+      _LibraryEditTab.scanner,
+    ];
+  }
+
+  bool get _lockImageSetRoot => _isImageSet && !widget.isCreate;
 
   List<ResourceFormatCategory> get _selectableResourceFormatCategories {
     if (_isImageSet) {
@@ -136,20 +144,37 @@ class _LibraryEditFormState extends State<LibraryEditForm> {
     final LibraryForm form = widget.form;
     final LibraryFormValidation? validation = widget.validation;
 
-    final Widget tabBody = switch (_tab) {
+    final _LibraryEditTab activeTab = _tabs.contains(_tab)
+        ? _tab
+        : _LibraryEditTab.general;
+
+    final Widget tabBody = switch (activeTab) {
       _LibraryEditTab.general => _GeneralTab(
         name: form.name,
         nameError: validation?.nameError,
         rootPath: _isRemote ? null : form.rootPath,
         rootError: _isRemote ? null : validation?.rootError,
         enabled: widget.enabled,
-        onBrowseRoot: _isRemote ? null : () => widget.onBrowseRoot?.call(),
+        onBrowseRoot: (_isRemote || _lockImageSetRoot)
+            ? null
+            : () => widget.onBrowseRoot?.call(),
         onNameChanged: (String value) =>
             _patch((LibraryForm f) => f.copyWith(name: value)),
-        onRootChanged: _isRemote
+        onRootChanged: (_isRemote || _lockImageSetRoot)
             ? null
             : (String value) =>
                   _patch((LibraryForm f) => f.copyWith(rootPath: value)),
+        showScanSettings: _isImageSet,
+        scanOnStartup: form.scanOnStartup,
+        scanInterval: form.scanInterval,
+        onScanOnStartupChanged: _isImageSet
+            ? (bool value) =>
+                  _patch((LibraryForm f) => f.copyWith(scanOnStartup: value))
+            : null,
+        onScanIntervalChanged: _isImageSet
+            ? (ScanInterval value) =>
+                  _patch((LibraryForm f) => f.copyWith(scanInterval: value))
+            : null,
       ),
       _LibraryEditTab.webDav => _WebDavTab(
         rootPath: form.rootPath,
@@ -197,28 +222,38 @@ class _LibraryEditFormState extends State<LibraryEditForm> {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              _TopTabBar(
-                l10n: l10n,
-                tabs: _tabs,
-                selected: _tab,
-                onSelected: _selectTab,
-              ),
-              SizedBox(height: gap),
+              if (_tabs.length > 1) ...<Widget>[
+                _TopTabBar(
+                  l10n: l10n,
+                  tabs: _tabs,
+                  selected: activeTab,
+                  onSelected: _selectTab,
+                ),
+                SizedBox(height: gap),
+              ],
               if (boundedHeight)
                 Flexible(
                   child: _DetailTransition(
-                    tab: _tab,
+                    tab: activeTab,
                     reverse: _detailTransitionReverse,
                     child: scrollableTabBody,
                   ),
                 )
               else
                 _DetailTransition(
-                  tab: _tab,
+                  tab: activeTab,
                   reverse: _detailTransitionReverse,
                   child: tabBody,
                 ),
             ],
+          );
+        }
+
+        if (_tabs.length == 1) {
+          return _DetailTransition(
+            tab: activeTab,
+            reverse: _detailTransitionReverse,
+            child: scrollableTabBody,
           );
         }
 
@@ -230,14 +265,14 @@ class _LibraryEditFormState extends State<LibraryEditForm> {
               child: _SideTabList(
                 l10n: l10n,
                 tabs: _tabs,
-                selected: _tab,
+                selected: activeTab,
                 onSelected: _selectTab,
               ),
             ),
             SizedBox(width: gap),
             Expanded(
               child: _DetailTransition(
-                tab: _tab,
+                tab: activeTab,
                 reverse: _detailTransitionReverse,
                 child: scrollableTabBody,
               ),
@@ -325,6 +360,11 @@ class _GeneralTab extends StatelessWidget {
     required this.onBrowseRoot,
     required this.onNameChanged,
     required this.onRootChanged,
+    this.showScanSettings = false,
+    this.scanOnStartup = false,
+    this.scanInterval = ScanInterval.disabled,
+    this.onScanOnStartupChanged,
+    this.onScanIntervalChanged,
   });
 
   final String name;
@@ -335,6 +375,11 @@ class _GeneralTab extends StatelessWidget {
   final VoidCallback? onBrowseRoot;
   final ValueChanged<String> onNameChanged;
   final ValueChanged<String>? onRootChanged;
+  final bool showScanSettings;
+  final bool scanOnStartup;
+  final ScanInterval scanInterval;
+  final ValueChanged<bool>? onScanOnStartupChanged;
+  final ValueChanged<ScanInterval>? onScanIntervalChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -376,6 +421,28 @@ class _GeneralTab extends StatelessWidget {
                 ),
               ],
             ],
+          ),
+        ],
+        if (showScanSettings) ...<Widget>[
+          SizedBox(height: spacing.lg),
+          SettingsSwitchTile(
+            title: Text(l10n.formLibraryScanOnStartupLabel),
+            value: scanOnStartup,
+            enabled: enabled,
+            onChanged: onScanOnStartupChanged!,
+            description: Text(
+              scanOnStartup
+                  ? l10n.formLibraryScanOnStartupOn
+                  : l10n.formLibraryScanOnStartupOff,
+            ),
+          ),
+          SizedBox(height: spacing.lg),
+          MetadataFieldLabelRow(label: l10n.formLibraryScanIntervalLabel),
+          SizedBox(height: spacing.sm),
+          ScanIntervalDropdown(
+            value: scanInterval,
+            enabled: enabled,
+            onChanged: onScanIntervalChanged!,
           ),
         ],
       ],
