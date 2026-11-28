@@ -5242,6 +5242,63 @@ abstract class AppLocalizations {
   /// **'我了解将从库中永久移除，此操作不可撤销'**
   String get comicPurgeRemoteAcknowledge;
 
+  /// No description provided for @comicPurgeImpactSection.
+  ///
+  /// In zh, this message translates to:
+  /// **'影响预览'**
+  String get comicPurgeImpactSection;
+
+  /// No description provided for @comicPurgeImpactLocalCount.
+  ///
+  /// In zh, this message translates to:
+  /// **'本地漫画'**
+  String get comicPurgeImpactLocalCount;
+
+  /// No description provided for @comicPurgeImpactRemoteCount.
+  ///
+  /// In zh, this message translates to:
+  /// **'远程漫画'**
+  String get comicPurgeImpactRemoteCount;
+
+  /// No description provided for @comicPurgeImpactDiskSize.
+  ///
+  /// In zh, this message translates to:
+  /// **'磁盘资源总量'**
+  String get comicPurgeImpactDiskSize;
+
+  /// No description provided for @comicPurgeImpactDiskSizeWithUnknown.
+  ///
+  /// In zh, this message translates to:
+  /// **'{size}（{unknownCount} 个大小未知）'**
+  String comicPurgeImpactDiskSizeWithUnknown(String size, int unknownCount);
+
+  /// No description provided for @comicPurgeImpactDiskSizePartial.
+  ///
+  /// In zh, this message translates to:
+  /// **'{size}（仅基于已加载项）'**
+  String comicPurgeImpactDiskSizePartial(String size);
+
+  /// No description provided for @comicPurgeImpactDiskSizePartialWithUnknown.
+  ///
+  /// In zh, this message translates to:
+  /// **'{size}（仅基于已加载项；{unknownCount} 个大小未知）'**
+  String comicPurgeImpactDiskSizePartialWithUnknown(
+    String size,
+    int unknownCount,
+  );
+
+  /// No description provided for @comicPurgeImpactPaths.
+  ///
+  /// In zh, this message translates to:
+  /// **'受影响路径'**
+  String get comicPurgeImpactPaths;
+
+  /// No description provided for @comicPurgeImpactPathsMore.
+  ///
+  /// In zh, this message translates to:
+  /// **'另有 {count} 项未列出'**
+  String comicPurgeImpactPathsMore(int count);
+
   /// No description provided for @authorDetailTitle.
   ///
   /// In zh, this message translates to:

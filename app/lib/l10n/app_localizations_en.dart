@@ -3103,6 +3103,44 @@ class AppLocalizationsEn extends AppLocalizations {
       'I understand this will permanently remove them from the library and cannot be undone';
 
   @override
+  String get comicPurgeImpactSection => 'Impact preview';
+
+  @override
+  String get comicPurgeImpactLocalCount => 'Local comics';
+
+  @override
+  String get comicPurgeImpactRemoteCount => 'Remote comics';
+
+  @override
+  String get comicPurgeImpactDiskSize => 'Disk resource total size';
+
+  @override
+  String comicPurgeImpactDiskSizeWithUnknown(String size, int unknownCount) {
+    return '$size ($unknownCount with unknown size)';
+  }
+
+  @override
+  String comicPurgeImpactDiskSizePartial(String size) {
+    return '$size (from loaded items only)';
+  }
+
+  @override
+  String comicPurgeImpactDiskSizePartialWithUnknown(
+    String size,
+    int unknownCount,
+  ) {
+    return '$size (from loaded items only; $unknownCount with unknown size)';
+  }
+
+  @override
+  String get comicPurgeImpactPaths => 'Affected paths';
+
+  @override
+  String comicPurgeImpactPathsMore(int count) {
+    return '$count more not listed';
+  }
+
+  @override
   String get authorDetailTitle => 'Author';
 
   @override

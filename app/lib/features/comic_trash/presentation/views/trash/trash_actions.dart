@@ -60,7 +60,7 @@ Future<void> purgeTrashedComics(
   final bool confirmed = await showTrashPurgeConfirmDialog(
     context: context,
     title: items.length == 1 ? items.single.comic.title : null,
-    counts: countPurgeTargets(items),
+    impact: buildPurgeImpactPreview(items),
   );
   if (!confirmed || !context.mounted) {
     return;
@@ -75,12 +75,18 @@ Future<void> purgeTrashedComics(
 
 Future<void> purgeAllTrashedComics(
   BuildContext context,
-  WidgetRef ref,
-  PurgeTargetCounts counts,
-) async {
+  WidgetRef ref, {
+  required PurgeTargetCounts counts,
+  required List<TrashedComic> loadedItems,
+  required int totalCount,
+}) async {
   final bool confirmed = await showTrashPurgeConfirmDialog(
     context: context,
-    counts: counts,
+    impact: buildPurgeImpactPreview(
+      loadedItems,
+      counts: counts,
+      affectedTotal: totalCount,
+    ),
   );
   if (!confirmed || !context.mounted) {
     return;

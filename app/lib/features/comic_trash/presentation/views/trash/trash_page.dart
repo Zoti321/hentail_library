@@ -335,7 +335,9 @@ class _TrashHeader extends ConsumerWidget {
                           purgeAllTrashedComics(
                             context,
                             ref,
-                            state.allPurgeCounts,
+                            counts: state.allPurgeCounts,
+                            loadedItems: state.items,
+                            totalCount: state.totalCount,
                           ),
                         );
                       }

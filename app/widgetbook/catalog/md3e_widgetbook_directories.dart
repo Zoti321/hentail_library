@@ -17,6 +17,7 @@ import '../hosts/md3e_home_page_lab_host.dart';
 import '../hosts/resource_metadata_media_preview.dart';
 import '../preview/md3e_author_detail_page_preview_data.dart';
 
+import 'package:hentai_library/features/comic_trash/domain/comic_purge_strategy.dart';
 import 'package:hentai_library/features/comic_trash/presentation/views/trash/trash_purge_dialog.dart';
 
 import '../hosts/md3e_history_browse_page_lab_host.dart';
@@ -394,7 +395,17 @@ List<WidgetbookNode> buildMd3eWidgetbookDirectories() {
                     child: Center(
                       child: TrashPurgeConfirmDialog(
                         title: '只有神知道的世界',
-                        counts: (local: 1, remote: 0),
+                        impact: PurgeImpactPreview(
+                          counts: (local: 1, remote: 0),
+                          localBytesKnown: 12 * 1024 * 1024,
+                          localUnknownSizeCount: 0,
+                          samplePaths: <String>[
+                            r'E:\Library\comic\kami_nomi_zo_shiru_sekai.cbz',
+                          ],
+                          affectedTotal: 1,
+                          pathsTruncated: false,
+                          sizeFromPartialLoad: false,
+                        ),
                       ),
                     ),
                   ),
@@ -404,7 +415,21 @@ List<WidgetbookNode> buildMd3eWidgetbookDirectories() {
                   builder: (BuildContext context) => const Md3eWidgetbookScope(
                     child: Center(
                       child: TrashPurgeConfirmDialog(
-                        counts: (local: 2, remote: 3),
+                        impact: PurgeImpactPreview(
+                          counts: (local: 2, remote: 3),
+                          localBytesKnown: 48 * 1024 * 1024,
+                          localUnknownSizeCount: 1,
+                          samplePaths: <String>[
+                            r'E:\Library\local\a.cbz',
+                            r'E:\Library\local\b',
+                            r'https://remote.example/c',
+                            r'https://remote.example/d',
+                            r'https://remote.example/e',
+                          ],
+                          affectedTotal: 5,
+                          pathsTruncated: false,
+                          sizeFromPartialLoad: false,
+                        ),
                       ),
                     ),
                   ),

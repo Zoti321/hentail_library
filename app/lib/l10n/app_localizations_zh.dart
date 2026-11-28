@@ -2949,6 +2949,44 @@ class AppLocalizationsZh extends AppLocalizations {
   String get comicPurgeRemoteAcknowledge => '我了解将从库中永久移除，此操作不可撤销';
 
   @override
+  String get comicPurgeImpactSection => '影响预览';
+
+  @override
+  String get comicPurgeImpactLocalCount => '本地漫画';
+
+  @override
+  String get comicPurgeImpactRemoteCount => '远程漫画';
+
+  @override
+  String get comicPurgeImpactDiskSize => '磁盘资源总量';
+
+  @override
+  String comicPurgeImpactDiskSizeWithUnknown(String size, int unknownCount) {
+    return '$size（$unknownCount 个大小未知）';
+  }
+
+  @override
+  String comicPurgeImpactDiskSizePartial(String size) {
+    return '$size（仅基于已加载项）';
+  }
+
+  @override
+  String comicPurgeImpactDiskSizePartialWithUnknown(
+    String size,
+    int unknownCount,
+  ) {
+    return '$size（仅基于已加载项；$unknownCount 个大小未知）';
+  }
+
+  @override
+  String get comicPurgeImpactPaths => '受影响路径';
+
+  @override
+  String comicPurgeImpactPathsMore(int count) {
+    return '另有 $count 项未列出';
+  }
+
+  @override
   String get authorDetailTitle => '作者';
 
   @override

@@ -1520,6 +1520,49 @@
     }
   },
   "comicPurgeRemoteAcknowledge": "我了解将从库中永久移除，此操作不可撤销",
+  "comicPurgeImpactSection": "影响预览",
+  "comicPurgeImpactLocalCount": "本地漫画",
+  "comicPurgeImpactRemoteCount": "远程漫画",
+  "comicPurgeImpactDiskSize": "磁盘资源总量",
+  "comicPurgeImpactDiskSizeWithUnknown": "{size}（{unknownCount} 个大小未知）",
+  "@comicPurgeImpactDiskSizeWithUnknown": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      },
+      "unknownCount": {
+        "type": "int"
+      }
+    }
+  },
+  "comicPurgeImpactDiskSizePartial": "{size}（仅基于已加载项）",
+  "@comicPurgeImpactDiskSizePartial": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "comicPurgeImpactDiskSizePartialWithUnknown": "{size}（仅基于已加载项；{unknownCount} 个大小未知）",
+  "@comicPurgeImpactDiskSizePartialWithUnknown": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      },
+      "unknownCount": {
+        "type": "int"
+      }
+    }
+  },
+  "comicPurgeImpactPaths": "受影响路径",
+  "comicPurgeImpactPathsMore": "另有 {count} 项未列出",
+  "@comicPurgeImpactPathsMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "authorDetailTitle": "作者",
   "authorDetailVerified": "认证作者",
   "authorDetailAddLink": "添加链接",

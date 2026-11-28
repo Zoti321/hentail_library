@@ -1518,6 +1518,49 @@
     }
   },
   "comicPurgeRemoteAcknowledge": "I understand this will permanently remove them from the library and cannot be undone",
+  "comicPurgeImpactSection": "Impact preview",
+  "comicPurgeImpactLocalCount": "Local comics",
+  "comicPurgeImpactRemoteCount": "Remote comics",
+  "comicPurgeImpactDiskSize": "Disk resource total size",
+  "comicPurgeImpactDiskSizeWithUnknown": "{size} ({unknownCount} with unknown size)",
+  "@comicPurgeImpactDiskSizeWithUnknown": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      },
+      "unknownCount": {
+        "type": "int"
+      }
+    }
+  },
+  "comicPurgeImpactDiskSizePartial": "{size} (from loaded items only)",
+  "@comicPurgeImpactDiskSizePartial": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "comicPurgeImpactDiskSizePartialWithUnknown": "{size} (from loaded items only; {unknownCount} with unknown size)",
+  "@comicPurgeImpactDiskSizePartialWithUnknown": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      },
+      "unknownCount": {
+        "type": "int"
+      }
+    }
+  },
+  "comicPurgeImpactPaths": "Affected paths",
+  "comicPurgeImpactPathsMore": "{count} more not listed",
+  "@comicPurgeImpactPathsMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "authorDetailTitle": "Author",
   "authorDetailVerified": "Verified author",
   "authorDetailAddLink": "Add link",
