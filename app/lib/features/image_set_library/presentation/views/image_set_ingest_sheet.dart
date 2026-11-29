@@ -15,9 +15,20 @@ import 'package:hentai_library/shared/ui/l10n/app_localizations_x.dart';
 
 /// Archive → Image set ingest flow (ADR-0079 §16–20): start → run → report → complete → delete source.
 class ImageSetIngestSheet extends ConsumerStatefulWidget {
-  const ImageSetIngestSheet({super.key, required this.libraryId});
+  const ImageSetIngestSheet({
+    super.key,
+    required this.libraryId,
+    this.initialSession,
+    this.initialReport,
+    this.initialRunning = false,
+  });
 
   final String libraryId;
+
+  /// Lab / tests: 打开时即处于某会话（跳过选择步骤）。
+  final ImageSetIngestSession? initialSession;
+  final ImageSetIngestReport? initialReport;
+  final bool initialRunning;
 
   @override
   ConsumerState<ImageSetIngestSheet> createState() =>
@@ -39,6 +50,15 @@ class _ImageSetIngestSheetState extends ConsumerState<ImageSetIngestSheet> {
   @override
   void initState() {
     super.initState();
+    _session = widget.initialSession;
+    _report = widget.initialReport;
+    _running = widget.initialRunning;
+    _busy = widget.initialRunning;
+    final ImageSetIngestSession? session = _session;
+    if (session != null) {
+      _archive = session.sourceRelativePath;
+      _targetId = session.targetImageSetId;
+    }
     unawaited(_load());
   }
 
@@ -122,6 +142,29 @@ class _ImageSetIngestSheetState extends ConsumerState<ImageSetIngestSheet> {
       }
     }
     return imageSetId;
+  }
+
+  /// ADR-0079 §18：图集目录内的压缩包默认该图集；库根压缩包必须手选目标。
+  String? _defaultTargetFor(String? archivePath) {
+    if (archivePath == null) {
+      return null;
+    }
+    for (final ImageSet set in _sets) {
+      if (set.isRoot || set.relativePath.isEmpty) {
+        continue;
+      }
+      if (archivePath.startsWith('${set.relativePath}/')) {
+        return set.imageSetId;
+      }
+    }
+    return null;
+  }
+
+  void _selectArchive(String? value) {
+    setState(() {
+      _archive = value;
+      _targetId = _defaultTargetFor(value);
+    });
   }
 
   Future<void> _run() => _perform(() async {
@@ -248,13 +291,11 @@ class _ImageSetIngestSheetState extends ConsumerState<ImageSetIngestSheet> {
                 for (final String path in archives)
                   DropdownMenuItem<String>(value: path, child: Text(path)),
               ],
-              onChanged: started
-                  ? null
-                  : (String? value) => setState(() => _archive = value),
+              onChanged: started ? null : _selectArchive,
             ),
             const SizedBox(height: 12),
             DropdownButtonFormField<String>(
-              key: ValueKey<String>('target-${_session?.sessionId}'),
+              key: ValueKey<String>('target-${_session?.sessionId}-$_targetId'),
               initialValue: _sets.any((ImageSet s) => s.imageSetId == _targetId)
                   ? _targetId
                   : null,
@@ -316,6 +357,12 @@ class _ImageSetIngestSheetState extends ConsumerState<ImageSetIngestSheet> {
             const SizedBox(height: 8),
             Text(retired ? l10n.ingestRetiredBadge : l10n.ingestCompletedBadge),
           ],
+          if (_running) ...<Widget>[
+            const SizedBox(height: 12),
+            const LinearProgressIndicator(key: Key('ingestProgress')),
+            const SizedBox(height: 8),
+            Text(l10n.ingestRunning),
+          ],
           if (_cancelling) ...<Widget>[
             const SizedBox(height: 8),
             Text(l10n.ingestCancelling),
@@ -328,7 +375,9 @@ class _ImageSetIngestSheetState extends ConsumerState<ImageSetIngestSheet> {
             Text(
               l10n.ingestCancelledNotice(
                 _report!.lines
-                    .where((ImageSetIngestReportLine l) => l.outcome == 'extracted')
+                    .where(
+                      (ImageSetIngestReportLine l) => l.outcome == 'extracted',
+                    )
                     .length,
               ),
             ),

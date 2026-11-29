@@ -26,12 +26,14 @@ import '../hosts/md3e_image_set_artwork_actions_lab_host.dart';
 import '../hosts/md3e_image_set_artwork_detail_lab_host.dart';
 import '../hosts/md3e_image_set_detail_page_lab_host.dart';
 import '../hosts/md3e_image_set_library_page_lab_host.dart';
+import '../hosts/md3e_image_set_ingest_sheet_lab_host.dart';
 import '../hosts/md3e_image_set_trash_section_lab_host.dart';
 import '../hosts/md3e_comic_collection_lab_host.dart';
 import '../preview/md3e_image_set_browse_preview_data.dart';
 import '../lab/pages/library_browse_page.dart';
 import '../hosts/md3e_management_browse_page_lab_host.dart';
 import '../hosts/md3e_settings_page_lab_host.dart';
+
 import 'package:hentai_library/features/image_set_library/domain/image_set_artwork.dart';
 import 'package:hentai_library/features/image_set_library/domain/image_set_facets.dart';
 
@@ -48,6 +50,7 @@ import 'package:hentai_library/features/library_admin/presentation/views/library
 import '../hosts/md3e_library_create_layout_wizard_lab_host.dart';
 import '../hosts/md3e_library_edit_page_lab_host.dart';
 import '../hosts/md3e_sync_plan_review_dialog_lab_host.dart';
+
 import 'package:hentai_library/features/library_admin/presentation/views/library/catalog_layout_explainer.dart';
 
 import 'package:hentai_library/features/series/presentation/views/series_detail/series_detail_page_lab_host.dart';
@@ -645,6 +648,33 @@ List<WidgetbookNode> buildMd3eWidgetbookDirectories() {
               ],
             ),
             WidgetbookComponent(
+              name: 'ImageSetIngestSheet',
+              useCases: <WidgetbookUseCase>[
+                WidgetbookUseCase(
+                  name: 'in_progress',
+                  builder: (BuildContext context) => const Md3eWidgetbookScope(
+                    child: ImageSetIngestSheetLabHost(),
+                  ),
+                ),
+                WidgetbookUseCase(
+                  name: 'completed',
+                  builder: (BuildContext context) => const Md3eWidgetbookScope(
+                    child: ImageSetIngestSheetLabHost(
+                      scenario: ImageSetIngestLabScenario.completed,
+                    ),
+                  ),
+                ),
+                WidgetbookUseCase(
+                  name: 'blocked_by_trash',
+                  builder: (BuildContext context) => const Md3eWidgetbookScope(
+                    child: ImageSetIngestSheetLabHost(
+                      scenario: ImageSetIngestLabScenario.blockedByTrash,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            WidgetbookComponent(
               name: 'ImageSetArtworkActions',
               useCases: <WidgetbookUseCase>[
                 WidgetbookUseCase(
@@ -730,9 +760,8 @@ List<WidgetbookNode> buildMd3eWidgetbookDirectories() {
               useCases: <WidgetbookUseCase>[
                 WidgetbookUseCase(
                   name: 'Adaptive edit · viewport addon',
-                  builder: (BuildContext context) => const Md3eWidgetbookScope(
-                    child: AuthorEditFormLabHost(),
-                  ),
+                  builder: (BuildContext context) =>
+                      const Md3eWidgetbookScope(child: AuthorEditFormLabHost()),
                 ),
               ],
             ),

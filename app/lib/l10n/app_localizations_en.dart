@@ -3764,6 +3764,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ingestRun => 'Run';
 
   @override
+  String get ingestRunning => 'Importing…';
+
+  @override
   String get ingestComplete => 'Mark complete';
 
   @override

@@ -6354,6 +6354,12 @@ abstract class AppLocalizations {
   /// **'运行'**
   String get ingestRun;
 
+  /// No description provided for @ingestRunning.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在导入…'**
+  String get ingestRunning;
+
   /// No description provided for @ingestComplete.
   ///
   /// In zh, this message translates to:

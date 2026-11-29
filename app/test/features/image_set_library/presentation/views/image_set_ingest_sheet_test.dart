@@ -18,11 +18,18 @@ class _FakeIngestPort implements ImageSetIngestPort {
     this.startError,
     this.open = const <ImageSetIngestSession>[],
     this.holdRun = false,
+    this.archives = const <String>['pics/a.zip'],
+    this.reportLines = const <ImageSetIngestReportLine>[
+      ImageSetIngestReportLine(name: 'a.jpg', outcome: 'extracted'),
+      ImageSetIngestReportLine(name: 'notes.txt', outcome: 'skipped_non_image'),
+    ],
   });
 
   final Object? startError;
   final List<ImageSetIngestSession> open;
   final bool holdRun;
+  final List<String> archives;
+  final List<ImageSetIngestReportLine> reportLines;
   final Completer<void> _cancelSignal = Completer<void>();
   bool _completed = false;
   bool _retired = false;
@@ -47,7 +54,7 @@ class _FakeIngestPort implements ImageSetIngestPort {
 
   @override
   Future<List<String>> listSourceArchives({required String libraryId}) async =>
-      <String>['pics/a.zip'];
+      archives;
 
   ImageSetIngestSession get _current => ImageSetIngestSession(
     sessionId: 's1',
@@ -85,13 +92,7 @@ class _FakeIngestPort implements ImageSetIngestPort {
         ],
       );
     }
-    return const ImageSetIngestReport(
-      sessionId: 's1',
-      lines: <ImageSetIngestReportLine>[
-        ImageSetIngestReportLine(name: 'a.jpg', outcome: 'extracted'),
-        ImageSetIngestReportLine(name: 'notes.txt', outcome: 'skipped_non_image'),
-      ],
-    );
+    return ImageSetIngestReport(sessionId: 's1', lines: reportLines);
   }
 
   @override
@@ -329,5 +330,109 @@ void main() {
     expect(find.text('已取消，已导入 1 个，会话仍为进行中'), findsOneWidget);
     expect(find.text('未导入，已取消'), findsOneWidget);
     expect(find.text('已导入'), findsOneWidget);
+  });
+
+  testWidgets('shows progress while a run is in flight', (
+    WidgetTester tester,
+  ) async {
+    final _FakeIngestPort port = _FakeIngestPort(holdRun: true);
+    await pumpLocalizedApp(
+      tester,
+      home: const Scaffold(
+        body: SingleChildScrollView(
+          child: ImageSetIngestSheet(libraryId: 'lib'),
+        ),
+      ),
+      overrides: _overrides(port: port),
+      wrapProviderScope: true,
+    );
+    await tester.pumpAndSettle();
+
+    await _pick(tester, 0, 'pics/a.zip');
+    await _pick(tester, 1, 'alpha');
+    await tester.tap(find.text('开始导入'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('运行'));
+    await tester.pump();
+
+    expect(find.byKey(const Key('ingestProgress')), findsOneWidget);
+    expect(find.text('正在导入…'), findsOneWidget);
+    expect(find.text('取消导入'), findsOneWidget);
+
+    port.reachBoundary();
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('ingestProgress')), findsNothing);
+  });
+
+  testWidgets('defaults target to the containing image set', (
+    WidgetTester tester,
+  ) async {
+    await pumpLocalizedApp(
+      tester,
+      home: const Scaffold(
+        body: SingleChildScrollView(
+          child: ImageSetIngestSheet(libraryId: 'lib'),
+        ),
+      ),
+      overrides: _overrides(
+        port: _FakeIngestPort(
+          archives: const <String>['root.zip', 'alpha/pack.zip'],
+        ),
+      ),
+      wrapProviderScope: true,
+    );
+    await tester.pumpAndSettle();
+
+    await _pick(tester, 0, 'alpha/pack.zip');
+    FilledButton start = tester.widget(
+      find.widgetWithText(FilledButton, '开始导入'),
+    );
+    expect(start.onPressed, isNotNull);
+
+    await _pick(tester, 0, 'root.zip');
+    start = tester.widget(find.widgetWithText(FilledButton, '开始导入'));
+    expect(start.onPressed, isNull);
+  });
+
+  testWidgets('lists blocked_by_trash lines in the report', (
+    WidgetTester tester,
+  ) async {
+    await pumpLocalizedApp(
+      tester,
+      home: const Scaffold(
+        body: SingleChildScrollView(
+          child: ImageSetIngestSheet(libraryId: 'lib'),
+        ),
+      ),
+      overrides: _overrides(
+        port: _FakeIngestPort(
+          reportLines: const <ImageSetIngestReportLine>[
+            ImageSetIngestReportLine(name: 'kept.jpg', outcome: 'extracted'),
+            ImageSetIngestReportLine(
+              name: 'trashed.jpg',
+              outcome: 'blocked_by_trash',
+            ),
+            ImageSetIngestReportLine(
+              name: 'dup.jpg',
+              outcome: 'skipped_collision',
+            ),
+          ],
+        ),
+      ),
+      wrapProviderScope: true,
+    );
+    await tester.pumpAndSettle();
+
+    await _pick(tester, 0, 'pics/a.zip');
+    await _pick(tester, 1, 'alpha');
+    await tester.tap(find.text('开始导入'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('运行'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('kept.jpg'), findsOneWidget);
+    expect(find.text('trashed.jpg'), findsOneWidget);
+    expect(find.text('被回收站页面占用'), findsOneWidget);
+    expect(find.text('同名冲突，已跳过'), findsOneWidget);
   });
 }

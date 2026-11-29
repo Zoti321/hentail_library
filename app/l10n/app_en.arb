@@ -1906,6 +1906,7 @@
   "ingestMutationRequired": "Enable \"Allow resource changes\" in library settings before importing archives",
   "ingestStart": "Start import",
   "ingestRun": "Run",
+  "ingestRunning": "Importing…",
   "ingestComplete": "Mark complete",
   "ingestRetireSource": "Delete source archive",
   "ingestRetireConfirmTitle": "Delete source archive?",

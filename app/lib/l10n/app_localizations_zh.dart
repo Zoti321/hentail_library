@@ -3590,6 +3590,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get ingestRun => '运行';
 
   @override
+  String get ingestRunning => '正在导入…';
+
+  @override
   String get ingestComplete => '标记完成';
 
   @override

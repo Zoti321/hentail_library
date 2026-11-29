@@ -1921,6 +1921,7 @@
   "ingestMutationRequired": "请先在库设置中开启「允许资源变更」再导入压缩包",
   "ingestStart": "开始导入",
   "ingestRun": "运行",
+  "ingestRunning": "正在导入…",
   "ingestComplete": "标记完成",
   "ingestRetireSource": "删除源压缩包",
   "ingestRetireConfirmTitle": "删除源压缩包？",
