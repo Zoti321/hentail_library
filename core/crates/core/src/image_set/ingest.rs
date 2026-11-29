@@ -26,7 +26,7 @@ use crate::util::millis_now;
 use super::dimensions::probe_image_file;
 use super::dto::CarrierKind;
 use super::ids::{image_set_image_id, ingest_session_id};
-use super::mutation::{require_mutation_library, resolve_under_root};
+use super::mutation::{require_mutation_library, resolve_under_root, unlink_committed_files};
 use super::workspace::require_set;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -221,14 +221,12 @@ pub async fn retire_image_set_ingest_source(
             return Ok(session_dto(row));
         }
         let archive = resolve_under_root(&lib.root_path, &row.source_relative_path)?;
-        if archive.is_file() {
-            std::fs::remove_file(&archive)
-                .map_err(|e| HentaiError::validation(format!("删除源压缩包失败: {e}")))?;
-        }
+        let unlink = if archive.is_file() { vec![archive] } else { Vec::new() };
         row.source_retired = true;
         let saved = touch_session(&txn, row).await?;
         txn.commit().await.map_err(|e| map_db_err(&e))?;
         crate::revision::notify_committed();
+        unlink_committed_files(&unlink)?;
         Ok(session_dto(saved))
     })
     .await

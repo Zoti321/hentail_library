@@ -1,6 +1,7 @@
 //! Artwork / Artwork-page trash → restore → purge (ADR-0079 / #681).
 
 use std::collections::{HashMap, HashSet};
+use std::path::PathBuf;
 
 use sea_orm::{
     ActiveModelTrait, ColumnTrait, ConnectionTrait, EntityTrait, QueryFilter, Set, TransactionTrait,
@@ -14,7 +15,9 @@ use crate::util::millis_now;
 
 use super::artwork_facets::delete_artworks_refreshing_cache;
 use super::dto::CarrierKind;
-use super::mutation::{require_mutation_library, resolve_under_root};
+use super::mutation::{
+    require_mutation_library, resolve_deletable_file, unlink_committed_files,
+};
 use super::workspace::require_set;
 
 pub async fn trash_artworks(library_id: &str, artwork_ids: &[String]) -> Result<(), HentaiError> {
@@ -87,6 +90,7 @@ pub async fn purge_artworks(library_id: &str, artwork_ids: &[String]) -> Result<
         let db = connection()?;
         let txn = db.begin().await.map_err(|e| map_db_err(&e))?;
         let lib = require_mutation_library(&txn, library_id).await?;
+        let mut unlink = Vec::new();
         for id in artwork_ids {
             let row = require_artwork(&txn, library_id, id).await?;
             if !row.trashed {
@@ -96,12 +100,12 @@ pub async fn purge_artworks(library_id: &str, artwork_ids: &[String]) -> Result<
             }
             let pages = load_pages(&txn, id).await?;
             let image_ids: Vec<String> = pages.iter().map(|p| p.image_set_image_id.clone()).collect();
-            delete_images_on_disk(&txn, &lib.root_path, library_id, &image_ids).await?;
+            unlink.extend(delete_image_rows(&txn, &lib.root_path, library_id, &image_ids).await?);
         }
         delete_artworks_refreshing_cache(&txn, artwork_ids).await?;
         txn.commit().await.map_err(|e| map_db_err(&e))?;
         crate::revision::notify_committed();
-        Ok(())
+        unlink_committed_files(&unlink)
     })
     .await
 }
@@ -224,14 +228,14 @@ pub async fn purge_artwork_pages(
                 )));
             }
         }
-        delete_images_on_disk(&txn, &lib.root_path, library_id, page_image_ids).await?;
+        let unlink = delete_image_rows(&txn, &lib.root_path, library_id, page_image_ids).await?;
         let remaining = load_pages(&txn, artwork_id).await?;
         if remaining.is_empty() {
             delete_artworks_refreshing_cache(&txn, &[artwork_id.to_string()]).await?;
         }
         txn.commit().await.map_err(|e| map_db_err(&e))?;
         crate::revision::notify_committed();
-        Ok(())
+        unlink_committed_files(&unlink)
     })
     .await
 }
@@ -263,14 +267,15 @@ async fn load_pages<C: ConnectionTrait>(
         .map_err(|e| map_db_err(&e))
 }
 
-async fn delete_images_on_disk<C: ConnectionTrait>(
+/// Deletes catalog rows of loose carriers and returns their files; callers unlink after commit.
+async fn delete_image_rows<C: ConnectionTrait>(
     db: &C,
     root_path: &str,
     library_id: &str,
     image_ids: &[String],
-) -> Result<(), HentaiError> {
+) -> Result<Vec<PathBuf>, HentaiError> {
     if image_ids.is_empty() {
-        return Ok(());
+        return Ok(Vec::new());
     }
     let rows = image_set_images::Entity::find()
         .filter(image_set_images::Column::LibraryId.eq(library_id))
@@ -282,6 +287,7 @@ async fn delete_images_on_disk<C: ConnectionTrait>(
         .iter()
         .map(|r| (r.image_set_image_id.as_str(), r))
         .collect();
+    let mut unlink = Vec::new();
     for id in image_ids {
         let Some(row) = by_id.get(id.as_str()) else {
             continue;
@@ -291,29 +297,12 @@ async fn delete_images_on_disk<C: ConnectionTrait>(
                 "仅支持删除散落图片；压缩包成员不支持磁盘变更".to_string(),
             ));
         }
-        let path = resolve_under_root(root_path, &row.carrier_relative_path)?;
-        if path.exists() {
-            if std::fs::symlink_metadata(&path)
-                .map(|m| m.file_type().is_symlink())
-                .unwrap_or(false)
-            {
-                return Err(HentaiError::validation(format!(
-                    "拒绝删除符号链接: {}",
-                    row.carrier_relative_path
-                )));
-            }
-            std::fs::remove_file(&path).map_err(|e| {
-                HentaiError::validation(format!(
-                    "删除图片失败: {}: {e}",
-                    row.carrier_relative_path
-                ))
-            })?;
-        }
+        unlink.extend(resolve_deletable_file(root_path, &row.carrier_relative_path)?);
     }
     image_set_images::Entity::delete_many()
         .filter(image_set_images::Column::ImageSetImageId.is_in(image_ids.to_vec()))
         .exec(db)
         .await
         .map_err(|e| map_db_err(&e))?;
-    Ok(())
+    Ok(unlink)
 }

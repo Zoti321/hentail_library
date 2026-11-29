@@ -812,3 +812,57 @@ fn create_and_split_reject_trashed_pages_without_reviving_them() {
         assert_eq!(listed.len(), 1);
     });
 }
+
+#[test]
+fn purge_commits_catalog_before_unlinking_disk_files() {
+    common::with_global_db(|| {
+        let fixture = Fixture::new("artwork_purge_order.sqlite");
+        write_jpg(&fixture.root.join("album/a.jpg"), b"a");
+        fixture.sync();
+        let set_id = fixture.set_id("album");
+        let images = fixture
+            .runtime
+            .block_on(list_image_set_images(&fixture.library_id, &set_id))
+            .expect("images");
+        let a = images[0].image_set_image_id.clone();
+        let art = fixture
+            .runtime
+            .block_on(list_artworks(&fixture.library_id, &set_id))
+            .expect("list")[0]
+            .artwork_id
+            .clone();
+        fixture
+            .runtime
+            .block_on(trash_artwork_pages(&fixture.library_id, &art, &[a.clone()]))
+            .expect("trash page");
+        fixture
+            .runtime
+            .block_on(set_image_set_resource_mutation(&fixture.library_id, true))
+            .expect("mutation on");
+
+        // Make the file unremovable: a directory at the page path fails remove_file.
+        let file = fixture.root.join("album/a.jpg");
+        fs::remove_file(&file).expect("rm file");
+        fs::create_dir_all(&file).expect("dir in place of file");
+        fs::write(file.join("keep"), b"k").expect("child");
+
+        fixture
+            .runtime
+            .block_on(purge_artwork_pages(&fixture.library_id, &art, &[a.clone()]))
+            .expect_err("unlink of directory fails after commit");
+
+        let images = fixture
+            .runtime
+            .block_on(list_image_set_images(&fixture.library_id, &set_id))
+            .expect("images after");
+        assert!(
+            !images.iter().any(|i| i.image_set_image_id == a),
+            "catalog row committed before unlink"
+        );
+        let listed = fixture
+            .runtime
+            .block_on(list_artworks(&fixture.library_id, &set_id))
+            .expect("list after");
+        assert!(listed.is_empty());
+    });
+}

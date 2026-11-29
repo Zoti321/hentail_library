@@ -153,25 +153,9 @@ pub async fn delete_image_set_images_on_disk(
             to_delete.push((*row).clone());
         }
 
+        let mut unlink = Vec::with_capacity(to_delete.len());
         for row in &to_delete {
-            let path = resolve_under_root(&lib.root_path, &row.carrier_relative_path)?;
-            if path.exists() {
-                if std::fs::symlink_metadata(&path)
-                    .map(|m| m.file_type().is_symlink())
-                    .unwrap_or(false)
-                {
-                    return Err(HentaiError::validation(format!(
-                        "拒绝删除符号链接: {}",
-                        row.carrier_relative_path
-                    )));
-                }
-                std::fs::remove_file(&path).map_err(|e| {
-                    HentaiError::validation(format!(
-                        "删除图片失败: {}: {e}",
-                        row.carrier_relative_path
-                    ))
-                })?;
-            }
+            unlink.extend(resolve_deletable_file(&lib.root_path, &row.carrier_relative_path)?);
         }
 
         image_set_images::Entity::delete_many()
@@ -182,7 +166,7 @@ pub async fn delete_image_set_images_on_disk(
 
         txn.commit().await.map_err(|e| map_db_err(&e))?;
         crate::revision::notify_committed();
-        Ok(())
+        unlink_committed_files(&unlink)
     })
     .await
 }
@@ -227,6 +211,35 @@ fn validate_source_image(path: &Path) -> Result<(), HentaiError> {
             "不是支持的图片扩展名: {}",
             path.display()
         )));
+    }
+    Ok(())
+}
+
+/// Resolves a catalog file for deletion. Missing files yield `None`; symlinks are refused.
+pub(crate) fn resolve_deletable_file(root: &str, relative: &str) -> Result<Option<PathBuf>, HentaiError> {
+    let path = resolve_under_root(root, relative)?;
+    if !path.exists() {
+        return Ok(None);
+    }
+    if std::fs::symlink_metadata(&path).is_ok_and(|m| m.file_type().is_symlink()) {
+        return Err(HentaiError::validation(format!("拒绝删除符号链接: {relative}")));
+    }
+    Ok(Some(path))
+}
+
+/// Unlinks files whose catalog rows are already committed. A file that is already gone is fine.
+pub(crate) fn unlink_committed_files(paths: &[PathBuf]) -> Result<(), HentaiError> {
+    for path in paths {
+        match std::fs::remove_file(path) {
+            Ok(()) => {}
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
+            Err(e) => {
+                return Err(HentaiError::validation(format!(
+                    "删除图片失败: {}: {e}",
+                    path.display()
+                )));
+            }
+        }
     }
     Ok(())
 }
