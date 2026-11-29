@@ -4,7 +4,6 @@ import 'package:hentai_library/features/image_set_library/domain/image_set_facet
 import 'package:hentai_library/features/image_set_library/domain/image_set_facets_patch.dart';
 import 'package:hentai_library/features/image_set_library/domain/image_set_image.dart';
 import 'package:hentai_library/features/image_set_library/domain/image_set_library_gates.dart';
-import 'package:hentai_library/features/image_set_library/domain/image_set_submission.dart';
 import 'package:hentai_library/src/rust/api/image_set.dart' as rust;
 
 rust.ImageSetFacetFilterDto imageSetFacetFilterToFrb(ImageSetFacetFilter filter) =>
@@ -88,7 +87,6 @@ ImageSetImage imageSetImageFromFrb(rust.ImageSetImageDto dto) => ImageSetImage(
   memberPath: dto.memberPath,
   carrierKind: dto.carrierKind,
   name: dto.name,
-  excluded: dto.excluded,
   width: dto.width,
   height: dto.height,
 );
@@ -102,7 +100,6 @@ rust.ImageSetImageDto imageSetImageToFrb(ImageSetImage image) =>
       memberPath: image.memberPath,
       carrierKind: image.carrierKind,
       name: image.name,
-      excluded: image.excluded,
       width: image.width,
       height: image.height,
     );
@@ -110,12 +107,3 @@ rust.ImageSetImageDto imageSetImageToFrb(ImageSetImage image) =>
 ImageSetLibraryGates imageSetLibraryGatesFromFrb(
   rust.ImageSetLibraryGatesDto dto,
 ) => ImageSetLibraryGates(resourceMutation: dto.resourceMutation);
-
-ImageSetSubmission imageSetSubmissionFromFrb(rust.ImageSetSubmissionDto dto) =>
-    ImageSetSubmission(
-      submissionId: dto.submissionId,
-      libraryId: dto.libraryId,
-      imageSetId: dto.imageSetId,
-      name: dto.name,
-      memberImageIds: List<String>.from(dto.memberImageIds),
-    );

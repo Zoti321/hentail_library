@@ -10,7 +10,6 @@ import 'package:hentai_library/features/image_set_library/domain/image_set_image
 import 'package:hentai_library/features/image_set_library/domain/image_set_library_gates.dart';
 import 'package:hentai_library/features/image_set_library/domain/image_set_reader_session.dart';
 import 'package:hentai_library/features/image_set_library/domain/image_set_repository.dart';
-import 'package:hentai_library/features/image_set_library/domain/image_set_submission.dart';
 import 'package:hentai_library/shared/domain/models/enums.dart';
 import 'package:hentai_library/shared/domain/models/value_objects/page_request.dart';
 
@@ -71,12 +70,6 @@ class _FakeRepository implements ImageSetRepository {
   ) => throw UnimplementedError();
 
   @override
-  Future<List<ImageSetImage>> listWorkspaceImages(
-    String libraryId,
-    String imageSetId,
-  ) => throw UnimplementedError();
-
-  @override
   Future<ImageSetReaderSession> openReaderSession(
     String libraryId,
     String imageSetId,
@@ -102,70 +95,8 @@ class _FakeRepository implements ImageSetRepository {
       throw UnimplementedError();
 
   @override
-  Future<void> setResourceMutation(
-    String libraryId, {
-    required bool enabled,
-  }) => throw UnimplementedError();
-
-  @override
-  Future<void> setImagesExcluded(
-    String libraryId,
-    String imageSetId,
-    List<String> imageIds, {
-    required bool excluded,
-  }) => throw UnimplementedError();
-
-  @override
-  Future<void> reorderImages(
-    String libraryId,
-    String imageSetId,
-    List<String> orderedIds,
-  ) => throw UnimplementedError();
-
-  @override
-  Future<List<ImageSetSubmission>> listSubmissions(
-    String libraryId,
-    String imageSetId,
-  ) => throw UnimplementedError();
-
-  @override
-  Future<ImageSetSubmission> createSubmission(
-    String libraryId,
-    String imageSetId,
-    String name,
-  ) => throw UnimplementedError();
-
-  @override
-  Future<void> renameSubmission(
-    String libraryId,
-    String submissionId,
-    String name,
-  ) => throw UnimplementedError();
-
-  @override
-  Future<void> deleteSubmission(String libraryId, String submissionId) =>
+  Future<void> setResourceMutation(String libraryId, {required bool enabled}) =>
       throw UnimplementedError();
-
-  @override
-  Future<void> addSubmissionMembers(
-    String libraryId,
-    String submissionId,
-    List<String> imageIds,
-  ) => throw UnimplementedError();
-
-  @override
-  Future<void> removeSubmissionMembers(
-    String libraryId,
-    String submissionId,
-    List<String> imageIds,
-  ) => throw UnimplementedError();
-
-  @override
-  Future<void> reorderSubmissionMembers(
-    String libraryId,
-    String submissionId,
-    List<String> orderedIds,
-  ) => throw UnimplementedError();
 
   @override
   Future<List<ImageSetImage>> copyImagesIn(

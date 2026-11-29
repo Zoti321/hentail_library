@@ -3,20 +3,10 @@ import 'package:hentai_library/features/image_set_library/application/load_image
 import 'package:hentai_library/features/image_set_library/application/load_image_set_facets_use_case.dart';
 import 'package:hentai_library/features/image_set_library/application/load_image_set_library_gates_use_case.dart';
 import 'package:hentai_library/features/image_set_library/application/load_image_set_images_use_case.dart';
-import 'package:hentai_library/features/image_set_library/application/add_image_set_submission_members_use_case.dart';
 import 'package:hentai_library/features/image_set_library/application/copy_images_into_image_set_use_case.dart';
-import 'package:hentai_library/features/image_set_library/application/create_image_set_submission_use_case.dart';
 import 'package:hentai_library/features/image_set_library/application/delete_image_set_images_on_disk_use_case.dart';
-import 'package:hentai_library/features/image_set_library/application/delete_image_set_submission_use_case.dart';
-import 'package:hentai_library/features/image_set_library/application/load_image_set_submissions_use_case.dart';
-import 'package:hentai_library/features/image_set_library/application/load_image_set_workspace_images_use_case.dart';
-import 'package:hentai_library/features/image_set_library/application/remove_image_set_submission_members_use_case.dart';
-import 'package:hentai_library/features/image_set_library/application/rename_image_set_submission_use_case.dart';
-import 'package:hentai_library/features/image_set_library/application/reorder_image_set_submission_members_use_case.dart';
 import 'package:hentai_library/features/image_set_library/application/load_image_sets_use_case.dart';
 import 'package:hentai_library/features/image_set_library/application/open_image_set_reader_use_case.dart';
-import 'package:hentai_library/features/image_set_library/application/reorder_image_set_images_use_case.dart';
-import 'package:hentai_library/features/image_set_library/application/set_image_set_images_excluded_use_case.dart';
 import 'package:hentai_library/features/image_set_library/application/set_image_set_resource_mutation_use_case.dart';
 import 'package:hentai_library/features/image_set_library/application/set_image_set_name_locked_use_case.dart';
 import 'package:hentai_library/features/image_set_library/application/sync_image_set_library_use_case.dart';
@@ -48,26 +38,6 @@ List<Override> imageSetLibraryOverrides() {
   final LoadImageSetImagesUseCase loadImages = LoadImageSetImagesUseCase(
     repository,
   );
-  final LoadImageSetWorkspaceImagesUseCase loadWorkspaceImages =
-      LoadImageSetWorkspaceImagesUseCase(repository);
-  final SetImageSetImagesExcludedUseCase setExcluded =
-      SetImageSetImagesExcludedUseCase(repository);
-  final ReorderImageSetImagesUseCase reorderImages =
-      ReorderImageSetImagesUseCase(repository);
-  final LoadImageSetSubmissionsUseCase loadSubmissions =
-      LoadImageSetSubmissionsUseCase(repository);
-  final CreateImageSetSubmissionUseCase createSubmission =
-      CreateImageSetSubmissionUseCase(repository);
-  final RenameImageSetSubmissionUseCase renameSubmission =
-      RenameImageSetSubmissionUseCase(repository);
-  final DeleteImageSetSubmissionUseCase deleteSubmission =
-      DeleteImageSetSubmissionUseCase(repository);
-  final AddImageSetSubmissionMembersUseCase addSubmissionMembers =
-      AddImageSetSubmissionMembersUseCase(repository);
-  final RemoveImageSetSubmissionMembersUseCase removeSubmissionMembers =
-      RemoveImageSetSubmissionMembersUseCase(repository);
-  final ReorderImageSetSubmissionMembersUseCase reorderSubmissionMembers =
-      ReorderImageSetSubmissionMembersUseCase(repository);
   final OpenImageSetReaderUseCase openReader = OpenImageSetReaderUseCase(
     repository,
   );
@@ -124,66 +94,6 @@ List<Override> imageSetLibraryOverrides() {
       ).call,
     ),
     imageSetImagesQueryProvider.overrideWithValue(loadImages.call),
-    imageSetWorkspaceImagesQueryProvider.overrideWithValue(
-      loadWorkspaceImages.call,
-    ),
-    imageSetSetImagesExcludedCommandProvider.overrideWith((Ref ref) {
-      return (
-        String libraryId,
-        String imageSetId,
-        List<String> imageIds, {
-        required bool excluded,
-      }) async {
-        await setExcluded.call(
-          libraryId,
-          imageSetId,
-          imageIds,
-          excluded: excluded,
-        );
-        ref
-            .read(imageSetCoverThumbnailCacheProvider(imageSetId).notifier)
-            .clear();
-        ref.invalidate(
-          imageSetCoverBytesProvider((
-            libraryId: libraryId,
-            imageSetId: imageSetId,
-          )),
-        );
-      };
-    }),
-    imageSetReorderImagesCommandProvider.overrideWith((Ref ref) {
-      return (String libraryId, String imageSetId, List<String> orderedIds) async {
-        await reorderImages.call(libraryId, imageSetId, orderedIds);
-        ref
-            .read(imageSetCoverThumbnailCacheProvider(imageSetId).notifier)
-            .clear();
-        ref.invalidate(
-          imageSetCoverBytesProvider((
-            libraryId: libraryId,
-            imageSetId: imageSetId,
-          )),
-        );
-      };
-    }),
-    imageSetSubmissionsQueryProvider.overrideWithValue(loadSubmissions.call),
-    imageSetCreateSubmissionCommandProvider.overrideWithValue(
-      createSubmission.call,
-    ),
-    imageSetRenameSubmissionCommandProvider.overrideWithValue(
-      renameSubmission.call,
-    ),
-    imageSetDeleteSubmissionCommandProvider.overrideWithValue(
-      deleteSubmission.call,
-    ),
-    imageSetAddSubmissionMembersCommandProvider.overrideWithValue(
-      addSubmissionMembers.call,
-    ),
-    imageSetRemoveSubmissionMembersCommandProvider.overrideWithValue(
-      removeSubmissionMembers.call,
-    ),
-    imageSetReorderSubmissionMembersCommandProvider.overrideWithValue(
-      reorderSubmissionMembers.call,
-    ),
     syncImageSetLibraryCommandProvider.overrideWith(
       (Ref ref) =>
           (String libraryId) => SyncImageSetLibraryUseCase(

@@ -7,7 +7,6 @@ import 'package:hentai_library/features/image_set_library/domain/image_set_facet
 import 'package:hentai_library/features/image_set_library/domain/image_set_image.dart';
 import 'package:hentai_library/features/image_set_library/domain/image_set_library_gates.dart';
 import 'package:hentai_library/features/image_set_library/domain/image_set_reader_session.dart';
-import 'package:hentai_library/features/image_set_library/domain/image_set_submission.dart';
 import 'package:hentai_library/shared/domain/models/enums.dart';
 import 'package:hentai_library/shared/domain/models/value_objects/page_request.dart';
 
@@ -39,12 +38,6 @@ abstract interface class ImageSetRepository {
     String imageSetId,
   );
 
-  /// Manage workspace: all members in user order with real `excluded`.
-  Future<List<ImageSetImage>> listWorkspaceImages(
-    String libraryId,
-    String imageSetId,
-  );
-
   /// 打开 Read session（只读，不写 Comic 阅读历史）。
   Future<ImageSetReaderSession> openReaderSession(
     String libraryId,
@@ -68,56 +61,6 @@ abstract interface class ImageSetRepository {
   Future<ImageSetLibraryGates> getLibraryGates(String libraryId);
 
   Future<void> setResourceMutation(String libraryId, {required bool enabled});
-
-  Future<void> setImagesExcluded(
-    String libraryId,
-    String imageSetId,
-    List<String> imageIds, {
-    required bool excluded,
-  });
-
-  Future<void> reorderImages(
-    String libraryId,
-    String imageSetId,
-    List<String> orderedIds,
-  );
-
-  Future<List<ImageSetSubmission>> listSubmissions(
-    String libraryId,
-    String imageSetId,
-  );
-
-  Future<ImageSetSubmission> createSubmission(
-    String libraryId,
-    String imageSetId,
-    String name,
-  );
-
-  Future<void> renameSubmission(
-    String libraryId,
-    String submissionId,
-    String name,
-  );
-
-  Future<void> deleteSubmission(String libraryId, String submissionId);
-
-  Future<void> addSubmissionMembers(
-    String libraryId,
-    String submissionId,
-    List<String> imageIds,
-  );
-
-  Future<void> removeSubmissionMembers(
-    String libraryId,
-    String submissionId,
-    List<String> imageIds,
-  );
-
-  Future<void> reorderSubmissionMembers(
-    String libraryId,
-    String submissionId,
-    List<String> orderedIds,
-  );
 
   Future<List<ImageSetImage>> copyImagesIn(
     String libraryId,

@@ -11,13 +11,11 @@ import 'package:hentai_library/features/image_set_library/presentation/views/ima
 import 'package:hentai_library/features/image_set_library/domain/image_set_facets.dart';
 import 'package:hentai_library/features/image_set_library/domain/image_set_image.dart';
 import 'package:hentai_library/features/image_set_library/domain/image_set_reader_entry.dart';
-import 'package:hentai_library/features/image_set_library/domain/image_set_submission.dart';
 import 'package:hentai_library/features/image_set_library/presentation/providers/image_set_library_providers.dart';
 import 'package:hentai_library/features/image_set_library/presentation/views/image_set_detail_header.dart';
 import 'package:hentai_library/features/image_set_library/presentation/patterns/metadata_edit/image_set_metadata_edit_present.dart';
 import 'package:hentai_library/features/image_set_library/presentation/views/image_set_image_tile.dart';
 import 'package:hentai_library/features/image_set_library/presentation/views/image_set_row_grid_sliver.dart';
-import 'package:hentai_library/features/image_set_library/presentation/views/image_set_submission_dialogs.dart';
 import 'package:hentai_library/l10n/app_localizations.dart';
 import 'package:hentai_library/shared/application/errors/error_message.dart';
 import 'package:hentai_library/shared/ui/l10n/app_localizations_x.dart';
@@ -26,19 +24,6 @@ import 'package:material_symbols_icons/symbols.dart';
 
 /// Client-side page size for the detail image grid (button pager).
 const int kImageSetDetailImagePageSize = 24;
-
-/// imageId → indexes into [submissions] (one membership load, no N+1).
-Map<String, List<int>> imageSetSubmissionAffinityByImageId(
-  List<ImageSetSubmission> submissions,
-) {
-  final Map<String, List<int>> byImage = <String, List<int>>{};
-  for (int i = 0; i < submissions.length; i++) {
-    for (final String imageId in submissions[i].memberImageIds) {
-      (byImage[imageId] ??= <int>[]).add(i);
-    }
-  }
-  return byImage;
-}
 
 /// Image set 详情：顶栏 + 分页图流；长按进入选择，右键/次要点打开上下文菜单。
 class ImageSetDetailPage extends ConsumerStatefulWidget {
@@ -160,22 +145,6 @@ class _ImageSetDetailPageState extends ConsumerState<ImageSetDetailPage> {
     return <String>[imageId];
   }
 
-  Future<void> _setExcluded(List<String> ids, {required bool excluded}) async {
-    if (ids.isEmpty) {
-      return;
-    }
-    await ref.read(imageSetSetImagesExcludedCommandProvider)(
-      widget.libraryId,
-      _imageSet.imageSetId,
-      ids,
-      excluded: excluded,
-    );
-    if (!mounted) {
-      return;
-    }
-    setState(_selectedIds.clear);
-  }
-
   Future<void> _deleteOnDisk(List<String> ids) async {
     if (ids.isEmpty || !_canMutateDisk) {
       return;
@@ -190,63 +159,6 @@ class _ImageSetDetailPageState extends ConsumerState<ImageSetDetailPage> {
     await ref.read(imageSetDeleteImagesOnDiskCommandProvider)(
       widget.libraryId,
       _imageSet.imageSetId,
-      ids,
-    );
-    if (!mounted) {
-      return;
-    }
-    setState(_selectedIds.clear);
-  }
-
-  Future<void> _createSubmissionFrom(List<String> ids) async {
-    if (ids.isEmpty) {
-      return;
-    }
-    final AppLocalizations l10n = context.l10n;
-    final String? name = await showImageSetSubmissionNameDialog(
-      context: context,
-      title: l10n.imageSetSubmissionCreateTitle,
-      fieldLabel: l10n.imageSetSubmissionNameLabel,
-    );
-    if (name == null || !mounted) {
-      return;
-    }
-    final ImageSetSubmission created = await ref.read(
-      imageSetCreateSubmissionCommandProvider,
-    )(widget.libraryId, _imageSet.imageSetId, name);
-    await ref.read(imageSetAddSubmissionMembersCommandProvider)(
-      widget.libraryId,
-      created.submissionId,
-      ids,
-    );
-    if (!mounted) {
-      return;
-    }
-    setState(_selectedIds.clear);
-  }
-
-  Future<void> _addToExistingSubmission(List<String> ids) async {
-    if (ids.isEmpty) {
-      return;
-    }
-    final List<ImageSetSubmission> submissions =
-        await ref.read(imageSetSubmissionsProvider(_imagesKey).future);
-    if (!mounted) {
-      return;
-    }
-    if (submissions.isEmpty) {
-      return;
-    }
-    final ImageSetSubmission? picked = await showImageSetPickSubmissionDialog(
-      context: context,
-      submissions: submissions,
-    );
-    if (picked == null || !mounted) {
-      return;
-    }
-    await ref.read(imageSetAddSubmissionMembersCommandProvider)(
-      widget.libraryId,
-      picked.submissionId,
       ids,
     );
     if (!mounted) {
@@ -271,28 +183,6 @@ class _ImageSetDetailPageState extends ConsumerState<ImageSetDetailPage> {
             label: l10n.imageSetDetailContextSelect,
             onPressed: () => _enterSelection(image.imageSetImageId),
           ),
-          if (!image.excluded)
-            M3EMenuEntry(
-              label: l10n.imageSetDetailManageExclude,
-              onPressed: () => unawaited(
-                _setExcluded(targets, excluded: true),
-              ),
-            ),
-          if (image.excluded)
-            M3EMenuEntry(
-              label: l10n.imageSetDetailManageInclude,
-              onPressed: () => unawaited(
-                _setExcluded(targets, excluded: false),
-              ),
-            ),
-          M3EMenuEntry(
-            label: l10n.imageSetDetailContextCreateSubmission,
-            onPressed: () => unawaited(_createSubmissionFrom(targets)),
-          ),
-          M3EMenuEntry(
-            label: l10n.imageSetDetailContextAddToSubmission,
-            onPressed: () => unawaited(_addToExistingSubmission(targets)),
-          ),
           if (showDiskDelete)
             M3EMenuEntry(
               label: l10n.imageSetMutationDeleteOnDiskAction,
@@ -309,27 +199,12 @@ class _ImageSetDetailPageState extends ConsumerState<ImageSetDetailPage> {
     final AppLocalizations l10n = context.l10n;
     final M3EThemeData theme = M3ETheme.of(context);
     final double horizontalInset = PageLayoutSpec.of(context).horizontalInset;
-    // Single workspace source; browse mode filters excluded client-side (anti-flash).
-    final AsyncValue<List<ImageSetImage>> workspace = ref.watch(
-      imageSetWorkspaceImagesProvider(_imagesKey),
+    final AsyncValue<List<ImageSetImage>> images = ref.watch(
+      imageSetImagesProvider(_imagesKey),
     );
     final String title = _imageSet.name;
     final bool showDiskDelete = _selectionMode && _canMutateDisk;
-    final AsyncValue<List<ImageSetSubmission>> submissionsAsync = ref.watch(
-      imageSetSubmissionsProvider(_imagesKey),
-    );
-    final Map<String, List<int>> affinityByImage =
-        imageSetSubmissionAffinityByImageId(
-      submissionsAsync.asData?.value ?? const <ImageSetSubmission>[],
-    );
-    final List<ImageSetImage>? workspaceList = workspace.asData?.value;
-    final List<ImageSetImage>? visibleList = workspaceList == null
-        ? null
-        : (_selectionMode
-            ? workspaceList
-            : workspaceList
-                .where((ImageSetImage i) => !i.excluded)
-                .toList(growable: false));
+    final List<ImageSetImage>? imageList = images.asData?.value;
 
     return Scaffold(
       body: SafeArea(
@@ -348,30 +223,12 @@ class _ImageSetDetailPageState extends ConsumerState<ImageSetDetailPage> {
                     ? _SelectionToolbar(
                         selectedCount: _selectedIds.length,
                         hasSelection: _selectedIds.isNotEmpty,
-                        allIds: workspaceList
+                        allIds: imageList
                                 ?.map((ImageSetImage i) => i.imageSetImageId)
                                 .toList(growable: false) ??
                             const <String>[],
-                        canUnexclude: workspaceList?.any(
-                              (ImageSetImage i) =>
-                                  _selectedIds.contains(i.imageSetImageId) &&
-                                  i.excluded,
-                            ) ??
-                            false,
                         showDeleteOnDisk: showDiskDelete,
                         onExit: _exitSelection,
-                        onExclude: () => unawaited(
-                          _setExcluded(
-                            _selectedIds.toList(growable: false),
-                            excluded: true,
-                          ),
-                        ),
-                        onInclude: () => unawaited(
-                          _setExcluded(
-                            _selectedIds.toList(growable: false),
-                            excluded: false,
-                          ),
-                        ),
                         onDeleteOnDisk: () => unawaited(
                           _deleteOnDisk(_selectedIds.toList(growable: false)),
                         ),
@@ -415,14 +272,13 @@ class _ImageSetDetailPageState extends ConsumerState<ImageSetDetailPage> {
               ),
             ),
             Expanded(
-              child: workspace.when(
+              child: images.when(
                 data: (List<ImageSetImage> _) => _buildBrowseScroll(
                   l10n: l10n,
                   theme: theme,
                   horizontalInset: horizontalInset,
                   title: title,
-                  list: visibleList ?? const <ImageSetImage>[],
-                  affinityByImage: affinityByImage,
+                  list: imageList ?? const <ImageSetImage>[],
                 ),
                 loading: () => const Center(child: CircularProgressIndicator()),
                 error: (Object error, StackTrace _) =>
@@ -441,7 +297,6 @@ class _ImageSetDetailPageState extends ConsumerState<ImageSetDetailPage> {
     required double horizontalInset,
     required String title,
     required List<ImageSetImage> list,
-    required Map<String, List<int>> affinityByImage,
   }) {
     final int totalPages = list.isEmpty
         ? 1
@@ -528,8 +383,6 @@ class _ImageSetDetailPageState extends ConsumerState<ImageSetDetailPage> {
                 image: image,
                 selectionMode: _selectionMode,
                 selected: selected,
-                affinitySubmissionIndexes:
-                    affinityByImage[image.imageSetImageId] ?? const <int>[],
                 onSelectionChanged: (bool value) {
                   setState(() {
                     if (value) {
@@ -584,11 +437,8 @@ class _SelectionToolbar extends StatelessWidget {
     required this.selectedCount,
     required this.hasSelection,
     required this.allIds,
-    required this.canUnexclude,
     required this.showDeleteOnDisk,
     required this.onExit,
-    required this.onExclude,
-    required this.onInclude,
     required this.onDeleteOnDisk,
     required this.onSelectAll,
     required this.onClearSelection,
@@ -597,11 +447,8 @@ class _SelectionToolbar extends StatelessWidget {
   final int selectedCount;
   final bool hasSelection;
   final List<String> allIds;
-  final bool canUnexclude;
   final bool showDeleteOnDisk;
   final VoidCallback onExit;
-  final VoidCallback onExclude;
-  final VoidCallback onInclude;
   final VoidCallback onDeleteOnDisk;
   final void Function(List<String> ids) onSelectAll;
   final VoidCallback onClearSelection;
@@ -631,15 +478,6 @@ class _SelectionToolbar extends StatelessWidget {
                   : l10n.imageSetDetailManageSelectAll,
             ),
           ),
-          TextButton(
-            onPressed: hasSelection ? onExclude : null,
-            child: Text(l10n.imageSetDetailManageExclude),
-          ),
-          if (canUnexclude)
-            TextButton(
-              onPressed: hasSelection ? onInclude : null,
-              child: Text(l10n.imageSetDetailManageInclude),
-            ),
           if (showDeleteOnDisk)
             TextButton(
               onPressed: hasSelection ? onDeleteOnDisk : null,

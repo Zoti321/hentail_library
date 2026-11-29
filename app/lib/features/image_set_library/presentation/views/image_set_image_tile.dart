@@ -6,13 +6,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hentai_library/design-system/design_system.dart';
 import 'package:hentai_library/features/image_set_library/domain/image_set_image.dart';
 import 'package:hentai_library/features/image_set_library/presentation/providers/image_set_library_providers.dart';
-import 'package:hentai_library/l10n/app_localizations.dart';
 import 'package:hentai_library/shared/ui/image/catalog_image_filter_quality.dart';
-import 'package:hentai_library/shared/ui/l10n/app_localizations_x.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
-
-/// Reserved strip band height for submission affinity (reorder-ready cell geometry).
-const double kImageSetAffinityStripBandHeight = 8;
 
 /// Fallback aspect while catalog dimensions are unknown.
 const double kImageSetGalleryFallbackAspectRatio = 2 / 3;
@@ -86,7 +81,6 @@ class ImageSetImageTile extends ConsumerWidget {
     this.selected = false,
     this.selectionMode = false,
     this.compactWidth,
-    this.affinitySubmissionIndexes = const <int>[],
   });
 
   final String libraryId;
@@ -101,18 +95,13 @@ class ImageSetImageTile extends ConsumerWidget {
   /// When set, tile uses fixed width; otherwise fills the grid cell.
   final double? compactWidth;
 
-  /// Stable indexes into this Image set's submissions list (multi = stacked strips).
-  final List<int> affinitySubmissionIndexes;
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final M3EThemeData theme = M3ETheme.of(context);
-    final AppLocalizations l10n = context.l10n;
     final ImageSetPageBytesKey bytesKey = (libraryId: libraryId, image: image);
     final AsyncValue<ImageSetGalleryPageLayout> layout = ref.watch(
       imageSetGalleryPageLayoutProvider(bytesKey),
     );
-    final double opacity = image.excluded ? 0.45 : 1;
     final Color skeletonColor = theme.colorScheme.surfaceContainerHighest;
     final double reservedAspect = imageSetGalleryCatalogAspectRatioOf(image);
 
@@ -137,31 +126,28 @@ class ImageSetImageTile extends ConsumerWidget {
       final ImageSetGalleryPageLayout page = layout.requireValue;
       imageBody = AspectRatio(
         aspectRatio: page.aspectRatio,
-        child: Opacity(
-          opacity: opacity,
-          child: Stack(
-            fit: StackFit.expand,
-            children: <Widget>[
-              ColoredBox(color: skeletonColor),
-              Image.memory(
-                page.bytes,
-                fit: BoxFit.contain,
-                width: double.infinity,
-                height: double.infinity,
-                gaplessPlayback: true,
-                filterQuality: kCatalogImageFilterQuality,
-                errorBuilder:
-                    (
-                      BuildContext context,
-                      Object error,
-                      StackTrace? stackTrace,
-                    ) => Icon(
-                      Icons.broken_image_outlined,
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-              ),
-            ],
-          ),
+        child: Stack(
+          fit: StackFit.expand,
+          children: <Widget>[
+            ColoredBox(color: skeletonColor),
+            Image.memory(
+              page.bytes,
+              fit: BoxFit.contain,
+              width: double.infinity,
+              height: double.infinity,
+              gaplessPlayback: true,
+              filterQuality: kCatalogImageFilterQuality,
+              errorBuilder:
+                  (
+                    BuildContext context,
+                    Object error,
+                    StackTrace? stackTrace,
+                  ) => Icon(
+                    Icons.broken_image_outlined,
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+            ),
+          ],
         ),
       );
     }
@@ -170,56 +156,10 @@ class ImageSetImageTile extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        SizedBox(
-          height: kImageSetAffinityStripBandHeight,
-          child: affinitySubmissionIndexes.isEmpty
-              ? const SizedBox.expand()
-              : KeyedSubtree(
-                  key: Key('imageSetAffinityStrips-${image.imageSetImageId}'),
-                  child: Column(
-                    children: <Widget>[
-                      for (final int index in affinitySubmissionIndexes)
-                        Expanded(
-                          child: ColoredBox(
-                            key: Key(
-                              'imageSetAffinityStrip-${image.imageSetImageId}-$index',
-                            ),
-                            color: _affinityStripColor(
-                              theme.colorScheme,
-                              index,
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-        ),
         Stack(
           fit: StackFit.passthrough,
           children: <Widget>[
             imageBody,
-            if (image.excluded)
-              Positioned(
-                left: theme.spacing.xs,
-                bottom: theme.spacing.xs,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: theme.colorScheme.surfaceContainerHighest.withValues(
-                      alpha: 0.92,
-                    ),
-                    borderRadius: BorderRadius.circular(theme.spacing.xs),
-                  ),
-                  child: Padding(
-                    padding: EdgeInsets.all(theme.spacing.xs),
-                    child: Text(
-                      l10n.imageSetDetailExcludedBadge,
-                      style: theme.typeScale.labelSmall.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
             if (selectionMode)
               Positioned(
                 left: kComicCardSelectionInset,
@@ -254,14 +194,4 @@ class ImageSetImageTile extends ConsumerWidget {
       ),
     );
   }
-}
-
-Color _affinityStripColor(M3EColorScheme scheme, int submissionIndex) {
-  final List<Color> palette = <Color>[
-    scheme.primary,
-    scheme.secondary,
-    scheme.tertiary,
-    scheme.error,
-  ];
-  return palette[submissionIndex % palette.length];
 }

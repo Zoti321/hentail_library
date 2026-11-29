@@ -8,7 +8,6 @@ class ImageSetImage {
     required this.memberPath,
     required this.carrierKind,
     required this.name,
-    this.excluded = false,
     this.width,
     this.height,
   });
@@ -24,9 +23,6 @@ class ImageSetImage {
   /// `loose` | `zip` | `rar` | `sevenz`。
   final String carrierKind;
   final String name;
-
-  /// Workspace exclude flag; browse list always `false`.
-  final bool excluded;
 
   /// Pixel width when known (ADR-0066).
   final int? width;
