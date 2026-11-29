@@ -936,3 +936,67 @@ fn deleting_or_removing_images_prunes_emptied_artworks_and_facet_cache() {
         assert!(set_cache_tags(&fixture, &set_id).is_empty());
     });
 }
+
+#[test]
+fn move_and_split_reject_duplicate_page_ids() {
+    common::with_global_db(|| {
+        let fixture = Fixture::new("artwork_dup_pages.sqlite");
+        for n in ["a", "b", "c", "d"] {
+            write_jpg(&fixture.root.join(format!("album/{n}.jpg")), n.as_bytes());
+        }
+        fixture.sync();
+        let set_id = fixture.set_id("album");
+        let images = fixture
+            .runtime
+            .block_on(list_image_set_images(&fixture.library_id, &set_id))
+            .expect("images");
+        let by_name: std::collections::HashMap<&str, String> = images
+            .iter()
+            .map(|i| (i.name.as_str(), i.image_set_image_id.clone()))
+            .collect();
+        let artworks = fixture
+            .runtime
+            .block_on(list_artworks(&fixture.library_id, &set_id))
+            .expect("list");
+        let art_of = |page: &str| {
+            artworks
+                .iter()
+                .find(|x| x.page_image_ids == vec![by_name[page].clone()])
+                .expect("artwork of page")
+                .artwork_id
+                .clone()
+        };
+        let (a_art, b_art, c_art, d_art) =
+            (art_of("a.jpg"), art_of("b.jpg"), art_of("c.jpg"), art_of("d.jpg"));
+        fixture
+            .runtime
+            .block_on(merge_artworks(&fixture.library_id, &a_art, &[b_art, c_art]))
+            .expect("merge abc");
+        let (a, b) = (by_name["a.jpg"].clone(), by_name["b.jpg"].clone());
+
+        let err = fixture
+            .runtime
+            .block_on(split_artwork(&fixture.library_id, &a_art, &[a.clone(), a.clone()], None))
+            .expect_err("split duplicate");
+        assert_eq!(err.code, HentaiErrorCode::Validation);
+
+        let err = fixture
+            .runtime
+            .block_on(move_artwork_pages(
+                &fixture.library_id,
+                &a_art,
+                &d_art,
+                &[b.clone(), b.clone()],
+            ))
+            .expect_err("move duplicate");
+        assert_eq!(err.code, HentaiErrorCode::Validation);
+
+        let listed = fixture
+            .runtime
+            .block_on(list_artworks(&fixture.library_id, &set_id))
+            .expect("list after rejects");
+        assert_eq!(listed.len(), 2);
+        let a_row = listed.iter().find(|x| x.artwork_id == a_art).expect("a");
+        assert_eq!(a_row.page_image_ids.len(), 3);
+    });
+}

@@ -397,6 +397,7 @@ pub async fn split_artwork(
     if page_image_ids.is_empty() {
         return Err(HentaiError::validation("拆分页面不能为空".to_string()));
     }
+    reject_duplicate_pages(page_image_ids)?;
     let now = millis_now();
     with_library_write(|| async {
         let db = connection()?;
@@ -473,6 +474,7 @@ pub async fn move_artwork_pages(
     if from_artwork_id == to_artwork_id {
         return Err(HentaiError::validation("源与目标 Artwork 相同".to_string()));
     }
+    reject_duplicate_pages(page_image_ids)?;
     with_library_write(|| async {
         let db = connection()?;
         let txn = db.begin().await.map_err(|e| map_db_err(&e))?;
@@ -655,6 +657,14 @@ async fn validate_pages_in_set<C: ConnectionTrait>(
         }
     }
     Ok(())
+}
+
+fn reject_duplicate_pages(page_ids: &[String]) -> Result<(), HentaiError> {
+    let mut seen = HashSet::new();
+    match page_ids.iter().find(|id| !seen.insert(id.as_str())) {
+        Some(id) => Err(HentaiError::validation(format!("页面重复: {id}"))),
+        None => Ok(()),
+    }
 }
 
 /// Trashed pages must be restored before they can join a new Artwork (never silently revived).
