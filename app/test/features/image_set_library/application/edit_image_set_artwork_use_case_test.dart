@@ -1,0 +1,120 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hentai_library/features/image_set_library/application/edit_image_set_artwork_use_case.dart';
+import 'package:hentai_library/features/image_set_library/domain/image_set_artwork.dart';
+import 'package:hentai_library/shared/domain/events/events.dart';
+
+void main() {
+  test(
+    'each Artwork write forwards to port and publishes LibraryCatalogChanged',
+    () async {
+      final _Port port = _Port();
+      final _Events events = _Events();
+      final EditImageSetArtworkUseCase useCase = EditImageSetArtworkUseCase(
+        port,
+        events,
+      );
+
+      await useCase.updateTitle(libraryId: 'l', artworkId: 'w', title: 'T');
+      await useCase.updateLinks(
+        libraryId: 'l',
+        artworkId: 'w',
+        urls: <String>['https://a.com'],
+      );
+      await useCase.updateFacets(
+        libraryId: 'l',
+        artworkId: 'w',
+        facets: const ImageSetArtworkFacets(tags: <String>['x']),
+      );
+
+      expect(port.calls, <String>[
+        'title:T',
+        'links:https://a.com',
+        'facets:x',
+      ]);
+      expect(events.events, hasLength(3));
+      expect(
+        events.events.every((DomainEvent e) => e is LibraryCatalogChanged),
+        isTrue,
+      );
+    },
+  );
+
+  test('failed write does not publish', () async {
+    final _Events events = _Events();
+    final EditImageSetArtworkUseCase useCase = EditImageSetArtworkUseCase(
+      _FailingPort(),
+      events,
+    );
+
+    await expectLater(
+      useCase.updateTitle(libraryId: 'l', artworkId: 'w', title: 'T'),
+      throwsStateError,
+    );
+    expect(events.events, isEmpty);
+  });
+}
+
+class _Port implements ImageSetArtworkPort {
+  final List<String> calls = <String>[];
+
+  @override
+  Future<void> updateArtworkTitle({
+    required String libraryId,
+    required String artworkId,
+    required String title,
+  }) async => calls.add('title:$title');
+
+  @override
+  Future<void> updateArtworkLinks({
+    required String libraryId,
+    required String artworkId,
+    required List<String> urls,
+  }) async => calls.add('links:${urls.join(',')}');
+
+  @override
+  Future<void> updateArtworkFacets({
+    required String libraryId,
+    required String artworkId,
+    required ImageSetArtworkFacets facets,
+  }) async => calls.add('facets:${facets.tags.join(',')}');
+
+  @override
+  Future<List<ImageSetArtwork>> listArtworks({
+    required String libraryId,
+    required String imageSetId,
+  }) => throw UnimplementedError();
+
+  @override
+  Future<int> countTrashedArtworks({
+    required String libraryId,
+    required String imageSetId,
+  }) => throw UnimplementedError();
+
+  @override
+  Future<void> trashArtworks({
+    required String libraryId,
+    required List<String> artworkIds,
+  }) => throw UnimplementedError();
+
+  @override
+  Future<ImageSetArtworkFacets> getArtworkFacets({
+    required String libraryId,
+    required String artworkId,
+  }) => throw UnimplementedError();
+}
+
+class _FailingPort extends _Port {
+  @override
+  Future<void> updateArtworkTitle({
+    required String libraryId,
+    required String artworkId,
+    required String title,
+  }) async => throw StateError('boom');
+}
+
+class _Events implements DomainEventPublisher {
+  final List<DomainEvent> events = <DomainEvent>[];
+
+  @override
+  void publish(DomainEvent event) => events.add(event);
+}

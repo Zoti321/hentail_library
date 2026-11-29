@@ -17,6 +17,8 @@ import 'package:hentai_library/features/image_set_library/presentation/views/ima
 import 'package:hentai_library/shared/domain/models/enums.dart';
 import 'package:hentai_library/features/image_set_library/presentation/views/image_set_detail_page.dart';
 import 'package:hentai_library/features/library_admin/public.dart';
+import 'package:hentai_library/shared/application/contracts/app_navigator.dart';
+import 'package:hentai_library/shared/presentation/providers/app_navigator_provider.dart';
 import 'package:riverpod/misc.dart' show Override;
 
 import '../../../../support/pump_localized_app.dart';
@@ -134,11 +136,28 @@ final Uint8List _png1x1 = Uint8List.fromList(<int>[
 
 class _Probe {
   final List<ImageSetReaderEntry> entries = <ImageSetReaderEntry>[];
+  final List<String> editedArtworks = <String>[];
   final List<List<String>> trashed = <List<String>>[];
   String? lastFacetsImageSetId;
   ImageSetLibraryGates gates = const ImageSetLibraryGates(
     resourceMutation: false,
   );
+}
+
+class _RecordingNavigator implements AppNavigator {
+  _RecordingNavigator(this._probe);
+
+  final _Probe _probe;
+
+  @override
+  void pushImageSetArtworkDetail({
+    required String libraryId,
+    required String imageSetId,
+    required String artworkId,
+  }) => _probe.editedArtworks.add('$libraryId/$imageSetId/$artworkId');
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => null;
 }
 
 List<Override> _overrides(
@@ -177,14 +196,13 @@ List<Override> _overrides(
       (String imageSetId) async => _png1x1,
     ),
     imageSetReaderEntryCommandProvider.overrideWithValue(probe.entries.add),
-    imageSetTrashArtworksCommandProvider.overrideWithValue(
-      ({
-        required String libraryId,
-        required List<String> artworkIds,
-      }) async {
-        probe.trashed.add(artworkIds);
-      },
-    ),
+    appNavigatorProvider.overrideWithValue(_RecordingNavigator(probe)),
+    imageSetTrashArtworksCommandProvider.overrideWithValue(({
+      required String libraryId,
+      required List<String> artworkIds,
+    }) async {
+      probe.trashed.add(artworkIds);
+    }),
     imageSetFacetsQueryProvider.overrideWithValue((String imageSetId) async {
       probe.lastFacetsImageSetId = imageSetId;
       return facets;
@@ -580,5 +598,29 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(probe.trashed, isEmpty);
+  });
+
+  testWidgets('edit action opens artwork detail for that artwork', (
+    WidgetTester tester,
+  ) async {
+    final _Probe probe = _Probe();
+    await _pumpDetail(
+      tester,
+      overrides: _overrides(
+        probe,
+        browseImages: <ImageSetImage>[_image1],
+        artworks: const <ImageSetArtwork>[work],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.longPress(find.byKey(const ValueKey<String>('w1')));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.byKey(const ValueKey<String>('imageSetArtworkAction-编辑作品')),
+    );
+    await tester.pumpAndSettle();
+
+    expect(probe.editedArtworks.single, 'img-1/a/w1');
   });
 }
