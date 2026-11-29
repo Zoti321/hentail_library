@@ -12,12 +12,12 @@ pub use rar::{
     count_rar_images, open_rar_backend, open_rar_backend_kept, read_rar_cover_bytes, read_rar_page,
     RarBackend,
 };
-pub(crate) use rar::read_rar_entry;
+pub(crate) use rar::{list_rar_member_names, read_rar_entry};
 pub use sevenz::{
     count_sevenz_images, open_sevenz_backend, open_sevenz_backend_kept, read_sevenz_page,
     SevenZBackend,
 };
-pub(crate) use sevenz::read_sevenz_entry;
+pub(crate) use sevenz::{list_sevenz_member_names, read_sevenz_entry};
 
 use std::path::Path;
 

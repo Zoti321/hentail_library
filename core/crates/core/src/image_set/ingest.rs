@@ -16,7 +16,10 @@ use crate::entity::{
     unclassified_resources,
 };
 use crate::error::HentaiError;
-use crate::formats::{is_comic_image_name, sort_archive_entry_names};
+use crate::formats::{
+    is_comic_image_name, list_rar_member_names, list_sevenz_member_names, read_rar_entry,
+    read_sevenz_entry, sort_archive_entry_names,
+};
 use crate::library_write::with_library_write;
 use crate::util::millis_now;
 
@@ -439,6 +442,8 @@ fn list_archive_members(kind: &str, archive: &Path) -> Result<Vec<String>, Henta
             }
             Ok(sort_archive_entry_names(names))
         }
+        "rar" => list_rar_member_names(archive),
+        "sevenz" => list_sevenz_member_names(archive),
         _ => Err(HentaiError::validation("暂不支持该压缩格式 ingest".to_string())),
     }
 }
@@ -458,6 +463,8 @@ fn read_archive_member(kind: &str, archive: &Path, member: &str) -> Result<Vec<u
                 .map_err(|e| HentaiError::validation(format!("zip 解压失败: {e}")))?;
             Ok(buf)
         }
+        "rar" => read_rar_entry(archive, member),
+        "sevenz" => read_sevenz_entry(archive, member),
         _ => Err(HentaiError::validation("暂不支持该压缩格式 ingest".to_string())),
     }
 }

@@ -79,6 +79,24 @@ pub(crate) fn list_sevenz_image_names(file: &Path) -> Result<Vec<String>, Hentai
     Ok(sort_archive_entry_names(names))
 }
 
+/// Every non-directory member name (images and non-images), natural order by basename.
+pub(crate) fn list_sevenz_member_names(file: &Path) -> Result<Vec<String>, HentaiError> {
+    let mut reader = File::open(file).map_err(|e| map_archive_err("7z 打开失败", e))?;
+    let len = reader
+        .metadata()
+        .map_err(|e| map_archive_err("7z stat 失败", e))?
+        .len();
+    let archive =
+        Archive::read(&mut reader, len, &[]).map_err(|e| map_archive_err("7z 解析失败", e))?;
+    let names = archive
+        .files
+        .iter()
+        .filter(|entry| !entry.is_directory())
+        .map(|entry| entry.name().to_string())
+        .collect();
+    Ok(sort_archive_entry_names(names))
+}
+
 pub(crate) fn read_sevenz_entry(file: &Path, target_name: &str) -> Result<Vec<u8>, HentaiError> {
     let mut reader = SevenZReader::open(file, Password::empty())
         .map_err(|e| map_reader_err("7z 打开失败", e))?;

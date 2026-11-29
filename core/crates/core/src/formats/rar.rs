@@ -89,6 +89,21 @@ pub(crate) fn list_rar_image_names(file: &Path) -> Result<Vec<String>, HentaiErr
     Ok(sort_archive_entry_names(names))
 }
 
+/// Every non-directory member name (images and non-images), natural order by basename.
+pub(crate) fn list_rar_member_names(file: &Path) -> Result<Vec<String>, HentaiError> {
+    let archive = Archive::new(file)
+        .open_for_listing()
+        .map_err(|e| map_archive_err("rar 列表失败", e))?;
+    let mut names = Vec::new();
+    for entry in archive {
+        let header = entry.map_err(|e| map_archive_err("rar 条目读取失败", e))?;
+        if !header.is_directory() {
+            names.push(header.filename.to_string_lossy().to_string());
+        }
+    }
+    Ok(sort_archive_entry_names(names))
+}
+
 pub(crate) fn read_rar_entry(file: &Path, target_name: &str) -> Result<Vec<u8>, HentaiError> {
     let mut archive = Archive::new(file)
         .open_for_processing()

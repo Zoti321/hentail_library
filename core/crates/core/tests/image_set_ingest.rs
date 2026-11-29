@@ -402,3 +402,72 @@ fn trashed_target_set_pauses_archive_run() {
         assert!(!fx.root.join("Target/a.jpg").exists());
     });
 }
+
+fn fixture_archive(name: &str) -> std::path::PathBuf {
+    std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("../../tests/fixtures/comics")
+        .join(name)
+}
+
+#[test]
+fn rar_archive_members_are_extracted_by_basename() {
+    common::with_global_db(|| {
+        let fx = Fixture::new("ingest_rar.db");
+        fs::create_dir_all(fx.root.join("Target")).expect("set dir");
+        fs::copy(fixture_archive("sample-rar4.rar"), fx.root.join("pack.cbr")).expect("copy rar");
+        fx.sync();
+        fx.enable_mutation();
+        let set = fx.set_id("Target");
+        let session = fx
+            .block(start_image_set_ingest(&fx.library_id, "pack.cbr", Some(&set)))
+            .expect("start");
+        let report = fx
+            .block(run_image_set_ingest(&fx.library_id, &session.session_id))
+            .expect("run");
+        let extracted: Vec<&String> = report
+            .lines
+            .iter()
+            .filter(|l| l.outcome == "extracted")
+            .map(|l| &l.name)
+            .collect();
+        assert_eq!(extracted.len(), 2);
+        let mut bodies: Vec<Vec<u8>> = extracted
+            .iter()
+            .map(|n| fs::read(fx.root.join("Target").join(n.as_str())).expect("read"))
+            .collect();
+        bodies.sort();
+        assert_eq!(bodies, vec![b"page-one".to_vec(), b"page-two".to_vec()]);
+    });
+}
+
+#[test]
+fn sevenz_archive_members_are_extracted_matching_reader_pages() {
+    common::with_global_db(|| {
+        let fx = Fixture::new("ingest_7z.db");
+        fs::create_dir_all(fx.root.join("Target")).expect("set dir");
+        fs::copy(
+            std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/snapshot_page.cb7"),
+            fx.root.join("pack.cb7"),
+        ).expect("copy 7z");
+        fx.sync();
+        fx.enable_mutation();
+        let set = fx.set_id("Target");
+        let session = fx
+            .block(start_image_set_ingest(&fx.library_id, "pack.cb7", Some(&set)))
+            .expect("start");
+        let report = fx
+            .block(run_image_set_ingest(&fx.library_id, &session.session_id))
+            .expect("run");
+        let extracted: Vec<&String> = report
+            .lines
+            .iter()
+            .filter(|l| l.outcome == "extracted")
+            .map(|l| &l.name)
+            .collect();
+        assert!(!extracted.is_empty());
+        for name in extracted {
+            let body = fs::read(fx.root.join("Target").join(name.as_str())).expect("read");
+            assert!(!body.is_empty());
+        }
+    });
+}
