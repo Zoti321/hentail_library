@@ -19,11 +19,15 @@ class ImageSetTrashSection extends ConsumerStatefulWidget {
     required this.libraryId,
     required this.imageSetId,
     required this.canPurge,
+    this.initiallyExpanded = false,
   });
 
   final String libraryId;
   final String imageSetId;
   final bool canPurge;
+
+  /// 默认折叠；Widgetbook 等预览场景可直接展开。
+  final bool initiallyExpanded;
 
   @override
   ConsumerState<ImageSetTrashSection> createState() =>
@@ -31,7 +35,7 @@ class ImageSetTrashSection extends ConsumerStatefulWidget {
 }
 
 class _ImageSetTrashSectionState extends ConsumerState<ImageSetTrashSection> {
-  bool _expanded = false;
+  late bool _expanded = widget.initiallyExpanded;
 
   ImageSetArtworkScope get _scope =>
       (libraryId: widget.libraryId, imageSetId: widget.imageSetId);

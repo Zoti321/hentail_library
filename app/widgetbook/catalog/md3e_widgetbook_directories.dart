@@ -26,6 +26,7 @@ import '../hosts/md3e_image_set_artwork_actions_lab_host.dart';
 import '../hosts/md3e_image_set_artwork_detail_lab_host.dart';
 import '../hosts/md3e_image_set_detail_page_lab_host.dart';
 import '../hosts/md3e_image_set_library_page_lab_host.dart';
+import '../hosts/md3e_image_set_trash_section_lab_host.dart';
 import '../hosts/md3e_comic_collection_lab_host.dart';
 import '../preview/md3e_image_set_browse_preview_data.dart';
 import '../lab/pages/library_browse_page.dart';
@@ -613,6 +614,31 @@ List<WidgetbookNode> buildMd3eWidgetbookDirectories() {
                     child: ImageSetDetailPageLabHost(
                       artworks: <ImageSetArtwork>[],
                       hiddenArtworks: 3,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            WidgetbookComponent(
+              name: 'ImageSetTrashSection',
+              useCases: <WidgetbookUseCase>[
+                WidgetbookUseCase(
+                  name: 'Expanded · whole and partial trash',
+                  builder: (BuildContext context) => const Md3eWidgetbookScope(
+                    child: ImageSetTrashSectionLabHost(),
+                  ),
+                ),
+                WidgetbookUseCase(
+                  name: 'Expanded · purge enabled',
+                  builder: (BuildContext context) => const Md3eWidgetbookScope(
+                    child: ImageSetTrashSectionLabHost(canPurge: true),
+                  ),
+                ),
+                WidgetbookUseCase(
+                  name: 'Expanded · empty',
+                  builder: (BuildContext context) => const Md3eWidgetbookScope(
+                    child: ImageSetTrashSectionLabHost(
+                      entries: <TrashedArtworkEntry>[],
                     ),
                   ),
                 ),

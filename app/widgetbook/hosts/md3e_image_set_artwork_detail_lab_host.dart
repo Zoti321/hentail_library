@@ -120,6 +120,60 @@ class _LabArtworkPort implements ImageSetArtworkPort {
   }) async {}
 
   @override
+  Future<List<TrashedArtworkEntry>> listTrashedArtworks({
+    required String libraryId,
+    required String imageSetId,
+  }) async => const <TrashedArtworkEntry>[];
+
+  @override
+  Future<void> restoreArtworks({
+    required String libraryId,
+    required List<String> artworkIds,
+  }) async {}
+
+  @override
+  Future<void> purgeArtworks({
+    required String libraryId,
+    required List<String> artworkIds,
+  }) async {}
+
+  @override
+  Future<void> restoreArtworkPages({
+    required String libraryId,
+    required String artworkId,
+    required List<String> pageImageIds,
+  }) async {}
+
+  @override
+  Future<void> purgeArtworkPages({
+    required String libraryId,
+    required String artworkId,
+    required List<String> pageImageIds,
+  }) async {}
+
+  @override
+  Future<String> splitArtwork({
+    required String libraryId,
+    required String artworkId,
+    required List<String> pageImageIds,
+  }) async => artworkId;
+
+  @override
+  Future<void> moveArtworkPages({
+    required String libraryId,
+    required String fromArtworkId,
+    required String toArtworkId,
+    required List<String> pageImageIds,
+  }) async {}
+
+  @override
+  Future<void> mergeArtworks({
+    required String libraryId,
+    required String targetArtworkId,
+    required List<String> sourceArtworkIds,
+  }) async {}
+
+  @override
   Future<ImageSetArtworkFacets> getArtworkFacets({
     required String libraryId,
     required String artworkId,

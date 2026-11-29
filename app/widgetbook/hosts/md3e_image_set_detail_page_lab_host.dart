@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hentai_library/features/image_set_library/domain/image_set.dart';
+import 'package:hentai_library/features/image_set_library/application/manage_trashed_image_set_artworks_use_case.dart';
 import 'package:hentai_library/features/image_set_library/domain/image_set_artwork.dart';
 import 'package:hentai_library/features/image_set_library/domain/image_set_facets.dart';
 import 'package:hentai_library/features/image_set_library/domain/image_set_image.dart';
@@ -9,6 +10,8 @@ import 'package:hentai_library/features/image_set_library/presentation/providers
 import 'package:hentai_library/features/image_set_library/presentation/providers/image_set_library_providers.dart';
 import 'package:hentai_library/features/image_set_library/presentation/views/image_set_detail_page.dart';
 import 'package:hentai_library/features/library_admin/public.dart';
+import 'package:hentai_library/shared/domain/events/domain_event.dart';
+import 'package:hentai_library/shared/domain/events/domain_event_publisher.dart';
 import 'package:hentai_library/shared/domain/models/enums.dart';
 import 'package:riverpod/misc.dart' show Override;
 
@@ -97,4 +100,55 @@ List<Override> _overrides({
     (String imageSetId) async => Md3eImageSetBrowsePreviewData.png1x1,
   ),
   imageSetReaderEntryCommandProvider.overrideWithValue((_) {}),
+  imageSetTrashedArtworkEntriesProvider.overrideWith(
+    (Ref ref, ImageSetArtworkScope scope) async =>
+        const <TrashedArtworkEntry>[],
+  ),
+  imageSetManageTrashedArtworksProvider.overrideWith(
+    (Ref ref) => ManageTrashedImageSetArtworksUseCase(
+      const _LabNoopArtworkPort(),
+      _LabNoopEvents(),
+    ),
+  ),
 ];
+
+/// Lab 写入为空操作；仅读取与回收站区域渲染所需，其余方法不会被调用。
+class _LabNoopArtworkPort implements ImageSetArtworkPort {
+  const _LabNoopArtworkPort();
+
+  @override
+  Future<void> restoreArtworks({
+    required String libraryId,
+    required List<String> artworkIds,
+  }) async {}
+
+  @override
+  Future<void> purgeArtworks({
+    required String libraryId,
+    required List<String> artworkIds,
+  }) async {}
+
+  @override
+  Future<void> restoreArtworkPages({
+    required String libraryId,
+    required String artworkId,
+    required List<String> pageImageIds,
+  }) async {}
+
+  @override
+  Future<void> purgeArtworkPages({
+    required String libraryId,
+    required String artworkId,
+    required List<String> pageImageIds,
+  }) async {}
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
+}
+
+class _LabNoopEvents implements DomainEventPublisher {
+  const _LabNoopEvents();
+
+  @override
+  void publish(DomainEvent event) {}
+}
