@@ -1904,6 +1904,7 @@
   },
   "ingestOutcomeCancelled": "Not imported, cancelled",
   "ingestMutationRequired": "Enable \"Allow resource changes\" in library settings before importing archives",
+  "ingestTargetTrashed": "The target image set is in the trash. Restore it before importing (in-progress sessions stay paused)",
   "ingestStart": "Start import",
   "ingestRun": "Run",
   "ingestRunning": "Importing…",

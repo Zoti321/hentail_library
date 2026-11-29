@@ -3758,6 +3758,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Enable \"Allow resource changes\" in library settings before importing archives';
 
   @override
+  String get ingestTargetTrashed =>
+      'The target image set is in the trash. Restore it before importing (in-progress sessions stay paused)';
+
+  @override
   String get ingestStart => 'Start import';
 
   @override

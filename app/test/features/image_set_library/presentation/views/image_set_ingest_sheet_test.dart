@@ -134,6 +134,15 @@ class _NoopEvents implements DomainEventPublisher {
 List<Override> _overrides({
   required ImageSetIngestPort port,
   bool resourceMutation = true,
+  List<ImageSet> sets = const <ImageSet>[
+    ImageSet(
+      imageSetId: 'alpha-id',
+      libraryId: 'lib',
+      relativePath: 'alpha',
+      name: 'alpha',
+      isRoot: false,
+    ),
+  ],
 }) => <Override>[
   imageSetIngestPortProvider.overrideWithValue(port),
   imageSetIngestUseCaseProvider.overrideWithValue(
@@ -143,17 +152,7 @@ List<Override> _overrides({
     (String libraryId) async =>
         ImageSetLibraryGates(resourceMutation: resourceMutation),
   ),
-  imageSetListQueryProvider.overrideWithValue(
-    (String libraryId) async => const <ImageSet>[
-      ImageSet(
-        imageSetId: 'alpha-id',
-        libraryId: 'lib',
-        relativePath: 'alpha',
-        name: 'alpha',
-        isRoot: false,
-      ),
-    ],
-  ),
+  imageSetListQueryProvider.overrideWithValue((String libraryId) async => sets),
 ];
 
 void main() {
@@ -218,6 +217,44 @@ void main() {
     );
     expect(start.onPressed, isNull);
   });
+
+  testWidgets(
+    'pauses run with reason when resumed session target is set-trashed',
+    (WidgetTester tester) async {
+      await pumpLocalizedApp(
+        tester,
+        home: const Scaffold(
+          body: SingleChildScrollView(
+            child: ImageSetIngestSheet(
+              libraryId: 'lib',
+              initialSession: ImageSetIngestSession(
+                sessionId: 'trashed-target',
+                libraryId: 'lib',
+                sourceRelativePath: 'pics/a.zip',
+                targetImageSetId: 'trashed-set',
+                state: 'in_progress',
+                sourceRetired: false,
+              ),
+            ),
+          ),
+        ),
+        // Visible catalog excludes set-trash; target id is therefore missing.
+        overrides: _overrides(
+          port: _FakeIngestPort(),
+          sets: const <ImageSet>[],
+        ),
+        wrapProviderScope: true,
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('ingestTargetTrashed')), findsOneWidget);
+      expect(find.textContaining('目标图集已在回收站中'), findsOneWidget);
+      final OutlinedButton run = tester.widget(
+        find.widgetWithText(OutlinedButton, '运行'),
+      );
+      expect(run.onPressed, isNull);
+    },
+  );
 
   testWidgets('shows Core rejection as SnackBar when start fails', (
     WidgetTester tester,

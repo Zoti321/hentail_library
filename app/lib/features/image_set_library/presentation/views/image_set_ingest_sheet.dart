@@ -143,6 +143,22 @@ class _ImageSetIngestSheetState extends ConsumerState<ImageSetIngestSheet> {
     return imageSetId;
   }
 
+  bool _isTargetInCatalog(String? imageSetId) {
+    if (imageSetId == null) {
+      return false;
+    }
+    return _sets.any((ImageSet set) => set.imageSetId == imageSetId);
+  }
+
+  /// Visible catalog excludes set-trash (ADR-0072); missing target ⇒ trashed / unrestorable for ingest UI (ADR-0079 §12).
+  bool get _targetTrashed {
+    if (_archives == null) {
+      return false;
+    }
+    final String? id = _targetId;
+    return id != null && !_isTargetInCatalog(id);
+  }
+
   /// ADR-0079 §18：图集目录内的压缩包默认该图集；库根压缩包必须手选目标。
   String? _defaultTargetFor(String? archivePath) {
     if (archivePath == null) {
@@ -244,6 +260,7 @@ class _ImageSetIngestSheetState extends ConsumerState<ImageSetIngestSheet> {
         .asData
         ?.value;
     final bool mutationOn = gates?.resourceMutation == true;
+    final bool targetTrashed = _targetTrashed;
     final bool started = session != null;
     final bool completed = session?.isCompleted ?? false;
     final bool retired = session?.sourceRetired ?? false;
@@ -295,9 +312,7 @@ class _ImageSetIngestSheetState extends ConsumerState<ImageSetIngestSheet> {
             const SizedBox(height: 12),
             DropdownButtonFormField<String>(
               key: ValueKey<String>('target-${_session?.sessionId}-$_targetId'),
-              initialValue: _sets.any((ImageSet s) => s.imageSetId == _targetId)
-                  ? _targetId
-                  : null,
+              initialValue: _isTargetInCatalog(_targetId) ? _targetId : null,
               decoration: InputDecoration(labelText: l10n.ingestPickTarget),
               items: <DropdownMenuItem<String>>[
                 for (final ImageSet set in _sets)
@@ -310,7 +325,13 @@ class _ImageSetIngestSheetState extends ConsumerState<ImageSetIngestSheet> {
                   ? null
                   : (String? value) => setState(() => _targetId = value),
             ),
-            if (!mutationOn && !started) ...<Widget>[
+            if (targetTrashed) ...<Widget>[
+              const SizedBox(height: 12),
+              Text(
+                l10n.ingestTargetTrashed,
+                key: const Key('ingestTargetTrashed'),
+              ),
+            ] else if (!mutationOn && !started) ...<Widget>[
               const SizedBox(height: 12),
               Text(l10n.ingestMutationRequired),
             ],
@@ -323,6 +344,7 @@ class _ImageSetIngestSheetState extends ConsumerState<ImageSetIngestSheet> {
               FilledButton(
                 onPressed:
                     mutationOn &&
+                        !targetTrashed &&
                         !started &&
                         _archive != null &&
                         _targetId != null &&
@@ -332,7 +354,10 @@ class _ImageSetIngestSheetState extends ConsumerState<ImageSetIngestSheet> {
                 child: Text(l10n.ingestStart),
               ),
               OutlinedButton(
-                onPressed: started && _report == null && !_busy ? _run : null,
+                onPressed:
+                    started && !targetTrashed && _report == null && !_busy
+                    ? _run
+                    : null,
                 child: Text(l10n.ingestRun),
               ),
               if (_running)

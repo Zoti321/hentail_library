@@ -3584,6 +3584,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get ingestMutationRequired => '请先在库设置中开启「允许资源变更」再导入压缩包';
 
   @override
+  String get ingestTargetTrashed => '目标图集已在回收站中，请先恢复后再导入（进行中的会话会暂停）';
+
+  @override
   String get ingestStart => '开始导入';
 
   @override

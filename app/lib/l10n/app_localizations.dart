@@ -6342,6 +6342,12 @@ abstract class AppLocalizations {
   /// **'请先在库设置中开启「允许资源变更」再导入压缩包'**
   String get ingestMutationRequired;
 
+  /// No description provided for @ingestTargetTrashed.
+  ///
+  /// In zh, this message translates to:
+  /// **'目标图集已在回收站中，请先恢复后再导入（进行中的会话会暂停）'**
+  String get ingestTargetTrashed;
+
   /// No description provided for @ingestStart.
   ///
   /// In zh, this message translates to:
