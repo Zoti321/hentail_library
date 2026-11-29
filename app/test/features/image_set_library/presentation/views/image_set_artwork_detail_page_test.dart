@@ -13,6 +13,7 @@ import 'package:hentai_library/features/image_set_library/presentation/providers
 import 'package:hentai_library/features/image_set_library/presentation/providers/image_set_cover_providers.dart';
 import 'package:hentai_library/features/image_set_library/presentation/providers/image_set_facet_dictionary_providers.dart';
 import 'package:hentai_library/features/image_set_library/presentation/providers/image_set_library_providers.dart';
+import 'package:hentai_library/design-system/design_system.dart';
 import 'package:hentai_library/features/image_set_library/presentation/views/image_set_artwork_detail_page.dart';
 import 'package:hentai_library/features/library_admin/public.dart';
 import 'package:hentai_library/shared/domain/events/events.dart';
@@ -221,7 +222,10 @@ void main() {
     await _pump(tester, overrides: _overrides(port));
 
     await tester.enterText(
-      find.byKey(const Key('artworkDetailTitleField')),
+      find.descendant(
+        of: find.byKey(const Key('artworkDetailTitleField')),
+        matching: find.byType(EditableText),
+      ),
       '  Renamed  ',
     );
     await tester.pump();
@@ -238,7 +242,10 @@ void main() {
     await _pump(tester, overrides: _overrides(port));
 
     await tester.enterText(
-      find.byKey(const Key('artworkDetailTitleField')),
+      find.descendant(
+        of: find.byKey(const Key('artworkDetailTitleField')),
+        matching: find.byType(EditableText),
+      ),
       '   ',
     );
     await tester.pump();
@@ -260,7 +267,10 @@ void main() {
     await _pump(tester, overrides: _overrides(port));
 
     await tester.enterText(
-      find.byKey(const Key('artworkDetailLinkField')),
+      find.descendant(
+        of: find.byKey(const Key('artworkDetailLinkField')),
+        matching: find.byType(EditableText),
+      ),
       'ftp://nope',
     );
     await tester.tap(find.byKey(const Key('artworkDetailAddLink')));
@@ -280,7 +290,10 @@ void main() {
     await _pump(tester, overrides: _overrides(port));
 
     await tester.enterText(
-      find.byKey(const Key('artworkDetailLinkField')),
+      find.descendant(
+        of: find.byKey(const Key('artworkDetailLinkField')),
+        matching: find.byType(EditableText),
+      ),
       'https://example.org/b',
     );
     await tester.tap(find.byKey(const Key('artworkDetailAddLink')));
@@ -314,7 +327,9 @@ void main() {
     );
     expect(
       tester
-          .widget<TextField>(find.byKey(const Key('artworkDetailLinkField')))
+          .widget<OutlinedTextField>(
+            find.byKey(const Key('artworkDetailLinkField')),
+          )
           .enabled,
       isFalse,
     );

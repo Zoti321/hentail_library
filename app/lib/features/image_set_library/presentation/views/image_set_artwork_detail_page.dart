@@ -20,9 +20,6 @@ import 'package:hentai_library/shared/ui/widgets/feedback/app_snackbar.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
-/// 桌面双列断点：宽度 ≥ 此值时左列观看区与元数据、右列页面网格；否则单列。
-const double kImageSetArtworkTwoColumnBreakpoint = 840;
-
 /// Artwork 详情：标题 / 外链 / Tag·Parody·Character 编辑，页面网格，所属 Image set 入口。
 /// 无 Author 编辑入口（ADR-0079 §6）。
 class ImageSetArtworkDetailPage extends ConsumerStatefulWidget {
@@ -323,7 +320,7 @@ class _ImageSetArtworkDetailPageState
           horizontalInset,
           theme.spacing.lg,
         );
-        if (constraints.maxWidth >= kImageSetArtworkTwoColumnBreakpoint) {
+        if (constraints.maxWidth >= Breakpoints.expanded) {
           return Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
@@ -387,7 +384,7 @@ class _ImageSetArtworkDetailPageState
           child: AspectRatio(
             aspectRatio: 2 / 3,
             child: cover == null
-                ? const ColoredBox(color: Colors.black12)
+                ? ColoredBox(color: theme.colorScheme.surfaceContainerHighest)
                 : ImageSetImageTile(libraryId: widget.libraryId, image: cover),
           ),
         ),
@@ -404,7 +401,7 @@ class _ImageSetArtworkDetailPageState
             Expanded(
               child: InkWell(
                 key: const Key('artworkDetailImageSetEntry'),
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(context.tokens.radius.md),
                 onTap: () => ref
                     .read(appNavigatorProvider)
                     .pushImageSetDetail(
@@ -461,16 +458,15 @@ class _ImageSetArtworkDetailPageState
         Row(
           children: <Widget>[
             Expanded(
-              child: TextField(
+              child: OutlinedTextField(
                 key: const Key('artworkDetailTitleField'),
+                label: l10n.artworkDetailTitleLabel,
                 controller: _titleCtrl,
                 onChanged: (_) => setState(() {}),
                 onSubmitted: (_) => _saveTitle(),
-                decoration: InputDecoration(
-                  errorText: _titleCtrl.text.trim().isEmpty
-                      ? l10n.artworkDetailTitleEmpty
-                      : null,
-                ),
+                errorText: _titleCtrl.text.trim().isEmpty
+                    ? l10n.artworkDetailTitleEmpty
+                    : null,
               ),
             ),
             SizedBox(width: theme.spacing.sm),
@@ -508,19 +504,19 @@ class _ImageSetArtworkDetailPageState
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
-              IconButton(
+              _linkAction(
                 tooltip: l10n.artworkDetailMoveUp,
-                icon: const Icon(Symbols.arrow_upward),
+                icon: Symbols.arrow_upward,
                 onPressed: i > 0 ? () => _moveLink(i, -1) : null,
               ),
-              IconButton(
+              _linkAction(
                 tooltip: l10n.artworkDetailMoveDown,
-                icon: const Icon(Symbols.arrow_downward),
+                icon: Symbols.arrow_downward,
                 onPressed: i < _links.length - 1 ? () => _moveLink(i, 1) : null,
               ),
-              IconButton(
+              _linkAction(
                 tooltip: l10n.artworkDetailRemoveLink,
-                icon: const Icon(Symbols.close),
+                icon: Symbols.close,
                 onPressed: () => _removeLink(i),
               ),
             ],
@@ -529,16 +525,15 @@ class _ImageSetArtworkDetailPageState
         Row(
           children: <Widget>[
             Expanded(
-              child: TextField(
+              child: OutlinedTextField(
                 key: const Key('artworkDetailLinkField'),
+                label: l10n.artworkDetailLinksTitle,
+                hintText: l10n.artworkDetailLinkHint,
                 controller: _linkCtrl,
                 enabled: !linkLimitReached,
                 onChanged: (_) => setState(() => _linkError = null),
                 onSubmitted: (_) => _addLink(),
-                decoration: InputDecoration(
-                  hintText: l10n.artworkDetailLinkHint,
-                  errorText: _linkError,
-                ),
+                errorText: _linkError,
               ),
             ),
             SizedBox(width: theme.spacing.sm),
@@ -591,7 +586,7 @@ class _ImageSetArtworkDetailPageState
   ) {
     final List<String> selected = _facetValues(facets, kind);
     return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
+      padding: EdgeInsets.only(bottom: M3ETheme.of(context).spacing.sm),
       child: ImageSetFacetMultiSelectField(
         key: ValueKey<String>('artworkFacet-${kind.name}'),
         kind: kind,
@@ -650,6 +645,18 @@ class _ImageSetArtworkDetailPageState
     ImageSetNamedFacetKind.author => facets,
   };
 
+  Widget _linkAction({
+    required String tooltip,
+    required IconData icon,
+    required VoidCallback? onPressed,
+  }) => M3EIconButton(
+    icon: Icon(icon),
+    variant: M3EIconButtonVariant.standard,
+    size: M3EIconButtonSize.md,
+    tooltip: tooltip,
+    onPressed: onPressed,
+  );
+
   Widget _buildPageGrid(
     AppLocalizations l10n,
     M3EThemeData theme,
@@ -678,7 +685,9 @@ class _ImageSetArtworkDetailPageState
                 child: AspectRatio(
                   aspectRatio: 2 / 3,
                   child: imageById[pageId] == null
-                      ? const ColoredBox(color: Colors.black12)
+                      ? ColoredBox(
+                          color: theme.colorScheme.surfaceContainerHighest,
+                        )
                       : ImageSetImageTile(
                           libraryId: widget.libraryId,
                           image: imageById[pageId]!,
