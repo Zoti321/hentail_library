@@ -17,6 +17,7 @@ use crate::error::HentaiError;
 use crate::library_write::with_library_write;
 use crate::util::millis_now;
 
+use super::artwork_facets::delete_artworks_refreshing_cache;
 use super::ids;
 use super::workspace::require_set;
 
@@ -376,11 +377,8 @@ pub async fn merge_artworks(
                 row.insert(&txn).await.map_err(|e| map_db_err(&e))?;
                 next = next.saturating_add(1);
             }
-            artworks::Entity::delete_by_id(source_id)
-                .exec(&txn)
-                .await
-                .map_err(|e| map_db_err(&e))?;
         }
+        delete_artworks_refreshing_cache(&txn, source_artwork_ids).await?;
         txn.commit().await.map_err(|e| map_db_err(&e))?;
         crate::revision::notify_committed();
         list_one_artwork(library_id, target_artwork_id).await
@@ -526,10 +524,7 @@ pub async fn move_artwork_pages(
         }
         let remaining = load_pages(&txn, from_artwork_id).await?;
         if remaining.is_empty() {
-            artworks::Entity::delete_by_id(from_artwork_id)
-                .exec(&txn)
-                .await
-                .map_err(|e| map_db_err(&e))?;
+            delete_artworks_refreshing_cache(&txn, &[from_artwork_id.to_string()]).await?;
         } else {
             renumber_pages(&txn, from_artwork_id).await?;
         }
@@ -679,18 +674,15 @@ async fn detach_pages(
         .exec(txn)
         .await
         .map_err(|e| map_db_err(&e))?;
+    let mut emptied = Vec::new();
     for artwork_id in touched {
-        let remaining = load_pages(txn, &artwork_id).await?;
-        if remaining.is_empty() {
-            artworks::Entity::delete_by_id(&artwork_id)
-                .exec(txn)
-                .await
-                .map_err(|e| map_db_err(&e))?;
+        if load_pages(txn, &artwork_id).await?.is_empty() {
+            emptied.push(artwork_id);
         } else {
             renumber_pages(txn, &artwork_id).await?;
         }
     }
-    Ok(())
+    delete_artworks_refreshing_cache(txn, &emptied).await
 }
 
 async fn renumber_pages(

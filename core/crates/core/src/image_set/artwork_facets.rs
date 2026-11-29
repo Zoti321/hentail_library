@@ -1,6 +1,10 @@
 //! Artwork Tag/Parody/Character writes + Image set T/P/C write-through cache (ADR-0079).
 
-use sea_orm::{ConnectionTrait, DatabaseTransaction, EntityTrait, Statement, TransactionTrait, Value};
+use std::collections::HashSet;
+
+use sea_orm::{
+    ConnectionTrait, DatabaseTransaction, EntityTrait, Statement, TransactionTrait, Value,
+};
 
 use crate::db::{connection, map_db_err};
 use crate::entity::artworks;
@@ -80,6 +84,31 @@ pub(crate) async fn refresh_image_set_facet_cache(
     ] {
         let names = union_artwork_facet_names(txn, facet, image_set_id).await?;
         replace_image_set_named_facet(txn, facet, image_set_id, &names).await?;
+    }
+    Ok(())
+}
+
+/// Delete Artwork rows (junction rows cascade) and refresh the T/P/C cache of each affected set.
+pub(crate) async fn delete_artworks_refreshing_cache(
+    txn: &DatabaseTransaction,
+    artwork_ids: &[String],
+) -> Result<(), HentaiError> {
+    let mut set_ids = HashSet::new();
+    for id in artwork_ids {
+        if let Some(row) = artworks::Entity::find_by_id(id.as_str())
+            .one(txn)
+            .await
+            .map_err(|e| map_db_err(&e))?
+        {
+            set_ids.insert(row.image_set_id);
+        }
+        artworks::Entity::delete_by_id(id.as_str())
+            .exec(txn)
+            .await
+            .map_err(|e| map_db_err(&e))?;
+    }
+    for set_id in &set_ids {
+        refresh_image_set_facet_cache(txn, set_id).await?;
     }
     Ok(())
 }

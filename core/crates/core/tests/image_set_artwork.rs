@@ -8,7 +8,8 @@ use std::fs;
 use std::path::Path;
 
 use hentai_core::{
-    build_artwork_read_pages, build_image_set_read_pages, create_artwork,
+    build_artwork_read_pages, build_image_set_read_pages, create_artwork, get_image_set_facet_cache,
+    update_artwork_facets, UpdateArtworkFacetsDto,
     create_image_set_local_library, create_sync_handle, init_db_at_path, list_artworks,
     list_image_set_images, list_image_sets, merge_artworks, move_artwork_pages, open_artwork_reader,
     open_image_set_reader, purge_artwork_pages, purge_artworks, reorder_artwork_pages,
@@ -633,5 +634,117 @@ fn read_construction_single_artwork_and_whole_set_flatten() {
             .expect("artwork reader");
         assert_eq!(artwork_session.pages.len(), 1);
         assert_eq!(artwork_session.pages[0].image_set_image_id, a);
+    });
+}
+
+fn set_artwork_tags(fixture: &Fixture, artwork_id: &str, tags: &[&str]) {
+    fixture
+        .runtime
+        .block_on(update_artwork_facets(
+            &fixture.library_id,
+            artwork_id,
+            UpdateArtworkFacetsDto {
+                tags: Some(tags.iter().map(|t| t.to_string()).collect()),
+                ..Default::default()
+            },
+        ))
+        .expect("artwork tags");
+}
+
+fn set_cache_tags(fixture: &Fixture, set_id: &str) -> Vec<String> {
+    let mut tags = fixture
+        .runtime
+        .block_on(get_image_set_facet_cache(set_id))
+        .expect("cache")
+        .tags;
+    tags.sort();
+    tags
+}
+
+#[test]
+fn facet_cache_follows_page_moves_creates_and_purges() {
+    common::with_global_db(|| {
+        let fixture = Fixture::new("artwork_facet_cache.sqlite");
+        for n in ["a", "b", "c", "d"] {
+            write_jpg(&fixture.root.join(format!("album/{n}.jpg")), n.as_bytes());
+        }
+        fixture.sync();
+        let set_id = fixture.set_id("album");
+        let images = fixture
+            .runtime
+            .block_on(list_image_set_images(&fixture.library_id, &set_id))
+            .expect("images");
+        let by_name: std::collections::HashMap<&str, String> = images
+            .iter()
+            .map(|i| (i.name.as_str(), i.image_set_image_id.clone()))
+            .collect();
+        let (a, b, c, d) = (
+            by_name["a.jpg"].clone(),
+            by_name["b.jpg"].clone(),
+            by_name["c.jpg"].clone(),
+            by_name["d.jpg"].clone(),
+        );
+        let artworks = fixture
+            .runtime
+            .block_on(list_artworks(&fixture.library_id, &set_id))
+            .expect("list");
+        let art_of = |page: &str| {
+            artworks
+                .iter()
+                .find(|x| x.page_image_ids == vec![page.to_string()])
+                .expect("artwork of page")
+                .artwork_id
+                .clone()
+        };
+        let (a_art, b_art, c_art, d_art) = (art_of(&a), art_of(&b), art_of(&c), art_of(&d));
+        set_artwork_tags(&fixture, &a_art, &["alpha"]);
+        set_artwork_tags(&fixture, &b_art, &["beta"]);
+        set_artwork_tags(&fixture, &c_art, &["gamma"]);
+        set_artwork_tags(&fixture, &d_art, &["delta"]);
+        assert_eq!(
+            set_cache_tags(&fixture, &set_id),
+            vec!["alpha", "beta", "delta", "gamma"]
+        );
+
+        // move_artwork_pages empties and deletes b_art.
+        fixture
+            .runtime
+            .block_on(move_artwork_pages(&fixture.library_id, &b_art, &a_art, &[b.clone()]))
+            .expect("move");
+        assert_eq!(
+            set_cache_tags(&fixture, &set_id),
+            vec!["alpha", "delta", "gamma"],
+            "move that empties source drops source Artwork from cache"
+        );
+
+        // create_artwork detaches c from c_art, which empties and deletes c_art.
+        fixture
+            .runtime
+            .block_on(create_artwork(&fixture.library_id, &set_id, &[c.clone()], Some("C")))
+            .expect("create");
+        assert_eq!(
+            set_cache_tags(&fixture, &set_id),
+            vec!["alpha", "delta"],
+            "create that empties source drops source Artwork from cache"
+        );
+
+        // purge_artwork_pages removes the last page of d_art.
+        fixture
+            .runtime
+            .block_on(set_image_set_resource_mutation(&fixture.library_id, true))
+            .expect("mutation on");
+        fixture
+            .runtime
+            .block_on(trash_artwork_pages(&fixture.library_id, &d_art, &[d.clone()]))
+            .expect("trash page");
+        fixture
+            .runtime
+            .block_on(purge_artwork_pages(&fixture.library_id, &d_art, &[d.clone()]))
+            .expect("purge page");
+        assert_eq!(
+            set_cache_tags(&fixture, &set_id),
+            vec!["alpha"],
+            "purge that removes last page drops Artwork from cache"
+        );
     });
 }
