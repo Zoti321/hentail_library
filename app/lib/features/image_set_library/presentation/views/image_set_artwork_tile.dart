@@ -7,6 +7,7 @@ import 'package:hentai_library/l10n/app_localizations.dart';
 import 'package:hentai_library/shared/ui/image/catalog_image_filter_quality.dart';
 import 'package:hentai_library/shared/ui/l10n/app_localizations_x.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 /// Image set detail grid cell for one Artwork: cover (first non-trashed page) + page chip.
 class ImageSetArtworkTile extends ConsumerWidget {
@@ -18,6 +19,7 @@ class ImageSetArtworkTile extends ConsumerWidget {
     required this.onRead,
     required this.onLongPress,
     required this.onSecondaryTap,
+    this.selected,
   });
 
   final String libraryId;
@@ -34,6 +36,9 @@ class ImageSetArtworkTile extends ConsumerWidget {
 
   /// 桌面右键：上下文菜单（全局坐标）。
   final ValueChanged<Offset> onSecondaryTap;
+
+  /// 多选模式：null 为非多选；非 null 时显示复选标记（true 为已选）。
+  final bool? selected;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -88,6 +93,20 @@ class ImageSetArtworkTile extends ConsumerWidget {
         Stack(
           children: <Widget>[
             body,
+            if (selected != null)
+              Positioned(
+                top: theme.spacing.xs,
+                left: theme.spacing.xs,
+                child: Icon(
+                  selected!
+                      ? Symbols.check_circle
+                      : Symbols.radio_button_unchecked,
+                  key: const Key('imageSetArtworkSelectMark'),
+                  color: selected!
+                      ? theme.colorScheme.primary
+                      : theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
             if (artwork.showPageChip)
               Positioned(
                 top: theme.spacing.xs,

@@ -19,6 +19,17 @@ imageSetTrashArtworksCommandProvider = requiredProvider(
   'imageSetTrashArtworksCommandProvider',
 );
 
+typedef ImageSetMergeArtworksCommand = Future<void> Function({
+  required String libraryId,
+  required String targetArtworkId,
+  required List<String> sourceArtworkIds,
+});
+
+final Provider<ImageSetMergeArtworksCommand>
+imageSetMergeArtworksCommandProvider = requiredProvider(
+  'imageSetMergeArtworksCommandProvider',
+);
+
 final Provider<EditImageSetArtworkUseCase> imageSetEditArtworkProvider =
     requiredProvider('imageSetEditArtworkProvider');
 

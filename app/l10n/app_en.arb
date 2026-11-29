@@ -1806,6 +1806,44 @@
   },
   "artworkTrashedToast": "Artwork moved to trash",
   "artworkEdit": "Edit artwork",
+  "artworkSelectEnter": "Select",
+  "artworkSelectExit": "Exit selection",
+  "artworkSelectedCount": "{count} selected",
+  "@artworkSelectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "artworkSelectTrashConfirmContent": "Move {count} artworks to the trash? They can be restored from this image set's trash area.",
+  "@artworkSelectTrashConfirmContent": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "artworkSelectTrashedToast": "Moved {count} artworks to trash",
+  "@artworkSelectTrashedToast": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "artworkMerge": "Merge",
+  "artworkMergeNeedTwo": "Select at least 2 artworks to merge",
+  "artworkMergeConfirmTitle": "Merge artworks?",
+  "artworkMergeConfirmContent": "Merge {count} artworks into the first selected one: the other artworks' pages and tags move into it, and the other artworks are removed.",
+  "@artworkMergeConfirmContent": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "artworkMergedToast": "Artworks merged",
   "artworkDetailTitleLabel": "Artwork title",
   "artworkDetailTitleEmpty": "Title cannot be empty",
   "artworkDetailLinksTitle": "Links",

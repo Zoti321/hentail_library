@@ -1821,6 +1821,44 @@
   },
   "artworkTrashedToast": "作品已移入回收站",
   "artworkEdit": "编辑作品",
+  "artworkSelectEnter": "多选",
+  "artworkSelectExit": "退出多选",
+  "artworkSelectedCount": "已选 {count} 个",
+  "@artworkSelectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "artworkSelectTrashConfirmContent": "将 {count} 个作品移入回收站？可在本图集的回收站区域恢复。",
+  "@artworkSelectTrashConfirmContent": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "artworkSelectTrashedToast": "已将 {count} 个作品移入回收站",
+  "@artworkSelectTrashedToast": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "artworkMerge": "合并",
+  "artworkMergeNeedTwo": "至少选择 2 个作品才能合并",
+  "artworkMergeConfirmTitle": "合并作品？",
+  "artworkMergeConfirmContent": "将 {count} 个作品合并为第一个选中的作品：其余作品的页面与标签并入该作品，其余作品将被移除。",
+  "@artworkMergeConfirmContent": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "artworkMergedToast": "作品已合并",
   "artworkDetailTitleLabel": "作品标题",
   "artworkDetailTitleEmpty": "标题不能为空",
   "artworkDetailLinksTitle": "外链",

@@ -3558,6 +3558,44 @@ class AppLocalizationsEn extends AppLocalizations {
   String get artworkEdit => 'Edit artwork';
 
   @override
+  String get artworkSelectEnter => 'Select';
+
+  @override
+  String get artworkSelectExit => 'Exit selection';
+
+  @override
+  String artworkSelectedCount(int count) {
+    return '$count selected';
+  }
+
+  @override
+  String artworkSelectTrashConfirmContent(int count) {
+    return 'Move $count artworks to the trash? They can be restored from this image set\'s trash area.';
+  }
+
+  @override
+  String artworkSelectTrashedToast(int count) {
+    return 'Moved $count artworks to trash';
+  }
+
+  @override
+  String get artworkMerge => 'Merge';
+
+  @override
+  String get artworkMergeNeedTwo => 'Select at least 2 artworks to merge';
+
+  @override
+  String get artworkMergeConfirmTitle => 'Merge artworks?';
+
+  @override
+  String artworkMergeConfirmContent(int count) {
+    return 'Merge $count artworks into the first selected one: the other artworks\' pages and tags move into it, and the other artworks are removed.';
+  }
+
+  @override
+  String get artworkMergedToast => 'Artworks merged';
+
+  @override
   String get artworkDetailTitleLabel => 'Artwork title';
 
   @override

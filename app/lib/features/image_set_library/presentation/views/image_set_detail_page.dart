@@ -42,6 +42,8 @@ class ImageSetDetailPage extends ConsumerStatefulWidget {
 
 class _ImageSetDetailPageState extends ConsumerState<ImageSetDetailPage> {
   bool _copying = false;
+  bool _selecting = false;
+  final Set<String> _selectedIds = <String>{};
   late ImageSet _imageSet;
 
   @override
@@ -144,6 +146,173 @@ class _ImageSetDetailPageState extends ConsumerState<ImageSetDetailPage> {
     }
   }
 
+  void _showArtworkSheet(ImageSetArtwork artwork) =>
+      showImageSetArtworkActionSheet(
+        context: context,
+        title: artwork.title,
+        actions: _artworkActions(artwork),
+      );
+
+  void _showArtworkMenu(ImageSetArtwork artwork, Offset globalPosition) =>
+      showImageSetArtworkPointerMenu(
+        context: context,
+        globalPosition: globalPosition,
+        actions: _artworkActions(artwork),
+      );
+
+  List<ImageSetArtworkAction> _artworkActions(ImageSetArtwork artwork) =>
+      imageSetArtworkActions(
+        l10n: context.l10n,
+        onRead: () => _readArtwork(artwork),
+        onEdit: () => _editArtwork(artwork),
+        onTrash: () => _trashArtwork(artwork),
+      );
+
+  void _toggleSelect(String artworkId) => setState(() {
+    if (!_selectedIds.remove(artworkId)) {
+      _selectedIds.add(artworkId);
+    }
+  });
+
+  void _exitSelecting() => setState(() {
+    _selecting = false;
+    _selectedIds.clear();
+  });
+
+  /// 按网格顺序取已选 Artwork id（过滤掉已不在列表中的旧选中项）。
+  List<String> _selectedInOrder(List<ImageSetArtwork> artworks) => <String>[
+    for (final ImageSetArtwork a in artworks)
+      if (_selectedIds.contains(a.artworkId)) a.artworkId,
+  ];
+
+  Future<void> _trashSelected(List<ImageSetArtwork> artworks) async {
+    final AppLocalizations l10n = context.l10n;
+    final List<String> ids = _selectedInOrder(artworks);
+    if (ids.isEmpty) {
+      return;
+    }
+    final bool confirmed = await showConfirmDialog(
+      context,
+      title: l10n.artworkTrash,
+      content: Text(l10n.artworkSelectTrashConfirmContent(ids.length)),
+      confirmLabel: l10n.commonDelete,
+      destructive: true,
+    );
+    if (!confirmed || !mounted) {
+      return;
+    }
+    try {
+      await ref.read(imageSetTrashArtworksCommandProvider)(
+        libraryId: widget.libraryId,
+        artworkIds: ids,
+      );
+      if (mounted) {
+        _exitSelecting();
+        showSuccessSnackbar(
+          context,
+          l10n.artworkSelectTrashedToast(ids.length),
+        );
+      }
+    } catch (err) {
+      if (mounted) {
+        showErrorSnackbar(context, err);
+      }
+    }
+  }
+
+  /// 合并：第一个选中的（网格顺序）为目标，其余为源。
+  Future<void> _mergeSelected(List<ImageSetArtwork> artworks) async {
+    final AppLocalizations l10n = context.l10n;
+    final List<String> ids = _selectedInOrder(artworks);
+    if (ids.length < 2) {
+      return;
+    }
+    final bool confirmed = await showConfirmDialog(
+      context,
+      title: l10n.artworkMergeConfirmTitle,
+      content: Text(l10n.artworkMergeConfirmContent(ids.length)),
+      confirmLabel: l10n.artworkMerge,
+      destructive: true,
+    );
+    if (!confirmed || !mounted) {
+      return;
+    }
+    try {
+      await ref.read(imageSetMergeArtworksCommandProvider)(
+        libraryId: widget.libraryId,
+        targetArtworkId: ids.first,
+        sourceArtworkIds: ids.sublist(1),
+      );
+      if (mounted) {
+        _exitSelecting();
+        showSuccessSnackbar(context, l10n.artworkMergedToast);
+      }
+    } catch (err) {
+      if (mounted) {
+        showErrorSnackbar(context, err);
+      }
+    }
+  }
+
+  Widget _selectionBar({
+    required AppLocalizations l10n,
+    required M3EThemeData theme,
+    required List<ImageSetArtwork> artworks,
+  }) {
+    final int count = _selectedInOrder(artworks).length;
+    final bool canMerge = count >= 2;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Row(
+          children: <Widget>[
+            DetailHeaderIconButton(
+              icon: Symbols.close,
+              tooltip: l10n.artworkSelectExit,
+              semanticLabel: l10n.artworkSelectExit,
+              onPressed: _exitSelecting,
+              iconColor: theme.colorScheme.onSurfaceVariant,
+            ),
+            SizedBox(width: theme.spacing.sm),
+            Expanded(
+              child: Text(
+                l10n.artworkSelectedCount(count),
+                key: const Key('imageSetSelectionCount'),
+                style: theme.typeScale.titleMedium.copyWith(
+                  color: theme.colorScheme.onSurface,
+                ),
+              ),
+            ),
+            M3EButton(
+              key: const Key('imageSetSelectionMerge'),
+              onPressed: canMerge ? () => _mergeSelected(artworks) : null,
+              style: M3EButtonStyle.tonal,
+              label: Text(l10n.artworkMerge),
+            ),
+            SizedBox(width: theme.spacing.sm),
+            M3EButton(
+              key: const Key('imageSetSelectionTrash'),
+              onPressed: count > 0 ? () => _trashSelected(artworks) : null,
+              style: M3EButtonStyle.filled,
+              label: Text(l10n.artworkTrash),
+            ),
+          ],
+        ),
+        if (!canMerge)
+          Padding(
+            padding: EdgeInsets.only(top: theme.spacing.xs),
+            child: Text(
+              l10n.artworkMergeNeedTwo,
+              key: const Key('imageSetSelectionMergeHint'),
+              style: theme.typeScale.labelMedium.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+
   Future<void> _openMetadataEdit() async {
     final ImageSetFacets facets = await ref.read(imageSetFacetsQueryProvider)(
       _imageSet.imageSetId,
@@ -172,6 +341,9 @@ class _ImageSetDetailPageState extends ConsumerState<ImageSetDetailPage> {
 
     final List<ImageSetImage> list =
         images.asData?.value ?? const <ImageSetImage>[];
+    final List<ImageSetArtwork> artworks =
+        ref.watch(imageSetArtworksProvider(_artworkScope)).asData?.value ??
+        const <ImageSetArtwork>[];
 
     return Scaffold(
       body: SafeArea(
@@ -183,45 +355,60 @@ class _ImageSetDetailPageState extends ConsumerState<ImageSetDetailPage> {
                 horizontal: horizontalInset,
                 vertical: theme.spacing.sm,
               ),
-              child: Row(
-                children: <Widget>[
-                  DetailHeaderBackButton(
-                    onBack: () => Navigator.of(context).maybePop(),
-                  ),
-                  const Spacer(),
-                  if (list.isNotEmpty) ...<Widget>[
-                    M3EButton(
-                      key: const Key('imageSetDetailReadAll'),
-                      onPressed: () => _readAll(list),
-                      style: M3EButtonStyle.filled,
-                      label: Text(l10n.imageSetReadAll),
+              child: _selecting
+                  ? _selectionBar(l10n: l10n, theme: theme, artworks: artworks)
+                  : Row(
+                      children: <Widget>[
+                        DetailHeaderBackButton(
+                          onBack: () => Navigator.of(context).maybePop(),
+                        ),
+                        const Spacer(),
+                        if (list.isNotEmpty) ...<Widget>[
+                          M3EButton(
+                            key: const Key('imageSetDetailReadAll'),
+                            onPressed: () => _readAll(list),
+                            style: M3EButtonStyle.filled,
+                            label: Text(l10n.imageSetReadAll),
+                          ),
+                          SizedBox(width: theme.spacing.sm),
+                        ],
+                        if (artworks.isNotEmpty) ...<Widget>[
+                          DetailHeaderIconButton(
+                            key: const Key('imageSetDetailSelect'),
+                            icon: Symbols.checklist,
+                            tooltip: l10n.artworkSelectEnter,
+                            semanticLabel: l10n.artworkSelectEnter,
+                            onPressed: () => setState(() => _selecting = true),
+                            iconColor: theme.colorScheme.onSurfaceVariant,
+                          ),
+                          SizedBox(width: theme.spacing.sm),
+                        ],
+                        DetailHeaderIconButton(
+                          icon: Symbols.edit,
+                          tooltip: l10n.imageSetMetadataEditEnter,
+                          semanticLabel: l10n.imageSetMetadataEditEnter,
+                          onPressed: _openMetadataEdit,
+                          iconColor: theme.colorScheme.onSurfaceVariant,
+                        ),
+                        if (_canCopyIn) ...<Widget>[
+                          SizedBox(width: theme.spacing.sm),
+                          M3EButton(
+                            key: const Key('imageSetDetailAdd'),
+                            onPressed: _copying ? null : _copyImagesIn,
+                            style: M3EButtonStyle.tonal,
+                            label: _copying
+                                ? const SizedBox(
+                                    width: 18,
+                                    height: 18,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                    ),
+                                  )
+                                : Text(l10n.imageSetMutationCopyImages),
+                          ),
+                        ],
+                      ],
                     ),
-                    SizedBox(width: theme.spacing.sm),
-                  ],
-                  DetailHeaderIconButton(
-                    icon: Symbols.edit,
-                    tooltip: l10n.imageSetMetadataEditEnter,
-                    semanticLabel: l10n.imageSetMetadataEditEnter,
-                    onPressed: _openMetadataEdit,
-                    iconColor: theme.colorScheme.onSurfaceVariant,
-                  ),
-                  if (_canCopyIn) ...<Widget>[
-                    SizedBox(width: theme.spacing.sm),
-                    M3EButton(
-                      key: const Key('imageSetDetailAdd'),
-                      onPressed: _copying ? null : _copyImagesIn,
-                      style: M3EButtonStyle.tonal,
-                      label: _copying
-                          ? const SizedBox(
-                              width: 18,
-                              height: 18,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
-                          : Text(l10n.imageSetMutationCopyImages),
-                    ),
-                  ],
-                ],
-              ),
             ),
             Expanded(
               child: images.when(
@@ -314,28 +501,20 @@ class _ImageSetDetailPageState extends ConsumerState<ImageSetDetailPage> {
                 libraryId: widget.libraryId,
                 artwork: artwork,
                 cover: imageById[artwork.coverImageId],
-                onRead: () => _readArtwork(artwork),
-                onLongPress: () => showImageSetArtworkActionSheet(
-                  context: context,
-                  title: artwork.title,
-                  actions: imageSetArtworkActions(
-                    l10n: l10n,
-                    onRead: () => _readArtwork(artwork),
-                    onEdit: () => _editArtwork(artwork),
-                    onTrash: () => _trashArtwork(artwork),
-                  ),
-                ),
-                onSecondaryTap: (Offset globalPosition) =>
-                    showImageSetArtworkPointerMenu(
-                      context: context,
-                      globalPosition: globalPosition,
-                      actions: imageSetArtworkActions(
-                        l10n: l10n,
-                        onRead: () => _readArtwork(artwork),
-                        onEdit: () => _editArtwork(artwork),
-                        onTrash: () => _trashArtwork(artwork),
-                      ),
-                    ),
+                selected: _selecting
+                    ? _selectedIds.contains(artwork.artworkId)
+                    : null,
+                onRead: _selecting
+                    ? () => _toggleSelect(artwork.artworkId)
+                    : () => _readArtwork(artwork),
+                onLongPress: _selecting
+                    ? () => _toggleSelect(artwork.artworkId)
+                    : () => _showArtworkSheet(artwork),
+                onSecondaryTap: (Offset globalPosition) {
+                  if (!_selecting) {
+                    _showArtworkMenu(artwork, globalPosition);
+                  }
+                },
               );
             },
           ),

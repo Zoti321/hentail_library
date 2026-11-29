@@ -50,6 +50,19 @@ class ImageSetArtworkFrbAdapter implements ImageSetArtworkPort {
   );
 
   @override
+  Future<void> mergeArtworks({
+    required String libraryId,
+    required String targetArtworkId,
+    required List<String> sourceArtworkIds,
+  }) => guardFrb(() async {
+    await artwork.mergeArtworksFrb(
+      libraryId: libraryId,
+      targetArtworkId: targetArtworkId,
+      sourceArtworkIds: sourceArtworkIds,
+    );
+  }, fallbackMessage: '合并作品失败');
+
+  @override
   Future<ImageSetArtworkFacets> getArtworkFacets({
     required String libraryId,
     required String artworkId,

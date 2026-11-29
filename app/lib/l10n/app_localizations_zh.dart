@@ -3387,6 +3387,44 @@ class AppLocalizationsZh extends AppLocalizations {
   String get artworkEdit => '编辑作品';
 
   @override
+  String get artworkSelectEnter => '多选';
+
+  @override
+  String get artworkSelectExit => '退出多选';
+
+  @override
+  String artworkSelectedCount(int count) {
+    return '已选 $count 个';
+  }
+
+  @override
+  String artworkSelectTrashConfirmContent(int count) {
+    return '将 $count 个作品移入回收站？可在本图集的回收站区域恢复。';
+  }
+
+  @override
+  String artworkSelectTrashedToast(int count) {
+    return '已将 $count 个作品移入回收站';
+  }
+
+  @override
+  String get artworkMerge => '合并';
+
+  @override
+  String get artworkMergeNeedTwo => '至少选择 2 个作品才能合并';
+
+  @override
+  String get artworkMergeConfirmTitle => '合并作品？';
+
+  @override
+  String artworkMergeConfirmContent(int count) {
+    return '将 $count 个作品合并为第一个选中的作品：其余作品的页面与标签并入该作品，其余作品将被移除。';
+  }
+
+  @override
+  String get artworkMergedToast => '作品已合并';
+
+  @override
   String get artworkDetailTitleLabel => '作品标题';
 
   @override

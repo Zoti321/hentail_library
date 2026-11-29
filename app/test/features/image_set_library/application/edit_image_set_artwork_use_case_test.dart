@@ -97,6 +97,13 @@ class _Port implements ImageSetArtworkPort {
   }) => throw UnimplementedError();
 
   @override
+  Future<void> mergeArtworks({
+    required String libraryId,
+    required String targetArtworkId,
+    required List<String> sourceArtworkIds,
+  }) async {}
+
+  @override
   Future<ImageSetArtworkFacets> getArtworkFacets({
     required String libraryId,
     required String artworkId,

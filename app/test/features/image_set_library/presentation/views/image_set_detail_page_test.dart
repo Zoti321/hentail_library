@@ -19,6 +19,8 @@ import 'package:hentai_library/features/image_set_library/presentation/views/ima
 import 'package:hentai_library/features/library_admin/public.dart';
 import 'package:hentai_library/shared/application/contracts/app_navigator.dart';
 import 'package:hentai_library/shared/presentation/providers/app_navigator_provider.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:riverpod/misc.dart' show Override;
 
 import '../../../../support/pump_localized_app.dart';
@@ -138,6 +140,8 @@ class _Probe {
   final List<ImageSetReaderEntry> entries = <ImageSetReaderEntry>[];
   final List<String> editedArtworks = <String>[];
   final List<List<String>> trashed = <List<String>>[];
+  final List<({String target, List<String> sources})> merged =
+      <({String target, List<String> sources})>[];
   String? lastFacetsImageSetId;
   ImageSetLibraryGates gates = const ImageSetLibraryGates(
     resourceMutation: false,
@@ -202,6 +206,13 @@ List<Override> _overrides(
       required List<String> artworkIds,
     }) async {
       probe.trashed.add(artworkIds);
+    }),
+    imageSetMergeArtworksCommandProvider.overrideWithValue(({
+      required String libraryId,
+      required String targetArtworkId,
+      required List<String> sourceArtworkIds,
+    }) async {
+      probe.merged.add((target: targetArtworkId, sources: sourceArtworkIds));
     }),
     imageSetFacetsQueryProvider.overrideWithValue((String imageSetId) async {
       probe.lastFacetsImageSetId = imageSetId;
@@ -622,5 +633,123 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(probe.editedArtworks.single, 'img-1/a/w1');
+  });
+
+  const ImageSetArtwork work2 = ImageSetArtwork(
+    artworkId: 'w2',
+    title: 'Work Two',
+    pageImageIds: <String>['i2'],
+  );
+
+  Future<void> pumpTwoWorks(WidgetTester tester, _Probe probe) async {
+    await _pumpDetail(
+      tester,
+      overrides: _overrides(
+        probe,
+        browseImages: <ImageSetImage>[_image1, _image2],
+        artworks: const <ImageSetArtwork>[work, work2],
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('imageSetDetailSelect')));
+    await tester.pumpAndSettle();
+  }
+
+  bool buttonEnabled(WidgetTester tester, Key key) =>
+      tester.widget<M3EButton>(find.byKey(key)).onPressed != null;
+
+  testWidgets('multi-select: tap toggles selection, merge needs two', (
+    WidgetTester tester,
+  ) async {
+    final _Probe probe = _Probe();
+    await pumpTwoWorks(tester, probe);
+
+    expect(find.text('已选 0 个'), findsOneWidget);
+    expect(buttonEnabled(tester, const Key('imageSetSelectionMerge')), isFalse);
+    expect(buttonEnabled(tester, const Key('imageSetSelectionTrash')), isFalse);
+    expect(find.text('至少选择 2 个作品才能合并'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey<String>('w1')));
+    await tester.pump();
+    expect(find.text('已选 1 个'), findsOneWidget);
+    expect(buttonEnabled(tester, const Key('imageSetSelectionMerge')), isFalse);
+    expect(buttonEnabled(tester, const Key('imageSetSelectionTrash')), isTrue);
+    expect(find.text('至少选择 2 个作品才能合并'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey<String>('w2')));
+    await tester.pump();
+    expect(find.text('已选 2 个'), findsOneWidget);
+    expect(buttonEnabled(tester, const Key('imageSetSelectionMerge')), isTrue);
+    expect(find.text('至少选择 2 个作品才能合并'), findsNothing);
+    expect(find.byKey(const Key('imageSetArtworkSelectMark')), findsNWidgets(2));
+  });
+
+  testWidgets('multi-select: tapping artwork does not read while selecting', (
+    WidgetTester tester,
+  ) async {
+    final _Probe probe = _Probe();
+    await pumpTwoWorks(tester, probe);
+
+    await tester.tap(find.byKey(const ValueKey<String>('w1')));
+    await tester.pump();
+
+    expect(probe.entries, isEmpty);
+  });
+
+  testWidgets('multi-select: exit clears selection and restores reading', (
+    WidgetTester tester,
+  ) async {
+    final _Probe probe = _Probe();
+    await pumpTwoWorks(tester, probe);
+    await tester.tap(find.byKey(const ValueKey<String>('w1')));
+    await tester.pump();
+
+    await tester.tap(find.byIcon(Symbols.close));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('imageSetArtworkSelectMark')), findsNothing);
+
+    await tester.tap(find.byKey(const ValueKey<String>('w1')));
+    await tester.pump();
+    expect(probe.entries.single.artworkId, 'w1');
+  });
+
+  testWidgets('batch trash moves all selected after confirm', (
+    WidgetTester tester,
+  ) async {
+    final _Probe probe = _Probe();
+    await pumpTwoWorks(tester, probe);
+    await tester.tap(find.byKey(const ValueKey<String>('w1')));
+    await tester.tap(find.byKey(const ValueKey<String>('w2')));
+    await tester.pump();
+
+    await tester.tap(find.byKey(const Key('imageSetSelectionTrash')));
+    await tester.pumpAndSettle();
+    expect(probe.trashed, isEmpty);
+
+    await tester.tap(find.text('删除'));
+    await tester.pumpAndSettle();
+
+    expect(probe.trashed.single, <String>['w1', 'w2']);
+    expect(find.text('多选'), findsNothing);
+  });
+
+  testWidgets('merge keeps first selected as target and removes the rest', (
+    WidgetTester tester,
+  ) async {
+    final _Probe probe = _Probe();
+    await pumpTwoWorks(tester, probe);
+    await tester.tap(find.byKey(const ValueKey<String>('w2')));
+    await tester.tap(find.byKey(const ValueKey<String>('w1')));
+    await tester.pump();
+
+    await tester.tap(find.byKey(const Key('imageSetSelectionMerge')));
+    await tester.pumpAndSettle();
+    expect(probe.merged, isEmpty);
+
+    await tester.tap(find.text('合并').last);
+    await tester.pumpAndSettle();
+
+    expect(probe.merged.single.target, 'w1');
+    expect(probe.merged.single.sources, <String>['w2']);
   });
 }

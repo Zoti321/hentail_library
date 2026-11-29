@@ -5988,6 +5988,66 @@ abstract class AppLocalizations {
   /// **'编辑作品'**
   String get artworkEdit;
 
+  /// No description provided for @artworkSelectEnter.
+  ///
+  /// In zh, this message translates to:
+  /// **'多选'**
+  String get artworkSelectEnter;
+
+  /// No description provided for @artworkSelectExit.
+  ///
+  /// In zh, this message translates to:
+  /// **'退出多选'**
+  String get artworkSelectExit;
+
+  /// No description provided for @artworkSelectedCount.
+  ///
+  /// In zh, this message translates to:
+  /// **'已选 {count} 个'**
+  String artworkSelectedCount(int count);
+
+  /// No description provided for @artworkSelectTrashConfirmContent.
+  ///
+  /// In zh, this message translates to:
+  /// **'将 {count} 个作品移入回收站？可在本图集的回收站区域恢复。'**
+  String artworkSelectTrashConfirmContent(int count);
+
+  /// No description provided for @artworkSelectTrashedToast.
+  ///
+  /// In zh, this message translates to:
+  /// **'已将 {count} 个作品移入回收站'**
+  String artworkSelectTrashedToast(int count);
+
+  /// No description provided for @artworkMerge.
+  ///
+  /// In zh, this message translates to:
+  /// **'合并'**
+  String get artworkMerge;
+
+  /// No description provided for @artworkMergeNeedTwo.
+  ///
+  /// In zh, this message translates to:
+  /// **'至少选择 2 个作品才能合并'**
+  String get artworkMergeNeedTwo;
+
+  /// No description provided for @artworkMergeConfirmTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'合并作品？'**
+  String get artworkMergeConfirmTitle;
+
+  /// No description provided for @artworkMergeConfirmContent.
+  ///
+  /// In zh, this message translates to:
+  /// **'将 {count} 个作品合并为第一个选中的作品：其余作品的页面与标签并入该作品，其余作品将被移除。'**
+  String artworkMergeConfirmContent(int count);
+
+  /// No description provided for @artworkMergedToast.
+  ///
+  /// In zh, this message translates to:
+  /// **'作品已合并'**
+  String get artworkMergedToast;
+
   /// No description provided for @artworkDetailTitleLabel.
   ///
   /// In zh, this message translates to:

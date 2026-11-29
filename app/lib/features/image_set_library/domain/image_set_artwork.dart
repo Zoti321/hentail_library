@@ -63,6 +63,13 @@ abstract class ImageSetArtworkPort {
     required List<String> artworkIds,
   });
 
+  /// Pages and facet bindings of [sourceArtworkIds] move into [targetArtworkId]; sources are removed.
+  Future<void> mergeArtworks({
+    required String libraryId,
+    required String targetArtworkId,
+    required List<String> sourceArtworkIds,
+  });
+
   Future<ImageSetArtworkFacets> getArtworkFacets({
     required String libraryId,
     required String artworkId,
