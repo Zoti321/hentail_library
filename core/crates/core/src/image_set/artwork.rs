@@ -5,8 +5,8 @@ use std::sync::OnceLock;
 
 use regex::Regex;
 use sea_orm::{
-    ActiveModelTrait, ColumnTrait, ConnectionTrait, DatabaseTransaction, EntityTrait, QueryFilter,
-    QueryOrder, Set, TransactionTrait,
+    ActiveModelTrait, ColumnTrait, ConnectionTrait, DatabaseBackend, DatabaseTransaction,
+    EntityTrait, QueryFilter, QueryOrder, Set, Statement, TransactionTrait, Value,
 };
 
 use url::Url;
@@ -740,31 +740,17 @@ pub(crate) async fn auto_catalog_unowned_images(
     txn: &DatabaseTransaction,
     library_id: &str,
 ) -> Result<(), HentaiError> {
-    let images = image_set_images::Entity::find()
-        .filter(image_set_images::Column::LibraryId.eq(library_id))
-        .all(txn)
-        .await
-        .map_err(|e| map_db_err(&e))?;
-    if images.is_empty() {
-        return Ok(());
-    }
-    let owned: HashSet<String> = artwork_pages::Entity::find()
-        .filter(
-            artwork_pages::Column::ImageSetImageId
-                .is_in(images.iter().map(|i| i.image_set_image_id.clone())),
-        )
-        .all(txn)
-        .await
-        .map_err(|e| map_db_err(&e))?
-        .into_iter()
-        .map(|p| p.image_set_image_id)
-        .collect();
+    let unowned = image_set_images::Entity::find().from_raw_sql(Statement::from_sql_and_values(
+        DatabaseBackend::Sqlite,
+        "SELECT i.* FROM image_set_images i          WHERE i.library_id = ? AND NOT EXISTS (              SELECT 1 FROM artwork_pages p WHERE p.image_set_image_id = i.image_set_image_id)          ORDER BY i.image_set_id, i.sort_order, i.image_set_image_id",
+        [Value::String(Some(Box::new(library_id.to_string())))],
+    ))
+    .all(txn)
+    .await
+    .map_err(|e| map_db_err(&e))?;
 
     let mut by_set: HashMap<String, Vec<&image_set_images::Model>> = HashMap::new();
-    for image in &images {
-        if owned.contains(&image.image_set_image_id) {
-            continue;
-        }
+    for image in &unowned {
         by_set
             .entry(image.image_set_id.clone())
             .or_default()
