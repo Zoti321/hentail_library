@@ -173,15 +173,22 @@ pub async fn delete_image_set_images_on_disk(
     .await
 }
 
+pub(crate) async fn require_library<C: ConnectionTrait>(
+    db: &C,
+    library_id: &str,
+) -> Result<libraries::Model, HentaiError> {
+    libraries::Entity::find_by_id(library_id)
+        .one(db)
+        .await
+        .map_err(|e| map_db_err(&e))?
+        .ok_or_else(|| HentaiError::validation("图集库不可用"))
+}
+
 pub(crate) async fn require_mutation_library<C: ConnectionTrait>(
     db: &C,
     library_id: &str,
 ) -> Result<libraries::Model, HentaiError> {
-    let lib = libraries::Entity::find_by_id(library_id)
-        .one(db)
-        .await
-        .map_err(|e| map_db_err(&e))?
-        .ok_or_else(|| HentaiError::validation("Library is unavailable"))?;
+    let lib = require_library(db, library_id).await?;
     if lib.kind != "local" || !is_image_set_catalog(&lib.catalog_kind) {
         return Err(HentaiError::validation(
             "Image set resource mutation is only available for Local Image set libraries",

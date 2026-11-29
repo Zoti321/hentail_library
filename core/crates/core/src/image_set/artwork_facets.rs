@@ -15,6 +15,7 @@ use crate::named_facet::{
     JunctionNamedFacet,
 };
 
+use super::artwork::require_artwork;
 use super::workspace::require_set;
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -167,12 +168,7 @@ pub(crate) async fn load_artwork_named_facet<C: ConnectionTrait>(
         ))
         .await
         .map_err(|e| map_db_err(&e))?;
-    rows.into_iter()
-        .map(|row| {
-            row.try_get_by_index::<String>(0)
-                .map_err(|e| HentaiError::db_query_failed(e.to_string(), None))
-        })
-        .collect()
+    names_from_rows(rows)
 }
 
 async fn union_artwork_facet_names<C: ConnectionTrait>(
@@ -196,28 +192,16 @@ async fn union_artwork_facet_names<C: ConnectionTrait>(
         ))
         .await
         .map_err(|e| map_db_err(&e))?;
+    names_from_rows(rows)
+}
+
+fn names_from_rows(rows: Vec<sea_orm::QueryResult>) -> Result<Vec<String>, HentaiError> {
     rows.into_iter()
         .map(|row| {
             row.try_get_by_index::<String>(0)
                 .map_err(|e| HentaiError::db_query_failed(e.to_string(), None))
         })
         .collect()
-}
-
-async fn require_artwork<C: ConnectionTrait>(
-    db: &C,
-    library_id: &str,
-    artwork_id: &str,
-) -> Result<artworks::Model, HentaiError> {
-    let row = artworks::Entity::find_by_id(artwork_id)
-        .one(db)
-        .await
-        .map_err(|e| map_db_err(&e))?
-        .ok_or_else(|| HentaiError::validation(format!("Artwork 不存在: {artwork_id}")))?;
-    if row.library_id != library_id {
-        return Err(HentaiError::validation("Artwork 不属于该图集库".to_string()));
-    }
-    Ok(row)
 }
 
 /// Read-back helper used by tests asserting set cache equals Artwork union.

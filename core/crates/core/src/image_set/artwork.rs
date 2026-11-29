@@ -94,28 +94,22 @@ pub async fn list_artworks(
         .all(&db)
         .await
         .map_err(|e| map_db_err(&e))?;
+    let mut pages = load_set_pages_by_artwork(&db, library_id, image_set_id).await?;
+    let mut links = load_set_links_by_artwork(&db, library_id, image_set_id).await?;
     let mut out = Vec::with_capacity(rows.len());
     for row in rows {
-        let pages = load_pages(&db, &row.artwork_id).await?;
         let visible: Vec<String> = pages
-            .iter()
+            .remove(&row.artwork_id)
+            .unwrap_or_default()
+            .into_iter()
             .filter(|p| !p.trashed)
-            .map(|p| p.image_set_image_id.clone())
+            .map(|p| p.image_set_image_id)
             .collect();
         if visible.is_empty() {
             continue;
         }
-        let links = load_links(&db, &row.artwork_id).await?;
-        out.push(ArtworkDto {
-            artwork_id: row.artwork_id,
-            library_id: row.library_id,
-            image_set_id: row.image_set_id,
-            title: row.title,
-            sort_order: row.sort_order,
-            trashed: row.trashed,
-            page_image_ids: visible,
-            links,
-        });
+        let row_links = links.remove(&row.artwork_id).unwrap_or_default();
+        out.push(ArtworkDto::from_row(row, visible, row_links));
     }
     Ok(out)
 }
@@ -132,7 +126,7 @@ pub async fn create_artwork(
         return Err(HentaiError::validation("禁止创建空 Artwork".to_string()));
     }
     let now = millis_now();
-    with_library_write(|| async {
+    let id = with_library_write(|| async {
         let db = connection()?;
         let txn = db.begin().await.map_err(|e| map_db_err(&e))?;
         require_set(&txn, library_id, image_set_id).await?;
@@ -158,18 +152,10 @@ pub async fn create_artwork(
         .await?;
         txn.commit().await.map_err(|e| map_db_err(&e))?;
         crate::revision::notify_committed();
-        Ok(ArtworkDto {
-            artwork_id: id,
-            library_id: library_id.to_string(),
-            image_set_id: image_set_id.to_string(),
-            title: resolved_title,
-            sort_order,
-            trashed: false,
-            page_image_ids: page_image_ids.to_vec(),
-            links: Vec::new(),
-        })
+        Ok(id)
     })
-    .await
+    .await?;
+    list_one_artwork(library_id, &id).await
 }
 
 pub async fn update_artwork_title(
@@ -358,24 +344,8 @@ pub async fn merge_artworks(
                     "只能合并同一图集内的 Artwork".to_string(),
                 ));
             }
-            let pages = load_pages(&txn, source_id).await?;
-            for page in pages {
-                artwork_pages::Entity::delete_many()
-                    .filter(artwork_pages::Column::ArtworkId.eq(source_id))
-                    .filter(
-                        artwork_pages::Column::ImageSetImageId.eq(page.image_set_image_id.clone()),
-                    )
-                    .exec(&txn)
-                    .await
-                    .map_err(|e| map_db_err(&e))?;
-                let row = artwork_pages::ActiveModel {
-                    artwork_id: Set(target_artwork_id.to_string()),
-                    image_set_image_id: Set(page.image_set_image_id),
-                    sort_order: Set(next),
-                    trashed: Set(page.trashed),
-                    trashed_at: Set(page.trashed_at),
-                };
-                row.insert(&txn).await.map_err(|e| map_db_err(&e))?;
+            for page in load_pages(&txn, source_id).await? {
+                rebind_page(&txn, source_id, target_artwork_id, &page.image_set_image_id, next).await?;
                 next = next.saturating_add(1);
             }
         }
@@ -399,7 +369,7 @@ pub async fn split_artwork(
     }
     reject_duplicate_pages(page_image_ids)?;
     let now = millis_now();
-    with_library_write(|| async {
+    let new_id = with_library_write(|| async {
         let db = connection()?;
         let txn = db.begin().await.map_err(|e| map_db_err(&e))?;
         let source = require_artwork(&txn, library_id, artwork_id).await?;
@@ -444,18 +414,10 @@ pub async fn split_artwork(
         .await?;
         txn.commit().await.map_err(|e| map_db_err(&e))?;
         crate::revision::notify_committed();
-        Ok(ArtworkDto {
-            artwork_id: new_id,
-            library_id: library_id.to_string(),
-            image_set_id: source.image_set_id,
-            title: resolved_title,
-            sort_order,
-            trashed: false,
-            page_image_ids: page_image_ids.to_vec(),
-            links: Vec::new(),
-        })
+        Ok(new_id)
     })
-    .await
+    .await?;
+    list_one_artwork(library_id, &new_id).await
 }
 
 /// Move pages to `to_artwork_id`. If the source empties, delete it. Pages cannot be removed
@@ -502,26 +464,8 @@ pub async fn move_artwork_pages(
             .max()
             .map(|m| m.saturating_add(1))
             .unwrap_or(0);
-        let by_id: HashMap<String, artwork_pages::Model> = from_pages
-            .into_iter()
-            .map(|p| (p.image_set_image_id.clone(), p))
-            .collect();
         for id in page_image_ids {
-            let page = by_id.get(id).ok_or_else(|| missing_member(id))?;
-            artwork_pages::Entity::delete_many()
-                .filter(artwork_pages::Column::ArtworkId.eq(from_artwork_id))
-                .filter(artwork_pages::Column::ImageSetImageId.eq(id.clone()))
-                .exec(&txn)
-                .await
-                .map_err(|e| map_db_err(&e))?;
-            let row = artwork_pages::ActiveModel {
-                artwork_id: Set(to_artwork_id.to_string()),
-                image_set_image_id: Set(page.image_set_image_id.clone()),
-                sort_order: Set(next),
-                trashed: Set(page.trashed),
-                trashed_at: Set(page.trashed_at),
-            };
-            row.insert(&txn).await.map_err(|e| map_db_err(&e))?;
+            rebind_page(&txn, from_artwork_id, to_artwork_id, id, next).await?;
             next = next.saturating_add(1);
         }
         let remaining = load_pages(&txn, from_artwork_id).await?;
@@ -540,22 +484,29 @@ pub async fn move_artwork_pages(
 async fn list_one_artwork(library_id: &str, artwork_id: &str) -> Result<ArtworkDto, HentaiError> {
     let db = connection()?;
     let row = require_artwork(&db, library_id, artwork_id).await?;
-    let pages = load_pages(&db, artwork_id).await?;
+    let visible = load_pages(&db, artwork_id)
+        .await?
+        .into_iter()
+        .filter(|p| !p.trashed)
+        .map(|p| p.image_set_image_id)
+        .collect();
     let links = load_links(&db, artwork_id).await?;
-    Ok(ArtworkDto {
-        artwork_id: row.artwork_id,
-        library_id: row.library_id,
-        image_set_id: row.image_set_id,
-        title: row.title,
-        sort_order: row.sort_order,
-        trashed: row.trashed,
-        page_image_ids: pages
-            .into_iter()
-            .filter(|p| !p.trashed)
-            .map(|p| p.image_set_image_id)
-            .collect(),
-        links,
-    })
+    Ok(ArtworkDto::from_row(row, visible, links))
+}
+
+impl ArtworkDto {
+    fn from_row(row: artworks::Model, page_image_ids: Vec<String>, links: Vec<String>) -> Self {
+        Self {
+            artwork_id: row.artwork_id,
+            library_id: row.library_id,
+            image_set_id: row.image_set_id,
+            title: row.title,
+            sort_order: row.sort_order,
+            trashed: row.trashed,
+            page_image_ids,
+            links,
+        }
+    }
 }
 
 fn validate_artwork_url(url: &str) -> Result<String, HentaiError> {
@@ -585,7 +536,7 @@ fn resolve_create_title(title: Option<&str>, page_ids: &[String], now: i64) -> S
         .unwrap_or_else(|| format!("作品-{now}-{}", page_ids.len()))
 }
 
-async fn require_artwork<C: ConnectionTrait>(
+pub(super) async fn require_artwork<C: ConnectionTrait>(
     db: &C,
     library_id: &str,
     artwork_id: &str,
@@ -601,7 +552,78 @@ async fn require_artwork<C: ConnectionTrait>(
     Ok(row)
 }
 
-async fn load_pages<C: ConnectionTrait>(
+/// Re-parents one page row; trash state and timestamps travel with it.
+async fn rebind_page(
+    txn: &DatabaseTransaction,
+    from: &str,
+    to: &str,
+    image_set_image_id: &str,
+    sort_order: i64,
+) -> Result<(), HentaiError> {
+    txn.execute(Statement::from_sql_and_values(
+        DatabaseBackend::Sqlite,
+        "UPDATE artwork_pages SET artwork_id = ?, sort_order = ? WHERE artwork_id = ? AND image_set_image_id = ?",
+        [
+            text_value(to),
+            Value::BigInt(Some(sort_order)),
+            text_value(from),
+            text_value(image_set_image_id),
+        ],
+    ))
+    .await
+    .map_err(|e| map_db_err(&e))?;
+    Ok(())
+}
+
+pub(super) fn text_value(v: &str) -> Value {
+    Value::String(Some(Box::new(v.to_string())))
+}
+
+/// Pages of every Artwork in one Image set, grouped by Artwork (one query).
+async fn load_set_pages_by_artwork<C: ConnectionTrait>(
+    db: &C,
+    library_id: &str,
+    image_set_id: &str,
+) -> Result<HashMap<String, Vec<artwork_pages::Model>>, HentaiError> {
+    let rows = artwork_pages::Entity::find()
+        .from_raw_sql(Statement::from_sql_and_values(
+            DatabaseBackend::Sqlite,
+            "SELECT p.* FROM artwork_pages p JOIN artworks a ON a.artwork_id = p.artwork_id              WHERE a.library_id = ? AND a.image_set_id = ?              ORDER BY p.artwork_id, p.sort_order, p.image_set_image_id",
+            [text_value(library_id), text_value(image_set_id)],
+        ))
+        .all(db)
+        .await
+        .map_err(|e| map_db_err(&e))?;
+    let mut by_artwork: HashMap<String, Vec<artwork_pages::Model>> = HashMap::new();
+    for row in rows {
+        by_artwork.entry(row.artwork_id.clone()).or_default().push(row);
+    }
+    Ok(by_artwork)
+}
+
+/// External links of every Artwork in one Image set, grouped by Artwork (one query).
+async fn load_set_links_by_artwork<C: ConnectionTrait>(
+    db: &C,
+    library_id: &str,
+    image_set_id: &str,
+) -> Result<HashMap<String, Vec<String>>, HentaiError> {
+    let rows = artwork_links::Entity::find()
+        .from_raw_sql(Statement::from_sql_and_values(
+            DatabaseBackend::Sqlite,
+            "SELECT l.* FROM artwork_links l JOIN artworks a ON a.artwork_id = l.artwork_id              WHERE a.library_id = ? AND a.image_set_id = ?              ORDER BY l.artwork_id, l.sort_order",
+            [text_value(library_id), text_value(image_set_id)],
+        ))
+        .all(db)
+        .await
+        .map_err(|e| map_db_err(&e))?;
+    let mut by_artwork: HashMap<String, Vec<String>> = HashMap::new();
+    for row in rows {
+        by_artwork.entry(row.artwork_id).or_default().push(row.url);
+    }
+    Ok(by_artwork)
+}
+
+pub(super) async fn load_pages<C: ConnectionTrait>(
     db: &C,
     artwork_id: &str,
 ) -> Result<Vec<artwork_pages::Model>, HentaiError> {

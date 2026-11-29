@@ -13,6 +13,7 @@ use crate::error::HentaiError;
 use crate::library_write::with_library_write;
 use crate::util::millis_now;
 
+use super::artwork::{load_pages, require_artwork};
 use super::artwork_facets::delete_artworks_refreshing_cache;
 use super::dto::CarrierKind;
 use super::mutation::{
@@ -242,33 +243,6 @@ pub async fn purge_artwork_pages(
 
 fn missing_page(id: &str) -> HentaiError {
     HentaiError::validation(format!("页面不属于该 Artwork: {id}"))
-}
-
-async fn require_artwork<C: ConnectionTrait>(
-    db: &C,
-    library_id: &str,
-    artwork_id: &str,
-) -> Result<artworks::Model, HentaiError> {
-    let row = artworks::Entity::find_by_id(artwork_id)
-        .one(db)
-        .await
-        .map_err(|e| map_db_err(&e))?
-        .ok_or_else(|| HentaiError::validation(format!("Artwork 不存在: {artwork_id}")))?;
-    if row.library_id != library_id {
-        return Err(HentaiError::validation("Artwork 不属于该图集库".to_string()));
-    }
-    Ok(row)
-}
-
-async fn load_pages<C: ConnectionTrait>(
-    db: &C,
-    artwork_id: &str,
-) -> Result<Vec<artwork_pages::Model>, HentaiError> {
-    artwork_pages::Entity::find()
-        .filter(artwork_pages::Column::ArtworkId.eq(artwork_id))
-        .all(db)
-        .await
-        .map_err(|e| map_db_err(&e))
 }
 
 /// Deletes catalog rows of loose carriers and returns their files; callers unlink after commit.

@@ -13,7 +13,7 @@ use sha2::{Digest, Sha256};
 
 use crate::db::{connection, map_db_err};
 use crate::entity::{
-    artwork_pages, image_set_images, image_set_ingest_sessions, image_sets, libraries,
+    artwork_pages, image_set_images, image_set_ingest_sessions, image_sets,
     unclassified_resources,
 };
 use crate::error::HentaiError;
@@ -27,7 +27,9 @@ use crate::util::millis_now;
 use super::dimensions::probe_image_file;
 use super::dto::CarrierKind;
 use super::ids::{image_set_image_id, ingest_session_id};
-use super::mutation::{require_mutation_library, resolve_under_root, unlink_committed_files};
+use super::mutation::{
+    require_library, require_mutation_library, resolve_under_root, unlink_committed_files,
+};
 use super::workspace::require_set;
 
 const CHUNK: usize = 400;
@@ -219,7 +221,7 @@ pub async fn reopen_image_set_ingest(
     with_library_write(|| async {
         let db = connection()?;
         let txn = db.begin().await.map_err(|e| map_db_err(&e))?;
-        let lib = require_library_root(&txn, library_id).await?;
+        let lib = require_library(&txn, library_id).await?;
         let mut row = require_session(&txn, library_id, session_id).await?;
         if row.source_retired {
             return Err(HentaiError::validation("源压缩包已退役，无法重开".to_string()));
@@ -301,17 +303,6 @@ async fn touch_session(
         ..row.into()
     };
     active.update(txn).await.map_err(|e| map_db_err(&e))
-}
-
-async fn require_library_root<C: ConnectionTrait>(
-    db: &C,
-    library_id: &str,
-) -> Result<libraries::Model, HentaiError> {
-    libraries::Entity::find_by_id(library_id)
-        .one(db)
-        .await
-        .map_err(|e| map_db_err(&e))?
-        .ok_or_else(|| HentaiError::validation("Library is unavailable"))
 }
 
 fn session_dto(row: image_set_ingest_sessions::Model) -> ImageSetIngestSessionDto {
