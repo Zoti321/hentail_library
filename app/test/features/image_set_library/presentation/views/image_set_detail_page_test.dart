@@ -1,16 +1,17 @@
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
-import 'package:material_3_expressive/material_3_expressive.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hentai_library/features/image_set_library/domain/image_set.dart';
 import 'package:hentai_library/features/image_set_library/domain/image_set_library_gates.dart';
 import 'package:hentai_library/features/image_set_library/domain/image_set_facets.dart';
 import 'package:hentai_library/features/image_set_library/domain/image_set_image.dart';
-import 'package:hentai_library/features/image_set_library/domain/image_set_reader_entry.dart';
+import 'package:hentai_library/features/image_set_library/domain/image_set_artwork.dart';
 import 'package:hentai_library/features/image_set_library/presentation/providers/image_set_cover_providers.dart';
+import 'package:hentai_library/features/image_set_library/presentation/providers/image_set_artwork_providers.dart';
 import 'package:hentai_library/features/image_set_library/presentation/providers/image_set_library_providers.dart';
-import 'package:hentai_library/design-system/design_system.dart';
+import 'package:hentai_library/features/image_set_library/presentation/views/image_set_artwork_empty_state.dart';
 import 'package:hentai_library/shared/domain/models/enums.dart';
 import 'package:hentai_library/features/image_set_library/presentation/views/image_set_detail_page.dart';
 import 'package:hentai_library/features/library_admin/public.dart';
@@ -130,9 +131,7 @@ final Uint8List _png1x1 = Uint8List.fromList(<int>[
 ]);
 
 class _Probe {
-  final List<ImageSetReaderEntry> entries = <ImageSetReaderEntry>[];
   String? lastFacetsImageSetId;
-  final List<List<String>> deleteOnDiskCalls = <List<String>>[];
   ImageSetLibraryGates gates = const ImageSetLibraryGates(
     resourceMutation: false,
   );
@@ -144,6 +143,8 @@ List<Override> _overrides(
   ImageSet imageSet = _alpha,
   List<ImageSetImage>? browseImages,
   ImageSetLibraryGates? gates,
+  List<ImageSetArtwork> artworks = const <ImageSetArtwork>[],
+  int hiddenArtworks = 0,
 }) {
   final List<ImageSetImage> browse =
       browseImages ??
@@ -175,19 +176,17 @@ List<Override> _overrides(
       probe.lastFacetsImageSetId = imageSetId;
       return facets;
     }),
-    imageSetReaderEntryCommandProvider.overrideWithValue(probe.entries.add),
+    imageSetArtworksProvider.overrideWith(
+      (Ref ref, ImageSetArtworkScope scope) async => artworks,
+    ),
+    imageSetHiddenArtworkCountProvider.overrideWith(
+      (Ref ref, ImageSetArtworkScope scope) async => hiddenArtworks,
+    ),
     imageSetLibraryGatesQueryProvider.overrideWithValue(
       (_) async => gates ?? probe.gates,
     ),
-    imageSetDeleteImagesOnDiskCommandProvider.overrideWithValue((
-      String libraryId,
-      String imageSetId,
-      List<String> imageIds,
-    ) async {
-      probe.deleteOnDiskCalls.add(List<String>.from(imageIds));
-    }),
     imageSetCopyImagesInCommandProvider.overrideWithValue(
-      (_, __, ___) async => const <ImageSetImage>[],
+      (_, _, _) async => const <ImageSetImage>[],
     ),
   ];
 }
@@ -201,11 +200,6 @@ Future<void> _pumpDetail(
   overrides: overrides,
   home: ImageSetDetailPage(libraryId: imageSet.libraryId, imageSet: imageSet),
 );
-
-Future<void> _enterSelectionViaLongPress(WidgetTester tester) async {
-  await tester.longPress(find.byKey(const ValueKey<String>('i1')));
-  await tester.pumpAndSettle();
-}
 
 void main() {
   setUp(() {
@@ -273,21 +267,6 @@ void main() {
     expect(find.text('未分类'), findsNothing);
   });
 
-  testWidgets('thumbnail tap invokes Reader entry with catalog index', (
-    WidgetTester tester,
-  ) async {
-    final _Probe probe = _Probe();
-    await _pumpDetail(tester, overrides: _overrides(probe));
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.byKey(const ValueKey<String>('i1')));
-    await tester.pump();
-
-    expect(probe.entries.single.imageSetId, 'a');
-    expect(probe.entries.single.imageSetImageId, 'i1');
-    expect(probe.entries.single.index, 0);
-  });
-
   testWidgets('no manage workspace entry on detail', (
     WidgetTester tester,
   ) async {
@@ -297,18 +276,6 @@ void main() {
 
     expect(find.bySemanticsLabel('管理工作区'), findsNothing);
     expect(find.text('管理工作区'), findsNothing);
-  });
-
-  testWidgets('long-press enters selection on browse members', (
-    WidgetTester tester,
-  ) async {
-    final _Probe probe = _Probe();
-    await _pumpDetail(tester, overrides: _overrides(probe));
-    await tester.pumpAndSettle();
-    await _enterSelectionViaLongPress(tester);
-
-    expect(find.text('已选 1 张'), findsOneWidget);
-    expect(find.byKey(const ValueKey<String>('i1')), findsOneWidget);
   });
 
   testWidgets('detail browse has no bottom submissions section', (
@@ -321,61 +288,6 @@ void main() {
     expect(find.text('投稿'), findsNothing);
     expect(find.textContaining('尚无投稿'), findsNothing);
     expect(find.text('新建'), findsNothing);
-  });
-
-  testWidgets('button pager pages grid and Reader uses workspace index', (
-    WidgetTester tester,
-  ) async {
-    configureTestView(tester, const Size(1280, 900));
-    final _Probe probe = _Probe();
-    final List<ImageSetImage> many = List<ImageSetImage>.generate(
-      kImageSetDetailImagePageSize + 1,
-      (int i) => ImageSetImage(
-        imageSetImageId: 'i$i',
-        imageSetId: 'a',
-        libraryId: 'img-1',
-        carrierRelativePath: 'alpha/$i.jpg',
-        memberPath: '',
-        carrierKind: 'loose',
-        name: '$i.jpg',
-      ),
-    );
-    _alphaImages = many;
-    await _pumpDetail(tester, overrides: _overrides(probe, browseImages: many));
-    await tester.pumpAndSettle();
-
-    expect(find.text('25 张'), findsOneWidget);
-    expect(find.byKey(const ValueKey<String>('i0')), findsOneWidget);
-    expect(
-      find.byKey(ValueKey<String>('i$kImageSetDetailImagePageSize')),
-      findsNothing,
-    );
-
-    await tester.scrollUntilVisible(
-      find.byKey(const Key('imageSetDetailPager'), skipOffstage: false),
-      200,
-    );
-    await tester.pumpAndSettle();
-    expect(find.byKey(const Key('imageSetDetailPager')), findsOneWidget);
-    await tester.tap(find.widgetWithText(PaginationPageButton, '2'));
-    await tester.pumpAndSettle();
-
-    expect(find.byKey(const ValueKey<String>('i0')), findsNothing);
-    expect(
-      find.byKey(ValueKey<String>('i$kImageSetDetailImagePageSize')),
-      findsOneWidget,
-    );
-
-    await tester.tap(
-      find.byKey(ValueKey<String>('i$kImageSetDetailImagePageSize')),
-    );
-    await tester.pumpAndSettle();
-    expect(probe.entries, hasLength(1));
-    expect(probe.entries.single.index, kImageSetDetailImagePageSize);
-    expect(
-      probe.entries.single.imageSetImageId,
-      'i$kImageSetDetailImagePageSize',
-    );
   });
 
   testWidgets('detail cover is enlarged and tonal add shows when mutation on', (
@@ -404,58 +316,101 @@ void main() {
     expect(find.byKey(const Key('imageSetDetailAdd')), findsNothing);
   });
 
-  testWidgets('delete on disk from selection when mutation gated', (
+  testWidgets(
+    'grid renders one tile per artwork, page chip only for multi-page',
+    (WidgetTester tester) async {
+      final _Probe probe = _Probe();
+      await _pumpDetail(
+        tester,
+        overrides: _overrides(
+          probe,
+          browseImages: <ImageSetImage>[_image1, _image2],
+          artworks: const <ImageSetArtwork>[
+            ImageSetArtwork(
+              artworkId: 'w1',
+              title: 'Work One',
+              pageImageIds: <String>['i1'],
+            ),
+            ImageSetArtwork(
+              artworkId: 'w2',
+              title: 'Work Two',
+              pageImageIds: <String>['i2', 'i1'],
+            ),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Work One'), findsOneWidget);
+      expect(find.text('Work Two'), findsOneWidget);
+      expect(find.byKey(const Key('imageSetArtworkPageChip')), findsOneWidget);
+      expect(find.text('2 页'), findsOneWidget);
+    },
+  );
+
+  testWidgets('all-trashed artworks show trashed empty state', (
     WidgetTester tester,
   ) async {
-    final _Probe probe = _Probe()
-      ..gates = const ImageSetLibraryGates(resourceMutation: true);
+    final _Probe probe = _Probe();
     await _pumpDetail(
       tester,
       overrides: _overrides(
         probe,
-        browseImages: <ImageSetImage>[_image1, _image2],
+        browseImages: <ImageSetImage>[_image1],
+        hiddenArtworks: 2,
       ),
     );
     await tester.pumpAndSettle();
-    await _enterSelectionViaLongPress(tester);
 
-    await tester.tap(find.text('清除'));
-    await tester.pump();
-    await tester.tap(find.text('全选'));
-    await tester.pump();
-    await tester.tap(find.text('从磁盘删除'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(M3EButton, '删除'));
-    await tester.pumpAndSettle();
-
-    expect(probe.deleteOnDiskCalls, hasLength(1));
-    expect(probe.deleteOnDiskCalls.single, containsAll(<String>['i1', 'i2']));
+    expect(find.text('此图集的作品都在回收站中'), findsOneWidget);
+    expect(find.text('请在图集的回收站区域恢复'), findsOneWidget);
   });
 
-  testWidgets('disk delete hidden when resource mutation off', (
+  testWidgets(
+    'no images shows empty state with copy-in next step when mutation on',
+    (WidgetTester tester) async {
+      final _Probe probe = _Probe()
+        ..gates = const ImageSetLibraryGates(resourceMutation: true);
+      await _pumpDetail(
+        tester,
+        overrides: _overrides(probe, browseImages: const <ImageSetImage>[]),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('该图集没有图片'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(ImageSetArtworkEmptyState),
+          matching: find.text('复制图片入库'),
+        ),
+        findsOneWidget,
+      );
+    },
+  );
+
+  testWidgets('facet groups truncate to preview count and 更多 expands', (
     WidgetTester tester,
   ) async {
     final _Probe probe = _Probe();
-    await _pumpDetail(tester, overrides: _overrides(probe));
-    await tester.pumpAndSettle();
-    await _enterSelectionViaLongPress(tester);
-
-    expect(find.text('从磁盘删除'), findsNothing);
-  });
-
-  testWidgets('exiting selection leaves browse list intact', (
-    WidgetTester tester,
-  ) async {
-    final _Probe probe = _Probe();
-    await _pumpDetail(tester, overrides: _overrides(probe));
-    await tester.pumpAndSettle();
-    await _enterSelectionViaLongPress(tester);
-    expect(find.byKey(const ValueKey<String>('i1')), findsOneWidget);
-
-    await tester.tap(find.byIcon(Icons.close));
+    await _pumpDetail(
+      tester,
+      overrides: _overrides(
+        probe,
+        facets: ImageSetFacets(
+          tags: List<String>.generate(10, (int i) => 't$i'),
+        ),
+      ),
+    );
     await tester.pumpAndSettle();
 
-    expect(find.text('1 张'), findsOneWidget);
-    expect(find.byKey(const ValueKey<String>('i1')), findsOneWidget);
+    expect(find.text('t7'), findsOneWidget);
+    expect(find.text('t8'), findsNothing);
+    expect(find.text('更多（2）'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('imageSetFacetMoreToggle')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('t8'), findsOneWidget);
+    expect(find.text('收起'), findsOneWidget);
   });
 }

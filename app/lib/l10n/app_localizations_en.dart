@@ -3509,6 +3509,35 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ingestNoArchives => 'No archives to import';
 
   @override
+  String artworkPageCount(int count) {
+    return '$count pages';
+  }
+
+  @override
+  String get artworkEmptyAllTrashed =>
+      'All artworks in this image set are in the trash';
+
+  @override
+  String get artworkEmptyAllTrashedHint =>
+      'Restore them from the trash area of this image set';
+
+  @override
+  String get artworkEmptyNoArtworks =>
+      'Images are not organized into artworks yet';
+
+  @override
+  String get artworkEmptyNoArtworksHint =>
+      'Run a library sync to organize artworks';
+
+  @override
+  String imageSetFacetMore(int count) {
+    return 'More ($count)';
+  }
+
+  @override
+  String get imageSetFacetLess => 'Less';
+
+  @override
   String get ingestOpenSessionsTitle => 'Unfinished imports';
 
   @override

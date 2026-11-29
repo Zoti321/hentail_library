@@ -29,6 +29,7 @@ import '../preview/md3e_image_set_browse_preview_data.dart';
 import '../lab/pages/library_browse_page.dart';
 import '../hosts/md3e_management_browse_page_lab_host.dart';
 import '../hosts/md3e_settings_page_lab_host.dart';
+import 'package:hentai_library/features/image_set_library/domain/image_set_artwork.dart';
 import 'package:hentai_library/features/image_set_library/domain/image_set_facets.dart';
 
 import 'package:hentai_library/features/comic/presentation/views/comic_detail/comic_detail_page.dart';
@@ -601,6 +602,15 @@ List<WidgetbookNode> buildMd3eWidgetbookDirectories() {
                   builder: (BuildContext context) => const Md3eWidgetbookScope(
                     child: ImageSetDetailPageLabHost(
                       facets: ImageSetFacets.empty,
+                    ),
+                  ),
+                ),
+                WidgetbookUseCase(
+                  name: 'Artwork grid all trashed',
+                  builder: (BuildContext context) => const Md3eWidgetbookScope(
+                    child: ImageSetDetailPageLabHost(
+                      artworks: <ImageSetArtwork>[],
+                      hiddenArtworks: 3,
                     ),
                   ),
                 ),

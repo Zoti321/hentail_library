@@ -1787,6 +1787,27 @@
   "ingestPickArchive": "压缩包",
   "ingestPickTarget": "目标图集",
   "ingestNoArchives": "没有可导入的压缩包",
+  "artworkPageCount": "{count} 页",
+  "@artworkPageCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "artworkEmptyAllTrashed": "此图集的作品都在回收站中",
+  "artworkEmptyAllTrashedHint": "请在图集的回收站区域恢复",
+  "artworkEmptyNoArtworks": "图片尚未整理为作品",
+  "artworkEmptyNoArtworksHint": "运行库同步以整理作品",
+  "imageSetFacetMore": "更多（{count}）",
+  "@imageSetFacetMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "imageSetFacetLess": "收起",
   "ingestOpenSessionsTitle": "未完成的导入",
   "ingestOpenSessionsEmpty": "没有未完成的导入",
   "ingestResume": "恢复",

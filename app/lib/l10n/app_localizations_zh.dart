@@ -3342,6 +3342,31 @@ class AppLocalizationsZh extends AppLocalizations {
   String get ingestNoArchives => '没有可导入的压缩包';
 
   @override
+  String artworkPageCount(int count) {
+    return '$count 页';
+  }
+
+  @override
+  String get artworkEmptyAllTrashed => '此图集的作品都在回收站中';
+
+  @override
+  String get artworkEmptyAllTrashedHint => '请在图集的回收站区域恢复';
+
+  @override
+  String get artworkEmptyNoArtworks => '图片尚未整理为作品';
+
+  @override
+  String get artworkEmptyNoArtworksHint => '运行库同步以整理作品';
+
+  @override
+  String imageSetFacetMore(int count) {
+    return '更多（$count）';
+  }
+
+  @override
+  String get imageSetFacetLess => '收起';
+
+  @override
   String get ingestOpenSessionsTitle => '未完成的导入';
 
   @override

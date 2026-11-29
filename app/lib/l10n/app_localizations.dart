@@ -5910,6 +5910,48 @@ abstract class AppLocalizations {
   /// **'没有可导入的压缩包'**
   String get ingestNoArchives;
 
+  /// No description provided for @artworkPageCount.
+  ///
+  /// In zh, this message translates to:
+  /// **'{count} 页'**
+  String artworkPageCount(int count);
+
+  /// No description provided for @artworkEmptyAllTrashed.
+  ///
+  /// In zh, this message translates to:
+  /// **'此图集的作品都在回收站中'**
+  String get artworkEmptyAllTrashed;
+
+  /// No description provided for @artworkEmptyAllTrashedHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'请在图集的回收站区域恢复'**
+  String get artworkEmptyAllTrashedHint;
+
+  /// No description provided for @artworkEmptyNoArtworks.
+  ///
+  /// In zh, this message translates to:
+  /// **'图片尚未整理为作品'**
+  String get artworkEmptyNoArtworks;
+
+  /// No description provided for @artworkEmptyNoArtworksHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'运行库同步以整理作品'**
+  String get artworkEmptyNoArtworksHint;
+
+  /// No description provided for @imageSetFacetMore.
+  ///
+  /// In zh, this message translates to:
+  /// **'更多（{count}）'**
+  String imageSetFacetMore(int count);
+
+  /// No description provided for @imageSetFacetLess.
+  ///
+  /// In zh, this message translates to:
+  /// **'收起'**
+  String get imageSetFacetLess;
+
   /// No description provided for @ingestOpenSessionsTitle.
   ///
   /// In zh, this message translates to:

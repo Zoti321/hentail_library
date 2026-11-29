@@ -15,7 +15,9 @@ import 'package:hentai_library/features/image_set_library/application/update_ima
 import 'package:hentai_library/features/image_set_library/domain/image_set_reader_entry.dart';
 import 'package:hentai_library/shared/presentation/providers/domain_event_bus_providers.dart';
 import 'package:hentai_library/features/image_set_library/infrastructure/adapters/image_set_trash_frb_adapter.dart';
+import 'package:hentai_library/features/image_set_library/infrastructure/adapters/image_set_artwork_frb_adapter.dart';
 import 'package:hentai_library/features/image_set_library/infrastructure/adapters/image_set_ingest_frb_adapter.dart';
+import 'package:hentai_library/features/image_set_library/presentation/providers/image_set_artwork_providers.dart';
 import 'package:hentai_library/features/image_set_library/infrastructure/gateways/image_set_facet_dictionary_gateway.dart';
 import 'package:hentai_library/features/image_set_library/presentation/providers/image_set_facet_dictionary_providers.dart';
 import 'package:hentai_library/features/image_set_library/infrastructure/adapters/unclassified_resources_frb_adapter.dart';
@@ -58,6 +60,7 @@ List<Override> imageSetLibraryOverrides() {
     ),
     imageSetTrashPortProvider.overrideWithValue(const ImageSetTrashFrbAdapter()),
     imageSetIngestPortProvider.overrideWithValue(const ImageSetIngestFrbAdapter()),
+    imageSetArtworkPortProvider.overrideWithValue(const ImageSetArtworkFrbAdapter()),
     imageSetFacetDictionaryPortProvider.overrideWithValue(
       const ImageSetFacetDictionaryGateway(),
     ),

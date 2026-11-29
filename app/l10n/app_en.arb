@@ -1772,6 +1772,27 @@
   "ingestPickArchive": "Archive",
   "ingestPickTarget": "Target image set",
   "ingestNoArchives": "No archives to import",
+  "artworkPageCount": "{count} pages",
+  "@artworkPageCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "artworkEmptyAllTrashed": "All artworks in this image set are in the trash",
+  "artworkEmptyAllTrashedHint": "Restore them from the trash area of this image set",
+  "artworkEmptyNoArtworks": "Images are not organized into artworks yet",
+  "artworkEmptyNoArtworksHint": "Run a library sync to organize artworks",
+  "imageSetFacetMore": "More ({count})",
+  "@imageSetFacetMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "imageSetFacetLess": "Less",
   "ingestOpenSessionsTitle": "Unfinished imports",
   "ingestOpenSessionsEmpty": "No unfinished imports",
   "ingestResume": "Resume",

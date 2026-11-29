@@ -1,15 +1,18 @@
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hentai_library/design-system/design_system.dart';
 import 'package:hentai_library/features/image_set_library/domain/image_set.dart';
+import 'package:hentai_library/features/image_set_library/domain/image_set_artwork.dart';
 import 'package:hentai_library/features/image_set_library/domain/image_set_browse_preferences_repository.dart';
 import 'package:hentai_library/features/image_set_library/domain/image_set_catalog_query.dart';
 import 'package:hentai_library/features/image_set_library/domain/image_set_facets.dart';
 import 'package:hentai_library/features/image_set_library/domain/image_set_image.dart';
 import 'package:hentai_library/features/image_set_library/domain/image_set_library_gates.dart';
 import 'package:hentai_library/features/image_set_library/domain/image_set_reader_entry.dart';
+import 'package:hentai_library/features/image_set_library/presentation/providers/image_set_artwork_providers.dart';
 import 'package:hentai_library/features/image_set_library/presentation/providers/image_set_browse_providers.dart';
 import 'package:hentai_library/features/image_set_library/presentation/providers/image_set_cover_providers.dart';
 import 'package:hentai_library/features/image_set_library/presentation/providers/image_set_library_providers.dart';
@@ -229,6 +232,18 @@ List<Override> _overrides(_Probe probe, {LibrarySyncState sync = _idle}) {
     imageSetListQueryProvider.overrideWithValue(
       (String libraryId) async => <ImageSet>[_root, _alpha],
     ),
+    imageSetArtworksProvider.overrideWith(
+      (Ref ref, ImageSetArtworkScope scope) async => const <ImageSetArtwork>[
+        ImageSetArtwork(
+          artworkId: 'w1',
+          title: '作品一',
+          pageImageIds: <String>['i1'],
+        ),
+      ],
+    ),
+    imageSetHiddenArtworkCountProvider.overrideWith(
+      (Ref ref, ImageSetArtworkScope scope) async => 0,
+    ),
     imageSetImagesQueryProvider.overrideWithValue(
       (String libraryId, String imageSetId) async =>
           imageSetId == _alpha.imageSetId
@@ -355,7 +370,7 @@ void main() {
   );
 
   testWidgets(
-    'card tap opens detail without empty meta and with caption-free row tiles',
+    'card tap opens detail without empty meta and with artwork tiles',
     (WidgetTester tester) async {
       final _Probe probe = _Probe();
       await _pumpPage(tester, _overrides(probe));
@@ -371,28 +386,10 @@ void main() {
       expect(find.text('原作'), findsNothing);
       expect(find.text('角色'), findsNothing);
       expect(find.text('暂无'), findsNothing);
-      expect(find.byKey(const ValueKey<String>('i1')), findsOneWidget);
-      expect(find.byKey(const ValueKey<String>('i2')), findsOneWidget);
+      expect(find.byKey(const ValueKey<String>('w1')), findsOneWidget);
+      expect(find.text('作品一'), findsOneWidget);
       expect(find.text('1.jpg'), findsNothing);
       expect(find.text('2.png'), findsNothing);
-    },
-  );
-
-  testWidgets(
-    'selecting a thumbnail invokes the Reader entry with catalog index',
-    (WidgetTester tester) async {
-      final _Probe probe = _Probe();
-      await _pumpPage(tester, _overrides(probe));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey<String>('imageSet-a')));
-      await tester.pumpAndSettle();
-
-      await tester.tap(find.byKey(const ValueKey<String>('i2')));
-      await tester.pump();
-
-      expect(probe.entries.single.imageSetId, 'a');
-      expect(probe.entries.single.imageSetImageId, 'i2');
-      expect(probe.entries.single.index, 1);
     },
   );
 

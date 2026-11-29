@@ -9,11 +9,15 @@ import 'package:hentai_library/shared/ui/l10n/app_localizations_x.dart';
 import 'package:hentai_library/shared/ui/patterns/shared/detail_metadata_chip_rows.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 
+/// Chips shown per facet group before 更多 expands the rest.
+const int kImageSetFacetPreviewCount = 8;
+
 /// Image set detail chrome: cover, title, count, read-only facet chips.
 ///
 /// Unbound Author / Tag / Parody / Character rows are omitted (no Comic
-/// metadata binding and no empty placeholders).
-class ImageSetDetailHeader extends ConsumerWidget {
+/// metadata binding and no empty placeholders). Each group shows its first
+/// [kImageSetFacetPreviewCount] values; 更多 / 收起 toggles the rest.
+class ImageSetDetailHeader extends ConsumerStatefulWidget {
   const ImageSetDetailHeader({
     super.key,
     required this.libraryId,
@@ -28,15 +32,40 @@ class ImageSetDetailHeader extends ConsumerWidget {
   final int imageCount;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<ImageSetDetailHeader> createState() =>
+      _ImageSetDetailHeaderState();
+}
+
+class _ImageSetDetailHeaderState extends ConsumerState<ImageSetDetailHeader> {
+  bool _expanded = false;
+
+  List<T> _preview<T>(List<T> all) =>
+      _expanded ? all : all.take(kImageSetFacetPreviewCount).toList();
+
+  @override
+  Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
     final M3EThemeData theme = M3ETheme.of(context);
     final M3ESpacing spacing = theme.spacing;
-    final AsyncValue<ImageSetFacets> facetsAsync = ref.watch(
-      imageSetFacetsProvider(imageSetId),
+    final ImageSetFacets? facets = ref
+        .watch(imageSetFacetsProvider(widget.imageSetId))
+        .asData
+        ?.value;
+
+    final List<int> groupSizes = facets == null
+        ? const <int>[]
+        : <int>[
+            facets.authors.length,
+            facets.tags.length,
+            facets.parodies.length,
+            facets.characters.length,
+          ];
+    final int hiddenCount = groupSizes.fold<int>(
+      0,
+      (int sum, int n) =>
+          sum +
+          (n > kImageSetFacetPreviewCount ? n - kImageSetFacetPreviewCount : 0),
     );
-    final ImageSetFacets? facets = facetsAsync.asData?.value;
-    final bool showFacets = facets != null && !facets.isEmpty;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -50,8 +79,8 @@ class ImageSetDetailHeader extends ConsumerWidget {
               child: AspectRatio(
                 aspectRatio: 2 / 3,
                 child: ImageSetCover(
-                  libraryId: libraryId,
-                  imageSetId: imageSetId,
+                  libraryId: widget.libraryId,
+                  imageSetId: widget.imageSetId,
                 ),
               ),
             ),
@@ -61,14 +90,14 @@ class ImageSetDetailHeader extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
                   Text(
-                    title,
+                    widget.title,
                     style: theme.typeScale.titleLarge.copyWith(
                       color: theme.colorScheme.onSurface,
                     ),
                   ),
                   SizedBox(height: spacing.xs),
                   Text(
-                    l10n.imageSetDetailImageCount(imageCount),
+                    l10n.imageSetDetailImageCount(widget.imageCount),
                     style: theme.typeScale.bodyMedium.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,
                     ),
@@ -78,16 +107,29 @@ class ImageSetDetailHeader extends ConsumerWidget {
             ),
           ],
         ),
-        if (showFacets) ...<Widget>[
+        if (facets != null && !facets.isEmpty) ...<Widget>[
           SizedBox(height: spacing.md),
           DetailMetadataChipRows(
-            parodies: facets.parodies,
-            authors: facets.authors
+            parodies: _preview(facets.parodies),
+            authors: _preview(facets.authors)
                 .map((String name) => AuthorRef(name: name))
                 .toList(),
-            characters: facets.characters,
-            tags: facets.tags,
+            characters: _preview(facets.characters),
+            tags: _preview(facets.tags),
           ),
+          if (hiddenCount > 0)
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton(
+                key: const Key('imageSetFacetMoreToggle'),
+                onPressed: () => setState(() => _expanded = !_expanded),
+                child: Text(
+                  _expanded
+                      ? l10n.imageSetFacetLess
+                      : l10n.imageSetFacetMore(hiddenCount),
+                ),
+              ),
+            ),
         ],
       ],
     );

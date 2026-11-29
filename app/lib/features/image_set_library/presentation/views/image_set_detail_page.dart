@@ -1,20 +1,19 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hentai_library/design-system/design_system.dart';
 import 'package:hentai_library/features/image_set_library/domain/image_set.dart';
+import 'package:hentai_library/features/image_set_library/domain/image_set_artwork.dart';
 import 'package:hentai_library/features/image_set_library/domain/image_set_library_gates.dart';
+import 'package:hentai_library/features/image_set_library/presentation/views/image_set_artwork_empty_state.dart';
+import 'package:hentai_library/features/image_set_library/presentation/views/image_set_artwork_tile.dart';
 import 'package:hentai_library/features/image_set_library/presentation/views/image_set_copy_images_action.dart';
 import 'package:hentai_library/features/image_set_library/presentation/views/image_set_detail_mutation_section.dart';
-import 'package:hentai_library/features/image_set_library/presentation/views/image_set_mutation_dialogs.dart';
 import 'package:hentai_library/features/image_set_library/domain/image_set_facets.dart';
 import 'package:hentai_library/features/image_set_library/domain/image_set_image.dart';
-import 'package:hentai_library/features/image_set_library/domain/image_set_reader_entry.dart';
+import 'package:hentai_library/features/image_set_library/presentation/providers/image_set_artwork_providers.dart';
 import 'package:hentai_library/features/image_set_library/presentation/providers/image_set_library_providers.dart';
 import 'package:hentai_library/features/image_set_library/presentation/views/image_set_detail_header.dart';
 import 'package:hentai_library/features/image_set_library/presentation/patterns/metadata_edit/image_set_metadata_edit_present.dart';
-import 'package:hentai_library/features/image_set_library/presentation/views/image_set_image_tile.dart';
 import 'package:hentai_library/features/image_set_library/presentation/views/image_set_row_grid_sliver.dart';
 import 'package:hentai_library/l10n/app_localizations.dart';
 import 'package:hentai_library/shared/application/errors/error_message.dart';
@@ -22,10 +21,7 @@ import 'package:hentai_library/shared/ui/l10n/app_localizations_x.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
-/// Client-side page size for the detail image grid (button pager).
-const int kImageSetDetailImagePageSize = 24;
-
-/// Image set 详情：顶栏 + 分页图流；长按进入选择，右键/次要点打开上下文菜单。
+/// Image set 详情：顶栏 + Artwork 网格（A1：主网格以 Artwork 为单位，原图选择/翻页/右键移出主网格）。
 class ImageSetDetailPage extends ConsumerStatefulWidget {
   const ImageSetDetailPage({
     super.key,
@@ -41,18 +37,8 @@ class ImageSetDetailPage extends ConsumerStatefulWidget {
 }
 
 class _ImageSetDetailPageState extends ConsumerState<ImageSetDetailPage> {
-  bool _selectionMode = false;
   bool _copying = false;
-  int _imagePage = 1;
-  final ScrollController _browseScrollController = ScrollController();
-  final Set<String> _selectedIds = <String>{};
   late ImageSet _imageSet;
-
-  @override
-  void dispose() {
-    _browseScrollController.dispose();
-    super.dispose();
-  }
 
   @override
   void initState() {
@@ -60,15 +46,13 @@ class _ImageSetDetailPageState extends ConsumerState<ImageSetDetailPage> {
     _imageSet = widget.imageSet;
   }
 
-  bool get _canMutateDisk {
+  bool get _canCopyIn {
     final ImageSetLibraryGates? gates = ref
         .watch(imageSetLibraryGatesProvider(widget.libraryId))
         .asData
         ?.value;
     return gates?.resourceMutation == true;
   }
-
-  bool get _canCopyIn => _canMutateDisk;
 
   Future<void> _copyImagesIn() async {
     if (_copying || !_canCopyIn) {
@@ -92,15 +76,16 @@ class _ImageSetDetailPageState extends ConsumerState<ImageSetDetailPage> {
     }
   }
 
-  ImageSetImagesKey get _imagesKey => (
-    libraryId: widget.libraryId,
-    imageSetId: _imageSet.imageSetId,
-  );
+  ImageSetImagesKey get _imagesKey =>
+      (libraryId: widget.libraryId, imageSetId: _imageSet.imageSetId);
+
+  ImageSetArtworkScope get _artworkScope =>
+      (libraryId: widget.libraryId, imageSetId: _imageSet.imageSetId);
 
   Future<void> _openMetadataEdit() async {
-    final ImageSetFacets facets = await ref.read(
-      imageSetFacetsQueryProvider,
-    )(_imageSet.imageSetId);
+    final ImageSetFacets facets = await ref.read(imageSetFacetsQueryProvider)(
+      _imageSet.imageSetId,
+    );
     if (!mounted) {
       return;
     }
@@ -114,86 +99,6 @@ class _ImageSetDetailPageState extends ConsumerState<ImageSetDetailPage> {
     }
   }
 
-  void _exitSelection() {
-    setState(() {
-      _selectionMode = false;
-      _selectedIds.clear();
-    });
-  }
-
-  void _enterSelection(String imageId) {
-    setState(() {
-      _selectionMode = true;
-      _selectedIds.add(imageId);
-    });
-  }
-
-  void _toggleSelection(String imageId) {
-    setState(() {
-      if (_selectedIds.contains(imageId)) {
-        _selectedIds.remove(imageId);
-      } else {
-        _selectedIds.add(imageId);
-      }
-    });
-  }
-
-  List<String> _targetsFor(String imageId) {
-    if (_selectedIds.contains(imageId) && _selectedIds.isNotEmpty) {
-      return _selectedIds.toList(growable: false);
-    }
-    return <String>[imageId];
-  }
-
-  Future<void> _deleteOnDisk(List<String> ids) async {
-    if (ids.isEmpty || !_canMutateDisk) {
-      return;
-    }
-    final bool confirmed = await confirmDeleteImageSetImagesOnDisk(
-      context,
-      count: ids.length,
-    );
-    if (!confirmed || !mounted) {
-      return;
-    }
-    await ref.read(imageSetDeleteImagesOnDiskCommandProvider)(
-      widget.libraryId,
-      _imageSet.imageSetId,
-      ids,
-    );
-    if (!mounted) {
-      return;
-    }
-    setState(_selectedIds.clear);
-  }
-
-  void _showImageContextMenu({
-    required ImageSetImage image,
-    required Offset globalPosition,
-  }) {
-    final AppLocalizations l10n = context.l10n;
-    final List<String> targets = _targetsFor(image.imageSetImageId);
-    final bool showDiskDelete = _canMutateDisk;
-    unawaited(
-      showPointerContextMenu<void>(
-        context: context,
-        globalPosition: globalPosition,
-        children: <M3EMenuNode>[
-          M3EMenuEntry(
-            label: l10n.imageSetDetailContextSelect,
-            onPressed: () => _enterSelection(image.imageSetImageId),
-          ),
-          if (showDiskDelete)
-            M3EMenuEntry(
-              label: l10n.imageSetMutationDeleteOnDiskAction,
-              isDestructive: true,
-              onPressed: () => unawaited(_deleteOnDisk(targets)),
-            ),
-        ],
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
@@ -202,9 +107,6 @@ class _ImageSetDetailPageState extends ConsumerState<ImageSetDetailPage> {
     final AsyncValue<List<ImageSetImage>> images = ref.watch(
       imageSetImagesProvider(_imagesKey),
     );
-    final String title = _imageSet.name;
-    final bool showDiskDelete = _selectionMode && _canMutateDisk;
-    final List<ImageSetImage>? imageList = images.asData?.value;
 
     return Scaffold(
       body: SafeArea(
@@ -216,69 +118,45 @@ class _ImageSetDetailPageState extends ConsumerState<ImageSetDetailPage> {
                 horizontal: horizontalInset,
                 vertical: theme.spacing.sm,
               ),
-              child: ModeChromeTransition(
-                switchKey: _selectionMode,
-                reverse: !_selectionMode,
-                child: _selectionMode
-                    ? _SelectionToolbar(
-                        selectedCount: _selectedIds.length,
-                        hasSelection: _selectedIds.isNotEmpty,
-                        allIds: imageList
-                                ?.map((ImageSetImage i) => i.imageSetImageId)
-                                .toList(growable: false) ??
-                            const <String>[],
-                        showDeleteOnDisk: showDiskDelete,
-                        onExit: _exitSelection,
-                        onDeleteOnDisk: () => unawaited(
-                          _deleteOnDisk(_selectedIds.toList(growable: false)),
-                        ),
-                        onSelectAll: (List<String> ids) =>
-                            setState(() => _selectedIds.addAll(ids)),
-                        onClearSelection: () =>
-                            setState(_selectedIds.clear),
-                      )
-                    : Row(
-                        children: <Widget>[
-                          DetailHeaderBackButton(
-                            onBack: () => Navigator.of(context).maybePop(),
-                          ),
-                          const Spacer(),
-                          DetailHeaderIconButton(
-                            icon: Symbols.edit,
-                            tooltip: l10n.imageSetMetadataEditEnter,
-                            semanticLabel: l10n.imageSetMetadataEditEnter,
-                            onPressed: _openMetadataEdit,
-                            iconColor: theme.colorScheme.onSurfaceVariant,
-                          ),
-                          if (_canCopyIn) ...<Widget>[
-                            SizedBox(width: theme.spacing.sm),
-                            M3EButton(
-                              key: const Key('imageSetDetailAdd'),
-                              onPressed: _copying ? null : _copyImagesIn,
-                              style: M3EButtonStyle.tonal,
-                              label: _copying
-                                  ? const SizedBox(
-                                      width: 18,
-                                      height: 18,
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2,
-                                      ),
-                                    )
-                                  : Text(l10n.imageSetMutationCopyImages),
-                            ),
-                          ],
-                        ],
-                      ),
+              child: Row(
+                children: <Widget>[
+                  DetailHeaderBackButton(
+                    onBack: () => Navigator.of(context).maybePop(),
+                  ),
+                  const Spacer(),
+                  DetailHeaderIconButton(
+                    icon: Symbols.edit,
+                    tooltip: l10n.imageSetMetadataEditEnter,
+                    semanticLabel: l10n.imageSetMetadataEditEnter,
+                    onPressed: _openMetadataEdit,
+                    iconColor: theme.colorScheme.onSurfaceVariant,
+                  ),
+                  if (_canCopyIn) ...<Widget>[
+                    SizedBox(width: theme.spacing.sm),
+                    M3EButton(
+                      key: const Key('imageSetDetailAdd'),
+                      onPressed: _copying ? null : _copyImagesIn,
+                      style: M3EButtonStyle.tonal,
+                      label: _copying
+                          ? const SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : Text(l10n.imageSetMutationCopyImages),
+                    ),
+                  ],
+                ],
               ),
             ),
             Expanded(
               child: images.when(
-                data: (List<ImageSetImage> _) => _buildBrowseScroll(
+                data: (List<ImageSetImage> list) => _buildBrowseScroll(
                   l10n: l10n,
                   theme: theme,
                   horizontalInset: horizontalInset,
-                  title: title,
-                  list: imageList ?? const <ImageSetImage>[],
+                  title: _imageSet.name,
+                  images: list,
                 ),
                 loading: () => const Center(child: CircularProgressIndicator()),
                 error: (Object error, StackTrace _) =>
@@ -296,47 +174,19 @@ class _ImageSetDetailPageState extends ConsumerState<ImageSetDetailPage> {
     required M3EThemeData theme,
     required double horizontalInset,
     required String title,
-    required List<ImageSetImage> list,
+    required List<ImageSetImage> images,
   }) {
-    final int totalPages = list.isEmpty
-        ? 1
-        : ((list.length + kImageSetDetailImagePageSize - 1) ~/
-              kImageSetDetailImagePageSize);
-    final int page = _imagePage.clamp(1, totalPages);
-    if (page != _imagePage) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) {
-          setState(() => _imagePage = page);
-        }
-      });
-    }
-    final int start = (page - 1) * kImageSetDetailImagePageSize;
-    final List<ImageSetImage> pageItems = list
-        .skip(start)
-        .take(kImageSetDetailImagePageSize)
-        .toList(growable: false);
-
-    final Widget? pager = totalPages <= 1
-        ? null
-        : KeyedSubtree(
-            key: const Key('imageSetDetailPager'),
-            child: Pagination(
-              page: page,
-              totalPages: totalPages,
-              totalItems: list.length,
-              pageSize: kImageSetDetailImagePageSize,
-              onPageChanged: (int next) {
-                setState(() => _imagePage = next);
-                if (_browseScrollController.hasClients) {
-                  _browseScrollController.jumpTo(0);
-                }
-              },
-            ),
-          );
+    final AsyncValue<List<ImageSetArtwork>> artworks = ref.watch(
+      imageSetArtworksProvider(_artworkScope),
+    );
+    final Map<String, ImageSetImage> imageById = <String, ImageSetImage>{
+      for (final ImageSetImage i in images) i.imageSetImageId: i,
+    };
+    final List<ImageSetArtwork> list =
+        artworks.asData?.value ?? const <ImageSetArtwork>[];
 
     return CustomScrollView(
       key: const ValueKey<String>('imageSetDetailScroll'),
-      controller: _browseScrollController,
       slivers: <Widget>[
         SliverPadding(
           padding: EdgeInsets.fromLTRB(
@@ -353,7 +203,7 @@ class _ImageSetDetailPageState extends ConsumerState<ImageSetDetailPage> {
                   libraryId: widget.libraryId,
                   imageSetId: _imageSet.imageSetId,
                   title: title,
-                  imageCount: list.length,
+                  imageCount: images.length,
                 ),
                 SizedBox(height: theme.spacing.sm),
                 ImageSetDetailMutationSection(
@@ -364,135 +214,59 @@ class _ImageSetDetailPageState extends ConsumerState<ImageSetDetailPage> {
             ),
           ),
         ),
-        if (list.isEmpty)
+        if (artworks.hasError)
           SliverFillRemaining(
             hasScrollBody: false,
-            child: Center(child: Text(l10n.imageSetDetailEmpty)),
+            child: Center(child: Text(appErrorMessage(artworks.error!))),
           )
-        else ...<Widget>[
+        else if (artworks.isLoading && list.isEmpty)
+          const SliverFillRemaining(
+            hasScrollBody: false,
+            child: Center(child: CircularProgressIndicator()),
+          )
+        else if (list.isEmpty)
+          SliverFillRemaining(
+            hasScrollBody: false,
+            child: Center(child: _emptyState(images.isEmpty)),
+          )
+        else
           ImageSetRowGridSliver(
             key: const Key('imageSetDetailGallery'),
-            itemCount: pageItems.length,
+            itemCount: list.length,
             itemBuilder: (BuildContext context, int index) {
-              final ImageSetImage image = pageItems[index];
-              final int catalogIndex = start + index;
-              final bool selected = _selectedIds.contains(image.imageSetImageId);
-              return ImageSetImageTile(
-                key: ValueKey<String>(image.imageSetImageId),
+              final ImageSetArtwork artwork = list[index];
+              return ImageSetArtworkTile(
+                key: ValueKey<String>(artwork.artworkId),
                 libraryId: widget.libraryId,
-                image: image,
-                selectionMode: _selectionMode,
-                selected: selected,
-                onSelectionChanged: (bool value) {
-                  setState(() {
-                    if (value) {
-                      _selectedIds.add(image.imageSetImageId);
-                    } else {
-                      _selectedIds.remove(image.imageSetImageId);
-                    }
-                  });
-                },
-                onTap: () {
-                  if (_selectionMode) {
-                    _toggleSelection(image.imageSetImageId);
-                    return;
-                  }
-                  ref.read(imageSetReaderEntryCommandProvider)(
-                    ImageSetReaderEntry(
-                      libraryId: widget.libraryId,
-                      imageSetId: _imageSet.imageSetId,
-                      imageSetImageId: image.imageSetImageId,
-                      index: catalogIndex,
-                    ),
-                  );
-                },
-                onLongPress: () => _enterSelection(image.imageSetImageId),
-                onSecondaryTapDown: (TapDownDetails details) =>
-                    _showImageContextMenu(
-                      image: image,
-                      globalPosition: details.globalPosition,
-                    ),
+                artwork: artwork,
+                cover: imageById[artwork.coverImageId],
               );
             },
           ),
-          if (pager != null)
-            SliverPadding(
-              padding: EdgeInsets.fromLTRB(
-                horizontalInset,
-                theme.spacing.md,
-                horizontalInset,
-                theme.spacing.sm,
-              ),
-              sliver: SliverToBoxAdapter(child: pager),
-            ),
-        ],
         SliverToBoxAdapter(child: SizedBox(height: theme.spacing.lg)),
       ],
     );
   }
-}
 
-class _SelectionToolbar extends StatelessWidget {
-  const _SelectionToolbar({
-    required this.selectedCount,
-    required this.hasSelection,
-    required this.allIds,
-    required this.showDeleteOnDisk,
-    required this.onExit,
-    required this.onDeleteOnDisk,
-    required this.onSelectAll,
-    required this.onClearSelection,
-  });
-
-  final int selectedCount;
-  final bool hasSelection;
-  final List<String> allIds;
-  final bool showDeleteOnDisk;
-  final VoidCallback onExit;
-  final VoidCallback onDeleteOnDisk;
-  final void Function(List<String> ids) onSelectAll;
-  final VoidCallback onClearSelection;
-
-  @override
-  Widget build(BuildContext context) {
-    final AppLocalizations l10n = context.l10n;
-    final TextTheme textTheme = Theme.of(context).textTheme;
-
-    return PinnedToolbarChrome(
-      child: Row(
-        children: <Widget>[
-          IconButton(
-            icon: const Icon(Icons.close),
-            tooltip: l10n.imageSetDetailManageExit,
-            onPressed: onExit,
-          ),
-          TextButton(
-            onPressed: hasSelection
-                ? onClearSelection
-                : allIds.isEmpty
-                ? null
-                : () => onSelectAll(allIds),
-            child: Text(
-              hasSelection
-                  ? l10n.imageSetDetailManageClearSelection
-                  : l10n.imageSetDetailManageSelectAll,
-            ),
-          ),
-          if (showDeleteOnDisk)
-            TextButton(
-              onPressed: hasSelection ? onDeleteOnDisk : null,
-              child: Text(
-                l10n.imageSetMutationDeleteOnDiskAction,
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
-              ),
-            ),
-          const Spacer(),
-          Text(
-            l10n.imageSetDetailManageSelectedCount(selectedCount),
-            style: textTheme.titleSmall,
-          ),
-        ],
-      ),
+  /// Empty grid: no images at all → copy-in next step; images but no visible artwork →
+  /// all-trashed (hidden artworks exist) or nothing organized yet.
+  Widget _emptyState(bool noImages) {
+    if (noImages) {
+      return ImageSetArtworkEmptyState(
+        kind: ImageSetArtworkEmptyKind.noImages,
+        onAddImages: _canCopyIn ? _copyImagesIn : null,
+      );
+    }
+    final int hidden =
+        ref
+            .watch(imageSetHiddenArtworkCountProvider(_artworkScope))
+            .asData
+            ?.value ??
+        0;
+    return ImageSetArtworkEmptyState(
+      kind: hidden > 0
+          ? ImageSetArtworkEmptyKind.allTrashed
+          : ImageSetArtworkEmptyKind.noArtworks,
     );
   }
 }
