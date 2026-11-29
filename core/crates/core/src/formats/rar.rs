@@ -136,3 +136,34 @@ pub(crate) fn read_rar_entry(file: &Path, target_name: &str) -> Result<Vec<u8>, 
         "rar 内未找到条目: {target_name}"
     )))
 }
+
+/// Single pass over members: `visit` receives each wanted non-directory member with its bytes.
+pub(crate) fn visit_rar_members(
+    file: &Path,
+    wants: impl Fn(&str) -> bool,
+    mut visit: impl FnMut(&str, Vec<u8>) -> Result<(), HentaiError>,
+) -> Result<(), HentaiError> {
+    let mut archive = Archive::new(file)
+        .open_for_processing()
+        .map_err(|e| map_reader_err("rar 打开失败", e))?;
+    loop {
+        let Some(header) = archive
+            .read_header()
+            .map_err(|e| map_reader_err("rar 读取头失败", e))?
+        else {
+            return Ok(());
+        };
+        let name = header.entry().filename.to_string_lossy().to_string();
+        if header.entry().is_directory() || !wants(&name) {
+            archive = header
+                .skip()
+                .map_err(|e| map_reader_err("rar 跳过条目失败", e))?;
+            continue;
+        }
+        let (data, next) = header
+            .read()
+            .map_err(|e| map_reader_err("rar 读取条目失败", e))?;
+        visit(&name, data)?;
+        archive = next;
+    }
+}

@@ -1,12 +1,13 @@
 //! Unclassified image archive ingest into Image set roots (ADR-0079 / #682).
 
+use std::collections::{HashMap, HashSet};
 use std::fs::File;
 use std::io::{Read, Write};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use sea_orm::{
     ActiveModelTrait, ColumnTrait, ConnectionTrait, DatabaseTransaction, EntityTrait, QueryFilter,
-    Set, TransactionTrait,
+    QueryOrder, Set, TransactionTrait,
 };
 use sha2::{Digest, Sha256};
 
@@ -17,8 +18,8 @@ use crate::entity::{
 };
 use crate::error::HentaiError;
 use crate::formats::{
-    is_comic_image_name, list_rar_member_names, list_sevenz_member_names, read_rar_entry,
-    read_sevenz_entry, sort_archive_entry_names,
+    is_comic_image_name, list_rar_member_names, list_sevenz_member_names, sort_archive_entry_names,
+    visit_rar_members, visit_sevenz_members,
 };
 use crate::library_write::with_library_write;
 use crate::util::millis_now;
@@ -28,6 +29,8 @@ use super::dto::CarrierKind;
 use super::ids::{image_set_image_id, ingest_session_id};
 use super::mutation::{require_mutation_library, resolve_under_root, unlink_committed_files};
 use super::workspace::require_set;
+
+const CHUNK: usize = 400;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ImageSetIngestSessionDto {
@@ -118,6 +121,7 @@ pub async fn run_image_set_ingest(
         let members = list_archive_members(&source.kind, &archive)?;
 
         let mut lines = Vec::with_capacity(members.len());
+        let mut pending: HashMap<String, PendingImage> = HashMap::new();
         for member in members {
             let name = leaf_name(&member).to_string();
             if !is_comic_image_name(&name) {
@@ -126,35 +130,59 @@ pub async fn run_image_set_ingest(
             }
             let carrier = format!("{}/{}", set.relative_path, name);
             let dest = resolve_under_root(&lib.root_path, &carrier)?;
-            let bytes = read_archive_member(&source.kind, &archive, &member)?;
-            let digest = sha256_hex(&bytes);
             let id = image_set_image_id(library_id, &carrier, "");
-            let existing = image_set_images::Entity::find_by_id(id.clone())
-                .one(&txn)
-                .await
-                .map_err(|e| map_db_err(&e))?;
-            if existing.is_some() && is_owned_by_trashed_page(&txn, &id).await? {
-                lines.push(line(&name, "blocked_by_trash", Some(id)));
-                continue;
+            pending.insert(
+                member,
+                PendingImage { line: lines.len(), name: name.clone(), carrier, dest, id: id.clone() },
+            );
+            lines.push(line(&name, "", Some(id)));
+        }
+
+        let ids: Vec<String> = pending.values().map(|p| p.id.clone()).collect();
+        let (existing, trashed) = owned_state(&txn, &ids).await?;
+        pending.retain(|_, p| {
+            let blocked = existing.contains(&p.id) && trashed.contains(&p.id);
+            if blocked {
+                lines[p.line].outcome = "blocked_by_trash".to_string();
             }
-            if existing.is_none() && dest.exists() && file_digest(&dest)? == digest {
-                // Crash recovery: the file was written but its catalog row never committed.
-                insert_extracted_image(&txn, library_id, &set.image_set_id, &carrier, &name, &dest, &id).await?;
-                lines.push(line(&name, "already_present", Some(id)));
-                continue;
-            }
-            if existing.is_some() || dest.exists() {
-                let outcome = if file_digest(&dest)? == digest {
-                    "already_present"
-                } else {
-                    "skipped_collision"
+            !blocked
+        });
+
+        // One pass over the archive: each member is read once, file I/O happens here, and catalog
+        // rows are inserted after the pass inside this transaction.
+        let wanted: HashSet<String> = pending.keys().cloned().collect();
+        let mut to_insert = Vec::new();
+        visit_archive_members(
+            &source.kind,
+            &archive,
+            |member| wanted.contains(member),
+            |member, bytes| {
+                let Some(p) = pending.remove(member) else {
+                    return Ok(());
                 };
-                lines.push(line(&name, outcome, Some(id)));
-                continue;
-            }
-            write_new_file(&dest, &bytes)?;
-            insert_extracted_image(&txn, library_id, &set.image_set_id, &carrier, &name, &dest, &id).await?;
-            lines.push(line(&name, "extracted", Some(id)));
+                let has_row = existing.contains(&p.id);
+                let (outcome, needs_row) = if p.dest.exists() {
+                    let same = file_digest(&p.dest)? == sha256_hex(&bytes);
+                    match (same, has_row) {
+                        // Same content but no row: the file was written before a lost commit.
+                        (true, false) => ("already_present", true),
+                        (true, true) => ("already_present", false),
+                        (false, _) => ("skipped_collision", false),
+                    }
+                } else {
+                    write_new_file(&p.dest, &bytes)?;
+                    ("extracted", !has_row)
+                };
+                lines[p.line].outcome = outcome.to_string();
+                if needs_row {
+                    to_insert.push(p);
+                }
+                Ok(())
+            },
+        )?;
+        for p in to_insert {
+            insert_extracted_image(&txn, library_id, &set.image_set_id, &p.carrier, &p.name, &p.dest, &p.id)
+                .await?;
         }
 
         super::auto_catalog_unowned_images(&txn, library_id).await?;
@@ -305,6 +333,47 @@ fn line(name: &str, outcome: &str, image_set_image_id: Option<String>) -> ImageS
     }
 }
 
+struct PendingImage {
+    line: usize,
+    name: String,
+    carrier: String,
+    dest: PathBuf,
+    id: String,
+}
+
+fn visit_archive_members(
+    kind: &str,
+    archive: &Path,
+    wants: impl Fn(&str) -> bool,
+    mut visit: impl FnMut(&str, Vec<u8>) -> Result<(), HentaiError>,
+) -> Result<(), HentaiError> {
+    match kind {
+        "zip" => {
+            let file = File::open(archive).map_err(|e| HentaiError::validation(format!("zip 打开失败: {e}")))?;
+            let mut zip = zip::ZipArchive::new(file)
+                .map_err(|e| HentaiError::validation(format!("zip 解析失败: {e}")))?;
+            for i in 0..zip.len() {
+                let mut entry = zip
+                    .by_index(i)
+                    .map_err(|e| HentaiError::validation(format!("zip 条目读取失败: {e}")))?;
+                if entry.is_dir() || !wants(entry.name()) {
+                    continue;
+                }
+                let name = entry.name().to_string();
+                let mut buf = Vec::new();
+                entry
+                    .read_to_end(&mut buf)
+                    .map_err(|e| HentaiError::validation(format!("zip 解压失败: {e}")))?;
+                visit(&name, buf)?;
+            }
+            Ok(())
+        }
+        "rar" => visit_rar_members(archive, wants, visit),
+        "sevenz" => visit_sevenz_members(archive, wants, visit),
+        _ => Err(HentaiError::validation("暂不支持该压缩格式 ingest".to_string())),
+    }
+}
+
 fn leaf_name(member: &str) -> &str {
     member.rsplit(['/', '\\']).next().unwrap_or(member)
 }
@@ -337,13 +406,11 @@ async fn insert_extracted_image(
 ) -> Result<(), HentaiError> {
     let max_order = image_set_images::Entity::find()
         .filter(image_set_images::Column::ImageSetId.eq(image_set_id))
-        .all(txn)
+        .order_by_desc(image_set_images::Column::SortOrder)
+        .one(txn)
         .await
         .map_err(|e| map_db_err(&e))?
-        .into_iter()
-        .map(|r| r.sort_order)
-        .max()
-        .map_or(0, |m| m.saturating_add(1));
+        .map_or(0, |r| r.sort_order.saturating_add(1));
     let (width, height) = match probe_image_file(dest) {
         Some((w, h)) => (i32::try_from(w).ok(), i32::try_from(h).ok()),
         None => (None, None),
@@ -365,14 +432,35 @@ async fn insert_extracted_image(
     Ok(())
 }
 
-async fn is_owned_by_trashed_page<C: ConnectionTrait>(db: &C, image_set_image_id: &str) -> Result<bool, HentaiError> {
-    Ok(artwork_pages::Entity::find()
-        .filter(artwork_pages::Column::ImageSetImageId.eq(image_set_image_id))
-        .filter(artwork_pages::Column::Trashed.eq(true))
-        .one(db)
-        .await
-        .map_err(|e| map_db_err(&e))?
-        .is_some())
+/// Ids already catalogued, and those owned by a trashed page (both read in chunks).
+async fn owned_state<C: ConnectionTrait>(
+    db: &C,
+    ids: &[String],
+) -> Result<(HashSet<String>, HashSet<String>), HentaiError> {
+    let mut existing = HashSet::new();
+    let mut trashed = HashSet::new();
+    for chunk in ids.chunks(CHUNK) {
+        existing.extend(
+            image_set_images::Entity::find()
+                .filter(image_set_images::Column::ImageSetImageId.is_in(chunk.to_vec()))
+                .all(db)
+                .await
+                .map_err(|e| map_db_err(&e))?
+                .into_iter()
+                .map(|r| r.image_set_image_id),
+        );
+        trashed.extend(
+            artwork_pages::Entity::find()
+                .filter(artwork_pages::Column::ImageSetImageId.is_in(chunk.to_vec()))
+                .filter(artwork_pages::Column::Trashed.eq(true))
+                .all(db)
+                .await
+                .map_err(|e| map_db_err(&e))?
+                .into_iter()
+                .map(|r| r.image_set_image_id),
+        );
+    }
+    Ok((existing, trashed))
 }
 
 async fn find_session_by_source<C: ConnectionTrait>(
@@ -453,27 +541,6 @@ fn list_archive_members(kind: &str, archive: &Path) -> Result<Vec<String>, Henta
         }
         "rar" => list_rar_member_names(archive),
         "sevenz" => list_sevenz_member_names(archive),
-        _ => Err(HentaiError::validation("暂不支持该压缩格式 ingest".to_string())),
-    }
-}
-
-fn read_archive_member(kind: &str, archive: &Path, member: &str) -> Result<Vec<u8>, HentaiError> {
-    match kind {
-        "zip" => {
-            let file = File::open(archive).map_err(|e| HentaiError::validation(format!("zip 打开失败: {e}")))?;
-            let mut zip = zip::ZipArchive::new(file)
-                .map_err(|e| HentaiError::validation(format!("zip 解析失败: {e}")))?;
-            let mut entry = zip
-                .by_name(member)
-                .map_err(|e| HentaiError::validation(format!("zip 条目读取失败: {e}")))?;
-            let mut buf = Vec::new();
-            entry
-                .read_to_end(&mut buf)
-                .map_err(|e| HentaiError::validation(format!("zip 解压失败: {e}")))?;
-            Ok(buf)
-        }
-        "rar" => read_rar_entry(archive, member),
-        "sevenz" => read_sevenz_entry(archive, member),
         _ => Err(HentaiError::validation("暂不支持该压缩格式 ingest".to_string())),
     }
 }

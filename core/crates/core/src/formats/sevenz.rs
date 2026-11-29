@@ -119,3 +119,29 @@ pub(crate) fn read_sevenz_entry(file: &Path, target_name: &str) -> Result<Vec<u8
         HentaiError::reader_invalid_content(format!("7z 内未找到条目: {target_name}"))
     })
 }
+
+/// Single pass over members: `visit` receives each wanted non-directory member with its bytes.
+pub(crate) fn visit_sevenz_members(
+    file: &Path,
+    wants: impl Fn(&str) -> bool,
+    mut visit: impl FnMut(&str, Vec<u8>) -> Result<(), HentaiError>,
+) -> Result<(), HentaiError> {
+    let mut reader = SevenZReader::open(file, Password::empty())
+        .map_err(|e| map_reader_err("7z 打开失败", e))?;
+    let mut failure = None;
+    reader
+        .for_each_entries(|entry, data| {
+            if entry.is_directory() || !wants(entry.name()) {
+                return Ok(true);
+            }
+            let mut buf = Vec::new();
+            data.read_to_end(&mut buf).map_err(sevenz_rust::Error::io)?;
+            if let Err(e) = visit(entry.name(), buf) {
+                failure = Some(e);
+                return Ok(false);
+            }
+            Ok(true)
+        })
+        .map_err(|e| map_reader_err("7z 解压失败", e))?;
+    failure.map_or(Ok(()), Err)
+}
