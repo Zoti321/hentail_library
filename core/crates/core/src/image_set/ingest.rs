@@ -132,6 +132,12 @@ pub async fn run_image_set_ingest(
                 lines.push(line(&name, "blocked_by_trash", Some(id)));
                 continue;
             }
+            if existing.is_none() && dest.exists() && file_digest(&dest)? == digest {
+                // Crash recovery: the file was written but its catalog row never committed.
+                insert_extracted_image(&txn, library_id, &set.image_set_id, &carrier, &name, &dest, &id).await?;
+                lines.push(line(&name, "already_present", Some(id)));
+                continue;
+            }
             if existing.is_some() || dest.exists() {
                 let outcome = if file_digest(&dest)? == digest {
                     "already_present"

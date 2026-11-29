@@ -471,3 +471,33 @@ fn sevenz_archive_members_are_extracted_matching_reader_pages() {
         }
     });
 }
+
+#[test]
+fn rerun_recovers_missing_catalog_row_when_extracted_file_already_matches() {
+    common::with_global_db(|| {
+        let fx = Fixture::new("ingest_recover_row.db");
+        fs::create_dir_all(fx.root.join("Target")).expect("set dir");
+        write_zip(&fx.root.join("pack.zip"), &[("a.jpg", b"AAA")]);
+        fx.sync();
+        let set = fx.set_id("Target");
+        fx.enable_mutation();
+        // Simulate a crash after the file was written but before the catalog commit.
+        fs::write(fx.root.join("Target/a.jpg"), b"AAA").expect("pre-written file");
+
+        let session = fx
+            .block(start_image_set_ingest(&fx.library_id, "pack.zip", Some(&set)))
+            .expect("start");
+        let report = fx
+            .block(run_image_set_ingest(&fx.library_id, &session.session_id))
+            .expect("run");
+        assert_eq!(outcomes(&report), vec![pair("a.jpg", "already_present")]);
+
+        let names: Vec<String> = fx
+            .block(list_image_set_images(&fx.library_id, &set))
+            .expect("images")
+            .into_iter()
+            .map(|i| i.name)
+            .collect();
+        assert_eq!(names, vec!["a.jpg".to_string()], "row recovered without duplicate");
+    });
+}
