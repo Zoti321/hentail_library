@@ -16,7 +16,7 @@ use crate::named_facet::{
 };
 
 use super::artwork::{require_artwork, text_value};
-use super::workspace::require_set;
+use super::set_access::require_set;
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct ArtworkFacetsDto {

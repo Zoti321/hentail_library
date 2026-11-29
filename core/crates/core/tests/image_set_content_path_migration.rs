@@ -8,12 +8,9 @@ use std::fs;
 use std::path::Path;
 
 use hentai_core::{
-    add_image_set_submission_members, connection, create_image_set_local_library,
-    create_image_set_submission, create_sync_handle, get_image_set_facets,
+    connection, create_image_set_local_library, create_sync_handle, get_image_set_facets,
     image_set::ids::{image_set_id, image_set_image_id},
-    init_db_at_path, is_image_set_trashed, list_artworks, list_image_set_submissions,
-    list_image_set_workspace_images, list_image_sets, set_image_set_images_excluded,
-    set_image_set_meta_locks, sync_library, trash_image_sets, update_artwork_facets,
+    init_db_at_path, is_image_set_trashed, list_artworks, list_image_sets, set_image_set_meta_locks, sync_library, trash_image_sets, update_artwork_facets,
     update_image_set_user_meta, SetImageSetMetaLocksDto, SyncScanMode, UpdateArtworkFacetsDto,
     UpdateImageSetUserMetaDto,
 };
@@ -75,7 +72,7 @@ fn write_image(path: &Path, bytes: &[u8]) {
 }
 
 #[test]
-fn rename_folder_preserves_workspace_metadata_and_submissions() {
+fn rename_folder_preserves_user_meta_facets_and_artworks() {
     common::with_global_db(|| {
         let fx = Fixture::new("rename_preserve.sqlite");
         fx.sync();
@@ -117,28 +114,6 @@ fn rename_folder_preserves_workspace_metadata_and_submissions() {
             )
             .await
             .expect("facets");
-            let images = list_image_set_workspace_images(&fx.library_id, &old_id)
-                .await
-                .expect("images");
-            let first = images.first().expect("image");
-            set_image_set_images_excluded(
-                &fx.library_id,
-                &old_id,
-                &[first.image_set_image_id.clone()],
-                true,
-            )
-            .await
-            .expect("exclude");
-            let submission = create_image_set_submission(&fx.library_id, &old_id, "Sub")
-                .await
-                .expect("submission");
-            add_image_set_submission_members(
-                &fx.library_id,
-                &submission.submission_id,
-                &[first.image_set_image_id.clone()],
-            )
-            .await
-            .expect("member");
         });
 
         let renamed = fx.root.join("renamed");
@@ -166,18 +141,18 @@ fn rename_folder_preserves_workspace_metadata_and_submissions() {
             assert!(set.name_locked);
             let facets = get_image_set_facets(&new_id).await.expect("facets");
             assert_eq!(facets.tags, ["t1"]);
-            let images = list_image_set_workspace_images(&fx.library_id, &new_id)
+            let artworks = list_artworks(&fx.library_id, &new_id)
                 .await
-                .expect("images");
-            let excluded: Vec<_> = images.iter().filter(|i| i.excluded).collect();
-            assert_eq!(excluded.len(), 1);
-            let submissions = list_image_set_submissions(&fx.library_id, &new_id)
-                .await
-                .expect("subs");
-            assert_eq!(submissions.len(), 1);
+                .expect("artworks");
             let new_first_id =
                 image_set_image_id(&fx.library_id, &format!("{new_rel}/01.jpg"), "");
-            assert!(submissions[0].member_image_ids.contains(&new_first_id));
+            assert_eq!(
+                artworks
+                    .iter()
+                    .filter(|a| a.page_image_ids.contains(&new_first_id))
+                    .count(),
+                1
+            );
         });
     });
 }

@@ -21,10 +21,9 @@ mod mutation;
 mod orchestrator;
 mod plan;
 mod query;
-mod submissions;
 mod trash;
 pub(crate) mod visibility;
-mod workspace;
+mod set_access;
 mod writer;
 
 pub use artwork::{
@@ -43,7 +42,7 @@ pub use artwork_trash::{
     trash_artwork_pages, trash_artworks,
 };
 pub use catalog::{
-    list_image_set_images, list_image_set_workspace_images, list_image_sets,
+    list_image_set_images, list_image_sets,
     list_unclassified_resources, summarize_unclassified_resources,
 };
 pub use cover::{
@@ -73,14 +72,8 @@ pub use meta::{
 pub use mutation::{copy_images_into_image_set, delete_image_set_images_on_disk};
 pub(crate) use orchestrator::sync_image_set_library;
 pub use query::fetch_image_sets_page;
-pub use submissions::{
-    add_image_set_submission_members, create_image_set_submission, delete_image_set_submission,
-    list_image_set_submissions, remove_image_set_submission_members, rename_image_set_submission,
-    reorder_image_set_submission_members, ImageSetSubmissionDto,
-};
 pub use trash::{
     count_trashed_image_sets, fetch_trashed_image_sets_page, is_image_set_trashed,
     purge_image_sets, restore_image_sets, trash_image_sets, ImageSetPurgeResultDto,
     PagedTrashedImageSetResultDto, TrashedImageSetCountsDto, TrashedImageSetDto,
 };
-pub use workspace::{reorder_image_set_images, set_image_set_images_excluded};

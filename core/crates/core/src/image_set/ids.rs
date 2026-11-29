@@ -21,18 +21,6 @@ pub fn image_set_image_id(
     ))
 }
 
-/// Opaque submission id (name may change; millis avoids collide on recreate).
-pub fn image_set_submission_id(
-    library_id: &str,
-    image_set_id: &str,
-    name: &str,
-    millis: i64,
-) -> String {
-    sha1_hex(&format!(
-        "image_set_submission:{library_id}:{image_set_id}:{millis}:{name}"
-    ))
-}
-
 /// Opaque ingest session id (one per Unclassified archive path).
 pub fn ingest_session_id(library_id: &str, source_relative_path: &str, millis: i64) -> String {
     sha1_hex(&format!("image_set_ingest:{library_id}:{source_relative_path}:{millis}"))

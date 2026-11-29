@@ -48,6 +48,7 @@ mod m20261128_000045_image_set_content_fingerprints;
 mod m20261128_000046_comic_user_collections;
 mod m20261129_000047_artworks;
 mod m20261130_000048_image_set_ingest;
+mod m20261130_000049_drop_image_set_submissions;
 
 pub struct Migrator;
 
@@ -102,6 +103,7 @@ impl MigratorTrait for Migrator {
             Box::new(m20261128_000046_comic_user_collections::Migration),
             Box::new(m20261129_000047_artworks::Migration),
             Box::new(m20261130_000048_image_set_ingest::Migration),
+            Box::new(m20261130_000049_drop_image_set_submissions::Migration),
         ]
     }
 }

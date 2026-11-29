@@ -43,7 +43,6 @@ pub const IMAGE_SET_CHILD_TABLES: &[&str] = &[
     "image_set_tags",
     "image_set_parodies",
     "image_set_characters",
-    "image_set_submissions",
     "image_set_content_fingerprints",
 ];
 
@@ -52,7 +51,6 @@ const IMAGE_SET_REKEY_VIA_REINSERT: &[&str] = &[
     "image_sets",
     "image_set_images",
     "image_set_thumbnails",
-    "image_set_submission_members",
 ];
 
 #[derive(Debug, Clone)]
@@ -285,10 +283,8 @@ async fn apply_image_set_rekey<C: ConnectionTrait>(
         rekey_image_set_child_table(db, table, from_id, to_id).await?;
     }
     for (from_image_id, to_image_id) in &image_id_map {
-        for table in ["image_set_submission_members", "artwork_pages"] {
-            rekey_reference_column(db, table, "image_set_image_id", from_image_id, to_image_id)
-                .await?;
-        }
+        rekey_reference_column(db, "artwork_pages", "image_set_image_id", from_image_id, to_image_id)
+            .await?;
     }
     rekey_reference_column(db, "unclassified_resources", "image_set_id", from_id, to_id).await?;
 
@@ -330,7 +326,6 @@ async fn reinsert_image_set_images<C: ConnectionTrait>(
             carrier_kind: Set(image.carrier_kind.clone()),
             name: Set(image.name.clone()),
             sort_order: Set(image.sort_order),
-            excluded: Set(image.excluded),
             width: Set(image.width),
             height: Set(image.height),
         };

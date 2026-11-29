@@ -170,7 +170,7 @@ async fn load_image_set_inventory_lines(
             (SELECT COUNT(*) FROM image_set_images i
                 WHERE i.image_set_id = s.image_set_id AND i.carrier_kind = 'loose') AS loose_files,
             (SELECT COUNT(*) FROM image_set_images i
-                WHERE i.image_set_id = s.image_set_id AND i.excluded = 0) AS image_pages,
+                WHERE i.image_set_id = s.image_set_id) AS image_pages,
             o.accessibility, o.observed_size
         FROM image_sets s
         JOIN libraries l ON l.library_id = s.library_id

@@ -30,7 +30,7 @@ use super::ids::{image_set_image_id, ingest_session_id};
 use super::mutation::{
     require_library, require_mutation_library, resolve_under_root, unlink_committed_files,
 };
-use super::workspace::require_set;
+use super::set_access::require_set;
 
 const CHUNK: usize = 400;
 
@@ -415,7 +415,6 @@ async fn insert_extracted_image(
         carrier_kind: Set(CarrierKind::Loose.as_str().to_string()),
         name: Set(name.to_string()),
         sort_order: Set(max_order),
-        excluded: Set(false),
         width: Set(width),
         height: Set(height),
     };

@@ -12,7 +12,7 @@ use crate::error::HentaiError;
 use super::artwork::{require_artwork, text_value};
 use super::catalog::image_set_image_from_row;
 use super::dto::ImageSetImageDto;
-use super::workspace::require_set;
+use super::set_access::require_set;
 
 /// Non-trashed pages of one Artwork in page order.
 pub async fn build_artwork_read_pages(

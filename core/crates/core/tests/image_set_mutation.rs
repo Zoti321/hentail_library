@@ -9,10 +9,9 @@ use std::io::Write;
 use std::path::Path;
 
 use hentai_core::{
-    add_image_set_submission_members, copy_images_into_image_set, create_image_set_local_library,
-    create_image_set_submission, create_sync_handle, delete_image_set_images_on_disk,
-    get_image_set_library_gates, init_db_at_path, list_image_set_images, list_image_set_submissions,
-    list_image_sets, set_image_set_resource_mutation, sync_library, HentaiErrorCode, SyncScanMode,
+    copy_images_into_image_set, create_image_set_local_library, create_sync_handle,
+    delete_image_set_images_on_disk, get_image_set_library_gates, init_db_at_path,
+    list_image_set_images, list_image_sets, set_image_set_resource_mutation, sync_library, HentaiErrorCode, SyncScanMode,
 };
 use tempfile::TempDir;
 use zip::write::SimpleFileOptions;
@@ -170,23 +169,6 @@ fn copy_in_appends_catalog_and_delete_removes_file() {
             vec!["a.jpg", "import.jpg"]
         );
 
-        let sub = fixture
-            .runtime
-            .block_on(create_image_set_submission(
-                &fixture.library_id,
-                &set_id,
-                "Keep",
-            ))
-            .expect("sub");
-        fixture
-            .runtime
-            .block_on(add_image_set_submission_members(
-                &fixture.library_id,
-                &sub.submission_id,
-                &[added[0].image_set_image_id.clone()],
-            ))
-            .expect("member");
-
         fixture
             .runtime
             .block_on(delete_image_set_images_on_disk(
@@ -204,11 +186,6 @@ fn copy_in_appends_catalog_and_delete_removes_file() {
             listed.iter().map(|i| i.name.as_str()).collect::<Vec<_>>(),
             vec!["a.jpg"]
         );
-        let subs = fixture
-            .runtime
-            .block_on(list_image_set_submissions(&fixture.library_id, &set_id))
-            .expect("subs");
-        assert!(subs[0].member_image_ids.is_empty());
     });
 }
 

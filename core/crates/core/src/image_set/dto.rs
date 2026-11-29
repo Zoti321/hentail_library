@@ -27,8 +27,6 @@ pub struct ImageSetImageDto {
     /// `loose` | `zip` | `rar` | `sevenz`.
     pub carrier_kind: String,
     pub name: String,
-    /// Catalog workspace exclude flag (browse list is always `false`).
-    pub excluded: bool,
     /// Pixel width when known (ADR-0066); `None` when never probed or probe failed.
     pub width: Option<u32>,
     /// Pixel height when known (ADR-0066); `None` when never probed or probe failed.

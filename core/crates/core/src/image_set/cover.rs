@@ -1,4 +1,4 @@
-//! Image set catalog cover: SQLite JPEG ≤512 from the default workspace first image (ADR-0067).
+//! Image set catalog cover: SQLite JPEG ≤512 from the first Image set image in user order (ADR-0067).
 
 mod queue;
 
@@ -122,7 +122,7 @@ pub async fn store_image_set_cover(
     Ok(Some(jpeg))
 }
 
-/// Drops the cached cover so the next ensure regenerates (workspace first-image change).
+/// Drops the cached cover so the next ensure regenerates (first-image change).
 pub async fn invalidate_image_set_cover(image_set_id: &str) -> Result<(), HentaiError> {
     let db = connection()?;
     ImageSetThumbnails::delete_by_id(image_set_id)

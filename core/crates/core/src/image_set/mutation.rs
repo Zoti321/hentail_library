@@ -16,7 +16,7 @@ use super::artwork_facets::prune_empty_artworks;
 use super::dimensions::probe_image_file;
 use super::dto::{CarrierKind, ImageSetImageDto};
 use super::ids::image_set_image_id;
-use super::workspace::{load_set_images, require_set};
+use super::set_access::{load_set_images, require_set};
 
 /// Copies local image files into a directory Image set's first-level folder; appends catalog order.
 pub async fn copy_images_into_image_set(
@@ -80,7 +80,6 @@ pub async fn copy_images_into_image_set(
                 carrier_kind: CarrierKind::Loose.as_str().to_string(),
                 name: file_name.clone(),
                 sort_order: next_order,
-                excluded: false,
                 width,
                 height,
             };
@@ -95,7 +94,6 @@ pub async fn copy_images_into_image_set(
                 member_path: row.member_path,
                 carrier_kind: row.carrier_kind,
                 name: row.name,
-                excluded: row.excluded,
                 width: row.width.and_then(|v| u32::try_from(v).ok()),
                 height: row.height.and_then(|v| u32::try_from(v).ok()),
             });
@@ -108,7 +106,7 @@ pub async fn copy_images_into_image_set(
     .await
 }
 
-/// Deletes loose Image set image files on disk and catalog rows (submission members cascade).
+/// Deletes loose Image set image files on disk and catalog rows (Artwork pages cascade).
 pub async fn delete_image_set_images_on_disk(
     library_id: &str,
     image_set_id: &str,

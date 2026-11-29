@@ -492,7 +492,6 @@ fn image_row(library_id: &str, set_id: &str, carrier_path: &str) -> image_set_im
         carrier_kind: CarrierKind::Loose.as_str().to_string(),
         name: name.to_string(),
         sort_order: 0,
-        excluded: false,
         width: None,
         height: None,
     }

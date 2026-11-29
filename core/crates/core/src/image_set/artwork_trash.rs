@@ -19,7 +19,7 @@ use super::dto::CarrierKind;
 use super::mutation::{
     require_mutation_library, resolve_deletable_file, unlink_committed_files,
 };
-use super::workspace::require_set;
+use super::set_access::require_set;
 
 pub async fn trash_artworks(library_id: &str, artwork_ids: &[String]) -> Result<(), HentaiError> {
     if artwork_ids.is_empty() {

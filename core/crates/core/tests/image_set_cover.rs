@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 
 use hentai_core::{
     create_image_set_local_library, create_sync_handle, find_image_set_cover, init_db_at_path,
-    invalidate_image_set_cover, list_image_set_images, list_image_sets, reorder_image_set_images,
+    invalidate_image_set_cover, list_image_set_images, list_image_sets,
     store_image_set_cover, sync_library, SyncScanMode,
 };
 use image::{ImageBuffer, Rgb};
@@ -76,7 +76,7 @@ fn write_solid_jpeg(path: &Path, r: u8, g: u8, b: u8) {
 }
 
 #[test]
-fn store_cover_from_first_workspace_image() {
+fn store_cover_from_first_image_in_user_order() {
     common::with_global_db(|| {
         let fixture = Fixture::new("image_set_cover_store.sqlite");
         write_solid_jpeg(&fixture.root.join("album/a.jpg"), 10, 20, 30);
@@ -104,67 +104,6 @@ fn store_cover_from_first_workspace_image() {
             .block_on(list_image_set_images(&fixture.library_id, &set_id))
             .expect("images");
         assert_eq!(found.source_image_set_image_id, images[0].image_set_image_id);
-    });
-}
-
-#[test]
-fn reorder_invalidates_cover_so_new_first_image_is_used() {
-    common::with_global_db(|| {
-        let fixture = Fixture::new("image_set_cover_reorder.sqlite");
-        write_solid_jpeg(&fixture.root.join("album/a.jpg"), 10, 20, 30);
-        write_solid_jpeg(&fixture.root.join("album/b.jpg"), 200, 100, 50);
-        fixture.sync();
-        let set_id = fixture.set_id("album");
-
-        let first = fixture
-            .runtime
-            .block_on(store_image_set_cover(&fixture.library_id, &set_id))
-            .expect("store")
-            .expect("jpeg");
-        let first_row = fixture
-            .runtime
-            .block_on(find_image_set_cover(&set_id))
-            .expect("find")
-            .expect("row");
-        let images = fixture
-            .runtime
-            .block_on(list_image_set_images(&fixture.library_id, &set_id))
-            .expect("images");
-        assert_eq!(images.len(), 2);
-        let reordered = vec![
-            images[1].image_set_image_id.clone(),
-            images[0].image_set_image_id.clone(),
-        ];
-        fixture
-            .runtime
-            .block_on(reorder_image_set_images(
-                &fixture.library_id,
-                &set_id,
-                &reordered,
-            ))
-            .expect("reorder");
-        assert!(fixture
-            .runtime
-            .block_on(find_image_set_cover(&set_id))
-            .expect("find after invalidate")
-            .is_none());
-
-        let second_jpeg = fixture
-            .runtime
-            .block_on(store_image_set_cover(&fixture.library_id, &set_id))
-            .expect("store again")
-            .expect("jpeg");
-        let second_row = fixture
-            .runtime
-            .block_on(find_image_set_cover(&set_id))
-            .expect("find")
-            .expect("row");
-        assert_eq!(second_row.source_image_set_image_id, reordered[0]);
-        assert_ne!(
-            second_row.source_image_set_image_id,
-            first_row.source_image_set_image_id
-        );
-        assert_ne!(second_jpeg, first);
     });
 }
 

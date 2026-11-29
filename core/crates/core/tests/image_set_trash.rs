@@ -7,9 +7,8 @@ mod common;
 use std::fs;
 use hentai_core::{
     count_trashed_image_sets, create_image_set_local_library, create_sync_handle, fetch_image_sets_page,
-    init_db_at_path, is_image_set_trashed, list_image_set_workspace_images, list_image_sets,
-    open_image_set_reader, purge_image_sets, restore_image_sets, set_image_set_images_excluded,
-    sync_library, trash_image_sets, HentaiErrorCode, ImageSetFilterDto, ImageSetGroupingDto,
+    init_db_at_path, is_image_set_trashed, list_image_sets, open_image_set_reader,
+    purge_image_sets, restore_image_sets, sync_library, trash_image_sets, HentaiErrorCode, ImageSetFilterDto, ImageSetGroupingDto,
     ImageSetSortOptionDto, PageRequestDto, SyncScanMode,
 };
 use sea_orm::{ConnectionTrait, Statement};
@@ -177,54 +176,6 @@ fn restore_returns_set_to_catalog() {
                 .block_on(is_image_set_trashed(&album_id))
                 .expect("is trashed")
         );
-    });
-}
-
-#[test]
-fn exclude_orthogonal_to_trash() {
-    common::with_global_db(|| {
-        let fixture = Fixture::new("trash_exclude.sqlite");
-        fixture.sync();
-        let album_id = fixture.set_id("album");
-        let images = fixture
-            .runtime
-            .block_on(list_image_set_workspace_images(
-                &fixture.library_id,
-                &album_id,
-            ))
-            .expect("workspace");
-        let first_id = images[0].image_set_image_id.clone();
-        fixture
-            .runtime
-            .block_on(set_image_set_images_excluded(
-                &fixture.library_id,
-                &album_id,
-                &[first_id.clone()],
-                true,
-            ))
-            .expect("exclude");
-
-        fixture
-            .runtime
-            .block_on(trash_image_sets(vec![album_id.clone()]))
-            .expect("trash");
-        fixture
-            .runtime
-            .block_on(restore_image_sets(vec![album_id.clone()]))
-            .expect("restore");
-
-        let after = fixture
-            .runtime
-            .block_on(list_image_set_workspace_images(
-                &fixture.library_id,
-                &album_id,
-            ))
-            .expect("workspace after");
-        let excluded = after
-            .iter()
-            .find(|i| i.image_set_image_id == first_id)
-            .expect("image still there");
-        assert!(excluded.excluded);
     });
 }
 

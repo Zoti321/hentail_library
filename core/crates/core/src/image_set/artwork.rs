@@ -19,7 +19,7 @@ use crate::util::millis_now;
 
 use super::artwork_facets::{delete_artworks_refreshing_cache, merge_artwork_facet_bindings};
 use super::ids;
-use super::workspace::require_set;
+use super::set_access::require_set;
 
 const MAX_ARTWORK_LINKS: usize = 50;
 

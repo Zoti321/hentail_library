@@ -18,7 +18,6 @@ pub(crate) fn image_set_image_from_row(row: image_set_images::Model) -> ImageSet
         member_path: row.member_path,
         carrier_kind: row.carrier_kind,
         name: row.name,
-        excluded: row.excluded,
         width: row.width.and_then(|v| u32::try_from(v).ok()),
         height: row.height.and_then(|v| u32::try_from(v).ok()),
     }
@@ -59,31 +58,8 @@ pub async fn list_image_sets(library_id: &str) -> Result<Vec<ImageSetDto>, Henta
         .collect())
 }
 
-/// Default workspace view: non-excluded images in user `sort_order` (ADR-0064).
+/// Image set members in user `sort_order` (ADR-0064).
 pub async fn list_image_set_images(
-    library_id: &str,
-    image_set_id: &str,
-) -> Result<Vec<ImageSetImageDto>, HentaiError> {
-    let db = connection()?;
-    let mut rows = image_set_images::Entity::find()
-        .filter(image_set_images::Column::LibraryId.eq(library_id))
-        .filter(image_set_images::Column::ImageSetId.eq(image_set_id))
-        .filter(image_set_images::Column::Excluded.eq(false))
-        .all(&db)
-        .await
-        .map_err(|e| map_db_err(&e))?;
-    sort_image_set_images(&mut rows);
-    Ok(rows
-        .into_iter()
-        .map(|mut row| {
-            row.excluded = false;
-            image_set_image_from_row(row)
-        })
-        .collect())
-}
-
-/// Manage workspace view: all members in user `sort_order` with real `excluded` flag.
-pub async fn list_image_set_workspace_images(
     library_id: &str,
     image_set_id: &str,
 ) -> Result<Vec<ImageSetImageDto>, HentaiError> {

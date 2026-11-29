@@ -10,9 +10,9 @@ use std::path::{Path, PathBuf};
 
 use hentai_core::{
     cancel_sync, connection, create_image_set_local_library, create_sync_handle, delete_library,
-    init_db_at_path, list_image_set_images, list_image_sets, list_unclassified_resources,
-    set_image_set_meta_locks, summarize_unclassified_resources, sync_library,
-    update_image_set_user_meta, HentaiError, ImageSetDto, SetImageSetMetaLocksDto, SyncHandle,
+    init_db_at_path, list_artworks, list_image_set_images, list_image_sets,
+    list_unclassified_resources, set_image_set_meta_locks, summarize_unclassified_resources, sync_library,
+    update_artwork_title, update_image_set_user_meta, HentaiError, ImageSetDto, SetImageSetMetaLocksDto, SyncHandle,
     SyncLibraryProgressDto, SyncScanMode, UpdateImageSetUserMetaDto,
 };
 use sea_orm::{ConnectionTrait, DatabaseBackend, Statement};
@@ -459,9 +459,9 @@ fn deleting_library_cascades_image_set_catalog() {
 }
 
 #[test]
-fn workspace_list_honors_user_order_and_skips_excluded() {
+fn list_image_set_images_returns_all_members_in_sort_order() {
     common::with_global_db(|| {
-        let fixture = Fixture::new("workspace_order.sqlite");
+        let fixture = Fixture::new("image_order.sqlite");
         write_file(&fixture.root.join("album/a.jpg"), b"a");
         write_file(&fixture.root.join("album/b.jpg"), b"b");
         write_file(&fixture.root.join("album/c.jpg"), b"c");
@@ -472,156 +472,94 @@ fn workspace_list_honors_user_order_and_skips_excluded() {
             .block_on(list_image_set_images(&fixture.library_id, &set.image_set_id))
             .expect("images");
         assert_eq!(
-            images
-                .iter()
-                .map(|i| i.name.as_str())
-                .collect::<Vec<_>>(),
+            images.iter().map(|i| i.name.as_str()).collect::<Vec<_>>(),
             vec!["a.jpg", "b.jpg", "c.jpg"]
-        );
-
-        fixture.runtime.block_on(async {
-            let db = connection().expect("db");
-            db.execute(Statement::from_string(
-                DatabaseBackend::Sqlite,
-                format!(
-                    "UPDATE image_set_images SET sort_order = 2 WHERE image_set_image_id = '{}';
-                     UPDATE image_set_images SET sort_order = 0 WHERE image_set_image_id = '{}';
-                     UPDATE image_set_images SET sort_order = 1, excluded = 1 WHERE image_set_image_id = '{}';",
-                    images[0].image_set_image_id,
-                    images[2].image_set_image_id,
-                    images[1].image_set_image_id,
-                ),
-            ))
-            .await
-            .expect("reorder+exclude");
-        });
-
-        let listed = fixture
-            .runtime
-            .block_on(list_image_set_images(&fixture.library_id, &set.image_set_id))
-            .expect("images");
-        assert_eq!(
-            listed
-                .iter()
-                .map(|i| i.name.as_str())
-                .collect::<Vec<_>>(),
-            vec!["c.jpg", "a.jpg"]
         );
     });
 }
 
 #[test]
-fn sync_preserves_exclude_and_appends_new_images_after_user_order() {
+fn sync_auto_catalogs_new_images_and_preserves_artwork_state() {
     common::with_global_db(|| {
-        let fixture = Fixture::new("workspace_sync.sqlite");
+        let fixture = Fixture::new("artwork_sync.sqlite");
         write_file(&fixture.root.join("album/a.jpg"), b"a");
         write_file(&fixture.root.join("album/b.jpg"), b"b");
         fixture.sync();
         let set = fixture.set("album");
         let before = fixture
             .runtime
-            .block_on(list_image_set_images(&fixture.library_id, &set.image_set_id))
-            .expect("images");
+            .block_on(list_artworks(&fixture.library_id, &set.image_set_id))
+            .expect("artworks");
         assert_eq!(before.len(), 2);
-
-        fixture.runtime.block_on(async {
-            let db = connection().expect("db");
-            db.execute(Statement::from_string(
-                DatabaseBackend::Sqlite,
-                format!(
-                    "UPDATE image_set_images SET excluded = 1 WHERE image_set_image_id = '{}';
-                     UPDATE image_set_images SET sort_order = 5 WHERE image_set_image_id = '{}';
-                     UPDATE image_set_images SET sort_order = 1 WHERE image_set_image_id = '{}';",
-                    before[0].image_set_image_id,
-                    before[1].image_set_image_id,
-                    before[0].image_set_image_id,
-                ),
-            ))
-            .await
-            .expect("mutate workspace");
-        });
+        let curated_id = before
+            .iter()
+            .find(|w| w.title == "a")
+            .expect("a artwork")
+            .artwork_id
+            .clone();
+        fixture
+            .runtime
+            .block_on(update_artwork_title(&fixture.library_id, &curated_id, "Curated"))
+            .expect("retitle");
 
         write_file(&fixture.root.join("album/c.jpg"), b"c");
         fixture.sync();
 
-        let listed = fixture
+        let after = fixture
             .runtime
-            .block_on(list_image_set_images(&fixture.library_id, &set.image_set_id))
-            .expect("images");
-        assert_eq!(
-            listed
-                .iter()
-                .map(|i| i.name.as_str())
-                .collect::<Vec<_>>(),
-            vec!["b.jpg", "c.jpg"]
-        );
-
-        fixture.runtime.block_on(async {
-            let db = connection().expect("db");
-            let rows = db
-                .query_all(Statement::from_string(
-                    DatabaseBackend::Sqlite,
-                    format!(
-                        "SELECT name, sort_order, excluded FROM image_set_images \
-                         WHERE image_set_id = '{}' ORDER BY sort_order, name",
-                        set.image_set_id
-                    ),
-                ))
-                .await
-                .expect("query");
-            let snapshot: Vec<(String, i64, i64)> = rows
-                .iter()
-                .map(|row| {
-                    (
-                        row.try_get::<String>("", "name").expect("name"),
-                        row.try_get::<i64>("", "sort_order").expect("order"),
-                        row.try_get::<i64>("", "excluded").expect("excluded"),
-                    )
-                })
-                .collect();
-            assert_eq!(
-                snapshot,
-                vec![
-                    ("a.jpg".into(), 1, 1),
-                    ("b.jpg".into(), 5, 0),
-                    ("c.jpg".into(), 6, 0),
-                ]
-            );
-        });
+            .block_on(list_artworks(&fixture.library_id, &set.image_set_id))
+            .expect("artworks");
+        let mut titles: Vec<&str> = after.iter().map(|w| w.title.as_str()).collect();
+        titles.sort_unstable();
+        assert_eq!(titles, vec!["Curated", "b", "c"]);
+        assert!(after
+            .iter()
+            .any(|w| w.artwork_id == curated_id && w.title == "Curated"));
     });
 }
 
 #[test]
-fn workspace_schema_has_submissions_and_unclassified_table() {
+fn legacy_submission_and_exclude_schema_is_dropped() {
     common::with_global_db(|| {
-        let fixture = Fixture::new("workspace_schema.sqlite");
+        let fixture = Fixture::new("legacy_schema.sqlite");
         fixture.runtime.block_on(async {
             let db = connection().expect("db");
             for table in [
                 "image_set_submissions",
                 "image_set_submission_members",
-                "unclassified_resources",
+                "image_set_carriers",
             ] {
                 let rows = db
                     .query_all(Statement::from_string(
                         DatabaseBackend::Sqlite,
-                        format!(
-                            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='{table}'"
-                        ),
+                        format!("SELECT 1 FROM sqlite_master WHERE type='table' AND name='{table}'"),
+                    ))
+                    .await
+                    .expect("master");
+                assert!(rows.is_empty(), "{table} must be dropped");
+            }
+            let columns = db
+                .query_all(Statement::from_string(
+                    DatabaseBackend::Sqlite,
+                    "SELECT name FROM pragma_table_info('image_set_images')".to_string(),
+                ))
+                .await
+                .expect("columns");
+            let names: Vec<String> = columns
+                .iter()
+                .map(|row| row.try_get::<String>("", "name").expect("name"))
+                .collect();
+            assert!(!names.iter().any(|n| n == "excluded"), "excluded must be dropped: {names:?}");
+            for table in ["unclassified_resources", "artworks", "artwork_pages"] {
+                let rows = db
+                    .query_all(Statement::from_string(
+                        DatabaseBackend::Sqlite,
+                        format!("SELECT 1 FROM sqlite_master WHERE type='table' AND name='{table}'"),
                     ))
                     .await
                     .expect("master");
                 assert!(!rows.is_empty(), "missing {table}");
             }
-            let carriers = db
-                .query_all(Statement::from_string(
-                    DatabaseBackend::Sqlite,
-                    "SELECT 1 FROM sqlite_master WHERE type='table' AND name='image_set_carriers'"
-                        .to_string(),
-                ))
-                .await
-                .expect("master");
-            assert!(carriers.is_empty(), "image_set_carriers must be dropped");
             let row = db
                 .query_one(Statement::from_string(
                     DatabaseBackend::Sqlite,
