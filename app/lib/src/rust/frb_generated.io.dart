@@ -6,6 +6,7 @@
 
 // ignore_for_file: unused_import, unused_element, unnecessary_import, duplicate_ignore, invalid_use_of_internal_member, annotate_overrides, non_constant_identifier_names, curly_braces_in_flow_control_structures, prefer_const_literals_to_create_immutables, unused_field
 
+import 'api/artwork.dart';
 import 'api/author.dart';
 import 'api/comic.dart';
 import 'api/comic_collection.dart';
@@ -127,6 +128,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   AmbiguousSampleDto dco_decode_ambiguous_sample_dto(dynamic raw);
+
+  @protected
+  ArtworkDto dco_decode_artwork_dto(dynamic raw);
+
+  @protected
+  ArtworkFacetsDto dco_decode_artwork_facets_dto(dynamic raw);
 
   @protected
   AuthorDetailFrbDto dco_decode_author_detail_frb_dto(dynamic raw);
@@ -280,6 +287,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   int dco_decode_box_autoadd_u_32(dynamic raw);
+
+  @protected
+  UpdateArtworkFacetsDto dco_decode_box_autoadd_update_artwork_facets_dto(
+    dynamic raw,
+  );
 
   @protected
   UpdateComicUserMetaFrbDto
@@ -456,6 +468,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<AmbiguousSampleDto> dco_decode_list_ambiguous_sample_dto(dynamic raw);
+
+  @protected
+  List<ArtworkDto> dco_decode_list_artwork_dto(dynamic raw);
 
   @protected
   List<AuthorFacetCountFrbDto> dco_decode_list_author_facet_count_frb_dto(
@@ -1017,6 +1032,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void dco_decode_unit(dynamic raw);
 
   @protected
+  UpdateArtworkFacetsDto dco_decode_update_artwork_facets_dto(dynamic raw);
+
+  @protected
   UpdateComicUserMetaFrbDto dco_decode_update_comic_user_meta_frb_dto(
     dynamic raw,
   );
@@ -1131,6 +1149,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   AmbiguousSampleDto sse_decode_ambiguous_sample_dto(
     SseDeserializer deserializer,
   );
+
+  @protected
+  ArtworkDto sse_decode_artwork_dto(SseDeserializer deserializer);
+
+  @protected
+  ArtworkFacetsDto sse_decode_artwork_facets_dto(SseDeserializer deserializer);
 
   @protected
   AuthorDetailFrbDto sse_decode_author_detail_frb_dto(
@@ -1336,6 +1360,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   int sse_decode_box_autoadd_u_32(SseDeserializer deserializer);
+
+  @protected
+  UpdateArtworkFacetsDto sse_decode_box_autoadd_update_artwork_facets_dto(
+    SseDeserializer deserializer,
+  );
 
   @protected
   UpdateComicUserMetaFrbDto
@@ -1574,6 +1603,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<AmbiguousSampleDto> sse_decode_list_ambiguous_sample_dto(
     SseDeserializer deserializer,
   );
+
+  @protected
+  List<ArtworkDto> sse_decode_list_artwork_dto(SseDeserializer deserializer);
 
   @protected
   List<AuthorFacetCountFrbDto> sse_decode_list_author_facet_count_frb_dto(
@@ -2275,6 +2307,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_decode_unit(SseDeserializer deserializer);
 
   @protected
+  UpdateArtworkFacetsDto sse_decode_update_artwork_facets_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   UpdateComicUserMetaFrbDto sse_decode_update_comic_user_meta_frb_dto(
     SseDeserializer deserializer,
   );
@@ -2405,6 +2442,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_ambiguous_sample_dto(
     AmbiguousSampleDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_artwork_dto(ArtworkDto self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_artwork_facets_dto(
+    ArtworkFacetsDto self,
     SseSerializer serializer,
   );
 
@@ -2659,6 +2705,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_box_autoadd_u_32(int self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_update_artwork_facets_dto(
+    UpdateArtworkFacetsDto self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_box_autoadd_update_comic_user_meta_frb_dto(
@@ -2954,6 +3006,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_list_ambiguous_sample_dto(
     List<AmbiguousSampleDto> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_artwork_dto(
+    List<ArtworkDto> self,
     SseSerializer serializer,
   );
 
@@ -3823,6 +3881,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_unit(void self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_update_artwork_facets_dto(
+    UpdateArtworkFacetsDto self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_update_comic_user_meta_frb_dto(

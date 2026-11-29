@@ -109,7 +109,8 @@ pub use home::{
     LibraryHomeStatDto,
 };
 pub use image_set::{
-    add_image_set_submission_members, backfill_artworks_for_library, copy_images_into_image_set,
+    add_image_set_submission_members, backfill_artworks_for_library, build_artwork_read_pages,
+    build_image_set_read_pages, copy_images_into_image_set,
     count_trashed_image_sets, create_artwork, create_image_set_submission,
     delete_image_set_images_on_disk, delete_image_set_submission, enqueue_image_set_covers_low,
     ensure_image_set_cover, fetch_image_sets_page, fetch_trashed_image_sets_page, find_image_set_cover,
@@ -173,8 +174,8 @@ pub use probe::{
 };
 pub use reader::{
     clear_reader_page_cache, clear_reader_sessions, close_reader, load_image_set_page_bytes,
-    load_page_bytes, load_page_list, load_reader_page, open_image_set_reader, open_reader,
-    open_reader_with, prefetch_reader_pages, session_path_and_type, writeback_after_open,
+    load_page_bytes, load_page_list, load_reader_page, open_artwork_reader, open_image_set_reader,
+    open_reader, open_reader_with, prefetch_reader_pages, session_path_and_type, writeback_after_open,
     writeback_with_access, ImageSetReaderSessionDto, ReaderPageCacheRequest, ReaderPageDto,
     ReaderPageListDto, ReaderPageRead, ReaderSessionRead,
 };

@@ -10,7 +10,9 @@ use zip::ZipArchive;
 
 use crate::error::HentaiError;
 use crate::formats::{map_archive_err, read_rar_entry, read_sevenz_entry};
-use crate::image_set::{list_image_set_images, ImageSetImageDto};
+use crate::image_set::{
+    build_artwork_read_pages, build_image_set_read_pages, ImageSetImageDto,
+};
 use crate::library::{find_library_by_id, is_image_set_catalog};
 
 /// Catalog-ordered page snapshot of one Image set Read session.
@@ -23,7 +25,7 @@ pub struct ImageSetReaderSessionDto {
     pub start_index: usize,
 }
 
-/// Opens an Image set Read session in synced catalog order.
+/// Opens an Image set Read session as Artwork order × page order (skip trash).
 pub async fn open_image_set_reader(
     library_id: &str,
     image_set_id: &str,
@@ -34,7 +36,7 @@ pub async fn open_image_set_reader(
             "图集已删除，无法阅读：{image_set_id}"
         )));
     }
-    let pages = list_image_set_images(library_id, image_set_id).await?;
+    let pages = build_image_set_read_pages(library_id, image_set_id).await?;
     if pages.is_empty() {
         return Err(HentaiError::reader_invalid_content("图集内无图片"));
     }
@@ -47,6 +49,36 @@ pub async fn open_image_set_reader(
     Ok(ImageSetReaderSessionDto {
         library_id: library_id.to_string(),
         image_set_id: image_set_id.to_string(),
+        pages,
+        start_index,
+    })
+}
+
+/// Opens a Read session constructed from one Artwork's visible pages.
+pub async fn open_artwork_reader(
+    library_id: &str,
+    artwork_id: &str,
+    start_index: usize,
+) -> Result<ImageSetReaderSessionDto, HentaiError> {
+    let pages = build_artwork_read_pages(library_id, artwork_id).await?;
+    if pages.is_empty() {
+        return Err(HentaiError::reader_invalid_content("Artwork 内无可见页面"));
+    }
+    if start_index >= pages.len() {
+        return Err(HentaiError::reader_invalid_content(format!(
+            "页索引越界: index={start_index} count={}",
+            pages.len()
+        )));
+    }
+    let image_set_id = pages[0].image_set_id.clone();
+    if crate::image_set::is_image_set_trashed(&image_set_id).await? {
+        return Err(HentaiError::validation(format!(
+            "图集已删除，无法阅读：{image_set_id}"
+        )));
+    }
+    Ok(ImageSetReaderSessionDto {
+        library_id: library_id.to_string(),
+        image_set_id,
         pages,
         start_index,
     })

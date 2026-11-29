@@ -5,6 +5,7 @@
 
 mod artwork;
 mod artwork_facets;
+mod artwork_read;
 mod artwork_trash;
 mod catalog;
 mod cover;
@@ -35,6 +36,7 @@ pub use artwork_facets::{
     get_artwork_facets, get_image_set_facet_cache, update_artwork_facets, ArtworkFacetsDto,
     UpdateArtworkFacetsDto,
 };
+pub use artwork_read::{build_artwork_read_pages, build_image_set_read_pages};
 pub use artwork_trash::{
     purge_artwork_pages, purge_artworks, restore_artwork_pages, restore_artworks,
     trash_artwork_pages, trash_artworks,

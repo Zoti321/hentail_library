@@ -8,12 +8,13 @@ use std::fs;
 use std::path::Path;
 
 use hentai_core::{
-    create_artwork, create_image_set_local_library, create_sync_handle, init_db_at_path,
-    list_artworks, list_image_set_images, list_image_sets, merge_artworks, move_artwork_pages,
-    purge_artwork_pages, purge_artworks, reorder_artwork_pages, reorder_artworks,
-    restore_artwork_pages, restore_artworks, set_image_set_resource_mutation, split_artwork,
-    sync_library, trash_artwork_pages, trash_artworks, update_artwork_links, update_artwork_title,
-    HentaiErrorCode, SyncScanMode,
+    build_artwork_read_pages, build_image_set_read_pages, create_artwork,
+    create_image_set_local_library, create_sync_handle, init_db_at_path, list_artworks,
+    list_image_set_images, list_image_sets, merge_artworks, move_artwork_pages, open_artwork_reader,
+    open_image_set_reader, purge_artwork_pages, purge_artworks, reorder_artwork_pages,
+    reorder_artworks, restore_artwork_pages, restore_artworks, set_image_set_resource_mutation,
+    split_artwork, sync_library, trash_artwork_pages, trash_artworks, update_artwork_links,
+    update_artwork_title, HentaiErrorCode, SyncScanMode,
 };
 use tempfile::TempDir;
 
@@ -523,5 +524,114 @@ fn artwork_and_page_trash_restore_purge_respect_mutation_gate() {
             .block_on(list_artworks(&fixture.library_id, &set_id))
             .expect("empty set artworks");
         assert!(listed.is_empty());
+    });
+}
+
+#[test]
+fn read_construction_single_artwork_and_whole_set_flatten() {
+    common::with_global_db(|| {
+        let fixture = Fixture::new("artwork_read.sqlite");
+        write_jpg(&fixture.root.join("album/a.jpg"), b"a");
+        write_jpg(&fixture.root.join("album/b.jpg"), b"b");
+        write_jpg(&fixture.root.join("album/c.jpg"), b"c");
+        fixture.sync();
+        let set_id = fixture.set_id("album");
+        let images = fixture
+            .runtime
+            .block_on(list_image_set_images(&fixture.library_id, &set_id))
+            .expect("images");
+        let by_name: std::collections::HashMap<&str, String> = images
+            .iter()
+            .map(|i| (i.name.as_str(), i.image_set_image_id.clone()))
+            .collect();
+        let a = by_name["a.jpg"].clone();
+        let b = by_name["b.jpg"].clone();
+        let c = by_name["c.jpg"].clone();
+        let artworks = fixture
+            .runtime
+            .block_on(list_artworks(&fixture.library_id, &set_id))
+            .expect("list");
+        let a_art = artworks
+            .iter()
+            .find(|x| x.page_image_ids == vec![a.clone()])
+            .expect("a")
+            .artwork_id
+            .clone();
+        let b_art = artworks
+            .iter()
+            .find(|x| x.page_image_ids == vec![b.clone()])
+            .expect("b")
+            .artwork_id
+            .clone();
+        let c_art = artworks
+            .iter()
+            .find(|x| x.page_image_ids == vec![c.clone()])
+            .expect("c")
+            .artwork_id
+            .clone();
+
+        fixture
+            .runtime
+            .block_on(merge_artworks(
+                &fixture.library_id,
+                &a_art,
+                &[b_art.clone()],
+            ))
+            .expect("merge");
+        fixture
+            .runtime
+            .block_on(reorder_artworks(
+                &fixture.library_id,
+                &set_id,
+                &[c_art.clone(), a_art.clone()],
+            ))
+            .expect("reorder");
+        fixture
+            .runtime
+            .block_on(trash_artwork_pages(
+                &fixture.library_id,
+                &a_art,
+                &[b.clone()],
+            ))
+            .expect("hide b");
+
+        let single = fixture
+            .runtime
+            .block_on(build_artwork_read_pages(&fixture.library_id, &a_art))
+            .expect("single");
+        assert_eq!(
+            single
+                .iter()
+                .map(|p| p.image_set_image_id.as_str())
+                .collect::<Vec<_>>(),
+            vec![a.as_str()]
+        );
+
+        let flatten = fixture
+            .runtime
+            .block_on(build_image_set_read_pages(&fixture.library_id, &set_id))
+            .expect("flatten");
+        assert_eq!(
+            flatten
+                .iter()
+                .map(|p| p.image_set_image_id.as_str())
+                .collect::<Vec<_>>(),
+            vec![c.as_str(), a.as_str()]
+        );
+
+        let session = fixture
+            .runtime
+            .block_on(open_image_set_reader(&fixture.library_id, &set_id, 1))
+            .expect("set reader");
+        assert_eq!(session.pages.len(), 2);
+        assert_eq!(session.start_index, 1);
+        assert_eq!(session.pages[1].image_set_image_id, a);
+
+        let artwork_session = fixture
+            .runtime
+            .block_on(open_artwork_reader(&fixture.library_id, &a_art, 0))
+            .expect("artwork reader");
+        assert_eq!(artwork_session.pages.len(), 1);
+        assert_eq!(artwork_session.pages[0].image_set_image_id, a);
     });
 }

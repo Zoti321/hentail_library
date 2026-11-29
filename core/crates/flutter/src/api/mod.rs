@@ -1,3 +1,4 @@
+pub mod artwork;
 pub mod author;
 pub mod comic;
 pub mod comic_collection;
@@ -25,6 +26,7 @@ pub mod sync;
 pub mod tag;
 pub mod thumbnail;
 
+pub use artwork::*;
 pub use author::*;
 pub use comic::*;
 pub use comic_collection::*;

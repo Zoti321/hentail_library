@@ -9,7 +9,7 @@ use super::dto::{
     ImageSetDto, ImageSetImageDto, UnclassifiedResourceDto, UnclassifiedResourceSummaryDto,
 };
 
-fn image_set_image_from_row(row: image_set_images::Model) -> ImageSetImageDto {
+pub(crate) fn image_set_image_from_row(row: image_set_images::Model) -> ImageSetImageDto {
     ImageSetImageDto {
         image_set_image_id: row.image_set_image_id,
         image_set_id: row.image_set_id,
