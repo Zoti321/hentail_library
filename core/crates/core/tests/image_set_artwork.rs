@@ -1066,3 +1066,83 @@ fn merge_carries_source_facet_bindings_onto_target() {
         assert_eq!(set_cache_tags(&fixture, &set_id), vec!["alpha", "beta"]);
     });
 }
+
+#[test]
+fn cover_is_first_non_trashed_page_and_chip_needs_multiple_pages() {
+    common::with_global_db(|| {
+        let fixture = Fixture::new("artwork_cover_rule.sqlite");
+        write_jpg(&fixture.root.join("album/a.jpg"), b"a");
+        write_jpg(&fixture.root.join("album/b.jpg"), b"b");
+        fixture.sync();
+        let set_id = fixture.set_id("album");
+        let images = fixture
+            .runtime
+            .block_on(list_image_set_images(&fixture.library_id, &set_id))
+            .expect("images");
+        let by_name: std::collections::HashMap<&str, String> = images
+            .iter()
+            .map(|i| (i.name.as_str(), i.image_set_image_id.clone()))
+            .collect();
+        let a = by_name["a.jpg"].clone();
+        let b = by_name["b.jpg"].clone();
+        let artworks = fixture
+            .runtime
+            .block_on(list_artworks(&fixture.library_id, &set_id))
+            .expect("list");
+        let a_art = artworks
+            .iter()
+            .find(|x| x.page_image_ids == vec![a.clone()])
+            .expect("a")
+            .artwork_id
+            .clone();
+        let b_art = artworks
+            .iter()
+            .find(|x| x.page_image_ids == vec![b.clone()])
+            .expect("b")
+            .artwork_id
+            .clone();
+        let multi = fixture
+            .runtime
+            .block_on(merge_artworks(&fixture.library_id, &a_art, &[b_art]))
+            .expect("merge");
+        assert_eq!(multi.page_image_ids, vec![a.clone(), b.clone()]);
+
+        fixture
+            .runtime
+            .block_on(trash_artwork_pages(
+                &fixture.library_id,
+                &a_art,
+                &[a.clone()],
+            ))
+            .expect("trash first page");
+        let listed = fixture
+            .runtime
+            .block_on(list_artworks(&fixture.library_id, &set_id))
+            .expect("list after trash");
+        let row = listed
+            .iter()
+            .find(|x| x.artwork_id == a_art)
+            .expect("artwork still visible");
+        assert_eq!(row.page_image_ids, vec![b.clone()], "cover moves to next non-trashed page");
+        assert_eq!(row.page_image_ids.len(), 1, "single non-trashed page: no chip");
+
+        fixture
+            .runtime
+            .block_on(restore_artwork_pages(
+                &fixture.library_id,
+                &a_art,
+                &[a.clone()],
+            ))
+            .expect("restore first page");
+        let restored = fixture
+            .runtime
+            .block_on(list_artworks(&fixture.library_id, &set_id))
+            .expect("list after restore");
+        let row = restored
+            .iter()
+            .find(|x| x.artwork_id == a_art)
+            .expect("restored artwork");
+        assert_eq!(row.page_image_ids, vec![a, b], "cover returns to first page in page order");
+        assert!(row.page_image_ids.len() > 1, "multi-page: chip eligible");
+    });
+}
