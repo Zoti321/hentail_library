@@ -13,6 +13,7 @@ class ImageSetArtworkActionsLabHost extends StatelessWidget {
       actions: imageSetArtworkActions(
         l10n: context.l10n,
         onRead: () {},
+        onEdit: () {},
         onTrash: () {},
       ),
     );

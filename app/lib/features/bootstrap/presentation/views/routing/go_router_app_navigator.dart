@@ -94,6 +94,19 @@ class GoRouterAppNavigator implements AppNavigator {
   }
 
   @override
+  void pushImageSetArtworkDetail({
+    required String libraryId,
+    required String imageSetId,
+    required String artworkId,
+  }) {
+    unawaited(
+      _router.push(
+        AppRoutes.imageSetArtworkDetail(libraryId, imageSetId, artworkId),
+      ),
+    );
+  }
+
+  @override
   void replaceComicDetail(String comicId, {bool reverse = false}) =>
       _router.pushReplacement(
         AppRoutes.comic(comicId),

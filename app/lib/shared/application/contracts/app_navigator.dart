@@ -57,6 +57,12 @@ abstract class AppNavigator {
 
   void pushImageSetDetail(String libraryId, String imageSetId);
 
+  void pushImageSetArtworkDetail({
+    required String libraryId,
+    required String imageSetId,
+    required String artworkId,
+  });
+
   /// 详情内同级切卷：替换当前详情页，保留底层栈。
   void replaceComicDetail(String comicId, {bool reverse = false});
 

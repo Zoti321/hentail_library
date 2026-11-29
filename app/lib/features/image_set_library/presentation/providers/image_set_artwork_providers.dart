@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:hentai_library/features/image_set_library/application/edit_image_set_artwork_use_case.dart';
 import 'package:hentai_library/features/image_set_library/domain/image_set_artwork.dart';
 import 'package:hentai_library/shared/presentation/providers/domain_event_revisions.dart';
 import 'package:hentai_library/shared/presentation/providers/required_provider.dart';
@@ -18,6 +19,26 @@ imageSetTrashArtworksCommandProvider = requiredProvider(
   'imageSetTrashArtworksCommandProvider',
 );
 
+final Provider<EditImageSetArtworkUseCase> imageSetEditArtworkProvider =
+    requiredProvider('imageSetEditArtworkProvider');
+
+typedef ImageSetArtworkKey = ({String libraryId, String artworkId});
+
+final imageSetArtworkFacetsProvider = FutureProvider.autoDispose
+    .family<ImageSetArtworkFacets, ImageSetArtworkKey>((
+      Ref ref,
+      ImageSetArtworkKey key,
+    ) {
+      ref.watch(
+        domainEventRevisionsProvider.select(
+          (DomainEventRevisionsState s) => s.catalogRevision,
+        ),
+      );
+      return ref
+          .watch(imageSetArtworkPortProvider)
+          .getArtworkFacets(libraryId: key.libraryId, artworkId: key.artworkId);
+    });
+
 final imageSetArtworksProvider = FutureProvider.autoDispose
     .family<List<ImageSetArtwork>, ImageSetArtworkScope>((
       Ref ref,
@@ -30,7 +51,10 @@ final imageSetArtworksProvider = FutureProvider.autoDispose
       );
       return ref
           .watch(imageSetArtworkPortProvider)
-          .listArtworks(libraryId: scope.libraryId, imageSetId: scope.imageSetId);
+          .listArtworks(
+            libraryId: scope.libraryId,
+            imageSetId: scope.imageSetId,
+          );
     });
 
 final imageSetHiddenArtworkCountProvider = FutureProvider.autoDispose

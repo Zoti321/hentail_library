@@ -22,6 +22,7 @@ abstract final class AppRoutes {
   static const String authorSegment = 'author';
   static const String imageSetSegment = 'image-sets';
   static const String imageSetReaderSegment = 'reader';
+  static const String imageSetArtworkSegment = 'artworks';
 
   /// 已退役的聚合浏览段；`/libraries/all` 永不作为真实 Library。
   static const String legacyAllSegment = 'all';
@@ -42,6 +43,7 @@ abstract final class AppRoutes {
   static const String comicDetailName = '漫画详情';
   static const String imageSetDetailName = '图集详情';
   static const String imageSetReaderName = '图集阅读';
+  static const String imageSetArtworkDetailName = '作品详情';
   static const String seriesDetailName = '系列详情';
   static const String authorDetailName = '作者详情';
   static const String readerName = '阅读页面';
@@ -54,6 +56,13 @@ abstract final class AppRoutes {
 
   static String imageSetDetail(String libraryId, String imageSetId) =>
       '${library(libraryId)}/$imageSetSegment/${Uri.encodeComponent(imageSetId)}';
+
+  static String imageSetArtworkDetail(
+    String libraryId,
+    String imageSetId,
+    String artworkId,
+  ) =>
+      '${imageSetDetail(libraryId, imageSetId)}/$imageSetArtworkSegment/${Uri.encodeComponent(artworkId)}';
 
   static String imageSetReaderLocation({
     required String libraryId,

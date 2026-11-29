@@ -12,15 +12,18 @@ class ImageSetArtworkFrbAdapter implements ImageSetArtworkPort {
   }) => guardFrb(
     () async =>
         (await artwork.listArtworksFrb(
-          libraryId: libraryId,
-          imageSetId: imageSetId,
-        )).map(
-          (artwork.ArtworkDto dto) => ImageSetArtwork(
-            artworkId: dto.artworkId,
-            title: dto.title,
-            pageImageIds: dto.pageImageIds,
-          ),
-        ).toList(),
+              libraryId: libraryId,
+              imageSetId: imageSetId,
+            ))
+            .map(
+              (artwork.ArtworkDto dto) => ImageSetArtwork(
+                artworkId: dto.artworkId,
+                title: dto.title,
+                pageImageIds: dto.pageImageIds,
+                links: dto.links,
+              ),
+            )
+            .toList(),
     fallbackMessage: '读取作品列表失败',
   );
 
@@ -44,5 +47,67 @@ class ImageSetArtworkFrbAdapter implements ImageSetArtworkPort {
     () =>
         artwork.trashArtworksFrb(libraryId: libraryId, artworkIds: artworkIds),
     fallbackMessage: '移入回收站失败',
+  );
+
+  @override
+  Future<ImageSetArtworkFacets> getArtworkFacets({
+    required String libraryId,
+    required String artworkId,
+  }) => guardFrb(() async {
+    final artwork.ArtworkFacetsDto dto = await artwork.getArtworkFacetsFrb(
+      libraryId: libraryId,
+      artworkId: artworkId,
+    );
+    return ImageSetArtworkFacets(
+      tags: dto.tags,
+      parodies: dto.parodies,
+      characters: dto.characters,
+    );
+  }, fallbackMessage: '读取作品元数据失败');
+
+  @override
+  Future<void> updateArtworkTitle({
+    required String libraryId,
+    required String artworkId,
+    required String title,
+  }) => guardFrb(
+    () => artwork.updateArtworkTitleFrb(
+      libraryId: libraryId,
+      artworkId: artworkId,
+      title: title,
+    ),
+    fallbackMessage: '保存作品标题失败',
+  );
+
+  @override
+  Future<void> updateArtworkLinks({
+    required String libraryId,
+    required String artworkId,
+    required List<String> urls,
+  }) => guardFrb(
+    () => artwork.updateArtworkLinksFrb(
+      libraryId: libraryId,
+      artworkId: artworkId,
+      urls: urls,
+    ),
+    fallbackMessage: '保存外链失败',
+  );
+
+  @override
+  Future<void> updateArtworkFacets({
+    required String libraryId,
+    required String artworkId,
+    required ImageSetArtworkFacets facets,
+  }) => guardFrb(
+    () => artwork.updateArtworkFacetsFrb(
+      libraryId: libraryId,
+      artworkId: artworkId,
+      patch: artwork.UpdateArtworkFacetsDto(
+        tags: facets.tags,
+        parodies: facets.parodies,
+        characters: facets.characters,
+      ),
+    ),
+    fallbackMessage: '保存作品标签失败',
   );
 }

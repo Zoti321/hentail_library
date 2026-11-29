@@ -5982,6 +5982,108 @@ abstract class AppLocalizations {
   /// **'作品已移入回收站'**
   String get artworkTrashedToast;
 
+  /// No description provided for @artworkEdit.
+  ///
+  /// In zh, this message translates to:
+  /// **'编辑作品'**
+  String get artworkEdit;
+
+  /// No description provided for @artworkDetailTitleLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'作品标题'**
+  String get artworkDetailTitleLabel;
+
+  /// No description provided for @artworkDetailTitleEmpty.
+  ///
+  /// In zh, this message translates to:
+  /// **'标题不能为空'**
+  String get artworkDetailTitleEmpty;
+
+  /// No description provided for @artworkDetailLinksTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'外链'**
+  String get artworkDetailLinksTitle;
+
+  /// No description provided for @artworkDetailLinksEmpty.
+  ///
+  /// In zh, this message translates to:
+  /// **'暂无外链'**
+  String get artworkDetailLinksEmpty;
+
+  /// No description provided for @artworkDetailLinkHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'https://…'**
+  String get artworkDetailLinkHint;
+
+  /// No description provided for @artworkDetailLinkInvalid.
+  ///
+  /// In zh, this message translates to:
+  /// **'链接格式无效，需以 http:// 或 https:// 开头'**
+  String get artworkDetailLinkInvalid;
+
+  /// No description provided for @artworkDetailLinkLimit.
+  ///
+  /// In zh, this message translates to:
+  /// **'外链最多 50 条'**
+  String get artworkDetailLinkLimit;
+
+  /// No description provided for @artworkDetailMoveUp.
+  ///
+  /// In zh, this message translates to:
+  /// **'上移'**
+  String get artworkDetailMoveUp;
+
+  /// No description provided for @artworkDetailMoveDown.
+  ///
+  /// In zh, this message translates to:
+  /// **'下移'**
+  String get artworkDetailMoveDown;
+
+  /// No description provided for @artworkDetailRemoveLink.
+  ///
+  /// In zh, this message translates to:
+  /// **'移除'**
+  String get artworkDetailRemoveLink;
+
+  /// No description provided for @artworkDetailPagesTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'页面'**
+  String get artworkDetailPagesTitle;
+
+  /// No description provided for @artworkDetailImageSet.
+  ///
+  /// In zh, this message translates to:
+  /// **'所属图集'**
+  String get artworkDetailImageSet;
+
+  /// No description provided for @artworkDetailFacetsTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'标签与分类'**
+  String get artworkDetailFacetsTitle;
+
+  /// No description provided for @artworkDetailNotFound.
+  ///
+  /// In zh, this message translates to:
+  /// **'作品不存在或已移入回收站'**
+  String get artworkDetailNotFound;
+
+  /// No description provided for @artworkDetailSaved.
+  ///
+  /// In zh, this message translates to:
+  /// **'已保存'**
+  String get artworkDetailSaved;
+
+  /// No description provided for @artworkDetailSave.
+  ///
+  /// In zh, this message translates to:
+  /// **'保存'**
+  String get artworkDetailSave;
+
   /// No description provided for @ingestOpenSessionsTitle.
   ///
   /// In zh, this message translates to:

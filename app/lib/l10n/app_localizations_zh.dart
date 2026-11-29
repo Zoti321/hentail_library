@@ -3384,6 +3384,57 @@ class AppLocalizationsZh extends AppLocalizations {
   String get artworkTrashedToast => '作品已移入回收站';
 
   @override
+  String get artworkEdit => '编辑作品';
+
+  @override
+  String get artworkDetailTitleLabel => '作品标题';
+
+  @override
+  String get artworkDetailTitleEmpty => '标题不能为空';
+
+  @override
+  String get artworkDetailLinksTitle => '外链';
+
+  @override
+  String get artworkDetailLinksEmpty => '暂无外链';
+
+  @override
+  String get artworkDetailLinkHint => 'https://…';
+
+  @override
+  String get artworkDetailLinkInvalid => '链接格式无效，需以 http:// 或 https:// 开头';
+
+  @override
+  String get artworkDetailLinkLimit => '外链最多 50 条';
+
+  @override
+  String get artworkDetailMoveUp => '上移';
+
+  @override
+  String get artworkDetailMoveDown => '下移';
+
+  @override
+  String get artworkDetailRemoveLink => '移除';
+
+  @override
+  String get artworkDetailPagesTitle => '页面';
+
+  @override
+  String get artworkDetailImageSet => '所属图集';
+
+  @override
+  String get artworkDetailFacetsTitle => '标签与分类';
+
+  @override
+  String get artworkDetailNotFound => '作品不存在或已移入回收站';
+
+  @override
+  String get artworkDetailSaved => '已保存';
+
+  @override
+  String get artworkDetailSave => '保存';
+
+  @override
   String get ingestOpenSessionsTitle => '未完成的导入';
 
   @override

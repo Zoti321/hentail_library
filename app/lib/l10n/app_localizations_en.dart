@@ -3555,6 +3555,58 @@ class AppLocalizationsEn extends AppLocalizations {
   String get artworkTrashedToast => 'Artwork moved to trash';
 
   @override
+  String get artworkEdit => 'Edit artwork';
+
+  @override
+  String get artworkDetailTitleLabel => 'Artwork title';
+
+  @override
+  String get artworkDetailTitleEmpty => 'Title cannot be empty';
+
+  @override
+  String get artworkDetailLinksTitle => 'Links';
+
+  @override
+  String get artworkDetailLinksEmpty => 'No links yet';
+
+  @override
+  String get artworkDetailLinkHint => 'https://…';
+
+  @override
+  String get artworkDetailLinkInvalid =>
+      'Invalid URL; it must start with http:// or https://';
+
+  @override
+  String get artworkDetailLinkLimit => 'At most 50 links';
+
+  @override
+  String get artworkDetailMoveUp => 'Move up';
+
+  @override
+  String get artworkDetailMoveDown => 'Move down';
+
+  @override
+  String get artworkDetailRemoveLink => 'Remove';
+
+  @override
+  String get artworkDetailPagesTitle => 'Pages';
+
+  @override
+  String get artworkDetailImageSet => 'Image set';
+
+  @override
+  String get artworkDetailFacetsTitle => 'Tags & categories';
+
+  @override
+  String get artworkDetailNotFound => 'Artwork not found or in trash';
+
+  @override
+  String get artworkDetailSaved => 'Saved';
+
+  @override
+  String get artworkDetailSave => 'Save';
+
+  @override
   String get ingestOpenSessionsTitle => 'Unfinished imports';
 
   @override

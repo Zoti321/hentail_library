@@ -19,6 +19,7 @@ import 'package:hentai_library/features/image_set_library/presentation/patterns/
 import 'package:hentai_library/features/image_set_library/presentation/views/image_set_row_grid_sliver.dart';
 import 'package:hentai_library/l10n/app_localizations.dart';
 import 'package:hentai_library/shared/application/errors/error_message.dart';
+import 'package:hentai_library/shared/presentation/providers/app_navigator_provider.dart';
 import 'package:hentai_library/shared/ui/widgets/feedback/app_snackbar.dart';
 import 'package:hentai_library/shared/ui/l10n/app_localizations_x.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
@@ -108,6 +109,13 @@ class _ImageSetDetailPageState extends ConsumerState<ImageSetDetailPage> {
       artworkId: artwork.artworkId,
     ),
   );
+
+  void _editArtwork(ImageSetArtwork artwork) =>
+      ref.read(appNavigatorProvider).pushImageSetArtworkDetail(
+        libraryId: widget.libraryId,
+        imageSetId: _imageSet.imageSetId,
+        artworkId: artwork.artworkId,
+      );
 
   Future<void> _trashArtwork(ImageSetArtwork artwork) async {
     final AppLocalizations l10n = context.l10n;
@@ -313,6 +321,7 @@ class _ImageSetDetailPageState extends ConsumerState<ImageSetDetailPage> {
                   actions: imageSetArtworkActions(
                     l10n: l10n,
                     onRead: () => _readArtwork(artwork),
+                    onEdit: () => _editArtwork(artwork),
                     onTrash: () => _trashArtwork(artwork),
                   ),
                 ),
@@ -323,6 +332,7 @@ class _ImageSetDetailPageState extends ConsumerState<ImageSetDetailPage> {
                       actions: imageSetArtworkActions(
                         l10n: l10n,
                         onRead: () => _readArtwork(artwork),
+                        onEdit: () => _editArtwork(artwork),
                         onTrash: () => _trashArtwork(artwork),
                       ),
                     ),

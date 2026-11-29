@@ -4,6 +4,7 @@ import 'package:animations/animations.dart';
 import 'package:hentai_library/design-system/design_system.dart';
 import 'package:hentai_library/features/bootstrap/presentation/views/routing/route_transition_pages.dart';
 import 'package:hentai_library/features/image_set_library/presentation/routing/image_set_reader_route_args.dart';
+import 'package:hentai_library/features/image_set_library/presentation/views/image_set_artwork_detail_route_page.dart';
 import 'package:hentai_library/features/image_set_library/presentation/views/image_set_detail_route_page.dart';
 import 'package:hentai_library/features/image_set_library/presentation/views/image_set_reader_route_page.dart';
 import 'package:flutter/material.dart';
@@ -114,6 +115,28 @@ final GoRouter appRouter = GoRouter(
                     );
                   },
                   routes: <RouteBase>[
+                    GoRoute(
+                      path: '${AppRoutes.imageSetArtworkSegment}/:artworkId',
+                      name: AppRoutes.imageSetArtworkDetailName,
+                      pageBuilder: (BuildContext context, GoRouterState state) {
+                        final String libraryId =
+                            state.pathParameters['libraryId'] ?? '';
+                        final String imageSetId = Uri.decodeComponent(
+                          state.pathParameters['imageSetId'] ?? '',
+                        );
+                        final String artworkId = Uri.decodeComponent(
+                          state.pathParameters['artworkId'] ?? '',
+                        );
+                        return buildCatalogDetailPage(
+                          state: state,
+                          child: ImageSetArtworkDetailRoutePage(
+                            libraryId: libraryId,
+                            imageSetId: imageSetId,
+                            artworkId: artworkId,
+                          ),
+                        );
+                      },
+                    ),
                     GoRoute(
                       path: AppRoutes.imageSetReaderSegment,
                       name: AppRoutes.imageSetReaderName,

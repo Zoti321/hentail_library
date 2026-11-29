@@ -1,0 +1,354 @@
+import 'dart:typed_data';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hentai_library/features/image_set_library/application/edit_image_set_artwork_use_case.dart';
+import 'package:hentai_library/features/image_set_library/domain/image_set.dart';
+import 'package:hentai_library/features/image_set_library/domain/image_set_artwork.dart';
+import 'package:hentai_library/features/image_set_library/domain/image_set_image.dart';
+import 'package:hentai_library/features/image_set_library/domain/image_set_named_facet_kind.dart';
+import 'package:hentai_library/features/image_set_library/domain/image_set_reader_entry.dart';
+import 'package:hentai_library/features/image_set_library/presentation/providers/image_set_artwork_providers.dart';
+import 'package:hentai_library/features/image_set_library/presentation/providers/image_set_cover_providers.dart';
+import 'package:hentai_library/features/image_set_library/presentation/providers/image_set_facet_dictionary_providers.dart';
+import 'package:hentai_library/features/image_set_library/presentation/providers/image_set_library_providers.dart';
+import 'package:hentai_library/features/image_set_library/presentation/views/image_set_artwork_detail_page.dart';
+import 'package:hentai_library/features/library_admin/public.dart';
+import 'package:hentai_library/shared/domain/events/events.dart';
+import 'package:hentai_library/shared/domain/models/enums.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
+import 'package:riverpod/misc.dart' show Override;
+
+import '../../../../support/pump_localized_app.dart';
+
+const ImageSet _alpha = ImageSet(
+  imageSetId: 'a',
+  libraryId: 'img-1',
+  relativePath: 'alpha',
+  name: 'alpha',
+  isRoot: false,
+);
+
+const ImageSetImage _image1 = ImageSetImage(
+  imageSetImageId: 'i1',
+  imageSetId: 'a',
+  libraryId: 'img-1',
+  carrierRelativePath: 'alpha/1.jpg',
+  memberPath: '',
+  carrierKind: 'loose',
+  name: '1.jpg',
+);
+
+const ImageSetImage _image2 = ImageSetImage(
+  imageSetImageId: 'i2',
+  imageSetId: 'a',
+  libraryId: 'img-1',
+  carrierRelativePath: 'alpha/2.jpg',
+  memberPath: '',
+  carrierKind: 'loose',
+  name: '2.jpg',
+);
+
+final Uint8List _png1x1 = Uint8List.fromList(<int>[
+  0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0x00, 0x00, 0x00, 0x0D, //
+  0x49, 0x48, 0x44, 0x52, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01,
+  0x08, 0x02, 0x00, 0x00, 0x00, 0x90, 0x77, 0x53, 0xDE, 0x00, 0x00, 0x00,
+  0x0C, 0x49, 0x44, 0x41, 0x54, 0x08, 0xD7, 0x63, 0xF8, 0xCF, 0xC0, 0x00,
+  0x00, 0x00, 0x03, 0x00, 0x01, 0x00, 0x05, 0xFE, 0xD4, 0xEF, 0x00, 0x00,
+  0x00, 0x00, 0x49, 0x45, 0x4E, 0x44, 0xAE, 0x42, 0x60, 0x82,
+]);
+
+/// 记录 Artwork 写入调用的内存 port。
+class _RecordingPort implements ImageSetArtworkPort {
+  final List<String> titles = <String>[];
+  final List<List<String>> linkWrites = <List<String>>[];
+  final List<ImageSetArtworkFacets> facetWrites = <ImageSetArtworkFacets>[];
+
+  @override
+  Future<void> updateArtworkTitle({
+    required String libraryId,
+    required String artworkId,
+    required String title,
+  }) async => titles.add('$artworkId:$title');
+
+  @override
+  Future<void> updateArtworkLinks({
+    required String libraryId,
+    required String artworkId,
+    required List<String> urls,
+  }) async => linkWrites.add(urls);
+
+  @override
+  Future<void> updateArtworkFacets({
+    required String libraryId,
+    required String artworkId,
+    required ImageSetArtworkFacets facets,
+  }) async => facetWrites.add(facets);
+
+  @override
+  Future<List<ImageSetArtwork>> listArtworks({
+    required String libraryId,
+    required String imageSetId,
+  }) => throw UnimplementedError();
+
+  @override
+  Future<int> countTrashedArtworks({
+    required String libraryId,
+    required String imageSetId,
+  }) => throw UnimplementedError();
+
+  @override
+  Future<void> trashArtworks({
+    required String libraryId,
+    required List<String> artworkIds,
+  }) => throw UnimplementedError();
+
+  @override
+  Future<ImageSetArtworkFacets> getArtworkFacets({
+    required String libraryId,
+    required String artworkId,
+  }) => throw UnimplementedError();
+}
+
+class _NoopPublisher implements DomainEventPublisher {
+  @override
+  void publish(DomainEvent event) {}
+}
+
+const ImageSetArtwork _work = ImageSetArtwork(
+  artworkId: 'w1',
+  title: 'Work One',
+  pageImageIds: <String>['i1', 'i2'],
+  links: <String>['https://example.com/a'],
+);
+
+List<Override> _overrides(
+  _RecordingPort port, {
+  ImageSetArtwork artwork = _work,
+  ImageSetArtworkFacets facets = const ImageSetArtworkFacets(
+    tags: <String>['tag-a'],
+  ),
+}) => <Override>[
+  libraryRevisionStateProvider.overrideWithValue(const LibraryRevisionState()),
+  imageSetArtworksProvider.overrideWith(
+    (Ref ref, ImageSetArtworkScope scope) async => <ImageSetArtwork>[artwork],
+  ),
+  imageSetImagesQueryProvider.overrideWithValue(
+    (String libraryId, String imageSetId) async => <ImageSetImage>[
+      _image1,
+      _image2,
+    ],
+  ),
+  imageSetArtworkFacetsProvider.overrideWith(
+    (Ref ref, ImageSetArtworkKey key) async => facets,
+  ),
+  imageSetFacetDictionaryProvider.overrideWith(
+    (Ref ref, ImageSetNamedFacetKind kind) async => const <String>[],
+  ),
+  imageSetEditArtworkProvider.overrideWith(
+    (Ref ref) => EditImageSetArtworkUseCase(port, _NoopPublisher()),
+  ),
+  imageSetPageBytesQueryProvider.overrideWithValue(
+    (String libraryId, ImageSetImage image) async => _png1x1,
+  ),
+  imageSetEnsureCoverQueryProvider.overrideWithValue(
+    ({
+      required String libraryId,
+      required String imageSetId,
+      required ThumbnailPriority priority,
+    }) async => _png1x1,
+  ),
+  imageSetFindCoverQueryProvider.overrideWithValue(
+    (String imageSetId) async => _png1x1,
+  ),
+  imageSetReaderEntryCommandProvider.overrideWithValue(
+    (ImageSetReaderEntry _) {},
+  ),
+];
+
+Future<void> _pump(
+  WidgetTester tester, {
+  required List<Override> overrides,
+  Size size = const Size(1200, 1000),
+}) async {
+  tester.view.physicalSize = size;
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.resetPhysicalSize);
+  addTearDown(tester.view.resetDevicePixelRatio);
+  await pumpLocalizedApp(
+    tester,
+    overrides: overrides,
+    home: const ImageSetArtworkDetailPage(
+      libraryId: 'img-1',
+      imageSet: _alpha,
+      artworkId: 'w1',
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  testWidgets(
+    'wide viewport lays out two columns with page grid on the right',
+    (WidgetTester tester) async {
+      await _pump(tester, overrides: _overrides(_RecordingPort()));
+
+      expect(find.byKey(const Key('artworkDetailRightColumn')), findsOneWidget);
+      expect(find.byKey(const Key('artworkDetailSingleColumn')), findsNothing);
+      expect(find.byKey(const Key('artworkDetailPageGrid')), findsOneWidget);
+    },
+  );
+
+  testWidgets('narrow viewport collapses to a single column', (
+    WidgetTester tester,
+  ) async {
+    await _pump(
+      tester,
+      overrides: _overrides(_RecordingPort()),
+      size: const Size(480, 900),
+    );
+
+    expect(find.byKey(const Key('artworkDetailSingleColumn')), findsOneWidget);
+    expect(find.byKey(const Key('artworkDetailRightColumn')), findsNothing);
+    expect(find.byKey(const Key('artworkDetailPageGrid')), findsOneWidget);
+  });
+
+  testWidgets('title save writes trimmed title through Artwork port', (
+    WidgetTester tester,
+  ) async {
+    final _RecordingPort port = _RecordingPort();
+    await _pump(tester, overrides: _overrides(port));
+
+    await tester.enterText(
+      find.byKey(const Key('artworkDetailTitleField')),
+      '  Renamed  ',
+    );
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('artworkDetailSaveTitle')));
+    await tester.pumpAndSettle();
+
+    expect(port.titles, <String>['w1:Renamed']);
+  });
+
+  testWidgets('empty title disables save and shows validation error', (
+    WidgetTester tester,
+  ) async {
+    final _RecordingPort port = _RecordingPort();
+    await _pump(tester, overrides: _overrides(port));
+
+    await tester.enterText(
+      find.byKey(const Key('artworkDetailTitleField')),
+      '   ',
+    );
+    await tester.pump();
+
+    expect(find.text('标题不能为空'), findsOneWidget);
+    expect(
+      tester
+          .widget<M3EButton>(find.byKey(const Key('artworkDetailSaveTitle')))
+          .onPressed,
+      isNull,
+    );
+    expect(port.titles, isEmpty);
+  });
+
+  testWidgets('invalid link URL is rejected with message and not added', (
+    WidgetTester tester,
+  ) async {
+    final _RecordingPort port = _RecordingPort();
+    await _pump(tester, overrides: _overrides(port));
+
+    await tester.enterText(
+      find.byKey(const Key('artworkDetailLinkField')),
+      'ftp://nope',
+    );
+    await tester.tap(find.byKey(const Key('artworkDetailAddLink')));
+    await tester.pump();
+
+    expect(find.text('链接格式无效，需以 http:// 或 https:// 开头'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey<String>('artworkLinkRow-1')),
+      findsNothing,
+    );
+  });
+
+  testWidgets('valid link add then save writes full ordered list', (
+    WidgetTester tester,
+  ) async {
+    final _RecordingPort port = _RecordingPort();
+    await _pump(tester, overrides: _overrides(port));
+
+    await tester.enterText(
+      find.byKey(const Key('artworkDetailLinkField')),
+      'https://example.org/b',
+    );
+    await tester.tap(find.byKey(const Key('artworkDetailAddLink')));
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('artworkDetailSaveLinks')));
+    await tester.pumpAndSettle();
+
+    expect(port.linkWrites.single, <String>[
+      'https://example.com/a',
+      'https://example.org/b',
+    ]);
+  });
+
+  testWidgets('link list at 50 blocks further adds', (
+    WidgetTester tester,
+  ) async {
+    final _RecordingPort port = _RecordingPort();
+    final ImageSetArtwork full = ImageSetArtwork(
+      artworkId: 'w1',
+      title: 'Work One',
+      pageImageIds: const <String>['i1'],
+      links: List<String>.generate(50, (int i) => 'https://example.com/$i'),
+    );
+    await _pump(tester, overrides: _overrides(port, artwork: full));
+
+    expect(
+      tester
+          .widget<M3EButton>(find.byKey(const Key('artworkDetailAddLink')))
+          .onPressed,
+      isNull,
+    );
+    expect(
+      tester
+          .widget<TextField>(find.byKey(const Key('artworkDetailLinkField')))
+          .enabled,
+      isFalse,
+    );
+  });
+
+  testWidgets('tag parody character groups render and no author entry exists', (
+    WidgetTester tester,
+  ) async {
+    await _pump(tester, overrides: _overrides(_RecordingPort()));
+
+    expect(
+      find.byKey(const ValueKey<String>('artworkFacet-tag')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey<String>('artworkFacet-parody')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey<String>('artworkFacet-character')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey<String>('artworkFacet-author')),
+      findsNothing,
+    );
+    expect(find.text('作者'), findsNothing);
+    expect(find.text('tag-a'), findsOneWidget);
+  });
+
+  testWidgets('image set entry shows parent name', (WidgetTester tester) async {
+    await _pump(tester, overrides: _overrides(_RecordingPort()));
+
+    expect(find.byKey(const Key('artworkDetailImageSetEntry')), findsOneWidget);
+    expect(find.text('alpha'), findsOneWidget);
+  });
+}

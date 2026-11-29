@@ -204,6 +204,33 @@ class _NoArtworks implements ImageSetArtworkPort {
     required String libraryId,
     required List<String> artworkIds,
   }) async {}
+
+  @override
+  Future<ImageSetArtworkFacets> getArtworkFacets({
+    required String libraryId,
+    required String artworkId,
+  }) async => ImageSetArtworkFacets.empty;
+
+  @override
+  Future<void> updateArtworkTitle({
+    required String libraryId,
+    required String artworkId,
+    required String title,
+  }) async {}
+
+  @override
+  Future<void> updateArtworkLinks({
+    required String libraryId,
+    required String artworkId,
+    required List<String> urls,
+  }) async {}
+
+  @override
+  Future<void> updateArtworkFacets({
+    required String libraryId,
+    required String artworkId,
+    required ImageSetArtworkFacets facets,
+  }) async {}
 }
 
 class _StaticArtworks extends _NoArtworks {
