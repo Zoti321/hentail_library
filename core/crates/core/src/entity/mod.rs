@@ -1,4 +1,10 @@
 pub mod app_prefs;
+pub mod artwork_characters;
+pub mod artwork_links;
+pub mod artwork_pages;
+pub mod artwork_parodies;
+pub mod artwork_tags;
+pub mod artworks;
 pub mod author_image_thumbnails;
 pub mod author_links;
 pub mod authors;
@@ -33,6 +39,12 @@ pub mod unclassified_resources;
 
 pub mod prelude {
     pub use super::app_prefs::Entity as AppPrefs;
+    pub use super::artwork_characters::Entity as ArtworkCharacters;
+    pub use super::artwork_links::Entity as ArtworkLinks;
+    pub use super::artwork_pages::Entity as ArtworkPages;
+    pub use super::artwork_parodies::Entity as ArtworkParodies;
+    pub use super::artwork_tags::Entity as ArtworkTags;
+    pub use super::artworks::Entity as Artworks;
     pub use super::author_image_thumbnails::Entity as AuthorImageThumbnails;
     pub use super::author_links::Entity as AuthorLinks;
     pub use super::authors::Entity as Authors;

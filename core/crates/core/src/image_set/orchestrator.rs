@@ -78,6 +78,7 @@ pub(crate) async fn sync_image_set_library(
     let txn = db.begin().await.map_err(|e| map_db_err(&e))?;
     let writes: Result<(), HentaiError> = async {
         apply_image_set_plan(&txn, library_id, &plan).await?;
+        super::auto_catalog_unowned_images(&txn, library_id).await?;
         record_library_sync_success_in(&txn, library_id).await?;
         Ok(())
     }

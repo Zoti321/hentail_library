@@ -3,6 +3,7 @@
 //! Sync is reached from [`crate::sync::sync_library`] via `is_image_set_catalog`; it never
 //! writes Comic or Series records.
 
+mod artwork;
 mod catalog;
 mod cover;
 mod dimensions;
@@ -22,6 +23,8 @@ pub(crate) mod visibility;
 mod workspace;
 mod writer;
 
+pub use artwork::{backfill_artworks_for_library, list_artworks, ArtworkDto};
+pub(crate) use artwork::auto_catalog_unowned_images;
 pub use catalog::{
     list_image_set_images, list_image_set_workspace_images, list_image_sets,
     list_unclassified_resources, summarize_unclassified_resources,

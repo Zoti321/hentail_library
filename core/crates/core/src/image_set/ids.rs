@@ -32,3 +32,10 @@ pub fn image_set_submission_id(
         "image_set_submission:{library_id}:{image_set_id}:{millis}:{name}"
     ))
 }
+
+/// Opaque Artwork id (title may change; millis avoids collide on recreate).
+pub fn artwork_id(library_id: &str, image_set_id: &str, seed: &str, millis: i64) -> String {
+    sha1_hex(&format!(
+        "artwork:{library_id}:{image_set_id}:{millis}:{seed}"
+    ))
+}
