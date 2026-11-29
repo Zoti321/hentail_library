@@ -5,6 +5,7 @@ import 'package:hentai_library/features/image_set_library/domain/image_set.dart'
 import 'package:hentai_library/features/image_set_library/domain/image_set_catalog_query.dart';
 import 'package:hentai_library/features/image_set_library/presentation/providers/image_set_browse_providers.dart';
 import 'package:hentai_library/features/image_set_library/presentation/views/image_set_card.dart';
+import 'package:hentai_library/features/image_set_library/presentation/views/image_set_ingest_sheet.dart';
 import 'package:hentai_library/features/image_set_library/presentation/views/image_set_cover.dart';
 import 'package:hentai_library/shared/presentation/providers/app_navigator_provider.dart';
 import 'package:hentai_library/features/image_set_library/presentation/views/image_set_library_filter_sheet.dart';
@@ -115,6 +116,23 @@ class _ImageSetLibraryPageState extends ConsumerState<ImageSetLibraryPage> {
                   context,
                   libraryId: widget.libraryId,
                 ),
+                overflowMenuEntries: <M3EMenuNode>[
+                  M3EMenuEntry(
+                    label: context.l10n.ingestTitle,
+                    leading: const Icon(Icons.archive_outlined),
+                    onPressed: () => showDialog<void>(
+                      context: context,
+                      builder: (_) => Dialog(
+                        child: Padding(
+                          padding: const EdgeInsets.all(24),
+                          child: ImageSetIngestSheet(
+                            libraryId: widget.libraryId,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
             if (busy) ...<Widget>[

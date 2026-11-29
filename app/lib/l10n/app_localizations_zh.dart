@@ -3328,4 +3328,60 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get mediaRefreshFailed => '概况更新失败，当前显示上次获取的统计。';
+
+  @override
+  String get ingestTitle => '导入压缩包';
+
+  @override
+  String get ingestPickArchive => '压缩包';
+
+  @override
+  String get ingestPickTarget => '目标图集';
+
+  @override
+  String get ingestNoArchives => '没有可导入的压缩包';
+
+  @override
+  String get ingestStart => '开始导入';
+
+  @override
+  String get ingestRun => '运行';
+
+  @override
+  String get ingestComplete => '标记完成';
+
+  @override
+  String get ingestRetireSource => '删除源压缩包';
+
+  @override
+  String get ingestRetireConfirmTitle => '删除源压缩包？';
+
+  @override
+  String ingestRetireConfirmBody(String path) {
+    return '将从磁盘删除 $path。此操作不可恢复。';
+  }
+
+  @override
+  String get ingestCompletedBadge => '已标记完成';
+
+  @override
+  String get ingestRetiredBadge => '源压缩包已删除';
+
+  @override
+  String get ingestReportEmpty => '运行结果会显示在这里';
+
+  @override
+  String get ingestOutcomeExtracted => '已导入';
+
+  @override
+  String get ingestOutcomeAlreadyPresent => '已存在';
+
+  @override
+  String get ingestOutcomeSkippedCollision => '同名冲突，已跳过';
+
+  @override
+  String get ingestOutcomeSkippedNonImage => '非图片，已跳过';
+
+  @override
+  String get ingestOutcomeBlockedByTrash => '被回收站页面占用';
 }

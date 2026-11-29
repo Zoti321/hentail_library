@@ -5885,6 +5885,114 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'概况更新失败，当前显示上次获取的统计。'**
   String get mediaRefreshFailed;
+
+  /// No description provided for @ingestTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'导入压缩包'**
+  String get ingestTitle;
+
+  /// No description provided for @ingestPickArchive.
+  ///
+  /// In zh, this message translates to:
+  /// **'压缩包'**
+  String get ingestPickArchive;
+
+  /// No description provided for @ingestPickTarget.
+  ///
+  /// In zh, this message translates to:
+  /// **'目标图集'**
+  String get ingestPickTarget;
+
+  /// No description provided for @ingestNoArchives.
+  ///
+  /// In zh, this message translates to:
+  /// **'没有可导入的压缩包'**
+  String get ingestNoArchives;
+
+  /// No description provided for @ingestStart.
+  ///
+  /// In zh, this message translates to:
+  /// **'开始导入'**
+  String get ingestStart;
+
+  /// No description provided for @ingestRun.
+  ///
+  /// In zh, this message translates to:
+  /// **'运行'**
+  String get ingestRun;
+
+  /// No description provided for @ingestComplete.
+  ///
+  /// In zh, this message translates to:
+  /// **'标记完成'**
+  String get ingestComplete;
+
+  /// No description provided for @ingestRetireSource.
+  ///
+  /// In zh, this message translates to:
+  /// **'删除源压缩包'**
+  String get ingestRetireSource;
+
+  /// No description provided for @ingestRetireConfirmTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'删除源压缩包？'**
+  String get ingestRetireConfirmTitle;
+
+  /// No description provided for @ingestRetireConfirmBody.
+  ///
+  /// In zh, this message translates to:
+  /// **'将从磁盘删除 {path}。此操作不可恢复。'**
+  String ingestRetireConfirmBody(String path);
+
+  /// No description provided for @ingestCompletedBadge.
+  ///
+  /// In zh, this message translates to:
+  /// **'已标记完成'**
+  String get ingestCompletedBadge;
+
+  /// No description provided for @ingestRetiredBadge.
+  ///
+  /// In zh, this message translates to:
+  /// **'源压缩包已删除'**
+  String get ingestRetiredBadge;
+
+  /// No description provided for @ingestReportEmpty.
+  ///
+  /// In zh, this message translates to:
+  /// **'运行结果会显示在这里'**
+  String get ingestReportEmpty;
+
+  /// No description provided for @ingestOutcomeExtracted.
+  ///
+  /// In zh, this message translates to:
+  /// **'已导入'**
+  String get ingestOutcomeExtracted;
+
+  /// No description provided for @ingestOutcomeAlreadyPresent.
+  ///
+  /// In zh, this message translates to:
+  /// **'已存在'**
+  String get ingestOutcomeAlreadyPresent;
+
+  /// No description provided for @ingestOutcomeSkippedCollision.
+  ///
+  /// In zh, this message translates to:
+  /// **'同名冲突，已跳过'**
+  String get ingestOutcomeSkippedCollision;
+
+  /// No description provided for @ingestOutcomeSkippedNonImage.
+  ///
+  /// In zh, this message translates to:
+  /// **'非图片，已跳过'**
+  String get ingestOutcomeSkippedNonImage;
+
+  /// No description provided for @ingestOutcomeBlockedByTrash.
+  ///
+  /// In zh, this message translates to:
+  /// **'被回收站页面占用'**
+  String get ingestOutcomeBlockedByTrash;
 }
 
 class _AppLocalizationsDelegate

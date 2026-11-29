@@ -3495,4 +3495,60 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get mediaRefreshFailed =>
       'Could not update the overview. Showing the last available counts.';
+
+  @override
+  String get ingestTitle => 'Import archive';
+
+  @override
+  String get ingestPickArchive => 'Archive';
+
+  @override
+  String get ingestPickTarget => 'Target image set';
+
+  @override
+  String get ingestNoArchives => 'No archives to import';
+
+  @override
+  String get ingestStart => 'Start import';
+
+  @override
+  String get ingestRun => 'Run';
+
+  @override
+  String get ingestComplete => 'Mark complete';
+
+  @override
+  String get ingestRetireSource => 'Delete source archive';
+
+  @override
+  String get ingestRetireConfirmTitle => 'Delete source archive?';
+
+  @override
+  String ingestRetireConfirmBody(String path) {
+    return 'Delete $path from disk? This cannot be undone.';
+  }
+
+  @override
+  String get ingestCompletedBadge => 'Marked complete';
+
+  @override
+  String get ingestRetiredBadge => 'Source archive deleted';
+
+  @override
+  String get ingestReportEmpty => 'Run results appear here';
+
+  @override
+  String get ingestOutcomeExtracted => 'Imported';
+
+  @override
+  String get ingestOutcomeAlreadyPresent => 'Already present';
+
+  @override
+  String get ingestOutcomeSkippedCollision => 'Name collision, skipped';
+
+  @override
+  String get ingestOutcomeSkippedNonImage => 'Not an image, skipped';
+
+  @override
+  String get ingestOutcomeBlockedByTrash => 'Blocked by trashed page';
 }

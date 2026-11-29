@@ -1782,5 +1782,30 @@
         "type": "int"
       }
     }
-  }
+  },
+  "ingestTitle": "导入压缩包",
+  "ingestPickArchive": "压缩包",
+  "ingestPickTarget": "目标图集",
+  "ingestNoArchives": "没有可导入的压缩包",
+  "ingestStart": "开始导入",
+  "ingestRun": "运行",
+  "ingestComplete": "标记完成",
+  "ingestRetireSource": "删除源压缩包",
+  "ingestRetireConfirmTitle": "删除源压缩包？",
+  "ingestRetireConfirmBody": "将从磁盘删除 {path}。此操作不可恢复。",
+  "@ingestRetireConfirmBody": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "ingestCompletedBadge": "已标记完成",
+  "ingestRetiredBadge": "源压缩包已删除",
+  "ingestReportEmpty": "运行结果会显示在这里",
+  "ingestOutcomeExtracted": "已导入",
+  "ingestOutcomeAlreadyPresent": "已存在",
+  "ingestOutcomeSkippedCollision": "同名冲突，已跳过",
+  "ingestOutcomeSkippedNonImage": "非图片，已跳过",
+  "ingestOutcomeBlockedByTrash": "被回收站页面占用"
 }

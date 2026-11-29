@@ -1767,5 +1767,30 @@
         "type": "int"
       }
     }
-  }
+  },
+  "ingestTitle": "Import archive",
+  "ingestPickArchive": "Archive",
+  "ingestPickTarget": "Target image set",
+  "ingestNoArchives": "No archives to import",
+  "ingestStart": "Start import",
+  "ingestRun": "Run",
+  "ingestComplete": "Mark complete",
+  "ingestRetireSource": "Delete source archive",
+  "ingestRetireConfirmTitle": "Delete source archive?",
+  "ingestRetireConfirmBody": "Delete {path} from disk? This cannot be undone.",
+  "@ingestRetireConfirmBody": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "ingestCompletedBadge": "Marked complete",
+  "ingestRetiredBadge": "Source archive deleted",
+  "ingestReportEmpty": "Run results appear here",
+  "ingestOutcomeExtracted": "Imported",
+  "ingestOutcomeAlreadyPresent": "Already present",
+  "ingestOutcomeSkippedCollision": "Name collision, skipped",
+  "ingestOutcomeSkippedNonImage": "Not an image, skipped",
+  "ingestOutcomeBlockedByTrash": "Blocked by trashed page"
 }
