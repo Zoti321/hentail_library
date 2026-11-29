@@ -81,6 +81,7 @@ abstract class AppNavigator {
     required String imageSetId,
     required int startIndex,
     String? imageSetImageId,
+    String? artworkId,
   });
 
   // ---- stack ----

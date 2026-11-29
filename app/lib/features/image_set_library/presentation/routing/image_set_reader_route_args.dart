@@ -8,17 +8,20 @@ class ImageSetReaderRouteArgs {
     required this.imageSetId,
     required this.startIndex,
     this.imageSetImageId,
+    this.artworkId,
   });
 
   static const String libraryIdKey = 'library_id';
   static const String imageSetIdKey = 'image_set_id';
   static const String startIndexKey = 'start_index';
   static const String imageSetImageIdKey = 'image_set_image_id';
+  static const String artworkIdKey = 'artwork_id';
 
   final String libraryId;
   final String imageSetId;
   final int startIndex;
   final String? imageSetImageId;
+  final String? artworkId;
 
   factory ImageSetReaderRouteArgs.fromEntry(ImageSetReaderEntry entry) {
     return ImageSetReaderRouteArgs(
@@ -26,6 +29,7 @@ class ImageSetReaderRouteArgs {
       imageSetId: entry.imageSetId,
       startIndex: entry.index,
       imageSetImageId: entry.imageSetImageId,
+      artworkId: entry.artworkId,
     );
   }
 
@@ -35,12 +39,14 @@ class ImageSetReaderRouteArgs {
     required Map<String, String> queryParameters,
   }) {
     final String? imageId = queryParameters[imageSetImageIdKey]?.trim();
+    final String? artwork = queryParameters[artworkIdKey]?.trim();
     final int index = int.tryParse(queryParameters[startIndexKey] ?? '') ?? 0;
     return ImageSetReaderRouteArgs(
       libraryId: libraryId,
       imageSetId: imageSetId,
       startIndex: index,
       imageSetImageId: imageId?.isEmpty ?? true ? null : imageId,
+      artworkId: artwork?.isEmpty ?? true ? null : artwork,
     );
   }
 
@@ -50,6 +56,7 @@ class ImageSetReaderRouteArgs {
       imageSetId: imageSetId,
       imageSetImageId: imageSetImageId ?? '',
       index: startIndex,
+      artworkId: artworkId,
     );
   }
 
@@ -59,6 +66,7 @@ class ImageSetReaderRouteArgs {
       imageSetId: imageSetId,
       startIndex: startIndex,
       imageSetImageId: imageSetImageId,
+      artworkId: artworkId,
     );
   }
 
@@ -69,6 +77,10 @@ class ImageSetReaderRouteArgs {
     final String? imageId = imageSetImageId?.trim();
     if (imageId != null && imageId.isNotEmpty) {
       query[imageSetImageIdKey] = imageId;
+    }
+    final String? artwork = artworkId?.trim();
+    if (artwork != null && artwork.isNotEmpty) {
+      query[artworkIdKey] = artwork;
     }
     return query;
   }

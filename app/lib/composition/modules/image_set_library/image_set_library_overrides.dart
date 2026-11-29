@@ -128,6 +128,7 @@ List<Override> imageSetLibraryOverrides() {
               imageSetId: entry.imageSetId,
               startIndex: entry.index,
               imageSetImageId: imageId.isEmpty ? null : imageId,
+              artworkId: entry.artworkId,
             );
       },
     ),

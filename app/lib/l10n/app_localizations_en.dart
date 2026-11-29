@@ -3538,6 +3538,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get imageSetFacetLess => 'Less';
 
   @override
+  String get imageSetReadAll => 'Read all';
+
+  @override
+  String get artworkReadThis => 'Read this artwork';
+
+  @override
   String get ingestOpenSessionsTitle => 'Unfinished imports';
 
   @override

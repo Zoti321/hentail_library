@@ -75,6 +75,7 @@ class _FakeImageSetReadPort implements ImageSetReadPort {
     required String libraryId,
     required String imageSetId,
     required int startIndex,
+    String? artworkId,
   }) async {
     final List<ImageSetReadPage> pages = <ImageSetReadPage>[
       for (int i = 0; i < _pages.length; i++)

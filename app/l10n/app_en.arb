@@ -1793,6 +1793,8 @@
     }
   },
   "imageSetFacetLess": "Less",
+  "imageSetReadAll": "Read all",
+  "artworkReadThis": "Read this artwork",
   "ingestOpenSessionsTitle": "Unfinished imports",
   "ingestOpenSessionsEmpty": "No unfinished imports",
   "ingestResume": "Resume",

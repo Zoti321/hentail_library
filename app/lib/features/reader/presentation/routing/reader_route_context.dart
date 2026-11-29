@@ -95,6 +95,7 @@ class ReaderRouteContext {
     required String imageSetId,
     required int startIndex,
     String? imageSetImageId,
+    String? artworkId,
   }) {
     return ReaderRouteContext(
       source: ImageSetReadSessionSource(
@@ -102,6 +103,7 @@ class ReaderRouteContext {
         imageSetId: imageSetId,
         startIndex: startIndex,
         imageSetImageId: imageSetImageId,
+        artworkId: artworkId,
       ),
       startFromFirstPage: true,
     );

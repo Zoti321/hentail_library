@@ -3367,6 +3367,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get imageSetFacetLess => '收起';
 
   @override
+  String get imageSetReadAll => '阅读全部';
+
+  @override
+  String get artworkReadThis => '阅读此作品';
+
+  @override
   String get ingestOpenSessionsTitle => '未完成的导入';
 
   @override

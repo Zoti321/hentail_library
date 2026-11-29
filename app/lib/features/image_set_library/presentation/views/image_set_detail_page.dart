@@ -4,6 +4,8 @@ import 'package:hentai_library/design-system/design_system.dart';
 import 'package:hentai_library/features/image_set_library/domain/image_set.dart';
 import 'package:hentai_library/features/image_set_library/domain/image_set_artwork.dart';
 import 'package:hentai_library/features/image_set_library/domain/image_set_library_gates.dart';
+import 'package:hentai_library/features/image_set_library/domain/image_set_reader_entry.dart';
+import 'package:hentai_library/features/image_set_library/presentation/views/image_set_artwork_actions.dart';
 import 'package:hentai_library/features/image_set_library/presentation/views/image_set_artwork_empty_state.dart';
 import 'package:hentai_library/features/image_set_library/presentation/views/image_set_artwork_tile.dart';
 import 'package:hentai_library/features/image_set_library/presentation/views/image_set_copy_images_action.dart';
@@ -82,6 +84,30 @@ class _ImageSetDetailPageState extends ConsumerState<ImageSetDetailPage> {
   ImageSetArtworkScope get _artworkScope =>
       (libraryId: widget.libraryId, imageSetId: _imageSet.imageSetId);
 
+  void _readEntry(ImageSetReaderEntry entry) =>
+      ref.read(imageSetReaderEntryCommandProvider)(entry);
+
+  /// 阅读全部：整套，标题为 Image set 名。
+  void _readAll(List<ImageSetImage> images) => _readEntry(
+    ImageSetReaderEntry(
+      libraryId: widget.libraryId,
+      imageSetId: _imageSet.imageSetId,
+      imageSetImageId: images.first.imageSetImageId,
+      index: 0,
+    ),
+  );
+
+  /// 阅读此作品：仅该 Artwork 的未回收页，标题为作品名。
+  void _readArtwork(ImageSetArtwork artwork) => _readEntry(
+    ImageSetReaderEntry(
+      libraryId: widget.libraryId,
+      imageSetId: _imageSet.imageSetId,
+      imageSetImageId: artwork.pageImageIds.first,
+      index: 0,
+      artworkId: artwork.artworkId,
+    ),
+  );
+
   Future<void> _openMetadataEdit() async {
     final ImageSetFacets facets = await ref.read(imageSetFacetsQueryProvider)(
       _imageSet.imageSetId,
@@ -108,6 +134,9 @@ class _ImageSetDetailPageState extends ConsumerState<ImageSetDetailPage> {
       imageSetImagesProvider(_imagesKey),
     );
 
+    final List<ImageSetImage> list =
+        images.asData?.value ?? const <ImageSetImage>[];
+
     return Scaffold(
       body: SafeArea(
         child: Column(
@@ -124,6 +153,15 @@ class _ImageSetDetailPageState extends ConsumerState<ImageSetDetailPage> {
                     onBack: () => Navigator.of(context).maybePop(),
                   ),
                   const Spacer(),
+                  if (list.isNotEmpty) ...<Widget>[
+                    M3EButton(
+                      key: const Key('imageSetDetailReadAll'),
+                      onPressed: () => _readAll(list),
+                      style: M3EButtonStyle.filled,
+                      label: Text(l10n.imageSetReadAll),
+                    ),
+                    SizedBox(width: theme.spacing.sm),
+                  ],
                   DetailHeaderIconButton(
                     icon: Symbols.edit,
                     tooltip: l10n.imageSetMetadataEditEnter,
@@ -240,6 +278,24 @@ class _ImageSetDetailPageState extends ConsumerState<ImageSetDetailPage> {
                 libraryId: widget.libraryId,
                 artwork: artwork,
                 cover: imageById[artwork.coverImageId],
+                onRead: () => _readArtwork(artwork),
+                onLongPress: () => showImageSetArtworkActionSheet(
+                  context: context,
+                  title: artwork.title,
+                  actions: imageSetArtworkActions(
+                    l10n: l10n,
+                    onRead: () => _readArtwork(artwork),
+                  ),
+                ),
+                onSecondaryTap: (Offset globalPosition) =>
+                    showImageSetArtworkPointerMenu(
+                      context: context,
+                      globalPosition: globalPosition,
+                      actions: imageSetArtworkActions(
+                        l10n: l10n,
+                        onRead: () => _readArtwork(artwork),
+                      ),
+                    ),
               );
             },
           ),

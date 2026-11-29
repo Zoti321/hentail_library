@@ -5952,6 +5952,18 @@ abstract class AppLocalizations {
   /// **'收起'**
   String get imageSetFacetLess;
 
+  /// No description provided for @imageSetReadAll.
+  ///
+  /// In zh, this message translates to:
+  /// **'阅读全部'**
+  String get imageSetReadAll;
+
+  /// No description provided for @artworkReadThis.
+  ///
+  /// In zh, this message translates to:
+  /// **'阅读此作品'**
+  String get artworkReadThis;
+
   /// No description provided for @ingestOpenSessionsTitle.
   ///
   /// In zh, this message translates to:

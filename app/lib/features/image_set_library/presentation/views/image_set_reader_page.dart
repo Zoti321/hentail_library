@@ -26,6 +26,7 @@ class ImageSetReaderPage extends StatelessWidget {
         imageSetId: entry.imageSetId,
         startIndex: entry.index,
         imageSetImageId: entry.imageSetImageId,
+        artworkId: entry.artworkId,
       ),
     );
   }

@@ -47,10 +47,12 @@ class ImageSetOpenedReadSession {
 
 /// Image set Read session IO seam（composition 绑定 image_set_library repository）。
 abstract class ImageSetReadPort {
+  /// [artworkId] non-null restricts pages and title to that Artwork.
   Future<ImageSetOpenedReadSession> openSession({
     required String libraryId,
     required String imageSetId,
     required int startIndex,
+    String? artworkId,
   });
 
   Future<Uint8List> loadPageBytes(ImageSetReadPage page);

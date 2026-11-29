@@ -44,6 +44,8 @@ class _FakeImageSetPort implements ImageSetReadPort {
     required String libraryId,
     required String imageSetId,
     required int startIndex,
+
+    String? artworkId,
   }) async {
     openCount += 1;
     requestedStartIndex = startIndex;

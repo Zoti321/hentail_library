@@ -148,6 +148,7 @@ class GoRouterAppNavigator implements AppNavigator {
     required String imageSetId,
     required int startIndex,
     String? imageSetImageId,
+    String? artworkId,
   }) {
     unawaited(
       _router.push(
@@ -159,6 +160,7 @@ class GoRouterAppNavigator implements AppNavigator {
             imageSetId: imageSetId,
             startIndex: startIndex,
             imageSetImageId: imageSetImageId,
+            artworkId: artworkId,
           ).toQueryParameters(),
         ),
       ),

@@ -92,6 +92,7 @@ class _StubImageSetReadPort implements ImageSetReadPort {
     required String libraryId,
     required String imageSetId,
     required int startIndex,
+    String? artworkId,
   }) async {
     throw StateError('unused');
   }

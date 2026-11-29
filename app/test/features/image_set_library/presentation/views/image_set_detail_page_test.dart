@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -8,6 +9,7 @@ import 'package:hentai_library/features/image_set_library/domain/image_set_libra
 import 'package:hentai_library/features/image_set_library/domain/image_set_facets.dart';
 import 'package:hentai_library/features/image_set_library/domain/image_set_image.dart';
 import 'package:hentai_library/features/image_set_library/domain/image_set_artwork.dart';
+import 'package:hentai_library/features/image_set_library/domain/image_set_reader_entry.dart';
 import 'package:hentai_library/features/image_set_library/presentation/providers/image_set_cover_providers.dart';
 import 'package:hentai_library/features/image_set_library/presentation/providers/image_set_artwork_providers.dart';
 import 'package:hentai_library/features/image_set_library/presentation/providers/image_set_library_providers.dart';
@@ -131,6 +133,7 @@ final Uint8List _png1x1 = Uint8List.fromList(<int>[
 ]);
 
 class _Probe {
+  final List<ImageSetReaderEntry> entries = <ImageSetReaderEntry>[];
   String? lastFacetsImageSetId;
   ImageSetLibraryGates gates = const ImageSetLibraryGates(
     resourceMutation: false,
@@ -172,6 +175,7 @@ List<Override> _overrides(
     imageSetFindCoverQueryProvider.overrideWithValue(
       (String imageSetId) async => _png1x1,
     ),
+    imageSetReaderEntryCommandProvider.overrideWithValue(probe.entries.add),
     imageSetFacetsQueryProvider.overrideWithValue((String imageSetId) async {
       probe.lastFacetsImageSetId = imageSetId;
       return facets;
@@ -412,5 +416,105 @@ void main() {
 
     expect(find.text('t8'), findsOneWidget);
     expect(find.text('收起'), findsOneWidget);
+  });
+
+  const ImageSetArtwork work = ImageSetArtwork(
+    artworkId: 'w1',
+    title: 'Work One',
+    pageImageIds: <String>['i1'],
+  );
+
+  testWidgets('阅读全部 opens whole set from first image, no artwork scope', (
+    WidgetTester tester,
+  ) async {
+    final _Probe probe = _Probe();
+    await _pumpDetail(
+      tester,
+      overrides: _overrides(
+        probe,
+        browseImages: <ImageSetImage>[_image1, _image2],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('imageSetDetailReadAll')));
+    await tester.pump();
+
+    expect(probe.entries.single.imageSetId, 'a');
+    expect(probe.entries.single.imageSetImageId, 'i1');
+    expect(probe.entries.single.index, 0);
+    expect(probe.entries.single.artworkId, isNull);
+  });
+
+  testWidgets(
+    'tapping an artwork reads only that artwork with its title scope',
+    (WidgetTester tester) async {
+      final _Probe probe = _Probe();
+      await _pumpDetail(
+        tester,
+        overrides: _overrides(
+          probe,
+          browseImages: <ImageSetImage>[_image1],
+          artworks: const <ImageSetArtwork>[work],
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const ValueKey<String>('w1')));
+      await tester.pump();
+
+      expect(probe.entries.single.artworkId, 'w1');
+      expect(probe.entries.single.imageSetImageId, 'i1');
+    },
+  );
+
+  testWidgets(
+    'desktop secondary tap shows artwork pointer menu with same action',
+    (WidgetTester tester) async {
+      final _Probe probe = _Probe();
+      await _pumpDetail(
+        tester,
+        overrides: _overrides(
+          probe,
+          browseImages: <ImageSetImage>[_image1],
+          artworks: const <ImageSetArtwork>[work],
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(
+        find.byKey(const ValueKey<String>('w1')),
+        buttons: kSecondaryButton,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('阅读此作品'));
+      await tester.pumpAndSettle();
+
+      expect(probe.entries.single.artworkId, 'w1');
+    },
+  );
+
+  testWidgets('mobile long press shows artwork bottom sheet with same action', (
+    WidgetTester tester,
+  ) async {
+    final _Probe probe = _Probe();
+    await _pumpDetail(
+      tester,
+      overrides: _overrides(
+        probe,
+        browseImages: <ImageSetImage>[_image1],
+        artworks: const <ImageSetArtwork>[work],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.longPress(find.byKey(const ValueKey<String>('w1')));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.byKey(const ValueKey<String>('imageSetArtworkAction-阅读此作品')),
+    );
+    await tester.pumpAndSettle();
+
+    expect(probe.entries.single.artworkId, 'w1');
   });
 }

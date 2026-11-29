@@ -5,6 +5,7 @@ class ImageSetReaderEntry {
     required this.imageSetId,
     required this.imageSetImageId,
     required this.index,
+    this.artworkId,
   });
 
   final String libraryId;
@@ -13,4 +14,7 @@ class ImageSetReaderEntry {
 
   /// 在所属 Image set 中的顺序位置（从 0 开始）。
   final int index;
+
+  /// Artwork 范围阅读（仅该 Artwork 的未回收页，标题为作品名）；null 为整套阅读。
+  final String? artworkId;
 }

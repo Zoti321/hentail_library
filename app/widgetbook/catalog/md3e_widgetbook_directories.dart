@@ -22,6 +22,7 @@ import 'package:hentai_library/features/comic_trash/presentation/views/trash/tra
 
 import '../hosts/md3e_history_browse_page_lab_host.dart';
 import '../preview/md3e_history_browse_page_preview_data.dart';
+import '../hosts/md3e_image_set_artwork_actions_lab_host.dart';
 import '../hosts/md3e_image_set_detail_page_lab_host.dart';
 import '../hosts/md3e_image_set_library_page_lab_host.dart';
 import '../hosts/md3e_comic_collection_lab_host.dart';
@@ -612,6 +613,17 @@ List<WidgetbookNode> buildMd3eWidgetbookDirectories() {
                       artworks: <ImageSetArtwork>[],
                       hiddenArtworks: 3,
                     ),
+                  ),
+                ),
+              ],
+            ),
+            WidgetbookComponent(
+              name: 'ImageSetArtworkActions',
+              useCases: <WidgetbookUseCase>[
+                WidgetbookUseCase(
+                  name: 'Action panel',
+                  builder: (BuildContext context) => const Md3eWidgetbookScope(
+                    child: ImageSetArtworkActionsLabHost(),
                   ),
                 ),
               ],

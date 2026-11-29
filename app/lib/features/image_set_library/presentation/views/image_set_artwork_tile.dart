@@ -15,6 +15,9 @@ class ImageSetArtworkTile extends ConsumerWidget {
     required this.libraryId,
     required this.artwork,
     required this.cover,
+    required this.onRead,
+    required this.onLongPress,
+    required this.onSecondaryTap,
   });
 
   final String libraryId;
@@ -22,6 +25,15 @@ class ImageSetArtworkTile extends ConsumerWidget {
 
   /// Catalog row for [ImageSetArtwork.coverImageId]; null while images are unresolved.
   final ImageSetImage? cover;
+
+  /// 点击：阅读此作品。
+  final VoidCallback onRead;
+
+  /// 移动端长按：底部动作面板。
+  final VoidCallback onLongPress;
+
+  /// 桌面右键：上下文菜单（全局坐标）。
+  final ValueChanged<Offset> onSecondaryTap;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -70,7 +82,7 @@ class ImageSetArtworkTile extends ConsumerWidget {
                 ),
               );
 
-    return Column(
+    final Widget card = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         Stack(
@@ -112,6 +124,14 @@ class ImageSetArtworkTile extends ConsumerWidget {
           ),
         ),
       ],
+    );
+
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onRead,
+      onLongPress: onLongPress,
+      onSecondaryTapUp: (TapUpDetails d) => onSecondaryTap(d.globalPosition),
+      child: card,
     );
   }
 }

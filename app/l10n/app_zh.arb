@@ -1808,6 +1808,8 @@
     }
   },
   "imageSetFacetLess": "收起",
+  "imageSetReadAll": "阅读全部",
+  "artworkReadThis": "阅读此作品",
   "ingestOpenSessionsTitle": "未完成的导入",
   "ingestOpenSessionsEmpty": "没有未完成的导入",
   "ingestResume": "恢复",

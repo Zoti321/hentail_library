@@ -49,6 +49,8 @@ class _CatalogPort implements ImageSetReadPort {
     required String libraryId,
     required String imageSetId,
     required int startIndex,
+
+    String? artworkId,
   }) async => ImageSetOpenedReadSession(
     libraryId: libraryId,
     imageSetId: imageSetId,

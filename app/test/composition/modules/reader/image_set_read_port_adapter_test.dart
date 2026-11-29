@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:hentai_library/composition/modules/reader/image_set_read_port_adapter.dart';
 import 'package:hentai_library/features/image_set_library/domain/image_set.dart';
+import 'package:hentai_library/features/image_set_library/domain/image_set_artwork.dart';
 import 'package:hentai_library/features/image_set_library/domain/image_set_catalog_query.dart';
 import 'package:hentai_library/features/image_set_library/domain/image_set_facets.dart';
 import 'package:hentai_library/features/image_set_library/domain/image_set_facets_patch.dart';
@@ -126,6 +127,7 @@ void main() {
     );
     final ImageSetReadPortAdapter adapter = ImageSetReadPortAdapter(
       _Repo(sets: <ImageSet>[set], pages: <ImageSetImage>[page]),
+      const _NoArtworks(),
     );
 
     final session = await adapter.openSession(
@@ -137,4 +139,75 @@ void main() {
     expect(session.title, 'Night Gallery');
     expect(session.pages.single.name, '1.png');
   });
+
+  test('artwork scope keeps Artwork page order and titles by artwork', () async {
+    const ImageSet set = ImageSet(
+      imageSetId: 'a',
+      libraryId: 'lib',
+      relativePath: 'a',
+      name: 'Night Gallery',
+      isRoot: false,
+    );
+    ImageSetImage page(String id) => ImageSetImage(
+      imageSetImageId: id,
+      imageSetId: 'a',
+      libraryId: 'lib',
+      carrierRelativePath: '$id.png',
+      memberPath: '',
+      carrierKind: 'loose',
+      name: '$id.png',
+    );
+    final ImageSetReadPortAdapter adapter = ImageSetReadPortAdapter(
+      _Repo(
+        sets: <ImageSet>[set],
+        pages: <ImageSetImage>[page('p1'), page('p2'), page('p3')],
+      ),
+      const _StaticArtworks(<ImageSetArtwork>[
+        ImageSetArtwork(
+          artworkId: 'w',
+          title: 'Work W',
+          pageImageIds: <String>['p3', 'p1'],
+        ),
+      ]),
+    );
+
+    final session = await adapter.openSession(
+      libraryId: 'lib',
+      imageSetId: 'a',
+      startIndex: 0,
+      artworkId: 'w',
+    );
+
+    expect(session.title, 'Work W');
+    expect(session.pages.map((p) => p.imageSetImageId), <String>['p3', 'p1']);
+    expect(session.startIndex, 0);
+  });
+}
+
+class _NoArtworks implements ImageSetArtworkPort {
+  const _NoArtworks();
+
+  @override
+  Future<List<ImageSetArtwork>> listArtworks({
+    required String libraryId,
+    required String imageSetId,
+  }) async => const <ImageSetArtwork>[];
+
+  @override
+  Future<int> countTrashedArtworks({
+    required String libraryId,
+    required String imageSetId,
+  }) async => 0;
+}
+
+class _StaticArtworks extends _NoArtworks {
+  const _StaticArtworks(this._artworks);
+
+  final List<ImageSetArtwork> _artworks;
+
+  @override
+  Future<List<ImageSetArtwork>> listArtworks({
+    required String libraryId,
+    required String imageSetId,
+  }) async => _artworks;
 }
