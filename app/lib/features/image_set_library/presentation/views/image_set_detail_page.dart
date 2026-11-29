@@ -17,6 +17,7 @@ import 'package:hentai_library/features/image_set_library/presentation/providers
 import 'package:hentai_library/features/image_set_library/presentation/views/image_set_detail_header.dart';
 import 'package:hentai_library/features/image_set_library/presentation/patterns/metadata_edit/image_set_metadata_edit_present.dart';
 import 'package:hentai_library/features/image_set_library/presentation/views/image_set_row_grid_sliver.dart';
+import 'package:hentai_library/features/image_set_library/presentation/views/image_set_trash_section.dart';
 import 'package:hentai_library/l10n/app_localizations.dart';
 import 'package:hentai_library/shared/application/errors/error_message.dart';
 import 'package:hentai_library/shared/presentation/providers/app_navigator_provider.dart';
@@ -470,6 +471,12 @@ class _ImageSetDetailPageState extends ConsumerState<ImageSetDetailPage> {
                 ImageSetDetailMutationSection(
                   libraryId: widget.libraryId,
                   imageSet: _imageSet,
+                ),
+                SizedBox(height: theme.spacing.sm),
+                ImageSetTrashSection(
+                  libraryId: widget.libraryId,
+                  imageSetId: _imageSet.imageSetId,
+                  canPurge: _canCopyIn,
                 ),
               ],
             ),

@@ -6048,6 +6048,72 @@ abstract class AppLocalizations {
   /// **'作品已合并'**
   String get artworkMergedToast;
 
+  /// No description provided for @imageSetTrashSectionTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'回收站'**
+  String get imageSetTrashSectionTitle;
+
+  /// No description provided for @imageSetTrashArtworkTrashed.
+  ///
+  /// In zh, this message translates to:
+  /// **'作品在回收站中'**
+  String get imageSetTrashArtworkTrashed;
+
+  /// No description provided for @imageSetTrashPagesCount.
+  ///
+  /// In zh, this message translates to:
+  /// **'回收站中 {count} 页'**
+  String imageSetTrashPagesCount(int count);
+
+  /// No description provided for @imageSetTrashRestore.
+  ///
+  /// In zh, this message translates to:
+  /// **'恢复'**
+  String get imageSetTrashRestore;
+
+  /// No description provided for @imageSetTrashPurge.
+  ///
+  /// In zh, this message translates to:
+  /// **'彻底删除'**
+  String get imageSetTrashPurge;
+
+  /// No description provided for @imageSetTrashPurgeConfirmTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'彻底删除？'**
+  String get imageSetTrashPurgeConfirmTitle;
+
+  /// No description provided for @imageSetTrashPurgeConfirmContent.
+  ///
+  /// In zh, this message translates to:
+  /// **'将永久删除 {count} 页及其磁盘文件，此操作不可撤销。'**
+  String imageSetTrashPurgeConfirmContent(int count);
+
+  /// No description provided for @imageSetTrashPurgeDisabled.
+  ///
+  /// In zh, this message translates to:
+  /// **'资源变更已关闭，无法彻底删除（会删除磁盘文件）。请在库设置中开启「允许资源变更」。'**
+  String get imageSetTrashPurgeDisabled;
+
+  /// No description provided for @imageSetTrashRestoredToast.
+  ///
+  /// In zh, this message translates to:
+  /// **'已恢复'**
+  String get imageSetTrashRestoredToast;
+
+  /// No description provided for @imageSetTrashPurgedToast.
+  ///
+  /// In zh, this message translates to:
+  /// **'已永久删除'**
+  String get imageSetTrashPurgedToast;
+
+  /// No description provided for @imageSetTrashEmpty.
+  ///
+  /// In zh, this message translates to:
+  /// **'回收站是空的'**
+  String get imageSetTrashEmpty;
+
   /// No description provided for @artworkSplitToNew.
   ///
   /// In zh, this message translates to:

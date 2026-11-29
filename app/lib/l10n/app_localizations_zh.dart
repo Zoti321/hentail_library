@@ -3425,6 +3425,44 @@ class AppLocalizationsZh extends AppLocalizations {
   String get artworkMergedToast => '作品已合并';
 
   @override
+  String get imageSetTrashSectionTitle => '回收站';
+
+  @override
+  String get imageSetTrashArtworkTrashed => '作品在回收站中';
+
+  @override
+  String imageSetTrashPagesCount(int count) {
+    return '回收站中 $count 页';
+  }
+
+  @override
+  String get imageSetTrashRestore => '恢复';
+
+  @override
+  String get imageSetTrashPurge => '彻底删除';
+
+  @override
+  String get imageSetTrashPurgeConfirmTitle => '彻底删除？';
+
+  @override
+  String imageSetTrashPurgeConfirmContent(int count) {
+    return '将永久删除 $count 页及其磁盘文件，此操作不可撤销。';
+  }
+
+  @override
+  String get imageSetTrashPurgeDisabled =>
+      '资源变更已关闭，无法彻底删除（会删除磁盘文件）。请在库设置中开启「允许资源变更」。';
+
+  @override
+  String get imageSetTrashRestoredToast => '已恢复';
+
+  @override
+  String get imageSetTrashPurgedToast => '已永久删除';
+
+  @override
+  String get imageSetTrashEmpty => '回收站是空的';
+
+  @override
   String get artworkSplitToNew => '拆分为新作品';
 
   @override

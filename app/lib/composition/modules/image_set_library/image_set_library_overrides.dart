@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hentai_library/features/image_set_library/application/edit_image_set_artwork_use_case.dart';
 import 'package:hentai_library/features/image_set_library/application/load_image_set_catalog_page_use_case.dart';
+import 'package:hentai_library/features/image_set_library/application/manage_trashed_image_set_artworks_use_case.dart';
 import 'package:hentai_library/features/image_set_library/application/merge_image_set_artworks_use_case.dart';
 import 'package:hentai_library/features/image_set_library/application/reorganize_image_set_artwork_use_case.dart';
 import 'package:hentai_library/features/image_set_library/application/load_image_set_facets_use_case.dart';
@@ -76,6 +77,12 @@ List<Override> imageSetLibraryOverrides() {
         ref.read(imageSetArtworkPortProvider),
         ref.read(domainEventBusProvider),
       ).call,
+    ),
+    imageSetManageTrashedArtworksProvider.overrideWith(
+      (Ref ref) => ManageTrashedImageSetArtworksUseCase(
+        ref.read(imageSetArtworkPortProvider),
+        ref.read(domainEventBusProvider),
+      ),
     ),
     imageSetReorganizeArtworkProvider.overrideWith(
       (Ref ref) => ReorganizeImageSetArtworkUseCase(

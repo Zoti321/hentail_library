@@ -3596,6 +3596,44 @@ class AppLocalizationsEn extends AppLocalizations {
   String get artworkMergedToast => 'Artworks merged';
 
   @override
+  String get imageSetTrashSectionTitle => 'Trash';
+
+  @override
+  String get imageSetTrashArtworkTrashed => 'Artwork in trash';
+
+  @override
+  String imageSetTrashPagesCount(int count) {
+    return '$count pages in trash';
+  }
+
+  @override
+  String get imageSetTrashRestore => 'Restore';
+
+  @override
+  String get imageSetTrashPurge => 'Delete permanently';
+
+  @override
+  String get imageSetTrashPurgeConfirmTitle => 'Delete permanently?';
+
+  @override
+  String imageSetTrashPurgeConfirmContent(int count) {
+    return 'Permanently delete $count pages and their files on disk. This cannot be undone.';
+  }
+
+  @override
+  String get imageSetTrashPurgeDisabled =>
+      'Resource mutation is off, so permanent deletion (which removes files on disk) is unavailable. Enable \"Allow resource mutation\" in library settings.';
+
+  @override
+  String get imageSetTrashRestoredToast => 'Restored';
+
+  @override
+  String get imageSetTrashPurgedToast => 'Permanently deleted';
+
+  @override
+  String get imageSetTrashEmpty => 'Trash is empty';
+
+  @override
   String get artworkSplitToNew => 'Split to new artwork';
 
   @override

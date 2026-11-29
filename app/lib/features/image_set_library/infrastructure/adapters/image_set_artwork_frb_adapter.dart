@@ -50,6 +50,78 @@ class ImageSetArtworkFrbAdapter implements ImageSetArtworkPort {
   );
 
   @override
+  Future<List<TrashedArtworkEntry>> listTrashedArtworks({
+    required String libraryId,
+    required String imageSetId,
+  }) => guardFrb(
+    () async =>
+        (await artwork.listTrashedArtworkEntriesFrb(
+              libraryId: libraryId,
+              imageSetId: imageSetId,
+            ))
+            .map(
+              (artwork.TrashedArtworkEntryDto dto) => TrashedArtworkEntry(
+                artworkId: dto.artworkId,
+                title: dto.title,
+                artworkTrashed: dto.artworkTrashed,
+                trashedPageImageIds: dto.trashedPageImageIds,
+              ),
+            )
+            .toList(),
+    fallbackMessage: '读取回收站作品失败',
+  );
+
+  @override
+  Future<void> restoreArtworks({
+    required String libraryId,
+    required List<String> artworkIds,
+  }) => guardFrb(
+    () => artwork.restoreArtworksFrb(
+      libraryId: libraryId,
+      artworkIds: artworkIds,
+    ),
+    fallbackMessage: '恢复作品失败',
+  );
+
+  @override
+  Future<void> purgeArtworks({
+    required String libraryId,
+    required List<String> artworkIds,
+  }) => guardFrb(
+    () =>
+        artwork.purgeArtworksFrb(libraryId: libraryId, artworkIds: artworkIds),
+    fallbackMessage: '彻底删除作品失败',
+  );
+
+  @override
+  Future<void> restoreArtworkPages({
+    required String libraryId,
+    required String artworkId,
+    required List<String> pageImageIds,
+  }) => guardFrb(
+    () => artwork.restoreArtworkPagesFrb(
+      libraryId: libraryId,
+      artworkId: artworkId,
+      pageImageIds: pageImageIds,
+    ),
+    fallbackMessage: '恢复页面失败',
+  );
+
+  @override
+  Future<void> purgeArtworkPages({
+    required String libraryId,
+    required String artworkId,
+    required List<String> pageImageIds,
+  }) => guardFrb(
+    () => artwork.purgeArtworkPagesFrb(
+      libraryId: libraryId,
+      artworkId: artworkId,
+      pageImageIds: pageImageIds,
+    ),
+    fallbackMessage: '彻底删除页面失败',
+  );
+
+  @override
   Future<String> splitArtwork({
     required String libraryId,
     required String artworkId,

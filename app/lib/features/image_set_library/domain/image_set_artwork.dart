@@ -19,6 +19,25 @@ class ImageSetArtwork {
   bool get showPageChip => pageImageIds.length > 1;
 }
 
+/// Image set 回收站区域的一行：Artwork 整体回收，或其中有被回收的页（ADR-0079 §10）。
+class TrashedArtworkEntry {
+  const TrashedArtworkEntry({
+    required this.artworkId,
+    required this.title,
+    required this.artworkTrashed,
+    required this.trashedPageImageIds,
+  });
+
+  final String artworkId;
+  final String title;
+
+  /// Artwork 自身在回收站：恢复 / 彻底删除在 Artwork 级别执行。
+  final bool artworkTrashed;
+
+  /// 回收的页：Artwork 回收时为其全部页，否则仅被回收的页。
+  final List<String> trashedPageImageIds;
+}
+
 /// Artwork facets: Tag / Parody / Character only (ADR-0079 §6; no Author).
 class ImageSetArtworkFacets {
   const ImageSetArtworkFacets({
@@ -61,6 +80,36 @@ abstract class ImageSetArtworkPort {
   Future<void> trashArtworks({
     required String libraryId,
     required List<String> artworkIds,
+  });
+
+  /// Artwork trash area: Artworks with something trashed (Artwork-level or page-level).
+  Future<List<TrashedArtworkEntry>> listTrashedArtworks({
+    required String libraryId,
+    required String imageSetId,
+  });
+
+  Future<void> restoreArtworks({
+    required String libraryId,
+    required List<String> artworkIds,
+  });
+
+  /// Irreversible: removes rows and the page files on disk.
+  Future<void> purgeArtworks({
+    required String libraryId,
+    required List<String> artworkIds,
+  });
+
+  Future<void> restoreArtworkPages({
+    required String libraryId,
+    required String artworkId,
+    required List<String> pageImageIds,
+  });
+
+  /// Irreversible: removes rows and the page files on disk.
+  Future<void> purgeArtworkPages({
+    required String libraryId,
+    required String artworkId,
+    required List<String> pageImageIds,
   });
 
   /// Pages leave [artworkId] into a new Artwork that copies its Tag/Parody/Character; returns the new id.
