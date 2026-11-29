@@ -51,6 +51,11 @@ ADR-0071 already fixed physical boundaries (first-level directories; root loose 
 
 21. Mutation remains the Local Image set library opt-in for copy-in and disk delete of root loose images (ADR-0064/0071 spirit). With exclude withdrawn, “mutation off” means catalog/API operations that would require disk write fail the gate—they are not reinterpreted as exclude/include.
 
+### Addendum (2026-11-29, #679 grilling)
+
+22. **Split / move facet copy**: when pages are split out or moved out, the newly created Artwork copies the source Artwork's Tag, Parody and Character bindings. The source Artwork keeps its own bindings. Merge keeps the union.
+23. **Ingest cancel**: cancel takes effect at member boundaries; a file being written completes first. The session returns to `in_progress`; no `cancelled` state is added. Already-extracted files remain as ordinary Artwork pages; no rollback. Re-running yields `already_present` for files already written.
+
 ## Consequences
 
 ### Positive
