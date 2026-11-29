@@ -24,15 +24,21 @@ pub async fn trash_artworks(library_id: &str, artwork_ids: &[String]) -> Result<
     with_library_write(|| async {
         let db = connection()?;
         let txn = db.begin().await.map_err(|e| map_db_err(&e))?;
+        let mut touched_sets = HashSet::new();
         for id in artwork_ids {
             let row = require_artwork(&txn, library_id, id).await?;
             if row.trashed {
                 continue;
             }
+            let image_set_id = row.image_set_id.clone();
             let mut active: artworks::ActiveModel = row.into();
             active.trashed = Set(true);
             active.trashed_at = Set(Some(now));
             active.update(&txn).await.map_err(|e| map_db_err(&e))?;
+            touched_sets.insert(image_set_id);
+        }
+        for set_id in &touched_sets {
+            super::artwork_facets::refresh_image_set_facet_cache(&txn, set_id).await?;
         }
         txn.commit().await.map_err(|e| map_db_err(&e))?;
         crate::revision::notify_committed();
@@ -48,15 +54,21 @@ pub async fn restore_artworks(library_id: &str, artwork_ids: &[String]) -> Resul
     with_library_write(|| async {
         let db = connection()?;
         let txn = db.begin().await.map_err(|e| map_db_err(&e))?;
+        let mut touched_sets = HashSet::new();
         for id in artwork_ids {
             let row = require_artwork(&txn, library_id, id).await?;
             if !row.trashed {
                 continue;
             }
+            let image_set_id = row.image_set_id.clone();
             let mut active: artworks::ActiveModel = row.into();
             active.trashed = Set(false);
             active.trashed_at = Set(None);
             active.update(&txn).await.map_err(|e| map_db_err(&e))?;
+            touched_sets.insert(image_set_id);
+        }
+        for set_id in &touched_sets {
+            super::artwork_facets::refresh_image_set_facet_cache(&txn, set_id).await?;
         }
         txn.commit().await.map_err(|e| map_db_err(&e))?;
         crate::revision::notify_committed();
@@ -74,6 +86,7 @@ pub async fn purge_artworks(library_id: &str, artwork_ids: &[String]) -> Result<
         let db = connection()?;
         let txn = db.begin().await.map_err(|e| map_db_err(&e))?;
         let lib = require_mutation_library(&txn, library_id).await?;
+        let mut touched_sets = HashSet::new();
         for id in artwork_ids {
             let row = require_artwork(&txn, library_id, id).await?;
             if !row.trashed {
@@ -81,6 +94,7 @@ pub async fn purge_artworks(library_id: &str, artwork_ids: &[String]) -> Result<
                     "只能永久删除已回收的 Artwork: {id}"
                 )));
             }
+            touched_sets.insert(row.image_set_id.clone());
             let pages = load_pages(&txn, id).await?;
             let image_ids: Vec<String> = pages.iter().map(|p| p.image_set_image_id.clone()).collect();
             delete_images_on_disk(&txn, &lib.root_path, library_id, &image_ids).await?;
@@ -88,6 +102,9 @@ pub async fn purge_artworks(library_id: &str, artwork_ids: &[String]) -> Result<
                 .exec(&txn)
                 .await
                 .map_err(|e| map_db_err(&e))?;
+        }
+        for set_id in &touched_sets {
+            super::artwork_facets::refresh_image_set_facet_cache(&txn, set_id).await?;
         }
         txn.commit().await.map_err(|e| map_db_err(&e))?;
         crate::revision::notify_committed();

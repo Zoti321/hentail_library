@@ -4,9 +4,7 @@ use crate::author::{load_image_set_author_names, replace_image_set_authors};
 use crate::db::{connection, map_db_err};
 use crate::entity::image_sets;
 use crate::error::HentaiError;
-use crate::named_facet::{
-    load_image_set_named_facet, replace_image_set_named_facet, JunctionNamedFacet,
-};
+use crate::named_facet::{load_image_set_named_facet, JunctionNamedFacet};
 
 #[derive(Debug, Clone, Default)]
 pub struct UpdateImageSetUserMetaDto {
@@ -91,20 +89,16 @@ pub async fn update_image_set_facets(
     image_set_id: &str,
     patch: UpdateImageSetFacetsDto,
 ) -> Result<(), HentaiError> {
+    if patch.tags.is_some() || patch.parodies.is_some() || patch.characters.is_some() {
+        return Err(HentaiError::validation(
+            "图集 Tag/Parody/Character 为 Artwork 聚合缓存，禁止直接写入".to_string(),
+        ));
+    }
     let db = connection()?;
     let txn = db.begin().await.map_err(|e| map_db_err(&e))?;
     find_image_set(&txn, image_set_id).await?;
     if let Some(authors) = &patch.authors {
         replace_image_set_authors(&txn, image_set_id, authors).await?;
-    }
-    for (facet, names) in [
-        (JunctionNamedFacet::Tag, &patch.tags),
-        (JunctionNamedFacet::Parody, &patch.parodies),
-        (JunctionNamedFacet::Character, &patch.characters),
-    ] {
-        if let Some(names) = names {
-            replace_image_set_named_facet(&txn, facet, image_set_id, names).await?;
-        }
     }
     txn.commit().await.map_err(|e| map_db_err(&e))?;
     crate::revision::notify_committed();

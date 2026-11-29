@@ -10,10 +10,11 @@ use std::time::Duration;
 
 use hentai_core::{
     connection, create_image_set_local_library, create_sync_handle, fetch_image_sets_page,
-    init_db_at_path, list_image_sets, sync_library, update_image_set_facets,
-    update_image_set_user_meta, ImageSetCatalogItemDto, ImageSetFacetFilterDto, ImageSetFilterDto,
-    ImageSetGroupingDto, ImageSetSortFieldDto, ImageSetSortOptionDto, PageRequestDto,
-    PagedImageSetCatalogDto, SyncScanMode, UpdateImageSetFacetsDto, UpdateImageSetUserMetaDto,
+    init_db_at_path, list_artworks, list_image_sets, sync_library, update_artwork_facets,
+    update_image_set_facets, update_image_set_user_meta, ImageSetCatalogItemDto,
+    ImageSetFacetFilterDto, ImageSetFilterDto, ImageSetGroupingDto, ImageSetSortFieldDto,
+    ImageSetSortOptionDto, PageRequestDto, PagedImageSetCatalogDto, SyncScanMode,
+    UpdateArtworkFacetsDto, UpdateImageSetFacetsDto, UpdateImageSetUserMetaDto,
 };
 use sea_orm::{ConnectionTrait, DatabaseBackend, Statement};
 use tempfile::TempDir;
@@ -86,9 +87,38 @@ impl Fixture {
 
     fn facets(&self, relative_path: &str, patch: UpdateImageSetFacetsDto) {
         let id = self.id(relative_path);
-        self.runtime
-            .block_on(update_image_set_facets(&id, patch))
-            .expect("facets");
+        if let Some(authors) = patch.authors {
+            self.runtime
+                .block_on(update_image_set_facets(
+                    &id,
+                    UpdateImageSetFacetsDto {
+                        authors: Some(authors),
+                        ..Default::default()
+                    },
+                ))
+                .expect("authors");
+        }
+        if patch.tags.is_some() || patch.parodies.is_some() || patch.characters.is_some() {
+            let artwork_id = self
+                .runtime
+                .block_on(list_artworks(&self.library_id, &id))
+                .expect("artworks")
+                .into_iter()
+                .next()
+                .expect("artwork")
+                .artwork_id;
+            self.runtime
+                .block_on(update_artwork_facets(
+                    &self.library_id,
+                    &artwork_id,
+                    UpdateArtworkFacetsDto {
+                        tags: patch.tags,
+                        parodies: patch.parodies,
+                        characters: patch.characters,
+                    },
+                ))
+                .expect("artwork facets");
+        }
     }
 
     fn filter(&self) -> ImageSetFilterDto {

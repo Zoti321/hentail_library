@@ -11,11 +11,11 @@ use hentai_core::{
     add_image_set_submission_members, connection, create_image_set_local_library,
     create_image_set_submission, create_sync_handle, get_image_set_facets,
     image_set::ids::{image_set_id, image_set_image_id},
-    init_db_at_path, is_image_set_trashed, list_image_set_submissions, list_image_set_workspace_images,
-    list_image_sets, set_image_set_images_excluded, set_image_set_meta_locks, sync_library,
-    trash_image_sets,
-    update_image_set_facets, update_image_set_user_meta, SetImageSetMetaLocksDto, SyncScanMode,
-    UpdateImageSetFacetsDto, UpdateImageSetUserMetaDto,
+    init_db_at_path, is_image_set_trashed, list_artworks, list_image_set_submissions,
+    list_image_set_workspace_images, list_image_sets, set_image_set_images_excluded,
+    set_image_set_meta_locks, sync_library, trash_image_sets, update_artwork_facets,
+    update_image_set_user_meta, SetImageSetMetaLocksDto, SyncScanMode, UpdateArtworkFacetsDto,
+    UpdateImageSetUserMetaDto,
 };
 use sea_orm::{ConnectionTrait, Statement};
 use tempfile::TempDir;
@@ -100,9 +100,17 @@ fn rename_folder_preserves_workspace_metadata_and_submissions() {
             )
             .await
             .expect("lock");
-            update_image_set_facets(
-                &old_id,
-                UpdateImageSetFacetsDto {
+            let artwork_id = list_artworks(&fx.library_id, &old_id)
+                .await
+                .expect("artworks")
+                .into_iter()
+                .next()
+                .expect("artwork")
+                .artwork_id;
+            update_artwork_facets(
+                &fx.library_id,
+                &artwork_id,
+                UpdateArtworkFacetsDto {
                     tags: Some(vec!["t1".into()]),
                     ..Default::default()
                 },

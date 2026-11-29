@@ -1,0 +1,186 @@
+//! Artwork Tag/Parody/Character writes + Image set T/P/C write-through cache (ADR-0079).
+
+use sea_orm::{ConnectionTrait, DatabaseTransaction, EntityTrait, Statement, TransactionTrait, Value};
+
+use crate::db::{connection, map_db_err};
+use crate::entity::artworks;
+use crate::error::HentaiError;
+use crate::library_write::with_library_write;
+use crate::named_facet::{
+    load_image_set_named_facet, replace_image_set_named_facet, replace_owner_named_facet,
+    JunctionNamedFacet,
+};
+
+use super::workspace::require_set;
+
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct ArtworkFacetsDto {
+    pub tags: Vec<String>,
+    pub parodies: Vec<String>,
+    pub characters: Vec<String>,
+}
+
+#[derive(Debug, Clone, Default)]
+pub struct UpdateArtworkFacetsDto {
+    pub tags: Option<Vec<String>>,
+    pub parodies: Option<Vec<String>>,
+    pub characters: Option<Vec<String>>,
+}
+
+pub async fn get_artwork_facets(
+    library_id: &str,
+    artwork_id: &str,
+) -> Result<ArtworkFacetsDto, HentaiError> {
+    let db = connection()?;
+    let _ = require_artwork(&db, library_id, artwork_id).await?;
+    Ok(ArtworkFacetsDto {
+        tags: load_artwork_named_facet(&db, JunctionNamedFacet::Tag, artwork_id).await?,
+        parodies: load_artwork_named_facet(&db, JunctionNamedFacet::Parody, artwork_id).await?,
+        characters: load_artwork_named_facet(&db, JunctionNamedFacet::Character, artwork_id)
+            .await?,
+    })
+}
+
+pub async fn update_artwork_facets(
+    library_id: &str,
+    artwork_id: &str,
+    patch: UpdateArtworkFacetsDto,
+) -> Result<(), HentaiError> {
+    with_library_write(|| async {
+        let db = connection()?;
+        let txn = db.begin().await.map_err(|e| map_db_err(&e))?;
+        let artwork = require_artwork(&txn, library_id, artwork_id).await?;
+        require_set(&txn, library_id, &artwork.image_set_id).await?;
+        for (facet, names) in [
+            (JunctionNamedFacet::Tag, &patch.tags),
+            (JunctionNamedFacet::Parody, &patch.parodies),
+            (JunctionNamedFacet::Character, &patch.characters),
+        ] {
+            if let Some(names) = names {
+                replace_artwork_named_facet(&txn, facet, artwork_id, names).await?;
+            }
+        }
+        refresh_image_set_facet_cache(&txn, &artwork.image_set_id).await?;
+        txn.commit().await.map_err(|e| map_db_err(&e))?;
+        crate::revision::notify_committed();
+        Ok(())
+    })
+    .await
+}
+
+/// Rebuild `image_set_{tags,parodies,characters}` as the union of non–Artwork-trashed Artworks.
+pub(crate) async fn refresh_image_set_facet_cache(
+    txn: &DatabaseTransaction,
+    image_set_id: &str,
+) -> Result<(), HentaiError> {
+    for facet in [
+        JunctionNamedFacet::Tag,
+        JunctionNamedFacet::Parody,
+        JunctionNamedFacet::Character,
+    ] {
+        let names = union_artwork_facet_names(txn, facet, image_set_id).await?;
+        replace_image_set_named_facet(txn, facet, image_set_id, &names).await?;
+    }
+    Ok(())
+}
+
+pub(crate) async fn replace_artwork_named_facet<C: ConnectionTrait>(
+    db: &C,
+    facet: JunctionNamedFacet,
+    artwork_id: &str,
+    names: &[String],
+) -> Result<(), HentaiError> {
+    replace_owner_named_facet(
+        db,
+        facet,
+        facet.artwork_junction_table(),
+        "artwork_id",
+        artwork_id,
+        names,
+    )
+    .await
+}
+
+pub(crate) async fn load_artwork_named_facet<C: ConnectionTrait>(
+    db: &C,
+    facet: JunctionNamedFacet,
+    artwork_id: &str,
+) -> Result<Vec<String>, HentaiError> {
+    let junction = facet.artwork_junction_table();
+    let name_col = facet.junction_name_column();
+    let rows = db
+        .query_all(Statement::from_sql_and_values(
+            sea_orm::DatabaseBackend::Sqlite,
+            format!(
+                "SELECT {name_col} FROM {junction} WHERE artwork_id = ? ORDER BY {name_col} ASC"
+            ),
+            [Value::String(Some(Box::new(artwork_id.to_string())))],
+        ))
+        .await
+        .map_err(|e| map_db_err(&e))?;
+    rows.into_iter()
+        .map(|row| {
+            row.try_get_by_index::<String>(0)
+                .map_err(|e| HentaiError::db_query_failed(e.to_string(), None))
+        })
+        .collect()
+}
+
+async fn union_artwork_facet_names<C: ConnectionTrait>(
+    db: &C,
+    facet: JunctionNamedFacet,
+    image_set_id: &str,
+) -> Result<Vec<String>, HentaiError> {
+    let junction = facet.artwork_junction_table();
+    let name_col = facet.junction_name_column();
+    let rows = db
+        .query_all(Statement::from_sql_and_values(
+            sea_orm::DatabaseBackend::Sqlite,
+            format!(
+                "SELECT DISTINCT j.{name_col} AS name \
+                 FROM {junction} j \
+                 INNER JOIN artworks a ON a.artwork_id = j.artwork_id \
+                 WHERE a.image_set_id = ? AND a.trashed = 0 \
+                 ORDER BY j.{name_col} ASC"
+            ),
+            [Value::String(Some(Box::new(image_set_id.to_string())))],
+        ))
+        .await
+        .map_err(|e| map_db_err(&e))?;
+    rows.into_iter()
+        .map(|row| {
+            row.try_get_by_index::<String>(0)
+                .map_err(|e| HentaiError::db_query_failed(e.to_string(), None))
+        })
+        .collect()
+}
+
+async fn require_artwork<C: ConnectionTrait>(
+    db: &C,
+    library_id: &str,
+    artwork_id: &str,
+) -> Result<artworks::Model, HentaiError> {
+    let row = artworks::Entity::find_by_id(artwork_id)
+        .one(db)
+        .await
+        .map_err(|e| map_db_err(&e))?
+        .ok_or_else(|| HentaiError::validation(format!("Artwork 不存在: {artwork_id}")))?;
+    if row.library_id != library_id {
+        return Err(HentaiError::validation("Artwork 不属于该图集库".to_string()));
+    }
+    Ok(row)
+}
+
+/// Read-back helper used by tests asserting set cache equals Artwork union.
+pub async fn get_image_set_facet_cache(
+    image_set_id: &str,
+) -> Result<ArtworkFacetsDto, HentaiError> {
+    let db = connection()?;
+    Ok(ArtworkFacetsDto {
+        tags: load_image_set_named_facet(&db, JunctionNamedFacet::Tag, image_set_id).await?,
+        parodies: load_image_set_named_facet(&db, JunctionNamedFacet::Parody, image_set_id)
+            .await?,
+        characters: load_image_set_named_facet(&db, JunctionNamedFacet::Character, image_set_id)
+            .await?,
+    })
+}

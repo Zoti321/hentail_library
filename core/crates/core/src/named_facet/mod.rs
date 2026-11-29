@@ -68,12 +68,23 @@ impl JunctionNamedFacet {
         }
     }
 
+    /// Artwork bindings (source of truth for Image set T/P/C rollup; ADR-0079).
+    #[must_use]
+    pub fn artwork_junction_table(self) -> &'static str {
+        match self {
+            Self::Tag => "artwork_tags",
+            Self::Parody => "artwork_parodies",
+            Self::Character => "artwork_characters",
+        }
+    }
+
     /// `(junction, owner column)` for every owner bound to this dictionary; dictionary
     /// rename/merge must rewrite all of them before the old dictionary row cascades away.
-    fn owner_junctions(self) -> [(&'static str, &'static str); 2] {
+    fn owner_junctions(self) -> [(&'static str, &'static str); 3] {
         [
             (self.junction_table(), "comic_id"),
             (self.image_set_junction_table(), "image_set_id"),
+            (self.artwork_junction_table(), "artwork_id"),
         ]
     }
 
@@ -130,18 +141,19 @@ impl JunctionNamedFacet {
         )
     }
 
-    /// Visible Comic junctions + non-trashed Image set junctions (ADR-0077 dual owners).
+    /// Visible Comic junctions + Artwork bindings on visible non–Artwork-trashed rows (ADR-0079).
     fn attachment_count_expr(self, name_expr: &str) -> String {
         let comic = self.junction_table();
-        let image_set = self.image_set_junction_table();
+        let artwork = self.artwork_junction_table();
         let name_col = self.junction_name_column();
         let visible_comic = visible_comic_id_sql("cj.comic_id");
-        let visible_set = crate::image_set::visibility::visible_image_set_id_sql("ij.image_set_id");
+        let visible_set = crate::image_set::visibility::visible_image_set_id_sql("a.image_set_id");
         format!(
             "(SELECT COUNT(*) FROM {comic} cj \
               WHERE cj.{name_col} = {name_expr} AND {visible_comic}) \
-             + (SELECT COUNT(*) FROM {image_set} ij \
-              WHERE ij.{name_col} = {name_expr} AND {visible_set})"
+             + (SELECT COUNT(*) FROM {artwork} aj \
+              INNER JOIN artworks a ON a.artwork_id = aj.artwork_id AND a.trashed = 0 \
+              WHERE aj.{name_col} = {name_expr} AND {visible_set})"
         )
     }
 }
@@ -224,7 +236,7 @@ pub async fn load_image_set_named_facet<C: ConnectionTrait>(
         .collect()
 }
 
-async fn replace_owner_named_facet<C: ConnectionTrait>(
+pub(crate) async fn replace_owner_named_facet<C: ConnectionTrait>(
     db: &C,
     facet: JunctionNamedFacet,
     junction: &str,
@@ -852,7 +864,7 @@ mod tests {
             assert!(sql.contains(facet.dict_table()), "{facet:?}");
             assert!(sql.contains(facet.junction_table()), "{facet:?}");
             assert!(
-                sql.contains(facet.image_set_junction_table()),
+                sql.contains(facet.artwork_junction_table()),
                 "{facet:?}"
             );
             assert!(sql.contains("attachment_count DESC"), "{facet:?}");
@@ -871,7 +883,7 @@ mod tests {
             assert!(sql.contains(facet.dict_table()), "{facet:?}");
             assert!(sql.contains(facet.junction_table()), "{facet:?}");
             assert!(
-                sql.contains(facet.image_set_junction_table()),
+                sql.contains(facet.artwork_junction_table()),
                 "{facet:?}"
             );
             assert!(sql.contains("ORDER BY d.name ASC"), "{facet:?}");
