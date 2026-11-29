@@ -366,13 +366,10 @@ impl From<CoreFacets> for ImageSetFacetsDto {
     }
 }
 
-/// Replace-all facet patch (`None` = leave unchanged, empty = clear).
+/// Replace-all Author patch (`None` = leave unchanged, empty = clear). T/P/C are Artwork-owned.
 #[derive(Debug, Clone, Default)]
 pub struct UpdateImageSetFacetsDto {
     pub authors: Option<Vec<String>>,
-    pub tags: Option<Vec<String>>,
-    pub parodies: Option<Vec<String>>,
-    pub characters: Option<Vec<String>>,
 }
 
 pub async fn get_image_set_facets_frb(
@@ -392,9 +389,9 @@ pub async fn update_image_set_facets_frb(
         &image_set_id,
         CoreUpdateFacets {
             authors: patch.authors,
-            tags: patch.tags,
-            parodies: patch.parodies,
-            characters: patch.characters,
+            tags: None,
+            parodies: None,
+            characters: None,
         },
     )
     .await

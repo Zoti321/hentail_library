@@ -78,12 +78,7 @@ ImageSetFacets imageSetFacetsFromFrb(rust.ImageSetFacetsDto dto) =>
     );
 
 rust.UpdateImageSetFacetsDto imageSetFacetsPatchToFrb(ImageSetFacetsPatch patch) =>
-    rust.UpdateImageSetFacetsDto(
-      authors: patch.authors,
-      tags: patch.tags,
-      parodies: patch.parodies,
-      characters: patch.characters,
-    );
+    rust.UpdateImageSetFacetsDto(authors: patch.authors);
 
 ImageSetImage imageSetImageFromFrb(rust.ImageSetImageDto dto) => ImageSetImage(
   imageSetImageId: dto.imageSetImageId,

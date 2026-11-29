@@ -760,37 +760,22 @@ class UnclassifiedResourceSummaryDto {
           underSetCount == other.underSetCount;
 }
 
-/// Replace-all facet patch (`None` = leave unchanged, empty = clear).
+/// Replace-all Author patch (`None` = leave unchanged, empty = clear). T/P/C are Artwork-owned.
 class UpdateImageSetFacetsDto {
   final List<String>? authors;
-  final List<String>? tags;
-  final List<String>? parodies;
-  final List<String>? characters;
 
-  const UpdateImageSetFacetsDto({
-    this.authors,
-    this.tags,
-    this.parodies,
-    this.characters,
-  });
+  const UpdateImageSetFacetsDto({this.authors});
 
   static Future<UpdateImageSetFacetsDto> default_() =>
       RustLib.instance.api.crateApiImageSetUpdateImageSetFacetsDtoDefault();
 
   @override
-  int get hashCode =>
-      authors.hashCode ^
-      tags.hashCode ^
-      parodies.hashCode ^
-      characters.hashCode;
+  int get hashCode => authors.hashCode;
 
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       other is UpdateImageSetFacetsDto &&
           runtimeType == other.runtimeType &&
-          authors == other.authors &&
-          tags == other.tags &&
-          parodies == other.parodies &&
-          characters == other.characters;
+          authors == other.authors;
 }

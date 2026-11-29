@@ -12605,14 +12605,8 @@ impl SseDecode for crate::api::image_set::UpdateImageSetFacetsDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_authors = <Option<Vec<String>>>::sse_decode(deserializer);
-        let mut var_tags = <Option<Vec<String>>>::sse_decode(deserializer);
-        let mut var_parodies = <Option<Vec<String>>>::sse_decode(deserializer);
-        let mut var_characters = <Option<Vec<String>>>::sse_decode(deserializer);
         return crate::api::image_set::UpdateImageSetFacetsDto {
             authors: var_authors,
-            tags: var_tags,
-            parodies: var_parodies,
-            characters: var_characters,
         };
     }
 }
@@ -17235,13 +17229,7 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::comic::UpdateComicUserMetaFrb
 // Codec=Dco (DartCObject based), see doc to use other codecs
 impl flutter_rust_bridge::IntoDart for crate::api::image_set::UpdateImageSetFacetsDto {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
-        [
-            self.authors.into_into_dart().into_dart(),
-            self.tags.into_into_dart().into_dart(),
-            self.parodies.into_into_dart().into_dart(),
-            self.characters.into_into_dart().into_dart(),
-        ]
-        .into_dart()
+        [self.authors.into_into_dart().into_dart()].into_dart()
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
@@ -20090,9 +20078,6 @@ impl SseEncode for crate::api::image_set::UpdateImageSetFacetsDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <Option<Vec<String>>>::sse_encode(self.authors, serializer);
-        <Option<Vec<String>>>::sse_encode(self.tags, serializer);
-        <Option<Vec<String>>>::sse_encode(self.parodies, serializer);
-        <Option<Vec<String>>>::sse_encode(self.characters, serializer);
     }
 }
 

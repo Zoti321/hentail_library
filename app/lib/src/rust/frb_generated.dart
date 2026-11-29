@@ -12055,14 +12055,9 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   UpdateImageSetFacetsDto dco_decode_update_image_set_facets_dto(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 4)
-      throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
-    return UpdateImageSetFacetsDto(
-      authors: dco_decode_opt_list_String(arr[0]),
-      tags: dco_decode_opt_list_String(arr[1]),
-      parodies: dco_decode_opt_list_String(arr[2]),
-      characters: dco_decode_opt_list_String(arr[3]),
-    );
+    if (arr.length != 1)
+      throw Exception('unexpected arr length: expect 1 but see ${arr.length}');
+    return UpdateImageSetFacetsDto(authors: dco_decode_opt_list_String(arr[0]));
   }
 
   @protected
@@ -15984,15 +15979,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_authors = sse_decode_opt_list_String(deserializer);
-    var var_tags = sse_decode_opt_list_String(deserializer);
-    var var_parodies = sse_decode_opt_list_String(deserializer);
-    var var_characters = sse_decode_opt_list_String(deserializer);
-    return UpdateImageSetFacetsDto(
-      authors: var_authors,
-      tags: var_tags,
-      parodies: var_parodies,
-      characters: var_characters,
-    );
+    return UpdateImageSetFacetsDto(authors: var_authors);
   }
 
   @protected
@@ -19377,9 +19364,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_opt_list_String(self.authors, serializer);
-    sse_encode_opt_list_String(self.tags, serializer);
-    sse_encode_opt_list_String(self.parodies, serializer);
-    sse_encode_opt_list_String(self.characters, serializer);
   }
 
   @protected
