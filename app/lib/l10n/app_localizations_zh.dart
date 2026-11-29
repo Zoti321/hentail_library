@@ -83,12 +83,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get imageSetDetailManageExit => '完成';
 
   @override
-  String get imageSetDetailManageExclude => '排除';
-
-  @override
-  String get imageSetDetailManageInclude => '取消排除';
-
-  @override
   String get imageSetDetailManageSelectAll => '全选';
 
   @override
@@ -100,19 +94,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get imageSetDetailExcludedBadge => '已排除';
-
-  @override
   String get imageSetDetailContextSelect => '选择';
-
-  @override
-  String get imageSetDetailContextCreateSubmission => '设为同一投稿';
-
-  @override
-  String get imageSetDetailContextAddToSubmission => '加入已有投稿';
-
-  @override
-  String get imageSetDetailPickSubmissionTitle => '选择投稿';
 
   @override
   String get imageSetMetadataEditEnter => '编辑元数据';
@@ -129,49 +111,6 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get imageSetMetadataEditNameLockHint =>
       '锁定后，同步将保留此名称，而不会使用文件夹或压缩包文件名。';
-
-  @override
-  String get imageSetDetailSubmissionsTitle => '投稿';
-
-  @override
-  String get imageSetDetailSubmissionsEmpty => '尚无投稿。可创建投稿并挑选本图集内的图片成员。';
-
-  @override
-  String get imageSetDetailSubmissionsCreate => '新建';
-
-  @override
-  String imageSetDetailSubmissionsMemberCount(int count) {
-    return '$count 张成员';
-  }
-
-  @override
-  String get imageSetSubmissionCreateTitle => '新建投稿';
-
-  @override
-  String get imageSetSubmissionRenameTitle => '重命名投稿';
-
-  @override
-  String get imageSetSubmissionNameLabel => '名称';
-
-  @override
-  String get imageSetSubmissionDeleteTitle => '删除投稿';
-
-  @override
-  String imageSetSubmissionDeleteBody(String name) {
-    return '确定删除投稿「$name」？此操作仅更新目录，不会在磁盘上创建或删除文件夹。';
-  }
-
-  @override
-  String get imageSetSubmissionAddMembers => '添加成员';
-
-  @override
-  String get imageSetSubmissionRemoveMember => '移出投稿';
-
-  @override
-  String get imageSetSubmissionMembersEmpty => '此投稿尚无成员。';
-
-  @override
-  String get imageSetSubmissionPickMembersTitle => '从本图集挑选图片';
 
   @override
   String get comicCollectionLibraryTitle => '合集';
@@ -272,7 +211,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get imageSetLibraryGateResourceMutationHint =>
-      '开启后，可在目录图集详情中复制图片入库，并从磁盘删除文件。与目录中仅隐藏浏览的「排除」无关。';
+      '开启后，可在图集详情中复制图片入库，并从磁盘删除文件。';
 
   @override
   String get imageSetLibraryGateManagedLayoutTitle => '托管布局';
@@ -304,7 +243,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String imageSetMutationDeleteOnDiskBody(int count) {
-    return '从磁盘永久删除 $count 张图片并更新目录？目录「排除」仅从浏览中隐藏，不删除文件。';
+    return '从磁盘永久删除 $count 张图片并更新目录？此操作会永久删除文件。';
   }
 
   @override

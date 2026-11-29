@@ -90,12 +90,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get imageSetDetailManageExit => 'Done';
 
   @override
-  String get imageSetDetailManageExclude => 'Exclude';
-
-  @override
-  String get imageSetDetailManageInclude => 'Unexclude';
-
-  @override
   String get imageSetDetailManageSelectAll => 'Select all';
 
   @override
@@ -107,19 +101,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get imageSetDetailExcludedBadge => 'Excluded';
-
-  @override
   String get imageSetDetailContextSelect => 'Select';
-
-  @override
-  String get imageSetDetailContextCreateSubmission => 'Same submission';
-
-  @override
-  String get imageSetDetailContextAddToSubmission => 'Add to submission';
-
-  @override
-  String get imageSetDetailPickSubmissionTitle => 'Choose submission';
 
   @override
   String get imageSetMetadataEditEnter => 'Edit metadata';
@@ -136,57 +118,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get imageSetMetadataEditNameLockHint =>
       'When locked, sync keeps this name instead of the folder or archive filename.';
-
-  @override
-  String get imageSetDetailSubmissionsTitle => 'Submissions';
-
-  @override
-  String get imageSetDetailSubmissionsEmpty =>
-      'No submissions yet. Create one and pick members from this image set.';
-
-  @override
-  String get imageSetDetailSubmissionsCreate => 'New';
-
-  @override
-  String imageSetDetailSubmissionsMemberCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count members',
-      one: '1 member',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get imageSetSubmissionCreateTitle => 'New submission';
-
-  @override
-  String get imageSetSubmissionRenameTitle => 'Rename submission';
-
-  @override
-  String get imageSetSubmissionNameLabel => 'Name';
-
-  @override
-  String get imageSetSubmissionDeleteTitle => 'Delete submission';
-
-  @override
-  String imageSetSubmissionDeleteBody(String name) {
-    return 'Delete submission \"$name\"? This updates the catalog only; no folders are created or removed on disk.';
-  }
-
-  @override
-  String get imageSetSubmissionAddMembers => 'Add members';
-
-  @override
-  String get imageSetSubmissionRemoveMember => 'Remove from submission';
-
-  @override
-  String get imageSetSubmissionMembersEmpty =>
-      'This submission has no members yet.';
-
-  @override
-  String get imageSetSubmissionPickMembersTitle => 'Pick images from this set';
 
   @override
   String get comicCollectionLibraryTitle => 'Collections';
@@ -294,7 +225,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get imageSetLibraryGateResourceMutationHint =>
-      'When enabled, you can copy images into directory sets and delete files on disk from image set details. Does not affect catalog exclude.';
+      'When enabled, you can copy images into image sets and delete files on disk from image set details.';
 
   @override
   String get imageSetLibraryGateManagedLayoutTitle => 'Managed layout';
@@ -336,7 +267,7 @@ class AppLocalizationsEn extends AppLocalizations {
       other: '$count images',
       one: '1 image',
     );
-    return 'Delete $_temp0 from disk? This removes files permanently and updates the catalog. Catalog exclude only hides images from browse.';
+    return 'Delete $_temp0 from disk? This removes files permanently and updates the catalog.';
   }
 
   @override
@@ -3366,7 +3297,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String mediaUnclassifiedCaption(String rootCount, String underSetCount) {
-    return 'Library root $rootCount · under Image sets $underSetCount (excluded from Catalog entry count)';
+    return 'Library root $rootCount · under Image sets $underSetCount (not counted in Catalog entry count)';
   }
 
   @override

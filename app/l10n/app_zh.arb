@@ -59,8 +59,6 @@
   },
   "imageSetDetailManageEnter": "管理工作区",
   "imageSetDetailManageExit": "完成",
-  "imageSetDetailManageExclude": "排除",
-  "imageSetDetailManageInclude": "取消排除",
   "imageSetDetailManageSelectAll": "全选",
   "imageSetDetailManageClearSelection": "清除",
   "imageSetDetailManageSelectedCount": "已选 {count} 张",
@@ -71,43 +69,12 @@
       }
     }
   },
-  "imageSetDetailExcludedBadge": "已排除",
   "imageSetDetailContextSelect": "选择",
-  "imageSetDetailContextCreateSubmission": "设为同一投稿",
-  "imageSetDetailContextAddToSubmission": "加入已有投稿",
-  "imageSetDetailPickSubmissionTitle": "选择投稿",
   "imageSetMetadataEditEnter": "编辑元数据",
   "imageSetMetadataEditTitle": "编辑图集元数据",
   "imageSetMetadataEditNameLabel": "显示名称",
   "imageSetMetadataEditNameLockLabel": "锁定显示名称",
   "imageSetMetadataEditNameLockHint": "锁定后，同步将保留此名称，而不会使用文件夹或压缩包文件名。",
-  "imageSetDetailSubmissionsTitle": "投稿",
-  "imageSetDetailSubmissionsEmpty": "尚无投稿。可创建投稿并挑选本图集内的图片成员。",
-  "imageSetDetailSubmissionsCreate": "新建",
-  "imageSetDetailSubmissionsMemberCount": "{count} 张成员",
-  "@imageSetDetailSubmissionsMemberCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "imageSetSubmissionCreateTitle": "新建投稿",
-  "imageSetSubmissionRenameTitle": "重命名投稿",
-  "imageSetSubmissionNameLabel": "名称",
-  "imageSetSubmissionDeleteTitle": "删除投稿",
-  "imageSetSubmissionDeleteBody": "确定删除投稿「{name}」？此操作仅更新目录，不会在磁盘上创建或删除文件夹。",
-  "@imageSetSubmissionDeleteBody": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "imageSetSubmissionAddMembers": "添加成员",
-  "imageSetSubmissionRemoveMember": "移出投稿",
-  "imageSetSubmissionMembersEmpty": "此投稿尚无成员。",
-  "imageSetSubmissionPickMembersTitle": "从本图集挑选图片",
   "comicCollectionLibraryTitle": "合集",
   "comicCollectionVirtualShelfTitle": "跨库合集书架",
   "comicCollectionVirtualShelfReadOnlyBanner": "跨漫画库只读汇总。要在某库内编辑，请从该库溢出菜单进入「合集」。",
@@ -151,7 +118,7 @@
   "imageSetFilterCarrierDirectory": "目录图集",
   "imageSetFilterCarrierArchive": "根压缩包",
   "imageSetLibraryGateResourceMutationTitle": "允许资源变更",
-  "imageSetLibraryGateResourceMutationHint": "开启后，可在目录图集详情中复制图片入库，并从磁盘删除文件。与目录中仅隐藏浏览的「排除」无关。",
+  "imageSetLibraryGateResourceMutationHint": "开启后，可在图集详情中复制图片入库，并从磁盘删除文件。",
   "imageSetLibraryGateManagedLayoutTitle": "托管布局",
   "imageSetLibraryGateManagedLayoutHint": "与资源变更同时开启时，可执行不可逆的接管，按工作区顺序将嵌套载体展平到图集文件夹。",
   "imageSetLibraryGatesLoadFailed": "无法加载图集库选项。",
@@ -161,7 +128,7 @@
   "imageSetMutationCopyPickTitle": "选择要复制到本图集的图片",
   "imageSetMutationDeleteOnDiskAction": "从磁盘删除",
   "imageSetMutationDeleteOnDiskTitle": "从磁盘删除图片？",
-  "imageSetMutationDeleteOnDiskBody": "从磁盘永久删除 {count} 张图片并更新目录？目录「排除」仅从浏览中隐藏，不删除文件。",
+  "imageSetMutationDeleteOnDiskBody": "从磁盘永久删除 {count} 张图片并更新目录？此操作会永久删除文件。",
   "@imageSetMutationDeleteOnDiskBody": {
     "placeholders": {
       "count": {

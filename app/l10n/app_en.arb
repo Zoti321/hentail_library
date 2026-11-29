@@ -59,8 +59,6 @@
   },
   "imageSetDetailManageEnter": "Manage workspace",
   "imageSetDetailManageExit": "Done",
-  "imageSetDetailManageExclude": "Exclude",
-  "imageSetDetailManageInclude": "Unexclude",
   "imageSetDetailManageSelectAll": "Select all",
   "imageSetDetailManageClearSelection": "Clear",
   "imageSetDetailManageSelectedCount": "{count} selected",
@@ -71,43 +69,12 @@
       }
     }
   },
-  "imageSetDetailExcludedBadge": "Excluded",
   "imageSetDetailContextSelect": "Select",
-  "imageSetDetailContextCreateSubmission": "Same submission",
-  "imageSetDetailContextAddToSubmission": "Add to submission",
-  "imageSetDetailPickSubmissionTitle": "Choose submission",
   "imageSetMetadataEditEnter": "Edit metadata",
   "imageSetMetadataEditTitle": "Edit image set metadata",
   "imageSetMetadataEditNameLabel": "Display name",
   "imageSetMetadataEditNameLockLabel": "Lock display name",
   "imageSetMetadataEditNameLockHint": "When locked, sync keeps this name instead of the folder or archive filename.",
-  "imageSetDetailSubmissionsTitle": "Submissions",
-  "imageSetDetailSubmissionsEmpty": "No submissions yet. Create one and pick members from this image set.",
-  "imageSetDetailSubmissionsCreate": "New",
-  "imageSetDetailSubmissionsMemberCount": "{count, plural, one{1 member} other{{count} members}}",
-  "@imageSetDetailSubmissionsMemberCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "imageSetSubmissionCreateTitle": "New submission",
-  "imageSetSubmissionRenameTitle": "Rename submission",
-  "imageSetSubmissionNameLabel": "Name",
-  "imageSetSubmissionDeleteTitle": "Delete submission",
-  "imageSetSubmissionDeleteBody": "Delete submission \"{name}\"? This updates the catalog only; no folders are created or removed on disk.",
-  "@imageSetSubmissionDeleteBody": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "imageSetSubmissionAddMembers": "Add members",
-  "imageSetSubmissionRemoveMember": "Remove from submission",
-  "imageSetSubmissionMembersEmpty": "This submission has no members yet.",
-  "imageSetSubmissionPickMembersTitle": "Pick images from this set",
   "comicCollectionLibraryTitle": "Collections",
   "comicCollectionVirtualShelfTitle": "Collections shelf",
   "comicCollectionVirtualShelfReadOnlyBanner": "Read-only view across all comic libraries. Open a collection from the library menu to edit.",
@@ -151,7 +118,7 @@
   "imageSetFilterCarrierDirectory": "Directory sets",
   "imageSetFilterCarrierArchive": "Root archives",
   "imageSetLibraryGateResourceMutationTitle": "Allow resource changes",
-  "imageSetLibraryGateResourceMutationHint": "When enabled, you can copy images into directory sets and delete files on disk from image set details. Does not affect catalog exclude.",
+  "imageSetLibraryGateResourceMutationHint": "When enabled, you can copy images into image sets and delete files on disk from image set details.",
   "imageSetLibraryGateManagedLayoutTitle": "Managed layout",
   "imageSetLibraryGateManagedLayoutHint": "When enabled together with resource changes, you can run a one-way takeover that flattens nested carriers into the set folder.",
   "imageSetLibraryGatesLoadFailed": "Could not load image set library options.",
@@ -161,7 +128,7 @@
   "imageSetMutationCopyPickTitle": "Pick images to copy into this image set",
   "imageSetMutationDeleteOnDiskAction": "Delete on disk",
   "imageSetMutationDeleteOnDiskTitle": "Delete images on disk?",
-  "imageSetMutationDeleteOnDiskBody": "Delete {count, plural, one{1 image} other{{count} images}} from disk? This removes files permanently and updates the catalog. Catalog exclude only hides images from browse.",
+  "imageSetMutationDeleteOnDiskBody": "Delete {count, plural, one{1 image} other{{count} images}} from disk? This removes files permanently and updates the catalog.",
   "@imageSetMutationDeleteOnDiskBody": {
     "placeholders": {
       "count": {
@@ -1653,7 +1620,7 @@
   "mediaObservationExplainer": "This section shows Media observation (the Check probe cache). A Library resource snapshot is written by Library sync; a successful sync is not a fresh Media check.",
   "mediaUnclassifiedSection": "Unclassified resource",
   "mediaUnclassifiedTitle": "Unclassified resources",
-  "mediaUnclassifiedCaption": "Library root {rootCount} · under Image sets {underSetCount} (excluded from Catalog entry count)",
+  "mediaUnclassifiedCaption": "Library root {rootCount} · under Image sets {underSetCount} (not counted in Catalog entry count)",
   "@mediaUnclassifiedCaption": {
     "placeholders": {
       "rootCount": {

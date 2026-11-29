@@ -224,18 +224,6 @@ abstract class AppLocalizations {
   /// **'完成'**
   String get imageSetDetailManageExit;
 
-  /// No description provided for @imageSetDetailManageExclude.
-  ///
-  /// In zh, this message translates to:
-  /// **'排除'**
-  String get imageSetDetailManageExclude;
-
-  /// No description provided for @imageSetDetailManageInclude.
-  ///
-  /// In zh, this message translates to:
-  /// **'取消排除'**
-  String get imageSetDetailManageInclude;
-
   /// No description provided for @imageSetDetailManageSelectAll.
   ///
   /// In zh, this message translates to:
@@ -254,35 +242,11 @@ abstract class AppLocalizations {
   /// **'已选 {count} 张'**
   String imageSetDetailManageSelectedCount(int count);
 
-  /// No description provided for @imageSetDetailExcludedBadge.
-  ///
-  /// In zh, this message translates to:
-  /// **'已排除'**
-  String get imageSetDetailExcludedBadge;
-
   /// No description provided for @imageSetDetailContextSelect.
   ///
   /// In zh, this message translates to:
   /// **'选择'**
   String get imageSetDetailContextSelect;
-
-  /// No description provided for @imageSetDetailContextCreateSubmission.
-  ///
-  /// In zh, this message translates to:
-  /// **'设为同一投稿'**
-  String get imageSetDetailContextCreateSubmission;
-
-  /// No description provided for @imageSetDetailContextAddToSubmission.
-  ///
-  /// In zh, this message translates to:
-  /// **'加入已有投稿'**
-  String get imageSetDetailContextAddToSubmission;
-
-  /// No description provided for @imageSetDetailPickSubmissionTitle.
-  ///
-  /// In zh, this message translates to:
-  /// **'选择投稿'**
-  String get imageSetDetailPickSubmissionTitle;
 
   /// No description provided for @imageSetMetadataEditEnter.
   ///
@@ -313,84 +277,6 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'锁定后，同步将保留此名称，而不会使用文件夹或压缩包文件名。'**
   String get imageSetMetadataEditNameLockHint;
-
-  /// No description provided for @imageSetDetailSubmissionsTitle.
-  ///
-  /// In zh, this message translates to:
-  /// **'投稿'**
-  String get imageSetDetailSubmissionsTitle;
-
-  /// No description provided for @imageSetDetailSubmissionsEmpty.
-  ///
-  /// In zh, this message translates to:
-  /// **'尚无投稿。可创建投稿并挑选本图集内的图片成员。'**
-  String get imageSetDetailSubmissionsEmpty;
-
-  /// No description provided for @imageSetDetailSubmissionsCreate.
-  ///
-  /// In zh, this message translates to:
-  /// **'新建'**
-  String get imageSetDetailSubmissionsCreate;
-
-  /// No description provided for @imageSetDetailSubmissionsMemberCount.
-  ///
-  /// In zh, this message translates to:
-  /// **'{count} 张成员'**
-  String imageSetDetailSubmissionsMemberCount(int count);
-
-  /// No description provided for @imageSetSubmissionCreateTitle.
-  ///
-  /// In zh, this message translates to:
-  /// **'新建投稿'**
-  String get imageSetSubmissionCreateTitle;
-
-  /// No description provided for @imageSetSubmissionRenameTitle.
-  ///
-  /// In zh, this message translates to:
-  /// **'重命名投稿'**
-  String get imageSetSubmissionRenameTitle;
-
-  /// No description provided for @imageSetSubmissionNameLabel.
-  ///
-  /// In zh, this message translates to:
-  /// **'名称'**
-  String get imageSetSubmissionNameLabel;
-
-  /// No description provided for @imageSetSubmissionDeleteTitle.
-  ///
-  /// In zh, this message translates to:
-  /// **'删除投稿'**
-  String get imageSetSubmissionDeleteTitle;
-
-  /// No description provided for @imageSetSubmissionDeleteBody.
-  ///
-  /// In zh, this message translates to:
-  /// **'确定删除投稿「{name}」？此操作仅更新目录，不会在磁盘上创建或删除文件夹。'**
-  String imageSetSubmissionDeleteBody(String name);
-
-  /// No description provided for @imageSetSubmissionAddMembers.
-  ///
-  /// In zh, this message translates to:
-  /// **'添加成员'**
-  String get imageSetSubmissionAddMembers;
-
-  /// No description provided for @imageSetSubmissionRemoveMember.
-  ///
-  /// In zh, this message translates to:
-  /// **'移出投稿'**
-  String get imageSetSubmissionRemoveMember;
-
-  /// No description provided for @imageSetSubmissionMembersEmpty.
-  ///
-  /// In zh, this message translates to:
-  /// **'此投稿尚无成员。'**
-  String get imageSetSubmissionMembersEmpty;
-
-  /// No description provided for @imageSetSubmissionPickMembersTitle.
-  ///
-  /// In zh, this message translates to:
-  /// **'从本图集挑选图片'**
-  String get imageSetSubmissionPickMembersTitle;
 
   /// No description provided for @comicCollectionLibraryTitle.
   ///
@@ -569,7 +455,7 @@ abstract class AppLocalizations {
   /// No description provided for @imageSetLibraryGateResourceMutationHint.
   ///
   /// In zh, this message translates to:
-  /// **'开启后，可在目录图集详情中复制图片入库，并从磁盘删除文件。与目录中仅隐藏浏览的「排除」无关。'**
+  /// **'开启后，可在图集详情中复制图片入库，并从磁盘删除文件。'**
   String get imageSetLibraryGateResourceMutationHint;
 
   /// No description provided for @imageSetLibraryGateManagedLayoutTitle.
@@ -629,7 +515,7 @@ abstract class AppLocalizations {
   /// No description provided for @imageSetMutationDeleteOnDiskBody.
   ///
   /// In zh, this message translates to:
-  /// **'从磁盘永久删除 {count} 张图片并更新目录？目录「排除」仅从浏览中隐藏，不删除文件。'**
+  /// **'从磁盘永久删除 {count} 张图片并更新目录？此操作会永久删除文件。'**
   String imageSetMutationDeleteOnDiskBody(int count);
 
   /// No description provided for @imageSetMutationDeleteOnDiskConfirm.
