@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hentai_library/features/image_set_library/application/edit_image_set_artwork_use_case.dart';
+import 'package:hentai_library/features/image_set_library/application/reorganize_image_set_artwork_use_case.dart';
 import 'package:hentai_library/features/image_set_library/domain/image_set_artwork.dart';
 import 'package:hentai_library/shared/presentation/providers/domain_event_revisions.dart';
 import 'package:hentai_library/shared/presentation/providers/required_provider.dart';
@@ -32,6 +33,11 @@ imageSetMergeArtworksCommandProvider = requiredProvider(
 
 final Provider<EditImageSetArtworkUseCase> imageSetEditArtworkProvider =
     requiredProvider('imageSetEditArtworkProvider');
+
+final Provider<ReorganizeImageSetArtworkUseCase>
+imageSetReorganizeArtworkProvider = requiredProvider(
+  'imageSetReorganizeArtworkProvider',
+);
 
 typedef ImageSetArtworkKey = ({String libraryId, String artworkId});
 

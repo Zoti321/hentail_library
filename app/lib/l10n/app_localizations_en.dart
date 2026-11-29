@@ -3596,6 +3596,54 @@ class AppLocalizationsEn extends AppLocalizations {
   String get artworkMergedToast => 'Artworks merged';
 
   @override
+  String get artworkSplitToNew => 'Split to new artwork';
+
+  @override
+  String get artworkMoveToArtwork => 'Move to artwork';
+
+  @override
+  String get artworkSplitNeedKeepPage =>
+      'Keep at least one page in this artwork';
+
+  @override
+  String get artworkSplitTitle => 'Split into a new artwork?';
+
+  @override
+  String artworkSplitHint(int count) {
+    return 'Split $count pages into a new artwork. The new artwork copies this artwork\'s Tag / Parody / Character; the two can be edited independently afterwards.';
+  }
+
+  @override
+  String get artworkSplitConfirm => 'Split';
+
+  @override
+  String get artworkSplitDone => 'Split into new artwork';
+
+  @override
+  String get artworkMoveTitle => 'Move to another artwork';
+
+  @override
+  String get artworkMoveNoTargets => 'No other artworks in this image set';
+
+  @override
+  String get artworkMoveConfirmTitle => 'Move pages?';
+
+  @override
+  String artworkMoveConfirmContent(int count, String title) {
+    return 'Move $count pages to \"$title\".';
+  }
+
+  @override
+  String get artworkMoveEmptiesSource =>
+      'This artwork will have no pages and will be removed; its Tag / Parody / Character merge into the target.';
+
+  @override
+  String get artworkMoveConfirm => 'Move';
+
+  @override
+  String get artworkMoveDone => 'Pages moved';
+
+  @override
   String get artworkDetailTitleLabel => 'Artwork title';
 
   @override

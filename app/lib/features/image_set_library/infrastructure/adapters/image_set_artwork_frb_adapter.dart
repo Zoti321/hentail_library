@@ -50,6 +50,36 @@ class ImageSetArtworkFrbAdapter implements ImageSetArtworkPort {
   );
 
   @override
+  Future<String> splitArtwork({
+    required String libraryId,
+    required String artworkId,
+    required List<String> pageImageIds,
+  }) => guardFrb(() async {
+    final artwork.ArtworkDto dto = await artwork.splitArtworkFrb(
+      libraryId: libraryId,
+      artworkId: artworkId,
+      pageImageIds: pageImageIds,
+    );
+    return dto.artworkId;
+  }, fallbackMessage: '拆分作品失败');
+
+  @override
+  Future<void> moveArtworkPages({
+    required String libraryId,
+    required String fromArtworkId,
+    required String toArtworkId,
+    required List<String> pageImageIds,
+  }) => guardFrb(
+    () => artwork.moveArtworkPagesFrb(
+      libraryId: libraryId,
+      fromArtworkId: fromArtworkId,
+      toArtworkId: toArtworkId,
+      pageImageIds: pageImageIds,
+    ),
+    fallbackMessage: '移动页面失败',
+  );
+
+  @override
   Future<void> mergeArtworks({
     required String libraryId,
     required String targetArtworkId,

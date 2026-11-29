@@ -104,6 +104,21 @@ class _Port implements ImageSetArtworkPort {
   }) async {}
 
   @override
+  Future<String> splitArtwork({
+    required String libraryId,
+    required String artworkId,
+    required List<String> pageImageIds,
+  }) async => 'split-$artworkId';
+
+  @override
+  Future<void> moveArtworkPages({
+    required String libraryId,
+    required String fromArtworkId,
+    required String toArtworkId,
+    required List<String> pageImageIds,
+  }) async {}
+
+  @override
   Future<ImageSetArtworkFacets> getArtworkFacets({
     required String libraryId,
     required String artworkId,

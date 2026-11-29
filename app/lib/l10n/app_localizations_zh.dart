@@ -3425,6 +3425,53 @@ class AppLocalizationsZh extends AppLocalizations {
   String get artworkMergedToast => '作品已合并';
 
   @override
+  String get artworkSplitToNew => '拆分为新作品';
+
+  @override
+  String get artworkMoveToArtwork => '移到其他作品';
+
+  @override
+  String get artworkSplitNeedKeepPage => '至少保留一页在本作品中';
+
+  @override
+  String get artworkSplitTitle => '拆分为新作品？';
+
+  @override
+  String artworkSplitHint(int count) {
+    return '将 $count 页拆分为新作品。新作品会复制本作品的 Tag / Parody / Character，之后两边可独立修改。';
+  }
+
+  @override
+  String get artworkSplitConfirm => '拆分';
+
+  @override
+  String get artworkSplitDone => '已拆分为新作品';
+
+  @override
+  String get artworkMoveTitle => '移到其他作品';
+
+  @override
+  String get artworkMoveNoTargets => '图集内没有其他作品';
+
+  @override
+  String get artworkMoveConfirmTitle => '移动页面？';
+
+  @override
+  String artworkMoveConfirmContent(int count, String title) {
+    return '将 $count 页移到「$title」。';
+  }
+
+  @override
+  String get artworkMoveEmptiesSource =>
+      '本作品将没有页面并被移除，其 Tag / Parody / Character 会并入目标作品。';
+
+  @override
+  String get artworkMoveConfirm => '移动';
+
+  @override
+  String get artworkMoveDone => '页面已移动';
+
+  @override
   String get artworkDetailTitleLabel => '作品标题';
 
   @override

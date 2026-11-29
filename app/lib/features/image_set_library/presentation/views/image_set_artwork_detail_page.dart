@@ -50,9 +50,14 @@ class _ImageSetArtworkDetailPageState
   String? _linkError;
   bool _savingTitle = false;
   bool _savingLinks = false;
+  bool _pageSelecting = false;
+  final Set<String> _selectedPageIds = <String>{};
 
   ImageSetArtworkKey get _artworkKey =>
       (libraryId: widget.libraryId, artworkId: widget.artworkId);
+
+  ImageSetArtworkScope get _scope =>
+      (libraryId: widget.libraryId, imageSetId: widget.imageSet.imageSetId);
 
   @override
   void dispose() {
@@ -657,22 +662,193 @@ class _ImageSetArtworkDetailPageState
     onPressed: onPressed,
   );
 
+  void _togglePage(String pageId) => setState(() {
+    if (!_selectedPageIds.remove(pageId)) {
+      _selectedPageIds.add(pageId);
+    }
+  });
+
+  void _exitPageSelecting() => setState(() {
+    _pageSelecting = false;
+    _selectedPageIds.clear();
+  });
+
+  /// 按页面顺序取已选页（过滤掉已不属于本作品的旧选中项）。
+  List<String> _pagesInOrder(ImageSetArtwork artwork) => <String>[
+    for (final String id in artwork.pageImageIds)
+      if (_selectedPageIds.contains(id)) id,
+  ];
+
+  Future<void> _splitPages(
+    ImageSetArtwork artwork,
+    List<String> pageIds,
+  ) async {
+    final AppLocalizations l10n = context.l10n;
+    final bool confirmed = await showConfirmDialog(
+      context,
+      title: l10n.artworkSplitTitle,
+      content: Text(l10n.artworkSplitHint(pageIds.length)),
+      confirmLabel: l10n.artworkSplitConfirm,
+    );
+    if (!confirmed || !mounted) {
+      return;
+    }
+    try {
+      await ref
+          .read(imageSetReorganizeArtworkProvider)
+          .split(
+            libraryId: widget.libraryId,
+            artworkId: artwork.artworkId,
+            pageImageIds: pageIds,
+          );
+      if (mounted) {
+        _exitPageSelecting();
+        showSuccessSnackbar(context, l10n.artworkSplitDone);
+      }
+    } catch (err) {
+      if (mounted) {
+        showErrorSnackbar(context, err);
+      }
+    }
+  }
+
+  Future<void> _movePages(ImageSetArtwork artwork, List<String> pageIds) async {
+    final AppLocalizations l10n = context.l10n;
+    final List<ImageSetArtwork> all =
+        ref.read(imageSetArtworksProvider(_scope)).asData?.value ??
+        const <ImageSetArtwork>[];
+    final List<ImageSetArtwork> targets = <ImageSetArtwork>[
+      for (final ImageSetArtwork a in all)
+        if (a.artworkId != artwork.artworkId) a,
+    ];
+    final ImageSetArtwork? target = await M3EBottomSheet.show<ImageSetArtwork>(
+      context,
+      theme: M3ETheme.of(context).bottomSheetTheme,
+      builder: (BuildContext sheetContext) => _MoveTargetList(
+        title: l10n.artworkMoveTitle,
+        emptyLabel: l10n.artworkMoveNoTargets,
+        targets: targets,
+      ),
+    );
+    if (target == null || !mounted) {
+      return;
+    }
+    final bool emptiesSource = pageIds.length == artwork.pageImageIds.length;
+    final bool confirmed = await showConfirmDialog(
+      context,
+      title: l10n.artworkMoveConfirmTitle,
+      content: Text(
+        emptiesSource
+            ? '${l10n.artworkMoveConfirmContent(pageIds.length, target.title)}\n'
+                  '${l10n.artworkMoveEmptiesSource}'
+            : l10n.artworkMoveConfirmContent(pageIds.length, target.title),
+      ),
+      confirmLabel: l10n.artworkMoveConfirm,
+    );
+    if (!confirmed || !mounted) {
+      return;
+    }
+    try {
+      await ref
+          .read(imageSetReorganizeArtworkProvider)
+          .move(
+            libraryId: widget.libraryId,
+            fromArtworkId: artwork.artworkId,
+            toArtworkId: target.artworkId,
+            pageImageIds: pageIds,
+          );
+      if (!mounted) {
+        return;
+      }
+      _exitPageSelecting();
+      showSuccessSnackbar(context, l10n.artworkMoveDone);
+      if (emptiesSource) {
+        Navigator.of(context).maybePop();
+      }
+    } catch (err) {
+      if (mounted) {
+        showErrorSnackbar(context, err);
+      }
+    }
+  }
+
   Widget _buildPageGrid(
     AppLocalizations l10n,
     M3EThemeData theme,
     ImageSetArtwork artwork,
     Map<String, ImageSetImage> imageById,
   ) {
+    final List<String> picked = _pagesInOrder(artwork);
+    final bool canSplit =
+        picked.isNotEmpty && picked.length < artwork.pageImageIds.length;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        Text(
-          '${l10n.artworkDetailPagesTitle} · '
-          '${l10n.artworkPageCount(artwork.pageImageIds.length)}',
-          style: theme.typeScale.titleMedium.copyWith(
-            color: theme.colorScheme.onSurface,
-          ),
+        Row(
+          children: <Widget>[
+            Expanded(
+              child: Text(
+                '${l10n.artworkDetailPagesTitle} · '
+                '${l10n.artworkPageCount(artwork.pageImageIds.length)}',
+                style: theme.typeScale.titleMedium.copyWith(
+                  color: theme.colorScheme.onSurface,
+                ),
+              ),
+            ),
+            M3EIconButton(
+              key: const Key('artworkDetailPageSelect'),
+              icon: Icon(_pageSelecting ? Symbols.close : Symbols.checklist),
+              variant: M3EIconButtonVariant.standard,
+              size: M3EIconButtonSize.md,
+              tooltip: _pageSelecting
+                  ? l10n.artworkSelectExit
+                  : l10n.artworkSelectEnter,
+              onPressed: _pageSelecting
+                  ? _exitPageSelecting
+                  : () => setState(() => _pageSelecting = true),
+            ),
+          ],
         ),
+        if (_pageSelecting) ...<Widget>[
+          SizedBox(height: theme.spacing.sm),
+          Wrap(
+            key: const Key('artworkDetailPageSelectionBar'),
+            spacing: theme.spacing.sm,
+            runSpacing: theme.spacing.xs,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: <Widget>[
+              Text(
+                l10n.artworkSelectedCount(picked.length),
+                key: const Key('artworkDetailPageSelectedCount'),
+              ),
+              M3EButton(
+                key: const Key('artworkDetailSplit'),
+                onPressed: canSplit ? () => _splitPages(artwork, picked) : null,
+                style: M3EButtonStyle.tonal,
+                label: Text(l10n.artworkSplitToNew),
+              ),
+              M3EButton(
+                key: const Key('artworkDetailMove'),
+                onPressed: picked.isNotEmpty
+                    ? () => _movePages(artwork, picked)
+                    : null,
+                style: M3EButtonStyle.tonal,
+                label: Text(l10n.artworkMoveToArtwork),
+              ),
+            ],
+          ),
+          if (picked.length >= artwork.pageImageIds.length)
+            Padding(
+              padding: EdgeInsets.only(top: theme.spacing.xs),
+              child: Text(
+                l10n.artworkSplitNeedKeepPage,
+                key: const Key('artworkDetailSplitHint'),
+                style: theme.typeScale.labelMedium.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ),
+        ],
         SizedBox(height: theme.spacing.sm),
         Wrap(
           key: const Key('artworkDetailPageGrid'),
@@ -682,22 +858,98 @@ class _ImageSetArtworkDetailPageState
             for (final String pageId in artwork.pageImageIds)
               SizedBox(
                 width: 120,
-                child: AspectRatio(
-                  aspectRatio: 2 / 3,
-                  child: imageById[pageId] == null
-                      ? ColoredBox(
-                          color: theme.colorScheme.surfaceContainerHighest,
-                        )
-                      : ImageSetImageTile(
-                          libraryId: widget.libraryId,
-                          image: imageById[pageId]!,
-                          compactWidth: 120,
+                child: GestureDetector(
+                  key: ValueKey<String>('artworkPageCell-$pageId'),
+                  behavior: HitTestBehavior.opaque,
+                  onTap: _pageSelecting ? () => _togglePage(pageId) : null,
+                  child: Stack(
+                    children: <Widget>[
+                      AspectRatio(
+                        aspectRatio: 2 / 3,
+                        child: imageById[pageId] == null
+                            ? ColoredBox(
+                                color:
+                                    theme.colorScheme.surfaceContainerHighest,
+                              )
+                            : ImageSetImageTile(
+                                libraryId: widget.libraryId,
+                                image: imageById[pageId]!,
+                                compactWidth: 120,
+                              ),
+                      ),
+                      if (_pageSelecting)
+                        Positioned(
+                          top: theme.spacing.xs,
+                          left: theme.spacing.xs,
+                          child: Icon(
+                            _selectedPageIds.contains(pageId)
+                                ? Symbols.check_circle
+                                : Symbols.radio_button_unchecked,
+                            key: const Key('artworkPageSelectMark'),
+                            color: _selectedPageIds.contains(pageId)
+                                ? theme.colorScheme.primary
+                                : theme.colorScheme.onSurfaceVariant,
+                          ),
                         ),
+                    ],
+                  ),
                 ),
               ),
           ],
         ),
       ],
+    );
+  }
+}
+
+/// 移动目标选择（底部面板）：列出同图集内其他 Artwork。
+class _MoveTargetList extends StatelessWidget {
+  const _MoveTargetList({
+    required this.title,
+    required this.emptyLabel,
+    required this.targets,
+  });
+
+  final String title;
+  final String emptyLabel;
+  final List<ImageSetArtwork> targets;
+
+  @override
+  Widget build(BuildContext context) {
+    final M3EThemeData theme = M3ETheme.of(context);
+    return Material(
+      type: MaterialType.transparency,
+      child: SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: theme.spacing.lg,
+                vertical: theme.spacing.sm,
+              ),
+              child: Text(
+                title,
+                style: theme.typeScale.titleMedium.copyWith(
+                  color: theme.colorScheme.onSurface,
+                ),
+              ),
+            ),
+            if (targets.isEmpty)
+              Padding(
+                padding: EdgeInsets.all(theme.spacing.lg),
+                child: Text(emptyLabel),
+              ),
+            for (final ImageSetArtwork target in targets)
+              ListTile(
+                key: ValueKey<String>('artworkMoveTarget-${target.artworkId}'),
+                title: Text(target.title),
+                onTap: () => Navigator.of(context).pop(target),
+              ),
+          ],
+        ),
+      ),
     );
   }
 }

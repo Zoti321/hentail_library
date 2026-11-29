@@ -63,6 +63,21 @@ abstract class ImageSetArtworkPort {
     required List<String> artworkIds,
   });
 
+  /// Pages leave [artworkId] into a new Artwork that copies its Tag/Parody/Character; returns the new id.
+  Future<String> splitArtwork({
+    required String libraryId,
+    required String artworkId,
+    required List<String> pageImageIds,
+  });
+
+  /// Pages move into [toArtworkId]; an emptied source is removed and its facets merge into the target.
+  Future<void> moveArtworkPages({
+    required String libraryId,
+    required String fromArtworkId,
+    required String toArtworkId,
+    required List<String> pageImageIds,
+  });
+
   /// Pages and facet bindings of [sourceArtworkIds] move into [targetArtworkId]; sources are removed.
   Future<void> mergeArtworks({
     required String libraryId,

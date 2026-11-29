@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hentai_library/features/image_set_library/application/edit_image_set_artwork_use_case.dart';
+import 'package:hentai_library/features/image_set_library/application/reorganize_image_set_artwork_use_case.dart';
 import 'package:hentai_library/features/image_set_library/domain/image_set.dart';
 import 'package:hentai_library/features/image_set_library/domain/image_set_artwork.dart';
 import 'package:hentai_library/features/image_set_library/domain/image_set_image.dart';
@@ -65,6 +66,8 @@ class _RecordingPort implements ImageSetArtworkPort {
   final List<String> titles = <String>[];
   final List<List<String>> linkWrites = <List<String>>[];
   final List<ImageSetArtworkFacets> facetWrites = <ImageSetArtworkFacets>[];
+  final List<String> splits = <String>[];
+  final List<String> moves = <String>[];
 
   @override
   Future<void> updateArtworkTitle({
@@ -113,6 +116,25 @@ class _RecordingPort implements ImageSetArtworkPort {
   }) async {}
 
   @override
+  Future<String> splitArtwork({
+    required String libraryId,
+    required String artworkId,
+    required List<String> pageImageIds,
+  }) async {
+    splits.add('$artworkId:${pageImageIds.join(',')}');
+    return 'split-$artworkId';
+  }
+
+  @override
+  Future<void> moveArtworkPages({
+    required String libraryId,
+    required String fromArtworkId,
+    required String toArtworkId,
+    required List<String> pageImageIds,
+  }) async =>
+      moves.add('$fromArtworkId->$toArtworkId:${pageImageIds.join(',')}');
+
+  @override
   Future<ImageSetArtworkFacets> getArtworkFacets({
     required String libraryId,
     required String artworkId,
@@ -134,13 +156,17 @@ const ImageSetArtwork _work = ImageSetArtwork(
 List<Override> _overrides(
   _RecordingPort port, {
   ImageSetArtwork artwork = _work,
+  List<ImageSetArtwork> others = const <ImageSetArtwork>[],
   ImageSetArtworkFacets facets = const ImageSetArtworkFacets(
     tags: <String>['tag-a'],
   ),
 }) => <Override>[
   libraryRevisionStateProvider.overrideWithValue(const LibraryRevisionState()),
   imageSetArtworksProvider.overrideWith(
-    (Ref ref, ImageSetArtworkScope scope) async => <ImageSetArtwork>[artwork],
+    (Ref ref, ImageSetArtworkScope scope) async => <ImageSetArtwork>[
+      artwork,
+      ...others,
+    ],
   ),
   imageSetImagesQueryProvider.overrideWithValue(
     (String libraryId, String imageSetId) async => <ImageSetImage>[
@@ -156,6 +182,9 @@ List<Override> _overrides(
   ),
   imageSetEditArtworkProvider.overrideWith(
     (Ref ref) => EditImageSetArtworkUseCase(port, _NoopPublisher()),
+  ),
+  imageSetReorganizeArtworkProvider.overrideWith(
+    (Ref ref) => ReorganizeImageSetArtworkUseCase(port, _NoopPublisher()),
   ),
   imageSetPageBytesQueryProvider.overrideWithValue(
     (String libraryId, ImageSetImage image) async => _png1x1,
@@ -395,4 +424,102 @@ void main() {
       expect(port.facetWrites.single.characters, isEmpty);
     },
   );
+
+  const ImageSetArtwork otherWork = ImageSetArtwork(
+    artworkId: 'w2',
+    title: 'Work Two',
+    pageImageIds: <String>['i3'],
+  );
+
+  Future<void> pumpPageSelect(
+    WidgetTester tester,
+    _RecordingPort port, {
+    List<ImageSetArtwork> others = const <ImageSetArtwork>[],
+  }) async {
+    await _pump(tester, overrides: _overrides(port, others: others));
+    await tester.tap(find.byKey(const Key('artworkDetailPageSelect')));
+    await tester.pumpAndSettle();
+  }
+
+  bool splitEnabled(WidgetTester tester) =>
+      tester
+          .widget<M3EButton>(find.byKey(const Key('artworkDetailSplit')))
+          .onPressed !=
+      null;
+
+  testWidgets('page multi-select enables split only when pages remain', (
+    WidgetTester tester,
+  ) async {
+    final _RecordingPort port = _RecordingPort();
+    await pumpPageSelect(tester, port);
+
+    expect(splitEnabled(tester), isFalse);
+    await tester.tap(find.byKey(const ValueKey<String>('artworkPageCell-i1')));
+    await tester.pump();
+    expect(splitEnabled(tester), isTrue);
+    expect(find.byKey(const Key('artworkDetailSplitHint')), findsNothing);
+
+    await tester.tap(find.byKey(const ValueKey<String>('artworkPageCell-i2')));
+    await tester.pump();
+    expect(splitEnabled(tester), isFalse);
+    expect(find.text('至少保留一页在本作品中'), findsOneWidget);
+  });
+
+  testWidgets('split shows T/P/C copy hint then writes after confirm', (
+    WidgetTester tester,
+  ) async {
+    final _RecordingPort port = _RecordingPort();
+    await pumpPageSelect(tester, port);
+    await tester.tap(find.byKey(const ValueKey<String>('artworkPageCell-i1')));
+    await tester.pump();
+
+    await tester.tap(find.byKey(const Key('artworkDetailSplit')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Tag / Parody / Character'), findsOneWidget);
+    expect(port.splits, isEmpty);
+
+    await tester.tap(find.text('拆分'));
+    await tester.pumpAndSettle();
+
+    expect(port.splits.single, 'w1:i1');
+  });
+
+  testWidgets('move picks target artwork then writes after confirm', (
+    WidgetTester tester,
+  ) async {
+    final _RecordingPort port = _RecordingPort();
+    await pumpPageSelect(
+      tester,
+      port,
+      others: const <ImageSetArtwork>[otherWork],
+    );
+    await tester.tap(find.byKey(const ValueKey<String>('artworkPageCell-i1')));
+    await tester.pump();
+
+    await tester.tap(find.byKey(const Key('artworkDetailMove')));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.byKey(const ValueKey<String>('artworkMoveTarget-w2')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('移动'));
+    await tester.pumpAndSettle();
+
+    expect(port.moves.single, 'w1->w2:i1');
+  });
+
+  testWidgets('move without other artworks explains why and cannot pick', (
+    WidgetTester tester,
+  ) async {
+    final _RecordingPort port = _RecordingPort();
+    await pumpPageSelect(tester, port);
+    await tester.tap(find.byKey(const ValueKey<String>('artworkPageCell-i1')));
+    await tester.pump();
+
+    await tester.tap(find.byKey(const Key('artworkDetailMove')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('图集内没有其他作品'), findsOneWidget);
+    expect(port.moves, isEmpty);
+  });
 }

@@ -6048,6 +6048,90 @@ abstract class AppLocalizations {
   /// **'作品已合并'**
   String get artworkMergedToast;
 
+  /// No description provided for @artworkSplitToNew.
+  ///
+  /// In zh, this message translates to:
+  /// **'拆分为新作品'**
+  String get artworkSplitToNew;
+
+  /// No description provided for @artworkMoveToArtwork.
+  ///
+  /// In zh, this message translates to:
+  /// **'移到其他作品'**
+  String get artworkMoveToArtwork;
+
+  /// No description provided for @artworkSplitNeedKeepPage.
+  ///
+  /// In zh, this message translates to:
+  /// **'至少保留一页在本作品中'**
+  String get artworkSplitNeedKeepPage;
+
+  /// No description provided for @artworkSplitTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'拆分为新作品？'**
+  String get artworkSplitTitle;
+
+  /// No description provided for @artworkSplitHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'将 {count} 页拆分为新作品。新作品会复制本作品的 Tag / Parody / Character，之后两边可独立修改。'**
+  String artworkSplitHint(int count);
+
+  /// No description provided for @artworkSplitConfirm.
+  ///
+  /// In zh, this message translates to:
+  /// **'拆分'**
+  String get artworkSplitConfirm;
+
+  /// No description provided for @artworkSplitDone.
+  ///
+  /// In zh, this message translates to:
+  /// **'已拆分为新作品'**
+  String get artworkSplitDone;
+
+  /// No description provided for @artworkMoveTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'移到其他作品'**
+  String get artworkMoveTitle;
+
+  /// No description provided for @artworkMoveNoTargets.
+  ///
+  /// In zh, this message translates to:
+  /// **'图集内没有其他作品'**
+  String get artworkMoveNoTargets;
+
+  /// No description provided for @artworkMoveConfirmTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'移动页面？'**
+  String get artworkMoveConfirmTitle;
+
+  /// No description provided for @artworkMoveConfirmContent.
+  ///
+  /// In zh, this message translates to:
+  /// **'将 {count} 页移到「{title}」。'**
+  String artworkMoveConfirmContent(int count, String title);
+
+  /// No description provided for @artworkMoveEmptiesSource.
+  ///
+  /// In zh, this message translates to:
+  /// **'本作品将没有页面并被移除，其 Tag / Parody / Character 会并入目标作品。'**
+  String get artworkMoveEmptiesSource;
+
+  /// No description provided for @artworkMoveConfirm.
+  ///
+  /// In zh, this message translates to:
+  /// **'移动'**
+  String get artworkMoveConfirm;
+
+  /// No description provided for @artworkMoveDone.
+  ///
+  /// In zh, this message translates to:
+  /// **'页面已移动'**
+  String get artworkMoveDone;
+
   /// No description provided for @artworkDetailTitleLabel.
   ///
   /// In zh, this message translates to:
