@@ -1035,3 +1035,34 @@ fn renaming_image_set_directory_keeps_artwork_membership() {
         assert!(after.iter().all(|x| x.image_set_id == new_set_id));
     });
 }
+
+#[test]
+fn merge_carries_source_facet_bindings_onto_target() {
+    common::with_global_db(|| {
+        let fixture = Fixture::new("artwork_merge_facets.sqlite");
+        write_jpg(&fixture.root.join("album/a.jpg"), b"a");
+        write_jpg(&fixture.root.join("album/b.jpg"), b"b");
+        fixture.sync();
+        let set_id = fixture.set_id("album");
+        let artworks = fixture
+            .runtime
+            .block_on(list_artworks(&fixture.library_id, &set_id))
+            .expect("list");
+        let target = artworks[0].artwork_id.clone();
+        let source = artworks[1].artwork_id.clone();
+        set_artwork_tags(&fixture, &target, &["alpha"]);
+        set_artwork_tags(&fixture, &source, &["beta"]);
+
+        fixture
+            .runtime
+            .block_on(merge_artworks(&fixture.library_id, &target, &[source]))
+            .expect("merge");
+
+        let facets = fixture
+            .runtime
+            .block_on(get_artwork_facets(&fixture.library_id, &target))
+            .expect("target facets");
+        assert_eq!(facets.tags, vec!["alpha".to_string(), "beta".to_string()]);
+        assert_eq!(set_cache_tags(&fixture, &set_id), vec!["alpha", "beta"]);
+    });
+}

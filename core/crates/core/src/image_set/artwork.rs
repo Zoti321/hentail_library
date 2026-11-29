@@ -17,7 +17,7 @@ use crate::error::HentaiError;
 use crate::library_write::with_library_write;
 use crate::util::millis_now;
 
-use super::artwork_facets::delete_artworks_refreshing_cache;
+use super::artwork_facets::{delete_artworks_refreshing_cache, merge_artwork_facet_bindings};
 use super::ids;
 use super::workspace::require_set;
 
@@ -349,6 +349,7 @@ pub async fn merge_artworks(
                 next = next.saturating_add(1);
             }
         }
+        merge_artwork_facet_bindings(&txn, target_artwork_id, source_artwork_ids).await?;
         delete_artworks_refreshing_cache(&txn, source_artwork_ids).await?;
         txn.commit().await.map_err(|e| map_db_err(&e))?;
         crate::revision::notify_committed();

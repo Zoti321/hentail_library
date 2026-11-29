@@ -15,7 +15,7 @@ use crate::named_facet::{
     JunctionNamedFacet,
 };
 
-use super::artwork::require_artwork;
+use super::artwork::{require_artwork, text_value};
 use super::workspace::require_set;
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -110,6 +110,34 @@ pub(crate) async fn delete_artworks_refreshing_cache(
     }
     for set_id in &set_ids {
         refresh_image_set_facet_cache(txn, set_id).await?;
+    }
+    Ok(())
+}
+
+/// Copies every T/P/C binding of the source Artworks onto the target; duplicates are no-ops.
+pub(crate) async fn merge_artwork_facet_bindings(
+    txn: &DatabaseTransaction,
+    target_artwork_id: &str,
+    source_artwork_ids: &[String],
+) -> Result<(), HentaiError> {
+    for facet in [
+        JunctionNamedFacet::Tag,
+        JunctionNamedFacet::Parody,
+        JunctionNamedFacet::Character,
+    ] {
+        let junction = facet.artwork_junction_table();
+        let name_col = facet.junction_name_column();
+        for source in source_artwork_ids {
+            txn.execute(Statement::from_sql_and_values(
+                sea_orm::DatabaseBackend::Sqlite,
+                format!(
+                    "INSERT OR IGNORE INTO {junction} (artwork_id, {name_col})                      SELECT ?, {name_col} FROM {junction} WHERE artwork_id = ?"
+                ),
+                [text_value(target_artwork_id), text_value(source)],
+            ))
+            .await
+            .map_err(|e| map_db_err(&e))?;
+        }
     }
     Ok(())
 }
