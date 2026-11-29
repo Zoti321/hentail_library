@@ -10,7 +10,8 @@ use std::path::Path;
 
 use hentai_core::{
     create_image_set_local_library, create_sync_handle, init_db_at_path, list_image_set_images,
-    list_image_sets, run_image_set_ingest, set_image_set_resource_mutation,
+    list_artworks, list_image_sets, run_image_set_ingest, set_image_set_resource_mutation,
+    trash_artwork_pages,
     start_image_set_ingest, sync_library, ImageSetIngestReportDto, SyncScanMode,
 };
 use tempfile::TempDir;
@@ -183,5 +184,56 @@ fn rerun_is_idempotent_and_collisions_are_skipped_without_overwrite() {
             outcomes(&second),
             vec![pair("a.jpg", "already_present"), pair("c.png", "skipped_collision")]
         );
+    });
+}
+
+#[test]
+fn archive_member_owned_by_trashed_page_is_blocked_without_restore() {
+    common::with_global_db(|| {
+        let fx = Fixture::new("ingest_trash.db");
+        fs::create_dir_all(fx.root.join("Target")).expect("set dir");
+        write_zip(&fx.root.join("first.zip"), &[("a.jpg", b"AAA")]);
+        fx.sync();
+        fx.enable_mutation();
+        let set = fx.set_id("Target");
+        let s1 = fx
+            .block(start_image_set_ingest(&fx.library_id, "first.zip", Some(&set)))
+            .expect("start");
+        fx.block(run_image_set_ingest(&fx.library_id, &s1.session_id)).expect("run");
+        fx.sync();
+
+        let page = fx
+            .block(list_image_set_images(&fx.library_id, &set))
+            .expect("images")
+            .into_iter()
+            .find(|i| i.name == "a.jpg")
+            .expect("a.jpg");
+        let artwork_id = fx
+            .block(list_artworks(&fx.library_id, &set))
+            .expect("artworks")
+            .into_iter()
+            .find(|a| a.page_image_ids.contains(&page.image_set_image_id))
+            .expect("owning artwork")
+            .artwork_id;
+        fx.block(trash_artwork_pages(
+            &fx.library_id,
+            &artwork_id,
+            &[page.image_set_image_id.clone()],
+        ))
+        .expect("trash page");
+
+        write_zip(&fx.root.join("second.zip"), &[("a.jpg", b"AAA")]);
+        fx.sync();
+        let s2 = fx
+            .block(start_image_set_ingest(&fx.library_id, "second.zip", Some(&set)))
+            .expect("start second");
+        let report = fx
+            .block(run_image_set_ingest(&fx.library_id, &s2.session_id))
+            .expect("run second");
+        assert_eq!(outcomes(&report), vec![pair("a.jpg", "blocked_by_trash")]);
+        let visible = fx
+            .block(list_image_set_images(&fx.library_id, &set))
+            .expect("images");
+        assert_eq!(visible.len(), 1);
     });
 }
