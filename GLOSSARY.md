@@ -27,48 +27,70 @@ _Avoid_: calling every Library a Comic library when Image set libraries exist.
 **Image set library**: A catalog kind whose catalog is Image sets rather than Comics or Folder series. Local-only in the current product; sync settings (manual, on startup, or interval) belong to the Library like other Local libraries.
 _Avoid_: album library, treating Image sets as Comics or Series, WebDAV Image set library.
 
-**Image set**: A physical collection boundary in an Image set library: every first-level subdirectory of the Library root (including empty trees). Only loose images directly under that subdirectory are catalogued as Image set images. Nested files and Library-root loose images or image archives are not Image sets. Browse and Read order come from the Image set workspace projection. Catalog cards and detail headers use a persisted cover JPEG (long edge ≤512) from the default workspace first image; gallery tiles and Read still use page bytes. ADR-0071/0064/0067.
+**Image set**: A physical collection boundary in an Image set library: every first-level subdirectory of the Library root (including empty trees). Only loose images directly under that subdirectory are catalogued as Image set images. Nested files and Library-root loose images or image archives are not Image sets. Browse and Read order are Artwork order × in-Artwork page order. Catalog cards and detail headers use a persisted cover JPEG (long edge ≤512) derived from the set’s default first visible page; gallery tiles and Read still use page bytes. ADR-0071/0079/0067.
 _Avoid_: album, Series, Comic, Library root image set, root-archive Image set, virtual Image set as a second catalog kind, treating nested archives as Image sets or as carriers of Image set images, treating page-bytes as the catalog cover cache.
 
-**Image set image**: One catalogued loose image file directly under an Image set directory (set root). Byte-identical copies at different locations are distinct Image set images until a later content-identity decision says otherwise.
+**Image set image**: One catalogued loose image file directly under an Image set directory (set root). Byte-identical copies at different locations are distinct Image set images until a later content-identity decision says otherwise. Every Image set image belongs to exactly one Artwork.
 _Avoid_: Set image as content-hash identity, Comic page as the Image set catalog entity, cataloguing nested-directory images, archive members, or Library-root loose images as Image set images.
 
+**Artwork**: The catalog-only manage-and-browse unit inside one Image set (Chinese UI: **作品**). Holds ordered pages (Image set images), optional title and external links, and Tag/Parody/Character facets. Replaces Image set submission. Created by auto-catalog or from selected pages; empty create is forbidden. Never renames disk files. ADR-0079.
+_Avoid_: Image set submission, 投稿 as an English domain term, second Image set, cross–Image set playlist, Artwork Author.
+
 **Unclassified resource**: A persisted, library-scoped observation of a loose image or an image archive file (zip/rar/7z and cbz/cbr/cb7) that Image set sync registers but does not catalogue as an Image set or Image set image. Archives are whole-file rows; members are not expanded at sync. Epub and PDF are ignored. Paths under an Image set directory may record that set’s id without becoming catalog membership. Public list/summary APIs and Home/Media inventory composition are available; management UI is deferred. Unclassified has no Content rating, so Healthy mode does not filter it. ADR-0071.
-_Avoid_: Library root image set, pending resource as Comic probe vocabulary, trash for Image set images, treating Unclassified as a second catalog kind.
+_Avoid_: Library root image set, pending resource as Comic probe vocabulary, treating Unclassified as a second catalog kind.
+
+**Image set archive ingest**: Explicit user action that extracts image members from an Unclassified image archive into a target Image set directory root (keep basenames), then auto-catalogs new files as Artworks. Session lifecycle `in_progress` → complete → optional source retire; reopen while the archive remains. Sync must not expand archives. Requires Image set resource mutation; blocked while the target Image set is trashed. ADR-0079.
+_Avoid_: sync auto-expand, virtual in-archive Artwork, automatic source deletion.
 
 **Image set image dimensions**: The pixel width and height of one Image set image as catalog facts observed at sync or copy-in. They may be absent when probing fails or for rows catalogued before dimensions were stored. They are not a Reader decode cache.
 _Avoid_: layout page height, thumbnail size, Resource file size, Dart-only aspect peek as the catalog source of truth.
 
-**Image set workspace**: The logical management projection of one Image set: user order, exclude/include membership for browse and Read, and Image set submissions. It is not a separate catalog entity or ID; the physical Image set is the carrier. Default view is the full non-excluded membership in user order. ADR-0064.
-_Avoid_: virtual Image set, virtual album, Workspace row/ID, aggregating across multiple Image sets.
+**Image set workspace** (historical): Former logical management projection (user order, exclude/include, submissions) under ADR-0064. Withdrawn as a product concept by ADR-0079 in favour of Artwork order and trash → purge.
+_Avoid_: treating workspace as a current domain term, Workspace row/ID, virtual Image set.
 
-**Image set image exclude**: User state that hides an Image set image from the default workspace view and default Read order while the catalog row remains. Sync that still observes the file does not clear the exclude. ADR-0064.
-_Avoid_: soft delete as disk deletion, trash for Image set images.
+**Image set image exclude** (historical): Former hide-from-default-view flag under ADR-0064. Withdrawn by ADR-0079; visibility is Artwork / page trash only. No legacy exclude migration.
+_Avoid_: exclude as a current product concept, soft delete as disk deletion.
 
-**Image set trash**: Hide an entire Image set (directory set) from browse, search, cover targets, resource-analysis targets and Read while retaining catalog rows (including workspace exclude flags and submissions), metadata, and the on-disk folder for restore. Distinct from Image set image exclude. Sync that still observes the folder does not clear trash. ADR-0072.
-_Avoid_: trashing individual Image set images, operating-system recycle bin, archive.
+**Image set trash**: Hide an entire Image set (directory set) from browse, search, cover targets, resource-analysis targets and Read while retaining catalog rows (including Artworks and their trash state), metadata, and the on-disk folder for restore. Distinct from Artwork trash and Artwork page trash. Sync that still observes the folder does not clear trash. While trashed, archive ingest is forbidden. ADR-0072/0079.
+_Avoid_: operating-system recycle bin, conflating set trash with Artwork / page trash.
 
-**Image set restore**: Restore browse/search/read visibility of a trashed Image set together with its retained workspace, metadata and submissions. ADR-0072.
-_Avoid_: restoring deleted files, clearing Image set image exclude.
+**Image set restore**: Restore browse/search/read visibility of a trashed Image set together with its retained Artworks, metadata and facet junctions. Artwork / page trash state is unchanged. ADR-0072/0079.
+_Avoid_: restoring deleted files, clearing Artwork trash as a side effect of set restore.
 
 **Image set purge**: Explicit permanent removal of an already-trashed Image set. Local purge validates paths, deletes the set directory on disk, then clears catalog rows; missing directories count as success; disk deletion failure leaves the set trashed. Remote purge removes records only. Never automatic. ADR-0072.
-_Avoid_: automatic cleanup, confusing purge with Image set image exclude or on-disk mutation gates.
+_Avoid_: automatic cleanup, conflating purge with Artwork page purge or mutation-off silent disk delete.
 
-**Image set submission**: An ordered curated membership subset of Image set images inside one Image set, with its own sort order. Members must belong to that Image set. Submissions are catalog-only; they do not create folders on disk. ADR-0064.
+**Artwork trash**: Hide an Artwork from default listings and Read construction while retaining its row, facets, links and pages for restore. Distinct from Image set trash and from Artwork page trash. ADR-0079.
+_Avoid_: Image set image exclude, auto-trashing an Artwork merely because all pages are page-trashed.
+
+**Artwork page trash**: Hide one page (Image set image) from default Artwork visibility and Read while retaining the catalog row for restore. When every page is page-trashed, the Artwork is hidden from default listings without auto Artwork-trash. ADR-0079.
+_Avoid_: exclude, soft delete as disk deletion.
+
+**Artwork restore**: Clear Artwork trash or Artwork page trash and restore default visibility. ADR-0079.
+_Avoid_: restoring purged disk files.
+
+**Artwork purge**: Explicit permanent removal of an already-trashed Artwork or page. Deletes disk files only when Image set resource mutation allows; purging the last page removes the Artwork; purging an Artwork purges its pages. Never automatic. ADR-0079.
+_Avoid_: automatic cleanup, purge without prior trash, mutation-off silent disk delete.
+
+**Image set submission** (historical): Former optional ordered membership subset inside one Image set (ADR-0064). Replaced by Artwork (ADR-0079).
+_Avoid_: submission as a current domain term, 投稿 as English.
 
 **Comic user collection**: Catalog-only ordered membership of Comics inside one Library. Not a Catalog kind, Folder series, or disk folder. Membership follows `comic_id` (Path migration rekeys; unverified sync delete+insert drops the old id). ADR-0076.
-_Avoid_: 投稿 as an English domain term, second Image set, cross–Image set playlist.
+_Avoid_: 投稿 as an English domain term, second Image set, cross–Image set playlist, treating collections as Artworks.
 
-**Image set resource mutation**: Per Local Image set library opt-in (default off) that allows the app to copy image files into an Image set directory root or delete Image set image files on disk. When off, add/remove are exclude/include only. Distinct from Resource metadata embedding. ADR-0064/0071.
-_Avoid_: global app_settings-only gate, Comic writeback as the Image set file gate, mutating archives, managed layout takeover.
+**Image set resource mutation**: Per Local Image set library opt-in (default off) that allows the app to copy image files into an Image set directory root or delete Image set image files on disk (including Artwork purge and archive ingest extract). When off, operations that require disk write fail the gate. Distinct from Resource metadata embedding. ADR-0064/0071/0079.
+_Avoid_: global app_settings-only gate, Comic writeback as the Image set file gate, mutating archives in place, managed layout takeover, reinterpretation as exclude/include.
 
-**Image set metadata**: An Image set's user-facing name and Author / Tag / Parody / Character facet bindings, together with Metadata field locks where a sync scan source exists. The name's scan source is the first-level folder basename; facet dictionaries are the shared global Author and Named metadata facet tables, not a second vocabulary.
-_Avoid_: Comic metadata pipeline for Image sets, Library display name as the Image set name, archive basename as Image set name scan source.
+**Image set metadata**: An Image set's user-facing name and Author facet bindings, plus Tag / Parody / Character as a write-through aggregate cache of non–Artwork-trashed Artworks, together with Metadata field locks where a sync scan source exists. The name's scan source is the first-level folder basename; facet dictionaries are the shared global Author and Named metadata facet tables. Set T/P/C user writes are read-only; Author remains manually set-scoped. ADR-0079.
+_Avoid_: Comic metadata pipeline for Image sets, Library display name as the Image set name, archive basename as Image set name scan source, dual-editing set T/P/C beside Artworks.
 
-**Image set sync**: Reconciliation of an Image set library with its Library root (manual, startup, or scheduled): discover Image sets, Image set images, and Unclassified resources, then remove catalog or Unclassified records only where a complete observation confirms absence. An inaccessible root, cancelled sync or failed write preserves all records. A directory tree that cannot be fully listed preserves its prior Image set images and Unclassified rows under that tree and may warn without counting as deletion evidence. Successful commits are library-scoped and atomic. Sync does not clear Image set image exclude and does not rewrite workspace user order; newly discovered Image set images append after the existing user order. ADR-0064/0071.
-_Avoid_: listing archive members to catalogue Image set images, treating an unreadable root as an empty library, inventing a Library root image set, resetting user order from path natural sort after the user has ordered.
+**Image set facet rollup**: Write-through persistence of `image_set_{tags,parodies,characters}` as the union of Tag/Parody/Character bindings on Artworks that are not Artwork-trashed, refreshed in the same transaction as Artwork facet writes. Dictionary attachment_count counts Artwork bindings per work. ADR-0079.
+_Avoid_: async eventual rollup as the source of truth, counting only set-cache rows for attachment_count.
 
-**Image set catalog query**: The Image set library's own filter/sort/group page query. Sorts by display name, image count, catalog insertion time (when sync first catalogued the set) or relative path; filters by Author / Tag / Parody / Character (any bound name, or unassigned); Author grouping repeats a multi-author set once per matching Author group, with unassigned sets last. Its default order (display name, natural) is the Image set catalog order among Image sets. Image order inside a set follows the Image set workspace.
+**Image set sync**: Reconciliation of an Image set library with its Library root (manual, startup, or scheduled): discover Image sets, Image set images, and Unclassified resources, then remove catalog or Unclassified records only where a complete observation confirms absence. An inaccessible root, cancelled sync or failed write preserves all records. A directory tree that cannot be fully listed preserves its prior Image set images and Unclassified rows under that tree and may warn without counting as deletion evidence. Successful commits are library-scoped and atomic. Newly discovered Image set images are auto-catalogued into Artworks (strategy A). Sync does not expand archives and does not clear Artwork / page trash. ADR-0071/0079.
+_Avoid_: listing archive members to catalogue Image set images, treating an unreadable root as an empty library, inventing a Library root image set, regrouping images already in an Artwork.
+
+**Image set catalog query**: The Image set library's own filter/sort/group page query. Sorts by display name, image count, catalog insertion time (when sync first catalogued the set) or relative path; filters by Author / Tag / Parody / Character (any bound name, or unassigned); Author grouping repeats a multi-author set once per matching Author group, with unassigned sets last. Its default order (display name, natural) is the Image set catalog order among Image sets. Inside a set, default browse order is Artwork order (natural by title else id) with pages in page order.
 _Avoid_: assembling Image set browse through Comic/Series browse facades, progress/rating/content-hash query dimensions for Image sets, carrier-shape filters for root-archive sets.
 
 **Home page**: Default `/home` route with continue-reading, Recently added on Home, Home page counts, Reading activity stats and dismissible Home library alerts. Presentation belongs to home; counts/activity belong to reading_stats. It has no permanent global sync action. ADR-0020.
@@ -390,7 +412,7 @@ _Avoid_: View as the display-shell suffix, Page without a production route.
 **Reader**: Product module `features/reader/`: page IO, viewport/chrome, settings, Series volume navigation and Read session orchestration. ADR-0038; names in [domain-naming.md](docs/engineering/domain-naming.md).
 _Avoid_: read_session module, Reading module ambiguous with history/stats.
 
-**Read session**: Lifecycle opened from a Read session source (Comic by comicId, or Image set by library/image-set identity and start index or Image set image identity), with options such as incognito. There are no standalone/Series session modes or seriesId input. Reading history and reading activity apply only to non-incognito Comic sessions; Image set sessions do not persist progress. Comic exit returns to the Comic detail page; Image set exit pops the stacked reader route. Image set sessions may move to the previous/next non-empty Image set of the same library in Image set catalog order (no wrap) or to an existing set by id; each move opens a new Read session source. Remote Comic Resources stream without whole-book disk caching. Entity/orchestration belong to Reader. ADR-0005/0038/0061.
+**Read session**: Lifecycle opened from a Read session source (Comic by comicId, or Image set by library/image-set identity and start index or Image set image identity, including API helpers that construct a single-Artwork or whole-set Artwork×page flatten), with options such as incognito. There are no standalone/Series session modes or seriesId input. Reading history and reading activity apply only to non-incognito Comic sessions; Image set / Artwork sessions do not persist progress. Comic exit returns to the Comic detail page; Image set exit pops the stacked reader route. Image set sessions may move to the previous/next non-empty Image set of the same library in Image set catalog order (no wrap) or to an existing set by id; each move opens a new Read session source. Remote Comic Resources stream without whole-book disk caching. Entity/orchestration belong to Reader. ADR-0005/0038/0061/0079.
 _Avoid_: Standalone read, Series read, Comic read, Read session as the module name, treating Image set as a Comic.
 
 **Read session capabilities**: Domain flags derived from the Read session source (and incognito) that enable shared Reader shell features versus Comic-only ones (progress/stats, Series navigation, cover actions, native archive session/prefetch, go_router exit). Presentation and application consume the flags; they do not branch on catalog kind. ADR-0061.

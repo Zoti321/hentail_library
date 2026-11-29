@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted; managed-layout and root-archive mutation clauses superseded by ADR-0071
+Accepted; managed-layout and root-archive mutation clauses superseded by ADR-0071; Image set workspace / Image set image exclude / Image set submission product model superseded by ADR-0079 (Artwork catalog). Image set resource mutation gate remains in force under ADR-0079.
 
 ## Context
 

@@ -2,11 +2,11 @@
 
 ## Status
 
-Accepted
+Accepted; Image set–granularity trash → purge remains in force. Artwork and Artwork-page trash → purge, and withdrawal of Image set image exclude, are defined by ADR-0079.
 
 ## Context
 
-ADR-0023 introduced a two-stage Comic trash → Comic purge lifecycle. Image set libraries need the same user-recoverable soft delete at **Image set** (directory set) granularity, distinct from **Image set image exclude** (workspace visibility; ADR-0064).
+ADR-0023 introduced a two-stage Comic trash → Comic purge lifecycle. Image set libraries need the same user-recoverable soft delete at **Image set** (directory set) granularity. Historical drafts contrasted this with **Image set image exclude** (ADR-0064); exclude is withdrawn by ADR-0079 in favour of Artwork / page trash.
 
 Constraints:
 
@@ -20,10 +20,10 @@ Constraints:
 
 ### Two-stage lifecycle
 
-- User-driven removal of an Image set becomes **Image set trash** (see `GLOSSARY.md`): set `deleted_at`, hide from browse/search/read surfaces, retain workspace exclude flags, submissions, facets, metadata locks, and on-disk folder. Local and Remote libraries behave the same at the catalog layer.
-- **Image set restore** clears `deleted_at` and restores visibility; workspace exclude and submissions are unchanged.
+- User-driven removal of an Image set becomes **Image set trash** (see `GLOSSARY.md`): set `deleted_at`, hide from browse/search/read surfaces, retain Artworks (and their trash state), facets, metadata locks, and on-disk folder. Local and Remote libraries behave the same at the catalog layer.
+- **Image set restore** clears `deleted_at` and restores visibility; Artwork / page trash state is unchanged.
 - **Image set purge** applies only to trashed sets. Local purge validates paths, deletes the set directory on disk, then removes the catalog row (CASCADE children). Missing directories count as success; disk deletion failure leaves the row trashed. Remote purge removes records only. Never automatic.
-- **Image set image exclude** remains a separate workspace flag and does not imply trash.
+- Per-image visibility inside a set is **Artwork trash** / **Artwork page trash** (ADR-0079), not exclude.
 
 ### Storage and visibility
 
@@ -42,14 +42,14 @@ Constraints:
 
 ### UI
 
-- Out of scope for this ADR (commands and FRB only).
+- Out of scope for this ADR (commands and FRB only). Artwork / page trash UI entry points are deferred (#679).
 
 ## Consequences
 
 ### Positive
 
 - Parity with Comic recoverable deletion at the correct Image set granularity.
-- Exclude and trash stay conceptually separate; tests must guard regression.
+- Set trash stays distinct from Artwork / page trash (ADR-0079); tests must guard regression.
 - Sync non-resurrection matches ADR-0023 expectations.
 
 ### Negative
@@ -62,5 +62,6 @@ Constraints:
 - `GLOSSARY.md` — Image set trash / restore / purge
 - ADR-0023 — Comic trash → purge (spirit)
 - ADR-0026 — `library_write_lock`
-- ADR-0064 — Image set workspace exclude (distinct)
+- ADR-0064 — Historical workspace / exclude (superseded by ADR-0079 for product model)
 - ADR-0071 — Conformance and Unclassified
+- ADR-0079 — Artwork / page trash and withdrawal of exclude

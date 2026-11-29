@@ -142,7 +142,7 @@ Accepted | Superseded by ADR-000N | Deprecated
 | [0061](./0061-read-session-capabilities.md) | Multi-source Read session and Capabilities | Accepted; partially supersedes ADR-0005 comicId-only entry wording |
 | [0062](./0062-image-set-discovery-boundary.md) | Image set discovery boundary | Superseded by ADR-0071 |
 | [0063](./0063-md3-standard-scheme-variant-and-contrast.md) | MD3 standard scheme variant and contrast | Accepted; partially supersedes ADR-0037 Decision §2 |
-| [0064](./0064-image-set-workspace-and-resource-mutation.md) | Image set workspace and resource mutation | Accepted; managed-layout / root-archive clauses superseded by ADR-0071 |
+| [0064](./0064-image-set-workspace-and-resource-mutation.md) | Image set workspace and resource mutation | Accepted; managed-layout / root-archive clauses superseded by ADR-0071; workspace / exclude / submission superseded by ADR-0079 |
 | [0065](./0065-page-image-max-edge-decode-safety.md) | Page image max-edge decode safety | Accepted; supersedes ADR-0060 decode-size-cap bullet |
 | [0066](./0066-image-set-image-dimensions.md) | Image set image dimensions in catalog | Accepted |
 | [0067](./0067-image-set-catalog-cover.md) | Image set catalog cover persistence | Accepted |
@@ -150,10 +150,11 @@ Accepted | Superseded by ADR-000N | Deprecated
 | [0069](./0069-author-image-user-upload.md) | Author image is user-uploaded, not platform-fetched | Accepted; supersedes ADR-0025 |
 | [0070](./0070-media-resource-status-and-storage-analysis.md) | Media page composition and Resource status and storage analysis | Accepted; supersedes ADR-0058 Media page scope |
 | [0071](./0071-image-set-conformance-and-unclassified.md) | Image set conformance layout and Unclassified resources | Accepted; supersedes ADR-0062 |
-| [0072](./0072-image-set-trash-before-purge.md) | Image set trash → purge (directory set granularity) | Accepted |
+| [0072](./0072-image-set-trash-before-purge.md) | Image set trash → purge (directory set granularity) | Accepted; Artwork / page trash and no-exclude model in ADR-0079 |
 | [0073](./0073-ambiguous-path-migration-confirmation-gate.md) | Ambiguous content-digest path migration confirmation gate | Accepted; extends ADR-0055 |
 | [0074](./0074-image-set-content-verified-path-migration.md) | Image set content-verified Path migration (directory sets) | Accepted; extends ADR-0055 |
 | [0075](./0075-metadata-provider-port.md) | Metadata Provider port (embedded / sidecar / user import) | Accepted; extends ADR-0007/0057 read paths |
 | [0076](./0076-comic-user-collections.md) | Comic user collections (catalog-only) | Accepted |
 | [0077](./0077-named-facet-rename-merge-and-remote-root-remapping.md) | Named facet rename/merge and Remote root remapping | Accepted |
 | [0078](./0078-series-scan-sources-remain-name-only.md) | Series scan sources remain name-only | Accepted; clarifies ADR-0007 Series scan-source contract |
+| [0079](./0079-image-set-artwork-and-archive-ingest.md) | Image set Artwork catalog and archive ingest | Accepted; supersedes ADR-0064 workspace / exclude / submission; extends ADR-0072 |
