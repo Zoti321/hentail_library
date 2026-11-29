@@ -1,4 +1,3 @@
-import 'package:hentai_library/features/comic/domain/value_objects/browse_search_suggestion.dart';
 import 'package:hentai_library/features/comic/public.dart';
 import 'package:hentai_library/features/library_admin/public.dart';
 import 'package:hentai_library/features/library_browse/domain/browse/library_comic_browse_preferences.dart';

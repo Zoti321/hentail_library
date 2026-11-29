@@ -8,6 +8,7 @@ import 'package:hentai_library/composition/overrides/reading_stats_shared_state_
 import 'package:riverpod/misc.dart' show Override;
 import 'package:hentai_library/composition/modules/resource_analysis/observation_overrides.dart';
 import 'package:hentai_library/composition/modules/resource_metadata/writeback_overrides.dart';
+import 'package:hentai_library/composition/modules/home/home_probe_overrides.dart';
 import 'package:hentai_library/composition/modules/image_set_library/image_set_library_overrides.dart';
 
 /// 将模块状态适配器绑定到共享 Provider。
@@ -15,6 +16,7 @@ List<Override> featureStateOverrides() => <Override>[
   ...writebackOverrides(),
   ...observationOverrides(),
   ...libraryAdminSharedStateOverrides(),
+  ...homeProbeOverrides(),
   ...imageSetLibraryOverrides(),
   ...libraryBrowseSharedStateOverrides(),
   ...comicSeriesSharedStateOverrides(),

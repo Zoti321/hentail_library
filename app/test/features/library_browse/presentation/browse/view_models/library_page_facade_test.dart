@@ -1,6 +1,6 @@
 import 'package:hentai_library/composition/modules/library_browse/library_browse_preferences_overrides.dart';
 import 'package:flutter/widgets.dart';
-import 'package:hentai_library/features/comic/domain/value_objects/browse_search_suggestion.dart';
+import 'package:hentai_library/features/comic/public/contracts.dart';
 import 'package:hentai_library/features/comic/domain/value_objects/library_comic_grouping.dart';
 import 'package:hentai_library/composition/composition_overrides.dart';
 import 'package:flutter_test/flutter_test.dart';

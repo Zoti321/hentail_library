@@ -2,18 +2,15 @@ import 'dart:async';
 
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
-import 'package:hentai_library/features/app_settings/domain/app_setting.dart';
-import 'package:hentai_library/features/app_settings/presentation/view_models/settings_notifier.dart';
-import 'package:hentai_library/features/library_admin/domain/libraries_state.dart';
+import 'package:hentai_library/features/app_settings/public.dart';
+import 'package:hentai_library/features/home/domain/home_probe_library.dart';
 import 'package:hentai_library/features/home/domain/home_page_read_models.dart';
 import 'package:hentai_library/features/home/domain/home_page_repository.dart';
 import 'package:hentai_library/features/home/presentation/providers/home_page_providers.dart';
 import 'package:hentai_library/features/home/presentation/providers/home_page_visibility_provider.dart';
+import 'package:hentai_library/features/home/presentation/providers/home_probe_providers.dart';
 import 'package:hentai_library/features/home/presentation/view_models/home_alert_dismiss_notifier.dart';
 import 'package:hentai_library/features/home/presentation/view_models/home_probe_results_notifier.dart';
-import 'package:hentai_library/features/library_admin/domain/local_library.dart';
-import 'package:hentai_library/features/library_admin/presentation/view_models/libraries_notifier.dart';
-import 'package:hentai_library/features/library_admin/presentation/view_models/scan_library_controller.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'home_probe_coordinator_notifier.g.dart';
@@ -38,32 +35,32 @@ class HomeProbeCoordinator extends _$HomeProbeCoordinator {
       _runToken++;
       _idleTimer?.cancel();
     });
-    ref.listen<AsyncValue<LibrariesState>>(librariesProvider, (
-      AsyncValue<LibrariesState>? _,
-      AsyncValue<LibrariesState> next,
+    ref.listen<List<HomeProbeLibrary>>(homeProbeLibrariesProvider, (
+      List<HomeProbeLibrary>? _,
+      List<HomeProbeLibrary> next,
     ) {
-      next.whenData((LibrariesState state) => _onLibrariesChanged(state));
+      _onLibrariesChanged(next);
     }, fireImmediately: true);
     ref.listen<bool>(homePageVisibleProvider, (_, bool visible) {
       if (visible) {
-        final LibrariesState? state = ref.read(librariesProvider).asData?.value;
-        if (state != null) {
-          _scheduleIdleProbe(state.libraries, immediate: true);
-        }
+        _scheduleIdleProbe(
+          ref.read(homeProbeLibrariesProvider),
+          immediate: true,
+        );
       }
     });
-    ref.listen<ScanLibraryState>(scanLibraryControllerProvider, (
-      ScanLibraryState? previous,
-      ScanLibraryState next,
+    ref.listen<bool>(homeProbeScanRunningProvider, (
+      bool? previous,
+      bool running,
     ) {
-      if (previous?.running == true && !next.running) {
-        final LibrariesState? state = ref.read(librariesProvider).asData?.value;
-        if (state != null) {
-          _scheduleIdleProbe(state.libraries, immediate: true);
-        }
+      if (previous == true && !running) {
+        _scheduleIdleProbe(
+          ref.read(homeProbeLibrariesProvider),
+          immediate: true,
+        );
       }
     });
-    ref.listen<AsyncValue<AppSetting>>(settingsProvider, (
+    ref.listen<AsyncValue<AppSetting>>(appSettingsProvider, (
       AsyncValue<AppSetting>? _,
       AsyncValue<AppSetting> next,
     ) {
@@ -74,21 +71,24 @@ class HomeProbeCoordinator extends _$HomeProbeCoordinator {
     return true;
   }
 
-  void _onLibrariesChanged(LibrariesState state) {
+  void _onLibrariesChanged(List<HomeProbeLibrary> libraries) {
     if (!_probeHintsEnabled) {
       return;
     }
-    _scheduleIdleProbe(state.libraries);
+    _scheduleIdleProbe(libraries);
   }
 
   bool get _probeHintsEnabled {
-    return ref.read(settingsProvider).asData?.value
+    return ref
+            .read(appSettingsProvider)
+            .asData
+            ?.value
             .libraryResourceProbeHintsEnabled ??
         false;
   }
 
   void _scheduleIdleProbe(
-    List<LocalLibrary> libraries, {
+    List<HomeProbeLibrary> libraries, {
     bool immediate = false,
   }) {
     if (!_probeHintsEnabled || !ref.read(homePageVisibleProvider)) {
@@ -106,25 +106,25 @@ class HomeProbeCoordinator extends _$HomeProbeCoordinator {
     });
   }
 
-  Future<void> _probeDueLibraries(List<LocalLibrary> libraries) async {
+  Future<void> _probeDueLibraries(List<HomeProbeLibrary> libraries) async {
     if (!_probeHintsEnabled || !ref.read(homePageVisibleProvider)) {
       return;
     }
-    if (ref.read(scanLibraryControllerProvider).running) {
+    if (ref.read(homeProbeScanRunningProvider)) {
       return;
     }
     final int token = ++_runToken;
     final HomePageRepository repository = ref.read(homePageRepoProvider);
     final DateTime now = DateTime.now();
     final Duration debounce = probeDebounceForTests;
-    for (final LocalLibrary library in libraries) {
-      if (!isComicLibrary(library)) {
+    for (final HomeProbeLibrary library in libraries) {
+      if (!library.comicCatalog) {
         continue;
       }
       if (token != _runToken) {
         return;
       }
-      if (ref.read(scanLibraryControllerProvider).running) {
+      if (ref.read(homeProbeScanRunningProvider)) {
         return;
       }
       final DateTime? last = _lastProbedAt[library.libraryId];
@@ -141,7 +141,7 @@ class HomeProbeCoordinator extends _$HomeProbeCoordinator {
         _lastProbedAt[library.libraryId] = now;
         ref
             .read(homeProbeResultsProvider.notifier)
-            .upsert(result, displayName: localLibraryDisplayName(library));
+            .upsert(result, displayName: library.displayName);
         await ref
             .read(homeAlertDismissStoreProvider.notifier)
             .clearForLibraryKind(

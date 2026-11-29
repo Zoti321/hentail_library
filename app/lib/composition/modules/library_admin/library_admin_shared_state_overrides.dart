@@ -1,6 +1,8 @@
 import 'package:hentai_library/shared/presentation/providers/catalog_state_providers.dart';
 import 'package:hentai_library/shared/presentation/providers/library_reorder_providers.dart';
+import 'package:hentai_library/features/image_set_library/presentation/views/image_set_library_gates_setting.dart';
 import 'package:hentai_library/features/library_admin/presentation/library_management_commands.dart';
+import 'package:hentai_library/features/library_admin/presentation/providers/image_set_gates_setting_provider.dart';
 import 'package:hentai_library/composition/modules/library_admin/library_commands.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hentai_library/features/library_admin/public.dart';
@@ -98,5 +100,9 @@ List<Override> libraryAdminSharedStateOverrides() => <Override>[
             : null,
       ),
     ),
+  ),
+  imageSetGatesSettingBuilderProvider.overrideWith(
+    (Ref ref) =>
+        (String libraryId) => ImageSetLibraryGatesSetting(libraryId: libraryId),
   ),
 ];

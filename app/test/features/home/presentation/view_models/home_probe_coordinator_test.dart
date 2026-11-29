@@ -10,12 +10,8 @@ import 'package:hentai_library/features/home/domain/home_page_repository.dart';
 import 'package:hentai_library/features/home/presentation/providers/home_page_providers.dart';
 import 'package:hentai_library/features/home/presentation/providers/home_page_visibility_provider.dart';
 import 'package:hentai_library/features/home/presentation/view_models/home_probe_coordinator_notifier.dart';
-import 'package:hentai_library/features/library_admin/domain/libraries_state.dart';
-import 'package:hentai_library/features/library_admin/domain/local_library.dart';
-import 'package:hentai_library/features/library_admin/domain/resource_format_category.dart';
-import 'package:hentai_library/features/library_admin/domain/value_objects/scan_interval.dart';
-import 'package:hentai_library/features/library_admin/presentation/view_models/libraries_notifier.dart';
-import 'package:hentai_library/features/library_admin/presentation/view_models/scan_library_controller.dart';
+import 'package:hentai_library/features/home/domain/home_probe_library.dart';
+import 'package:hentai_library/features/home/presentation/providers/home_probe_providers.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -36,10 +32,8 @@ void main() {
       overrides: [
         homePageRepoProvider.overrideWithValue(fakeRepo),
         settingsProvider.overrideWith(() => _Settings(AppSetting())),
-        librariesProvider.overrideWith(
-          () => _LibrariesNotifier(_sampleLibraries),
-        ),
-        scanLibraryControllerProvider.overrideWith(_IdleScan.new),
+        homeProbeLibrariesProvider.overrideWithValue(_sampleLibraries),
+        homeProbeScanRunningProvider.overrideWithValue(false),
       ],
     );
     addTearDown(container.dispose);
@@ -56,19 +50,14 @@ void main() {
       overrides: [
         homePageRepoProvider.overrideWithValue(fakeRepo),
         settingsProvider.overrideWith(
-          () => _Settings(
-            AppSetting(libraryResourceProbeHintsEnabled: true),
-          ),
+          () => _Settings(AppSetting(libraryResourceProbeHintsEnabled: true)),
         ),
-        librariesProvider.overrideWith(
-          () => _LibrariesNotifier(_sampleLibraries),
-        ),
-        scanLibraryControllerProvider.overrideWith(_IdleScan.new),
+        homeProbeLibrariesProvider.overrideWithValue(_sampleLibraries),
+        homeProbeScanRunningProvider.overrideWithValue(false),
       ],
     );
     addTearDown(container.dispose);
     container.read(homePageVisibleProvider.notifier).setVisible(true);
-    await container.read(librariesProvider.future);
     await container.read(settingsProvider.future);
     container.read(homeProbeCoordinatorProvider);
     await _pumpIdleTasks(tester);
@@ -82,22 +71,11 @@ Future<void> _pumpIdleTasks(WidgetTester tester) async {
   await tester.pump(const Duration(seconds: 1));
 }
 
-const List<LocalLibrary> _sampleLibraries = <LocalLibrary>[
-  (
+const List<HomeProbeLibrary> _sampleLibraries = <HomeProbeLibrary>[
+  HomeProbeLibrary(
     libraryId: 'lib-a',
-    kind: 'local',
-    catalogKind: 'comic',
-    rootPath: '/tmp/a',
-    name: 'Library A',
-    enabledResourceFormatCategories: <ResourceFormatCategory>[
-      ResourceFormatCategory.archive,
-    ],
-    username: '',
-    allowHttp: false,
-    scanOnStartup: false,
-    scanInterval: ScanInterval.disabled,
-    pinned: false,
-    sidebarOrder: 0,
+    displayName: 'Library A',
+    comicCatalog: true,
   ),
 ];
 
@@ -137,19 +115,4 @@ class _Settings extends SettingsNotifier {
 
   @override
   Future<AppSetting> build() async => _setting;
-}
-
-class _LibrariesNotifier extends LibrariesNotifier {
-  _LibrariesNotifier(this._libraries);
-
-  final List<LocalLibrary> _libraries;
-
-  @override
-  Future<LibrariesState> build() async =>
-      LibrariesState(libraries: _libraries);
-}
-
-class _IdleScan extends ScanLibraryController {
-  @override
-  ScanLibraryState build() => const ScanLibraryState();
 }

@@ -1,7 +1,6 @@
-/// comic_collection module entry.
+/// comic_collection 的模块入口；纯 Dart 消费者使用 public/contracts.dart。
 library;
 
-export 'presentation/providers/comic_collection_providers.dart';
-export 'presentation/views/collections_virtual_shelf_page.dart';
-export 'presentation/views/comic_collection_dialogs.dart';
-export 'presentation/views/library_collections_page.dart';
+export 'public/contracts.dart';
+export 'public/providers.dart';
+export 'public/widgets.dart';

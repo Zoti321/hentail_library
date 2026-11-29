@@ -1,7 +1,6 @@
 import 'package:hentai_library/features/image_set_library/domain/image_set_reader_entry.dart';
-import 'package:hentai_library/features/reader/presentation/routing/reader_route_context.dart';
 
-/// Image set Reader 的 go_router query 编解码（对齐 [ReaderRouteArgs] 与 ADR-0061）。
+/// Image set Reader 的 go_router query 编解码（ADR-0061）。
 class ImageSetReaderRouteArgs {
   const ImageSetReaderRouteArgs({
     required this.libraryId,
@@ -56,16 +55,6 @@ class ImageSetReaderRouteArgs {
       imageSetId: imageSetId,
       imageSetImageId: imageSetImageId ?? '',
       index: startIndex,
-      artworkId: artworkId,
-    );
-  }
-
-  ReaderRouteContext toRouteContext() {
-    return ReaderRouteContext.imageSet(
-      libraryId: libraryId,
-      imageSetId: imageSetId,
-      startIndex: startIndex,
-      imageSetImageId: imageSetImageId,
       artworkId: artworkId,
     );
   }

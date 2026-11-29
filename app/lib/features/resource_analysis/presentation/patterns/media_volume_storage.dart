@@ -1,4 +1,4 @@
-import 'package:hentai_library/features/library_admin/domain/local_library.dart';
+import 'package:hentai_library/features/library_admin/public/contracts.dart';
 import 'package:hentai_library/features/resource_analysis/domain/observation_gateway.dart';
 
 /// One library segment on a volume storage bar (catalog known bytes).
