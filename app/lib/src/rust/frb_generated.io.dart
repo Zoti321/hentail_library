@@ -15,6 +15,7 @@ import 'api/history.dart';
 import 'api/home.dart';
 import 'api/image_set.dart';
 import 'api/image_set_trash.dart';
+import 'api/ingest.dart';
 import 'api/init.dart';
 import 'api/library.dart';
 import 'api/logging.dart';
@@ -411,6 +412,17 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ImageSetImageDto dco_decode_image_set_image_dto(dynamic raw);
 
   @protected
+  ImageSetIngestReportDto dco_decode_image_set_ingest_report_dto(dynamic raw);
+
+  @protected
+  ImageSetIngestReportLineDto dco_decode_image_set_ingest_report_line_dto(
+    dynamic raw,
+  );
+
+  @protected
+  ImageSetIngestSessionDto dco_decode_image_set_ingest_session_dto(dynamic raw);
+
+  @protected
   ImageSetLibraryGatesDto dco_decode_image_set_library_gates_dto(dynamic raw);
 
   @protected
@@ -532,6 +544,10 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<ImageSetImageDto> dco_decode_list_image_set_image_dto(dynamic raw);
+
+  @protected
+  List<ImageSetIngestReportLineDto>
+  dco_decode_list_image_set_ingest_report_line_dto(dynamic raw);
 
   @protected
   List<ImageSetSubmissionDto> dco_decode_list_image_set_submission_dto(
@@ -1526,6 +1542,21 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ImageSetImageDto sse_decode_image_set_image_dto(SseDeserializer deserializer);
 
   @protected
+  ImageSetIngestReportDto sse_decode_image_set_ingest_report_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  ImageSetIngestReportLineDto sse_decode_image_set_ingest_report_line_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  ImageSetIngestSessionDto sse_decode_image_set_ingest_session_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   ImageSetLibraryGatesDto sse_decode_image_set_library_gates_dto(
     SseDeserializer deserializer,
   );
@@ -1675,6 +1706,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<ImageSetImageDto> sse_decode_list_image_set_image_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<ImageSetIngestReportLineDto>
+  sse_decode_list_image_set_ingest_report_line_dto(
     SseDeserializer deserializer,
   );
 
@@ -2914,6 +2951,24 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_image_set_ingest_report_dto(
+    ImageSetIngestReportDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_image_set_ingest_report_line_dto(
+    ImageSetIngestReportLineDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_image_set_ingest_session_dto(
+    ImageSetIngestSessionDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_image_set_library_gates_dto(
     ImageSetLibraryGatesDto self,
     SseSerializer serializer,
@@ -3099,6 +3154,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_list_image_set_image_dto(
     List<ImageSetImageDto> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_image_set_ingest_report_line_dto(
+    List<ImageSetIngestReportLineDto> self,
     SseSerializer serializer,
   );
 
