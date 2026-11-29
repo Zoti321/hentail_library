@@ -109,6 +109,8 @@ pub use home::{
     LibraryHomeStatDto,
 };
 pub use image_set::{
+    run_image_set_ingest, start_image_set_ingest, ImageSetIngestReportDto,
+    ImageSetIngestReportLineDto, ImageSetIngestSessionDto,
     add_image_set_submission_members, backfill_artworks_for_library, build_artwork_read_pages,
     build_image_set_read_pages, copy_images_into_image_set,
     count_trashed_image_sets, create_artwork, create_image_set_submission,

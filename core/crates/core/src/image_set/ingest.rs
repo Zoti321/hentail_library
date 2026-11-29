@@ -1,0 +1,340 @@
+//! Unclassified image archive ingest into Image set roots (ADR-0079 / #682).
+
+use std::fs::File;
+use std::io::{Read, Write};
+use std::path::Path;
+
+use sea_orm::{
+    ActiveModelTrait, ColumnTrait, ConnectionTrait, DatabaseTransaction, EntityTrait, QueryFilter,
+    Set, TransactionTrait,
+};
+use sha2::{Digest, Sha256};
+
+use crate::db::{connection, map_db_err};
+use crate::entity::{artwork_pages, image_set_images, image_set_ingest_sessions, image_sets, unclassified_resources};
+use crate::error::HentaiError;
+use crate::formats::{is_comic_image_name, sort_archive_entry_names};
+use crate::library_write::with_library_write;
+use crate::util::millis_now;
+
+use super::dimensions::probe_image_file;
+use super::dto::CarrierKind;
+use super::ids::{image_set_image_id, ingest_session_id};
+use super::mutation::{require_mutation_library, resolve_under_root};
+use super::workspace::require_set;
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ImageSetIngestSessionDto {
+    pub session_id: String,
+    pub library_id: String,
+    pub source_relative_path: String,
+    pub target_image_set_id: String,
+    pub state: String,
+    pub source_retired: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ImageSetIngestReportLineDto {
+    /// Archive member basename (directories stripped).
+    pub name: String,
+    /// `extracted` | `already_present` | `skipped_non_image` | `skipped_collision` | `blocked_by_trash`
+    pub outcome: String,
+    pub image_set_image_id: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ImageSetIngestReportDto {
+    pub session_id: String,
+    pub lines: Vec<ImageSetIngestReportLineDto>,
+}
+
+/// Opens (or resumes) the ingest session for an Unclassified archive. Library-root archives need an
+/// explicit `target_image_set_id`; under-set archives default to their set.
+pub async fn start_image_set_ingest(
+    library_id: &str,
+    source_relative_path: &str,
+    target_image_set_id: Option<&str>,
+) -> Result<ImageSetIngestSessionDto, HentaiError> {
+    with_library_write(|| async {
+        let db = connection()?;
+        let txn = db.begin().await.map_err(|e| map_db_err(&e))?;
+        if let Some(existing) = find_session_by_source(&txn, library_id, source_relative_path).await? {
+            return Ok(session_dto(existing));
+        }
+        let source = require_unclassified_archive(&txn, library_id, source_relative_path).await?;
+        let target = match target_image_set_id {
+            Some(id) => id.to_string(),
+            None => source.image_set_id.ok_or_else(|| {
+                HentaiError::validation("库根压缩包须指定目标图集".to_string())
+            })?,
+        };
+        require_writable_target(&txn, library_id, &target).await?;
+        let now = millis_now();
+        let row = image_set_ingest_sessions::ActiveModel {
+            session_id: Set(ingest_session_id(library_id, source_relative_path, now)),
+            library_id: Set(library_id.to_string()),
+            source_relative_path: Set(source_relative_path.to_string()),
+            target_image_set_id: Set(target),
+            state: Set("in_progress".to_string()),
+            source_retired: Set(false),
+            created_at: Set(now),
+            updated_at: Set(now),
+        };
+        let saved = row.insert(&txn).await.map_err(|e| map_db_err(&e))?;
+        txn.commit().await.map_err(|e| map_db_err(&e))?;
+        crate::revision::notify_committed();
+        Ok(session_dto(saved))
+    })
+    .await
+}
+
+/// Extracts image members into the target Image set root; idempotent per path+content.
+pub async fn run_image_set_ingest(
+    library_id: &str,
+    session_id: &str,
+) -> Result<ImageSetIngestReportDto, HentaiError> {
+    with_library_write(|| async {
+        let db = connection()?;
+        let txn = db.begin().await.map_err(|e| map_db_err(&e))?;
+        let session = require_session(&txn, library_id, session_id).await?;
+        if session.state != "in_progress" {
+            return Err(HentaiError::validation("仅进行中的会话可执行 ingest".to_string()));
+        }
+        let lib = require_mutation_library(&txn, library_id).await?;
+        let set = require_writable_target(&txn, library_id, &session.target_image_set_id).await?;
+        let source = require_unclassified_archive(&txn, library_id, &session.source_relative_path).await?;
+        let archive = resolve_under_root(&lib.root_path, &session.source_relative_path)?;
+        let members = list_archive_members(&source.kind, &archive)?;
+
+        let mut lines = Vec::with_capacity(members.len());
+        for member in members {
+            let name = leaf_name(&member).to_string();
+            if !is_comic_image_name(&name) {
+                lines.push(line(&name, "skipped_non_image", None));
+                continue;
+            }
+            let carrier = format!("{}/{}", set.relative_path, name);
+            let dest = resolve_under_root(&lib.root_path, &carrier)?;
+            let bytes = read_archive_member(&source.kind, &archive, &member)?;
+            let digest = sha256_hex(&bytes);
+            let id = image_set_image_id(library_id, &carrier, "");
+            let existing = image_set_images::Entity::find_by_id(id.clone())
+                .one(&txn)
+                .await
+                .map_err(|e| map_db_err(&e))?;
+            if existing.is_some() && is_owned_by_trashed_page(&txn, &id).await? {
+                lines.push(line(&name, "blocked_by_trash", Some(id)));
+                continue;
+            }
+            if existing.is_some() || dest.exists() {
+                let outcome = if file_digest(&dest)? == digest {
+                    "already_present"
+                } else {
+                    "skipped_collision"
+                };
+                lines.push(line(&name, outcome, Some(id)));
+                continue;
+            }
+            write_new_file(&dest, &bytes)?;
+            insert_extracted_image(&txn, library_id, &set.image_set_id, &carrier, &name, &dest, &id).await?;
+            lines.push(line(&name, "extracted", Some(id)));
+        }
+
+        super::auto_catalog_unowned_images(&txn, library_id).await?;
+        txn.commit().await.map_err(|e| map_db_err(&e))?;
+        crate::revision::notify_committed();
+        Ok(ImageSetIngestReportDto {
+            session_id: session_id.to_string(),
+            lines,
+        })
+    })
+    .await
+}
+
+fn session_dto(row: image_set_ingest_sessions::Model) -> ImageSetIngestSessionDto {
+    ImageSetIngestSessionDto {
+        session_id: row.session_id,
+        library_id: row.library_id,
+        source_relative_path: row.source_relative_path,
+        target_image_set_id: row.target_image_set_id,
+        state: row.state,
+        source_retired: row.source_retired,
+    }
+}
+
+fn line(name: &str, outcome: &str, image_set_image_id: Option<String>) -> ImageSetIngestReportLineDto {
+    ImageSetIngestReportLineDto {
+        name: name.to_string(),
+        outcome: outcome.to_string(),
+        image_set_image_id,
+    }
+}
+
+fn leaf_name(member: &str) -> &str {
+    member.rsplit(['/', '\\']).next().unwrap_or(member)
+}
+
+fn sha256_hex(bytes: &[u8]) -> String {
+    format!("{:x}", Sha256::digest(bytes))
+}
+
+fn file_digest(path: &Path) -> Result<String, HentaiError> {
+    let bytes = std::fs::read(path)
+        .map_err(|e| HentaiError::validation(format!("读取已存在文件失败: {}: {e}", path.display())))?;
+    Ok(sha256_hex(&bytes))
+}
+
+fn write_new_file(dest: &Path, bytes: &[u8]) -> Result<(), HentaiError> {
+    let mut file = File::create_new(dest)
+        .map_err(|e| HentaiError::validation(format!("写入图片失败: {}: {e}", dest.display())))?;
+    file.write_all(bytes)
+        .map_err(|e| HentaiError::validation(format!("写入图片失败: {}: {e}", dest.display())))
+}
+
+async fn insert_extracted_image(
+    txn: &DatabaseTransaction,
+    library_id: &str,
+    image_set_id: &str,
+    carrier: &str,
+    name: &str,
+    dest: &Path,
+    id: &str,
+) -> Result<(), HentaiError> {
+    let max_order = image_set_images::Entity::find()
+        .filter(image_set_images::Column::ImageSetId.eq(image_set_id))
+        .all(txn)
+        .await
+        .map_err(|e| map_db_err(&e))?
+        .into_iter()
+        .map(|r| r.sort_order)
+        .max()
+        .map_or(0, |m| m.saturating_add(1));
+    let (width, height) = match probe_image_file(dest) {
+        Some((w, h)) => (i32::try_from(w).ok(), i32::try_from(h).ok()),
+        None => (None, None),
+    };
+    let row = image_set_images::ActiveModel {
+        image_set_image_id: Set(id.to_string()),
+        library_id: Set(library_id.to_string()),
+        image_set_id: Set(image_set_id.to_string()),
+        carrier_relative_path: Set(carrier.to_string()),
+        member_path: Set(String::new()),
+        carrier_kind: Set(CarrierKind::Loose.as_str().to_string()),
+        name: Set(name.to_string()),
+        sort_order: Set(max_order),
+        excluded: Set(false),
+        width: Set(width),
+        height: Set(height),
+    };
+    row.insert(txn).await.map_err(|e| map_db_err(&e))?;
+    Ok(())
+}
+
+async fn is_owned_by_trashed_page<C: ConnectionTrait>(db: &C, image_set_image_id: &str) -> Result<bool, HentaiError> {
+    Ok(artwork_pages::Entity::find()
+        .filter(artwork_pages::Column::ImageSetImageId.eq(image_set_image_id))
+        .filter(artwork_pages::Column::Trashed.eq(true))
+        .one(db)
+        .await
+        .map_err(|e| map_db_err(&e))?
+        .is_some())
+}
+
+async fn find_session_by_source<C: ConnectionTrait>(
+    db: &C,
+    library_id: &str,
+    source_relative_path: &str,
+) -> Result<Option<image_set_ingest_sessions::Model>, HentaiError> {
+    image_set_ingest_sessions::Entity::find()
+        .filter(image_set_ingest_sessions::Column::LibraryId.eq(library_id))
+        .filter(image_set_ingest_sessions::Column::SourceRelativePath.eq(source_relative_path))
+        .one(db)
+        .await
+        .map_err(|e| map_db_err(&e))
+}
+
+async fn require_session<C: ConnectionTrait>(
+    db: &C,
+    library_id: &str,
+    session_id: &str,
+) -> Result<image_set_ingest_sessions::Model, HentaiError> {
+    let row = image_set_ingest_sessions::Entity::find_by_id(session_id)
+        .one(db)
+        .await
+        .map_err(|e| map_db_err(&e))?
+        .ok_or_else(|| HentaiError::validation("ingest 会话不存在".to_string()))?;
+    if row.library_id != library_id {
+        return Err(HentaiError::validation("ingest 会话不属于该库".to_string()));
+    }
+    Ok(row)
+}
+
+async fn require_unclassified_archive<C: ConnectionTrait>(
+    db: &C,
+    library_id: &str,
+    relative_path: &str,
+) -> Result<unclassified_resources::Model, HentaiError> {
+    let row = unclassified_resources::Entity::find()
+        .filter(unclassified_resources::Column::LibraryId.eq(library_id))
+        .filter(unclassified_resources::Column::RelativePath.eq(relative_path))
+        .one(db)
+        .await
+        .map_err(|e| map_db_err(&e))?
+        .ok_or_else(|| HentaiError::validation("仅支持未分类压缩包 ingest".to_string()))?;
+    if !matches!(row.kind.as_str(), "zip" | "rar" | "sevenz") {
+        return Err(HentaiError::validation("仅支持未分类压缩包 ingest".to_string()));
+    }
+    Ok(row)
+}
+
+async fn require_writable_target<C: ConnectionTrait>(
+    db: &C,
+    library_id: &str,
+    image_set_id: &str,
+) -> Result<image_sets::Model, HentaiError> {
+    let set = require_set(db, library_id, image_set_id).await?;
+    if set.deleted_at.is_some() {
+        return Err(HentaiError::validation("目标图集已移入回收站，请先恢复".to_string()));
+    }
+    Ok(set)
+}
+
+fn list_archive_members(kind: &str, archive: &Path) -> Result<Vec<String>, HentaiError> {
+    match kind {
+        "zip" => {
+            let file = File::open(archive).map_err(|e| HentaiError::validation(format!("zip 打开失败: {e}")))?;
+            let mut zip = zip::ZipArchive::new(file)
+                .map_err(|e| HentaiError::validation(format!("zip 解析失败: {e}")))?;
+            let mut names = Vec::new();
+            for i in 0..zip.len() {
+                let entry = zip
+                    .by_index(i)
+                    .map_err(|e| HentaiError::validation(format!("zip 条目读取失败: {e}")))?;
+                if !entry.is_dir() {
+                    names.push(entry.name().to_string());
+                }
+            }
+            Ok(sort_archive_entry_names(names))
+        }
+        _ => Err(HentaiError::validation("暂不支持该压缩格式 ingest".to_string())),
+    }
+}
+
+fn read_archive_member(kind: &str, archive: &Path, member: &str) -> Result<Vec<u8>, HentaiError> {
+    match kind {
+        "zip" => {
+            let file = File::open(archive).map_err(|e| HentaiError::validation(format!("zip 打开失败: {e}")))?;
+            let mut zip = zip::ZipArchive::new(file)
+                .map_err(|e| HentaiError::validation(format!("zip 解析失败: {e}")))?;
+            let mut entry = zip
+                .by_name(member)
+                .map_err(|e| HentaiError::validation(format!("zip 条目读取失败: {e}")))?;
+            let mut buf = Vec::new();
+            entry
+                .read_to_end(&mut buf)
+                .map_err(|e| HentaiError::validation(format!("zip 解压失败: {e}")))?;
+            Ok(buf)
+        }
+        _ => Err(HentaiError::validation("暂不支持该压缩格式 ingest".to_string())),
+    }
+}

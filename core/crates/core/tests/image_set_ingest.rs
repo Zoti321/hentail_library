@@ -1,0 +1,144 @@
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
+
+//! Unclassified archive ingest into Image set roots (ADR-0079 / #682).
+
+mod common;
+
+use std::fs::{self, File};
+use std::io::Write;
+use std::path::Path;
+
+use hentai_core::{
+    create_image_set_local_library, create_sync_handle, init_db_at_path, list_image_set_images,
+    list_image_sets, run_image_set_ingest, set_image_set_resource_mutation,
+    start_image_set_ingest, sync_library, ImageSetIngestReportDto, SyncScanMode,
+};
+use tempfile::TempDir;
+use zip::write::SimpleFileOptions;
+use zip::CompressionMethod;
+
+struct Fixture {
+    _temp: TempDir,
+    runtime: tokio::runtime::Runtime,
+    root: std::path::PathBuf,
+    library_id: String,
+}
+
+impl Fixture {
+    fn new(db_name: &str) -> Self {
+        let temp = TempDir::new().expect("tempdir");
+        let root = temp.path().join("pics");
+        fs::create_dir_all(&root).expect("mkdir");
+        let runtime = tokio::runtime::Runtime::new().expect("runtime");
+        let library_id = runtime.block_on(async {
+            init_db_at_path(&temp.path().join(db_name))
+                .await
+                .expect("init");
+            create_image_set_local_library(&root.to_string_lossy(), Some("Pics"))
+                .await
+                .expect("create")
+                .library_id
+        });
+        Self {
+            _temp: temp,
+            runtime,
+            root,
+            library_id,
+        }
+    }
+
+    fn block<T>(&self, fut: impl std::future::Future<Output = T>) -> T {
+        self.runtime.block_on(fut)
+    }
+
+    fn sync(&self) {
+        self.block(sync_library(
+            create_sync_handle(),
+            SyncScanMode::Full,
+            false,
+            Some(self.library_id.as_str()),
+            vec![],
+            |_| {},
+        ))
+        .expect("sync");
+    }
+
+    fn set_id(&self, relative_path: &str) -> String {
+        self.block(list_image_sets(&self.library_id))
+            .expect("sets")
+            .into_iter()
+            .find(|s| s.relative_path == relative_path)
+            .unwrap_or_else(|| panic!("set {relative_path}"))
+            .image_set_id
+    }
+
+    fn enable_mutation(&self) {
+        self.block(set_image_set_resource_mutation(&self.library_id, true))
+            .expect("mutation on");
+    }
+}
+
+fn write_zip(path: &Path, entries: &[(&str, &[u8])]) {
+    let file = File::create(path).expect("create zip");
+    let mut zip = zip::ZipWriter::new(file);
+    let opts = SimpleFileOptions::default().compression_method(CompressionMethod::Stored);
+    for (name, bytes) in entries {
+        zip.start_file(*name, opts).expect("start");
+        zip.write_all(bytes).expect("write");
+    }
+    zip.finish().expect("finish");
+}
+
+fn outcomes(report: &ImageSetIngestReportDto) -> Vec<(String, String)> {
+    report
+        .lines
+        .iter()
+        .map(|l| (l.name.clone(), l.outcome.clone()))
+        .collect()
+}
+
+fn pair(name: &str, outcome: &str) -> (String, String) {
+    (name.to_string(), outcome.to_string())
+}
+
+#[test]
+fn explicit_zip_ingest_extracts_images_to_target_set_root_and_reports_skips() {
+    let fx = Fixture::new("ingest_basic.db");
+    fs::create_dir_all(fx.root.join("Target")).expect("set dir");
+    write_zip(
+        &fx.root.join("pack.zip"),
+        &[("nested/a.jpg", b"AAA"), ("b.png", b"BBB"), ("notes.txt", b"x")],
+    );
+    fx.sync();
+    let set = fx.set_id("Target");
+    fx.enable_mutation();
+
+    let session = fx
+        .block(start_image_set_ingest(&fx.library_id, "pack.zip", Some(&set)))
+        .expect("start");
+    assert_eq!(session.state, "in_progress");
+    assert!(!session.source_retired);
+
+    let report = fx
+        .block(run_image_set_ingest(&fx.library_id, &session.session_id))
+        .expect("run");
+    assert_eq!(
+        outcomes(&report),
+        vec![
+            pair("a.jpg", "extracted"),
+            pair("b.png", "extracted"),
+            pair("notes.txt", "skipped_non_image"),
+        ]
+    );
+    assert_eq!(fs::read(fx.root.join("Target/a.jpg")).expect("a"), b"AAA");
+    assert_eq!(fs::read(fx.root.join("Target/b.png")).expect("b"), b"BBB");
+    assert!(!fx.root.join("Target/notes.txt").exists());
+
+    let names: Vec<String> = fx
+        .block(list_image_set_images(&fx.library_id, &set))
+        .expect("images")
+        .into_iter()
+        .map(|i| i.name)
+        .collect();
+    assert_eq!(names, vec!["a.jpg".to_string(), "b.png".to_string()]);
+}

@@ -21,6 +21,7 @@ pub mod comic_thumbnails;
 pub mod comics;
 pub mod image_set_content_fingerprints;
 pub mod image_set_images;
+pub mod image_set_ingest_sessions;
 pub mod image_set_submission_members;
 pub mod image_set_submissions;
 pub mod image_set_thumbnails;

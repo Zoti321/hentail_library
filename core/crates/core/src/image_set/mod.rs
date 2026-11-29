@@ -14,6 +14,7 @@ mod discovery;
 mod fingerprint;
 mod dto;
 mod gates;
+mod ingest;
 pub mod ids;
 mod meta;
 mod mutation;
@@ -55,6 +56,10 @@ pub use dto::{
     ImageSetFilterDto, ImageSetGroupingDto, ImageSetImageDto, ImageSetSortFieldDto,
     ImageSetSortOptionDto, PagedImageSetCatalogDto, UnclassifiedResourceDto,
     UnclassifiedResourceSummaryDto,
+};
+pub use ingest::{
+    run_image_set_ingest, start_image_set_ingest, ImageSetIngestReportDto,
+    ImageSetIngestReportLineDto, ImageSetIngestSessionDto,
 };
 pub use gates::{
     get_image_set_library_gates, set_image_set_resource_mutation, ImageSetLibraryGatesDto,
