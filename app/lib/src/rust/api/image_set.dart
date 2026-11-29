@@ -17,7 +17,7 @@ import 'thumbnail.dart';
 part 'image_set.freezed.dart';
 
 // These functions are ignored because they are not marked as `pub`: `map_cover_event`, `map_cover_priority`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`
 
 Future<List<ImageSetDto>> listImageSetsFrb({required String libraryId}) =>
     RustLib.instance.api.crateApiImageSetListImageSetsFrb(libraryId: libraryId);
@@ -26,15 +26,6 @@ Future<List<ImageSetImageDto>> listImageSetImagesFrb({
   required String libraryId,
   required String imageSetId,
 }) => RustLib.instance.api.crateApiImageSetListImageSetImagesFrb(
-  libraryId: libraryId,
-  imageSetId: imageSetId,
-);
-
-/// Manage workspace list: all members in user order with real `excluded` flag.
-Future<List<ImageSetImageDto>> listImageSetWorkspaceImagesFrb({
-  required String libraryId,
-  required String imageSetId,
-}) => RustLib.instance.api.crateApiImageSetListImageSetWorkspaceImagesFrb(
   libraryId: libraryId,
   imageSetId: imageSetId,
 );
@@ -146,96 +137,6 @@ Future<void> setImageSetResourceMutationFrb({
 }) => RustLib.instance.api.crateApiImageSetSetImageSetResourceMutationFrb(
   libraryId: libraryId,
   enabled: enabled,
-);
-
-/// Catalog-only exclude/include for one or many Image set images.
-Future<void> setImageSetImagesExcludedFrb({
-  required String libraryId,
-  required String imageSetId,
-  required List<String> imageIds,
-  required bool excluded,
-}) => RustLib.instance.api.crateApiImageSetSetImageSetImagesExcludedFrb(
-  libraryId: libraryId,
-  imageSetId: imageSetId,
-  imageIds: imageIds,
-  excluded: excluded,
-);
-
-/// Authoritative full-set reorder (includes excluded members).
-Future<void> reorderImageSetImagesFrb({
-  required String libraryId,
-  required String imageSetId,
-  required List<String> orderedIds,
-}) => RustLib.instance.api.crateApiImageSetReorderImageSetImagesFrb(
-  libraryId: libraryId,
-  imageSetId: imageSetId,
-  orderedIds: orderedIds,
-);
-
-Future<List<ImageSetSubmissionDto>> listImageSetSubmissionsFrb({
-  required String libraryId,
-  required String imageSetId,
-}) => RustLib.instance.api.crateApiImageSetListImageSetSubmissionsFrb(
-  libraryId: libraryId,
-  imageSetId: imageSetId,
-);
-
-Future<ImageSetSubmissionDto> createImageSetSubmissionFrb({
-  required String libraryId,
-  required String imageSetId,
-  required String name,
-}) => RustLib.instance.api.crateApiImageSetCreateImageSetSubmissionFrb(
-  libraryId: libraryId,
-  imageSetId: imageSetId,
-  name: name,
-);
-
-Future<void> renameImageSetSubmissionFrb({
-  required String libraryId,
-  required String submissionId,
-  required String name,
-}) => RustLib.instance.api.crateApiImageSetRenameImageSetSubmissionFrb(
-  libraryId: libraryId,
-  submissionId: submissionId,
-  name: name,
-);
-
-Future<void> deleteImageSetSubmissionFrb({
-  required String libraryId,
-  required String submissionId,
-}) => RustLib.instance.api.crateApiImageSetDeleteImageSetSubmissionFrb(
-  libraryId: libraryId,
-  submissionId: submissionId,
-);
-
-Future<void> addImageSetSubmissionMembersFrb({
-  required String libraryId,
-  required String submissionId,
-  required List<String> imageIds,
-}) => RustLib.instance.api.crateApiImageSetAddImageSetSubmissionMembersFrb(
-  libraryId: libraryId,
-  submissionId: submissionId,
-  imageIds: imageIds,
-);
-
-Future<void> removeImageSetSubmissionMembersFrb({
-  required String libraryId,
-  required String submissionId,
-  required List<String> imageIds,
-}) => RustLib.instance.api.crateApiImageSetRemoveImageSetSubmissionMembersFrb(
-  libraryId: libraryId,
-  submissionId: submissionId,
-  imageIds: imageIds,
-);
-
-Future<void> reorderImageSetSubmissionMembersFrb({
-  required String libraryId,
-  required String submissionId,
-  required List<String> orderedIds,
-}) => RustLib.instance.api.crateApiImageSetReorderImageSetSubmissionMembersFrb(
-  libraryId: libraryId,
-  submissionId: submissionId,
-  orderedIds: orderedIds,
 );
 
 /// Copy local image files into a directory Image set (requires resource mutation).
@@ -499,7 +400,6 @@ class ImageSetImageDto {
   final String memberPath;
   final String carrierKind;
   final String name;
-  final bool excluded;
   final int? width;
   final int? height;
 
@@ -511,7 +411,6 @@ class ImageSetImageDto {
     required this.memberPath,
     required this.carrierKind,
     required this.name,
-    required this.excluded,
     this.width,
     this.height,
   });
@@ -525,7 +424,6 @@ class ImageSetImageDto {
       memberPath.hashCode ^
       carrierKind.hashCode ^
       name.hashCode ^
-      excluded.hashCode ^
       width.hashCode ^
       height.hashCode;
 
@@ -541,7 +439,6 @@ class ImageSetImageDto {
           memberPath == other.memberPath &&
           carrierKind == other.carrierKind &&
           name == other.name &&
-          excluded == other.excluded &&
           width == other.width &&
           height == other.height;
 }
@@ -619,41 +516,6 @@ class ImageSetSortOptionDto {
           runtimeType == other.runtimeType &&
           field == other.field &&
           descending == other.descending;
-}
-
-class ImageSetSubmissionDto {
-  final String submissionId;
-  final String libraryId;
-  final String imageSetId;
-  final String name;
-  final List<String> memberImageIds;
-
-  const ImageSetSubmissionDto({
-    required this.submissionId,
-    required this.libraryId,
-    required this.imageSetId,
-    required this.name,
-    required this.memberImageIds,
-  });
-
-  @override
-  int get hashCode =>
-      submissionId.hashCode ^
-      libraryId.hashCode ^
-      imageSetId.hashCode ^
-      name.hashCode ^
-      memberImageIds.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is ImageSetSubmissionDto &&
-          runtimeType == other.runtimeType &&
-          submissionId == other.submissionId &&
-          libraryId == other.libraryId &&
-          imageSetId == other.imageSetId &&
-          name == other.name &&
-          memberImageIds == other.memberImageIds;
 }
 
 class PagedImageSetCatalogDto {

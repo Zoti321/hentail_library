@@ -1,22 +1,13 @@
 use hentai_core::{
-    add_image_set_submission_members as core_add_submission_members,
     copy_images_into_image_set as core_copy_images,
-    create_image_set_submission as core_create_submission,
     delete_image_set_images_on_disk as core_delete_images_on_disk,
-    delete_image_set_submission as core_delete_submission,
     ensure_image_set_cover as core_ensure_cover, fetch_image_sets_page as core_fetch_page,
     find_image_set_cover as core_find_cover, get_image_set_facets as core_get_facets,
     get_image_set_library_gates as core_get_gates, list_image_set_images as core_list_images,
-    list_image_set_submissions as core_list_submissions,
-    list_image_set_workspace_images as core_list_workspace_images, list_image_sets as core_list_sets,
+    list_image_sets as core_list_sets,
     list_unclassified_resources as core_list_unclassified,
     load_image_set_page_bytes as core_load_image_set_page_bytes,
     open_image_set_reader as core_open_image_set_reader,
-    remove_image_set_submission_members as core_remove_submission_members,
-    rename_image_set_submission as core_rename_submission,
-    reorder_image_set_images as core_reorder_images,
-    reorder_image_set_submission_members as core_reorder_submission_members,
-    set_image_set_images_excluded as core_set_excluded,
     set_image_set_meta_locks as core_set_meta_locks,
     set_image_set_resource_mutation as core_set_resource_mutation,
     summarize_unclassified_resources as core_summarize_unclassified,
@@ -25,7 +16,7 @@ use hentai_core::{
     ImageSetCoverEvent as CoreCoverEvent, ImageSetDto as CoreImageSet,
     ImageSetFacetsDto as CoreFacets, ImageSetImageDto as CoreImageSetImage,
     ImageSetLibraryGatesDto as CoreGates, ImageSetReaderSessionDto as CoreImageSetReaderSession,
-    ImageSetSortFieldDto as CoreSortField, ImageSetSubmissionDto as CoreSubmission,
+    ImageSetSortFieldDto as CoreSortField,
     SetImageSetMetaLocksDto as CoreSetMetaLocks, ThumbnailPriority as CorePriority,
     UnclassifiedResourceDto as CoreUnclassified,
     UnclassifiedResourceSummaryDto as CoreUnclassifiedSummary,
@@ -56,7 +47,6 @@ pub struct ImageSetImageDto {
     pub member_path: String,
     pub carrier_kind: String,
     pub name: String,
-    pub excluded: bool,
     pub width: Option<u32>,
     pub height: Option<u32>,
 }
@@ -84,7 +74,6 @@ impl From<CoreImageSetImage> for ImageSetImageDto {
             member_path: value.member_path,
             carrier_kind: value.carrier_kind,
             name: value.name,
-            excluded: value.excluded,
             width: value.width,
             height: value.height,
         }
@@ -103,17 +92,6 @@ pub async fn list_image_set_images_frb(
     image_set_id: String,
 ) -> Result<Vec<ImageSetImageDto>, HentaiErrorDto> {
     core_list_images(&library_id, &image_set_id)
-        .await
-        .map(|rows| rows.into_iter().map(ImageSetImageDto::from).collect())
-        .map_err(HentaiErrorDto::from)
-}
-
-/// Manage workspace list: all members in user order with real `excluded` flag.
-pub async fn list_image_set_workspace_images_frb(
-    library_id: String,
-    image_set_id: String,
-) -> Result<Vec<ImageSetImageDto>, HentaiErrorDto> {
-    core_list_workspace_images(&library_id, &image_set_id)
         .await
         .map(|rows| rows.into_iter().map(ImageSetImageDto::from).collect())
         .map_err(HentaiErrorDto::from)
@@ -451,7 +429,6 @@ pub async fn load_image_set_page_bytes_frb(
         member_path: image.member_path,
         carrier_kind: image.carrier_kind,
         name: image.name,
-        excluded: image.excluded,
         width: image.width,
         height: image.height,
     };
@@ -577,120 +554,6 @@ pub async fn set_image_set_resource_mutation_frb(
     enabled: bool,
 ) -> Result<(), HentaiErrorDto> {
     core_set_resource_mutation(&library_id, enabled)
-        .await
-        .map_err(HentaiErrorDto::from)
-}
-
-/// Catalog-only exclude/include for one or many Image set images.
-pub async fn set_image_set_images_excluded_frb(
-    library_id: String,
-    image_set_id: String,
-    image_ids: Vec<String>,
-    excluded: bool,
-) -> Result<(), HentaiErrorDto> {
-    core_set_excluded(&library_id, &image_set_id, &image_ids, excluded)
-        .await
-        .map_err(HentaiErrorDto::from)
-}
-
-/// Authoritative full-set reorder (includes excluded members).
-pub async fn reorder_image_set_images_frb(
-    library_id: String,
-    image_set_id: String,
-    ordered_ids: Vec<String>,
-) -> Result<(), HentaiErrorDto> {
-    core_reorder_images(&library_id, &image_set_id, &ordered_ids)
-        .await
-        .map_err(HentaiErrorDto::from)
-}
-
-#[derive(Debug, Clone)]
-pub struct ImageSetSubmissionDto {
-    pub submission_id: String,
-    pub library_id: String,
-    pub image_set_id: String,
-    pub name: String,
-    pub member_image_ids: Vec<String>,
-}
-
-impl From<CoreSubmission> for ImageSetSubmissionDto {
-    fn from(value: CoreSubmission) -> Self {
-        Self {
-            submission_id: value.submission_id,
-            library_id: value.library_id,
-            image_set_id: value.image_set_id,
-            name: value.name,
-            member_image_ids: value.member_image_ids,
-        }
-    }
-}
-
-pub async fn list_image_set_submissions_frb(
-    library_id: String,
-    image_set_id: String,
-) -> Result<Vec<ImageSetSubmissionDto>, HentaiErrorDto> {
-    core_list_submissions(&library_id, &image_set_id)
-        .await
-        .map(|rows| rows.into_iter().map(ImageSetSubmissionDto::from).collect())
-        .map_err(HentaiErrorDto::from)
-}
-
-pub async fn create_image_set_submission_frb(
-    library_id: String,
-    image_set_id: String,
-    name: String,
-) -> Result<ImageSetSubmissionDto, HentaiErrorDto> {
-    core_create_submission(&library_id, &image_set_id, &name)
-        .await
-        .map(ImageSetSubmissionDto::from)
-        .map_err(HentaiErrorDto::from)
-}
-
-pub async fn rename_image_set_submission_frb(
-    library_id: String,
-    submission_id: String,
-    name: String,
-) -> Result<(), HentaiErrorDto> {
-    core_rename_submission(&library_id, &submission_id, &name)
-        .await
-        .map_err(HentaiErrorDto::from)
-}
-
-pub async fn delete_image_set_submission_frb(
-    library_id: String,
-    submission_id: String,
-) -> Result<(), HentaiErrorDto> {
-    core_delete_submission(&library_id, &submission_id)
-        .await
-        .map_err(HentaiErrorDto::from)
-}
-
-pub async fn add_image_set_submission_members_frb(
-    library_id: String,
-    submission_id: String,
-    image_ids: Vec<String>,
-) -> Result<(), HentaiErrorDto> {
-    core_add_submission_members(&library_id, &submission_id, &image_ids)
-        .await
-        .map_err(HentaiErrorDto::from)
-}
-
-pub async fn remove_image_set_submission_members_frb(
-    library_id: String,
-    submission_id: String,
-    image_ids: Vec<String>,
-) -> Result<(), HentaiErrorDto> {
-    core_remove_submission_members(&library_id, &submission_id, &image_ids)
-        .await
-        .map_err(HentaiErrorDto::from)
-}
-
-pub async fn reorder_image_set_submission_members_frb(
-    library_id: String,
-    submission_id: String,
-    ordered_ids: Vec<String>,
-) -> Result<(), HentaiErrorDto> {
-    core_reorder_submission_members(&library_id, &submission_id, &ordered_ids)
         .await
         .map_err(HentaiErrorDto::from)
 }

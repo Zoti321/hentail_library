@@ -442,9 +442,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ImageSetSortOptionDto dco_decode_image_set_sort_option_dto(dynamic raw);
 
   @protected
-  ImageSetSubmissionDto dco_decode_image_set_submission_dto(dynamic raw);
-
-  @protected
   ImportComicMetadataResultDto dco_decode_import_comic_metadata_result_dto(
     dynamic raw,
   );
@@ -550,11 +547,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   List<ImageSetIngestReportLineDto>
   dco_decode_list_image_set_ingest_report_line_dto(dynamic raw);
-
-  @protected
-  List<ImageSetSubmissionDto> dco_decode_list_image_set_submission_dto(
-    dynamic raw,
-  );
 
   @protected
   List<InventoryRowDto> dco_decode_list_inventory_row_dto(dynamic raw);
@@ -1584,11 +1576,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  ImageSetSubmissionDto sse_decode_image_set_submission_dto(
-    SseDeserializer deserializer,
-  );
-
-  @protected
   ImportComicMetadataResultDto sse_decode_import_comic_metadata_result_dto(
     SseDeserializer deserializer,
   );
@@ -1714,11 +1701,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   List<ImageSetIngestReportLineDto>
   sse_decode_list_image_set_ingest_report_line_dto(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  List<ImageSetSubmissionDto> sse_decode_list_image_set_submission_dto(
     SseDeserializer deserializer,
   );
 
@@ -3001,12 +2983,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  void sse_encode_image_set_submission_dto(
-    ImageSetSubmissionDto self,
-    SseSerializer serializer,
-  );
-
-  @protected
   void sse_encode_import_comic_metadata_result_dto(
     ImportComicMetadataResultDto self,
     SseSerializer serializer,
@@ -3162,12 +3138,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_list_image_set_ingest_report_line_dto(
     List<ImageSetIngestReportLineDto> self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_list_image_set_submission_dto(
-    List<ImageSetSubmissionDto> self,
     SseSerializer serializer,
   );
 
