@@ -1,14 +1,7 @@
-/// Replace-all facet patch for Image set metadata edit (`null` = leave unchanged).
+/// Replace-all author patch for Image set metadata edit (`null` = leave unchanged).
+/// Tag / Parody / Character are Artwork-scoped (ADR-0079 §14); Image set values are read-only.
 class ImageSetFacetsPatch {
-  const ImageSetFacetsPatch({
-    this.authors,
-    this.tags,
-    this.parodies,
-    this.characters,
-  });
+  const ImageSetFacetsPatch({this.authors});
 
   final List<String>? authors;
-  final List<String>? tags;
-  final List<String>? parodies;
-  final List<String>? characters;
 }

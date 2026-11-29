@@ -12,10 +12,10 @@ class UpdateImageSetFacetsUseCase {
     await _repository.updateFacets(imageSetId, patch);
     _events.publish(
       ComicMetadataPersisted(
-        tagsWritten: patch.tags != null,
+        tagsWritten: false,
         authorsWritten: patch.authors != null,
-        parodiesWritten: patch.parodies != null,
-        charactersWritten: patch.characters != null,
+        parodiesWritten: false,
+        charactersWritten: false,
       ),
     );
   }

@@ -70,10 +70,7 @@ class _ImageSetMetadataEditSheetState
       return true;
     }
 
-    return !listEq(_draft.authors, baseline.authors) ||
-        !listEq(_draft.tags, baseline.tags) ||
-        !listEq(_draft.parodies, baseline.parodies) ||
-        !listEq(_draft.characters, baseline.characters);
+    return !listEq(_draft.authors, baseline.authors);
   }
 
   bool get _dirty => _nameChanged || _lockChanged || _facetsChanged;
@@ -112,12 +109,7 @@ class _ImageSetMetadataEditSheetState
       if (_facetsChanged) {
         await ref.read(imageSetUpdateFacetsCommandProvider)(
           widget.imageSet.imageSetId,
-          ImageSetFacetsPatch(
-            authors: List<String>.from(_draft.authors),
-            tags: List<String>.from(_draft.tags),
-            parodies: List<String>.from(_draft.parodies),
-            characters: List<String>.from(_draft.characters),
-          ),
+          ImageSetFacetsPatch(authors: List<String>.from(_draft.authors)),
         );
       }
       if (!mounted) {
@@ -137,9 +129,8 @@ class _ImageSetMetadataEditSheetState
       if (!mounted) {
         return;
       }
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(appErrorMessage(error))),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(appErrorMessage(error))));
     } finally {
       if (mounted) {
         setState(() => _saving = false);
@@ -147,79 +138,27 @@ class _ImageSetMetadataEditSheetState
     }
   }
 
-  void _addFacet(ImageSetNamedFacetKind kind, String name) {
-    final List<String> next = switch (kind) {
-      ImageSetNamedFacetKind.author => _draft.authors,
-      ImageSetNamedFacetKind.tag => _draft.tags,
-      ImageSetNamedFacetKind.parody => _draft.parodies,
-      ImageSetNamedFacetKind.character => _draft.characters,
-    };
-    if (next.contains(name)) {
+  void _addAuthor(String name) {
+    if (_draft.authors.contains(name)) {
       return;
     }
     setState(() {
-      _draft = switch (kind) {
-        ImageSetNamedFacetKind.author => _draft.copyWith(
-          authors: <String>[...next, name]..sort(),
-        ),
-        ImageSetNamedFacetKind.tag => _draft.copyWith(
-          tags: <String>[...next, name]..sort(),
-        ),
-        ImageSetNamedFacetKind.parody => _draft.copyWith(
-          parodies: <String>[...next, name]..sort(),
-        ),
-        ImageSetNamedFacetKind.character => _draft.copyWith(
-          characters: <String>[...next, name]..sort(),
-        ),
-      };
+      _draft = _draft.copyWith(
+        authors: <String>[..._draft.authors, name]..sort(),
+      );
     });
   }
 
-  void _removeFacet(ImageSetNamedFacetKind kind, String name) {
+  void _removeAuthor(String name) {
     setState(() {
-      _draft = switch (kind) {
-        ImageSetNamedFacetKind.author => _draft.copyWith(
-          authors: _draft.authors.where((String n) => n != name).toList(),
-        ),
-        ImageSetNamedFacetKind.tag => _draft.copyWith(
-          tags: _draft.tags.where((String n) => n != name).toList(),
-        ),
-        ImageSetNamedFacetKind.parody => _draft.copyWith(
-          parodies: _draft.parodies.where((String n) => n != name).toList(),
-        ),
-        ImageSetNamedFacetKind.character => _draft.copyWith(
-          characters: _draft.characters.where((String n) => n != name).toList(),
-        ),
-      };
+      _draft = _draft.copyWith(
+        authors: _draft.authors.where((String n) => n != name).toList(),
+      );
     });
   }
 
-  void _clearFacet(ImageSetNamedFacetKind kind) {
-    setState(() {
-      _draft = switch (kind) {
-        ImageSetNamedFacetKind.author => _draft.copyWith(authors: <String>[]),
-        ImageSetNamedFacetKind.tag => _draft.copyWith(tags: <String>[]),
-        ImageSetNamedFacetKind.parody => _draft.copyWith(parodies: <String>[]),
-        ImageSetNamedFacetKind.character => _draft.copyWith(
-          characters: <String>[],
-        ),
-      };
-    });
-  }
-
-  Widget _facetField({
-    required ImageSetNamedFacetKind kind,
-    required String label,
-    required List<String> selectedNames,
-  }) {
-    return ImageSetFacetMultiSelectField(
-      kind: kind,
-      label: label,
-      selectedNames: selectedNames,
-      onAdd: (String name) => _addFacet(kind, name),
-      onRemove: (String name) => _removeFacet(kind, name),
-      onClearAll: () => _clearFacet(kind),
-    );
+  void _clearAuthors() {
+    setState(() => _draft = _draft.copyWith(authors: <String>[]));
   }
 
   @override
@@ -274,34 +213,13 @@ class _ImageSetMetadataEditSheetState
           ),
           (
             label: l10n.comicDetailAuthors,
-            body: _facetField(
+            body: ImageSetFacetMultiSelectField(
               kind: ImageSetNamedFacetKind.author,
               label: l10n.comicDetailAuthors,
               selectedNames: _draft.authors,
-            ),
-          ),
-          (
-            label: l10n.metadataTabTags,
-            body: _facetField(
-              kind: ImageSetNamedFacetKind.tag,
-              label: l10n.metadataTabTags,
-              selectedNames: _draft.tags,
-            ),
-          ),
-          (
-            label: l10n.metadataTabParodies,
-            body: _facetField(
-              kind: ImageSetNamedFacetKind.parody,
-              label: l10n.metadataTabParodies,
-              selectedNames: _draft.parodies,
-            ),
-          ),
-          (
-            label: l10n.metadataTabCharacters,
-            body: _facetField(
-              kind: ImageSetNamedFacetKind.character,
-              label: l10n.metadataTabCharacters,
-              selectedNames: _draft.characters,
+              onAdd: _addAuthor,
+              onRemove: _removeAuthor,
+              onClearAll: _clearAuthors,
             ),
           ),
         ],
