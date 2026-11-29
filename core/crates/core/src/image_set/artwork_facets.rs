@@ -113,6 +113,26 @@ pub(crate) async fn delete_artworks_refreshing_cache(
     Ok(())
 }
 
+/// Deletes Artworks left without pages after their image rows were removed (page rows cascade).
+pub(crate) async fn prune_empty_artworks(txn: &DatabaseTransaction) -> Result<(), HentaiError> {
+    let rows = txn
+        .query_all(Statement::from_string(
+            sea_orm::DatabaseBackend::Sqlite,
+            "SELECT a.artwork_id FROM artworks a              WHERE NOT EXISTS (SELECT 1 FROM artwork_pages p WHERE p.artwork_id = a.artwork_id)"
+                .to_string(),
+        ))
+        .await
+        .map_err(|e| map_db_err(&e))?;
+    let ids = rows
+        .into_iter()
+        .map(|row| {
+            row.try_get_by_index::<String>(0)
+                .map_err(|e| HentaiError::db_query_failed(e.to_string(), None))
+        })
+        .collect::<Result<Vec<_>, _>>()?;
+    delete_artworks_refreshing_cache(txn, &ids).await
+}
+
 pub(crate) async fn replace_artwork_named_facet<C: ConnectionTrait>(
     db: &C,
     facet: JunctionNamedFacet,

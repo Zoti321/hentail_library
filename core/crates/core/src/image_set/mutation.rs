@@ -12,6 +12,7 @@ use crate::library::is_image_set_catalog;
 use crate::library_write::with_library_write;
 use crate::resource::{basename, extension_lower, is_comic_image_extension};
 
+use super::artwork_facets::prune_empty_artworks;
 use super::dimensions::probe_image_file;
 use super::dto::{CarrierKind, ImageSetImageDto};
 use super::ids::image_set_image_id;
@@ -163,6 +164,7 @@ pub async fn delete_image_set_images_on_disk(
             .exec(&txn)
             .await
             .map_err(|e| map_db_err(&e))?;
+        prune_empty_artworks(&txn).await?;
 
         txn.commit().await.map_err(|e| map_db_err(&e))?;
         crate::revision::notify_committed();

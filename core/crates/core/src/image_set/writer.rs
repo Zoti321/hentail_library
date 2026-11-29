@@ -7,6 +7,7 @@ use crate::error::HentaiError;
 
 use crate::path_migration::apply_image_set_rekeys;
 
+use super::artwork_facets::prune_empty_artworks;
 use super::plan::ImageSetPlan;
 
 const CHUNK: usize = 400;
@@ -24,6 +25,9 @@ pub(crate) async fn apply_image_set_plan(
             .exec(txn)
             .await
             .map_err(|e| map_db_err(&e))?;
+    }
+    if !plan.images_delete.is_empty() {
+        prune_empty_artworks(txn).await?;
     }
     for chunk in plan.unclassified_delete.chunks(CHUNK) {
         unclassified_resources::Entity::delete_many()

@@ -8,7 +8,8 @@ use std::fs;
 use std::path::Path;
 
 use hentai_core::{
-    build_artwork_read_pages, build_image_set_read_pages, create_artwork, get_image_set_facet_cache,
+    build_artwork_read_pages, build_image_set_read_pages, create_artwork,
+    delete_image_set_images_on_disk, get_artwork_facets, get_image_set_facet_cache,
     update_artwork_facets, UpdateArtworkFacetsDto,
     create_image_set_local_library, create_sync_handle, init_db_at_path, list_artworks,
     list_image_set_images, list_image_sets, merge_artworks, move_artwork_pages, open_artwork_reader,
@@ -864,5 +865,74 @@ fn purge_commits_catalog_before_unlinking_disk_files() {
             .block_on(list_artworks(&fixture.library_id, &set_id))
             .expect("list after");
         assert!(listed.is_empty());
+    });
+}
+
+#[test]
+fn deleting_or_removing_images_prunes_emptied_artworks_and_facet_cache() {
+    common::with_global_db(|| {
+        let fixture = Fixture::new("artwork_prune.sqlite");
+        write_jpg(&fixture.root.join("album/a.jpg"), b"a");
+        write_jpg(&fixture.root.join("album/b.jpg"), b"b");
+        write_jpg(&fixture.root.join("album/c.jpg"), b"c");
+        fixture.sync();
+        let set_id = fixture.set_id("album");
+        let images = fixture
+            .runtime
+            .block_on(list_image_set_images(&fixture.library_id, &set_id))
+            .expect("images");
+        let by_name: std::collections::HashMap<&str, String> = images
+            .iter()
+            .map(|i| (i.name.as_str(), i.image_set_image_id.clone()))
+            .collect();
+        let artworks = fixture
+            .runtime
+            .block_on(list_artworks(&fixture.library_id, &set_id))
+            .expect("list");
+        let art_of = |page: &str| {
+            artworks
+                .iter()
+                .find(|x| x.page_image_ids == vec![by_name[page].clone()])
+                .expect("artwork of page")
+                .artwork_id
+                .clone()
+        };
+        let (a_art, b_art) = (art_of("a.jpg"), art_of("b.jpg"));
+        set_artwork_tags(&fixture, &a_art, &["alpha"]);
+        set_artwork_tags(&fixture, &b_art, &["beta"]);
+
+        // Set-level disk delete removes image rows; their Artwork must go too.
+        fixture
+            .runtime
+            .block_on(set_image_set_resource_mutation(&fixture.library_id, true))
+            .expect("mutation on");
+        fixture
+            .runtime
+            .block_on(delete_image_set_images_on_disk(
+                &fixture.library_id,
+                &set_id,
+                &[by_name["a.jpg"].clone()],
+            ))
+            .expect("delete a");
+        assert!(
+            fixture
+                .runtime
+                .block_on(get_artwork_facets(&fixture.library_id, &a_art))
+                .is_err(),
+            "emptied Artwork pruned after image delete"
+        );
+        assert_eq!(set_cache_tags(&fixture, &set_id), vec!["beta"]);
+
+        // Removing a file outside the app and re-syncing prunes the same way.
+        fs::remove_file(fixture.root.join("album/b.jpg")).expect("rm b");
+        fixture.sync();
+        assert!(
+            fixture
+                .runtime
+                .block_on(get_artwork_facets(&fixture.library_id, &b_art))
+                .is_err(),
+            "emptied Artwork pruned after sync removal"
+        );
+        assert!(set_cache_tags(&fixture, &set_id).is_empty());
     });
 }
