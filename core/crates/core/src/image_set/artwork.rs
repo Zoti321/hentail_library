@@ -271,7 +271,7 @@ pub async fn reorder_artworks(
         let by_id: HashMap<&str, &artworks::Model> =
             rows.iter().map(|r| (r.artwork_id.as_str(), r)).collect();
         for (sort_order, id) in ordered_artwork_ids.iter().enumerate() {
-            let row = by_id[id.as_str()];
+            let row = by_id.get(id.as_str()).ok_or_else(|| missing_member(id))?;
             let mut active: artworks::ActiveModel = (*row).clone().into();
             active.sort_order = Set(sort_order as i64);
             active.update(&txn).await.map_err(|e| map_db_err(&e))?;
@@ -316,7 +316,7 @@ pub async fn reorder_artwork_pages(
             .map(|p| (p.image_set_image_id.as_str(), p))
             .collect();
         for (sort_order, id) in ordered_page_ids.iter().enumerate() {
-            let row = by_id[id.as_str()];
+            let row = by_id.get(id.as_str()).ok_or_else(|| missing_member(id))?;
             let mut active: artwork_pages::ActiveModel = (*row).clone().into();
             active.sort_order = Set(sort_order as i64);
             active.update(&txn).await.map_err(|e| map_db_err(&e))?;
@@ -418,7 +418,6 @@ pub async fn split_artwork(
             ));
         }
         reject_trashed_pages(&txn, page_image_ids).await?;
-        let move_set: HashSet<&str> = page_image_ids.iter().map(String::as_str).collect();
         artwork_pages::Entity::delete_many()
             .filter(artwork_pages::Column::ArtworkId.eq(artwork_id))
             .filter(artwork_pages::Column::ImageSetImageId.is_in(page_image_ids.to_vec()))
@@ -443,7 +442,6 @@ pub async fn split_artwork(
                 .collect::<Vec<_>>(),
         )
         .await?;
-        let _ = move_set;
         txn.commit().await.map_err(|e| map_db_err(&e))?;
         crate::revision::notify_committed();
         Ok(ArtworkDto {
@@ -460,8 +458,8 @@ pub async fn split_artwork(
     .await
 }
 
-/// Move pages to `to_artwork_id`. If source empties, delete it. Removing without a target
-/// creates a new single-page Artwork per ADR no-orphan rule — use [`split_artwork`] instead.
+/// Move pages to `to_artwork_id`. If the source empties, delete it. Pages cannot be removed
+/// without a target; use [`split_artwork`] to detach pages into a new Artwork.
 pub async fn move_artwork_pages(
     library_id: &str,
     from_artwork_id: &str,
@@ -509,7 +507,7 @@ pub async fn move_artwork_pages(
             .map(|p| (p.image_set_image_id.clone(), p))
             .collect();
         for id in page_image_ids {
-            let page = by_id.get(id).expect("validated");
+            let page = by_id.get(id).ok_or_else(|| missing_member(id))?;
             artwork_pages::Entity::delete_many()
                 .filter(artwork_pages::Column::ArtworkId.eq(from_artwork_id))
                 .filter(artwork_pages::Column::ImageSetImageId.eq(id.clone()))
@@ -659,6 +657,10 @@ async fn validate_pages_in_set<C: ConnectionTrait>(
     Ok(())
 }
 
+fn missing_member(id: &str) -> HentaiError {
+    HentaiError::validation(format!("列表与数据不一致: {id}"))
+}
+
 fn reject_duplicate_pages(page_ids: &[String]) -> Result<(), HentaiError> {
     let mut seen = HashSet::new();
     match page_ids.iter().find(|id| !seen.insert(id.as_str())) {
@@ -804,16 +806,7 @@ async fn catalog_unowned_in_set(
     let mut sort_order = next_sort;
     for (group_id, mut members) in pn_groups {
         members.sort_by_key(|(_, m)| m.page);
-        let title = members
-            .first()
-            .map(|(_, m)| {
-                if m.title.is_empty() {
-                    group_id.clone()
-                } else {
-                    m.title.clone()
-                }
-            })
-            .unwrap_or_else(|| group_id.clone());
+        let title = members[0].1.title.clone();
         let seed = format!("pn:{group_id}:{now}:{sort_order}");
         let id = ids::artwork_id(library_id, image_set_id, &seed, now);
         let page_ids: Vec<&str> = members

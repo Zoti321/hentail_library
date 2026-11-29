@@ -137,7 +137,7 @@ pub async fn trash_artwork_pages(
             .map(|p| (p.image_set_image_id.as_str(), p))
             .collect();
         for id in page_image_ids {
-            let page = by_id[id.as_str()];
+            let page = by_id.get(id.as_str()).ok_or_else(|| missing_page(id))?;
             if page.trashed {
                 continue;
             }
@@ -180,7 +180,7 @@ pub async fn restore_artwork_pages(
             .map(|p| (p.image_set_image_id.as_str(), p))
             .collect();
         for id in page_image_ids {
-            let page = by_id[id.as_str()];
+            let page = by_id.get(id.as_str()).ok_or_else(|| missing_page(id))?;
             if !page.trashed {
                 continue;
             }
@@ -238,6 +238,10 @@ pub async fn purge_artwork_pages(
         unlink_committed_files(&unlink)
     })
     .await
+}
+
+fn missing_page(id: &str) -> HentaiError {
+    HentaiError::validation(format!("页面不属于该 Artwork: {id}"))
 }
 
 async fn require_artwork<C: ConnectionTrait>(
