@@ -47,6 +47,22 @@ Future<ImageSetIngestSessionDto> reopenImageSetIngestFrb({
   sessionId: sessionId,
 );
 
+Future<List<ImageSetIngestSessionDto>> listImageSetIngestSessionsFrb({
+  required String libraryId,
+  required String state,
+}) => RustLib.instance.api.crateApiIngestListImageSetIngestSessionsFrb(
+  libraryId: libraryId,
+  state: state,
+);
+
+Future<ImageSetIngestSessionDto> cancelImageSetIngestFrb({
+  required String libraryId,
+  required String sessionId,
+}) => RustLib.instance.api.crateApiIngestCancelImageSetIngestFrb(
+  libraryId: libraryId,
+  sessionId: sessionId,
+);
+
 Future<ImageSetIngestSessionDto> retireImageSetIngestSourceFrb({
   required String libraryId,
   required String sessionId,

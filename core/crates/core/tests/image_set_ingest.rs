@@ -9,7 +9,8 @@ use std::io::Write;
 use std::path::Path;
 
 use hentai_core::{
-    create_image_set_local_library, create_sync_handle, init_db_at_path, list_image_set_images,
+    cancel_image_set_ingest, create_image_set_local_library, create_sync_handle, init_db_at_path,
+    list_image_set_images, list_image_set_ingest_sessions,
     HentaiErrorCode,
     complete_image_set_ingest, list_artworks, purge_artwork_pages, trash_image_sets, list_image_sets, reopen_image_set_ingest, retire_image_set_ingest_source, run_image_set_ingest, set_image_set_resource_mutation,
     trash_artwork_pages,
@@ -527,5 +528,125 @@ fn start_rejects_a_different_target_for_an_existing_session() {
             .expect("same target resumes");
         assert_eq!(resumed.session_id, session.session_id);
         assert_eq!(resumed.target_image_set_id, target);
+    });
+}
+
+#[test]
+fn list_sessions_filters_by_state_and_is_empty_without_sessions() {
+    common::with_global_db(|| {
+        let fx = Fixture::new("ingest_list.db");
+        fs::create_dir_all(fx.root.join("Target")).expect("set dir");
+        write_zip(&fx.root.join("a.zip"), &[("a.jpg", b"AAA")]);
+        write_zip(&fx.root.join("b.zip"), &[("b.jpg", b"BBB")]);
+        fx.sync();
+        fx.enable_mutation();
+        let set = fx.set_id("Target");
+
+        let empty = fx
+            .block(list_image_set_ingest_sessions(&fx.library_id, "in_progress"))
+            .expect("list empty");
+        assert!(empty.is_empty());
+
+        let a = fx
+            .block(start_image_set_ingest(&fx.library_id, "a.zip", Some(&set)))
+            .expect("start a");
+        let b = fx
+            .block(start_image_set_ingest(&fx.library_id, "b.zip", Some(&set)))
+            .expect("start b");
+        fx.block(complete_image_set_ingest(&fx.library_id, &a.session_id))
+            .expect("complete a");
+
+        let open = fx
+            .block(list_image_set_ingest_sessions(&fx.library_id, "in_progress"))
+            .expect("list open");
+        assert_eq!(open.len(), 1);
+        assert_eq!(open[0].session_id, b.session_id);
+
+        let done = fx
+            .block(list_image_set_ingest_sessions(&fx.library_id, "completed"))
+            .expect("list completed");
+        assert_eq!(done.len(), 1);
+        assert_eq!(done[0].session_id, a.session_id);
+    });
+}
+
+#[test]
+fn cancel_stops_at_member_boundary_and_rerun_reports_already_present() {
+    common::with_global_db(|| {
+        let fx = Fixture::new("ingest_cancel.db");
+        fs::create_dir_all(fx.root.join("Target")).expect("set dir");
+        let names: Vec<String> = (0..400).map(|i| format!("p{i:03}.jpg")).collect();
+        let entries: Vec<(&str, &[u8])> = names
+            .iter()
+            .map(|n| (n.as_str(), b"IMG".as_slice()))
+            .collect();
+        write_zip(&fx.root.join("big.zip"), &entries);
+        fx.sync();
+        fx.enable_mutation();
+        let set = fx.set_id("Target");
+        let session = fx
+            .block(start_image_set_ingest(&fx.library_id, "big.zip", Some(&set)))
+            .expect("start");
+        let sid = session.session_id.clone();
+
+        assert!(fx
+            .block(cancel_image_set_ingest(&fx.library_id, &sid))
+            .is_err(), "cancel before run is rejected");
+
+        let report = std::thread::scope(|scope| {
+            let run = scope.spawn(|| fx.block(run_image_set_ingest(&fx.library_id, &sid)));
+            while !run.is_finished() {
+                if fx
+                    .block(cancel_image_set_ingest(&fx.library_id, &sid))
+                    .is_ok()
+                {
+                    break;
+                }
+                std::thread::yield_now();
+            }
+            run.join().expect("join").expect("run")
+        });
+
+        let extracted: Vec<String> = report
+            .lines
+            .iter()
+            .filter(|l| l.outcome == "extracted")
+            .map(|l| l.name.clone())
+            .collect();
+        let cancelled = report.lines.iter().filter(|l| l.outcome == "cancelled").count();
+        assert!(cancelled > 0, "cancel must stop before the last member");
+        assert_eq!(extracted.len() + cancelled, names.len());
+        for line in report.lines.iter().filter(|l| l.outcome == "cancelled") {
+            assert!(line.image_set_image_id.is_none());
+        }
+
+        let open = fx
+            .block(list_image_set_ingest_sessions(&fx.library_id, "in_progress"))
+            .expect("list");
+        assert_eq!(open.len(), 1, "cancel keeps the session in_progress");
+
+        let catalogued = fx
+            .block(list_image_set_images(&fx.library_id, &set))
+            .expect("images");
+        assert_eq!(catalogued.len(), extracted.len(), "extracted files are kept");
+        for name in &extracted {
+            assert!(fx.root.join("Target").join(name).is_file());
+        }
+
+        assert!(fx
+            .block(cancel_image_set_ingest(&fx.library_id, &sid))
+            .is_err(), "cancel after run finished is rejected");
+
+        let rerun = fx
+            .block(run_image_set_ingest(&fx.library_id, &sid))
+            .expect("rerun");
+        for line in &rerun.lines {
+            let expected = if extracted.contains(&line.name) {
+                "already_present"
+            } else {
+                "extracted"
+            };
+            assert_eq!(line.outcome, expected, "{}", line.name);
+        }
     });
 }

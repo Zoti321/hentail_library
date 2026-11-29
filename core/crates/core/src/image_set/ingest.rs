@@ -4,6 +4,7 @@ use std::collections::{HashMap, HashSet};
 use std::fs::File;
 use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
+use std::sync::{LazyLock, Mutex, MutexGuard, PoisonError};
 
 use sea_orm::{
     ActiveModelTrait, ColumnTrait, ConnectionTrait, DatabaseTransaction, EntityTrait, QueryFilter,
@@ -110,6 +111,7 @@ pub async fn run_image_set_ingest(
     session_id: &str,
 ) -> Result<ImageSetIngestReportDto, HentaiError> {
     with_library_write(|| async {
+        let _running = RunRegistration::new(session_id);
         let db = connection()?;
         let txn = db.begin().await.map_err(|e| map_db_err(&e))?;
         let session = require_session(&txn, library_id, session_id).await?;
@@ -157,7 +159,7 @@ pub async fn run_image_set_ingest(
         visit_archive_members(
             &source.kind,
             &archive,
-            |member| wanted.contains(member),
+            |member| wanted.contains(member) && !is_cancelled(session_id),
             |member, bytes| {
                 let Some(p) = pending.remove(member) else {
                     return Ok(());
@@ -182,6 +184,12 @@ pub async fn run_image_set_ingest(
                 Ok(())
             },
         )?;
+        if is_cancelled(session_id) {
+            for p in pending.values() {
+                lines[p.line].outcome = "cancelled".to_string();
+                lines[p.line].image_set_image_id = None;
+            }
+        }
         for p in to_insert {
             insert_extracted_image(&txn, library_id, &set.image_set_id, &p.carrier, &p.name, &p.dest, &p.id)
                 .await?;
@@ -196,6 +204,38 @@ pub async fn run_image_set_ingest(
         })
     })
     .await
+}
+
+/// Requests cancellation of a running ingest; it takes effect at the next member boundary (ADR-0079 §23).
+/// The session stays `in_progress` and already-extracted files are kept.
+pub async fn cancel_image_set_ingest(
+    library_id: &str,
+    session_id: &str,
+) -> Result<ImageSetIngestSessionDto, HentaiError> {
+    let db = connection()?;
+    let row = require_session(&db, library_id, session_id).await?;
+    if let Some(flag) = running_ingests().get_mut(session_id) {
+        *flag = true;
+        Ok(session_dto(row))
+    } else {
+        Err(HentaiError::validation("ingest 会话未在运行".to_string()))
+    }
+}
+
+/// Lists a library's ingest sessions in one state (e.g. `in_progress`), most recently updated first.
+pub async fn list_image_set_ingest_sessions(
+    library_id: &str,
+    state: &str,
+) -> Result<Vec<ImageSetIngestSessionDto>, HentaiError> {
+    let db = connection()?;
+    let rows = image_set_ingest_sessions::Entity::find()
+        .filter(image_set_ingest_sessions::Column::LibraryId.eq(library_id))
+        .filter(image_set_ingest_sessions::Column::State.eq(state))
+        .order_by_desc(image_set_ingest_sessions::Column::UpdatedAt)
+        .all(&db)
+        .await
+        .map_err(|e| map_db_err(&e))?;
+    Ok(rows.into_iter().map(session_dto).collect())
 }
 
 /// User intent: extraction is finished for this session (full extraction not required).
@@ -321,6 +361,33 @@ fn line(name: &str, outcome: &str, image_set_image_id: Option<String>) -> ImageS
         name: name.to_string(),
         outcome: outcome.to_string(),
         image_set_image_id,
+    }
+}
+
+static RUNNING_INGESTS: LazyLock<Mutex<HashMap<String, bool>>> =
+    LazyLock::new(|| Mutex::new(HashMap::new()));
+
+fn running_ingests() -> MutexGuard<'static, HashMap<String, bool>> {
+    RUNNING_INGESTS.lock().unwrap_or_else(PoisonError::into_inner)
+}
+
+fn is_cancelled(session_id: &str) -> bool {
+    running_ingests().get(session_id).copied().unwrap_or(false)
+}
+
+/// Registers a session as running (cancel target); removed on any exit from `run_image_set_ingest`.
+struct RunRegistration(String);
+
+impl RunRegistration {
+    fn new(session_id: &str) -> Self {
+        running_ingests().insert(session_id.to_string(), false);
+        Self(session_id.to_string())
+    }
+}
+
+impl Drop for RunRegistration {
+    fn drop(&mut self) {
+        running_ingests().remove(&self.0);
     }
 }
 

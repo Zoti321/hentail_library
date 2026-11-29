@@ -549,6 +549,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   dco_decode_list_image_set_ingest_report_line_dto(dynamic raw);
 
   @protected
+  List<ImageSetIngestSessionDto> dco_decode_list_image_set_ingest_session_dto(
+    dynamic raw,
+  );
+
+  @protected
   List<InventoryRowDto> dco_decode_list_inventory_row_dto(dynamic raw);
 
   @protected
@@ -1701,6 +1706,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   List<ImageSetIngestReportLineDto>
   sse_decode_list_image_set_ingest_report_line_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<ImageSetIngestSessionDto> sse_decode_list_image_set_ingest_session_dto(
     SseDeserializer deserializer,
   );
 
@@ -3138,6 +3148,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_list_image_set_ingest_report_line_dto(
     List<ImageSetIngestReportLineDto> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_image_set_ingest_session_dto(
+    List<ImageSetIngestSessionDto> self,
     SseSerializer serializer,
   );
 

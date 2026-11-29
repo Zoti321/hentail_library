@@ -1,7 +1,8 @@
 //! Unclassified archive ingest FRB contracts (ADR-0079 / #682).
 
 use hentai_core::{
-    complete_image_set_ingest as core_complete, reopen_image_set_ingest as core_reopen,
+    cancel_image_set_ingest as core_cancel, complete_image_set_ingest as core_complete,
+    list_image_set_ingest_sessions as core_list, reopen_image_set_ingest as core_reopen,
     retire_image_set_ingest_source as core_retire, run_image_set_ingest as core_run,
     start_image_set_ingest as core_start, ImageSetIngestReportDto as CoreReport,
     ImageSetIngestReportLineDto as CoreReportLine, ImageSetIngestSessionDto as CoreSession,
@@ -100,6 +101,26 @@ pub async fn reopen_image_set_ingest_frb(
     session_id: String,
 ) -> Result<ImageSetIngestSessionDto, HentaiErrorDto> {
     core_reopen(&library_id, &session_id)
+        .await
+        .map(ImageSetIngestSessionDto::from)
+        .map_err(HentaiErrorDto::from)
+}
+
+pub async fn list_image_set_ingest_sessions_frb(
+    library_id: String,
+    state: String,
+) -> Result<Vec<ImageSetIngestSessionDto>, HentaiErrorDto> {
+    core_list(&library_id, &state)
+        .await
+        .map(|rows| rows.into_iter().map(ImageSetIngestSessionDto::from).collect())
+        .map_err(HentaiErrorDto::from)
+}
+
+pub async fn cancel_image_set_ingest_frb(
+    library_id: String,
+    session_id: String,
+) -> Result<ImageSetIngestSessionDto, HentaiErrorDto> {
+    core_cancel(&library_id, &session_id)
         .await
         .map(ImageSetIngestSessionDto::from)
         .map_err(HentaiErrorDto::from)

@@ -57,8 +57,9 @@ pub use dto::{
     UnclassifiedResourceSummaryDto,
 };
 pub use ingest::{
-    complete_image_set_ingest, reopen_image_set_ingest, retire_image_set_ingest_source,
-    run_image_set_ingest, start_image_set_ingest, ImageSetIngestReportDto,
+    cancel_image_set_ingest, complete_image_set_ingest, list_image_set_ingest_sessions,
+    reopen_image_set_ingest, retire_image_set_ingest_source, run_image_set_ingest,
+    start_image_set_ingest, ImageSetIngestReportDto,
     ImageSetIngestReportLineDto, ImageSetIngestSessionDto,
 };
 pub use gates::{
