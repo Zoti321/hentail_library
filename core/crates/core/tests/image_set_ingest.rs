@@ -103,42 +103,85 @@ fn pair(name: &str, outcome: &str) -> (String, String) {
 
 #[test]
 fn explicit_zip_ingest_extracts_images_to_target_set_root_and_reports_skips() {
-    let fx = Fixture::new("ingest_basic.db");
-    fs::create_dir_all(fx.root.join("Target")).expect("set dir");
-    write_zip(
-        &fx.root.join("pack.zip"),
-        &[("nested/a.jpg", b"AAA"), ("b.png", b"BBB"), ("notes.txt", b"x")],
-    );
-    fx.sync();
-    let set = fx.set_id("Target");
-    fx.enable_mutation();
+    common::with_global_db(|| {
+        let fx = Fixture::new("ingest_basic.db");
+        fs::create_dir_all(fx.root.join("Target")).expect("set dir");
+        write_zip(
+            &fx.root.join("pack.zip"),
+            &[("nested/a.jpg", b"AAA"), ("b.png", b"BBB"), ("notes.txt", b"x")],
+        );
+        fx.sync();
+        let set = fx.set_id("Target");
+        fx.enable_mutation();
 
-    let session = fx
-        .block(start_image_set_ingest(&fx.library_id, "pack.zip", Some(&set)))
-        .expect("start");
-    assert_eq!(session.state, "in_progress");
-    assert!(!session.source_retired);
+        let session = fx
+            .block(start_image_set_ingest(&fx.library_id, "pack.zip", Some(&set)))
+            .expect("start");
+        assert_eq!(session.state, "in_progress");
+        assert!(!session.source_retired);
 
-    let report = fx
-        .block(run_image_set_ingest(&fx.library_id, &session.session_id))
-        .expect("run");
-    assert_eq!(
-        outcomes(&report),
-        vec![
-            pair("a.jpg", "extracted"),
-            pair("b.png", "extracted"),
-            pair("notes.txt", "skipped_non_image"),
-        ]
-    );
-    assert_eq!(fs::read(fx.root.join("Target/a.jpg")).expect("a"), b"AAA");
-    assert_eq!(fs::read(fx.root.join("Target/b.png")).expect("b"), b"BBB");
-    assert!(!fx.root.join("Target/notes.txt").exists());
+        let report = fx
+            .block(run_image_set_ingest(&fx.library_id, &session.session_id))
+            .expect("run");
+        assert_eq!(
+            outcomes(&report),
+            vec![
+                pair("a.jpg", "extracted"),
+                pair("b.png", "extracted"),
+                pair("notes.txt", "skipped_non_image"),
+            ]
+        );
+        assert_eq!(fs::read(fx.root.join("Target/a.jpg")).expect("a"), b"AAA");
+        assert_eq!(fs::read(fx.root.join("Target/b.png")).expect("b"), b"BBB");
+        assert!(!fx.root.join("Target/notes.txt").exists());
 
-    let names: Vec<String> = fx
-        .block(list_image_set_images(&fx.library_id, &set))
-        .expect("images")
-        .into_iter()
-        .map(|i| i.name)
-        .collect();
-    assert_eq!(names, vec!["a.jpg".to_string(), "b.png".to_string()]);
+        let names: Vec<String> = fx
+            .block(list_image_set_images(&fx.library_id, &set))
+            .expect("images")
+            .into_iter()
+            .map(|i| i.name)
+            .collect();
+        assert_eq!(names, vec!["a.jpg".to_string(), "b.png".to_string()]);
+    });
+}
+
+#[test]
+fn rerun_is_idempotent_and_collisions_are_skipped_without_overwrite() {
+    common::with_global_db(|| {
+        let fx = Fixture::new("ingest_idempotent.db");
+        fs::create_dir_all(fx.root.join("Target")).expect("set dir");
+        write_zip(
+            &fx.root.join("pack.zip"),
+            &[("a.jpg", b"AAA"), ("c.png", b"CCC")],
+        );
+        fs::write(fx.root.join("Target/c.png"), b"ZZZ").expect("preexisting different content");
+        fx.sync();
+        let set = fx.set_id("Target");
+        fx.enable_mutation();
+
+        let session = fx
+            .block(start_image_set_ingest(&fx.library_id, "pack.zip", Some(&set)))
+            .expect("start");
+        let resumed = fx
+            .block(start_image_set_ingest(&fx.library_id, "pack.zip", Some(&set)))
+            .expect("resume");
+        assert_eq!(resumed.session_id, session.session_id);
+
+        let first = fx
+            .block(run_image_set_ingest(&fx.library_id, &session.session_id))
+            .expect("first run");
+        assert_eq!(
+            outcomes(&first),
+            vec![pair("a.jpg", "extracted"), pair("c.png", "skipped_collision")]
+        );
+        assert_eq!(fs::read(fx.root.join("Target/c.png")).expect("c"), b"ZZZ");
+
+        let second = fx
+            .block(run_image_set_ingest(&fx.library_id, &session.session_id))
+            .expect("second run");
+        assert_eq!(
+            outcomes(&second),
+            vec![pair("a.jpg", "already_present"), pair("c.png", "skipped_collision")]
+        );
+    });
 }
