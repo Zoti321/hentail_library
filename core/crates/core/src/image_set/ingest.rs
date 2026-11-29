@@ -11,7 +11,10 @@ use sea_orm::{
 use sha2::{Digest, Sha256};
 
 use crate::db::{connection, map_db_err};
-use crate::entity::{artwork_pages, image_set_images, image_set_ingest_sessions, image_sets, unclassified_resources};
+use crate::entity::{
+    artwork_pages, image_set_images, image_set_ingest_sessions, image_sets, libraries,
+    unclassified_resources,
+};
 use crate::error::HentaiError;
 use crate::formats::{is_comic_image_name, sort_archive_entry_names};
 use crate::library_write::with_library_write;
@@ -149,6 +152,126 @@ pub async fn run_image_set_ingest(
         })
     })
     .await
+}
+
+/// User intent: extraction is finished for this session (full extraction not required).
+pub async fn complete_image_set_ingest(
+    library_id: &str,
+    session_id: &str,
+) -> Result<ImageSetIngestSessionDto, HentaiError> {
+    update_session(library_id, session_id, |row| {
+        if row.state != "in_progress" {
+            return Err(HentaiError::validation("仅进行中的会话可标记完成".to_string()));
+        }
+        row.state = "completed".to_string();
+        Ok(())
+    })
+    .await
+}
+
+/// Reopens a completed session while the source archive still exists.
+pub async fn reopen_image_set_ingest(
+    library_id: &str,
+    session_id: &str,
+) -> Result<ImageSetIngestSessionDto, HentaiError> {
+    with_library_write(|| async {
+        let db = connection()?;
+        let txn = db.begin().await.map_err(|e| map_db_err(&e))?;
+        let lib = require_library_root(&txn, library_id).await?;
+        let mut row = require_session(&txn, library_id, session_id).await?;
+        if row.source_retired {
+            return Err(HentaiError::validation("源压缩包已退役，无法重开".to_string()));
+        }
+        if row.state != "completed" {
+            return Err(HentaiError::validation("仅已完成的会话可重开".to_string()));
+        }
+        if !resolve_under_root(&lib.root_path, &row.source_relative_path)?.is_file() {
+            return Err(HentaiError::validation("源压缩包已不存在，无法重开".to_string()));
+        }
+        row.state = "in_progress".to_string();
+        let saved = touch_session(&txn, row).await?;
+        txn.commit().await.map_err(|e| map_db_err(&e))?;
+        crate::revision::notify_committed();
+        Ok(session_dto(saved))
+    })
+    .await
+}
+
+/// Deletes the source archive after completion; requires explicit confirmation and mutation gate.
+pub async fn retire_image_set_ingest_source(
+    library_id: &str,
+    session_id: &str,
+    confirm: bool,
+) -> Result<ImageSetIngestSessionDto, HentaiError> {
+    if !confirm {
+        return Err(HentaiError::validation("删除源压缩包须明确确认".to_string()));
+    }
+    with_library_write(|| async {
+        let db = connection()?;
+        let txn = db.begin().await.map_err(|e| map_db_err(&e))?;
+        let lib = require_mutation_library(&txn, library_id).await?;
+        let mut row = require_session(&txn, library_id, session_id).await?;
+        if row.state != "completed" {
+            return Err(HentaiError::validation("仅已完成的会话可删除源压缩包".to_string()));
+        }
+        if row.source_retired {
+            return Ok(session_dto(row));
+        }
+        let archive = resolve_under_root(&lib.root_path, &row.source_relative_path)?;
+        if archive.is_file() {
+            std::fs::remove_file(&archive)
+                .map_err(|e| HentaiError::validation(format!("删除源压缩包失败: {e}")))?;
+        }
+        row.source_retired = true;
+        let saved = touch_session(&txn, row).await?;
+        txn.commit().await.map_err(|e| map_db_err(&e))?;
+        crate::revision::notify_committed();
+        Ok(session_dto(saved))
+    })
+    .await
+}
+
+async fn update_session(
+    library_id: &str,
+    session_id: &str,
+    apply: impl FnOnce(&mut image_set_ingest_sessions::Model) -> Result<(), HentaiError>,
+) -> Result<ImageSetIngestSessionDto, HentaiError> {
+    with_library_write(|| async {
+        let db = connection()?;
+        let txn = db.begin().await.map_err(|e| map_db_err(&e))?;
+        let mut row = require_session(&txn, library_id, session_id).await?;
+        apply(&mut row)?;
+        let saved = touch_session(&txn, row).await?;
+        txn.commit().await.map_err(|e| map_db_err(&e))?;
+        crate::revision::notify_committed();
+        Ok(session_dto(saved))
+    })
+    .await
+}
+
+async fn touch_session(
+    txn: &DatabaseTransaction,
+    row: image_set_ingest_sessions::Model,
+) -> Result<image_set_ingest_sessions::Model, HentaiError> {
+    let active = image_set_ingest_sessions::ActiveModel {
+        session_id: Set(row.session_id.clone()),
+        state: Set(row.state.clone()),
+        source_retired: Set(row.source_retired),
+        updated_at: Set(millis_now()),
+        ..row.into()
+    };
+    active.update(txn).await.map_err(|e| map_db_err(&e))
+}
+
+async fn require_library_root<C: ConnectionTrait>(
+    db: &C,
+    library_id: &str,
+) -> Result<libraries::Model, HentaiError> {
+    libraries::Entity::find_by_id(library_id)
+        .one(db)
+        .await
+        .map_err(|e| map_db_err(&e))?
+        .ok_or_else(|| HentaiError::validation("Library is unavailable"))
 }
 
 fn session_dto(row: image_set_ingest_sessions::Model) -> ImageSetIngestSessionDto {

@@ -10,7 +10,7 @@ use std::path::Path;
 
 use hentai_core::{
     create_image_set_local_library, create_sync_handle, init_db_at_path, list_image_set_images,
-    list_artworks, list_image_sets, run_image_set_ingest, set_image_set_resource_mutation,
+    complete_image_set_ingest, list_artworks, list_image_sets, reopen_image_set_ingest, retire_image_set_ingest_source, run_image_set_ingest, set_image_set_resource_mutation,
     trash_artwork_pages,
     start_image_set_ingest, sync_library, ImageSetIngestReportDto, SyncScanMode,
 };
@@ -235,5 +235,99 @@ fn archive_member_owned_by_trashed_page_is_blocked_without_restore() {
             .block(list_image_set_images(&fx.library_id, &set))
             .expect("images");
         assert_eq!(visible.len(), 1);
+    });
+}
+
+#[test]
+fn ingest_runs_auto_catalog_and_sync_never_expands_archives() {
+    common::with_global_db(|| {
+        let fx = Fixture::new("ingest_catalog.db");
+        fs::create_dir_all(fx.root.join("Target")).expect("set dir");
+        write_zip(
+            &fx.root.join("pack.zip"),
+            &[("131992113_p0-Title.jpg", b"P0"), ("131992113_p1-Title.jpg", b"P1")],
+        );
+        fx.sync();
+        assert!(fx
+            .block(list_image_set_images(&fx.library_id, &fx.set_id("Target")))
+            .expect("images")
+            .is_empty());
+        fx.enable_mutation();
+        let set = fx.set_id("Target");
+        let session = fx
+            .block(start_image_set_ingest(&fx.library_id, "pack.zip", Some(&set)))
+            .expect("start");
+        fx.block(run_image_set_ingest(&fx.library_id, &session.session_id)).expect("run");
+
+        let artworks = fx
+            .block(list_artworks(&fx.library_id, &set))
+            .expect("artworks");
+        assert_eq!(artworks.len(), 1);
+        assert_eq!(artworks[0].title, "Title");
+        assert_eq!(artworks[0].page_image_ids.len(), 2);
+    });
+}
+
+#[test]
+fn run_requires_resource_mutation_gate() {
+    common::with_global_db(|| {
+        let fx = Fixture::new("ingest_gate.db");
+        fs::create_dir_all(fx.root.join("Target")).expect("set dir");
+        write_zip(&fx.root.join("pack.zip"), &[("a.jpg", b"AAA")]);
+        fx.sync();
+        let set = fx.set_id("Target");
+        let session = fx
+            .block(start_image_set_ingest(&fx.library_id, "pack.zip", Some(&set)))
+            .expect("start");
+        assert!(fx
+            .block(run_image_set_ingest(&fx.library_id, &session.session_id))
+            .is_err());
+        assert!(!fx.root.join("Target/a.jpg").exists());
+    });
+}
+
+#[test]
+fn complete_reopen_and_retire_source_follow_session_lifecycle() {
+    common::with_global_db(|| {
+        let fx = Fixture::new("ingest_lifecycle.db");
+        fs::create_dir_all(fx.root.join("Target")).expect("set dir");
+        write_zip(&fx.root.join("pack.zip"), &[("a.jpg", b"AAA"), ("notes.txt", b"x")]);
+        fx.sync();
+        fx.enable_mutation();
+        let set = fx.set_id("Target");
+        let session = fx
+            .block(start_image_set_ingest(&fx.library_id, "pack.zip", Some(&set)))
+            .expect("start");
+        fx.block(run_image_set_ingest(&fx.library_id, &session.session_id)).expect("run");
+
+        assert!(fx
+            .block(retire_image_set_ingest_source(&fx.library_id, &session.session_id, true))
+            .is_err(), "retire before complete is forbidden");
+
+        let done = fx
+            .block(complete_image_set_ingest(&fx.library_id, &session.session_id))
+            .expect("complete");
+        assert_eq!(done.state, "completed");
+
+        assert!(fx
+            .block(retire_image_set_ingest_source(&fx.library_id, &session.session_id, false))
+            .is_err(), "retire requires explicit confirm");
+        assert!(fx.root.join("pack.zip").is_file());
+
+        let reopened = fx
+            .block(reopen_image_set_ingest(&fx.library_id, &session.session_id))
+            .expect("reopen while archive exists");
+        assert_eq!(reopened.state, "in_progress");
+        fx.block(complete_image_set_ingest(&fx.library_id, &session.session_id))
+            .expect("complete again");
+
+        let retired = fx
+            .block(retire_image_set_ingest_source(&fx.library_id, &session.session_id, true))
+            .expect("retire");
+        assert!(retired.source_retired);
+        assert!(!fx.root.join("pack.zip").exists());
+        assert!(fx
+            .block(reopen_image_set_ingest(&fx.library_id, &session.session_id))
+            .is_err(), "reopen after retire is forbidden");
     });
 }
