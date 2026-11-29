@@ -5910,6 +5910,12 @@ abstract class AppLocalizations {
   /// **'没有可导入的压缩包'**
   String get ingestNoArchives;
 
+  /// No description provided for @ingestMutationRequired.
+  ///
+  /// In zh, this message translates to:
+  /// **'请先在库设置中开启「允许资源变更」再导入压缩包'**
+  String get ingestMutationRequired;
+
   /// No description provided for @ingestStart.
   ///
   /// In zh, this message translates to:

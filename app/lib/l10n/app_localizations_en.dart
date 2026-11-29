@@ -3509,6 +3509,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ingestNoArchives => 'No archives to import';
 
   @override
+  String get ingestMutationRequired =>
+      'Enable \"Allow resource changes\" in library settings before importing archives';
+
+  @override
   String get ingestStart => 'Start import';
 
   @override

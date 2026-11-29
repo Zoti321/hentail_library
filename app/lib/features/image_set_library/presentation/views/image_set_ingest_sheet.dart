@@ -6,6 +6,7 @@ import 'package:hentai_library/design-system/design_system.dart';
 import 'package:hentai_library/features/image_set_library/application/image_set_ingest_use_case.dart';
 import 'package:hentai_library/features/image_set_library/domain/image_set.dart';
 import 'package:hentai_library/features/image_set_library/domain/image_set_ingest.dart';
+import 'package:hentai_library/features/image_set_library/domain/image_set_library_gates.dart';
 import 'package:hentai_library/features/image_set_library/presentation/providers/image_set_ingest_providers.dart';
 import 'package:hentai_library/features/image_set_library/presentation/providers/image_set_library_providers.dart';
 import 'package:hentai_library/l10n/app_localizations.dart';
@@ -147,6 +148,11 @@ class _ImageSetIngestSheetState extends ConsumerState<ImageSetIngestSheet> {
     final AppLocalizations l10n = context.l10n;
     final List<String>? archives = _archives;
     final ImageSetIngestSession? session = _session;
+    final ImageSetLibraryGates? gates = ref
+        .watch(imageSetLibraryGatesProvider(widget.libraryId))
+        .asData
+        ?.value;
+    final bool mutationOn = gates?.resourceMutation == true;
     final bool started = session != null;
     final bool completed = session?.isCompleted ?? false;
     final bool retired = session?.sourceRetired ?? false;
@@ -190,6 +196,10 @@ class _ImageSetIngestSheetState extends ConsumerState<ImageSetIngestSheet> {
                   ? null
                   : (String? value) => setState(() => _targetId = value),
             ),
+            if (!mutationOn && !started) ...<Widget>[
+              const SizedBox(height: 12),
+              Text(l10n.ingestMutationRequired),
+            ],
           ],
           const SizedBox(height: 16),
           Wrap(
@@ -198,7 +208,11 @@ class _ImageSetIngestSheetState extends ConsumerState<ImageSetIngestSheet> {
             children: <Widget>[
               FilledButton(
                 onPressed:
-                    !started && _archive != null && _targetId != null && !_busy
+                    mutationOn &&
+                        !started &&
+                        _archive != null &&
+                        _targetId != null &&
+                        !_busy
                     ? _start
                     : null,
                 child: Text(l10n.ingestStart),

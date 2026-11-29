@@ -1787,6 +1787,7 @@
   "ingestPickArchive": "压缩包",
   "ingestPickTarget": "目标图集",
   "ingestNoArchives": "没有可导入的压缩包",
+  "ingestMutationRequired": "请先在库设置中开启「允许资源变更」再导入压缩包",
   "ingestStart": "开始导入",
   "ingestRun": "运行",
   "ingestComplete": "标记完成",

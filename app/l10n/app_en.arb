@@ -1772,6 +1772,7 @@
   "ingestPickArchive": "Archive",
   "ingestPickTarget": "Target image set",
   "ingestNoArchives": "No archives to import",
+  "ingestMutationRequired": "Enable \"Allow resource changes\" in library settings before importing archives",
   "ingestStart": "Start import",
   "ingestRun": "Run",
   "ingestComplete": "Mark complete",
