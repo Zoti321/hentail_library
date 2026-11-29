@@ -3544,6 +3544,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get artworkReadThis => 'Read this artwork';
 
   @override
+  String get artworkTrash => 'Move to trash';
+
+  @override
+  String artworkTrashConfirmContent(String title) {
+    return '\"$title\" will be moved to the trash and can be restored from this image set\'s trash area.';
+  }
+
+  @override
+  String get artworkTrashedToast => 'Artwork moved to trash';
+
+  @override
   String get ingestOpenSessionsTitle => 'Unfinished imports';
 
   @override

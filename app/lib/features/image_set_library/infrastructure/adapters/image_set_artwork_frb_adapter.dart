@@ -35,4 +35,14 @@ class ImageSetArtworkFrbAdapter implements ImageSetArtworkPort {
     )).toInt(),
     fallbackMessage: '读取回收站作品数失败',
   );
+
+  @override
+  Future<void> trashArtworks({
+    required String libraryId,
+    required List<String> artworkIds,
+  }) => guardFrb(
+    () =>
+        artwork.trashArtworksFrb(libraryId: libraryId, artworkIds: artworkIds),
+    fallbackMessage: '移入回收站失败',
+  );
 }

@@ -10,7 +10,11 @@ class ImageSetArtworkActionsLabHost extends StatelessWidget {
   Widget build(BuildContext context) {
     return ImageSetArtworkActionList(
       title: 'Work One',
-      actions: imageSetArtworkActions(l10n: context.l10n, onRead: () {}),
+      actions: imageSetArtworkActions(
+        l10n: context.l10n,
+        onRead: () {},
+        onTrash: () {},
+      ),
     );
   }
 }

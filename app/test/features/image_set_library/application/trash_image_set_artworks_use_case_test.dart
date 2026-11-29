@@ -1,0 +1,71 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hentai_library/features/image_set_library/application/trash_image_set_artworks_use_case.dart';
+import 'package:hentai_library/features/image_set_library/domain/image_set_artwork.dart';
+import 'package:hentai_library/shared/domain/events/events.dart';
+
+void main() {
+  test('trashes via port then publishes LibraryCatalogChanged', () async {
+    final _FakePort port = _FakePort();
+    final _RecordingPublisher events = _RecordingPublisher();
+    final TrashImageSetArtworksUseCase useCase = TrashImageSetArtworksUseCase(
+      port,
+      events,
+    );
+
+    await useCase(libraryId: 'lib-1', artworkIds: <String>['w1', 'w2']);
+
+    expect(port.trashed, <String>['lib-1:w1,w2']);
+    expect(events.events.single, isA<LibraryCatalogChanged>());
+  });
+
+  test('does not publish when port fails', () async {
+    final _RecordingPublisher events = _RecordingPublisher();
+    final TrashImageSetArtworksUseCase useCase = TrashImageSetArtworksUseCase(
+      _FailingPort(),
+      events,
+    );
+
+    await expectLater(
+      useCase(libraryId: 'lib-1', artworkIds: <String>['w1']),
+      throwsStateError,
+    );
+    expect(events.events, isEmpty);
+  });
+}
+
+class _FakePort implements ImageSetArtworkPort {
+  final List<String> trashed = <String>[];
+
+  @override
+  Future<void> trashArtworks({
+    required String libraryId,
+    required List<String> artworkIds,
+  }) async => trashed.add('$libraryId:${artworkIds.join(',')}');
+
+  @override
+  Future<List<ImageSetArtwork>> listArtworks({
+    required String libraryId,
+    required String imageSetId,
+  }) => throw UnimplementedError();
+
+  @override
+  Future<int> countTrashedArtworks({
+    required String libraryId,
+    required String imageSetId,
+  }) => throw UnimplementedError();
+}
+
+class _FailingPort extends _FakePort {
+  @override
+  Future<void> trashArtworks({
+    required String libraryId,
+    required List<String> artworkIds,
+  }) async => throw StateError('boom');
+}
+
+class _RecordingPublisher implements DomainEventPublisher {
+  final List<DomainEvent> events = <DomainEvent>[];
+
+  @override
+  void publish(DomainEvent event) => events.add(event);
+}

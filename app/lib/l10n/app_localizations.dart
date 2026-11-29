@@ -5964,6 +5964,24 @@ abstract class AppLocalizations {
   /// **'阅读此作品'**
   String get artworkReadThis;
 
+  /// No description provided for @artworkTrash.
+  ///
+  /// In zh, this message translates to:
+  /// **'移入回收站'**
+  String get artworkTrash;
+
+  /// No description provided for @artworkTrashConfirmContent.
+  ///
+  /// In zh, this message translates to:
+  /// **'「{title}」将移入回收站，可在本图集的回收站区域恢复。'**
+  String artworkTrashConfirmContent(String title);
+
+  /// No description provided for @artworkTrashedToast.
+  ///
+  /// In zh, this message translates to:
+  /// **'作品已移入回收站'**
+  String get artworkTrashedToast;
+
   /// No description provided for @ingestOpenSessionsTitle.
   ///
   /// In zh, this message translates to:

@@ -198,6 +198,12 @@ class _NoArtworks implements ImageSetArtworkPort {
     required String libraryId,
     required String imageSetId,
   }) async => 0;
+
+  @override
+  Future<void> trashArtworks({
+    required String libraryId,
+    required List<String> artworkIds,
+  }) async {}
 }
 
 class _StaticArtworks extends _NoArtworks {

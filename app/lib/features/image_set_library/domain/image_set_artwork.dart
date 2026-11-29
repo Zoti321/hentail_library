@@ -28,4 +28,9 @@ abstract class ImageSetArtworkPort {
     required String libraryId,
     required String imageSetId,
   });
+
+  Future<void> trashArtworks({
+    required String libraryId,
+    required List<String> artworkIds,
+  });
 }

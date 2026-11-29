@@ -1810,6 +1810,16 @@
   "imageSetFacetLess": "收起",
   "imageSetReadAll": "阅读全部",
   "artworkReadThis": "阅读此作品",
+  "artworkTrash": "移入回收站",
+  "artworkTrashConfirmContent": "「{title}」将移入回收站，可在本图集的回收站区域恢复。",
+  "@artworkTrashConfirmContent": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "artworkTrashedToast": "作品已移入回收站",
   "ingestOpenSessionsTitle": "未完成的导入",
   "ingestOpenSessionsEmpty": "没有未完成的导入",
   "ingestResume": "恢复",

@@ -4,9 +4,18 @@ import 'package:hentai_library/shared/presentation/providers/domain_event_revisi
 import 'package:hentai_library/shared/presentation/providers/required_provider.dart';
 
 typedef ImageSetArtworkScope = ({String libraryId, String imageSetId});
+typedef ImageSetTrashArtworksCommand = Future<void> Function({
+  required String libraryId,
+  required List<String> artworkIds,
+});
 
 final imageSetArtworkPortProvider = requiredProvider<ImageSetArtworkPort>(
   'imageSetArtworkPortProvider',
+);
+
+final Provider<ImageSetTrashArtworksCommand>
+imageSetTrashArtworksCommandProvider = requiredProvider(
+  'imageSetTrashArtworksCommandProvider',
 );
 
 final imageSetArtworksProvider = FutureProvider.autoDispose

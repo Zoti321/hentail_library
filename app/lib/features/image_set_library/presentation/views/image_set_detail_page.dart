@@ -19,6 +19,7 @@ import 'package:hentai_library/features/image_set_library/presentation/patterns/
 import 'package:hentai_library/features/image_set_library/presentation/views/image_set_row_grid_sliver.dart';
 import 'package:hentai_library/l10n/app_localizations.dart';
 import 'package:hentai_library/shared/application/errors/error_message.dart';
+import 'package:hentai_library/shared/ui/widgets/feedback/app_snackbar.dart';
 import 'package:hentai_library/shared/ui/l10n/app_localizations_x.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_symbols_icons/symbols.dart';
@@ -107,6 +108,33 @@ class _ImageSetDetailPageState extends ConsumerState<ImageSetDetailPage> {
       artworkId: artwork.artworkId,
     ),
   );
+
+  Future<void> _trashArtwork(ImageSetArtwork artwork) async {
+    final AppLocalizations l10n = context.l10n;
+    final bool confirmed = await showConfirmDialog(
+      context,
+      title: l10n.artworkTrash,
+      content: Text(l10n.artworkTrashConfirmContent(artwork.title)),
+      confirmLabel: l10n.commonDelete,
+      destructive: true,
+    );
+    if (!confirmed || !mounted) {
+      return;
+    }
+    try {
+      await ref.read(imageSetTrashArtworksCommandProvider)(
+        libraryId: widget.libraryId,
+        artworkIds: <String>[artwork.artworkId],
+      );
+      if (mounted) {
+        showSuccessSnackbar(context, l10n.artworkTrashedToast);
+      }
+    } catch (err) {
+      if (mounted) {
+        showErrorSnackbar(context, err);
+      }
+    }
+  }
 
   Future<void> _openMetadataEdit() async {
     final ImageSetFacets facets = await ref.read(imageSetFacetsQueryProvider)(
@@ -285,6 +313,7 @@ class _ImageSetDetailPageState extends ConsumerState<ImageSetDetailPage> {
                   actions: imageSetArtworkActions(
                     l10n: l10n,
                     onRead: () => _readArtwork(artwork),
+                    onTrash: () => _trashArtwork(artwork),
                   ),
                 ),
                 onSecondaryTap: (Offset globalPosition) =>
@@ -294,6 +323,7 @@ class _ImageSetDetailPageState extends ConsumerState<ImageSetDetailPage> {
                       actions: imageSetArtworkActions(
                         l10n: l10n,
                         onRead: () => _readArtwork(artwork),
+                        onTrash: () => _trashArtwork(artwork),
                       ),
                     ),
               );

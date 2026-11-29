@@ -134,6 +134,7 @@ final Uint8List _png1x1 = Uint8List.fromList(<int>[
 
 class _Probe {
   final List<ImageSetReaderEntry> entries = <ImageSetReaderEntry>[];
+  final List<List<String>> trashed = <List<String>>[];
   String? lastFacetsImageSetId;
   ImageSetLibraryGates gates = const ImageSetLibraryGates(
     resourceMutation: false,
@@ -176,6 +177,14 @@ List<Override> _overrides(
       (String imageSetId) async => _png1x1,
     ),
     imageSetReaderEntryCommandProvider.overrideWithValue(probe.entries.add),
+    imageSetTrashArtworksCommandProvider.overrideWithValue(
+      ({
+        required String libraryId,
+        required List<String> artworkIds,
+      }) async {
+        probe.trashed.add(artworkIds);
+      },
+    ),
     imageSetFacetsQueryProvider.overrideWithValue((String imageSetId) async {
       probe.lastFacetsImageSetId = imageSetId;
       return facets;
@@ -516,5 +525,60 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(probe.entries.single.artworkId, 'w1');
+  });
+
+  testWidgets('desktop artwork menu trashes only after confirm', (
+    WidgetTester tester,
+  ) async {
+    final _Probe probe = _Probe();
+    await _pumpDetail(
+      tester,
+      overrides: _overrides(
+        probe,
+        browseImages: <ImageSetImage>[_image1],
+        artworks: const <ImageSetArtwork>[work],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(
+      find.byKey(const ValueKey<String>('w1')),
+      buttons: kSecondaryButton,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('移入回收站'));
+    await tester.pumpAndSettle();
+    expect(probe.trashed, isEmpty);
+
+    await tester.tap(find.text('删除'));
+    await tester.pumpAndSettle();
+
+    expect(probe.trashed.single, <String>['w1']);
+  });
+
+  testWidgets('mobile trash action cancelled keeps artwork', (
+    WidgetTester tester,
+  ) async {
+    final _Probe probe = _Probe();
+    await _pumpDetail(
+      tester,
+      overrides: _overrides(
+        probe,
+        browseImages: <ImageSetImage>[_image1],
+        artworks: const <ImageSetArtwork>[work],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.longPress(find.byKey(const ValueKey<String>('w1')));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.byKey(const ValueKey<String>('imageSetArtworkAction-移入回收站')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('取消'));
+    await tester.pumpAndSettle();
+
+    expect(probe.trashed, isEmpty);
   });
 }

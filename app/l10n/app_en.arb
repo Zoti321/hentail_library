@@ -1795,6 +1795,16 @@
   "imageSetFacetLess": "Less",
   "imageSetReadAll": "Read all",
   "artworkReadThis": "Read this artwork",
+  "artworkTrash": "Move to trash",
+  "artworkTrashConfirmContent": "\"{title}\" will be moved to the trash and can be restored from this image set's trash area.",
+  "@artworkTrashConfirmContent": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "artworkTrashedToast": "Artwork moved to trash",
   "ingestOpenSessionsTitle": "Unfinished imports",
   "ingestOpenSessionsEmpty": "No unfinished imports",
   "ingestResume": "Resume",

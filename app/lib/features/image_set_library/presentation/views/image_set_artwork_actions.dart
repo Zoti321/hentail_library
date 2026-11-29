@@ -22,11 +22,18 @@ class ImageSetArtworkAction {
 List<ImageSetArtworkAction> imageSetArtworkActions({
   required AppLocalizations l10n,
   required VoidCallback onRead,
+  required VoidCallback onTrash,
 }) => <ImageSetArtworkAction>[
   ImageSetArtworkAction(
     label: l10n.artworkReadThis,
     icon: Symbols.menu_book,
     onPressed: onRead,
+  ),
+  ImageSetArtworkAction(
+    label: l10n.artworkTrash,
+    icon: Symbols.delete,
+    onPressed: onTrash,
+    isDestructive: true,
   ),
 ];
 

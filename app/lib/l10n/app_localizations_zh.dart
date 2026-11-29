@@ -3373,6 +3373,17 @@ class AppLocalizationsZh extends AppLocalizations {
   String get artworkReadThis => '阅读此作品';
 
   @override
+  String get artworkTrash => '移入回收站';
+
+  @override
+  String artworkTrashConfirmContent(String title) {
+    return '「$title」将移入回收站，可在本图集的回收站区域恢复。';
+  }
+
+  @override
+  String get artworkTrashedToast => '作品已移入回收站';
+
+  @override
   String get ingestOpenSessionsTitle => '未完成的导入';
 
   @override
