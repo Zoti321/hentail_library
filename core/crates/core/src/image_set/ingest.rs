@@ -65,6 +65,11 @@ pub async fn start_image_set_ingest(
         let db = connection()?;
         let txn = db.begin().await.map_err(|e| map_db_err(&e))?;
         if let Some(existing) = find_session_by_source(&txn, library_id, source_relative_path).await? {
+            if target_image_set_id.is_some_and(|id| id != existing.target_image_set_id) {
+                return Err(HentaiError::validation(
+                    "该压缩包已绑定其他目标图集，请先完成或重开原会话".to_string(),
+                ));
+            }
             return Ok(session_dto(existing));
         }
         let source = require_unclassified_archive(&txn, library_id, source_relative_path).await?;

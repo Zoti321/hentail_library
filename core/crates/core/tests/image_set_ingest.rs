@@ -10,6 +10,7 @@ use std::path::Path;
 
 use hentai_core::{
     create_image_set_local_library, create_sync_handle, init_db_at_path, list_image_set_images,
+    HentaiErrorCode,
     complete_image_set_ingest, list_artworks, purge_artwork_pages, trash_image_sets, list_image_sets, reopen_image_set_ingest, retire_image_set_ingest_source, run_image_set_ingest, set_image_set_resource_mutation,
     trash_artwork_pages,
     start_image_set_ingest, sync_library, ImageSetIngestReportDto, SyncScanMode,
@@ -499,5 +500,32 @@ fn rerun_recovers_missing_catalog_row_when_extracted_file_already_matches() {
             .map(|i| i.name)
             .collect();
         assert_eq!(names, vec!["a.jpg".to_string()], "row recovered without duplicate");
+    });
+}
+
+#[test]
+fn start_rejects_a_different_target_for_an_existing_session() {
+    common::with_global_db(|| {
+        let fx = Fixture::new("ingest_target_mismatch.db");
+        fs::create_dir_all(fx.root.join("Target")).expect("set dir");
+        fs::create_dir_all(fx.root.join("Other")).expect("other dir");
+        write_zip(&fx.root.join("pack.zip"), &[("a.jpg", b"AAA")]);
+        fx.sync();
+        let target = fx.set_id("Target");
+        let other = fx.set_id("Other");
+
+        let session = fx
+            .block(start_image_set_ingest(&fx.library_id, "pack.zip", Some(&target)))
+            .expect("start");
+        let err = fx
+            .block(start_image_set_ingest(&fx.library_id, "pack.zip", Some(&other)))
+            .expect_err("different target");
+        assert_eq!(err.code, HentaiErrorCode::Validation);
+
+        let resumed = fx
+            .block(start_image_set_ingest(&fx.library_id, "pack.zip", Some(&target)))
+            .expect("same target resumes");
+        assert_eq!(resumed.session_id, session.session_id);
+        assert_eq!(resumed.target_image_set_id, target);
     });
 }
