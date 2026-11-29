@@ -12,29 +12,37 @@ impl MigrationTrait for Migration {
         let backend = manager.get_database_backend();
 
         // Demote nested / archive-member Image set images and root-archive sets before dropping carriers.
-        conn.execute_unprepared(
-            "DELETE FROM image_set_images
-             WHERE member_path != ''
-                OR carrier_kind != 'loose'
-                OR instr(carrier_relative_path, '/') = 0
-                OR instr(substr(carrier_relative_path, instr(carrier_relative_path, '/') + 1), '/') > 0",
-        )
-        .await?;
-        conn.execute_unprepared(
-            "DELETE FROM image_sets
-             WHERE lower(relative_path) LIKE '%.zip'
-                OR lower(relative_path) LIKE '%.cbz'
-                OR lower(relative_path) LIKE '%.rar'
-                OR lower(relative_path) LIKE '%.cbr'
-                OR lower(relative_path) LIKE '%.7z'
-                OR lower(relative_path) LIKE '%.cb7'",
-        )
-        .await?;
-        conn.execute_unprepared(
-            "DELETE FROM image_set_submission_members
-             WHERE image_set_image_id NOT IN (SELECT image_set_image_id FROM image_set_images)",
-        )
-        .await?;
+        if table_exists(conn, backend, "image_set_images").await? {
+            conn.execute_unprepared(
+                "DELETE FROM image_set_images
+                 WHERE member_path != ''
+                    OR carrier_kind != 'loose'
+                    OR instr(carrier_relative_path, '/') = 0
+                    OR instr(substr(carrier_relative_path, instr(carrier_relative_path, '/') + 1), '/') > 0",
+            )
+            .await?;
+        }
+        if table_exists(conn, backend, "image_sets").await? {
+            conn.execute_unprepared(
+                "DELETE FROM image_sets
+                 WHERE lower(relative_path) LIKE '%.zip'
+                    OR lower(relative_path) LIKE '%.cbz'
+                    OR lower(relative_path) LIKE '%.rar'
+                    OR lower(relative_path) LIKE '%.cbr'
+                    OR lower(relative_path) LIKE '%.7z'
+                    OR lower(relative_path) LIKE '%.cb7'",
+            )
+            .await?;
+        }
+        if table_exists(conn, backend, "image_set_submission_members").await?
+            && table_exists(conn, backend, "image_set_images").await?
+        {
+            conn.execute_unprepared(
+                "DELETE FROM image_set_submission_members
+                 WHERE image_set_image_id NOT IN (SELECT image_set_image_id FROM image_set_images)",
+            )
+            .await?;
+        }
 
         if table_exists(conn, backend, "image_set_carriers").await? {
             conn.execute_unprepared("DROP TABLE image_set_carriers")
