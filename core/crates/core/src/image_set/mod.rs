@@ -4,6 +4,7 @@
 //! writes Comic or Series records.
 
 mod artwork;
+mod artwork_trash;
 mod catalog;
 mod cover;
 mod dimensions;
@@ -29,6 +30,10 @@ pub use artwork::{
     update_artwork_title, ArtworkDto,
 };
 pub(crate) use artwork::auto_catalog_unowned_images;
+pub use artwork_trash::{
+    purge_artwork_pages, purge_artworks, restore_artwork_pages, restore_artworks,
+    trash_artwork_pages, trash_artworks,
+};
 pub use catalog::{
     list_image_set_images, list_image_set_workspace_images, list_image_sets,
     list_unclassified_resources, summarize_unclassified_resources,

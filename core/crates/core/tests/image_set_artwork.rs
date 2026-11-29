@@ -10,8 +10,10 @@ use std::path::Path;
 use hentai_core::{
     create_artwork, create_image_set_local_library, create_sync_handle, init_db_at_path,
     list_artworks, list_image_set_images, list_image_sets, merge_artworks, move_artwork_pages,
-    reorder_artwork_pages, reorder_artworks, split_artwork, sync_library, update_artwork_links,
-    update_artwork_title, HentaiErrorCode, SyncScanMode,
+    purge_artwork_pages, purge_artworks, reorder_artwork_pages, reorder_artworks,
+    restore_artwork_pages, restore_artworks, set_image_set_resource_mutation, split_artwork,
+    sync_library, trash_artwork_pages, trash_artworks, update_artwork_links, update_artwork_title,
+    HentaiErrorCode, SyncScanMode,
 };
 use tempfile::TempDir;
 
@@ -357,5 +359,169 @@ fn forbid_empty_create_and_curate_title_links_reorder_merge_split_move() {
         assert!(!listed.iter().any(|x| x.artwork_id == c_art));
         let d_row = listed.iter().find(|x| x.artwork_id == d_art).expect("d");
         assert_eq!(d_row.page_image_ids, vec![d.clone(), c.clone()]);
+    });
+}
+
+#[test]
+fn artwork_and_page_trash_restore_purge_respect_mutation_gate() {
+    common::with_global_db(|| {
+        let fixture = Fixture::new("artwork_trash.sqlite");
+        write_jpg(&fixture.root.join("album/a.jpg"), b"a");
+        write_jpg(&fixture.root.join("album/b.jpg"), b"b");
+        write_jpg(&fixture.root.join("album/c.jpg"), b"c");
+        fixture.sync();
+        let set_id = fixture.set_id("album");
+        let images = fixture
+            .runtime
+            .block_on(list_image_set_images(&fixture.library_id, &set_id))
+            .expect("images");
+        let by_name: std::collections::HashMap<&str, String> = images
+            .iter()
+            .map(|i| (i.name.as_str(), i.image_set_image_id.clone()))
+            .collect();
+        let a = by_name["a.jpg"].clone();
+        let b = by_name["b.jpg"].clone();
+        let c = by_name["c.jpg"].clone();
+        let artworks = fixture
+            .runtime
+            .block_on(list_artworks(&fixture.library_id, &set_id))
+            .expect("list");
+        let a_art = artworks
+            .iter()
+            .find(|x| x.page_image_ids == vec![a.clone()])
+            .expect("a")
+            .artwork_id
+            .clone();
+        let b_art = artworks
+            .iter()
+            .find(|x| x.page_image_ids == vec![b.clone()])
+            .expect("b")
+            .artwork_id
+            .clone();
+        let c_art = artworks
+            .iter()
+            .find(|x| x.page_image_ids == vec![c.clone()])
+            .expect("c")
+            .artwork_id
+            .clone();
+
+        // Merge a+b so we can page-trash both without deleting Artwork row.
+        let multi = fixture
+            .runtime
+            .block_on(merge_artworks(
+                &fixture.library_id,
+                &a_art,
+                &[b_art.clone()],
+            ))
+            .expect("merge");
+        assert_eq!(multi.page_image_ids.len(), 2);
+
+        fixture
+            .runtime
+            .block_on(trash_artwork_pages(
+                &fixture.library_id,
+                &a_art,
+                &[a.clone(), b.clone()],
+            ))
+            .expect("page trash");
+        let listed = fixture
+            .runtime
+            .block_on(list_artworks(&fixture.library_id, &set_id))
+            .expect("list hidden");
+        assert!(
+            !listed.iter().any(|x| x.artwork_id == a_art),
+            "all pages trashed hides Artwork without Artwork-trash"
+        );
+        assert!(listed.iter().any(|x| x.artwork_id == c_art));
+
+        fixture
+            .runtime
+            .block_on(restore_artwork_pages(
+                &fixture.library_id,
+                &a_art,
+                &[a.clone()],
+            ))
+            .expect("restore one page");
+        let listed = fixture
+            .runtime
+            .block_on(list_artworks(&fixture.library_id, &set_id))
+            .expect("list after restore page");
+        let a_row = listed.iter().find(|x| x.artwork_id == a_art).expect("a back");
+        assert_eq!(a_row.page_image_ids, vec![a.clone()]);
+
+        fixture
+            .runtime
+            .block_on(trash_artworks(&fixture.library_id, &[c_art.clone()]))
+            .expect("trash artwork");
+        let listed = fixture
+            .runtime
+            .block_on(list_artworks(&fixture.library_id, &set_id))
+            .expect("list after artwork trash");
+        assert!(!listed.iter().any(|x| x.artwork_id == c_art));
+
+        fixture
+            .runtime
+            .block_on(restore_artworks(&fixture.library_id, &[c_art.clone()]))
+            .expect("restore artwork");
+        let listed = fixture
+            .runtime
+            .block_on(list_artworks(&fixture.library_id, &set_id))
+            .expect("list after restore artwork");
+        assert!(listed.iter().any(|x| x.artwork_id == c_art));
+
+        // Purge without mutation fails and leaves disk file.
+        fixture
+            .runtime
+            .block_on(trash_artworks(&fixture.library_id, &[c_art.clone()]))
+            .expect("trash for purge");
+        let err = fixture
+            .runtime
+            .block_on(purge_artworks(&fixture.library_id, &[c_art.clone()]))
+            .expect_err("mutation off");
+        assert_eq!(err.code, HentaiErrorCode::Validation);
+        assert!(fixture.root.join("album/c.jpg").exists());
+
+        fixture
+            .runtime
+            .block_on(set_image_set_resource_mutation(&fixture.library_id, true))
+            .expect("mutation on");
+        fixture
+            .runtime
+            .block_on(purge_artworks(&fixture.library_id, &[c_art.clone()]))
+            .expect("purge artwork");
+        assert!(!fixture.root.join("album/c.jpg").exists());
+        let listed = fixture
+            .runtime
+            .block_on(list_artworks(&fixture.library_id, &set_id))
+            .expect("list after purge");
+        assert!(!listed.iter().any(|x| x.artwork_id == c_art));
+
+        fixture
+            .runtime
+            .block_on(trash_artwork_pages(
+                &fixture.library_id,
+                &a_art,
+                &[a.clone()],
+            ))
+            .expect("trash last visible page");
+        // b still page-trashed from earlier; a now trashed → empty visible; purge a removes last page → Artwork gone.
+        // Restore b first so Artwork still has a page-trashed page to purge, then trash a again...
+        // Actually a was the only visible page; after trash_artwork_pages(a), both a and b are page-trashed.
+        // Purge a (last? no both exist). Purge both pages.
+        fixture
+            .runtime
+            .block_on(purge_artwork_pages(
+                &fixture.library_id,
+                &a_art,
+                &[a.clone(), b.clone()],
+            ))
+            .expect("purge pages");
+        assert!(!fixture.root.join("album/a.jpg").exists());
+        assert!(!fixture.root.join("album/b.jpg").exists());
+        let listed = fixture
+            .runtime
+            .block_on(list_artworks(&fixture.library_id, &set_id))
+            .expect("empty set artworks");
+        assert!(listed.is_empty());
     });
 }
