@@ -142,6 +142,41 @@ pub(crate) async fn merge_artwork_facet_bindings(
     Ok(())
 }
 
+/// T/P/C names per facet, unioned across Artworks; read before those Artworks are deleted.
+pub(crate) type ArtworkFacetSnapshot = Vec<(JunctionNamedFacet, Vec<String>)>;
+
+pub(crate) async fn snapshot_artwork_facets(
+    txn: &DatabaseTransaction,
+    artwork_ids: &[String],
+) -> Result<ArtworkFacetSnapshot, HentaiError> {
+    let mut out = Vec::new();
+    for facet in [
+        JunctionNamedFacet::Tag,
+        JunctionNamedFacet::Parody,
+        JunctionNamedFacet::Character,
+    ] {
+        let mut names = HashSet::new();
+        for id in artwork_ids {
+            names.extend(load_artwork_named_facet(txn, facet, id).await?);
+        }
+        let mut names: Vec<String> = names.into_iter().collect();
+        names.sort();
+        out.push((facet, names));
+    }
+    Ok(out)
+}
+
+pub(crate) async fn write_artwork_facets(
+    txn: &DatabaseTransaction,
+    artwork_id: &str,
+    snapshot: ArtworkFacetSnapshot,
+) -> Result<(), HentaiError> {
+    for (facet, names) in snapshot {
+        replace_artwork_named_facet(txn, facet, artwork_id, &names).await?;
+    }
+    Ok(())
+}
+
 /// Deletes Artworks left without pages after their image rows were removed (page rows cascade).
 pub(crate) async fn prune_empty_artworks(txn: &DatabaseTransaction) -> Result<(), HentaiError> {
     let rows = txn

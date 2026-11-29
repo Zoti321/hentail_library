@@ -707,26 +707,26 @@ fn facet_cache_follows_page_moves_creates_and_purges() {
             vec!["alpha", "beta", "delta", "gamma"]
         );
 
-        // move_artwork_pages empties and deletes b_art.
+        // move_artwork_pages empties and deletes b_art; its bindings move to a_art.
         fixture
             .runtime
             .block_on(move_artwork_pages(&fixture.library_id, &b_art, &a_art, &[b.clone()]))
             .expect("move");
         assert_eq!(
             set_cache_tags(&fixture, &set_id),
-            vec!["alpha", "delta", "gamma"],
-            "move that empties source drops source Artwork from cache"
+            vec!["alpha", "beta", "delta", "gamma"],
+            "move that empties source keeps its bindings on target"
         );
 
-        // create_artwork detaches c from c_art, which empties and deletes c_art.
+        // create_artwork detaches c from c_art (emptied); the new Artwork copies c_art's bindings.
         fixture
             .runtime
             .block_on(create_artwork(&fixture.library_id, &set_id, &[c.clone()], Some("C")))
             .expect("create");
         assert_eq!(
             set_cache_tags(&fixture, &set_id),
-            vec!["alpha", "delta"],
-            "create that empties source drops source Artwork from cache"
+            vec!["alpha", "beta", "delta", "gamma"],
+            "create from owned pages copies owner bindings"
         );
 
         // purge_artwork_pages removes the last page of d_art.
@@ -744,8 +744,8 @@ fn facet_cache_follows_page_moves_creates_and_purges() {
             .expect("purge page");
         assert_eq!(
             set_cache_tags(&fixture, &set_id),
-            vec!["alpha"],
-            "purge that removes last page drops Artwork from cache"
+            vec!["alpha", "beta", "gamma"],
+            "purge that removes last page drops its bindings from cache"
         );
     });
 }
@@ -1144,5 +1144,80 @@ fn cover_is_first_non_trashed_page_and_chip_needs_multiple_pages() {
             .expect("restored artwork");
         assert_eq!(row.page_image_ids, vec![a, b], "cover returns to first page in page order");
         assert!(row.page_image_ids.len() > 1, "multi-page: chip eligible");
+    });
+}
+
+#[test]
+fn split_copies_source_facets_and_emptied_move_keeps_them_on_target() {
+    common::with_global_db(|| {
+        let fixture = Fixture::new("artwork_facet_copy.sqlite");
+        write_jpg(&fixture.root.join("album/a.jpg"), b"a");
+        write_jpg(&fixture.root.join("album/b.jpg"), b"b");
+        write_jpg(&fixture.root.join("album/c.jpg"), b"c");
+        fixture.sync();
+        let set_id = fixture.set_id("album");
+        let images = fixture
+            .runtime
+            .block_on(list_image_set_images(&fixture.library_id, &set_id))
+            .expect("images");
+        let by_name: std::collections::HashMap<&str, String> = images
+            .iter()
+            .map(|i| (i.name.as_str(), i.image_set_image_id.clone()))
+            .collect();
+        let a = by_name["a.jpg"].clone();
+        let b = by_name["b.jpg"].clone();
+        let c = by_name["c.jpg"].clone();
+        let artworks = fixture
+            .runtime
+            .block_on(list_artworks(&fixture.library_id, &set_id))
+            .expect("list");
+        let find = |page: &str| {
+            artworks
+                .iter()
+                .find(|x| x.page_image_ids == vec![page.to_string()])
+                .expect("artwork")
+                .artwork_id
+                .clone()
+        };
+        let a_art = find(&a);
+        let b_art = find(&b);
+        let c_art = find(&c);
+        set_artwork_tags(&fixture, &a_art, &["alpha"]);
+        set_artwork_tags(&fixture, &c_art, &["gamma"]);
+
+        // Merge a+b, then split b out: the new Artwork copies the source's bindings.
+        fixture
+            .runtime
+            .block_on(merge_artworks(&fixture.library_id, &a_art, &[b_art]))
+            .expect("merge");
+        let split = fixture
+            .runtime
+            .block_on(split_artwork(&fixture.library_id, &a_art, &[b.clone()], None))
+            .expect("split");
+        let split_facets = fixture
+            .runtime
+            .block_on(get_artwork_facets(&fixture.library_id, &split.artwork_id))
+            .expect("split facets");
+        assert_eq!(split_facets.tags, vec!["alpha".to_string()], "new Artwork copies source T/P/C");
+        let source_facets = fixture
+            .runtime
+            .block_on(get_artwork_facets(&fixture.library_id, &a_art))
+            .expect("source facets");
+        assert_eq!(source_facets.tags, vec!["alpha".to_string()], "source keeps its own bindings");
+
+        // Moving c (its only page) empties c; its bindings survive on the target.
+        fixture
+            .runtime
+            .block_on(move_artwork_pages(&fixture.library_id, &c_art, &a_art, &[c.clone()]))
+            .expect("move");
+        let target_facets = fixture
+            .runtime
+            .block_on(get_artwork_facets(&fixture.library_id, &a_art))
+            .expect("target facets");
+        assert_eq!(
+            target_facets.tags,
+            vec!["alpha".to_string(), "gamma".to_string()],
+            "emptied source bindings move to target"
+        );
     });
 }

@@ -17,7 +17,10 @@ use crate::error::HentaiError;
 use crate::library_write::with_library_write;
 use crate::util::millis_now;
 
-use super::artwork_facets::{delete_artworks_refreshing_cache, merge_artwork_facet_bindings};
+use super::artwork_facets::{
+    delete_artworks_refreshing_cache, merge_artwork_facet_bindings, refresh_image_set_facet_cache,
+    snapshot_artwork_facets, write_artwork_facets,
+};
 use super::ids;
 use super::set_access::require_set;
 
@@ -136,6 +139,17 @@ pub async fn create_artwork(
         let sort_order = next_artwork_sort_order(&txn, image_set_id).await?;
         let seed = format!("create:{now}:{sort_order}");
         let id = ids::artwork_id(library_id, image_set_id, &seed, now);
+        let owners: Vec<String> = artwork_pages::Entity::find()
+            .filter(artwork_pages::Column::ImageSetImageId.is_in(page_image_ids.to_vec()))
+            .all(&txn)
+            .await
+            .map_err(|e| map_db_err(&e))?
+            .into_iter()
+            .map(|p| p.artwork_id)
+            .collect::<HashSet<_>>()
+            .into_iter()
+            .collect();
+        let facets = snapshot_artwork_facets(&txn, &owners).await?;
         detach_pages(&txn, page_image_ids).await?;
         insert_artwork_with_pages(
             &txn,
@@ -150,6 +164,8 @@ pub async fn create_artwork(
                 .collect::<Vec<_>>(),
         )
         .await?;
+        write_artwork_facets(&txn, &id, facets).await?;
+        refresh_image_set_facet_cache(&txn, image_set_id).await?;
         txn.commit().await.map_err(|e| map_db_err(&e))?;
         crate::revision::notify_committed();
         Ok(id)
@@ -413,6 +429,8 @@ pub async fn split_artwork(
                 .collect::<Vec<_>>(),
         )
         .await?;
+        merge_artwork_facet_bindings(&txn, &new_id, &[artwork_id.to_string()]).await?;
+        refresh_image_set_facet_cache(&txn, &source.image_set_id).await?;
         txn.commit().await.map_err(|e| map_db_err(&e))?;
         crate::revision::notify_committed();
         Ok(new_id)
@@ -471,6 +489,7 @@ pub async fn move_artwork_pages(
         }
         let remaining = load_pages(&txn, from_artwork_id).await?;
         if remaining.is_empty() {
+            merge_artwork_facet_bindings(&txn, to_artwork_id, &[from_artwork_id.to_string()]).await?;
             delete_artworks_refreshing_cache(&txn, &[from_artwork_id.to_string()]).await?;
         } else {
             renumber_pages(&txn, from_artwork_id).await?;
