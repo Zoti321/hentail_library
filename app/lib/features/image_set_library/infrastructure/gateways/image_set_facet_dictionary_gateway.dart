@@ -1,3 +1,4 @@
+import 'package:hentai_library/features/image_set_library/domain/image_set_facet_dictionary_port.dart';
 import 'package:hentai_library/features/image_set_library/domain/image_set_named_facet_kind.dart';
 import 'package:hentai_library/infrastructure/frb/frb_call_guard.dart';
 import 'package:hentai_library/src/rust/api/author.dart' as author_rust;
@@ -9,9 +10,10 @@ import 'package:hentai_library/src/rust/api/named_facet_dictionary.dart'
     as dictionary_rust;
 
 /// Image set 表单 facet 字典读取（FRB 直调；不经过 Comic metadata 写用例）。
-class ImageSetFacetDictionaryGateway {
+class ImageSetFacetDictionaryGateway implements ImageSetFacetDictionaryPort {
   const ImageSetFacetDictionaryGateway();
 
+  @override
   Future<List<String>> listAll(ImageSetNamedFacetKind kind) => guardFrb(
     () => _listAll(kind),
     fallbackMessage: _fallbackMessage(kind),
