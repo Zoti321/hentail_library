@@ -1000,3 +1000,38 @@ fn move_and_split_reject_duplicate_page_ids() {
         assert_eq!(a_row.page_image_ids.len(), 3);
     });
 }
+
+#[test]
+fn renaming_image_set_directory_keeps_artwork_membership() {
+    common::with_global_db(|| {
+        let fixture = Fixture::new("artwork_rename_set.sqlite");
+        write_jpg(&fixture.root.join("album/a.jpg"), b"a");
+        write_jpg(&fixture.root.join("album/b.jpg"), b"b");
+        fixture.sync();
+        let set_id = fixture.set_id("album");
+        let before = fixture
+            .runtime
+            .block_on(list_artworks(&fixture.library_id, &set_id))
+            .expect("before");
+        assert_eq!(before.len(), 2);
+        let kept = before[0].artwork_id.clone();
+        fixture
+            .runtime
+            .block_on(update_artwork_title(&fixture.library_id, &kept, "Kept"))
+            .expect("title");
+
+        fs::rename(fixture.root.join("album"), fixture.root.join("album2")).expect("rename");
+        fixture.sync();
+        let new_set_id = fixture.set_id("album2");
+        let after = fixture
+            .runtime
+            .block_on(list_artworks(&fixture.library_id, &new_set_id))
+            .expect("after");
+        assert_eq!(after.len(), 2, "artworks follow the renamed set");
+        assert!(
+            after.iter().any(|x| x.title == "Kept" && x.page_image_ids.len() == 1),
+            "Artwork membership and title survive the set path migration"
+        );
+        assert!(after.iter().all(|x| x.image_set_id == new_set_id));
+    });
+}

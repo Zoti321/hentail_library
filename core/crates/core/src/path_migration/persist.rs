@@ -38,6 +38,7 @@ const COMIC_CHILD_TABLES: &[&str] = &[
 
 /// Rekey 时按 `image_set_id` 批量重指的 Image set 子表（唯一来源）。
 pub const IMAGE_SET_CHILD_TABLES: &[&str] = &[
+    "artworks",
     "image_set_authors",
     "image_set_tags",
     "image_set_parodies",
@@ -284,14 +285,10 @@ async fn apply_image_set_rekey<C: ConnectionTrait>(
         rekey_image_set_child_table(db, table, from_id, to_id).await?;
     }
     for (from_image_id, to_image_id) in &image_id_map {
-        rekey_reference_column(
-            db,
-            "image_set_submission_members",
-            "image_set_image_id",
-            from_image_id,
-            to_image_id,
-        )
-        .await?;
+        for table in ["image_set_submission_members", "artwork_pages"] {
+            rekey_reference_column(db, table, "image_set_image_id", from_image_id, to_image_id)
+                .await?;
+        }
     }
     rekey_reference_column(db, "unclassified_resources", "image_set_id", from_id, to_id).await?;
 
