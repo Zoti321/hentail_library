@@ -95,14 +95,17 @@ class _TrashActionPort implements ImageSetArtworkPort {
     required String libraryId,
     required String artworkId,
     required List<String> pageImageIds,
-  }) async => _probe.trashActions.add('restorePage:$artworkId/${pageImageIds.join(',')}');
+  }) async => _probe.trashActions.add(
+    'restorePage:$artworkId/${pageImageIds.join(',')}',
+  );
 
   @override
   Future<void> purgeArtworkPages({
     required String libraryId,
     required String artworkId,
     required List<String> pageImageIds,
-  }) async => _probe.trashActions.add('purgePage:$artworkId/${pageImageIds.join(',')}');
+  }) async =>
+      _probe.trashActions.add('purgePage:$artworkId/${pageImageIds.join(',')}');
 
   @override
   dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
@@ -463,6 +466,24 @@ void main() {
     expect(find.text('请在图集的回收站区域恢复'), findsOneWidget);
   });
 
+  testWidgets('images without artworks show the unorganized empty state', (
+    WidgetTester tester,
+  ) async {
+    final _Probe probe = _Probe();
+    await _pumpDetail(
+      tester,
+      overrides: _overrides(
+        probe,
+        browseImages: <ImageSetImage>[_image1],
+        artworks: const <ImageSetArtwork>[],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('图片尚未整理为作品'), findsOneWidget);
+    expect(find.text('运行库同步以整理作品'), findsOneWidget);
+  });
+
   testWidgets(
     'no images shows empty state with copy-in next step when mutation on',
     (WidgetTester tester) async {
@@ -736,7 +757,10 @@ void main() {
     expect(find.text('已选 2 个'), findsOneWidget);
     expect(buttonEnabled(tester, const Key('imageSetSelectionMerge')), isTrue);
     expect(find.text('至少选择 2 个作品才能合并'), findsNothing);
-    expect(find.byKey(const Key('imageSetArtworkSelectMark')), findsNWidgets(2));
+    expect(
+      find.byKey(const Key('imageSetArtworkSelectMark')),
+      findsNWidgets(2),
+    );
   });
 
   testWidgets('multi-select: tapping artwork does not read while selecting', (
@@ -836,7 +860,10 @@ void main() {
 
     expect(find.text('Trashed Whole'), findsOneWidget);
     expect(find.text('Partly Trashed'), findsOneWidget);
-    expect(find.byKey(const Key('imageSetTrashRestorePage-i2')), findsOneWidget);
+    expect(
+      find.byKey(const Key('imageSetTrashRestorePage-i2')),
+      findsOneWidget,
+    );
     expect(find.byKey(const Key('imageSetTrashRestore-t1')), findsOneWidget);
   });
 
@@ -858,23 +885,24 @@ void main() {
     expect(probe.trashActions, <String>['restore:t1', 'restorePage:t2/i2']);
   });
 
-  testWidgets('permanent delete confirms first and is disabled without mutation', (
-    WidgetTester tester,
-  ) async {
-    final _Probe probe = _Probe();
-    trashEntries = const <TrashedArtworkEntry>[trashedPage];
-    await _pumpDetail(tester, overrides: _overrides(probe));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('imageSetTrashToggle')));
-    await tester.pumpAndSettle();
+  testWidgets(
+    'permanent delete confirms first and is disabled without mutation',
+    (WidgetTester tester) async {
+      final _Probe probe = _Probe();
+      trashEntries = const <TrashedArtworkEntry>[trashedPage];
+      await _pumpDetail(tester, overrides: _overrides(probe));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('imageSetTrashToggle')));
+      await tester.pumpAndSettle();
 
-    expect(find.byKey(const Key('imageSetTrashPurgeHint')), findsOneWidget);
-    final M3EIconButton disabled = tester.widget<M3EIconButton>(
-      find.byKey(const Key('imageSetTrashPurgePage-i2')),
-    );
-    expect(disabled.onPressed, isNull);
-    expect(probe.trashActions, isEmpty);
-  });
+      expect(find.byKey(const Key('imageSetTrashPurgeHint')), findsOneWidget);
+      final M3EIconButton disabled = tester.widget<M3EIconButton>(
+        find.byKey(const Key('imageSetTrashPurgePage-i2')),
+      );
+      expect(disabled.onPressed, isNull);
+      expect(probe.trashActions, isEmpty);
+    },
+  );
 
   testWidgets('permanent delete on page requires confirm then purges', (
     WidgetTester tester,

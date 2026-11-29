@@ -36,6 +36,7 @@ import '../hosts/md3e_settings_page_lab_host.dart';
 
 import 'package:hentai_library/features/image_set_library/domain/image_set_artwork.dart';
 import 'package:hentai_library/features/image_set_library/domain/image_set_facets.dart';
+import 'package:hentai_library/features/image_set_library/domain/image_set_image.dart';
 
 import 'package:hentai_library/features/comic/presentation/views/comic_detail/comic_detail_page.dart';
 
@@ -617,6 +618,49 @@ List<WidgetbookNode> buildMd3eWidgetbookDirectories() {
                     child: ImageSetDetailPageLabHost(
                       artworks: <ImageSetArtwork>[],
                       hiddenArtworks: 3,
+                    ),
+                  ),
+                ),
+                WidgetbookUseCase(
+                  name: 'Loading',
+                  builder: (BuildContext context) => const Md3eWidgetbookScope(
+                    child: ImageSetDetailPageLabHost(loading: true),
+                  ),
+                ),
+                WidgetbookUseCase(
+                  name: 'Empty',
+                  builder: (BuildContext context) => const Md3eWidgetbookScope(
+                    child: ImageSetDetailPageLabHost(
+                      images: <ImageSetImage>[],
+                      artworks: <ImageSetArtwork>[],
+                    ),
+                  ),
+                ),
+                WidgetbookUseCase(
+                  name: 'Cover · page chip',
+                  builder: (BuildContext context) => const Md3eWidgetbookScope(
+                    child: ImageSetDetailPageLabHost(
+                      artworks: <ImageSetArtwork>[
+                        ImageSetArtwork(
+                          artworkId: 'lab-multi',
+                          title: 'Multi page',
+                          pageImageIds: <String>['a1', 'a2'],
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                WidgetbookUseCase(
+                  name: 'Cover · no chip',
+                  builder: (BuildContext context) => const Md3eWidgetbookScope(
+                    child: ImageSetDetailPageLabHost(
+                      artworks: <ImageSetArtwork>[
+                        ImageSetArtwork(
+                          artworkId: 'a1',
+                          title: '1.png',
+                          pageImageIds: <String>['a1'],
+                        ),
+                      ],
                     ),
                   ),
                 ),

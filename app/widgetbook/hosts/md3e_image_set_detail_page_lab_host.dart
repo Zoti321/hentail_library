@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hentai_library/features/image_set_library/domain/image_set.dart';
@@ -26,6 +28,7 @@ class ImageSetDetailPageLabHost extends StatelessWidget {
     this.images = Md3eImageSetBrowsePreviewData.alphaImages,
     this.artworks,
     this.hiddenArtworks = 0,
+    this.loading = false,
   });
 
   final ImageSet imageSet;
@@ -35,6 +38,9 @@ class ImageSetDetailPageLabHost extends StatelessWidget {
   /// Null derives one single-page Artwork per image.
   final List<ImageSetArtwork>? artworks;
   final int hiddenArtworks;
+
+  /// 图片列表 future 不完成，用于加载态。
+  final bool loading;
 
   @override
   Widget build(BuildContext context) {
@@ -54,6 +60,7 @@ class ImageSetDetailPageLabHost extends StatelessWidget {
                 ),
             ],
         hiddenArtworks: hiddenArtworks,
+        loading: loading,
       ),
       child: ImageSetDetailPage(
         libraryId: imageSet.libraryId,
@@ -69,6 +76,7 @@ List<Override> _overrides({
   required List<ImageSetImage> images,
   required List<ImageSetArtwork> artworks,
   required int hiddenArtworks,
+  required bool loading,
 }) => <Override>[
   libraryRevisionStateProvider.overrideWithValue(const LibraryRevisionState()),
   imageSetArtworksProvider.overrideWith(
@@ -78,8 +86,13 @@ List<Override> _overrides({
     (Ref ref, ImageSetArtworkScope scope) async => hiddenArtworks,
   ),
   imageSetImagesQueryProvider.overrideWithValue(
-    (String libraryId, String imageSetId) async =>
-        imageSetId == imageSet.imageSetId ? images : const <ImageSetImage>[],
+    loading
+        ? (String libraryId, String imageSetId) =>
+              Completer<List<ImageSetImage>>().future
+        : (String libraryId, String imageSetId) async =>
+              imageSetId == imageSet.imageSetId
+              ? images
+              : const <ImageSetImage>[],
   ),
   imageSetFacetsQueryProvider.overrideWithValue(
     (String imageSetId) async =>
