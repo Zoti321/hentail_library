@@ -366,4 +366,26 @@ void main() {
     expect(find.byKey(const Key('artworkDetailImageSetEntry')), findsOneWidget);
     expect(find.text('alpha'), findsOneWidget);
   });
+
+  testWidgets(
+    'tag free-text submit writes full tag list through Artwork port',
+    (WidgetTester tester) async {
+      final _RecordingPort port = _RecordingPort();
+      await _pump(tester, overrides: _overrides(port));
+
+      await tester.enterText(
+        find.descendant(
+          of: find.byKey(const ValueKey<String>('artworkFacet-tag')),
+          matching: find.byType(EditableText),
+        ),
+        'tag-new',
+      );
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+
+      expect(port.facetWrites.single.tags, <String>['tag-a', 'tag-new']);
+      expect(port.facetWrites.single.parodies, isEmpty);
+      expect(port.facetWrites.single.characters, isEmpty);
+    },
+  );
 }
