@@ -10,7 +10,7 @@ use std::path::Path;
 
 use hentai_core::{
     create_image_set_local_library, create_sync_handle, init_db_at_path, list_image_set_images,
-    complete_image_set_ingest, list_artworks, list_image_sets, reopen_image_set_ingest, retire_image_set_ingest_source, run_image_set_ingest, set_image_set_resource_mutation,
+    complete_image_set_ingest, list_artworks, purge_artwork_pages, trash_image_sets, list_image_sets, reopen_image_set_ingest, retire_image_set_ingest_source, run_image_set_ingest, set_image_set_resource_mutation,
     trash_artwork_pages,
     start_image_set_ingest, sync_library, ImageSetIngestReportDto, SyncScanMode,
 };
@@ -329,5 +329,76 @@ fn complete_reopen_and_retire_source_follow_session_lifecycle() {
         assert!(fx
             .block(reopen_image_set_ingest(&fx.library_id, &session.session_id))
             .is_err(), "reopen after retire is forbidden");
+    });
+}
+
+#[test]
+fn page_trash_and_purge_do_not_block_or_reopen_session_while_set_trash_pauses_run() {
+    common::with_global_db(|| {
+        let fx = Fixture::new("ingest_orthogonal.db");
+        fs::create_dir_all(fx.root.join("Target")).expect("set dir");
+        write_zip(&fx.root.join("pack.zip"), &[("a.jpg", b"AAA")]);
+        fx.sync();
+        fx.enable_mutation();
+        let set = fx.set_id("Target");
+        let session = fx
+            .block(start_image_set_ingest(&fx.library_id, "pack.zip", Some(&set)))
+            .expect("start");
+        fx.block(run_image_set_ingest(&fx.library_id, &session.session_id)).expect("run");
+        fx.sync();
+
+        let page = fx
+            .block(list_image_set_images(&fx.library_id, &set))
+            .expect("images")
+            .remove(0);
+        let artwork_id = fx
+            .block(list_artworks(&fx.library_id, &set))
+            .expect("artworks")
+            .remove(0)
+            .artwork_id;
+        fx.block(trash_artwork_pages(
+            &fx.library_id,
+            &artwork_id,
+            &[page.image_set_image_id.clone()],
+        ))
+        .expect("trash page");
+
+        fx.block(complete_image_set_ingest(&fx.library_id, &session.session_id))
+            .expect("complete despite trashed page");
+        fx.block(purge_artwork_pages(
+            &fx.library_id,
+            &artwork_id,
+            &[page.image_set_image_id.clone()],
+        ))
+        .expect("purge page");
+        let after_purge = fx
+            .block(start_image_set_ingest(&fx.library_id, "pack.zip", Some(&set)))
+            .expect("resolve session");
+        assert_eq!(after_purge.state, "completed", "purge must not reopen the session");
+
+        let retired = fx
+            .block(retire_image_set_ingest_source(&fx.library_id, &session.session_id, true))
+            .expect("retire despite purged page");
+        assert!(retired.source_retired);
+    });
+}
+
+#[test]
+fn trashed_target_set_pauses_archive_run() {
+    common::with_global_db(|| {
+        let fx = Fixture::new("ingest_set_trash.db");
+        fs::create_dir_all(fx.root.join("Target")).expect("set dir");
+        write_zip(&fx.root.join("pack.zip"), &[("a.jpg", b"AAA")]);
+        fx.sync();
+        fx.enable_mutation();
+        let set = fx.set_id("Target");
+        let session = fx
+            .block(start_image_set_ingest(&fx.library_id, "pack.zip", Some(&set)))
+            .expect("start");
+        fx.block(trash_image_sets(vec![set.clone()])).expect("trash set");
+        assert!(fx
+            .block(run_image_set_ingest(&fx.library_id, &session.session_id))
+            .is_err());
+        assert!(!fx.root.join("Target/a.jpg").exists());
     });
 }
