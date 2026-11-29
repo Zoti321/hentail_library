@@ -8,8 +8,10 @@ use std::fs;
 use std::path::Path;
 
 use hentai_core::{
-    create_image_set_local_library, create_sync_handle, init_db_at_path, list_artworks,
-    list_image_set_images, list_image_sets, sync_library, SyncScanMode,
+    create_artwork, create_image_set_local_library, create_sync_handle, init_db_at_path,
+    list_artworks, list_image_set_images, list_image_sets, merge_artworks, move_artwork_pages,
+    reorder_artwork_pages, reorder_artworks, split_artwork, sync_library, update_artwork_links,
+    update_artwork_title, HentaiErrorCode, SyncScanMode,
 };
 use tempfile::TempDir;
 
@@ -175,5 +177,185 @@ fn sync_auto_catalogs_pn_group_and_one_to_one() {
         assert_eq!(new_page.title, "櫻木真乃");
         assert_ne!(new_page.artwork_id, grouped.artwork_id);
         assert_eq!(artworks.len(), 4);
+    });
+}
+
+#[test]
+fn forbid_empty_create_and_curate_title_links_reorder_merge_split_move() {
+    common::with_global_db(|| {
+        let fixture = Fixture::new("artwork_curate.sqlite");
+        write_jpg(&fixture.root.join("album/a.jpg"), b"a");
+        write_jpg(&fixture.root.join("album/b.jpg"), b"b");
+        write_jpg(&fixture.root.join("album/c.jpg"), b"c");
+        write_jpg(&fixture.root.join("album/d.jpg"), b"d");
+        fixture.sync();
+        let set_id = fixture.set_id("album");
+        let images = fixture
+            .runtime
+            .block_on(list_image_set_images(&fixture.library_id, &set_id))
+            .expect("images");
+        let by_name: std::collections::HashMap<&str, String> = images
+            .iter()
+            .map(|i| (i.name.as_str(), i.image_set_image_id.clone()))
+            .collect();
+        let a = by_name["a.jpg"].clone();
+        let b = by_name["b.jpg"].clone();
+        let c = by_name["c.jpg"].clone();
+        let d = by_name["d.jpg"].clone();
+
+        let err = fixture
+            .runtime
+            .block_on(create_artwork(
+                &fixture.library_id,
+                &set_id,
+                &[],
+                Some("Nope"),
+            ))
+            .expect_err("empty");
+        assert_eq!(err.code, HentaiErrorCode::Validation);
+
+        let artworks = fixture
+            .runtime
+            .block_on(list_artworks(&fixture.library_id, &set_id))
+            .expect("list");
+        assert_eq!(artworks.len(), 4);
+        let a_art = artworks
+            .iter()
+            .find(|x| x.page_image_ids == vec![a.clone()])
+            .expect("a")
+            .artwork_id
+            .clone();
+        let b_art = artworks
+            .iter()
+            .find(|x| x.page_image_ids == vec![b.clone()])
+            .expect("b")
+            .artwork_id
+            .clone();
+        let c_art = artworks
+            .iter()
+            .find(|x| x.page_image_ids == vec![c.clone()])
+            .expect("c")
+            .artwork_id
+            .clone();
+        let d_art = artworks
+            .iter()
+            .find(|x| x.page_image_ids == vec![d.clone()])
+            .expect("d")
+            .artwork_id
+            .clone();
+
+        fixture
+            .runtime
+            .block_on(update_artwork_title(
+                &fixture.library_id,
+                &a_art,
+                "Alpha",
+            ))
+            .expect("title");
+        fixture
+            .runtime
+            .block_on(update_artwork_links(
+                &fixture.library_id,
+                &a_art,
+                &["https://example.com/a".into()],
+            ))
+            .expect("links");
+        let err = fixture
+            .runtime
+            .block_on(update_artwork_links(
+                &fixture.library_id,
+                &a_art,
+                &["not-a-url".into()],
+            ))
+            .expect_err("bad url");
+        assert_eq!(err.code, HentaiErrorCode::Validation);
+
+        fixture
+            .runtime
+            .block_on(reorder_artworks(
+                &fixture.library_id,
+                &set_id,
+                &[d_art.clone(), c_art.clone(), b_art.clone(), a_art.clone()],
+            ))
+            .expect("reorder artworks");
+        let listed = fixture
+            .runtime
+            .block_on(list_artworks(&fixture.library_id, &set_id))
+            .expect("list2");
+        assert_eq!(
+            listed
+                .iter()
+                .map(|x| x.artwork_id.as_str())
+                .collect::<Vec<_>>(),
+            vec![d_art.as_str(), c_art.as_str(), b_art.as_str(), a_art.as_str()]
+        );
+        assert_eq!(listed[3].title, "Alpha");
+        assert_eq!(listed[3].links, vec!["https://example.com/a".to_string()]);
+
+        let merged = fixture
+            .runtime
+            .block_on(merge_artworks(
+                &fixture.library_id,
+                &a_art,
+                &[b_art.clone()],
+            ))
+            .expect("merge");
+        assert_eq!(merged.page_image_ids, vec![a.clone(), b.clone()]);
+        let listed = fixture
+            .runtime
+            .block_on(list_artworks(&fixture.library_id, &set_id))
+            .expect("list3");
+        assert_eq!(listed.len(), 3);
+        assert!(!listed.iter().any(|x| x.artwork_id == b_art));
+
+        fixture
+            .runtime
+            .block_on(reorder_artwork_pages(
+                &fixture.library_id,
+                &a_art,
+                &[b.clone(), a.clone()],
+            ))
+            .expect("reorder pages");
+        let listed = fixture
+            .runtime
+            .block_on(list_artworks(&fixture.library_id, &set_id))
+            .expect("list4");
+        let a_row = listed.iter().find(|x| x.artwork_id == a_art).expect("a");
+        assert_eq!(a_row.page_image_ids, vec![b.clone(), a.clone()]);
+
+        let split = fixture
+            .runtime
+            .block_on(split_artwork(
+                &fixture.library_id,
+                &a_art,
+                &[a.clone()],
+                Some("SplitA"),
+            ))
+            .expect("split");
+        assert_eq!(split.title, "SplitA");
+        assert_eq!(split.page_image_ids, vec![a.clone()]);
+        let listed = fixture
+            .runtime
+            .block_on(list_artworks(&fixture.library_id, &set_id))
+            .expect("list5");
+        let a_row = listed.iter().find(|x| x.artwork_id == a_art).expect("a");
+        assert_eq!(a_row.page_image_ids, vec![b.clone()]);
+
+        fixture
+            .runtime
+            .block_on(move_artwork_pages(
+                &fixture.library_id,
+                &c_art,
+                &d_art,
+                &[c.clone()],
+            ))
+            .expect("move");
+        let listed = fixture
+            .runtime
+            .block_on(list_artworks(&fixture.library_id, &set_id))
+            .expect("list6");
+        assert!(!listed.iter().any(|x| x.artwork_id == c_art));
+        let d_row = listed.iter().find(|x| x.artwork_id == d_art).expect("d");
+        assert_eq!(d_row.page_image_ids, vec![d.clone(), c.clone()]);
     });
 }

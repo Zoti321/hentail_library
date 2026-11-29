@@ -23,7 +23,11 @@ pub(crate) mod visibility;
 mod workspace;
 mod writer;
 
-pub use artwork::{backfill_artworks_for_library, list_artworks, ArtworkDto};
+pub use artwork::{
+    backfill_artworks_for_library, create_artwork, list_artworks, merge_artworks, move_artwork_pages,
+    reorder_artwork_pages, reorder_artworks, split_artwork, update_artwork_links,
+    update_artwork_title, ArtworkDto,
+};
 pub(crate) use artwork::auto_catalog_unowned_images;
 pub use catalog::{
     list_image_set_images, list_image_set_workspace_images, list_image_sets,
