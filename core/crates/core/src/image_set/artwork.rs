@@ -137,6 +137,7 @@ pub async fn create_artwork(
         let txn = db.begin().await.map_err(|e| map_db_err(&e))?;
         require_set(&txn, library_id, image_set_id).await?;
         validate_pages_in_set(&txn, library_id, image_set_id, page_image_ids).await?;
+        reject_trashed_pages(&txn, page_image_ids).await?;
         let resolved_title = resolve_create_title(title, page_image_ids, now);
         let sort_order = next_artwork_sort_order(&txn, image_set_id).await?;
         let seed = format!("create:{now}:{sort_order}");
@@ -415,6 +416,7 @@ pub async fn split_artwork(
                 "拆分后源 Artwork 须至少保留一页".to_string(),
             ));
         }
+        reject_trashed_pages(&txn, page_image_ids).await?;
         let move_set: HashSet<&str> = page_image_ids.iter().map(String::as_str).collect();
         artwork_pages::Entity::delete_many()
             .filter(artwork_pages::Column::ArtworkId.eq(artwork_id))
@@ -653,6 +655,26 @@ async fn validate_pages_in_set<C: ConnectionTrait>(
         }
     }
     Ok(())
+}
+
+/// Trashed pages must be restored before they can join a new Artwork (never silently revived).
+async fn reject_trashed_pages<C: ConnectionTrait>(
+    db: &C,
+    page_ids: &[String],
+) -> Result<(), HentaiError> {
+    let trashed = artwork_pages::Entity::find()
+        .filter(artwork_pages::Column::ImageSetImageId.is_in(page_ids.to_vec()))
+        .filter(artwork_pages::Column::Trashed.eq(true))
+        .one(db)
+        .await
+        .map_err(|e| map_db_err(&e))?;
+    match trashed {
+        Some(page) => Err(HentaiError::validation(format!(
+            "回收站页面须先恢复才能加入 Artwork: {}",
+            page.image_set_image_id
+        ))),
+        None => Ok(()),
+    }
 }
 
 /// Detach pages from current Artworks; delete Artworks left empty.

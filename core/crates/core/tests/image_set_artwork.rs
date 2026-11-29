@@ -748,3 +748,67 @@ fn facet_cache_follows_page_moves_creates_and_purges() {
         );
     });
 }
+
+#[test]
+fn create_and_split_reject_trashed_pages_without_reviving_them() {
+    common::with_global_db(|| {
+        let fixture = Fixture::new("artwork_trashed_revive.sqlite");
+        write_jpg(&fixture.root.join("album/a.jpg"), b"a");
+        write_jpg(&fixture.root.join("album/b.jpg"), b"b");
+        fixture.sync();
+        let set_id = fixture.set_id("album");
+        let images = fixture
+            .runtime
+            .block_on(list_image_set_images(&fixture.library_id, &set_id))
+            .expect("images");
+        let by_name: std::collections::HashMap<&str, String> = images
+            .iter()
+            .map(|i| (i.name.as_str(), i.image_set_image_id.clone()))
+            .collect();
+        let (a, b) = (by_name["a.jpg"].clone(), by_name["b.jpg"].clone());
+        let artworks = fixture
+            .runtime
+            .block_on(list_artworks(&fixture.library_id, &set_id))
+            .expect("list");
+        let a_art = artworks
+            .iter()
+            .find(|x| x.page_image_ids == vec![a.clone()])
+            .expect("a")
+            .artwork_id
+            .clone();
+        let b_art = artworks
+            .iter()
+            .find(|x| x.page_image_ids == vec![b.clone()])
+            .expect("b")
+            .artwork_id
+            .clone();
+        fixture
+            .runtime
+            .block_on(move_artwork_pages(&fixture.library_id, &b_art, &a_art, &[b.clone()]))
+            .expect("merge pages");
+        fixture
+            .runtime
+            .block_on(trash_artwork_pages(&fixture.library_id, &a_art, &[b.clone()]))
+            .expect("trash b");
+
+        let err = fixture
+            .runtime
+            .block_on(create_artwork(&fixture.library_id, &set_id, &[b.clone()], Some("X")))
+            .expect_err("create with trashed page");
+        assert_eq!(err.code, HentaiErrorCode::Validation);
+
+        let err = fixture
+            .runtime
+            .block_on(split_artwork(&fixture.library_id, &a_art, &[b.clone()], Some("Y")))
+            .expect_err("split trashed page");
+        assert_eq!(err.code, HentaiErrorCode::Validation);
+
+        let listed = fixture
+            .runtime
+            .block_on(list_artworks(&fixture.library_id, &set_id))
+            .expect("list after rejects");
+        let a_row = listed.iter().find(|x| x.artwork_id == a_art).expect("a");
+        assert_eq!(a_row.page_image_ids, vec![a.clone()], "trashed page stays hidden");
+        assert_eq!(listed.len(), 1);
+    });
+}
