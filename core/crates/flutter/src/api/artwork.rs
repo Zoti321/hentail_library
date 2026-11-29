@@ -1,7 +1,7 @@
 //! Artwork catalog FRB contracts (ADR-0079 / #681).
 
 use hentai_core::{
-    build_artwork_read_pages as core_build_artwork_pages,
+    build_artwork_read_pages as core_build_artwork_pages, count_trashed_artworks as core_count_trashed,
     build_image_set_read_pages as core_build_set_pages, create_artwork as core_create,
     get_artwork_facets as core_get_facets, list_artworks as core_list,
     merge_artworks as core_merge, move_artwork_pages as core_move_pages,
@@ -86,6 +86,15 @@ pub async fn list_artworks_frb(
     core_list(&library_id, &image_set_id)
         .await
         .map(|rows| rows.into_iter().map(ArtworkDto::from).collect())
+        .map_err(HentaiErrorDto::from)
+}
+
+pub async fn count_trashed_artworks_frb(
+    library_id: String,
+    image_set_id: String,
+) -> Result<i64, HentaiErrorDto> {
+    core_count_trashed(&library_id, &image_set_id)
+        .await
         .map_err(HentaiErrorDto::from)
 }
 

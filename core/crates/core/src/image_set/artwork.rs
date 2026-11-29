@@ -6,7 +6,7 @@ use std::sync::OnceLock;
 use regex::Regex;
 use sea_orm::{
     ActiveModelTrait, ColumnTrait, ConnectionTrait, DatabaseBackend, DatabaseTransaction,
-    EntityTrait, QueryFilter, QueryOrder, Set, Statement, TransactionTrait, Value,
+    EntityTrait, PaginatorTrait, QueryFilter, QueryOrder, Set, Statement, TransactionTrait, Value,
 };
 
 use url::Url;
@@ -115,6 +115,24 @@ pub async fn list_artworks(
         out.push(ArtworkDto::from_row(row, visible, row_links));
     }
     Ok(out)
+}
+
+/// Artworks of the set that the default listing hides (Artwork-trashed, or every page page-trashed).
+/// Derived from [`list_artworks`] so the count and the grid never disagree.
+pub async fn count_trashed_artworks(
+    library_id: &str,
+    image_set_id: &str,
+) -> Result<i64, HentaiError> {
+    let db = connection()?;
+    require_set(&db, library_id, image_set_id).await?;
+    let total = artworks::Entity::find()
+        .filter(artworks::Column::LibraryId.eq(library_id))
+        .filter(artworks::Column::ImageSetId.eq(image_set_id))
+        .count(&db)
+        .await
+        .map_err(|e| map_db_err(&e))?;
+    let listed = list_artworks(library_id, image_set_id).await?.len() as u64;
+    Ok(i64::try_from(total.saturating_sub(listed)).unwrap_or(i64::MAX))
 }
 
 /// Create Artwork from selected pages (must be non-empty). Pages move from their current Artworks;

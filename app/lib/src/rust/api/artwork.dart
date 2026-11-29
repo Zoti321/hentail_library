@@ -22,6 +22,14 @@ Future<List<ArtworkDto>> listArtworksFrb({
   imageSetId: imageSetId,
 );
 
+Future<PlatformInt64> countTrashedArtworksFrb({
+  required String libraryId,
+  required String imageSetId,
+}) => RustLib.instance.api.crateApiArtworkCountTrashedArtworksFrb(
+  libraryId: libraryId,
+  imageSetId: imageSetId,
+);
+
 Future<ArtworkDto> createArtworkFrb({
   required String libraryId,
   required String imageSetId,
