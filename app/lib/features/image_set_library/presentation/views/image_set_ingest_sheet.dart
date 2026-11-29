@@ -31,7 +31,10 @@ class _ImageSetIngestSheetState extends ConsumerState<ImageSetIngestSheet> {
   String? _targetId;
   ImageSetIngestSession? _session;
   ImageSetIngestReport? _report;
+  List<ImageSetIngestSession> _open = const <ImageSetIngestSession>[];
   bool _busy = false;
+  bool _running = false;
+  bool _cancelling = false;
 
   @override
   void initState() {
@@ -50,12 +53,16 @@ class _ImageSetIngestSheetState extends ConsumerState<ImageSetIngestSheet> {
       final List<ImageSet> sets = await ref.read(imageSetListQueryProvider)(
         widget.libraryId,
       );
+      final List<ImageSetIngestSession> open = await ref
+          .read(imageSetIngestPortProvider)
+          .listOpenSessions(libraryId: widget.libraryId);
       if (!mounted) {
         return;
       }
       setState(() {
         _archives = archives;
         _sets = sets;
+        _open = open;
       });
     } on Object catch (error) {
       if (mounted) {
@@ -98,12 +105,53 @@ class _ImageSetIngestSheetState extends ConsumerState<ImageSetIngestSheet> {
     }
   });
 
+  void _resume(ImageSetIngestSession session) {
+    setState(() {
+      _archives = <String>{...?_archives, session.sourceRelativePath}.toList();
+      _archive = session.sourceRelativePath;
+      _targetId = session.targetImageSetId;
+      _session = session;
+      _report = null;
+    });
+  }
+
+  String _setName(String imageSetId) {
+    for (final ImageSet set in _sets) {
+      if (set.imageSetId == imageSetId) {
+        return set.name;
+      }
+    }
+    return imageSetId;
+  }
+
   Future<void> _run() => _perform(() async {
-    final ImageSetIngestReport report = await _useCase.run(_session!);
-    if (mounted) {
-      setState(() => _report = report);
+    setState(() => _running = true);
+    try {
+      final ImageSetIngestReport report = await _useCase.run(_session!);
+      if (mounted) {
+        setState(() => _report = report);
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _running = false;
+          _cancelling = false;
+        });
+      }
     }
   });
+
+  Future<void> _cancel() async {
+    setState(() => _cancelling = true);
+    try {
+      await _useCase.cancel(_session!);
+    } on Object catch (error) {
+      if (mounted) {
+        setState(() => _cancelling = false);
+        _showError(error);
+      }
+    }
+  }
 
   Future<void> _complete() => _perform(() async {
     final ImageSetIngestSession session = await _useCase.complete(_session!);
@@ -140,6 +188,7 @@ class _ImageSetIngestSheetState extends ConsumerState<ImageSetIngestSheet> {
         'skipped_collision' => l10n.ingestOutcomeSkippedCollision,
         'skipped_non_image' => l10n.ingestOutcomeSkippedNonImage,
         'blocked_by_trash' => l10n.ingestOutcomeBlockedByTrash,
+        'cancelled' => l10n.ingestOutcomeCancelled,
         _ => outcome,
       };
 
@@ -165,13 +214,35 @@ class _ImageSetIngestSheetState extends ConsumerState<ImageSetIngestSheet> {
         children: <Widget>[
           Text(l10n.ingestTitle, style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: 16),
+          if (!started && archives != null) ...<Widget>[
+            Text(
+              l10n.ingestOpenSessionsTitle,
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
+            if (_open.isEmpty)
+              Text(l10n.ingestOpenSessionsEmpty)
+            else
+              for (final ImageSetIngestSession pending in _open)
+                ListTile(
+                  dense: true,
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(pending.sourceRelativePath),
+                  subtitle: Text(_setName(pending.targetImageSetId)),
+                  trailing: TextButton(
+                    onPressed: _busy ? null : () => _resume(pending),
+                    child: Text(l10n.ingestResume),
+                  ),
+                ),
+            const SizedBox(height: 16),
+          ],
           if (archives == null)
             const Center(child: CircularProgressIndicator())
           else if (archives.isEmpty)
             Text(l10n.ingestNoArchives)
           else ...<Widget>[
             DropdownButtonFormField<String>(
-              initialValue: _archive,
+              key: ValueKey<String>('archive-${_session?.sessionId}'),
+              initialValue: archives.contains(_archive) ? _archive : null,
               decoration: InputDecoration(labelText: l10n.ingestPickArchive),
               items: <DropdownMenuItem<String>>[
                 for (final String path in archives)
@@ -183,7 +254,10 @@ class _ImageSetIngestSheetState extends ConsumerState<ImageSetIngestSheet> {
             ),
             const SizedBox(height: 12),
             DropdownButtonFormField<String>(
-              initialValue: _targetId,
+              key: ValueKey<String>('target-${_session?.sessionId}'),
+              initialValue: _sets.any((ImageSet s) => s.imageSetId == _targetId)
+                  ? _targetId
+                  : null,
               decoration: InputDecoration(labelText: l10n.ingestPickTarget),
               items: <DropdownMenuItem<String>>[
                 for (final ImageSet set in _sets)
@@ -221,6 +295,11 @@ class _ImageSetIngestSheetState extends ConsumerState<ImageSetIngestSheet> {
                 onPressed: started && _report == null && !_busy ? _run : null,
                 child: Text(l10n.ingestRun),
               ),
+              if (_running)
+                OutlinedButton(
+                  onPressed: _cancelling ? null : _cancel,
+                  child: Text(l10n.ingestCancel),
+                ),
               OutlinedButton(
                 onPressed: _report != null && !completed && !_busy
                     ? _complete
@@ -237,7 +316,24 @@ class _ImageSetIngestSheetState extends ConsumerState<ImageSetIngestSheet> {
             const SizedBox(height: 8),
             Text(retired ? l10n.ingestRetiredBadge : l10n.ingestCompletedBadge),
           ],
+          if (_cancelling) ...<Widget>[
+            const SizedBox(height: 8),
+            Text(l10n.ingestCancelling),
+          ],
           const SizedBox(height: 16),
+          if (_report?.lines.any(
+                (ImageSetIngestReportLine l) => l.outcome == 'cancelled',
+              ) ??
+              false) ...<Widget>[
+            Text(
+              l10n.ingestCancelledNotice(
+                _report!.lines
+                    .where((ImageSetIngestReportLine l) => l.outcome == 'extracted')
+                    .length,
+              ),
+            ),
+            const SizedBox(height: 8),
+          ],
           if (_report == null)
             Text(l10n.ingestReportEmpty)
           else

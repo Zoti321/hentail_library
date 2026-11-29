@@ -87,6 +87,31 @@ class ImageSetIngestFrbAdapter implements ImageSetIngestPort {
     fallbackMessage: '删除源压缩包失败',
   );
 
+  @override
+  Future<List<ImageSetIngestSession>> listOpenSessions({
+    required String libraryId,
+  }) => guardFrb(
+    () async => (await ingest.listImageSetIngestSessionsFrb(
+      libraryId: libraryId,
+      state: 'in_progress',
+    )).map(_session).toList(),
+    fallbackMessage: '读取未完成导入失败',
+  );
+
+  @override
+  Future<ImageSetIngestSession> cancel({
+    required String libraryId,
+    required String sessionId,
+  }) => guardFrb(
+    () async => _session(
+      await ingest.cancelImageSetIngestFrb(
+        libraryId: libraryId,
+        sessionId: sessionId,
+      ),
+    ),
+    fallbackMessage: '取消导入失败',
+  );
+
   ImageSetIngestSession _session(ingest.ImageSetIngestSessionDto dto) =>
       ImageSetIngestSession(
         sessionId: dto.sessionId,

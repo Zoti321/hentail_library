@@ -6,6 +6,17 @@ class _FakePort implements ImageSetIngestPort {
   final List<bool> retireConfirms = <bool>[];
 
   @override
+  Future<List<ImageSetIngestSession>> listOpenSessions({
+    required String libraryId,
+  }) async => const <ImageSetIngestSession>[];
+
+  @override
+  Future<ImageSetIngestSession> cancel({
+    required String libraryId,
+    required String sessionId,
+  }) => throw UnimplementedError();
+
+  @override
   Future<List<String>> listSourceArchives({required String libraryId}) async =>
       const <String>[];
 

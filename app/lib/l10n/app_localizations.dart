@@ -5910,6 +5910,48 @@ abstract class AppLocalizations {
   /// **'没有可导入的压缩包'**
   String get ingestNoArchives;
 
+  /// No description provided for @ingestOpenSessionsTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'未完成的导入'**
+  String get ingestOpenSessionsTitle;
+
+  /// No description provided for @ingestOpenSessionsEmpty.
+  ///
+  /// In zh, this message translates to:
+  /// **'没有未完成的导入'**
+  String get ingestOpenSessionsEmpty;
+
+  /// No description provided for @ingestResume.
+  ///
+  /// In zh, this message translates to:
+  /// **'恢复'**
+  String get ingestResume;
+
+  /// No description provided for @ingestCancel.
+  ///
+  /// In zh, this message translates to:
+  /// **'取消导入'**
+  String get ingestCancel;
+
+  /// No description provided for @ingestCancelling.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在取消…将在当前文件完成后停止'**
+  String get ingestCancelling;
+
+  /// No description provided for @ingestCancelledNotice.
+  ///
+  /// In zh, this message translates to:
+  /// **'已取消，已导入 {count} 个，会话仍为进行中'**
+  String ingestCancelledNotice(int count);
+
+  /// No description provided for @ingestOutcomeCancelled.
+  ///
+  /// In zh, this message translates to:
+  /// **'未导入，已取消'**
+  String get ingestOutcomeCancelled;
+
   /// No description provided for @ingestMutationRequired.
   ///
   /// In zh, this message translates to:

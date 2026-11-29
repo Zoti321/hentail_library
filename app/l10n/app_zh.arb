@@ -1787,6 +1787,20 @@
   "ingestPickArchive": "压缩包",
   "ingestPickTarget": "目标图集",
   "ingestNoArchives": "没有可导入的压缩包",
+  "ingestOpenSessionsTitle": "未完成的导入",
+  "ingestOpenSessionsEmpty": "没有未完成的导入",
+  "ingestResume": "恢复",
+  "ingestCancel": "取消导入",
+  "ingestCancelling": "正在取消…将在当前文件完成后停止",
+  "ingestCancelledNotice": "已取消，已导入 {count} 个，会话仍为进行中",
+  "@ingestCancelledNotice": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ingestOutcomeCancelled": "未导入，已取消",
   "ingestMutationRequired": "请先在库设置中开启「允许资源变更」再导入压缩包",
   "ingestStart": "开始导入",
   "ingestRun": "运行",

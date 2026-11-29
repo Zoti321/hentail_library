@@ -3342,6 +3342,29 @@ class AppLocalizationsZh extends AppLocalizations {
   String get ingestNoArchives => '没有可导入的压缩包';
 
   @override
+  String get ingestOpenSessionsTitle => '未完成的导入';
+
+  @override
+  String get ingestOpenSessionsEmpty => '没有未完成的导入';
+
+  @override
+  String get ingestResume => '恢复';
+
+  @override
+  String get ingestCancel => '取消导入';
+
+  @override
+  String get ingestCancelling => '正在取消…将在当前文件完成后停止';
+
+  @override
+  String ingestCancelledNotice(int count) {
+    return '已取消，已导入 $count 个，会话仍为进行中';
+  }
+
+  @override
+  String get ingestOutcomeCancelled => '未导入，已取消';
+
+  @override
   String get ingestMutationRequired => '请先在库设置中开启「允许资源变更」再导入压缩包';
 
   @override

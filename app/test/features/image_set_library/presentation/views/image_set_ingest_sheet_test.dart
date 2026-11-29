@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hentai_library/features/image_set_library/domain/image_set.dart';
@@ -12,11 +14,36 @@ import 'package:riverpod/misc.dart' show Override;
 import '../../../../support/pump_localized_app.dart';
 
 class _FakeIngestPort implements ImageSetIngestPort {
-  _FakeIngestPort({this.startError});
+  _FakeIngestPort({
+    this.startError,
+    this.open = const <ImageSetIngestSession>[],
+    this.holdRun = false,
+  });
 
   final Object? startError;
+  final List<ImageSetIngestSession> open;
+  final bool holdRun;
+  final Completer<void> _cancelSignal = Completer<void>();
   bool _completed = false;
   bool _retired = false;
+
+  @override
+  Future<List<ImageSetIngestSession>> listOpenSessions({
+    required String libraryId,
+  }) async => open;
+
+  @override
+  Future<ImageSetIngestSession> cancel({
+    required String libraryId,
+    required String sessionId,
+  }) async => _current;
+
+  /// Test hook: the running member finishes and the run stops at the boundary.
+  void reachBoundary() {
+    if (!_cancelSignal.isCompleted) {
+      _cancelSignal.complete();
+    }
+  }
 
   @override
   Future<List<String>> listSourceArchives({required String libraryId}) async =>
@@ -47,13 +74,25 @@ class _FakeIngestPort implements ImageSetIngestPort {
   Future<ImageSetIngestReport> run({
     required String libraryId,
     required String sessionId,
-  }) async => const ImageSetIngestReport(
-    sessionId: 's1',
-    lines: <ImageSetIngestReportLine>[
-      ImageSetIngestReportLine(name: 'a.jpg', outcome: 'extracted'),
-      ImageSetIngestReportLine(name: 'notes.txt', outcome: 'skipped_non_image'),
-    ],
-  );
+  }) async {
+    if (holdRun) {
+      await _cancelSignal.future;
+      return const ImageSetIngestReport(
+        sessionId: 's1',
+        lines: <ImageSetIngestReportLine>[
+          ImageSetIngestReportLine(name: 'a.jpg', outcome: 'extracted'),
+          ImageSetIngestReportLine(name: 'b.jpg', outcome: 'cancelled'),
+        ],
+      );
+    }
+    return const ImageSetIngestReport(
+      sessionId: 's1',
+      lines: <ImageSetIngestReportLine>[
+        ImageSetIngestReportLine(name: 'a.jpg', outcome: 'extracted'),
+        ImageSetIngestReportLine(name: 'notes.txt', outcome: 'skipped_non_image'),
+      ],
+    );
+  }
 
   @override
   Future<ImageSetIngestSession> complete({
@@ -194,5 +233,101 @@ void main() {
     expect(find.text('图集资源变更未开启'), findsOneWidget);
     expect(find.text('标记完成'), findsOneWidget);
     expect(find.text('运行结果会显示在这里'), findsOneWidget);
+  });
+
+  testWidgets('lists unfinished sessions and resumes one into run flow', (
+    WidgetTester tester,
+  ) async {
+    await pumpLocalizedApp(
+      tester,
+      home: const Scaffold(
+        body: SingleChildScrollView(
+          child: ImageSetIngestSheet(libraryId: 'lib'),
+        ),
+      ),
+      overrides: _overrides(
+        port: _FakeIngestPort(
+          open: const <ImageSetIngestSession>[
+            ImageSetIngestSession(
+              sessionId: 'p1',
+              libraryId: 'lib',
+              sourceRelativePath: 'pics/b.zip',
+              targetImageSetId: 'alpha-id',
+              state: 'in_progress',
+              sourceRetired: false,
+            ),
+          ],
+        ),
+      ),
+      wrapProviderScope: true,
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('pics/b.zip'), findsOneWidget);
+    expect(find.text('alpha'), findsOneWidget);
+    await tester.tap(find.text('恢复'));
+    await tester.pumpAndSettle();
+
+    final FilledButton start = tester.widget(
+      find.widgetWithText(FilledButton, '开始导入'),
+    );
+    expect(start.onPressed, isNull);
+    await tester.tap(find.text('运行'));
+    await tester.pumpAndSettle();
+    expect(find.text('a.jpg'), findsOneWidget);
+  });
+
+  testWidgets('shows empty state when no unfinished session exists', (
+    WidgetTester tester,
+  ) async {
+    await pumpLocalizedApp(
+      tester,
+      home: const Scaffold(
+        body: SingleChildScrollView(
+          child: ImageSetIngestSheet(libraryId: 'lib'),
+        ),
+      ),
+      overrides: _overrides(port: _FakeIngestPort()),
+      wrapProviderScope: true,
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('没有未完成的导入'), findsOneWidget);
+  });
+
+  testWidgets('cancels a running import at the member boundary', (
+    WidgetTester tester,
+  ) async {
+    final _FakeIngestPort port = _FakeIngestPort(holdRun: true);
+    await pumpLocalizedApp(
+      tester,
+      home: const Scaffold(
+        body: SingleChildScrollView(
+          child: ImageSetIngestSheet(libraryId: 'lib'),
+        ),
+      ),
+      overrides: _overrides(port: port),
+      wrapProviderScope: true,
+    );
+    await tester.pumpAndSettle();
+
+    await _pick(tester, 0, 'pics/a.zip');
+    await _pick(tester, 1, 'alpha');
+    await tester.tap(find.text('开始导入'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('运行'));
+    await tester.pump();
+    await tester.tap(find.text('取消导入'));
+    await tester.pump();
+    expect(find.text('正在取消…将在当前文件完成后停止'), findsOneWidget);
+    expect(find.text('取消导入'), findsOneWidget);
+
+    port.reachBoundary();
+    await tester.pumpAndSettle();
+    expect(find.text('取消导入'), findsNothing);
+    expect(find.text('已取消，已导入 1 个，会话仍为进行中'), findsOneWidget);
+    expect(find.text('未导入，已取消'), findsOneWidget);
+    expect(find.text('已导入'), findsOneWidget);
   });
 }

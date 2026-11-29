@@ -3509,6 +3509,29 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ingestNoArchives => 'No archives to import';
 
   @override
+  String get ingestOpenSessionsTitle => 'Unfinished imports';
+
+  @override
+  String get ingestOpenSessionsEmpty => 'No unfinished imports';
+
+  @override
+  String get ingestResume => 'Resume';
+
+  @override
+  String get ingestCancel => 'Cancel import';
+
+  @override
+  String get ingestCancelling => 'Cancelling… stops after the current file';
+
+  @override
+  String ingestCancelledNotice(int count) {
+    return 'Cancelled after importing $count. The session is still in progress.';
+  }
+
+  @override
+  String get ingestOutcomeCancelled => 'Not imported, cancelled';
+
+  @override
   String get ingestMutationRequired =>
       'Enable \"Allow resource changes\" in library settings before importing archives';
 

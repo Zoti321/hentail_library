@@ -65,4 +65,15 @@ abstract class ImageSetIngestPort {
     required String sessionId,
     required bool confirm,
   });
+
+  /// Sessions still `in_progress` for the library (resumable).
+  Future<List<ImageSetIngestSession>> listOpenSessions({
+    required String libraryId,
+  });
+
+  /// Requests cancel of a running ingest; it takes effect at the next member boundary (ADR-0079 §23).
+  Future<ImageSetIngestSession> cancel({
+    required String libraryId,
+    required String sessionId,
+  });
 }

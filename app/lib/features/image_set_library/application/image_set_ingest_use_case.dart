@@ -22,6 +22,12 @@ class ImageSetIngestUseCase {
   Future<ImageSetIngestSession> complete(ImageSetIngestSession session) => _port
       .complete(libraryId: session.libraryId, sessionId: session.sessionId);
 
+  Future<List<ImageSetIngestSession>> listOpenSessions(String libraryId) =>
+      _port.listOpenSessions(libraryId: libraryId);
+
+  Future<ImageSetIngestSession> cancel(ImageSetIngestSession session) =>
+      _port.cancel(libraryId: session.libraryId, sessionId: session.sessionId);
+
   Future<ImageSetIngestSession> retireSource(
     ImageSetIngestSession session, {
     required bool confirmed,

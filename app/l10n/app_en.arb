@@ -1772,6 +1772,20 @@
   "ingestPickArchive": "Archive",
   "ingestPickTarget": "Target image set",
   "ingestNoArchives": "No archives to import",
+  "ingestOpenSessionsTitle": "Unfinished imports",
+  "ingestOpenSessionsEmpty": "No unfinished imports",
+  "ingestResume": "Resume",
+  "ingestCancel": "Cancel import",
+  "ingestCancelling": "Cancelling… stops after the current file",
+  "ingestCancelledNotice": "Cancelled after importing {count}. The session is still in progress.",
+  "@ingestCancelledNotice": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ingestOutcomeCancelled": "Not imported, cancelled",
   "ingestMutationRequired": "Enable \"Allow resource changes\" in library settings before importing archives",
   "ingestStart": "Start import",
   "ingestRun": "Run",
