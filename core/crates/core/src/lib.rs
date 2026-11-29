@@ -120,6 +120,7 @@ pub use image_set::{
     ensure_image_set_cover, fetch_image_sets_page, fetch_trashed_image_sets_page, find_image_set_cover,
     get_artwork_facets, get_image_set_facet_cache, get_image_set_facets, get_image_set_library_gates,
     count_trashed_artworks, invalidate_image_set_cover, is_image_set_trashed, list_artworks,
+    list_trashed_artwork_entries, TrashedArtworkEntry,
     list_image_set_cover_targets,
     list_image_set_images,
     list_image_sets,

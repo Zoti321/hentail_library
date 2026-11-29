@@ -4,7 +4,8 @@ use hentai_core::{
     build_artwork_read_pages as core_build_artwork_pages, count_trashed_artworks as core_count_trashed,
     build_image_set_read_pages as core_build_set_pages, create_artwork as core_create,
     get_artwork_facets as core_get_facets, list_artworks as core_list,
-    merge_artworks as core_merge, move_artwork_pages as core_move_pages,
+    list_trashed_artwork_entries as core_list_trashed, merge_artworks as core_merge,
+    move_artwork_pages as core_move_pages, TrashedArtworkEntry as CoreTrashedEntry,
     open_artwork_reader as core_open_artwork_reader, purge_artwork_pages as core_purge_pages,
     purge_artworks as core_purge, reorder_artwork_pages as core_reorder_pages,
     reorder_artworks as core_reorder, restore_artwork_pages as core_restore_pages,
@@ -86,6 +87,35 @@ pub async fn list_artworks_frb(
     core_list(&library_id, &image_set_id)
         .await
         .map(|rows| rows.into_iter().map(ArtworkDto::from).collect())
+        .map_err(HentaiErrorDto::from)
+}
+
+#[derive(Debug, Clone)]
+pub struct TrashedArtworkEntryDto {
+    pub artwork_id: String,
+    pub title: String,
+    pub artwork_trashed: bool,
+    pub trashed_page_image_ids: Vec<String>,
+}
+
+impl From<CoreTrashedEntry> for TrashedArtworkEntryDto {
+    fn from(value: CoreTrashedEntry) -> Self {
+        Self {
+            artwork_id: value.artwork_id,
+            title: value.title,
+            artwork_trashed: value.artwork_trashed,
+            trashed_page_image_ids: value.trashed_page_image_ids,
+        }
+    }
+}
+
+pub async fn list_trashed_artwork_entries_frb(
+    library_id: String,
+    image_set_id: String,
+) -> Result<Vec<TrashedArtworkEntryDto>, HentaiErrorDto> {
+    core_list_trashed(&library_id, &image_set_id)
+        .await
+        .map(|rows| rows.into_iter().map(TrashedArtworkEntryDto::from).collect())
         .map_err(HentaiErrorDto::from)
 }
 

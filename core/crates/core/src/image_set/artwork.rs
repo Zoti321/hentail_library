@@ -135,6 +135,55 @@ pub async fn count_trashed_artworks(
     Ok(i64::try_from(total.saturating_sub(listed)).unwrap_or(i64::MAX))
 }
 
+/// Trash area row: one Artwork with something in the trash (ADR-0079 §10).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TrashedArtworkEntry {
+    pub artwork_id: String,
+    pub title: String,
+    /// The Artwork itself is trashed (restore / purge at Artwork level).
+    pub artwork_trashed: bool,
+    /// Trashed pages of this Artwork: every page when `artwork_trashed`, else page-trashed pages only.
+    pub trashed_page_image_ids: Vec<String>,
+}
+
+/// Trash area listing for one Image set, in Artwork order; Artworks with nothing trashed are omitted.
+pub async fn list_trashed_artwork_entries(
+    library_id: &str,
+    image_set_id: &str,
+) -> Result<Vec<TrashedArtworkEntry>, HentaiError> {
+    let db = connection()?;
+    require_set(&db, library_id, image_set_id).await?;
+    let rows = artworks::Entity::find()
+        .filter(artworks::Column::LibraryId.eq(library_id))
+        .filter(artworks::Column::ImageSetId.eq(image_set_id))
+        .order_by_asc(artworks::Column::SortOrder)
+        .order_by_asc(artworks::Column::ArtworkId)
+        .all(&db)
+        .await
+        .map_err(|e| map_db_err(&e))?;
+    let mut pages = load_set_pages_by_artwork(&db, library_id, image_set_id).await?;
+    let mut out = Vec::new();
+    for row in rows {
+        let trashed_page_image_ids: Vec<String> = pages
+            .remove(&row.artwork_id)
+            .unwrap_or_default()
+            .into_iter()
+            .filter(|p| row.trashed || p.trashed)
+            .map(|p| p.image_set_image_id)
+            .collect();
+        if !row.trashed && trashed_page_image_ids.is_empty() {
+            continue;
+        }
+        out.push(TrashedArtworkEntry {
+            artwork_id: row.artwork_id,
+            title: row.title,
+            artwork_trashed: row.trashed,
+            trashed_page_image_ids,
+        });
+    }
+    Ok(out)
+}
+
 /// Create Artwork from selected pages (must be non-empty). Pages move from their current Artworks;
 /// empty source Artworks are deleted.
 pub async fn create_artwork(

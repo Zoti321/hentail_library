@@ -15,7 +15,8 @@ use hentai_core::{
     list_image_set_images, list_image_sets, merge_artworks, move_artwork_pages, open_artwork_reader,
     open_image_set_reader, purge_artwork_pages, purge_artworks, reorder_artwork_pages,
     reorder_artworks, restore_artwork_pages, restore_artworks, set_image_set_resource_mutation,
-    count_trashed_artworks, split_artwork, sync_library, trash_artwork_pages, trash_artworks,
+    count_trashed_artworks, list_trashed_artwork_entries, split_artwork, sync_library,
+    trash_artwork_pages, trash_artworks,
     update_artwork_links,
     update_artwork_title, HentaiErrorCode, SyncScanMode,
 };
@@ -1260,5 +1261,45 @@ fn count_trashed_artworks_matches_hidden_artworks_in_default_listing() {
             .block_on(trash_artwork_pages(&lib, &artworks[1].artwork_id, &[page]))
             .expect("trash last page");
         assert_eq!(count(&fixture), 2, "all pages trashed hides the Artwork too");
+    });
+}
+
+#[test]
+fn list_trashed_artwork_entries_lists_trashed_artworks_and_pages() {
+    common::with_global_db(|| {
+        let fixture = Fixture::new("artwork_trashed_entries.sqlite");
+        write_jpg(&fixture.root.join("album/a.jpg"), b"a");
+        write_jpg(&fixture.root.join("album/b.jpg"), b"b");
+        fixture.sync();
+        let set_id = fixture.set_id("album");
+        let lib = fixture.library_id.clone();
+        let entries = |fx: &Fixture| {
+            fx.runtime
+                .block_on(list_trashed_artwork_entries(&lib, &set_id))
+                .expect("entries")
+        };
+        assert!(entries(&fixture).is_empty());
+
+        let artworks = fixture
+            .runtime
+            .block_on(list_artworks(&lib, &set_id))
+            .expect("list");
+        assert_eq!(artworks.len(), 2);
+        fixture
+            .runtime
+            .block_on(trash_artworks(&lib, &[artworks[0].artwork_id.clone()]))
+            .expect("trash artwork");
+        let page = artworks[1].page_image_ids[0].clone();
+        fixture
+            .runtime
+            .block_on(trash_artwork_pages(&lib, &artworks[1].artwork_id, &[page.clone()]))
+            .expect("trash page");
+
+        let got = entries(&fixture);
+        assert_eq!(got.len(), 2);
+        assert!(got[0].artwork_trashed);
+        assert_eq!(got[0].trashed_page_image_ids, artworks[0].page_image_ids);
+        assert!(!got[1].artwork_trashed);
+        assert_eq!(got[1].trashed_page_image_ids, vec![page]);
     });
 }

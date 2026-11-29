@@ -12,12 +12,20 @@ import 'init.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `clone`, `clone`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `clone`, `clone`, `clone`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`
 
 Future<List<ArtworkDto>> listArtworksFrb({
   required String libraryId,
   required String imageSetId,
 }) => RustLib.instance.api.crateApiArtworkListArtworksFrb(
+  libraryId: libraryId,
+  imageSetId: imageSetId,
+);
+
+Future<List<TrashedArtworkEntryDto>> listTrashedArtworkEntriesFrb({
+  required String libraryId,
+  required String imageSetId,
+}) => RustLib.instance.api.crateApiArtworkListTrashedArtworkEntriesFrb(
   libraryId: libraryId,
   imageSetId: imageSetId,
 );
@@ -286,6 +294,37 @@ class ArtworkFacetsDto {
           tags == other.tags &&
           parodies == other.parodies &&
           characters == other.characters;
+}
+
+class TrashedArtworkEntryDto {
+  final String artworkId;
+  final String title;
+  final bool artworkTrashed;
+  final List<String> trashedPageImageIds;
+
+  const TrashedArtworkEntryDto({
+    required this.artworkId,
+    required this.title,
+    required this.artworkTrashed,
+    required this.trashedPageImageIds,
+  });
+
+  @override
+  int get hashCode =>
+      artworkId.hashCode ^
+      title.hashCode ^
+      artworkTrashed.hashCode ^
+      trashedPageImageIds.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is TrashedArtworkEntryDto &&
+          runtimeType == other.runtimeType &&
+          artworkId == other.artworkId &&
+          title == other.title &&
+          artworkTrashed == other.artworkTrashed &&
+          trashedPageImageIds == other.trashedPageImageIds;
 }
 
 class UpdateArtworkFacetsDto {

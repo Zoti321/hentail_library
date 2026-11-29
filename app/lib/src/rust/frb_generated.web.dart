@@ -659,6 +659,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  List<TrashedArtworkEntryDto> dco_decode_list_trashed_artwork_entry_dto(
+    dynamic raw,
+  );
+
+  @protected
   List<TrashedComicFrbDto> dco_decode_list_trashed_comic_frb_dto(dynamic raw);
 
   @protected
@@ -1011,6 +1016,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   ThumbnailPriorityDto dco_decode_thumbnail_priority_dto(dynamic raw);
+
+  @protected
+  TrashedArtworkEntryDto dco_decode_trashed_artwork_entry_dto(dynamic raw);
 
   @protected
   TrashedComicCountsFrbDto dco_decode_trashed_comic_counts_frb_dto(dynamic raw);
@@ -1838,6 +1846,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  List<TrashedArtworkEntryDto> sse_decode_list_trashed_artwork_entry_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   List<TrashedComicFrbDto> sse_decode_list_trashed_comic_frb_dto(
     SseDeserializer deserializer,
   );
@@ -2292,6 +2305,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   ThumbnailPriorityDto sse_decode_thumbnail_priority_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  TrashedArtworkEntryDto sse_decode_trashed_artwork_entry_dto(
     SseDeserializer deserializer,
   );
 
@@ -3323,6 +3341,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_list_trashed_artwork_entry_dto(
+    List<TrashedArtworkEntryDto> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_list_trashed_comic_frb_dto(
     List<TrashedComicFrbDto> self,
     SseSerializer serializer,
@@ -3880,6 +3904,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_thumbnail_priority_dto(
     ThumbnailPriorityDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_trashed_artwork_entry_dto(
+    TrashedArtworkEntryDto self,
     SseSerializer serializer,
   );
 

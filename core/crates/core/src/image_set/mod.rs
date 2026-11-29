@@ -27,7 +27,8 @@ mod set_access;
 mod writer;
 
 pub use artwork::{
-    backfill_artworks_for_library, count_trashed_artworks, create_artwork, list_artworks, merge_artworks, move_artwork_pages,
+    backfill_artworks_for_library, count_trashed_artworks, create_artwork, list_artworks,
+    list_trashed_artwork_entries, merge_artworks, move_artwork_pages, TrashedArtworkEntry,
     reorder_artwork_pages, reorder_artworks, split_artwork, update_artwork_links,
     update_artwork_title, ArtworkDto,
 };
