@@ -62,8 +62,7 @@ class _ImageSetIngestSheetState extends ConsumerState<ImageSetIngestSheet> {
     unawaited(_load());
   }
 
-  ImageSetIngestUseCase get _useCase =>
-      ImageSetIngestUseCase(ref.read(imageSetIngestPortProvider));
+  ImageSetIngestUseCase get _useCase => ref.read(imageSetIngestUseCaseProvider);
 
   Future<void> _load() async {
     try {

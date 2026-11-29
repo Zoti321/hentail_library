@@ -7,10 +7,10 @@ import 'package:hentai_library/features/image_set_library/presentation/providers
 import 'package:hentai_library/features/image_set_library/presentation/providers/image_set_library_providers.dart';
 import 'package:hentai_library/features/image_set_library/presentation/views/image_set_trash_section.dart';
 import 'package:hentai_library/features/library_admin/public.dart';
-import 'package:hentai_library/shared/domain/events/events.dart';
 import 'package:riverpod/misc.dart' show Override;
 
 import '../preview/md3e_image_set_browse_preview_data.dart';
+import '../preview/md3e_image_set_lab_artwork_port.dart';
 
 /// Lab / Widgetbook：图集详情「回收站」区域（展开态，列表与禁用彻底删除状态）。无 FRB；写入为空操作。
 class ImageSetTrashSectionLabHost extends StatelessWidget {
@@ -74,46 +74,8 @@ List<Override> _overrides({
   ),
   imageSetManageTrashedArtworksProvider.overrideWith(
     (Ref ref) => ManageTrashedImageSetArtworksUseCase(
-      const _LabNoopArtworkPort(),
-      _LabNoopEvents(),
+      const Md3eImageSetLabArtworkPort(),
+      const Md3eImageSetLabEventPublisher(),
     ),
   ),
 ];
-
-class _LabNoopArtworkPort implements ImageSetArtworkPort {
-  const _LabNoopArtworkPort();
-
-  @override
-  Future<void> restoreArtworks({
-    required String libraryId,
-    required List<String> artworkIds,
-  }) async {}
-
-  @override
-  Future<void> purgeArtworks({
-    required String libraryId,
-    required List<String> artworkIds,
-  }) async {}
-
-  @override
-  Future<void> restoreArtworkPages({
-    required String libraryId,
-    required String artworkId,
-    required List<String> pageImageIds,
-  }) async {}
-
-  @override
-  Future<void> purgeArtworkPages({
-    required String libraryId,
-    required String artworkId,
-    required List<String> pageImageIds,
-  }) async {}
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
-}
-
-class _LabNoopEvents implements DomainEventPublisher {
-  @override
-  void publish(DomainEvent event) {}
-}

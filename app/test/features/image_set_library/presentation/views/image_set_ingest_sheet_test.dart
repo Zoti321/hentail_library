@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hentai_library/features/image_set_library/application/image_set_ingest_use_case.dart';
 import 'package:hentai_library/features/image_set_library/domain/image_set.dart';
 import 'package:hentai_library/features/image_set_library/domain/image_set_ingest.dart';
 import 'package:hentai_library/features/image_set_library/domain/image_set_library_gates.dart';
@@ -9,6 +10,7 @@ import 'package:hentai_library/features/image_set_library/presentation/providers
 import 'package:hentai_library/features/image_set_library/presentation/providers/image_set_library_providers.dart';
 import 'package:hentai_library/features/image_set_library/presentation/views/image_set_ingest_sheet.dart';
 import 'package:hentai_library/shared/application/errors/app_exception.dart';
+import 'package:hentai_library/shared/domain/events/events.dart';
 import 'package:riverpod/misc.dart' show Override;
 
 import '../../../../support/pump_localized_app.dart';
@@ -124,11 +126,19 @@ Future<void> _pick(WidgetTester tester, int dropdownIndex, String label) async {
   await tester.pumpAndSettle();
 }
 
+class _NoopEvents implements DomainEventPublisher {
+  @override
+  void publish(DomainEvent event) {}
+}
+
 List<Override> _overrides({
   required ImageSetIngestPort port,
   bool resourceMutation = true,
 }) => <Override>[
   imageSetIngestPortProvider.overrideWithValue(port),
+  imageSetIngestUseCaseProvider.overrideWithValue(
+    ImageSetIngestUseCase(port, _NoopEvents()),
+  ),
   imageSetLibraryGatesQueryProvider.overrideWithValue(
     (String libraryId) async =>
         ImageSetLibraryGates(resourceMutation: resourceMutation),

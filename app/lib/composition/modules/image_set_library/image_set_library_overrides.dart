@@ -10,6 +10,7 @@ import 'package:hentai_library/features/image_set_library/application/load_image
 import 'package:hentai_library/features/image_set_library/application/copy_images_into_image_set_use_case.dart';
 import 'package:hentai_library/features/image_set_library/application/delete_image_set_images_on_disk_use_case.dart';
 import 'package:hentai_library/features/image_set_library/application/load_image_sets_use_case.dart';
+import 'package:hentai_library/features/image_set_library/application/image_set_ingest_use_case.dart';
 import 'package:hentai_library/features/image_set_library/application/open_image_set_reader_use_case.dart';
 import 'package:hentai_library/features/image_set_library/application/set_image_set_resource_mutation_use_case.dart';
 import 'package:hentai_library/features/image_set_library/application/set_image_set_name_locked_use_case.dart';
@@ -63,9 +64,21 @@ List<Override> imageSetLibraryOverrides() {
     unclassifiedResourcesPortProvider.overrideWithValue(
       const UnclassifiedResourcesFrbAdapter(),
     ),
-    imageSetTrashPortProvider.overrideWithValue(const ImageSetTrashFrbAdapter()),
-    imageSetIngestPortProvider.overrideWithValue(const ImageSetIngestFrbAdapter()),
-    imageSetArtworkPortProvider.overrideWithValue(const ImageSetArtworkFrbAdapter()),
+    imageSetTrashPortProvider.overrideWithValue(
+      const ImageSetTrashFrbAdapter(),
+    ),
+    imageSetIngestPortProvider.overrideWithValue(
+      const ImageSetIngestFrbAdapter(),
+    ),
+    imageSetIngestUseCaseProvider.overrideWith(
+      (Ref ref) => ImageSetIngestUseCase(
+        ref.read(imageSetIngestPortProvider),
+        ref.read(domainEventBusProvider),
+      ),
+    ),
+    imageSetArtworkPortProvider.overrideWithValue(
+      const ImageSetArtworkFrbAdapter(),
+    ),
     imageSetTrashArtworksCommandProvider.overrideWith(
       (Ref ref) => TrashImageSetArtworksUseCase(
         ref.read(imageSetArtworkPortProvider),
@@ -158,7 +171,9 @@ List<Override> imageSetLibraryOverrides() {
     imageSetReaderEntryCommandProvider.overrideWith(
       (Ref ref) => (ImageSetReaderEntry entry) {
         final String imageId = entry.imageSetImageId.trim();
-        ref.read(appNavigatorProvider).openImageSetReader(
+        ref
+            .read(appNavigatorProvider)
+            .openImageSetReader(
               libraryId: entry.libraryId,
               imageSetId: entry.imageSetId,
               startIndex: entry.index,

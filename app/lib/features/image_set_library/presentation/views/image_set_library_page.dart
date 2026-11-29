@@ -11,7 +11,7 @@ import 'package:hentai_library/shared/presentation/providers/app_navigator_provi
 import 'package:hentai_library/features/image_set_library/presentation/views/image_set_library_filter_sheet.dart';
 import 'package:hentai_library/features/library_admin/public.dart';
 import 'package:hentai_library/features/library_admin/public/ui/l10n/library_admin_l10n.dart';
-import 'package:hentai_library/features/library_browse/presentation/browse/patterns/library/library_page_header.dart';
+import 'package:hentai_library/features/library_browse/public.dart';
 import 'package:hentai_library/l10n/app_localizations.dart';
 import 'package:hentai_library/shared/application/errors/error_message.dart';
 import 'package:hentai_library/shared/domain/models/value_objects/page_request.dart';
@@ -95,8 +95,7 @@ class _ImageSetLibraryPageState extends ConsumerState<ImageSetLibraryPage> {
     );
     final bool filterActive =
         prefsAsync.asData?.value.hasActiveFilters ?? false;
-    final int pageSize =
-        prefsAsync.asData?.value.pageSize ?? kDefaultPageSize;
+    final int pageSize = prefsAsync.asData?.value.pageSize ?? kDefaultPageSize;
 
     return Material(
       type: MaterialType.transparency,

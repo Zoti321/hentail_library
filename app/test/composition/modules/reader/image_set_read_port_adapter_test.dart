@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:hentai_library/composition/modules/reader/image_set_read_port_adapter.dart';
+import 'package:hentai_library/features/image_set_library/application/open_image_set_read_session_use_case.dart';
 import 'package:hentai_library/features/image_set_library/domain/image_set.dart';
 import 'package:hentai_library/features/image_set_library/domain/image_set_artwork.dart';
 import 'package:hentai_library/features/image_set_library/domain/image_set_catalog_query.dart';
@@ -86,10 +87,8 @@ class _Repo implements ImageSetRepository {
       throw UnimplementedError();
 
   @override
-  Future<void> setResourceMutation(
-    String libraryId, {
-    required bool enabled,
-  }) => throw UnimplementedError();
+  Future<void> setResourceMutation(String libraryId, {required bool enabled}) =>
+      throw UnimplementedError();
 
   @override
   Future<List<ImageSetImage>> copyImagesIn(
@@ -106,9 +105,33 @@ class _Repo implements ImageSetRepository {
   ) => throw UnimplementedError();
 }
 
+class _NoArtworks implements ImageSetArtworkPort {
+  const _NoArtworks();
+
+  @override
+  Future<List<ImageSetArtwork>> listArtworks({
+    required String libraryId,
+    required String imageSetId,
+  }) async => const <ImageSetArtwork>[];
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
+}
+
+class _StaticArtworks extends _NoArtworks {
+  const _StaticArtworks(this._artworks);
+
+  final List<ImageSetArtwork> _artworks;
+
+  @override
+  Future<List<ImageSetArtwork>> listArtworks({
+    required String libraryId,
+    required String imageSetId,
+  }) async => _artworks;
+}
+
 void main() {
-  test('openSession title uses Image set display name, not first page filename',
-      () async {
+  test('openSession maps domain session onto Reader port types', () async {
     const ImageSet set = ImageSet(
       imageSetId: 'a',
       libraryId: 'lib',
@@ -125,9 +148,13 @@ void main() {
       carrierKind: 'loose',
       name: '1.png',
     );
+    final _Repo repo = _Repo(
+      sets: <ImageSet>[set],
+      pages: <ImageSetImage>[page],
+    );
     final ImageSetReadPortAdapter adapter = ImageSetReadPortAdapter(
-      _Repo(sets: <ImageSet>[set], pages: <ImageSetImage>[page]),
-      const _NoArtworks(),
+      OpenImageSetReadSessionUseCase(repo, const _NoArtworks()),
+      repo,
     );
 
     final session = await adapter.openSession(
@@ -140,7 +167,7 @@ void main() {
     expect(session.pages.single.name, '1.png');
   });
 
-  test('artwork scope keeps Artwork page order and titles by artwork', () async {
+  test('artwork scope maps filtered pages and Artwork title', () async {
     const ImageSet set = ImageSet(
       imageSetId: 'a',
       libraryId: 'lib',
@@ -157,18 +184,22 @@ void main() {
       carrierKind: 'loose',
       name: '$id.png',
     );
+    final _Repo repo = _Repo(
+      sets: <ImageSet>[set],
+      pages: <ImageSetImage>[page('p1'), page('p2'), page('p3')],
+    );
     final ImageSetReadPortAdapter adapter = ImageSetReadPortAdapter(
-      _Repo(
-        sets: <ImageSet>[set],
-        pages: <ImageSetImage>[page('p1'), page('p2'), page('p3')],
+      OpenImageSetReadSessionUseCase(
+        repo,
+        const _StaticArtworks(<ImageSetArtwork>[
+          ImageSetArtwork(
+            artworkId: 'w',
+            title: 'Work W',
+            pageImageIds: <String>['p3', 'p1'],
+          ),
+        ]),
       ),
-      const _StaticArtworks(<ImageSetArtwork>[
-        ImageSetArtwork(
-          artworkId: 'w',
-          title: 'Work W',
-          pageImageIds: <String>['p3', 'p1'],
-        ),
-      ]),
+      repo,
     );
 
     final session = await adapter.openSession(
@@ -182,119 +213,4 @@ void main() {
     expect(session.pages.map((p) => p.imageSetImageId), <String>['p3', 'p1']);
     expect(session.startIndex, 0);
   });
-}
-
-class _NoArtworks implements ImageSetArtworkPort {
-  const _NoArtworks();
-
-  @override
-  Future<List<ImageSetArtwork>> listArtworks({
-    required String libraryId,
-    required String imageSetId,
-  }) async => const <ImageSetArtwork>[];
-
-  @override
-  Future<int> countTrashedArtworks({
-    required String libraryId,
-    required String imageSetId,
-  }) async => 0;
-
-  @override
-  Future<void> trashArtworks({
-    required String libraryId,
-    required List<String> artworkIds,
-  }) async {}
-
-  @override
-  Future<void> mergeArtworks({
-    required String libraryId,
-    required String targetArtworkId,
-    required List<String> sourceArtworkIds,
-  }) async {}
-
-  @override
-  Future<String> splitArtwork({
-    required String libraryId,
-    required String artworkId,
-    required List<String> pageImageIds,
-  }) async => 'split-$artworkId';
-
-  @override
-  Future<void> moveArtworkPages({
-    required String libraryId,
-    required String fromArtworkId,
-    required String toArtworkId,
-    required List<String> pageImageIds,
-  }) async {}
-
-  @override
-  Future<List<TrashedArtworkEntry>> listTrashedArtworks({
-    required String libraryId,
-    required String imageSetId,
-  }) async => const <TrashedArtworkEntry>[];
-
-  @override
-  Future<void> restoreArtworks({
-    required String libraryId,
-    required List<String> artworkIds,
-  }) async {}
-
-  @override
-  Future<void> purgeArtworks({
-    required String libraryId,
-    required List<String> artworkIds,
-  }) async {}
-
-  @override
-  Future<void> restoreArtworkPages({
-    required String libraryId,
-    required String artworkId,
-    required List<String> pageImageIds,
-  }) async {}
-
-  @override
-  Future<void> purgeArtworkPages({
-    required String libraryId,
-    required String artworkId,
-    required List<String> pageImageIds,
-  }) async {}
-
-  @override
-  Future<ImageSetArtworkFacets> getArtworkFacets({
-    required String libraryId,
-    required String artworkId,
-  }) async => ImageSetArtworkFacets.empty;
-
-  @override
-  Future<void> updateArtworkTitle({
-    required String libraryId,
-    required String artworkId,
-    required String title,
-  }) async {}
-
-  @override
-  Future<void> updateArtworkLinks({
-    required String libraryId,
-    required String artworkId,
-    required List<String> urls,
-  }) async {}
-
-  @override
-  Future<void> updateArtworkFacets({
-    required String libraryId,
-    required String artworkId,
-    required ImageSetArtworkFacets facets,
-  }) async {}
-}
-
-class _StaticArtworks extends _NoArtworks {
-  const _StaticArtworks(this._artworks);
-
-  final List<ImageSetArtwork> _artworks;
-
-  @override
-  Future<List<ImageSetArtwork>> listArtworks({
-    required String libraryId,
-    required String imageSetId,
-  }) async => _artworks;
 }

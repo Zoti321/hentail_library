@@ -14,7 +14,7 @@ import 'package:hentai_library/shared/ui/l10n/app_localizations_x.dart';
 import 'package:hentai_library/shared/ui/patterns/metadata_edit/metadata_edit_actions.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 
-/// Image set 元数据编辑表（名称、名称锁、四类 facet 绑定）。
+/// Image set 元数据编辑表（名称、名称锁、Author；T/P/C 只读 rollup，见 ADR-0079 §14）。
 class ImageSetMetadataEditSheet extends ConsumerStatefulWidget {
   const ImageSetMetadataEditSheet({
     super.key,

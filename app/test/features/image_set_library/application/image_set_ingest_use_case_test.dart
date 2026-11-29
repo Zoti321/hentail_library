@@ -1,9 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hentai_library/features/image_set_library/application/image_set_ingest_use_case.dart';
 import 'package:hentai_library/features/image_set_library/domain/image_set_ingest.dart';
+import 'package:hentai_library/shared/domain/events/events.dart';
 
 class _FakePort implements ImageSetIngestPort {
   final List<bool> retireConfirms = <bool>[];
+  bool runFails = false;
 
   @override
   Future<List<ImageSetIngestSession>> listOpenSessions({
@@ -31,7 +33,17 @@ class _FakePort implements ImageSetIngestPort {
   Future<ImageSetIngestReport> run({
     required String libraryId,
     required String sessionId,
-  }) async => throw UnimplementedError();
+  }) async {
+    if (runFails) {
+      throw StateError('run failed');
+    }
+    return const ImageSetIngestReport(
+      sessionId: 's1',
+      lines: <ImageSetIngestReportLine>[
+        ImageSetIngestReportLine(name: 'a.jpg', outcome: 'extracted'),
+      ],
+    );
+  }
 
   @override
   Future<ImageSetIngestSession> complete({
@@ -50,6 +62,13 @@ class _FakePort implements ImageSetIngestPort {
   }
 }
 
+class _RecordingPublisher implements DomainEventPublisher {
+  final List<DomainEvent> events = <DomainEvent>[];
+
+  @override
+  void publish(DomainEvent event) => events.add(event);
+}
+
 ImageSetIngestSession _session({
   required String state,
   bool sourceRetired = false,
@@ -65,7 +84,8 @@ ImageSetIngestSession _session({
 void main() {
   test('retireSource is rejected before the session is completed', () {
     final _FakePort port = _FakePort();
-    final ImageSetIngestUseCase useCase = ImageSetIngestUseCase(port);
+    final _RecordingPublisher events = _RecordingPublisher();
+    final ImageSetIngestUseCase useCase = ImageSetIngestUseCase(port, events);
 
     expect(
       () =>
@@ -73,13 +93,15 @@ void main() {
       throwsStateError,
     );
     expect(port.retireConfirms, isEmpty);
+    expect(events.events, isEmpty);
   });
 
   test(
-    'retireSource forwards confirmation once the session is completed',
+    'retireSource forwards confirmation and publishes catalog change',
     () async {
       final _FakePort port = _FakePort();
-      final ImageSetIngestUseCase useCase = ImageSetIngestUseCase(port);
+      final _RecordingPublisher events = _RecordingPublisher();
+      final ImageSetIngestUseCase useCase = ImageSetIngestUseCase(port, events);
 
       final ImageSetIngestSession result = await useCase.retireSource(
         _session(state: 'completed'),
@@ -88,6 +110,32 @@ void main() {
 
       expect(port.retireConfirms, <bool>[true]);
       expect(result.sourceRetired, isTrue);
+      expect(events.events, <DomainEvent>[const LibraryCatalogChanged()]);
     },
   );
+
+  test('run publishes catalog change after success', () async {
+    final _FakePort port = _FakePort();
+    final _RecordingPublisher events = _RecordingPublisher();
+    final ImageSetIngestUseCase useCase = ImageSetIngestUseCase(port, events);
+
+    final ImageSetIngestReport report = await useCase.run(
+      _session(state: 'in_progress'),
+    );
+
+    expect(report.lines, isNotEmpty);
+    expect(events.events, <DomainEvent>[const LibraryCatalogChanged()]);
+  });
+
+  test('run does not publish when the port fails', () async {
+    final _FakePort port = _FakePort()..runFails = true;
+    final _RecordingPublisher events = _RecordingPublisher();
+    final ImageSetIngestUseCase useCase = ImageSetIngestUseCase(port, events);
+
+    await expectLater(
+      useCase.run(_session(state: 'in_progress')),
+      throwsStateError,
+    );
+    expect(events.events, isEmpty);
+  });
 }

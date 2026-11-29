@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:hentai_library/features/image_set_library/application/image_set_ingest_use_case.dart';
 import 'package:hentai_library/features/image_set_library/domain/image_set.dart';
 import 'package:hentai_library/features/image_set_library/domain/image_set_ingest.dart';
 import 'package:hentai_library/features/image_set_library/domain/image_set_library_gates.dart';
 import 'package:hentai_library/features/image_set_library/presentation/providers/image_set_ingest_providers.dart';
 import 'package:hentai_library/features/image_set_library/presentation/providers/image_set_library_providers.dart';
 import 'package:hentai_library/features/image_set_library/presentation/views/image_set_ingest_sheet.dart';
+import 'package:hentai_library/shared/domain/events/events.dart';
 import 'package:riverpod/misc.dart' show Override;
 
 import '../preview/md3e_image_set_browse_preview_data.dart';
@@ -88,8 +90,18 @@ class ImageSetIngestSheetLabHost extends StatelessWidget {
   }
 }
 
+class _LabNoopEvents implements DomainEventPublisher {
+  const _LabNoopEvents();
+
+  @override
+  void publish(DomainEvent event) {}
+}
+
 List<Override> get _overrides => <Override>[
   imageSetIngestPortProvider.overrideWithValue(const _LabIngestPort()),
+  imageSetIngestUseCaseProvider.overrideWithValue(
+    const ImageSetIngestUseCase(_LabIngestPort(), _LabNoopEvents()),
+  ),
   imageSetLibraryGatesQueryProvider.overrideWithValue(
     (String libraryId) async =>
         const ImageSetLibraryGates(resourceMutation: true),
