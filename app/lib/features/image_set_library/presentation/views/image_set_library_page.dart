@@ -182,45 +182,47 @@ class _ImageSetLibraryPageState extends ConsumerState<ImageSetLibraryPage> {
               ),
             ],
             SizedBox(height: theme.spacing.md),
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: horizontalInset),
-              child: Align(
-                alignment: Alignment.centerRight,
-                child: CatalogViewModeButtonGroup(
-                  mode: _viewMode,
-                  onModeChanged: _setViewMode,
-                ),
-              ),
-            ),
-            SizedBox(height: theme.spacing.sm),
             Expanded(
               child: catalogAsync.when(
-                data: (PagedImageSetCatalog catalog) => catalog.items.isEmpty
-                    ? Padding(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: horizontalInset,
-                        ),
-                        child: _MessageText(l10n.imageSetListEmpty),
-                      )
-                    : _CatalogBody(
-                        libraryId: widget.libraryId,
-                        catalog: catalog,
-                        viewMode: _viewMode,
-                        scrollController: _listScrollController,
-                        horizontalInset: horizontalInset,
-                        onOpen: _openDetail,
-                        onPageChanged: (int page) {
-                          ref
-                              .read(imageSetCatalogPageIndexProvider.notifier)
-                              .setPage(widget.libraryId, page);
-                        },
+                data: (PagedImageSetCatalog catalog) => _CatalogBody(
+                  libraryId: widget.libraryId,
+                  catalog: catalog,
+                  viewMode: _viewMode,
+                  onViewModeChanged: _setViewMode,
+                  scrollController: _listScrollController,
+                  horizontalInset: horizontalInset,
+                  onOpen: _openDetail,
+                  onPageChanged: (int page) {
+                    ref
+                        .read(imageSetCatalogPageIndexProvider.notifier)
+                        .setPage(widget.libraryId, page);
+                  },
+                ),
+                loading: () => _ScrollableBodyChrome(
+                  viewMode: _viewMode,
+                  onViewModeChanged: _setViewMode,
+                  horizontalInset: horizontalInset,
+                  scrollController: _listScrollController,
+                  slivers: const <Widget>[
+                    SliverFillRemaining(
+                      hasScrollBody: false,
+                      child: Center(child: CircularProgressIndicator()),
+                    ),
+                  ],
+                ),
+                error: (Object error, StackTrace _) => _ScrollableBodyChrome(
+                  viewMode: _viewMode,
+                  onViewModeChanged: _setViewMode,
+                  horizontalInset: horizontalInset,
+                  scrollController: _listScrollController,
+                  slivers: <Widget>[
+                    SliverFillRemaining(
+                      hasScrollBody: false,
+                      child: _MessageText(
+                        l10n.imageSetListLoadFailed(appErrorMessage(error)),
                       ),
-                loading: () => const Center(child: CircularProgressIndicator()),
-                error: (Object error, StackTrace _) => Padding(
-                  padding: EdgeInsets.symmetric(horizontal: horizontalInset),
-                  child: _MessageText(
-                    l10n.imageSetListLoadFailed(appErrorMessage(error)),
-                  ),
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -236,6 +238,7 @@ class _CatalogBody extends StatelessWidget {
     required this.libraryId,
     required this.catalog,
     required this.viewMode,
+    required this.onViewModeChanged,
     required this.scrollController,
     required this.horizontalInset,
     required this.onOpen,
@@ -245,6 +248,7 @@ class _CatalogBody extends StatelessWidget {
   final String libraryId;
   final PagedImageSetCatalog catalog;
   final CatalogViewMode viewMode;
+  final ValueChanged<CatalogViewMode> onViewModeChanged;
   final ScrollController scrollController;
   final double horizontalInset;
   final ValueChanged<ImageSetCatalogItem> onOpen;
@@ -255,105 +259,158 @@ class _CatalogBody extends StatelessWidget {
     final AppLocalizations l10n = context.l10n;
     final M3EThemeData theme = M3ETheme.of(context);
     final List<ImageSetCatalogItem> items = catalog.items;
+    final List<Widget> contentSlivers = <Widget>[
+      if (items.isEmpty)
+        SliverFillRemaining(
+          hasScrollBody: false,
+          child: _MessageText(l10n.imageSetListEmpty),
+        )
+      else if (viewMode == CatalogViewMode.list)
+        SliverPadding(
+          padding: EdgeInsets.symmetric(horizontal: horizontalInset),
+          sliver: SliverList.builder(
+            itemCount: items.length,
+            itemBuilder: (BuildContext context, int index) {
+              final ImageSetCatalogItem item = items[index];
+              final ImageSet set = item.imageSet;
+              final bool showGroupHeader =
+                  index == 0 ||
+                  items[index - 1].groupAuthorName != item.groupAuthorName;
+              final bool groupingActive = items.any(
+                (ImageSetCatalogItem e) => e.groupAuthorName != null,
+              );
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  if (groupingActive && showGroupHeader)
+                    Padding(
+                      padding: EdgeInsets.only(
+                        top: theme.spacing.sm,
+                        bottom: theme.spacing.xs,
+                      ),
+                      child: Text(
+                        item.groupAuthorName == null
+                            ? l10n.imageSetGroupUnassignedAuthor
+                            : l10n.imageSetGroupAuthorLabel(
+                                item.groupAuthorName!,
+                              ),
+                        style: theme.typeScale.titleSmall,
+                      ),
+                    ),
+                  ListTile(
+                    key: ValueKey<String>('imageSet-${set.imageSetId}'),
+                    leading: SizedBox(
+                      width: 48,
+                      height: 48,
+                      child: ImageSetCover(
+                        libraryId: libraryId,
+                        imageSetId: set.imageSetId,
+                      ),
+                    ),
+                    title: Text(
+                      set.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    subtitle: Text(
+                      l10n.imageSetDetailImageCount(item.imageCount),
+                    ),
+                    onTap: () => onOpen(item),
+                  ),
+                ],
+              );
+            },
+          ),
+        )
+      else
+        CatalogGridSliver(
+          itemCount: items.length,
+          hasSubtitle: true,
+          itemBuilder: (BuildContext context, int index, CatalogGridLayout _) {
+            final ImageSetCatalogItem item = items[index];
+            final ImageSet set = item.imageSet;
+            return ImageSetCard(
+              key: ValueKey<String>('imageSet-${set.imageSetId}'),
+              libraryId: libraryId,
+              imageSetId: set.imageSetId,
+              title: set.name,
+              imageCount: item.imageCount,
+              onTap: () => onOpen(item),
+            );
+          },
+        ),
+      if (items.isNotEmpty && catalog.totalPages > 1)
+        SliverPadding(
+          padding: EdgeInsets.fromLTRB(
+            horizontalInset,
+            theme.spacing.md,
+            horizontalInset,
+            theme.spacing.lg,
+          ),
+          sliver: SliverToBoxAdapter(
+            child: Pagination(
+              page: catalog.page,
+              totalPages: catalog.totalPages,
+              totalItems: catalog.totalCount,
+              onPageChanged: onPageChanged,
+            ),
+          ),
+        ),
+    ];
 
+    return _ScrollableBodyChrome(
+      viewMode: viewMode,
+      onViewModeChanged: onViewModeChanged,
+      horizontalInset: horizontalInset,
+      scrollController: scrollController,
+      slivers: contentSlivers,
+    );
+  }
+}
+
+/// Body-top view-mode controls that scroll away with the catalog.
+class _ScrollableBodyChrome extends StatelessWidget {
+  const _ScrollableBodyChrome({
+    required this.viewMode,
+    required this.onViewModeChanged,
+    required this.horizontalInset,
+    required this.scrollController,
+    required this.slivers,
+  });
+
+  final CatalogViewMode viewMode;
+  final ValueChanged<CatalogViewMode> onViewModeChanged;
+  final double horizontalInset;
+  final ScrollController scrollController;
+  final List<Widget> slivers;
+
+  @override
+  Widget build(BuildContext context) {
+    final M3EThemeData theme = M3ETheme.of(context);
     return Scrollbar(
       controller: scrollController,
       thumbVisibility: true,
       child: CustomScrollView(
         controller: scrollController,
         slivers: <Widget>[
-          if (viewMode == CatalogViewMode.list)
-            SliverPadding(
-              padding: EdgeInsets.symmetric(horizontal: horizontalInset),
-              sliver: SliverList.builder(
-                itemCount: items.length,
-                itemBuilder: (BuildContext context, int index) {
-                  final ImageSetCatalogItem item = items[index];
-                  final ImageSet set = item.imageSet;
-                  final bool showGroupHeader =
-                      index == 0 ||
-                      items[index - 1].groupAuthorName != item.groupAuthorName;
-                  final bool groupingActive = items.any(
-                    (ImageSetCatalogItem e) => e.groupAuthorName != null,
-                  );
-                  return Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      if (groupingActive && showGroupHeader)
-                        Padding(
-                          padding: EdgeInsets.only(
-                            top: theme.spacing.sm,
-                            bottom: theme.spacing.xs,
-                          ),
-                          child: Text(
-                            item.groupAuthorName == null
-                                ? l10n.imageSetGroupUnassignedAuthor
-                                : l10n.imageSetGroupAuthorLabel(
-                                    item.groupAuthorName!,
-                                  ),
-                            style: theme.typeScale.titleSmall,
-                          ),
-                        ),
-                      ListTile(
-                        key: ValueKey<String>('imageSet-${set.imageSetId}'),
-                        leading: SizedBox(
-                          width: 48,
-                          height: 48,
-                          child: ImageSetCover(
-                            libraryId: libraryId,
-                            imageSetId: set.imageSetId,
-                          ),
-                        ),
-                        title: Text(
-                          set.name,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        subtitle: Text(
-                          l10n.imageSetDetailImageCount(item.imageCount),
-                        ),
-                        onTap: () => onOpen(item),
-                      ),
-                    ],
-                  );
-                },
-              ),
-            )
-          else
-            CatalogGridSliver(
-              itemCount: items.length,
-              hasSubtitle: true,
-              itemBuilder:
-                  (BuildContext context, int index, CatalogGridLayout _) {
-                    final ImageSetCatalogItem item = items[index];
-                    final ImageSet set = item.imageSet;
-                    return ImageSetCard(
-                      key: ValueKey<String>('imageSet-${set.imageSetId}'),
-                      libraryId: libraryId,
-                      imageSetId: set.imageSetId,
-                      title: set.name,
-                      imageCount: item.imageCount,
-                      onTap: () => onOpen(item),
-                    );
-                  },
+          SliverPadding(
+            padding: EdgeInsets.fromLTRB(
+              horizontalInset,
+              0,
+              horizontalInset,
+              theme.spacing.sm,
             ),
-          if (catalog.totalPages > 1)
-            SliverPadding(
-              padding: EdgeInsets.fromLTRB(
-                horizontalInset,
-                theme.spacing.md,
-                horizontalInset,
-                theme.spacing.lg,
-              ),
-              sliver: SliverToBoxAdapter(
-                child: Pagination(
-                  page: catalog.page,
-                  totalPages: catalog.totalPages,
-                  totalItems: catalog.totalCount,
-                  onPageChanged: onPageChanged,
+            sliver: SliverToBoxAdapter(
+              child: Align(
+                alignment: Alignment.centerRight,
+                child: CatalogViewModeButtonGroup(
+                  mode: viewMode,
+                  onModeChanged: onViewModeChanged,
                 ),
               ),
             ),
+          ),
+          ...slivers,
         ],
       ),
     );
