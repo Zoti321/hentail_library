@@ -378,7 +378,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get libraryCreateLayoutWizardIntro =>
-      'Catalog kind 在创建时选定且之后不可更改。请先确认磁盘布局，再填写库名称与 Library root。';
+      '创建时选定 Catalog kind，之后不可更改。先确认磁盘目录规则，再填写库名称与 Library root。';
 
   @override
   String get libraryCreateLayoutWizardContinue => '继续填写';
@@ -391,15 +391,15 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get libraryCreateLayoutWizardComicBulletCatalog =>
-      '目录由 Comic 与 Folder series 组成。';
+      '目录条目是 Comic 与 Folder series。';
 
   @override
   String get libraryCreateLayoutWizardComicBulletFormats =>
-      '按启用的 Resource format category（文件夹、压缩包、PDF、EPUB 等）发现 Resource。';
+      '按已启用的 Resource format category（文件夹、压缩包、PDF、EPUB 等）发现 Resource。';
 
   @override
   String get libraryCreateLayoutWizardComicBulletSeries =>
-      'Folder series 来自 Comic 的直接父目录（含 Library root）。';
+      'Folder series 取自 Comic 的直接父目录（含 Library root）。';
 
   @override
   String get libraryCreateLayoutWizardComicExample =>
@@ -414,15 +414,15 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get libraryCreateLayoutWizardImageSetBulletImages =>
-      '仅该子目录根下的散装图片计入 Image set image。';
+      '只有该目录根下的散装图片会计入 Image set image。';
 
   @override
   String get libraryCreateLayoutWizardImageSetBulletUnclassified =>
-      '库根散装图与图片归档登记为 Unclassified resource，不入目录条目。';
+      '库根散装图与图片压缩包登记为 Unclassified resource，不进入目录。';
 
   @override
   String get libraryCreateLayoutWizardImageSetBulletNested =>
-      'Image set 内的嵌套目录图片与归档成员不是 Image set image。';
+      'Image set 内的嵌套目录图片，以及压缩包成员，都不是 Image set image。';
 
   @override
   String get libraryCreateLayoutWizardImageSetExample =>
@@ -433,7 +433,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get libraryCreateLayoutWizardImmutableHint =>
-      'Unclassified resource 不是第二种 Catalog kind；管理界面后续提供。Comic library 与 Image set library 的根路径不可互相嵌套。';
+      'Unclassified resource 不是第二种 Catalog kind（管理界面后续提供）。Comic library 与 Image set library 的 Library root 不可互相嵌套。';
 
   @override
   String get dialogCreateRemoteLibraryTitle => '添加远程库';

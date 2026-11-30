@@ -21,35 +21,45 @@ class CatalogLayoutExplainer extends StatelessWidget {
     final M3EColorScheme scheme = M3ETheme.of(context).colorScheme;
     final bool comicFocused = focus == CatalogLayoutFocus.comic;
 
+    final Widget comicSection = _KindSection(
+      title: l10n.libraryCreateLayoutWizardComicTitle,
+      emphasized: comicFocused,
+      bullets: <String>[
+        l10n.libraryCreateLayoutWizardComicBulletCatalog,
+        l10n.libraryCreateLayoutWizardComicBulletFormats,
+        l10n.libraryCreateLayoutWizardComicBulletSeries,
+      ],
+      exampleLabel: l10n.libraryCreateLayoutWizardExampleLabel,
+      exampleBody: l10n.libraryCreateLayoutWizardComicExample,
+    );
+    final Widget imageSetSection = _KindSection(
+      title: l10n.libraryCreateLayoutWizardImageSetTitle,
+      emphasized: !comicFocused,
+      bullets: <String>[
+        l10n.libraryCreateLayoutWizardImageSetBulletSets,
+        l10n.libraryCreateLayoutWizardImageSetBulletImages,
+        l10n.libraryCreateLayoutWizardImageSetBulletUnclassified,
+        l10n.libraryCreateLayoutWizardImageSetBulletNested,
+      ],
+      exampleLabel: l10n.libraryCreateLayoutWizardExampleLabel,
+      exampleBody: l10n.libraryCreateLayoutWizardImageSetExample,
+    );
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         Text(l10n.libraryCreateLayoutWizardIntro, style: textTheme.bodyMedium),
         const SizedBox(height: 16),
-        _KindSection(
-          title: l10n.libraryCreateLayoutWizardComicTitle,
-          emphasized: comicFocused,
-          bullets: <String>[
-            l10n.libraryCreateLayoutWizardComicBulletCatalog,
-            l10n.libraryCreateLayoutWizardComicBulletFormats,
-            l10n.libraryCreateLayoutWizardComicBulletSeries,
-          ],
-          exampleLabel: l10n.libraryCreateLayoutWizardExampleLabel,
-          exampleBody: l10n.libraryCreateLayoutWizardComicExample,
-        ),
-        const SizedBox(height: 16),
-        _KindSection(
-          title: l10n.libraryCreateLayoutWizardImageSetTitle,
-          emphasized: !comicFocused,
-          bullets: <String>[
-            l10n.libraryCreateLayoutWizardImageSetBulletSets,
-            l10n.libraryCreateLayoutWizardImageSetBulletImages,
-            l10n.libraryCreateLayoutWizardImageSetBulletUnclassified,
-            l10n.libraryCreateLayoutWizardImageSetBulletNested,
-          ],
-          exampleLabel: l10n.libraryCreateLayoutWizardExampleLabel,
-          exampleBody: l10n.libraryCreateLayoutWizardImageSetExample,
-        ),
+        // Focused kind first so the create target is above the fold.
+        if (comicFocused) ...<Widget>[
+          comicSection,
+          const SizedBox(height: 16),
+          imageSetSection,
+        ] else ...<Widget>[
+          imageSetSection,
+          const SizedBox(height: 16),
+          comicSection,
+        ],
         const SizedBox(height: 16),
         Text(
           l10n.libraryCreateLayoutWizardImmutableHint,
@@ -91,7 +101,7 @@ class _KindSection extends StatelessWidget {
             : null,
       ),
       child: Padding(
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
@@ -114,10 +124,10 @@ class _KindSection extends StatelessWidget {
                   ),
               ],
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 12),
             for (final String bullet in bullets)
               Padding(
-                padding: const EdgeInsets.only(bottom: 6),
+                padding: const EdgeInsets.only(bottom: 8),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
@@ -133,11 +143,12 @@ class _KindSection extends StatelessWidget {
                 color: scheme.onSurfaceVariant,
               ),
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: 6),
             SelectableText(
               exampleBody,
               style: textTheme.bodySmall?.copyWith(
                 color: scheme.onSurface,
+                height: 1.45,
               ),
             ),
           ],

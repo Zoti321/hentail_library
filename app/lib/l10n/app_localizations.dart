@@ -767,7 +767,7 @@ abstract class AppLocalizations {
   /// No description provided for @libraryCreateLayoutWizardIntro.
   ///
   /// In zh, this message translates to:
-  /// **'Catalog kind 在创建时选定且之后不可更改。请先确认磁盘布局，再填写库名称与 Library root。'**
+  /// **'创建时选定 Catalog kind，之后不可更改。先确认磁盘目录规则，再填写库名称与 Library root。'**
   String get libraryCreateLayoutWizardIntro;
 
   /// No description provided for @libraryCreateLayoutWizardContinue.
@@ -791,19 +791,19 @@ abstract class AppLocalizations {
   /// No description provided for @libraryCreateLayoutWizardComicBulletCatalog.
   ///
   /// In zh, this message translates to:
-  /// **'目录由 Comic 与 Folder series 组成。'**
+  /// **'目录条目是 Comic 与 Folder series。'**
   String get libraryCreateLayoutWizardComicBulletCatalog;
 
   /// No description provided for @libraryCreateLayoutWizardComicBulletFormats.
   ///
   /// In zh, this message translates to:
-  /// **'按启用的 Resource format category（文件夹、压缩包、PDF、EPUB 等）发现 Resource。'**
+  /// **'按已启用的 Resource format category（文件夹、压缩包、PDF、EPUB 等）发现 Resource。'**
   String get libraryCreateLayoutWizardComicBulletFormats;
 
   /// No description provided for @libraryCreateLayoutWizardComicBulletSeries.
   ///
   /// In zh, this message translates to:
-  /// **'Folder series 来自 Comic 的直接父目录（含 Library root）。'**
+  /// **'Folder series 取自 Comic 的直接父目录（含 Library root）。'**
   String get libraryCreateLayoutWizardComicBulletSeries;
 
   /// No description provided for @libraryCreateLayoutWizardComicExample.
@@ -827,19 +827,19 @@ abstract class AppLocalizations {
   /// No description provided for @libraryCreateLayoutWizardImageSetBulletImages.
   ///
   /// In zh, this message translates to:
-  /// **'仅该子目录根下的散装图片计入 Image set image。'**
+  /// **'只有该目录根下的散装图片会计入 Image set image。'**
   String get libraryCreateLayoutWizardImageSetBulletImages;
 
   /// No description provided for @libraryCreateLayoutWizardImageSetBulletUnclassified.
   ///
   /// In zh, this message translates to:
-  /// **'库根散装图与图片归档登记为 Unclassified resource，不入目录条目。'**
+  /// **'库根散装图与图片压缩包登记为 Unclassified resource，不进入目录。'**
   String get libraryCreateLayoutWizardImageSetBulletUnclassified;
 
   /// No description provided for @libraryCreateLayoutWizardImageSetBulletNested.
   ///
   /// In zh, this message translates to:
-  /// **'Image set 内的嵌套目录图片与归档成员不是 Image set image。'**
+  /// **'Image set 内的嵌套目录图片，以及压缩包成员，都不是 Image set image。'**
   String get libraryCreateLayoutWizardImageSetBulletNested;
 
   /// No description provided for @libraryCreateLayoutWizardImageSetExample.
@@ -857,7 +857,7 @@ abstract class AppLocalizations {
   /// No description provided for @libraryCreateLayoutWizardImmutableHint.
   ///
   /// In zh, this message translates to:
-  /// **'Unclassified resource 不是第二种 Catalog kind；管理界面后续提供。Comic library 与 Image set library 的根路径不可互相嵌套。'**
+  /// **'Unclassified resource 不是第二种 Catalog kind（管理界面后续提供）。Comic library 与 Image set library 的 Library root 不可互相嵌套。'**
   String get libraryCreateLayoutWizardImmutableHint;
 
   /// No description provided for @dialogCreateRemoteLibraryTitle.

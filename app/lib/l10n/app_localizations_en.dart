@@ -402,7 +402,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get libraryCreateLayoutWizardIntro =>
-      'Catalog kind is chosen at creation and cannot change later. Confirm on-disk rules before entering the library name and Library root.';
+      'Catalog kind is chosen at creation and cannot change later. Confirm the on-disk layout rules before entering the library name and Library root.';
 
   @override
   String get libraryCreateLayoutWizardContinue => 'Continue';
@@ -415,7 +415,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get libraryCreateLayoutWizardComicBulletCatalog =>
-      'The catalog is Comics and Folder series.';
+      'Catalog entries are Comics and Folder series.';
 
   @override
   String get libraryCreateLayoutWizardComicBulletFormats =>
@@ -434,19 +434,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get libraryCreateLayoutWizardImageSetBulletSets =>
-      'Every first-level subdirectory of the Library root is an Image set (including empty trees).';
+      'Every first-level subdirectory under the Library root is an Image set, including empty ones.';
 
   @override
   String get libraryCreateLayoutWizardImageSetBulletImages =>
-      'Only loose images directly under that subdirectory are Image set images.';
+      'Only loose images at that directory’s root count as Image set images.';
 
   @override
   String get libraryCreateLayoutWizardImageSetBulletUnclassified =>
-      'Library-root loose images and image archives become Unclassified resources, not catalog entries.';
+      'Loose images and image archives at the Library root become Unclassified resources—not catalog entries.';
 
   @override
   String get libraryCreateLayoutWizardImageSetBulletNested =>
-      'Nested directory images and archive members under an Image set are not Image set images.';
+      'Images in nested folders, and members inside archives, are not Image set images.';
 
   @override
   String get libraryCreateLayoutWizardImageSetExample =>
@@ -457,7 +457,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get libraryCreateLayoutWizardImmutableHint =>
-      'Unclassified resource is not a second Catalog kind; management UI comes later. Comic library and Image set library roots must not nest under each other.';
+      'Unclassified resource is not a second Catalog kind (management UI comes later). Comic library and Image set library Library roots must not nest under each other.';
 
   @override
   String get dialogCreateRemoteLibraryTitle => 'Add remote library';

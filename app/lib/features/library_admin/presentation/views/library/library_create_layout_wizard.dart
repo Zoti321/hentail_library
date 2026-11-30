@@ -26,18 +26,14 @@ class LibraryCreateLayoutWizardDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
-    final double maxHeight = MediaQuery.sizeOf(context).height * 0.7;
 
+    // M3EDialog already scrolls content with title/actions pinned.
+    // Do not nest another ScrollView — that causes a second scrollbar.
     return M3EDialog(
       title: l10n.libraryCreateLayoutWizardTitle,
       content: SizedBox(
         width: double.infinity,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(maxHeight: maxHeight),
-          child: SingleChildScrollView(
-            child: CatalogLayoutExplainer(focus: focus),
-          ),
-        ),
+        child: CatalogLayoutExplainer(focus: focus),
       ),
       bottomDivider: true,
       actions: <Widget>[
