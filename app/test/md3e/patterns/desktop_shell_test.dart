@@ -99,7 +99,29 @@ void main() {
   });
 
   testWidgets(
-    'expanded rail at expanded breakpoint does not overflow title bar',
+    'expanded content overlaps rail trailing edge to close ClipRRect seam',
+    (WidgetTester tester) async {
+      await tester.binding.setSurfaceSize(const Size(1024, 768));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+
+      await pumpApp(
+        tester,
+        home: DesktopShell(width: 1024, height: 768, initialRailExtended: true),
+      );
+      await tester.pumpAndSettle();
+
+      final Rect railRect = tester.getRect(
+        find.byType(ExpressiveNavigationRail),
+      );
+      final Rect contentRect = tester.getRect(find.byType(DesktopTitleBar));
+      final double overlap = railRect.right - contentRect.left;
+
+      expect(overlap, DesktopShellMetrics.contentRailSeamOverlap);
+    },
+  );
+
+  testWidgets(
+    'expanded rail at expanded breakpoint keeps seam overlap without overflow',
     (WidgetTester tester) async {
       await tester.binding.setSurfaceSize(const Size(848, 768));
       addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -108,8 +130,18 @@ void main() {
         tester,
         home: DesktopShell(width: 848, height: 768, initialRailExtended: true),
       );
+      await tester.pumpAndSettle();
 
       expect(tester.takeException(), isNull);
+
+      final Rect railRect = tester.getRect(
+        find.byType(ExpressiveNavigationRail),
+      );
+      final Rect contentRect = tester.getRect(find.byType(DesktopTitleBar));
+      expect(
+        railRect.right - contentRect.left,
+        DesktopShellMetrics.contentRailSeamOverlap,
+      );
     },
   );
 

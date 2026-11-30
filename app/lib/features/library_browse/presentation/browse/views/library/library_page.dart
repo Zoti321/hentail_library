@@ -129,10 +129,17 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
       }
     });
 
+    // Capture before listen: callback must not touch WidgetRef during unmount.
+    final CoverViewport coverViewport = ref.read(
+      coverViewportProvider(CoverViewportScopes.library).notifier,
+    );
     ref.listen<LibraryPageFacadeState>(libraryPageFacadeProvider, (
       LibraryPageFacadeState? previous,
       LibraryPageFacadeState next,
     ) {
+      if (!mounted) {
+        return;
+      }
       if (!libraryPageShouldScrollToTop(previous, next)) {
         return;
       }
@@ -144,9 +151,7 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
         _jumpActiveToTop(next.displayTarget);
         return;
       }
-      ref
-          .read(coverViewportProvider(CoverViewportScopes.library).notifier)
-          .clear();
+      coverViewport.clear();
       _scrollActiveToTop(next.displayTarget);
     });
 

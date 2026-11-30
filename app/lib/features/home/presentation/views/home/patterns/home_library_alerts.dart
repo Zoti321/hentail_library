@@ -192,12 +192,16 @@ class _HomeLibraryAlertCard extends ConsumerWidget {
   }
 
   Future<void> _syncLibrary(BuildContext context, WidgetRef ref) async {
-    await ref.read(homeScanLibraryCommandProvider)(context, alert.libraryId);
+    final HomeScanLibraryCommand scan = ref.read(
+      homeScanLibraryCommandProvider,
+    );
+    final HomeAlertDismissStore dismissStore = ref.read(
+      homeAlertDismissStoreProvider.notifier,
+    );
+    await scan(context, alert.libraryId);
     if (!context.mounted) {
       return;
     }
-    await ref
-        .read(homeAlertDismissStoreProvider.notifier)
-        .clearDismissAfterAlertSync(alert.libraryId);
+    await dismissStore.clearDismissAfterAlertSync(alert.libraryId);
   }
 }

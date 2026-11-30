@@ -693,7 +693,13 @@ class _ExpandedNavigation extends StatelessWidget {
           child: Stack(
             clipBehavior: Clip.none,
             children: <Widget>[
-              contentColumn,
+              Positioned(
+                left: -DesktopShellMetrics.contentRailSeamOverlap,
+                top: 0,
+                right: 0,
+                bottom: 0,
+                child: contentColumn,
+              ),
               Positioned(left: 0, top: 0, child: flyout),
             ],
           ),

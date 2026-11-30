@@ -66,12 +66,17 @@ class _ImageSetLibraryPageState extends ConsumerState<ImageSetLibraryPage> {
     if (current == null) {
       return;
     }
-    await ref
-        .read(imageSetBrowsePreferencesProvider.notifier)
-        .replace(current.copyWith(pageSize: pageSize));
-    ref
-        .read(imageSetCatalogPageIndexProvider.notifier)
-        .setPage(widget.libraryId, 1);
+    final ImageSetBrowsePreferencesNotifier prefs = ref.read(
+      imageSetBrowsePreferencesProvider.notifier,
+    );
+    final ImageSetCatalogPageIndexNotifier pageIndex = ref.read(
+      imageSetCatalogPageIndexProvider.notifier,
+    );
+    await prefs.replace(current.copyWith(pageSize: pageSize));
+    if (!mounted) {
+      return;
+    }
+    pageIndex.setPage(widget.libraryId, 1);
   }
 
   @override
