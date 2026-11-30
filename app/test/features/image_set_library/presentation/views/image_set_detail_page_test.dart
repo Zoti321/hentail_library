@@ -4,6 +4,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hentai_library/design-system/design_system.dart';
 import 'package:hentai_library/features/image_set_library/domain/image_set.dart';
 import 'package:hentai_library/features/image_set_library/domain/image_set_library_gates.dart';
 import 'package:hentai_library/features/image_set_library/domain/image_set_facets.dart';
@@ -417,7 +418,7 @@ void main() {
   });
 
   testWidgets(
-    'grid renders one tile per artwork, page chip only for multi-page',
+    'grid renders comic-style cards with title and page-count subtitle',
     (WidgetTester tester) async {
       final _Probe probe = _Probe();
       await _pumpDetail(
@@ -443,8 +444,9 @@ void main() {
 
       expect(find.text('Work One'), findsOneWidget);
       expect(find.text('Work Two'), findsOneWidget);
-      expect(find.byKey(const Key('imageSetArtworkPageChip')), findsOneWidget);
+      expect(find.text('1 页'), findsOneWidget);
       expect(find.text('2 页'), findsOneWidget);
+      expect(find.byType(ComicCatalogCardShell), findsNWidgets(2));
     },
   );
 
@@ -757,10 +759,7 @@ void main() {
     expect(find.text('已选 2 个'), findsOneWidget);
     expect(buttonEnabled(tester, const Key('imageSetSelectionMerge')), isTrue);
     expect(find.text('至少选择 2 个作品才能合并'), findsNothing);
-    expect(
-      find.byKey(const Key('imageSetArtworkSelectMark')),
-      findsNWidgets(2),
-    );
+    expect(find.byType(M3ECheckbox), findsNWidgets(2));
   });
 
   testWidgets('multi-select: tapping artwork does not read while selecting', (
@@ -785,7 +784,7 @@ void main() {
 
     await tester.tap(find.byIcon(Symbols.close));
     await tester.pumpAndSettle();
-    expect(find.byKey(const Key('imageSetArtworkSelectMark')), findsNothing);
+    expect(find.byType(M3ECheckbox), findsNothing);
 
     await tester.tap(find.byKey(const ValueKey<String>('w1')));
     await tester.pump();

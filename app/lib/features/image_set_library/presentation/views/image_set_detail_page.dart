@@ -16,7 +16,6 @@ import 'package:hentai_library/features/image_set_library/presentation/providers
 import 'package:hentai_library/features/image_set_library/presentation/providers/image_set_library_providers.dart';
 import 'package:hentai_library/features/image_set_library/presentation/views/image_set_detail_header.dart';
 import 'package:hentai_library/features/image_set_library/presentation/patterns/metadata_edit/image_set_metadata_edit_present.dart';
-import 'package:hentai_library/features/image_set_library/presentation/views/image_set_row_grid_sliver.dart';
 import 'package:hentai_library/features/image_set_library/presentation/views/image_set_trash_section.dart';
 import 'package:hentai_library/l10n/app_localizations.dart';
 import 'package:hentai_library/shared/application/errors/error_message.dart';
@@ -498,32 +497,34 @@ class _ImageSetDetailPageState extends ConsumerState<ImageSetDetailPage> {
             child: Center(child: _emptyState(images.isEmpty)),
           )
         else
-          ImageSetRowGridSliver(
+          CatalogGridSliver(
             key: const Key('imageSetDetailGallery'),
             itemCount: list.length,
-            itemBuilder: (BuildContext context, int index) {
-              final ImageSetArtwork artwork = list[index];
-              return ImageSetArtworkTile(
-                key: ValueKey<String>(artwork.artworkId),
-                libraryId: widget.libraryId,
-                artwork: artwork,
-                cover: imageById[artwork.coverImageId],
-                selected: _selecting
-                    ? _selectedIds.contains(artwork.artworkId)
-                    : null,
-                onRead: _selecting
-                    ? () => _toggleSelect(artwork.artworkId)
-                    : () => _readArtwork(artwork),
-                onLongPress: _selecting
-                    ? () => _toggleSelect(artwork.artworkId)
-                    : () => _showArtworkSheet(artwork),
-                onSecondaryTap: (Offset globalPosition) {
-                  if (!_selecting) {
-                    _showArtworkMenu(artwork, globalPosition);
-                  }
+            hasSubtitle: true,
+            itemBuilder:
+                (BuildContext context, int index, CatalogGridLayout _) {
+                  final ImageSetArtwork artwork = list[index];
+                  return ImageSetArtworkTile(
+                    key: ValueKey<String>(artwork.artworkId),
+                    libraryId: widget.libraryId,
+                    artwork: artwork,
+                    cover: imageById[artwork.coverImageId],
+                    selected: _selecting
+                        ? _selectedIds.contains(artwork.artworkId)
+                        : null,
+                    onRead: _selecting
+                        ? () => _toggleSelect(artwork.artworkId)
+                        : () => _readArtwork(artwork),
+                    onLongPress: _selecting
+                        ? () => _toggleSelect(artwork.artworkId)
+                        : () => _showArtworkSheet(artwork),
+                    onSecondaryTap: (Offset globalPosition) {
+                      if (!_selecting) {
+                        _showArtworkMenu(artwork, globalPosition);
+                      }
+                    },
+                  );
                 },
-              );
-            },
           ),
         SliverToBoxAdapter(child: SizedBox(height: theme.spacing.lg)),
       ],

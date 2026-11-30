@@ -14,9 +14,6 @@ class ImageSetArtwork {
 
   /// Cover = first non-trashed page (ADR-0079; Core guarantees non-empty).
   String get coverImageId => pageImageIds.first;
-
-  /// Page-count chip only when there is more than one non-trashed page.
-  bool get showPageChip => pageImageIds.length > 1;
 }
 
 /// Image set 回收站区域的一行：Artwork 整体回收，或其中有被回收的页（ADR-0079 §10）。
