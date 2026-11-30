@@ -16,7 +16,6 @@ import 'package:hentai_library/features/image_set_library/presentation/providers
 import 'package:hentai_library/features/image_set_library/presentation/providers/image_set_library_providers.dart';
 import 'package:hentai_library/features/image_set_library/presentation/views/image_set_detail_header.dart';
 import 'package:hentai_library/features/image_set_library/presentation/patterns/metadata_edit/image_set_metadata_edit_present.dart';
-import 'package:hentai_library/features/image_set_library/presentation/views/image_set_trash_section.dart';
 import 'package:hentai_library/l10n/app_localizations.dart';
 import 'package:hentai_library/shared/application/errors/error_message.dart';
 import 'package:hentai_library/shared/presentation/providers/app_navigator_provider.dart';
@@ -339,8 +338,6 @@ class _ImageSetDetailPageState extends ConsumerState<ImageSetDetailPage> {
       imageSetImagesProvider(_imagesKey),
     );
 
-    final List<ImageSetImage> list =
-        images.asData?.value ?? const <ImageSetImage>[];
     final List<ImageSetArtwork> artworks =
         ref.watch(imageSetArtworksProvider(_artworkScope)).asData?.value ??
         const <ImageSetArtwork>[];
@@ -363,26 +360,6 @@ class _ImageSetDetailPageState extends ConsumerState<ImageSetDetailPage> {
                           onBack: () => Navigator.of(context).maybePop(),
                         ),
                         const Spacer(),
-                        if (list.isNotEmpty) ...<Widget>[
-                          M3EButton(
-                            key: const Key('imageSetDetailReadAll'),
-                            onPressed: () => _readAll(list),
-                            style: M3EButtonStyle.filled,
-                            label: Text(l10n.imageSetReadAll),
-                          ),
-                          SizedBox(width: theme.spacing.sm),
-                        ],
-                        if (artworks.isNotEmpty) ...<Widget>[
-                          DetailHeaderIconButton(
-                            key: const Key('imageSetDetailSelect'),
-                            icon: Symbols.checklist,
-                            tooltip: l10n.artworkSelectEnter,
-                            semanticLabel: l10n.artworkSelectEnter,
-                            onPressed: () => setState(() => _selecting = true),
-                            iconColor: theme.colorScheme.onSurfaceVariant,
-                          ),
-                          SizedBox(width: theme.spacing.sm),
-                        ],
                         DetailHeaderIconButton(
                           icon: Symbols.edit,
                           tooltip: l10n.imageSetMetadataEditEnter,
@@ -407,6 +384,20 @@ class _ImageSetDetailPageState extends ConsumerState<ImageSetDetailPage> {
                                 : Text(l10n.imageSetMutationCopyImages),
                           ),
                         ],
+                        SizedBox(width: theme.spacing.sm),
+                        DetailHeaderMoreButton(
+                          key: const Key('imageSetDetailMore'),
+                          moreMenuEntries: <M3EMenuNode>[
+                            M3EMenuEntry(
+                              label: l10n.artworkSelectEnter,
+                              leading: const Icon(Symbols.checklist),
+                              enabled: artworks.isNotEmpty,
+                              onPressed: artworks.isEmpty
+                                  ? null
+                                  : () => setState(() => _selecting = true),
+                            ),
+                          ],
+                        ),
                       ],
                     ),
             ),
@@ -465,17 +456,12 @@ class _ImageSetDetailPageState extends ConsumerState<ImageSetDetailPage> {
                   imageSetId: _imageSet.imageSetId,
                   title: title,
                   imageCount: images.length,
+                  onReadAll: images.isEmpty ? null : () => _readAll(images),
                 ),
                 SizedBox(height: theme.spacing.sm),
                 ImageSetDetailMutationSection(
                   libraryId: widget.libraryId,
                   imageSet: _imageSet,
-                ),
-                SizedBox(height: theme.spacing.sm),
-                ImageSetTrashSection(
-                  libraryId: widget.libraryId,
-                  imageSetId: _imageSet.imageSetId,
-                  canPurge: _canCopyIn,
                 ),
               ],
             ),

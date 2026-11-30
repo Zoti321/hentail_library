@@ -11,8 +11,6 @@ import 'package:hentai_library/features/image_set_library/domain/image_set_facet
 import 'package:hentai_library/features/image_set_library/domain/image_set_image.dart';
 import 'package:hentai_library/features/image_set_library/domain/image_set_artwork.dart';
 import 'package:hentai_library/features/image_set_library/domain/image_set_reader_entry.dart';
-import 'package:hentai_library/features/image_set_library/application/manage_trashed_image_set_artworks_use_case.dart';
-import 'package:hentai_library/shared/domain/events/events.dart';
 import 'package:hentai_library/features/image_set_library/presentation/providers/image_set_cover_providers.dart';
 import 'package:hentai_library/features/image_set_library/presentation/providers/image_set_artwork_providers.dart';
 import 'package:hentai_library/features/image_set_library/presentation/providers/image_set_library_providers.dart';
@@ -65,52 +63,6 @@ const ImageSetImage _image2 = ImageSetImage(
 );
 
 List<ImageSetImage> _alphaImages = <ImageSetImage>[_image1];
-
-List<TrashedArtworkEntry> trashEntries = const <TrashedArtworkEntry>[];
-
-class _NoopEventPublisher implements DomainEventPublisher {
-  @override
-  void publish(DomainEvent event) {}
-}
-
-/// 记录回收站恢复 / 彻底删除调用的 port（其余方法不会被调用）。
-class _TrashActionPort implements ImageSetArtworkPort {
-  _TrashActionPort(this._probe);
-
-  final _Probe _probe;
-
-  @override
-  Future<void> restoreArtworks({
-    required String libraryId,
-    required List<String> artworkIds,
-  }) async => _probe.trashActions.add('restore:${artworkIds.join(',')}');
-
-  @override
-  Future<void> purgeArtworks({
-    required String libraryId,
-    required List<String> artworkIds,
-  }) async => _probe.trashActions.add('purge:${artworkIds.join(',')}');
-
-  @override
-  Future<void> restoreArtworkPages({
-    required String libraryId,
-    required String artworkId,
-    required List<String> pageImageIds,
-  }) async => _probe.trashActions.add(
-    'restorePage:$artworkId/${pageImageIds.join(',')}',
-  );
-
-  @override
-  Future<void> purgeArtworkPages({
-    required String libraryId,
-    required String artworkId,
-    required List<String> pageImageIds,
-  }) async =>
-      _probe.trashActions.add('purgePage:$artworkId/${pageImageIds.join(',')}');
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
-}
 
 final Uint8List _png1x1 = Uint8List.fromList(<int>[
   0x89,
@@ -189,7 +141,6 @@ class _Probe {
   final List<ImageSetReaderEntry> entries = <ImageSetReaderEntry>[];
   final List<String> editedArtworks = <String>[];
   final List<List<String>> trashed = <List<String>>[];
-  final List<String> trashActions = <String>[];
   final List<({String target, List<String> sources})> merged =
       <({String target, List<String> sources})>[];
   String? lastFacetsImageSetId;
@@ -264,15 +215,6 @@ List<Override> _overrides(
     }) async {
       probe.merged.add((target: targetArtworkId, sources: sourceArtworkIds));
     }),
-    imageSetTrashedArtworkEntriesProvider.overrideWith(
-      (Ref ref, ImageSetArtworkScope scope) async => trashEntries,
-    ),
-    imageSetManageTrashedArtworksProvider.overrideWith(
-      (Ref ref) => ManageTrashedImageSetArtworksUseCase(
-        _TrashActionPort(probe),
-        _NoopEventPublisher(),
-      ),
-    ),
     imageSetFacetsQueryProvider.overrideWithValue((String imageSetId) async {
       probe.lastFacetsImageSetId = imageSetId;
       return facets;
@@ -729,7 +671,9 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('imageSetDetailSelect')));
+    await tester.tap(find.byKey(const Key('imageSetDetailMore')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('多选'));
     await tester.pumpAndSettle();
   }
 
@@ -831,98 +775,4 @@ void main() {
     expect(probe.merged.single.sources, <String>['w2']);
   });
 
-  const TrashedArtworkEntry trashedWhole = TrashedArtworkEntry(
-    artworkId: 't1',
-    title: 'Trashed Whole',
-    artworkTrashed: true,
-    trashedPageImageIds: <String>['i1', 'i2'],
-  );
-  const TrashedArtworkEntry trashedPage = TrashedArtworkEntry(
-    artworkId: 't2',
-    title: 'Partly Trashed',
-    artworkTrashed: false,
-    trashedPageImageIds: <String>['i2'],
-  );
-
-  testWidgets('trash region is collapsed until opened and lists entries', (
-    WidgetTester tester,
-  ) async {
-    final _Probe probe = _Probe();
-    trashEntries = const <TrashedArtworkEntry>[trashedWhole, trashedPage];
-    await _pumpDetail(tester, overrides: _overrides(probe));
-    await tester.pumpAndSettle();
-
-    expect(find.byKey(const Key('imageSetTrashRestore-t1')), findsNothing);
-
-    await tester.tap(find.byKey(const Key('imageSetTrashToggle')));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Trashed Whole'), findsOneWidget);
-    expect(find.text('Partly Trashed'), findsOneWidget);
-    expect(
-      find.byKey(const Key('imageSetTrashRestorePage-i2')),
-      findsOneWidget,
-    );
-    expect(find.byKey(const Key('imageSetTrashRestore-t1')), findsOneWidget);
-  });
-
-  testWidgets('restore artwork and restore page write through trash port', (
-    WidgetTester tester,
-  ) async {
-    final _Probe probe = _Probe();
-    trashEntries = const <TrashedArtworkEntry>[trashedWhole, trashedPage];
-    await _pumpDetail(tester, overrides: _overrides(probe));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('imageSetTrashToggle')));
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.byKey(const Key('imageSetTrashRestore-t1')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('imageSetTrashRestorePage-i2')));
-    await tester.pumpAndSettle();
-
-    expect(probe.trashActions, <String>['restore:t1', 'restorePage:t2/i2']);
-  });
-
-  testWidgets(
-    'permanent delete confirms first and is disabled without mutation',
-    (WidgetTester tester) async {
-      final _Probe probe = _Probe();
-      trashEntries = const <TrashedArtworkEntry>[trashedPage];
-      await _pumpDetail(tester, overrides: _overrides(probe));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('imageSetTrashToggle')));
-      await tester.pumpAndSettle();
-
-      expect(find.byKey(const Key('imageSetTrashPurgeHint')), findsOneWidget);
-      final M3EIconButton disabled = tester.widget<M3EIconButton>(
-        find.byKey(const Key('imageSetTrashPurgePage-i2')),
-      );
-      expect(disabled.onPressed, isNull);
-      expect(probe.trashActions, isEmpty);
-    },
-  );
-
-  testWidgets('permanent delete on page requires confirm then purges', (
-    WidgetTester tester,
-  ) async {
-    final _Probe probe = _Probe()
-      ..gates = const ImageSetLibraryGates(resourceMutation: true);
-    trashEntries = const <TrashedArtworkEntry>[trashedPage];
-    await _pumpDetail(tester, overrides: _overrides(probe, gates: probe.gates));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('imageSetTrashToggle')));
-    await tester.pumpAndSettle();
-
-    expect(find.byKey(const Key('imageSetTrashPurgeHint')), findsNothing);
-    await tester.tap(find.byKey(const Key('imageSetTrashPurgePage-i2')));
-    await tester.pumpAndSettle();
-    expect(probe.trashActions, isEmpty);
-    expect(find.text('彻底删除？'), findsOneWidget);
-
-    await tester.tap(find.text('彻底删除').last);
-    await tester.pumpAndSettle();
-
-    expect(probe.trashActions, <String>['purgePage:t2/i2']);
-  });
 }

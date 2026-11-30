@@ -12,7 +12,7 @@ import 'package:material_3_expressive/material_3_expressive.dart';
 /// Chips shown per facet group before 更多 expands the rest.
 const int kImageSetFacetPreviewCount = 8;
 
-/// Image set detail chrome: cover, title, count, read-only facet chips.
+/// Image set detail chrome: cover, title, count, read-all, facet chips.
 ///
 /// Unbound Author / Tag / Parody / Character rows are omitted (no Comic
 /// metadata binding and no empty placeholders). Each group shows its first
@@ -24,12 +24,16 @@ class ImageSetDetailHeader extends ConsumerStatefulWidget {
     required this.imageSetId,
     required this.title,
     required this.imageCount,
+    this.onReadAll,
   });
 
   final String libraryId;
   final String imageSetId;
   final String title;
   final int imageCount;
+
+  /// Shown beside the cover (title column) when non-null.
+  final VoidCallback? onReadAll;
 
   @override
   ConsumerState<ImageSetDetailHeader> createState() =>
@@ -102,6 +106,17 @@ class _ImageSetDetailHeaderState extends ConsumerState<ImageSetDetailHeader> {
                       color: theme.colorScheme.onSurfaceVariant,
                     ),
                   ),
+                  if (widget.onReadAll != null) ...<Widget>[
+                    SizedBox(height: spacing.md),
+                    M3EButton.icon(
+                      key: const Key('imageSetDetailReadAll'),
+                      onPressed: widget.onReadAll,
+                      icon: const Icon(Icons.menu_book, size: 18),
+                      label: Text(l10n.imageSetReadAll),
+                      style: M3EButtonStyle.filled,
+                      size: M3EButtonSize.sm,
+                    ),
+                  ],
                 ],
               ),
             ),
