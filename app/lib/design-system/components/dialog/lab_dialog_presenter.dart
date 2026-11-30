@@ -6,6 +6,9 @@ import '../../layout/breakpoints.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 
 /// Lab 对话框统一入口（M3EDialog；断点与 [Breakpoints.expanded] 对齐）。
+///
+/// 默认 [useRootNavigator]：scrim 覆盖整窗（含导航轨），与 [M3EDialog.show] 一致。
+/// Widgetbook / 嵌套预览传 `false`。
 abstract final class LabDialogPresenter {
   static bool usesFullScreenPresentation(BuildContext context) {
     return windowSizeClassOf(context).usesMetadataEditFullScreenRoute;
@@ -16,11 +19,13 @@ abstract final class LabDialogPresenter {
     required Widget dialog,
     bool barrierDismissible = true,
     M3EDialogPosition position = M3EDialogPosition.center,
+    bool useRootNavigator = true,
   }) {
     return pushLabDialogRoute<T>(
       context,
       variant: M3EDialogVariant.basic,
       barrierDismissible: barrierDismissible,
+      useRootNavigator: useRootNavigator,
       builder: (BuildContext routeContext) {
         return M3EScrimSystemUi.wrap(
           M3EDialogInset(
@@ -40,11 +45,13 @@ abstract final class LabDialogPresenter {
     String? confirmLabel,
     VoidCallback? onConfirm,
     List<Widget> bottomActions = const <Widget>[],
+    bool useRootNavigator = true,
   }) {
     return pushLabDialogRoute<T>(
       context,
       variant: M3EDialogVariant.fullScreen,
       barrierDismissible: false,
+      useRootNavigator: useRootNavigator,
       builder: (_) {
         return M3EFullScreenDialog(
           title: title,

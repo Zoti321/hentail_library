@@ -119,17 +119,34 @@ class _ImageSetLibraryPageState extends ConsumerState<ImageSetLibraryPage> {
                   M3EMenuEntry(
                     label: context.l10n.ingestTitle,
                     leading: const Icon(Icons.archive_outlined),
-                    onPressed: () => showDialog<void>(
-                      context: context,
-                      builder: (_) => Dialog(
-                        child: Padding(
-                          padding: const EdgeInsets.all(24),
-                          child: ImageSetIngestSheet(
-                            libraryId: widget.libraryId,
-                          ),
+                    onPressed: () {
+                      final AppLocalizations l10n = context.l10n;
+                      // ignore: discarded_futures
+                      LabDialogPresenter.showBasic<void>(
+                        context,
+                        dialog: Builder(
+                          builder: (BuildContext dialogContext) {
+                            return M3EDialog(
+                              title: l10n.ingestTitle,
+                              content: SizedBox(
+                                width: 480,
+                                child: ImageSetIngestSheet(
+                                  libraryId: widget.libraryId,
+                                ),
+                              ),
+                              actions: <Widget>[
+                                M3EButton(
+                                  onPressed: () =>
+                                      Navigator.of(dialogContext).pop(),
+                                  style: M3EButtonStyle.text,
+                                  label: Text(l10n.commonCancel),
+                                ),
+                              ],
+                            );
+                          },
                         ),
-                      ),
-                    ),
+                      );
+                    },
                   ),
                 ],
               ),

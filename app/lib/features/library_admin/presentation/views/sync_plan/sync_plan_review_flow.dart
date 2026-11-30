@@ -78,8 +78,8 @@ Future<void> reviewSyncPlanAndScan({
   if (!context.mounted) {
     return;
   }
-  // LabDialogPresenter pushes with rootNavigator: false.
-  Navigator.of(context, rootNavigator: false).pop();
+  // LabDialogPresenter pushes with rootNavigator: true.
+  Navigator.of(context, rootNavigator: true).pop();
 
   if (previewError != null) {
     if (context.mounted) {

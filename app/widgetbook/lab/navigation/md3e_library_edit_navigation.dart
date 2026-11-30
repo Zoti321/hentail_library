@@ -49,6 +49,7 @@ class _Md3eLibraryEditDialog extends StatefulWidget {
     if (LabDialogPresenter.usesFullScreenPresentation(context)) {
       return LabDialogPresenter.showFullScreen<LibraryForm>(
         context,
+        useRootNavigator: false,
         title: title,
         body: _Md3eLibraryEditDialog(
           key: formKey,
@@ -70,6 +71,7 @@ class _Md3eLibraryEditDialog extends StatefulWidget {
 
     return LabDialogPresenter.showBasic<LibraryForm>(
       context,
+      useRootNavigator: false,
       dialog: _Md3eLibraryEditDialog(
         key: formKey,
         intent: intent,
