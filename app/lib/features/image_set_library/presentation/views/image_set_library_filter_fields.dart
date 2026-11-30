@@ -2,113 +2,59 @@ part of 'image_set_library_filter_sheet.dart';
 
 class _ImageSetFilterFields extends StatelessWidget {
   const _ImageSetFilterFields({
-    required this.prefs,
     required this.authors,
     required this.tags,
     required this.parodies,
     required this.characters,
     required this.onFacetTextChanged,
-    required this.onPrefsChanged,
-    required this.onFacetPrefsChanged,
   });
 
-  final ImageSetBrowsePreferences prefs;
   final TextEditingController authors;
   final TextEditingController tags;
   final TextEditingController parodies;
   final TextEditingController characters;
   final VoidCallback onFacetTextChanged;
-  final Future<void> Function(ImageSetBrowsePreferences next) onPrefsChanged;
-  final Future<void> Function(ImageSetBrowsePreferences base)
-  onFacetPrefsChanged;
 
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
     final M3EThemeData theme = M3ETheme.of(context);
+    // Accordion titles + compact search bar match comic library metadata
+    // filters. Facet order: author → parody → character → tag.
+    // requireImages stays default-true with no UI toggle.
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         _FilterAccordion(
-          title: l10n.imageSetFilterRequireImages,
-          child: _CheckboxOptionRow(
-            label: l10n.imageSetFilterRequireImages,
-            selected: prefs.requireImages,
-            onTap: () => unawaited(
-              onPrefsChanged(
-                prefs.copyWith(requireImages: !prefs.requireImages),
-              ),
-            ),
-          ),
-        ),
-        _FilterAccordion(
-          title: l10n.imageSetFilterAuthors,
+          title: l10n.libraryAuthorFilter,
           child: _FacetAccordionBody(
             controller: authors,
-            fieldLabel: l10n.imageSetFilterAuthors,
-            unassignedLabel: l10n.imageSetFilterAuthorsUnassigned,
-            unassigned: prefs.authors.unassigned,
             spacing: theme.spacing,
             onChanged: onFacetTextChanged,
-            onUnassignedChanged: (bool value) => unawaited(
-              onFacetPrefsChanged(
-                prefs.copyWith(
-                  authors: prefs.authors.copyWith(unassigned: value),
-                ),
-              ),
-            ),
           ),
         ),
         _FilterAccordion(
-          title: l10n.imageSetFilterTags,
-          child: _FacetAccordionBody(
-            controller: tags,
-            fieldLabel: l10n.imageSetFilterTags,
-            unassignedLabel: l10n.imageSetFilterTagsUnassigned,
-            unassigned: prefs.tags.unassigned,
-            spacing: theme.spacing,
-            onChanged: onFacetTextChanged,
-            onUnassignedChanged: (bool value) => unawaited(
-              onFacetPrefsChanged(
-                prefs.copyWith(tags: prefs.tags.copyWith(unassigned: value)),
-              ),
-            ),
-          ),
-        ),
-        _FilterAccordion(
-          title: l10n.imageSetFilterParodies,
+          title: l10n.libraryParodyFilter,
           child: _FacetAccordionBody(
             controller: parodies,
-            fieldLabel: l10n.imageSetFilterParodies,
-            unassignedLabel: l10n.imageSetFilterParodiesUnassigned,
-            unassigned: prefs.parodies.unassigned,
             spacing: theme.spacing,
             onChanged: onFacetTextChanged,
-            onUnassignedChanged: (bool value) => unawaited(
-              onFacetPrefsChanged(
-                prefs.copyWith(
-                  parodies: prefs.parodies.copyWith(unassigned: value),
-                ),
-              ),
-            ),
           ),
         ),
         _FilterAccordion(
-          title: l10n.imageSetFilterCharacters,
+          title: l10n.libraryCharacterFilter,
           child: _FacetAccordionBody(
             controller: characters,
-            fieldLabel: l10n.imageSetFilterCharacters,
-            unassignedLabel: l10n.imageSetFilterCharactersUnassigned,
-            unassigned: prefs.characters.unassigned,
             spacing: theme.spacing,
             onChanged: onFacetTextChanged,
-            onUnassignedChanged: (bool value) => unawaited(
-              onFacetPrefsChanged(
-                prefs.copyWith(
-                  characters: prefs.characters.copyWith(unassigned: value),
-                ),
-              ),
-            ),
+          ),
+        ),
+        _FilterAccordion(
+          title: l10n.libraryTagFilter,
+          child: _FacetAccordionBody(
+            controller: tags,
+            spacing: theme.spacing,
+            onChanged: onFacetTextChanged,
           ),
         ),
       ],
@@ -183,90 +129,132 @@ class _FilterAccordionState extends State<_FilterAccordion> {
 class _FacetAccordionBody extends StatelessWidget {
   const _FacetAccordionBody({
     required this.controller,
-    required this.fieldLabel,
-    required this.unassignedLabel,
-    required this.unassigned,
     required this.spacing,
     required this.onChanged,
-    required this.onUnassignedChanged,
   });
 
   final TextEditingController controller;
-  final String fieldLabel;
-  final String unassignedLabel;
-  final bool unassigned;
   final M3ESpacing spacing;
   final VoidCallback onChanged;
-  final ValueChanged<bool> onUnassignedChanged;
 
   @override
   Widget build(BuildContext context) {
     return Padding(
       padding: EdgeInsets.fromLTRB(
         _kSectionInset,
-        0,
+        8,
         _kSectionInset,
         spacing.sm,
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          TextField(
-            controller: controller,
-            decoration: InputDecoration(labelText: fieldLabel),
-            onChanged: (_) => onChanged(),
-          ),
-          _CheckboxOptionRow(
-            label: unassignedLabel,
-            selected: unassigned,
-            onTap: () => onUnassignedChanged(!unassigned),
-            inset: false,
-          ),
-        ],
+      child: _CompactFacetSearchBar(
+        controller: controller,
+        onChanged: (_) => onChanged(),
       ),
     );
   }
 }
 
-class _CheckboxOptionRow extends StatelessWidget {
-  const _CheckboxOptionRow({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-    this.inset = true,
+/// Comic-aligned compact [M3ESearchBar] inside a filter accordion.
+class _CompactFacetSearchBar extends StatefulWidget {
+  const _CompactFacetSearchBar({
+    required this.controller,
+    required this.onChanged,
   });
 
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-  final bool inset;
+  final TextEditingController controller;
+  final ValueChanged<String> onChanged;
+
+  @override
+  State<_CompactFacetSearchBar> createState() => _CompactFacetSearchBarState();
+}
+
+class _CompactFacetSearchBarState extends State<_CompactFacetSearchBar> {
+  @override
+  void initState() {
+    super.initState();
+    widget.controller.addListener(_handleControllerTick);
+  }
+
+  @override
+  void didUpdateWidget(covariant _CompactFacetSearchBar oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.controller != widget.controller) {
+      oldWidget.controller.removeListener(_handleControllerTick);
+      widget.controller.addListener(_handleControllerTick);
+    }
+  }
+
+  @override
+  void dispose() {
+    widget.controller.removeListener(_handleControllerTick);
+    super.dispose();
+  }
+
+  void _handleControllerTick() {
+    if (mounted) {
+      setState(() {});
+    }
+  }
+
+  void _clear() {
+    widget.controller.clear();
+    widget.onChanged('');
+  }
 
   @override
   Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
-    return InkWell(
-      onTap: onTap,
-      overlayColor: m3eStateLayerOverlay(theme.colorScheme.onSurface),
-      child: Padding(
-        padding: EdgeInsets.symmetric(
-          horizontal: inset ? _kSectionInset : 0,
-          vertical: 8,
-        ),
-        child: Row(
-          children: <Widget>[
-            SizedBox(
-              width: 20,
-              height: 20,
-              child: Checkbox(
-                value: selected,
-                onChanged: (_) => onTap(),
-                materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                visualDensity: VisualDensity.compact,
-              ),
-            ),
-            const SizedBox(width: 8),
-            Expanded(child: Text(label, style: theme.textTheme.bodyMedium)),
-          ],
+    final M3EThemeData theme = M3ETheme.of(context);
+    final M3ESearchBarTheme compactTheme = theme.searchBarTheme.copyWith(
+      minHeight: _kFilterFacetSearchHeight,
+      maxWidth: double.infinity,
+      minWidth: 0,
+      iconSize: _kFilterFacetSearchIconSize,
+      tapTargetSize: _kFilterFacetSearchHeight,
+      leadingSpace: 4,
+      trailingSpace: 4,
+      expandOnFocus: false,
+    );
+    final TextStyle textStyle = theme.typeScale.bodySmall.copyWith(
+      color: theme.colorScheme.onSurface,
+    );
+    final bool showClear = widget.controller.text.isNotEmpty;
+    final String clearLabel = MaterialLocalizations.of(
+      context,
+    ).deleteButtonTooltip;
+
+    return M3ETheme(
+      data: theme.copyWith(searchBarTheme: compactTheme),
+      child: SizedBox(
+        height: _kFilterFacetSearchHeight,
+        child: M3ESearchBar(
+          controller: widget.controller,
+          onChanged: widget.onChanged,
+          leading: const Icon(
+            M3EIcons.search,
+            size: _kFilterFacetSearchIconSize,
+          ),
+          trailing: showClear
+              ? <Widget>[
+                  M3EIconButton(
+                    icon: const Icon(M3EIcons.close, size: 16),
+                    tooltip: clearLabel,
+                    semanticLabel: clearLabel,
+                    onPressed: _clear,
+                    variant: M3EIconButtonVariant.standard,
+                    size: M3EIconButtonSize.xs,
+                  ),
+                ]
+              : null,
+          expandOnFocus: false,
+          showClearButton: false,
+          margin: 0,
+          focusedMargin: 0,
+          textStyle: WidgetStatePropertyAll<TextStyle>(textStyle),
+          constraints: const BoxConstraints(
+            minWidth: 0,
+            minHeight: _kFilterFacetSearchHeight,
+            maxHeight: _kFilterFacetSearchHeight,
+          ),
         ),
       ),
     );

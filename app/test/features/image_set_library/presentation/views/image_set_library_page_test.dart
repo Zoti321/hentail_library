@@ -25,6 +25,7 @@ import 'package:hentai_library/features/library_admin/public.dart';
 import 'package:hentai_library/shared/application/contracts/app_navigator.dart';
 import 'package:hentai_library/shared/domain/models/value_objects/page_request.dart';
 import 'package:hentai_library/shared/presentation/providers/app_navigator_provider.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:riverpod/misc.dart' show Override;
 
 import '../../../../support/pump_localized_app.dart';
@@ -328,9 +329,27 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('筛选、分组与排序'), findsOneWidget);
-    await tester.tap(find.text('作者（逗号分隔）'));
+    expect(find.text('仅显示有图片的图集'), findsNothing);
+    expect(find.text('作者'), findsOneWidget);
+    expect(find.text('原作'), findsOneWidget);
+    expect(find.text('角色'), findsOneWidget);
+    expect(find.text('标签'), findsOneWidget);
+    await tester.tap(find.text('原作'));
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField).first, 'only-alpha');
+    expect(find.byType(M3ESearchBar), findsOneWidget);
+    expect(find.text('未绑定原作'), findsNothing);
+    await tester.tap(find.text('作者'));
+    await tester.pumpAndSettle();
+    expect(find.text('未绑定作者'), findsNothing);
+    expect(find.text('未绑定标签'), findsNothing);
+    expect(find.text('未绑定角色'), findsNothing);
+    final Finder authorSearch = find.byType(M3ESearchBar).first;
+    await tester.tap(authorSearch);
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.descendant(of: authorSearch, matching: find.byType(EditableText)),
+      'only-alpha',
+    );
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pumpAndSettle();
 

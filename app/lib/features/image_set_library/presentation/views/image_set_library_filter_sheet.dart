@@ -17,6 +17,8 @@ part 'image_set_library_filter_grouping_sort.dart';
 const double _kSectionInset = 16;
 const double _kSortIconSlotWidth = 20;
 const double _kSortIconLabelGap = 8;
+const double _kFilterFacetSearchHeight = 36;
+const double _kFilterFacetSearchIconSize = 18;
 const Duration _kFilterAccordionDuration = Duration(milliseconds: 200);
 const Curve _kFilterAccordionCurve = Curves.easeOutCubic;
 
@@ -108,6 +110,26 @@ class _ImageSetFilterSortBodyState
     }
     _syncFacetControllers(loaded);
     setState(() => _ready = true);
+    // Drop legacy prefs whose controls were removed from UI.
+    final bool dropUnassigned =
+        loaded.authors.unassigned ||
+        loaded.tags.unassigned ||
+        loaded.parodies.unassigned ||
+        loaded.characters.unassigned;
+    final bool dropRequireImagesOff = !loaded.requireImages;
+    if (dropUnassigned || dropRequireImagesOff) {
+      unawaited(
+        _replace(
+          loaded.copyWith(
+            authors: ImageSetFacetFilter(any: loaded.authors.any),
+            tags: ImageSetFacetFilter(any: loaded.tags.any),
+            parodies: ImageSetFacetFilter(any: loaded.parodies.any),
+            characters: ImageSetFacetFilter(any: loaded.characters.any),
+            requireImages: true,
+          ),
+        ),
+      );
+    }
   }
 
   void _syncFacetControllers(ImageSetBrowsePreferences prefs) {
@@ -135,22 +157,11 @@ class _ImageSetFilterSortBodyState
 
   ImageSetBrowsePreferences _composeFacets(ImageSetBrowsePreferences base) =>
       base.copyWith(
-        authors: ImageSetFacetFilter(
-          any: _parseNames(_authors.text),
-          unassigned: base.authors.unassigned,
-        ),
-        tags: ImageSetFacetFilter(
-          any: _parseNames(_tags.text),
-          unassigned: base.tags.unassigned,
-        ),
-        parodies: ImageSetFacetFilter(
-          any: _parseNames(_parodies.text),
-          unassigned: base.parodies.unassigned,
-        ),
-        characters: ImageSetFacetFilter(
-          any: _parseNames(_characters.text),
-          unassigned: base.characters.unassigned,
-        ),
+        authors: ImageSetFacetFilter(any: _parseNames(_authors.text)),
+        tags: ImageSetFacetFilter(any: _parseNames(_tags.text)),
+        parodies: ImageSetFacetFilter(any: _parseNames(_parodies.text)),
+        characters: ImageSetFacetFilter(any: _parseNames(_characters.text)),
+        requireImages: true,
       );
 
   Future<void> _replace(ImageSetBrowsePreferences next) async {
@@ -260,14 +271,11 @@ class _ImageSetFilterSortBodyState
           ),
           const SizedBox(height: 8),
           _ImageSetFilterFields(
-            prefs: prefs,
             authors: _authors,
             tags: _tags,
             parodies: _parodies,
             characters: _characters,
             onFacetTextChanged: _scheduleFacetCommit,
-            onPrefsChanged: _replace,
-            onFacetPrefsChanged: _replaceFromFacets,
           ),
           const SizedBox(height: 24),
           Padding(

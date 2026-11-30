@@ -6,8 +6,8 @@ import '../layout/app_layout_breakpoints.dart';
 /// iOS HIG minimum; used on compact (phone-width) layouts.
 const double kCompactMinInteractiveSize = 44;
 
-/// Icon-only tooltip wait — long enough to avoid hover noise, short enough to discover.
-const Duration kIconTooltipWait = Duration(milliseconds: 600);
+/// Icon-only tooltip wait — desktop hover delay before the bubble appears.
+const Duration kIconTooltipWait = Duration(seconds: 1);
 
 bool isCompactLayoutWidth(double width) =>
     AppLayoutBreakpoints.isCompact(width);

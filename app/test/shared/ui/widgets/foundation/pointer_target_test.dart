@@ -17,8 +17,9 @@ void main() {
   });
 
   group('iconTooltipWait', () {
-    test('uses 600ms for delayed icon tooltips', () {
+    test('uses 1s for delayed icon tooltips', () {
       expect(iconTooltipWait(delayed: true), kIconTooltipWait);
+      expect(kIconTooltipWait, const Duration(seconds: 1));
     });
 
     test('uses zero wait when delay is off', () {
