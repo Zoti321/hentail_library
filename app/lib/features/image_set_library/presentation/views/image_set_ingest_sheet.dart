@@ -62,19 +62,20 @@ class _ImageSetIngestSheetState extends ConsumerState<ImageSetIngestSheet> {
     unawaited(_load());
   }
 
-  ImageSetIngestUseCase get _useCase => ref.read(imageSetIngestUseCaseProvider);
-
   Future<void> _load() async {
+    // Capture ports before awaits so we never touch WidgetRef after unmount.
+    final ImageSetIngestPort port = ref.read(imageSetIngestPortProvider);
+    final Future<List<ImageSet>> Function(String libraryId) listSets = ref.read(
+      imageSetListQueryProvider,
+    );
     try {
-      final List<String> archives = await ref
-          .read(imageSetIngestPortProvider)
-          .listSourceArchives(libraryId: widget.libraryId);
-      final List<ImageSet> sets = await ref.read(imageSetListQueryProvider)(
-        widget.libraryId,
+      final List<String> archives = await port.listSourceArchives(
+        libraryId: widget.libraryId,
       );
-      final List<ImageSetIngestSession> open = await ref
-          .read(imageSetIngestPortProvider)
-          .listOpenSessions(libraryId: widget.libraryId);
+      final List<ImageSet> sets = await listSets(widget.libraryId);
+      final List<ImageSetIngestSession> open = await port.listOpenSessions(
+        libraryId: widget.libraryId,
+      );
       if (!mounted) {
         return;
       }
@@ -95,13 +96,18 @@ class _ImageSetIngestSheetState extends ConsumerState<ImageSetIngestSheet> {
         .showSnackBar(SnackBar(content: Text(appErrorMessage(error))));
   }
 
-  Future<void> _perform(Future<void> Function() action) async {
+  Future<void> _perform(
+    Future<void> Function(ImageSetIngestUseCase useCase) action,
+  ) async {
     if (_busy) {
       return;
     }
+    final ImageSetIngestUseCase useCase = ref.read(
+      imageSetIngestUseCaseProvider,
+    );
     setState(() => _busy = true);
     try {
-      await action();
+      await action(useCase);
     } on Object catch (error) {
       if (mounted) {
         _showError(error);
@@ -113,8 +119,8 @@ class _ImageSetIngestSheetState extends ConsumerState<ImageSetIngestSheet> {
     }
   }
 
-  Future<void> _start() => _perform(() async {
-    final ImageSetIngestSession session = await _useCase.start(
+  Future<void> _start() => _perform((ImageSetIngestUseCase useCase) async {
+    final ImageSetIngestSession session = await useCase.start(
       libraryId: widget.libraryId,
       sourceRelativePath: _archive!,
       targetImageSetId: _targetId!,
@@ -182,10 +188,10 @@ class _ImageSetIngestSheetState extends ConsumerState<ImageSetIngestSheet> {
     });
   }
 
-  Future<void> _run() => _perform(() async {
+  Future<void> _run() => _perform((ImageSetIngestUseCase useCase) async {
     setState(() => _running = true);
     try {
-      final ImageSetIngestReport report = await _useCase.run(_session!);
+      final ImageSetIngestReport report = await useCase.run(_session!);
       if (mounted) {
         setState(() => _report = report);
       }
@@ -200,9 +206,12 @@ class _ImageSetIngestSheetState extends ConsumerState<ImageSetIngestSheet> {
   });
 
   Future<void> _cancel() async {
+    final ImageSetIngestUseCase useCase = ref.read(
+      imageSetIngestUseCaseProvider,
+    );
     setState(() => _cancelling = true);
     try {
-      await _useCase.cancel(_session!);
+      await useCase.cancel(_session!);
     } on Object catch (error) {
       if (mounted) {
         setState(() => _cancelling = false);
@@ -211,14 +220,17 @@ class _ImageSetIngestSheetState extends ConsumerState<ImageSetIngestSheet> {
     }
   }
 
-  Future<void> _complete() => _perform(() async {
-    final ImageSetIngestSession session = await _useCase.complete(_session!);
-    if (mounted) {
-      setState(() => _session = session);
-    }
-  });
+  Future<void> _complete() =>
+      _perform((ImageSetIngestUseCase useCase) async {
+        final ImageSetIngestSession session = await useCase.complete(
+          _session!,
+        );
+        if (mounted) {
+          setState(() => _session = session);
+        }
+      });
 
-  Future<void> _retire() => _perform(() async {
+  Future<void> _retire() => _perform((ImageSetIngestUseCase useCase) async {
     final AppLocalizations l10n = context.l10n;
     final bool confirmed = await showConfirmDialog(
       context,
@@ -230,7 +242,7 @@ class _ImageSetIngestSheetState extends ConsumerState<ImageSetIngestSheet> {
     if (!confirmed || !mounted) {
       return;
     }
-    final ImageSetIngestSession session = await _useCase.retireSource(
+    final ImageSetIngestSession session = await useCase.retireSource(
       _session!,
       confirmed: true,
     );

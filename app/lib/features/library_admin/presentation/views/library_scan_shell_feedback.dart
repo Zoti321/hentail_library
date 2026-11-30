@@ -15,10 +15,20 @@ class LibraryScanShellFeedback extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // Capture libraries in build so the listen callback never touches WidgetRef
+    // after an await / during unmount (Riverpod 3 `_assertNotDisposed`).
+    final LibrariesState? libraries = ref
+        .watch(librariesStateProvider)
+        .asData
+        ?.value;
+
     ref.listen<ScanLibraryState>(scanLibraryControllerProvider, (
       ScanLibraryState? previous,
       ScanLibraryState next,
     ) {
+      if (!context.mounted) {
+        return;
+      }
       if (!shouldShowLibraryScanCompletionToast(
         previousSilent: previous?.silent,
         previousRunning: previous?.running,
@@ -34,7 +44,7 @@ class LibraryScanShellFeedback extends ConsumerWidget {
         scanMode: next.scanMode,
         progress: next.progress,
         fromStartup: previous?.fromStartup ?? false,
-        imageSetCatalog: _isImageSetTarget(ref, targetLibraryId),
+        imageSetCatalog: isImageSetScanTarget(libraries, targetLibraryId),
       ));
     });
 
@@ -42,15 +52,10 @@ class LibraryScanShellFeedback extends ConsumerWidget {
   }
 }
 
-bool _isImageSetTarget(WidgetRef ref, String? targetLibraryId) {
-  if (targetLibraryId == null) {
-    return false;
-  }
-  final LibrariesState? libraries = ref
-      .read(librariesStateProvider)
-      .asData
-      ?.value;
-  if (libraries == null) {
+/// Whether [targetLibraryId] is an Image set library in the given snapshot.
+@visibleForTesting
+bool isImageSetScanTarget(LibrariesState? libraries, String? targetLibraryId) {
+  if (targetLibraryId == null || libraries == null) {
     return false;
   }
   for (final LocalLibrary library in libraries.libraries) {

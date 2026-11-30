@@ -154,10 +154,17 @@ class _ImageSetFilterSortBodyState
       );
 
   Future<void> _replace(ImageSetBrowsePreferences next) async {
-    await ref.read(imageSetBrowsePreferencesProvider.notifier).replace(next);
-    ref
-        .read(imageSetCatalogPageIndexProvider.notifier)
-        .setPage(widget.libraryId, 1);
+    final ImageSetBrowsePreferencesNotifier prefs = ref.read(
+      imageSetBrowsePreferencesProvider.notifier,
+    );
+    final ImageSetCatalogPageIndexNotifier pageIndex = ref.read(
+      imageSetCatalogPageIndexProvider.notifier,
+    );
+    await prefs.replace(next);
+    if (!mounted) {
+      return;
+    }
+    pageIndex.setPage(widget.libraryId, 1);
   }
 
   Future<void> _replaceFromFacets(ImageSetBrowsePreferences base) async {
@@ -178,13 +185,17 @@ class _ImageSetFilterSortBodyState
   }
 
   Future<void> _reset() async {
-    await ref.read(imageSetBrowsePreferencesProvider.notifier).reset();
-    ref
-        .read(imageSetCatalogPageIndexProvider.notifier)
-        .setPage(widget.libraryId, 1);
+    final ImageSetBrowsePreferencesNotifier prefs = ref.read(
+      imageSetBrowsePreferencesProvider.notifier,
+    );
+    final ImageSetCatalogPageIndexNotifier pageIndex = ref.read(
+      imageSetCatalogPageIndexProvider.notifier,
+    );
+    await prefs.reset();
     if (!mounted) {
       return;
     }
+    pageIndex.setPage(widget.libraryId, 1);
     setState(() => _syncFacetControllers(ImageSetBrowsePreferences.defaults));
   }
 
