@@ -10,6 +10,12 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
+/// Leading status icon size (M3 baseline).
+const double _kAlertLeadingIconSize = 24;
+
+/// Soft card corner for an in-flow banner (M3 medium–large shape).
+const double _kAlertCornerRadius = 16;
+
 class HomeLibraryAlertStack extends ConsumerWidget {
   const HomeLibraryAlertStack({super.key});
 
@@ -52,10 +58,16 @@ class _HomeLibraryAlertCard extends ConsumerWidget {
     final AppLocalizations l10n = context.l10n;
     final M3EThemeData theme = M3ETheme.of(context);
     final M3EColorScheme scheme = theme.colorScheme;
+    final M3ESpacing spacing = theme.spacing;
     final bool isError =
         alert.kind == HomeLibraryAlertKind.remoteUnreachable ||
         alert.kind == HomeLibraryAlertKind.syncFailed;
-    final Color accent = isError ? scheme.error : scheme.tertiary;
+    final Color containerColor = isError
+        ? scheme.errorContainer
+        : scheme.tertiaryContainer;
+    final Color onContainer = isError
+        ? scheme.onErrorContainer
+        : scheme.onTertiaryContainer;
     final IconData icon = switch (alert.kind) {
       HomeLibraryAlertKind.remoteUnreachable => Symbols.cloud_off,
       HomeLibraryAlertKind.syncFailed => Symbols.error,
@@ -82,73 +94,98 @@ class _HomeLibraryAlertCard extends ConsumerWidget {
         ),
     };
 
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: Color.alphaBlend(accent.withAlpha(18), scheme.surface),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: accent.withAlpha(120)),
-      ),
-      child: Padding(
-        padding: EdgeInsets.all(theme.spacing.md),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Icon(icon, color: accent, size: 20),
-            SizedBox(width: theme.spacing.sm),
-            Expanded(
-              child: Column(
+    return Semantics(
+      container: true,
+      liveRegion: isError,
+      child: Material(
+        color: containerColor,
+        borderRadius: BorderRadius.circular(_kAlertCornerRadius),
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(
+            spacing.lg,
+            spacing.lg,
+            spacing.lg,
+            spacing.md,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  Text(
-                    message,
-                    style: theme.typeScale.bodyMedium.copyWith(
-                      color: scheme.onSurface,
-                      height: 1.4,
+                  ExcludeSemantics(
+                    child: Icon(
+                      icon,
+                      color: onContainer,
+                      size: _kAlertLeadingIconSize,
                     ),
                   ),
-                  if (alert.lastErrorMessage case final String detail
-                      when detail.isNotEmpty &&
-                          alert.kind == HomeLibraryAlertKind.syncFailed)
-                    Padding(
-                      padding: EdgeInsets.only(top: theme.spacing.xs),
-                      child: Text(
-                        detail,
-                        style: theme.typeScale.labelSmall.copyWith(
-                          color: scheme.onSurfaceVariant,
+                  SizedBox(width: spacing.sm),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Text(
+                          message,
+                          style: theme.typeScale.bodyMedium.copyWith(
+                            color: onContainer,
+                            height: 1.4,
+                          ),
                         ),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                      ),
+                        if (alert.lastErrorMessage case final String detail
+                            when detail.isNotEmpty &&
+                                alert.kind == HomeLibraryAlertKind.syncFailed)
+                          Padding(
+                            padding: EdgeInsets.only(top: spacing.xs),
+                            child: Text(
+                              detail,
+                              style: theme.typeScale.labelSmall.copyWith(
+                                color: onContainer.withValues(alpha: 0.8),
+                              ),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                      ],
                     ),
-                  SizedBox(height: theme.spacing.sm),
-                  Wrap(
-                    spacing: theme.spacing.sm,
-                    runSpacing: theme.spacing.xs,
-                    children: <Widget>[
-                      M3EButton(
-                        onPressed: () {
-                          // ignore: discarded_futures
-                          _syncLibrary(context, ref);
-                        },
-                        style: M3EButtonStyle.filled,
-                        size: M3EButtonSize.sm,
-                        icon: const Icon(Symbols.document_scanner, size: 16),
-                        label: Text(l10n.homeScanLibrary),
-                      ),
-                      M3EButton(
-                        onPressed: () => ref
-                            .read(homeAlertDismissStoreProvider.notifier)
-                            .dismiss(alert),
-                        style: M3EButtonStyle.text,
-                        size: M3EButtonSize.sm,
-                        label: Text(l10n.homeAlertDismissLater),
-                      ),
-                    ],
                   ),
                 ],
               ),
-            ),
-          ],
+              // M3 spacing: clear gap between body and actions (space200≈16).
+              SizedBox(height: spacing.lg),
+              // Material Banner: dismissive left, confirming right; end-aligned.
+              Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: Wrap(
+                  spacing: spacing.sm,
+                  runSpacing: spacing.xs,
+                  alignment: WrapAlignment.end,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: <Widget>[
+                    M3EButton(
+                      onPressed: () => ref
+                          .read(homeAlertDismissStoreProvider.notifier)
+                          .dismiss(alert),
+                      style: M3EButtonStyle.text,
+                      size: M3EButtonSize.sm,
+                      label: Text(l10n.homeAlertDismissLater),
+                    ),
+                    M3EButton(
+                      onPressed: () {
+                        // ignore: discarded_futures
+                        _syncLibrary(context, ref);
+                      },
+                      // Tonal: recommended action without filled-button interrupt.
+                      style: M3EButtonStyle.tonal,
+                      size: M3EButtonSize.sm,
+                      icon: const Icon(Symbols.document_scanner),
+                      label: Text(l10n.homeScanLibrary),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

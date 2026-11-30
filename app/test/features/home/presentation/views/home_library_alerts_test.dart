@@ -49,4 +49,64 @@ void main() {
     expect(find.textContaining('Library A'), findsOneWidget);
     expect(find.textContaining('2'), findsWidgets);
   });
+
+  testWidgets('orders dismiss before confirm and uses tonal container', (
+    WidgetTester tester,
+  ) async {
+    final AssembledAppTheme theme = assembleAppTheme(Brightness.light);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          homeScanLibraryCommandProvider.overrideWithValue(
+            (context, libraryId) async {},
+          ),
+          homeLibraryAlertsStreamProvider.overrideWith(
+            (ref) => Stream<List<HomeLibraryAlert>>.value(
+              const <HomeLibraryAlert>[
+                HomeLibraryAlert(
+                  libraryId: 'lib-a',
+                  displayName: '本子',
+                  kind: HomeLibraryAlertKind.staleSync,
+                  staleDays: 9,
+                ),
+              ],
+            ),
+          ),
+        ],
+        child: M3ETheme(
+          data: theme.m3e,
+          child: MaterialApp(
+            locale: const Locale('zh'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            theme: theme.material,
+            home: const Scaffold(body: HomeLibraryAlertStack()),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final Finder later = find.text('稍后');
+    final Finder scan = find.text('扫描漫画库');
+    expect(later, findsOneWidget);
+    expect(scan, findsOneWidget);
+
+    final double laterX = tester.getTopLeft(later).dx;
+    final double scanX = tester.getTopLeft(scan).dx;
+    expect(laterX < scanX, isTrue);
+
+    final Iterable<Material> materials = tester.widgetList<Material>(
+      find.descendant(
+        of: find.byType(HomeLibraryAlertStack),
+        matching: find.byType(Material),
+      ),
+    );
+    expect(
+      materials.any(
+        (Material m) => m.color == theme.m3e.colorScheme.tertiaryContainer,
+      ),
+      isTrue,
+    );
+  });
 }
