@@ -32,19 +32,25 @@ class _HomePageState extends ConsumerState<HomePage> {
     libraryCount: 0,
   );
 
+  /// Cached before unmount: Riverpod 3 forbids WidgetRef in [dispose].
+  late final HomePageVisible _visibility;
+
   @override
   void initState() {
     super.initState();
+    _visibility = ref.read(homePageVisibleProvider.notifier);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
-        ref.read(homePageVisibleProvider.notifier).setVisible(true);
+        _visibility.setVisible(true);
       }
     });
   }
 
   @override
   void dispose() {
-    ref.read(homePageVisibleProvider.notifier).setVisible(false);
+    // Defer: Riverpod forbids mutating providers during dispose/unmount.
+    final HomePageVisible visibility = _visibility;
+    Future<void>.microtask(() => visibility.setVisible(false));
     super.dispose();
   }
 
