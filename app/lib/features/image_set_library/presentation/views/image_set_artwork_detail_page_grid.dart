@@ -7,7 +7,12 @@ import 'package:hentai_library/l10n/app_localizations.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
+/// Max cross-axis extent for Artwork page preview cells.
+const double kArtworkPageThumbMaxExtent = 120;
+
 /// Artwork 详情页面网格与多选拆分 / 移出动作条。
+///
+/// Builds a lazy [SliverGrid] so only viewport cells ensure preview thumbs.
 class ImageSetArtworkDetailPageGrid extends StatelessWidget {
   const ImageSetArtworkDetailPageGrid({
     super.key,
@@ -41,8 +46,8 @@ class ImageSetArtworkDetailPageGrid extends StatelessWidget {
       if (selectedPageIds.contains(id)) id,
   ];
 
-  @override
-  Widget build(BuildContext context) {
+  /// Header + selection chrome for [SliverToBoxAdapter].
+  Widget buildHeader() {
     final List<String> picked = _pagesInOrder;
     final bool canSplit =
         picked.isNotEmpty && picked.length < artwork.pageImageIds.length;
@@ -111,47 +116,71 @@ class ImageSetArtworkDetailPageGrid extends StatelessWidget {
             ),
         ],
         SizedBox(height: theme.spacing.sm),
-        Wrap(
-          key: const Key('artworkDetailPageGrid'),
-          spacing: theme.spacing.sm,
-          runSpacing: theme.spacing.sm,
-          children: <Widget>[
-            for (final String pageId in artwork.pageImageIds)
-              SizedBox(
-                width: 120,
-                child: GestureDetector(
-                  key: ValueKey<String>('artworkPageCell-$pageId'),
-                  behavior: HitTestBehavior.opaque,
-                  onTap: selecting ? () => onTogglePage(pageId) : null,
-                  child: Stack(
-                    children: <Widget>[
-                      AspectRatio(
-                        aspectRatio: 2 / 3,
-                        child: ImageSetLetterboxedPageImage(
-                          libraryId: libraryId,
-                          image: imageById[pageId],
-                        ),
-                      ),
-                      if (selecting)
-                        Positioned(
-                          top: theme.spacing.xs,
-                          left: theme.spacing.xs,
-                          child: Icon(
-                            selectedPageIds.contains(pageId)
-                                ? Symbols.check_circle
-                                : Symbols.radio_button_unchecked,
-                            key: const Key('artworkPageSelectMark'),
-                            color: selectedPageIds.contains(pageId)
-                                ? theme.colorScheme.primary
-                                : theme.colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-                    ],
+      ],
+    );
+  }
+
+  /// Lazy page preview grid as a sliver.
+  Widget buildPageSliver({
+    Key? key,
+    EdgeInsetsGeometry padding = EdgeInsets.zero,
+  }) {
+    final List<String> pageIds = artwork.pageImageIds;
+    return SliverPadding(
+      key: key ?? const Key('artworkDetailPageGrid'),
+      padding: padding,
+      sliver: SliverGrid(
+        gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+          maxCrossAxisExtent: kArtworkPageThumbMaxExtent,
+          childAspectRatio: 2 / 3,
+          crossAxisSpacing: theme.spacing.sm,
+          mainAxisSpacing: theme.spacing.sm,
+        ),
+        delegate: SliverChildBuilderDelegate((BuildContext context, int index) {
+          final String pageId = pageIds[index];
+          return GestureDetector(
+            key: ValueKey<String>('artworkPageCell-$pageId'),
+            behavior: HitTestBehavior.opaque,
+            onTap: selecting ? () => onTogglePage(pageId) : null,
+            child: Stack(
+              children: <Widget>[
+                Positioned.fill(
+                  child: ImageSetLetterboxedPageImage(
+                    libraryId: libraryId,
+                    image: imageById[pageId],
                   ),
                 ),
-              ),
-          ],
-        ),
+                if (selecting)
+                  Positioned(
+                    top: theme.spacing.xs,
+                    left: theme.spacing.xs,
+                    child: Icon(
+                      selectedPageIds.contains(pageId)
+                          ? Symbols.check_circle
+                          : Symbols.radio_button_unchecked,
+                      key: const Key('artworkPageSelectMark'),
+                      color: selectedPageIds.contains(pageId)
+                          ? theme.colorScheme.primary
+                          : theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+              ],
+            ),
+          );
+        }, childCount: pageIds.length),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // Fallback when embedded in a non-sliver parent (Lab hosts).
+    return CustomScrollView(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      slivers: <Widget>[
+        SliverToBoxAdapter(child: buildHeader()),
+        buildPageSliver(),
       ],
     );
   }

@@ -96,13 +96,23 @@ pub(crate) async fn sync_image_set_library(
     crate::revision::notify_committed();
 
     let cover_targets = super::cover::list_image_set_cover_targets(library_id).await?;
-    let thumbnail_total = crate::util::usize_to_i32(cover_targets.len());
+    let image_thumb_targets =
+        super::image_thumb::list_image_set_image_thumb_targets(library_id).await?;
+    let thumbnail_total =
+        crate::util::usize_to_i32(cover_targets.len().saturating_add(image_thumb_targets.len()));
     if !cover_targets.is_empty() {
         let jobs = cover_targets
             .into_iter()
             .map(|image_set_id| (library_id.to_string(), image_set_id))
             .collect();
         let _ = super::cover::enqueue_image_set_covers_low(jobs).await;
+    }
+    if !image_thumb_targets.is_empty() {
+        let jobs = image_thumb_targets
+            .into_iter()
+            .map(|image_set_image_id| (library_id.to_string(), image_set_image_id))
+            .collect();
+        let _ = super::image_thumb::enqueue_image_set_image_thumbs_low(jobs).await;
     }
 
     tracing::info!(

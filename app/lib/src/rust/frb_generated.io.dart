@@ -219,6 +219,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ImageSetImageDto dco_decode_box_autoadd_image_set_image_dto(dynamic raw);
 
   @protected
+  ImageSetImageThumbDto dco_decode_box_autoadd_image_set_image_thumb_dto(
+    dynamic raw,
+  );
+
+  @protected
   ImageSetSortOptionDto dco_decode_box_autoadd_image_set_sort_option_dto(
     dynamic raw,
   );
@@ -410,6 +415,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   ImageSetImageDto dco_decode_image_set_image_dto(dynamic raw);
+
+  @protected
+  ImageSetImageThumbDto dco_decode_image_set_image_thumb_dto(dynamic raw);
 
   @protected
   ImageSetIngestReportDto dco_decode_image_set_ingest_report_dto(dynamic raw);
@@ -750,6 +758,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   ImageSetCoverDto? dco_decode_opt_box_autoadd_image_set_cover_dto(dynamic raw);
+
+  @protected
+  ImageSetImageThumbDto? dco_decode_opt_box_autoadd_image_set_image_thumb_dto(
+    dynamic raw,
+  );
 
   @protected
   MatchTierDto? dco_decode_opt_box_autoadd_match_tier_dto(dynamic raw);
@@ -1296,6 +1309,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  ImageSetImageThumbDto sse_decode_box_autoadd_image_set_image_thumb_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   ImageSetSortOptionDto sse_decode_box_autoadd_image_set_sort_option_dto(
     SseDeserializer deserializer,
   );
@@ -1545,6 +1563,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   ImageSetImageDto sse_decode_image_set_image_dto(SseDeserializer deserializer);
+
+  @protected
+  ImageSetImageThumbDto sse_decode_image_set_image_thumb_dto(
+    SseDeserializer deserializer,
+  );
 
   @protected
   ImageSetIngestReportDto sse_decode_image_set_ingest_report_dto(
@@ -1955,6 +1978,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   ImageSetCoverDto? sse_decode_opt_box_autoadd_image_set_cover_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  ImageSetImageThumbDto? sse_decode_opt_box_autoadd_image_set_image_thumb_dto(
     SseDeserializer deserializer,
   );
 
@@ -2649,6 +2677,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_box_autoadd_image_set_image_thumb_dto(
+    ImageSetImageThumbDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_box_autoadd_image_set_sort_option_dto(
     ImageSetSortOptionDto self,
     SseSerializer serializer,
@@ -2957,6 +2991,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_image_set_image_dto(
     ImageSetImageDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_image_set_image_thumb_dto(
+    ImageSetImageThumbDto self,
     SseSerializer serializer,
   );
 
@@ -3479,6 +3519,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_opt_box_autoadd_image_set_cover_dto(
     ImageSetCoverDto? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_opt_box_autoadd_image_set_image_thumb_dto(
+    ImageSetImageThumbDto? self,
     SseSerializer serializer,
   );
 

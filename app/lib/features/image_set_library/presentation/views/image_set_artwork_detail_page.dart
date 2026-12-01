@@ -438,7 +438,7 @@ class _ImageSetArtworkDetailPageState
       onSaveLinks: _saveLinks,
       onFacetsChanged: _updateFacets,
     );
-    final Widget pages = ImageSetArtworkDetailPageGrid(
+    final ImageSetArtworkDetailPageGrid pages = ImageSetArtworkDetailPageGrid(
       l10n: l10n,
       theme: theme,
       libraryId: widget.libraryId,
@@ -483,28 +483,54 @@ class _ImageSetArtworkDetailPageState
               ),
               Expanded(
                 flex: 4,
-                child: SingleChildScrollView(
+                child: CustomScrollView(
                   key: const Key('artworkDetailRightColumn'),
-                  padding: padding,
-                  child: pages,
+                  slivers: <Widget>[
+                    SliverPadding(
+                      padding: padding,
+                      sliver: SliverToBoxAdapter(child: pages.buildHeader()),
+                    ),
+                    pages.buildPageSliver(
+                      padding: EdgeInsets.fromLTRB(
+                        horizontalInset,
+                        0,
+                        horizontalInset,
+                        theme.spacing.lg,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],
           );
         }
-        return SingleChildScrollView(
+        return CustomScrollView(
           key: const Key('artworkDetailSingleColumn'),
-          padding: padding,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              viewing,
-              SizedBox(height: theme.spacing.lg),
-              metadata,
-              SizedBox(height: theme.spacing.lg),
-              pages,
-            ],
-          ),
+          slivers: <Widget>[
+            SliverPadding(
+              padding: padding,
+              sliver: SliverToBoxAdapter(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    viewing,
+                    SizedBox(height: theme.spacing.lg),
+                    metadata,
+                    SizedBox(height: theme.spacing.lg),
+                    pages.buildHeader(),
+                  ],
+                ),
+              ),
+            ),
+            pages.buildPageSliver(
+              padding: EdgeInsets.fromLTRB(
+                horizontalInset,
+                0,
+                horizontalInset,
+                theme.spacing.lg,
+              ),
+            ),
+          ],
         );
       },
     );

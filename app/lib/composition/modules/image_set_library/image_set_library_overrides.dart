@@ -32,6 +32,7 @@ import 'package:hentai_library/features/image_set_library/infrastructure/reposit
 import 'package:hentai_library/features/image_set_library/infrastructure/repositories/image_set_repository_impl.dart';
 import 'package:hentai_library/features/image_set_library/presentation/providers/image_set_browse_providers.dart';
 import 'package:hentai_library/features/image_set_library/presentation/providers/image_set_cover_providers.dart';
+import 'package:hentai_library/features/image_set_library/presentation/providers/image_set_image_thumb_providers.dart';
 import 'package:hentai_library/features/image_set_library/presentation/providers/image_set_library_providers.dart';
 import 'package:hentai_library/features/image_set_library/presentation/providers/image_set_media_summary_providers.dart';
 import 'package:hentai_library/features/library_admin/public.dart';
@@ -167,6 +168,12 @@ List<Override> imageSetLibraryOverrides() {
     ),
     imageSetFindCoverQueryProvider.overrideWithValue(
       bindImageSetFindCover(repository),
+    ),
+    imageSetEnsureImageThumbQueryProvider.overrideWithValue(
+      bindImageSetEnsureImageThumb(repository),
+    ),
+    imageSetFindImageThumbQueryProvider.overrideWithValue(
+      bindImageSetFindImageThumb(repository),
     ),
     imageSetReaderEntryCommandProvider.overrideWith(
       (Ref ref) => (ImageSetReaderEntry entry) {

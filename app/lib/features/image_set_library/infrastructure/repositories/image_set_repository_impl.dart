@@ -183,6 +183,37 @@ class ImageSetRepositoryImpl implements ImageSetRepository {
   }, fallbackMessage: '生成图集封面失败');
 
   @override
+  Future<Uint8List?> findImageThumb(String imageSetImageId) =>
+      guardFrb(() async {
+        final rust.ImageSetImageThumbDto? row =
+            await rust.findImageSetImageThumbFrb(
+              imageSetImageId: imageSetImageId,
+            );
+        if (row == null) {
+          return null;
+        }
+        return Uint8List.fromList(row.thumbnail);
+      }, fallbackMessage: '读取图集预览失败');
+
+  @override
+  Future<Uint8List?> ensureImageThumb({
+    required String libraryId,
+    required String imageSetImageId,
+    required ThumbnailPriority priority,
+  }) => guardFrb(() async {
+    final rust.ImageSetImageThumbDto? row =
+        await rust.ensureImageSetImageThumbFrb(
+          libraryId: libraryId,
+          imageSetImageId: imageSetImageId,
+          priority: _mapCoverPriority(priority),
+        );
+    if (row == null) {
+      return null;
+    }
+    return Uint8List.fromList(row.thumbnail);
+  }, fallbackMessage: '生成图集预览失败');
+
+  @override
   Future<ImageSetLibraryGates> getLibraryGates(String libraryId) => guardFrb(
     () async => imageSetLibraryGatesFromFrb(
       await rust.getImageSetLibraryGatesFrb(libraryId: libraryId),

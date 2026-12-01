@@ -91,6 +91,17 @@ class _FakeRepository implements ImageSetRepository {
   }) => throw UnimplementedError();
 
   @override
+  Future<Uint8List?> findImageThumb(String imageSetImageId) =>
+      throw UnimplementedError();
+
+  @override
+  Future<Uint8List?> ensureImageThumb({
+    required String libraryId,
+    required String imageSetImageId,
+    required ThumbnailPriority priority,
+  }) => throw UnimplementedError();
+
+  @override
   Future<ImageSetLibraryGates> getLibraryGates(String libraryId) =>
       throw UnimplementedError();
 

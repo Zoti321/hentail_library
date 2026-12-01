@@ -17,7 +17,7 @@ import 'thumbnail.dart';
 part 'image_set.freezed.dart';
 
 // These functions are ignored because they are not marked as `pub`: `map_cover_event`, `map_cover_priority`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`
 
 Future<List<ImageSetDto>> listImageSetsFrb({required String libraryId}) =>
     RustLib.instance.api.crateApiImageSetListImageSetsFrb(libraryId: libraryId);
@@ -124,6 +124,23 @@ Future<ImageSetCoverDto?> ensureImageSetCoverFrb({
 
 Stream<ImageSetCoverEventDto> watchImageSetCoverEventsFrb() =>
     RustLib.instance.api.crateApiImageSetWatchImageSetCoverEventsFrb();
+
+/// Detail-grid preview JPEG (≤512); `None` when missing / still queued (non-critical).
+Future<ImageSetImageThumbDto?> findImageSetImageThumbFrb({
+  required String imageSetImageId,
+}) => RustLib.instance.api.crateApiImageSetFindImageSetImageThumbFrb(
+  imageSetImageId: imageSetImageId,
+);
+
+Future<ImageSetImageThumbDto?> ensureImageSetImageThumbFrb({
+  required String libraryId,
+  required String imageSetImageId,
+  required ThumbnailPriorityDto priority,
+}) => RustLib.instance.api.crateApiImageSetEnsureImageSetImageThumbFrb(
+  libraryId: libraryId,
+  imageSetImageId: imageSetImageId,
+  priority: priority,
+);
 
 Future<ImageSetLibraryGatesDto> getImageSetLibraryGatesFrb({
   required String libraryId,
@@ -441,6 +458,37 @@ class ImageSetImageDto {
           name == other.name &&
           width == other.width &&
           height == other.height;
+}
+
+class ImageSetImageThumbDto {
+  final String imageSetImageId;
+  final Uint8List thumbnail;
+  final PlatformInt64 sourceModifiedMs;
+  final PlatformInt64 sourceSize;
+
+  const ImageSetImageThumbDto({
+    required this.imageSetImageId,
+    required this.thumbnail,
+    required this.sourceModifiedMs,
+    required this.sourceSize,
+  });
+
+  @override
+  int get hashCode =>
+      imageSetImageId.hashCode ^
+      thumbnail.hashCode ^
+      sourceModifiedMs.hashCode ^
+      sourceSize.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ImageSetImageThumbDto &&
+          runtimeType == other.runtimeType &&
+          imageSetImageId == other.imageSetImageId &&
+          thumbnail == other.thumbnail &&
+          sourceModifiedMs == other.sourceModifiedMs &&
+          sourceSize == other.sourceSize;
 }
 
 class ImageSetLibraryGatesDto {

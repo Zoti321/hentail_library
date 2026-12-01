@@ -7,6 +7,7 @@ import 'package:hentai_library/features/image_set_library/domain/image_set_image
 import 'package:hentai_library/features/image_set_library/domain/image_set_named_facet_kind.dart';
 import 'package:hentai_library/features/image_set_library/presentation/providers/image_set_artwork_providers.dart';
 import 'package:hentai_library/features/image_set_library/presentation/providers/image_set_cover_providers.dart';
+import 'package:hentai_library/features/image_set_library/presentation/providers/image_set_image_thumb_providers.dart';
 import 'package:hentai_library/features/image_set_library/presentation/providers/image_set_facet_dictionary_providers.dart';
 import 'package:hentai_library/features/image_set_library/presentation/providers/image_set_library_providers.dart';
 import 'package:hentai_library/features/image_set_library/presentation/views/image_set_artwork_detail_page.dart';
@@ -94,6 +95,16 @@ List<Override> _overrides({
   ),
   imageSetFindCoverQueryProvider.overrideWithValue(
     (String imageSetId) async => Md3eImageSetBrowsePreviewData.png1x1,
+  ),
+  imageSetEnsureImageThumbQueryProvider.overrideWithValue(
+    ({
+      required String libraryId,
+      required String imageSetImageId,
+      required ThumbnailPriority priority,
+    }) async => Md3eImageSetBrowsePreviewData.png1x1,
+  ),
+  imageSetFindImageThumbQueryProvider.overrideWithValue(
+    (String imageSetImageId) async => Md3eImageSetBrowsePreviewData.png1x1,
   ),
   imageSetReaderEntryCommandProvider.overrideWithValue((_) {}),
 ];

@@ -1,8 +1,12 @@
 use hentai_core::{
     copy_images_into_image_set as core_copy_images,
     delete_image_set_images_on_disk as core_delete_images_on_disk,
-    ensure_image_set_cover as core_ensure_cover, fetch_image_sets_page as core_fetch_page,
-    find_image_set_cover as core_find_cover, get_image_set_facets as core_get_facets,
+    ensure_image_set_cover as core_ensure_cover,
+    ensure_image_set_image_thumb as core_ensure_image_thumb,
+    fetch_image_sets_page as core_fetch_page,
+    find_image_set_cover as core_find_cover,
+    find_image_set_image_thumb as core_find_image_thumb,
+    get_image_set_facets as core_get_facets,
     get_image_set_library_gates as core_get_gates, list_image_set_images as core_list_images,
     list_image_sets as core_list_sets,
     list_unclassified_resources as core_list_unclassified,
@@ -14,6 +18,7 @@ use hentai_core::{
     update_image_set_facets as core_update_facets, update_image_set_user_meta as core_update_meta,
     watch_image_set_cover_events as core_watch_cover_events, ImageSetCoverDto as CoreCover,
     ImageSetCoverEvent as CoreCoverEvent, ImageSetDto as CoreImageSet,
+    ImageSetImageThumbDto as CoreImageThumb,
     ImageSetFacetsDto as CoreFacets, ImageSetImageDto as CoreImageSetImage,
     ImageSetLibraryGatesDto as CoreGates, ImageSetReaderSessionDto as CoreImageSetReaderSession,
     ImageSetSortFieldDto as CoreSortField,
@@ -525,6 +530,50 @@ pub async fn watch_image_set_cover_events_frb(
     normalize_watch_result(
         core_watch_cover_events(|event| emit_or_closed(&sink, map_cover_event(event))).await,
     )
+}
+
+#[derive(Debug, Clone)]
+pub struct ImageSetImageThumbDto {
+    pub image_set_image_id: String,
+    pub thumbnail: Vec<u8>,
+    pub source_modified_ms: i64,
+    pub source_size: i64,
+}
+
+impl From<CoreImageThumb> for ImageSetImageThumbDto {
+    fn from(value: CoreImageThumb) -> Self {
+        Self {
+            image_set_image_id: value.image_set_image_id,
+            thumbnail: value.thumbnail,
+            source_modified_ms: value.source_modified_ms,
+            source_size: value.source_size,
+        }
+    }
+}
+
+/// Detail-grid preview JPEG (≤512); `None` when missing / still queued (non-critical).
+pub async fn find_image_set_image_thumb_frb(
+    image_set_image_id: String,
+) -> Result<Option<ImageSetImageThumbDto>, HentaiErrorDto> {
+    core_find_image_thumb(&image_set_image_id)
+        .await
+        .map(|opt| opt.map(ImageSetImageThumbDto::from))
+        .map_err(HentaiErrorDto::from)
+}
+
+pub async fn ensure_image_set_image_thumb_frb(
+    library_id: String,
+    image_set_image_id: String,
+    priority: ThumbnailPriorityDto,
+) -> Result<Option<ImageSetImageThumbDto>, HentaiErrorDto> {
+    core_ensure_image_thumb(
+        &library_id,
+        &image_set_image_id,
+        map_cover_priority(priority),
+    )
+    .await
+    .map(|opt| opt.map(ImageSetImageThumbDto::from))
+    .map_err(HentaiErrorDto::from)
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

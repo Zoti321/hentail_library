@@ -58,6 +58,16 @@ abstract interface class ImageSetRepository {
     required ThumbnailPriority priority,
   });
 
+  /// Detail-grid preview JPEG (≤512); null when missing.
+  Future<Uint8List?> findImageThumb(String imageSetImageId);
+
+  /// Ensure detail-grid preview; may return null while queued (non-critical).
+  Future<Uint8List?> ensureImageThumb({
+    required String libraryId,
+    required String imageSetImageId,
+    required ThumbnailPriority priority,
+  });
+
   Future<ImageSetLibraryGates> getLibraryGates(String libraryId);
 
   Future<void> setResourceMutation(String libraryId, {required bool enabled});

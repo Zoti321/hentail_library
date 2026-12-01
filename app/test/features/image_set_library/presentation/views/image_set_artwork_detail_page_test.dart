@@ -12,6 +12,7 @@ import 'package:hentai_library/features/image_set_library/domain/image_set_named
 import 'package:hentai_library/features/image_set_library/domain/image_set_reader_entry.dart';
 import 'package:hentai_library/features/image_set_library/presentation/providers/image_set_artwork_providers.dart';
 import 'package:hentai_library/features/image_set_library/presentation/providers/image_set_cover_providers.dart';
+import 'package:hentai_library/features/image_set_library/presentation/providers/image_set_image_thumb_providers.dart';
 import 'package:hentai_library/features/image_set_library/presentation/providers/image_set_facet_dictionary_providers.dart';
 import 'package:hentai_library/features/image_set_library/presentation/providers/image_set_library_providers.dart';
 import 'package:hentai_library/design-system/design_system.dart';
@@ -231,6 +232,16 @@ List<Override> _overrides(
   imageSetFindCoverQueryProvider.overrideWithValue(
     (String imageSetId) async => _png1x1,
   ),
+  imageSetEnsureImageThumbQueryProvider.overrideWithValue(
+    ({
+      required String libraryId,
+      required String imageSetImageId,
+      required ThumbnailPriority priority,
+    }) async => _png1x1,
+  ),
+  imageSetFindImageThumbQueryProvider.overrideWithValue(
+    (String imageSetImageId) async => _png1x1,
+  ),
   imageSetReaderEntryCommandProvider.overrideWithValue(
     (ImageSetReaderEntry _) {},
   ),
@@ -280,7 +291,11 @@ void main() {
 
     expect(find.byKey(const Key('artworkDetailSingleColumn')), findsOneWidget);
     expect(find.byKey(const Key('artworkDetailRightColumn')), findsNothing);
-    expect(find.byKey(const Key('artworkDetailPageGrid')), findsOneWidget);
+    // Page grid sits below viewing/metadata; may be offstage in a short viewport.
+    expect(
+      find.byKey(const Key('artworkDetailPageGrid'), skipOffstage: false),
+      findsOneWidget,
+    );
   });
 
   testWidgets('title save writes trimmed title through Artwork port', (

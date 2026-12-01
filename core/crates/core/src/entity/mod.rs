@@ -20,6 +20,7 @@ pub mod comic_tags;
 pub mod comic_thumbnails;
 pub mod comics;
 pub mod image_set_content_fingerprints;
+pub mod image_set_image_thumbnails;
 pub mod image_set_images;
 pub mod image_set_ingest_sessions;
 pub mod image_set_thumbnails;
@@ -59,6 +60,7 @@ pub mod prelude {
     pub use super::comic_thumbnails::Entity as ComicThumbnails;
     pub use super::comics::Entity as Comics;
     pub use super::image_set_content_fingerprints::Entity as ImageSetContentFingerprints;
+    pub use super::image_set_image_thumbnails::Entity as ImageSetImageThumbnails;
     pub use super::image_set_images::Entity as ImageSetImages;
     pub use super::image_set_thumbnails::Entity as ImageSetThumbnails;
     pub use super::image_sets::Entity as ImageSets;

@@ -27,4 +27,4 @@ Comic and Series catalog covers persist pre-scaled JPEG (long edge ≤512) in SQ
 ### Negative
 
 - Additional SQLite BLOB storage per Image set; workspace first-image changes require regenerate.
-- Gallery / Read are still not thumbnail-cached (out of scope for this decision).
+- Gallery / Read were out of scope here; detail-grid image preview thumbs are ADR-0080 (Read stays on page-bytes).

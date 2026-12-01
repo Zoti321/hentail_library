@@ -158,3 +158,4 @@ Accepted | Superseded by ADR-000N | Deprecated
 | [0077](./0077-named-facet-rename-merge-and-remote-root-remapping.md) | Named facet rename/merge and Remote root remapping | Accepted |
 | [0078](./0078-series-scan-sources-remain-name-only.md) | Series scan sources remain name-only | Accepted; clarifies ADR-0007 Series scan-source contract |
 | [0079](./0079-image-set-artwork-and-archive-ingest.md) | Image set Artwork catalog and archive ingest | Accepted; supersedes ADR-0064 workspace / exclude / submission; extends ADR-0072 |
+| [0080](./0080-image-set-image-preview-thumbnail.md) | Image set image preview thumbnail | Accepted; extends ADR-0067; Read fidelity unchanged (ADR-0060/0065) |

@@ -14,6 +14,7 @@ mod discovery;
 mod fingerprint;
 mod dto;
 mod gates;
+mod image_thumb;
 mod ingest;
 pub mod ids;
 mod meta;
@@ -50,6 +51,12 @@ pub use cover::{
     enqueue_image_set_covers_low, ensure_image_set_cover, find_image_set_cover,
     invalidate_image_set_cover, list_image_set_cover_targets, store_image_set_cover,
     watch_image_set_cover_events, ImageSetCoverDto, ImageSetCoverEvent,
+};
+pub use image_thumb::{
+    enqueue_image_set_image_thumbs_low, ensure_image_set_image_thumb, find_image_set_image_thumb,
+    image_set_image_thumb_needs_generation, invalidate_image_set_image_thumb,
+    list_image_set_image_thumb_targets, rekey_image_set_image_thumbs, store_image_set_image_thumb,
+    ImageSetImageThumbDto,
 };
 pub use dto::{
     ImageSetAuthorGroupDto, ImageSetCatalogItemDto, ImageSetDto, ImageSetFacetFilterDto,

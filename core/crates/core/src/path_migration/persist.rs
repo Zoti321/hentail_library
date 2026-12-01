@@ -278,6 +278,7 @@ async fn apply_image_set_rekey<C: ConnectionTrait>(
     let image_id_map =
         reinsert_image_set_images(db, &prior_images, to, from_rel, to_rel).await?;
     rekey_image_set_thumbnail(db, from_id, to_id, &image_id_map).await?;
+    crate::image_set::rekey_image_set_image_thumbs(db, &image_id_map).await?;
 
     for table in IMAGE_SET_CHILD_TABLES {
         rekey_image_set_child_table(db, table, from_id, to_id).await?;
