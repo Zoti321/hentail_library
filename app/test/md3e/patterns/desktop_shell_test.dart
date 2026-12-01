@@ -99,7 +99,7 @@ void main() {
   });
 
   testWidgets(
-    'expanded content overlaps rail trailing edge to close ClipRRect seam',
+    'expanded content overlaps rail by leading radius to close ClipRRect cusp',
     (WidgetTester tester) async {
       await tester.binding.setSurfaceSize(const Size(1024, 768));
       addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -109,6 +109,17 @@ void main() {
         home: DesktopShell(width: 1024, height: 768, initialRailExtended: true),
       );
       await tester.pumpAndSettle();
+
+      expect(
+        DesktopShellMetrics.contentRailSeamOverlap,
+        DesktopShellMetrics.paneCornerRadius,
+      );
+      expect(
+        M3ETheme.of(tester.element(find.byType(DesktopShell)))
+            .navigationRailTheme
+            .containerRadius,
+        0,
+      );
 
       final Rect railRect = tester.getRect(
         find.byType(ExpressiveNavigationRail),

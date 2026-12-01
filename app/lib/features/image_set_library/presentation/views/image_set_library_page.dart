@@ -102,8 +102,10 @@ class _ImageSetLibraryPageState extends ConsumerState<ImageSetLibraryPage> {
         prefsAsync.asData?.value.hasActiveFilters ?? false;
     final int pageSize = prefsAsync.asData?.value.pageSize ?? kDefaultPageSize;
 
+    // Opaque canvas (same as LibraryPage): transparent Material + FadeThrough
+    // makes the shell leading-radius cusp flash during image-set entry.
     return Material(
-      type: MaterialType.transparency,
+      color: labBrowseCanvasColor(theme.colorScheme),
       child: Padding(
         padding: EdgeInsets.symmetric(vertical: theme.spacing.lg),
         child: Column(

@@ -6,9 +6,11 @@ abstract final class DesktopShellMetrics {
 
   /// Logical px the content card paints under the rail trailing edge.
   ///
-  /// Covers the intermittent hairline where [ClipRRect] anti-aliasing meets a
-  /// fractional rail width (spring expand/collapse or subpixel layout).
-  static const double contentRailSeamOverlap = 1;
+  /// Must be ≥ [paneCornerRadius]: the content card's leading [ClipRRect]
+  /// punches a quarter-circle cusp against the square rail. A 1px nudge only
+  /// hides AA hairlines; tucking the full radius under opaque rail pixels
+  /// closes the visible notch (worse on transparent pages / FadeThrough).
+  static const double contentRailSeamOverlap = paneCornerRadius;
 
   /// Content card: rounded on the leading edge only (rail side).
   static BorderRadius contentCardLeadingRadius([

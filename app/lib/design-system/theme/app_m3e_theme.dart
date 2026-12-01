@@ -68,6 +68,8 @@ M3EThemeData applyShellNavRailOverrides(
       narrowCollapsedWidth: 80,
       expandedMinWidth: 256,
       expandedMaxWidth: 256,
+      // Keep square: a rounded rail + content leading radius recreates the cusp.
+      containerRadius: 0,
       containerColor: colors.surfaceContainerLow,
       topSpace: 8,
       destinationTopPadding: 24,
