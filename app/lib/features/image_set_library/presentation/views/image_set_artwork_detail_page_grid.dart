@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:hentai_library/design-system/design_system.dart';
 import 'package:hentai_library/features/image_set_library/domain/image_set_artwork.dart';
 import 'package:hentai_library/features/image_set_library/domain/image_set_image.dart';
-import 'package:hentai_library/features/image_set_library/presentation/views/image_set_image_tile.dart';
+import 'package:hentai_library/features/image_set_library/presentation/views/image_set_letterboxed_page_image.dart';
 import 'package:hentai_library/l10n/app_localizations.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_symbols_icons/symbols.dart';
@@ -127,16 +127,10 @@ class ImageSetArtworkDetailPageGrid extends StatelessWidget {
                     children: <Widget>[
                       AspectRatio(
                         aspectRatio: 2 / 3,
-                        child: imageById[pageId] == null
-                            ? ColoredBox(
-                                color:
-                                    theme.colorScheme.surfaceContainerHighest,
-                              )
-                            : ImageSetImageTile(
-                                libraryId: libraryId,
-                                image: imageById[pageId]!,
-                                compactWidth: 120,
-                              ),
+                        child: ImageSetLetterboxedPageImage(
+                          libraryId: libraryId,
+                          image: imageById[pageId],
+                        ),
                       ),
                       if (selecting)
                         Positioned(

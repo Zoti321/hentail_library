@@ -498,9 +498,9 @@ class _ImageSetDetailPageState extends ConsumerState<ImageSetDetailPage> {
                     selected: _selecting
                         ? _selectedIds.contains(artwork.artworkId)
                         : null,
-                    onRead: _selecting
+                    onTap: _selecting
                         ? () => _toggleSelect(artwork.artworkId)
-                        : () => _readArtwork(artwork),
+                        : () => _editArtwork(artwork),
                     onLongPress: _selecting
                         ? () => _toggleSelect(artwork.artworkId)
                         : () => _showArtworkSheet(artwork),

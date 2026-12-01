@@ -11,7 +11,7 @@ import 'package:hentai_library/features/image_set_library/presentation/providers
 import 'package:hentai_library/features/image_set_library/presentation/providers/image_set_library_providers.dart';
 import 'package:hentai_library/features/image_set_library/presentation/views/image_set_artwork_detail_metadata.dart';
 import 'package:hentai_library/features/image_set_library/presentation/views/image_set_artwork_detail_page_grid.dart';
-import 'package:hentai_library/features/image_set_library/presentation/views/image_set_image_tile.dart';
+import 'package:hentai_library/features/image_set_library/presentation/views/image_set_letterboxed_page_image.dart';
 import 'package:hentai_library/l10n/app_localizations.dart';
 import 'package:hentai_library/shared/application/errors/error_message.dart';
 import 'package:hentai_library/shared/presentation/providers/app_navigator_provider.dart';
@@ -525,9 +525,11 @@ class _ImageSetArtworkDetailPageState
           constraints: const BoxConstraints(maxWidth: 320),
           child: AspectRatio(
             aspectRatio: 2 / 3,
-            child: cover == null
-                ? ColoredBox(color: theme.colorScheme.surfaceContainerHighest)
-                : ImageSetImageTile(libraryId: widget.libraryId, image: cover),
+            child: ImageSetLetterboxedPageImage(
+              libraryId: widget.libraryId,
+              image: cover,
+              variant: ComicCoverPlaceholderVariant.detail,
+            ),
           ),
         ),
         SizedBox(height: theme.spacing.md),

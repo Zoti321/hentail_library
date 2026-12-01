@@ -505,7 +505,7 @@ void main() {
   });
 
   testWidgets(
-    'tapping an artwork reads only that artwork with its title scope',
+    'tapping an artwork opens artwork detail for that artwork',
     (WidgetTester tester) async {
       final _Probe probe = _Probe();
       await _pumpDetail(
@@ -521,8 +521,8 @@ void main() {
       await tester.tap(find.byKey(const ValueKey<String>('w1')));
       await tester.pump();
 
-      expect(probe.entries.single.artworkId, 'w1');
-      expect(probe.entries.single.imageSetImageId, 'i1');
+      expect(probe.entries, isEmpty);
+      expect(probe.editedArtworks.single, 'img-1/a/w1');
     },
   );
 
@@ -718,22 +718,24 @@ void main() {
     expect(probe.entries, isEmpty);
   });
 
-  testWidgets('multi-select: exit clears selection and restores reading', (
-    WidgetTester tester,
-  ) async {
-    final _Probe probe = _Probe();
-    await pumpTwoWorks(tester, probe);
-    await tester.tap(find.byKey(const ValueKey<String>('w1')));
-    await tester.pump();
+  testWidgets(
+    'multi-select: exit clears selection and restores open-detail tap',
+    (WidgetTester tester) async {
+      final _Probe probe = _Probe();
+      await pumpTwoWorks(tester, probe);
+      await tester.tap(find.byKey(const ValueKey<String>('w1')));
+      await tester.pump();
 
-    await tester.tap(find.byIcon(Symbols.close));
-    await tester.pumpAndSettle();
-    expect(find.byType(M3ECheckbox), findsNothing);
+      await tester.tap(find.byIcon(Symbols.close));
+      await tester.pumpAndSettle();
+      expect(find.byType(M3ECheckbox), findsNothing);
 
-    await tester.tap(find.byKey(const ValueKey<String>('w1')));
-    await tester.pump();
-    expect(probe.entries.single.artworkId, 'w1');
-  });
+      await tester.tap(find.byKey(const ValueKey<String>('w1')));
+      await tester.pump();
+      expect(probe.entries, isEmpty);
+      expect(probe.editedArtworks.single, 'img-1/a/w1');
+    },
+  );
 
   testWidgets('batch trash moves all selected after confirm', (
     WidgetTester tester,
