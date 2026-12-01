@@ -99,7 +99,7 @@ void main() {
   });
 
   testWidgets(
-    'expanded content overlaps rail by leading radius to close ClipRRect cusp',
+    'expanded content must not cover rail labels (hairline overlap only)',
     (WidgetTester tester) async {
       await tester.binding.setSurfaceSize(const Size(1024, 768));
       addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -110,29 +110,26 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(
-        DesktopShellMetrics.contentRailSeamOverlap,
-        DesktopShellMetrics.paneCornerRadius,
-      );
-      expect(
-        M3ETheme.of(tester.element(find.byType(DesktopShell)))
-            .navigationRailTheme
-            .containerRadius,
-        0,
-      );
-
       final Rect railRect = tester.getRect(
         find.byType(ExpressiveNavigationRail),
       );
       final Rect contentRect = tester.getRect(find.byType(DesktopTitleBar));
       final double overlap = railRect.right - contentRect.left;
 
+      // User regression: radius-sized tuck painted content over extended labels.
+      expect(overlap, lessThanOrEqualTo(1.0));
       expect(overlap, DesktopShellMetrics.contentRailSeamOverlap);
+      expect(
+        M3ETheme.of(tester.element(find.byType(DesktopShell)))
+            .navigationRailTheme
+            .containerRadius,
+        0,
+      );
     },
   );
 
   testWidgets(
-    'expanded rail at expanded breakpoint keeps seam overlap without overflow',
+    'expanded rail at expanded breakpoint keeps hairline seam without overflow',
     (WidgetTester tester) async {
       await tester.binding.setSurfaceSize(const Size(848, 768));
       addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -149,10 +146,9 @@ void main() {
         find.byType(ExpressiveNavigationRail),
       );
       final Rect contentRect = tester.getRect(find.byType(DesktopTitleBar));
-      expect(
-        railRect.right - contentRect.left,
-        DesktopShellMetrics.contentRailSeamOverlap,
-      );
+      final double overlap = railRect.right - contentRect.left;
+      expect(overlap, lessThanOrEqualTo(1.0));
+      expect(overlap, DesktopShellMetrics.contentRailSeamOverlap);
     },
   );
 

@@ -693,6 +693,12 @@ class _ExpandedNavigation extends StatelessWidget {
           child: Stack(
             clipBehavior: Clip.none,
             children: <Widget>[
+              // Opaque rail tone under the content leading ClipRRect cusp so
+              // the quarter-circle composites against chrome—not a transparent
+              // layer fringe—without covering rail labels.
+              Positioned.fill(
+                child: ColoredBox(color: surfaces.navigationRailBackground),
+              ),
               Positioned(
                 left: -DesktopShellMetrics.contentRailSeamOverlap,
                 top: 0,

@@ -6,11 +6,11 @@ abstract final class DesktopShellMetrics {
 
   /// Logical px the content card paints under the rail trailing edge.
   ///
-  /// Must be ≥ [paneCornerRadius]: the content card's leading [ClipRRect]
-  /// punches a quarter-circle cusp against the square rail. A 1px nudge only
-  /// hides AA hairlines; tucking the full radius under opaque rail pixels
-  /// closes the visible notch (worse on transparent pages / FadeThrough).
-  static const double contentRailSeamOverlap = paneCornerRadius;
+  /// Hairline only: larger values paint the content card over extended rail
+  /// labels. The leading-radius cusp is filled by a rail-colored underlay in
+  /// the content stack, not by tucking the full [paneCornerRadius] under the
+  /// rail.
+  static const double contentRailSeamOverlap = 1;
 
   /// Content card: rounded on the leading edge only (rail side).
   static BorderRadius contentCardLeadingRadius([
