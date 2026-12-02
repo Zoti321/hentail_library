@@ -85,6 +85,22 @@ void main() {
     expect(rows.single.hint, HomeLibraryRowHint.none);
   });
 
+  test('includeImageSet=false 时过滤图集库行', () {
+    final List<HomeLibraryDashboardRow> rows = buildHomeLibraryDashboardRows(
+      libraries: <LocalLibrary>[
+        _library(id: 'comic', name: '漫画'),
+        _library(id: 'img', catalogKind: 'image_set', name: '图集'),
+      ],
+      stats: const <HomeLibraryStat>[],
+      now: _now,
+      includeImageSet: false,
+    );
+
+    expect(rows, hasLength(1));
+    expect(rows.single.libraryId, 'comic');
+    expect(rows.single.catalogKind, HomeLibraryCatalogKind.comic);
+  });
+
   test('远程库标记为 remote', () {
     final List<HomeLibraryDashboardRow> rows = buildHomeLibraryDashboardRows(
       libraries: <LocalLibrary>[_library(id: 'r', kind: 'remote')],

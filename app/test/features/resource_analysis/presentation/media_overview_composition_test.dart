@@ -153,7 +153,7 @@ Future<void> _pump(
 
 void main() {
   testWidgets(
-    'Media overview composes analysis, writeback, unclassified, and trash blocks',
+    'Media overview composes analysis, writeback, and comic trash; Image set blocks gated off',
     (WidgetTester tester) async {
       await _pump(
         tester,
@@ -186,19 +186,8 @@ void main() {
         scrollable: find.byType(Scrollable).first,
       );
 
-      await tester.scrollUntilVisible(
-        find.text(l10n.mediaUnclassifiedSection),
-        400,
-        scrollable: find.byType(Scrollable).first,
-      );
-      expect(find.byType(UnclassifiedMediaSummary), findsOneWidget);
-      expect(
-        find.descendant(
-          of: find.byType(UnclassifiedMediaSummary),
-          matching: find.text('5'),
-        ),
-        findsOneWidget,
-      );
+      expect(find.byType(UnclassifiedMediaSummary), findsNothing);
+      expect(find.text(l10n.mediaUnclassifiedSection), findsNothing);
 
       await tester.scrollUntilVisible(
         find.byType(ComicTrashMediaSummary),
@@ -214,19 +203,8 @@ void main() {
         findsOneWidget,
       );
 
-      await tester.scrollUntilVisible(
-        find.text(l10n.mediaImageSetTrashSection),
-        400,
-        scrollable: find.byType(Scrollable).first,
-      );
-      expect(find.byType(ImageSetTrashMediaSummary), findsOneWidget);
-      expect(
-        find.descendant(
-          of: find.byType(ImageSetTrashMediaSummary),
-          matching: find.text('4'),
-        ),
-        findsOneWidget,
-      );
+      expect(find.byType(ImageSetTrashMediaSummary), findsNothing);
+      expect(find.text(l10n.mediaImageSetTrashSection), findsNothing);
 
       await tester.pumpWidget(const SizedBox.shrink());
     },

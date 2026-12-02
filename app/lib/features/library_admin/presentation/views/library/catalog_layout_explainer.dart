@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hentai_library/l10n/app_localizations.dart';
+import 'package:hentai_library/shared/application/product_ui_flags.dart';
 import 'package:hentai_library/shared/ui/l10n/app_localizations_x.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 
@@ -45,6 +46,8 @@ class CatalogLayoutExplainer extends StatelessWidget {
       exampleBody: l10n.libraryCreateLayoutWizardImageSetExample,
     );
 
+    final bool showImageSet = kImageSetLibraryUiEnabled || !comicFocused;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
@@ -53,8 +56,10 @@ class CatalogLayoutExplainer extends StatelessWidget {
         // Focused kind first so the create target is above the fold.
         if (comicFocused) ...<Widget>[
           comicSection,
-          const SizedBox(height: 16),
-          imageSetSection,
+          if (showImageSet) ...<Widget>[
+            const SizedBox(height: 16),
+            imageSetSection,
+          ],
         ] else ...<Widget>[
           imageSetSection,
           const SizedBox(height: 16),

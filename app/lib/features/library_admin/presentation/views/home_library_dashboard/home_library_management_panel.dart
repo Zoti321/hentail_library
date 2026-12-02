@@ -15,6 +15,7 @@ import 'package:hentai_library/features/library_admin/domain/metadata_refresh_ty
 import 'package:hentai_library/features/library_admin/domain/sync_library_types.dart';
 import 'package:hentai_library/features/library_admin/domain/local_library.dart';
 import 'package:hentai_library/features/home/public/home_library_stat.dart';
+import 'package:hentai_library/shared/application/product_ui_flags.dart';
 import 'package:hentai_library/shared/ui/patterns/home/home_library_dashboard_models.dart';
 import 'package:hentai_library/shared/ui/widgets/feedback/app_snackbar.dart';
 import 'package:hentai_library/features/library_admin/presentation/feedback/metadata_refresh_toasts.dart';
@@ -60,6 +61,7 @@ class HomeLibraryManagementPanel extends HookConsumerWidget {
       scanRunning: sync.running,
       scanTargetLibraryId: sync.targetLibraryId,
       metadataRefreshLibraryId: refreshingLibraryId,
+      includeImageSet: kImageSetLibraryUiEnabled,
     );
 
     final Map<String, LocalLibrary> libraryById = <String, LocalLibrary>{
@@ -67,9 +69,14 @@ class HomeLibraryManagementPanel extends HookConsumerWidget {
     };
 
     void handleReorder(int oldIndex, int newIndex) {
-      final List<LocalLibrary> next = _pinnedFirst(
-        applyHomeLibraryListReorder(ordered, oldIndex, newIndex),
-      );
+      final List<LocalLibrary> reordered = kImageSetLibraryUiEnabled
+          ? applyHomeLibraryListReorder(ordered, oldIndex, newIndex)
+          : applyHomeLibraryListReorderKeepingImageSets(
+              ordered,
+              oldIndex,
+              newIndex,
+            );
+      final List<LocalLibrary> next = _pinnedFirst(reordered);
       if (_sameLibraryIds(ordered, next)) {
         return;
       }
@@ -95,8 +102,9 @@ class HomeLibraryManagementPanel extends HookConsumerWidget {
           unawaited(management.openLibrary(context, libraryId)),
       onLibraryAction: handleAction,
       onAddLocalLibrary: () => unawaited(management.addLocalLibrary(context)),
-      onAddImageSetLibrary: () =>
-          unawaited(management.addImageSetLibrary(context)),
+      onAddImageSetLibrary: kImageSetLibraryUiEnabled
+          ? () => unawaited(management.addImageSetLibrary(context))
+          : null,
       onAddRemoteLibrary: () => unawaited(management.addRemoteLibrary(context)),
       onLibrariesReorder: handleReorder,
     );

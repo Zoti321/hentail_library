@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hentai_library/shared/ui/patterns/home/home_library_dashboard_models.dart';
-import 'package:hentai_library/features/library_admin/presentation/views/home_library_dashboard/patterns/home_library_management_section.dart';
 import 'package:hentai_library/design-system/design_system.dart';
+import 'package:hentai_library/features/library_admin/domain/library_sync_state.dart';
+import 'package:hentai_library/features/library_admin/presentation/views/home_library_dashboard/patterns/home_library_management_section.dart';
+import 'package:hentai_library/features/library_admin/public/providers/library_admin_state_providers.dart';
+import 'package:hentai_library/shared/ui/patterns/home/home_library_dashboard_models.dart';
+import 'package:riverpod/misc.dart' show Override;
 
 import '../../../../../support/pump_app.dart';
 
@@ -27,15 +30,31 @@ Future<void> _pumpSection(
   WidgetTester tester, {
   ValueChanged<String>? onLibraryOpen,
   void Function(int oldIndex, int newIndex)? onLibrariesReorder,
+  VoidCallback? onAddLocalLibrary,
+  VoidCallback? onAddImageSetLibrary,
+  VoidCallback? onAddRemoteLibrary,
 }) {
+  const LibrarySyncState idleSync = (
+    running: false,
+    cancelled: false,
+    targetLibraryId: null,
+    error: null,
+    progress: null,
+  );
   return pumpApp(
     tester,
+    overrides: <Override>[
+      librarySyncStateProvider.overrideWithValue(idleSync),
+    ],
     home: Scaffold(
       body: SingleChildScrollView(
         child: HomeLibraryManagementSection(
           libraries: _rows,
           onLibraryOpen: onLibraryOpen,
           onLibrariesReorder: onLibrariesReorder,
+          onAddLocalLibrary: onAddLocalLibrary,
+          onAddImageSetLibrary: onAddImageSetLibrary,
+          onAddRemoteLibrary: onAddRemoteLibrary,
         ),
       ),
     ),
@@ -149,6 +168,23 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(calls, isEmpty);
+    });
+
+    testWidgets('未传 onAddImageSetLibrary 时添加菜单不含图集库项', (
+      WidgetTester tester,
+    ) async {
+      await _pumpSection(
+        tester,
+        onAddLocalLibrary: () {},
+        onAddRemoteLibrary: () {},
+      );
+
+      await tester.tap(find.text('新建漫画库'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('添加本地库'), findsOneWidget);
+      expect(find.text('添加图集库'), findsNothing);
+      expect(find.text('添加远程库'), findsOneWidget);
     });
   });
 }

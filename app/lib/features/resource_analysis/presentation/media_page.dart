@@ -10,6 +10,7 @@ import 'package:hentai_library/features/library_admin/public/providers.dart';
 import 'package:hentai_library/features/resource_metadata/public/contracts.dart';
 import 'package:hentai_library/features/resource_metadata/public/providers.dart';
 import 'package:hentai_library/features/resource_metadata/public/widgets.dart';
+import 'package:hentai_library/shared/application/product_ui_flags.dart';
 import 'package:hentai_library/shared/ui/l10n/app_localizations_x.dart';
 import 'package:hentai_library/shared/ui/layout/app_shell_navigation.dart';
 import 'package:hentai_library/shared/ui/navigation/pop_or_go_home.dart';
@@ -136,11 +137,15 @@ class _MediaPageState extends ConsumerState<MediaPage>
                   SizedBox(height: theme.spacing.xl + theme.spacing.sm),
                   const _LibraryWritingSettings(),
                   SizedBox(height: theme.spacing.xl + theme.spacing.sm),
-                  const UnclassifiedMediaSummary(),
-                  SizedBox(height: theme.spacing.xl + theme.spacing.sm),
+                  if (kImageSetLibraryUiEnabled) ...<Widget>[
+                    const UnclassifiedMediaSummary(),
+                    SizedBox(height: theme.spacing.xl + theme.spacing.sm),
+                  ],
                   const ComicTrashMediaSummary(),
-                  SizedBox(height: theme.spacing.xl + theme.spacing.sm),
-                  const ImageSetTrashMediaSummary(),
+                  if (kImageSetLibraryUiEnabled) ...<Widget>[
+                    SizedBox(height: theme.spacing.xl + theme.spacing.sm),
+                    const ImageSetTrashMediaSummary(),
+                  ],
                 ]),
               ),
             ),

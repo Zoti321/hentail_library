@@ -22,6 +22,7 @@ import 'package:hentai_library/shared/ui/shell/app_shell_slot.dart';
 import 'package:hentai_library/shared/ui/navigation/app_navigator_context.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:hentai_library/features/home/public/providers/home_library_stats_stream.dart';
+import 'package:hentai_library/shared/application/product_ui_flags.dart';
 
 List<Widget> libraryAdminShellFeedbackBelowTitleBar() {
   return const <Widget>[
@@ -59,6 +60,7 @@ AppShellNavigationSlot buildLibraryAdminAppShellNavigationSlot(
     scanRunning: sync.running,
     scanTargetLibraryId: sync.targetLibraryId,
     metadataRefreshLibraryId: metadataRefreshLibraryId,
+    includeImageSet: kImageSetLibraryUiEnabled,
   );
   final M3EColorScheme scheme = M3ETheme.of(context).colorScheme;
 

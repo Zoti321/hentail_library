@@ -19,11 +19,13 @@ import 'package:hentai_library/features/reader/public.dart';
 import 'package:hentai_library/features/library_admin/public.dart';
 import 'package:hentai_library/features/reading_history/public.dart';
 import 'package:hentai_library/shared/application/navigation/app_routes.dart';
+import 'package:hentai_library/shared/application/product_ui_flags.dart';
 import 'package:hentai_library/features/bootstrap/presentation/views/application_shell.dart';
 import 'package:hentai_library/features/bootstrap/presentation/views/routing/shared_content_routes.dart';
 import 'package:hentai_library/features/comic_trash/public.dart';
 import 'package:hentai_library/features/comic_collection/public.dart';
 import 'package:hentai_library/shared/presentation/providers/browse_library_scope_providers.dart';
+import 'package:hentai_library/shared/ui/navigation/app_navigator_context.dart';
 import 'package:hentai_library/shared/ui/navigation/app_root_navigator_key.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:hentai_library/features/resource_analysis/public/widgets.dart';
@@ -47,6 +49,10 @@ List<Widget> _settingsSections(
 
 String? _librariesRedirect(BuildContext context, GoRouterState state) {
   return AppRoutes.legacyRedirectPath(state.uri.path);
+}
+
+String? _imageSetUiRedirect(BuildContext context, GoRouterState state) {
+  return kImageSetLibraryUiEnabled ? null : AppRoutes.home;
 }
 
 final GoRouter appRouter = GoRouter(
@@ -100,6 +106,7 @@ final GoRouter appRouter = GoRouter(
                 GoRoute(
                   path: '${AppRoutes.imageSetSegment}/:imageSetId',
                   name: AppRoutes.imageSetDetailName,
+                  redirect: _imageSetUiRedirect,
                   pageBuilder: (BuildContext context, GoRouterState state) {
                     final String libraryId =
                         state.pathParameters['libraryId'] ?? '';
@@ -118,6 +125,7 @@ final GoRouter appRouter = GoRouter(
                     GoRoute(
                       path: '${AppRoutes.imageSetArtworkSegment}/:artworkId',
                       name: AppRoutes.imageSetArtworkDetailName,
+                      redirect: _imageSetUiRedirect,
                       pageBuilder: (BuildContext context, GoRouterState state) {
                         final String libraryId =
                             state.pathParameters['libraryId'] ?? '';
@@ -140,6 +148,7 @@ final GoRouter appRouter = GoRouter(
                     GoRoute(
                       path: AppRoutes.imageSetReaderSegment,
                       name: AppRoutes.imageSetReaderName,
+                      redirect: _imageSetUiRedirect,
                       pageBuilder: (BuildContext context, GoRouterState state) {
                         final String libraryId =
                             state.pathParameters['libraryId'] ?? '';
@@ -227,7 +236,13 @@ class LibraryBrowsePage extends HookConsumerWidget {
         .findById(libraryId);
     final bool imageSet = library != null && isImageSetLibrary(library);
 
+    final bool imageSetUiBlocked =
+        imageSet && !kImageSetLibraryUiEnabled;
+
     useEffect(() {
+      if (imageSetUiBlocked) {
+        return null;
+      }
       final String? scopedId = libraryId.isEmpty || imageSet ? null : libraryId;
       // 先抓住 notifier：dispose 后不能再用 ref。
       final BrowseLibraryId scope = ref.read(browseLibraryIdProvider.notifier);
@@ -235,8 +250,25 @@ class LibraryBrowsePage extends HookConsumerWidget {
       final _LibraryScopeClaim claim = _LibraryScopeClaim();
       unawaited(Future<void>.microtask(() => claim.claim(scope, scopedId)));
       return () => Future<void>.microtask(() => claim.release(scope));
-    }, <Object?>[libraryId, imageSet]);
+    }, <Object?>[libraryId, imageSet, imageSetUiBlocked]);
 
+    useEffect(() {
+      if (!imageSetUiBlocked) {
+        return null;
+      }
+      unawaited(
+        Future<void>.microtask(() {
+          if (context.mounted) {
+            appNavigatorOf(context).goHome();
+          }
+        }),
+      );
+      return null;
+    }, <Object?>[imageSetUiBlocked]);
+
+    if (imageSetUiBlocked) {
+      return const SizedBox.shrink();
+    }
     if (library != null && imageSet) {
       return ImageSetLibraryPage(
         libraryId: library.libraryId,

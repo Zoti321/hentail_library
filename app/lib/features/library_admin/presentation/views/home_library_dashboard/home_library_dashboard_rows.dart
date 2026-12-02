@@ -4,6 +4,9 @@ import 'package:hentai_library/features/library_admin/domain/local_library.dart'
 import 'package:hentai_library/shared/ui/patterns/home/home_library_dashboard_models.dart';
 
 /// 库 → 首页仪表盘行映射（生产面板与 shell 适配器共用）。
+///
+/// When [includeImageSet] is false, Image set libraries are omitted from the
+/// returned rows (data remains; UI entry is paused).
 List<HomeLibraryDashboardRow> buildHomeLibraryDashboardRows({
   required List<LocalLibrary> libraries,
   required List<HomeLibraryStat> stats,
@@ -11,11 +14,16 @@ List<HomeLibraryDashboardRow> buildHomeLibraryDashboardRows({
   bool scanRunning = false,
   String? scanTargetLibraryId,
   String? metadataRefreshLibraryId,
+  bool includeImageSet = true,
 }) {
   final Map<String, HomeLibraryStat> statsById = <String, HomeLibraryStat>{
     for (final HomeLibraryStat stat in stats) stat.libraryId: stat,
   };
   return libraries
+      .where(
+        (LocalLibrary library) =>
+            includeImageSet || !isImageSetLibrary(library),
+      )
       .map((LocalLibrary library) {
         final HomeLibraryStat? stat = statsById[library.libraryId];
         final bool imageSet = isImageSetLibrary(library);

@@ -155,11 +155,11 @@ class _AddLibraryMenuButton extends StatelessWidget {
           enabled: onAddLocalLibrary != null,
           onPressed: onAddLocalLibrary,
         ),
-        M3EMenuEntry(
-          label: l10n.sidebarAddImageSetLibrary,
-          enabled: onAddImageSetLibrary != null,
-          onPressed: onAddImageSetLibrary,
-        ),
+        if (onAddImageSetLibrary != null)
+          M3EMenuEntry(
+            label: l10n.sidebarAddImageSetLibrary,
+            onPressed: onAddImageSetLibrary,
+          ),
         M3EMenuEntry(
           label: l10n.sidebarAddRemoteLibrary,
           enabled: onAddRemoteLibrary != null,

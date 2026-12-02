@@ -7,23 +7,23 @@ import 'package:material_3_expressive/material_3_expressive.dart';
 import '../../../../../support/pump_localized_app.dart';
 
 void main() {
-  testWidgets('comic focus marks Comic library as selected and lists both kinds', (
-    WidgetTester tester,
-  ) async {
-    await pumpLocalizedApp(
-      tester,
-      home: const Scaffold(
-        body: SingleChildScrollView(
-          child: CatalogLayoutExplainer(focus: CatalogLayoutFocus.comic),
+  testWidgets(
+    'comic focus marks Comic library as selected; Image set section gated off',
+    (WidgetTester tester) async {
+      await pumpLocalizedApp(
+        tester,
+        home: const Scaffold(
+          body: SingleChildScrollView(
+            child: CatalogLayoutExplainer(focus: CatalogLayoutFocus.comic),
+          ),
         ),
-      ),
-    );
+      );
 
-    expect(find.text('Comic library'), findsOneWidget);
-    expect(find.text('Image set library'), findsOneWidget);
-    expect(find.text('本次创建'), findsOneWidget);
-    expect(find.textContaining('Unclassified resource'), findsWidgets);
-  });
+      expect(find.text('Comic library'), findsOneWidget);
+      expect(find.text('Image set library'), findsNothing);
+      expect(find.text('本次创建'), findsOneWidget);
+    },
+  );
 
   testWidgets('image set focus lists Image set library before Comic library', (
     WidgetTester tester,
