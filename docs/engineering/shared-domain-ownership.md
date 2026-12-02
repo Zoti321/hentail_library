@@ -2,6 +2,8 @@
 
 Follow ADR-0035/0041/0042/0045/0048/0049/0051/0052. New business types belong to their producer feature. Consumer count alone does not justify moving a type to shared. Entity placement is enforced by `app/test/architecture/*_entity_ownership_test.dart`, module edges by `module_boundary_test.dart` and gate import contracts. Cross-feature call shape: [cross-feature-collaboration.md](cross-feature-collaboration.md). Sync/reader/metadata write paths: [rust-write-semantics.md](rust-write-semantics.md).
 
+**Ownership ≠ Distillation.** Feature ownership and Shared Kernel placement answer “who owns this type and how may others import it.” Distillation (Catalog Core / Read Core / Supporting / Generic) answers investment priority and product distinctiveness. Shared Kernel is shared language, not a third Core Domain. Map: [domain-distillation.md](domain-distillation.md).
+
 ## Owners
 
 | Feature | Owns |

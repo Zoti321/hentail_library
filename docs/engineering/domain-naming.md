@@ -1,6 +1,17 @@
 # Domain naming
 
-Authority: [GLOSSARY](../../GLOSSARY.md) nouns and the types under `features/*/domain/` and `shared/domain/`. This guide only fixes naming templates and Reader disambiguation (ADR-0038/0050/0061). Layout and dependency direction live in architecture/gate tests — see [cross-feature-collaboration.md](cross-feature-collaboration.md).
+Authority: [GLOSSARY](../../GLOSSARY.md) nouns and the types under `features/*/domain/` and `shared/domain/`. This guide only fixes naming templates and Reader disambiguation (ADR-0038/0050/0061). Layout and dependency direction live in architecture/gate tests — see [cross-feature-collaboration.md](cross-feature-collaboration.md). Distillation tiers: [domain-distillation.md](domain-distillation.md).
+
+## Core Domain vs `core/` packages
+
+**Core Domain** means Catalog Core or Read Core (product distinctiveness). It is not a directory name.
+
+| Path | Use that name for |
+|------|-------------------|
+| Rust `core/` | Cargo workspace / FRB implementation |
+| Dart `app/lib/core/` | Product-independent pure Dart utilities (Generic tier, ADR-0052) |
+
+When discussing Distillation, say Catalog Core, Read Core, Supporting, or Generic — not “the core package.”
 
 ## Templates
 

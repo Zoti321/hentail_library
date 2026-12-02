@@ -4,6 +4,8 @@
 
 Accepted（2026-11-12）。补充 ADR-0051，修订 ADR-0003、0004 的 Dart 日志落点与 ADR-0044 的 UI 文案归属说明；不修改既有跨 feature 禁止边、public-only、无环或 Provider 覆盖规则。
 
+> **Naming note（non-normative）**：Dart `app/lib/core/` is a Generic Distillation package (product-independent utilities), not the DDD Core Domain. See [domain-distillation.md](../engineering/domain-distillation.md).
+
 ## Context
 
 `app/lib/core` 原来同时包含通用算法、产品路由、异常、Flutter 配置与系统操作。日志初始化甚至反向引用基础设施，界面又直接创建文件导出实现。目录名与依赖方向不一致，单看直接 import 或信任第三方包名也无法证明内层独立。

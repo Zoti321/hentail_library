@@ -10,6 +10,21 @@ _Avoid_: development Library, release Library, database environment.
 **Application layer**: Optional pure Dart use-case orchestration in `features/*/application/`. It is unrelated to on-disk application data. ADR-0033/0051.
 _Avoid_: application data directory, presentation/FRB logic in application.
 
+**Domain Vision Statement**: The short product purpose that names what this software must get right: a trustworthy multi-Library catalog of Comics and Image sets, and reading those works with Page image fidelity in a unified Read session. Full wording and map: [domain-distillation.md](docs/engineering/domain-distillation.md).
+_Avoid_: treating README feature lists or package trees as the vision statement.
+
+**Core Domain**: The distinctive model worth deep investment. This product has two co-equal cores — **Catalog Core** (Library catalog truth: identity, sync, Path migration, trash→purge, membership) and **Read Core** (Read session and Page image fidelity). Neither outranks the other. Map: [domain-distillation.md](docs/engineering/domain-distillation.md).
+_Avoid_: calling Rust `core/`, Dart `app/lib/core/`, or the Catalog Shared Kernel “the Core Domain”.
+
+**Supporting subdomain**: Product capability that enables Catalog or Read but is not itself the distinctive model (for example browse shell, Home assembly, facet dictionaries, history/stats, metadata backup or writeback analysis).
+_Avoid_: elevating Supporting work above Core invariants.
+
+**Generic subdomain**: Commodity capability with no product-distinctive rules (for example app settings host wiring, bootstrap routing, pure-Dart utilities under `app/lib/core/`, design-system UI kit). Prefer thin wraps over inventing domain language.
+_Avoid_: growing product invariants inside Generic packages; calling Generic packages Core Domain because the path contains `core`.
+
+**Distillation**: Separating Core Domain from Supporting and Generic subdomains so investment and review follow product distinctiveness. Distillation tier is not module ownership or Shared Kernel membership. Guide: [domain-distillation.md](docs/engineering/domain-distillation.md).
+_Avoid_: using Distillation as a reason to mass-move packages; conflating Distillation with Clean Architecture layers.
+
 **Feature public API**: Exported contracts, observable state and UI capabilities consumed by other modules, with concrete dependencies bound by the host. ADR-0034/0051.
 _Avoid_: cross-feature deep imports, shared code importing feature public APIs.
 

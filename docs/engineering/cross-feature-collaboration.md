@@ -1,6 +1,6 @@
 # Cross-feature collaboration
 
-Authority for layers, public barrels, forbidden edges and acyclicity: ADR-0034/0039/0050/0051 plus `app/test/architecture/` and `app/test/gate/` (especially `public_interface_test.dart`, `module_boundary_test.dart`, `clean_architecture_dependency_test.dart`, `domain_event_rules_test.dart`, `project_layout_test.dart`). This guide only resolves placement ambiguity and product-seam gotchas. Ownership: [shared-domain-ownership.md](shared-domain-ownership.md). Naming: [domain-naming.md](domain-naming.md).
+Authority for layers, public barrels, forbidden edges and acyclicity: ADR-0034/0039/0050/0051 plus `app/test/architecture/` and `app/test/gate/` (especially `public_interface_test.dart`, `module_boundary_test.dart`, `clean_architecture_dependency_test.dart`, `domain_event_rules_test.dart`, `project_layout_test.dart`). This guide only resolves placement ambiguity and product-seam gotchas. Ownership: [shared-domain-ownership.md](shared-domain-ownership.md). Naming: [domain-naming.md](domain-naming.md). Distillation: [domain-distillation.md](domain-distillation.md).
 
 ## Layout and adapters
 
@@ -16,7 +16,7 @@ Keep business adapters with their feature owner (`infrastructure/repositories|ma
 | PackageInfo | Infrastructure; installed-version query returns the version string via a shared FutureProvider |
 | url_launcher | Infrastructure; owner command bound by composition; disposed widgets show no delayed feedback |
 
-`core/` is product-independent pure Dart (no Flutter, Riverpod, `dart:io`, FRB or plugins). Shared placement rules: [shared-domain-ownership.md](shared-domain-ownership.md). Design-system entry: [design-system.md](design-system.md).
+Dart `app/lib/core/` is product-independent pure Dart (no Flutter, Riverpod, `dart:io`, FRB or plugins) and sits in the Generic Distillation tier — not the DDD Core Domain ([domain-naming.md](domain-naming.md), [domain-distillation.md](domain-distillation.md)). Shared placement rules: [shared-domain-ownership.md](shared-domain-ownership.md). Design-system entry: [design-system.md](design-system.md).
 
 ## Public surfaces and capabilities
 
