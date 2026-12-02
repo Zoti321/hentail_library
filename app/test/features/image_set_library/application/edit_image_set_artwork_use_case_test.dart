@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hentai_library/features/image_set_library/application/edit_image_set_artwork_use_case.dart';
 import 'package:hentai_library/features/image_set_library/domain/image_set_artwork.dart';
+import 'package:hentai_library/features/image_set_library/domain/image_set_artwork_metadata_form.dart';
 import 'package:hentai_library/shared/domain/events/events.dart';
 
 void main() {
@@ -51,6 +52,53 @@ void main() {
       throwsStateError,
     );
     expect(events.events, isEmpty);
+  });
+
+  test('applyMetadataForm writes only changed fields from entity diff', () async {
+    final _Port port = _Port();
+    final _Events events = _Events();
+    final EditImageSetArtworkUseCase useCase = EditImageSetArtworkUseCase(
+      port,
+      events,
+    );
+    const ImageSetArtwork original = ImageSetArtwork(
+      artworkId: 'w',
+      title: '旧',
+      pageImageIds: <String>['p1'],
+      links: <String>['https://a.example'],
+    );
+    const ImageSetArtworkFacets facets = ImageSetArtworkFacets(
+      tags: <String>['t'],
+    );
+
+    final ImageSetArtworkMetadataApplyResult unchanged = await useCase
+        .applyMetadataForm(
+          libraryId: 'l',
+          original: original,
+          currentFacets: facets,
+          form: ImageSetArtworkMetadataForm.fromArtwork(original, facets),
+        );
+    expect(unchanged, isA<ImageSetArtworkMetadataApplySucceeded>());
+    expect(
+      (unchanged as ImageSetArtworkMetadataApplySucceeded).persisted,
+      isFalse,
+    );
+    expect(port.calls, isEmpty);
+
+    final ImageSetArtworkMetadataApplyResult changed = await useCase
+        .applyMetadataForm(
+          libraryId: 'l',
+          original: original,
+          currentFacets: facets,
+          form: ImageSetArtworkMetadataForm(
+            title: '新',
+            links: const <String>['https://a.example'],
+            facets: facets,
+          ),
+        );
+    expect(changed, isA<ImageSetArtworkMetadataApplySucceeded>());
+    expect(port.calls, <String>['title:新']);
+    expect(events.events, hasLength(1));
   });
 }
 

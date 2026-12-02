@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hentai_library/design-system/design_system.dart';
 import 'package:hentai_library/features/image_set_library/application/edit_image_set_artwork_use_case.dart';
+import 'package:hentai_library/features/image_set_library/domain/artwork_link_specification.dart';
 import 'package:hentai_library/features/image_set_library/domain/image_set_artwork.dart';
+import 'package:hentai_library/features/image_set_library/domain/image_set_artwork_metadata_form.dart';
 import 'package:hentai_library/features/image_set_library/domain/image_set_named_facet_kind.dart';
 import 'package:hentai_library/features/image_set_library/presentation/providers/image_set_artwork_providers.dart';
 import 'package:hentai_library/features/image_set_library/presentation/views/image_set_facet_multi_select_field.dart';
@@ -38,18 +40,19 @@ class ImageSetArtworkMetadataEditFormState
     implements MetadataEditSaveActions {
   late final TextEditingController _titleCtrl;
   late final TextEditingController _linkCtrl;
-  late List<String> _links;
-  late ImageSetArtworkFacets _facets;
+  late ImageSetArtworkMetadataForm _form;
   String? _linkError;
   bool _saving = false;
 
   @override
   void initState() {
     super.initState();
-    _titleCtrl = TextEditingController(text: widget.artwork.title);
+    _form = ImageSetArtworkMetadataForm.fromArtwork(
+      widget.artwork,
+      widget.initialFacets,
+    );
+    _titleCtrl = TextEditingController(text: _form.title);
     _linkCtrl = TextEditingController();
-    _links = List<String>.of(widget.artwork.links);
-    _facets = widget.initialFacets;
   }
 
   @override
@@ -59,30 +62,20 @@ class ImageSetArtworkMetadataEditFormState
     super.dispose();
   }
 
-  bool get _titleDirty {
-    final String title = _titleCtrl.text.trim();
-    return title.isNotEmpty && title != widget.artwork.title;
-  }
+  ImageSetArtworkMetadataForm get _draftForm => _form.copyWith(
+    title: _titleCtrl.text,
+  );
 
-  bool get _linksDirty => !_sameList(_links, widget.artwork.links);
-
-  bool get _facetsDirty =>
-      !_sameList(_facets.tags, widget.initialFacets.tags) ||
-      !_sameList(_facets.parodies, widget.initialFacets.parodies) ||
-      !_sameList(_facets.characters, widget.initialFacets.characters);
-
-  bool get _dirty => _titleDirty || _linksDirty || _facetsDirty;
-
-  static bool _sameList(List<String> a, List<String> b) {
-    if (a.length != b.length) {
+  bool get _canSave {
+    final ImageSetArtworkMetadataForm draft = _draftForm;
+    if (!draft.validate().isValid) {
       return false;
     }
-    for (int i = 0; i < a.length; i++) {
-      if (a[i] != b[i]) {
-        return false;
-      }
-    }
-    return true;
+    return widget.artwork.metadataDiffAgainst(
+          draft,
+          currentFacets: widget.initialFacets,
+        )
+        is ImageSetArtworkMetadataDraftChanges;
   }
 
   @override
@@ -90,49 +83,38 @@ class ImageSetArtworkMetadataEditFormState
 
   Future<void> _save() async {
     final AppLocalizations l10n = context.l10n;
-    final String title = _titleCtrl.text.trim();
-    if (_saving || title.isEmpty) {
+    if (_saving) {
+      return;
+    }
+    final ImageSetArtworkMetadataForm draft = _draftForm;
+    final ImageSetArtworkMetadataFormValidation validation = draft.validate();
+    if (!validation.isValid) {
       setState(() {});
       return;
     }
-    if (!_dirty) {
-      if (Navigator.canPop(context)) {
-        Navigator.of(context).pop();
-      }
-      return;
-    }
+
     setState(() => _saving = true);
     try {
-      final EditImageSetArtworkUseCase edit = ref.read(
-        imageSetEditArtworkProvider,
-      );
-      if (_titleDirty) {
-        await edit.updateTitle(
-          libraryId: widget.libraryId,
-          artworkId: widget.artwork.artworkId,
-          title: title,
-        );
-      }
-      if (_linksDirty) {
-        await edit.updateLinks(
-          libraryId: widget.libraryId,
-          artworkId: widget.artwork.artworkId,
-          urls: List<String>.of(_links),
-        );
-      }
-      if (_facetsDirty) {
-        await edit.updateFacets(
-          libraryId: widget.libraryId,
-          artworkId: widget.artwork.artworkId,
-          facets: _facets,
-        );
-      }
+      final ImageSetArtworkMetadataApplyResult result = await ref
+          .read(imageSetEditArtworkProvider)
+          .applyMetadataForm(
+            libraryId: widget.libraryId,
+            original: widget.artwork,
+            currentFacets: widget.initialFacets,
+            form: draft,
+          );
       if (!mounted) {
         return;
       }
-      showSuccessSnackbar(context, l10n.artworkDetailSaved);
-      if (Navigator.canPop(context)) {
-        Navigator.of(context).pop();
+      switch (result) {
+        case ImageSetArtworkMetadataApplyInvalid():
+          setState(() {});
+          return;
+        case ImageSetArtworkMetadataApplySucceeded():
+          showSuccessSnackbar(context, l10n.artworkDetailSaved);
+          if (Navigator.canPop(context)) {
+            Navigator.of(context).pop();
+          }
       }
     } catch (err) {
       if (mounted) {
@@ -147,38 +129,41 @@ class ImageSetArtworkMetadataEditFormState
 
   void _addLink() {
     final AppLocalizations l10n = context.l10n;
-    final String url = _linkCtrl.text.trim();
-    if (url.isEmpty) {
-      return;
-    }
-    final String? error = !ArtworkLinkRules.isValidUrl(url)
-        ? l10n.artworkDetailLinkInvalid
-        : _links.length >= ArtworkLinkRules.maxLinks
-        ? l10n.artworkDetailLinkLimit
-        : null;
+    final (:form, :error) = _form.tryAddLink(_linkCtrl.text);
     if (error != null) {
-      setState(() => _linkError = error);
+      setState(() {
+        _linkError = switch (error) {
+          ArtworkLinkIssue.empty => null,
+          ArtworkLinkIssue.invalidUrl => l10n.artworkDetailLinkInvalid,
+          ArtworkLinkIssue.limitReached => l10n.artworkDetailLinkLimit,
+        };
+      });
       return;
     }
     setState(() {
-      _links = <String>[..._links, url];
+      _form = form;
       _linkCtrl.clear();
       _linkError = null;
     });
   }
 
   void _moveLink(int index, int delta) {
-    final List<String> next = List<String>.of(_links);
+    final List<String> next = List<String>.of(_form.links);
     final String item = next.removeAt(index);
     next.insert(index + delta, item);
-    setState(() => _links = next);
+    setState(() => _form = _form.copyWith(links: next));
   }
 
   void _removeLink(int index) {
-    setState(() => _links = List<String>.of(_links)..removeAt(index));
+    setState(
+      () => _form = _form.copyWith(
+        links: List<String>.of(_form.links)..removeAt(index),
+      ),
+    );
   }
 
-  void _setFacets(ImageSetArtworkFacets next) => setState(() => _facets = next);
+  void _setFacets(ImageSetArtworkFacets next) =>
+      setState(() => _form = _form.copyWith(facets: next));
 
   @override
   Widget build(BuildContext context) {
@@ -186,7 +171,9 @@ class ImageSetArtworkMetadataEditFormState
     final M3EThemeData theme = M3ETheme.of(context);
     final WindowSizeClass sizeClass = windowSizeClassOf(context);
     final double gap = MetadataEditFormMetrics.sectionGap(sizeClass);
-    final bool linkLimitReached = _links.length >= ArtworkLinkRules.maxLinks;
+    final bool linkLimitReached = !ArtworkLinkSpecification.canAcceptAnother(
+      _form.links.length,
+    );
 
     final Widget body = ListView(
       padding: EdgeInsets.zero,
@@ -232,20 +219,20 @@ class ImageSetArtworkMetadataEditFormState
           ],
         ),
         SizedBox(height: theme.spacing.sm),
-        if (_links.isEmpty)
+        if (_form.links.isEmpty)
           Text(
             l10n.artworkDetailLinksEmpty,
             style: theme.typeScale.bodyMedium.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
             ),
           ),
-        for (int i = 0; i < _links.length; i++)
+        for (int i = 0; i < _form.links.length; i++)
           Row(
             key: ValueKey<String>('artworkLinkRow-$i'),
             children: <Widget>[
               Expanded(
                 child: Text(
-                  _links[i],
+                  _form.links[i],
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -258,7 +245,9 @@ class ImageSetArtworkMetadataEditFormState
               _linkAction(
                 tooltip: l10n.artworkDetailMoveDown,
                 icon: Symbols.arrow_downward,
-                onPressed: i < _links.length - 1 ? () => _moveLink(i, 1) : null,
+                onPressed: i < _form.links.length - 1
+                    ? () => _moveLink(i, 1)
+                    : null,
               ),
               _linkAction(
                 tooltip: l10n.artworkDetailRemoveLink,
@@ -288,7 +277,7 @@ class ImageSetArtworkMetadataEditFormState
       title: l10n.artworkMetadataEditTitle,
       presentation: widget.presentation,
       saving: _saving,
-      saveEnabled: _dirty && _titleCtrl.text.trim().isNotEmpty,
+      saveEnabled: _canSave,
       onCancel: () {
         if (Navigator.canPop(context)) {
           Navigator.of(context).pop();
@@ -300,10 +289,11 @@ class ImageSetArtworkMetadataEditFormState
   }
 
   Widget _facetField(ImageSetNamedFacetKind kind, String label) {
+    final ImageSetArtworkFacets facets = _form.facets;
     final List<String> selected = switch (kind) {
-      ImageSetNamedFacetKind.tag => _facets.tags,
-      ImageSetNamedFacetKind.parody => _facets.parodies,
-      ImageSetNamedFacetKind.character => _facets.characters,
+      ImageSetNamedFacetKind.tag => facets.tags,
+      ImageSetNamedFacetKind.parody => facets.parodies,
+      ImageSetNamedFacetKind.character => facets.characters,
       ImageSetNamedFacetKind.author => const <String>[],
     };
     return Padding(
@@ -317,18 +307,18 @@ class ImageSetArtworkMetadataEditFormState
           if (selected.contains(name)) {
             return;
           }
-          _setFacets(_withFacet(_facets, kind, <String>[...selected, name]));
+          _setFacets(_withFacet(facets, kind, <String>[...selected, name]));
         },
         onRemove: (String name) => _setFacets(
           _withFacet(
-            _facets,
+            facets,
             kind,
             selected.where((String s) => s != name).toList(),
           ),
         ),
         onClearAll: selected.isEmpty
             ? null
-            : () => _setFacets(_withFacet(_facets, kind, const <String>[])),
+            : () => _setFacets(_withFacet(facets, kind, const <String>[])),
       ),
     );
   }

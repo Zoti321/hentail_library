@@ -1,4 +1,9 @@
-/// Artwork inside an Image set, as listed by Core (non-trashed pages only, page order).
+import 'package:hentai_library/features/image_set_library/domain/image_set_artwork_metadata_form.dart';
+
+/// Artwork 投影（ADR-0079）：Core 列出的非回收页与外链。
+///
+/// 元数据草稿编辑态在 [ImageSetArtworkMetadataForm]；
+/// 应用/差异在本实体（[metadataDiffAgainst]）。Facet 由调用方传入当前投影。
 class ImageSetArtwork {
   const ImageSetArtwork({
     required this.artworkId,
@@ -14,6 +19,34 @@ class ImageSetArtwork {
 
   /// Cover = first non-trashed page (ADR-0079; Core guarantees non-empty).
   String get coverImageId => pageImageIds.first;
+
+  /// 相对本实体与当前 facets 的同步差异。
+  ImageSetArtworkMetadataDraftDiff metadataDiffAgainst(
+    ImageSetArtworkMetadataForm draft, {
+    required ImageSetArtworkFacets currentFacets,
+  }) {
+    final ImageSetArtworkMetadataForm ready = draft.normalized;
+    final ImageSetArtworkMetadataFormValidation validation = ready.validate();
+    if (!validation.isValid) {
+      return ImageSetArtworkMetadataDraftInvalid(validation);
+    }
+
+    final String? titlePatch = ready.title != title ? ready.title : null;
+    final List<String>? linksPatch = !_sameOrderedStrings(ready.links, links)
+        ? ready.links
+        : null;
+    final ImageSetArtworkFacets? facetsPatch =
+        !_sameFacets(ready.facets, currentFacets) ? ready.facets : null;
+
+    if (titlePatch == null && linksPatch == null && facetsPatch == null) {
+      return const ImageSetArtworkMetadataDraftUnchanged();
+    }
+    return ImageSetArtworkMetadataDraftChanges(
+      title: titlePatch,
+      links: linksPatch,
+      facets: facetsPatch,
+    );
+  }
 }
 
 /// Image set 回收站区域的一行：Artwork 整体回收，或其中有被回收的页（ADR-0079 §10）。
@@ -50,16 +83,22 @@ class ImageSetArtworkFacets {
   final List<String> characters;
 }
 
-/// Artwork 外链上限与 URL 格式规则（ADR-0079 §5；Core 同步校验）。
-abstract final class ArtworkLinkRules {
-  static const int maxLinks = 50;
-
-  static bool isValidUrl(String raw) {
-    final Uri? uri = Uri.tryParse(raw.trim());
-    return uri != null &&
-        (uri.scheme == 'http' || uri.scheme == 'https') &&
-        uri.host.isNotEmpty;
+bool _sameOrderedStrings(List<String> a, List<String> b) {
+  if (a.length != b.length) {
+    return false;
   }
+  for (int i = 0; i < a.length; i++) {
+    if (a[i] != b[i]) {
+      return false;
+    }
+  }
+  return true;
+}
+
+bool _sameFacets(ImageSetArtworkFacets a, ImageSetArtworkFacets b) {
+  return _sameOrderedStrings(a.tags, b.tags) &&
+      _sameOrderedStrings(a.parodies, b.parodies) &&
+      _sameOrderedStrings(a.characters, b.characters);
 }
 
 abstract class ImageSetArtworkPort {

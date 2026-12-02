@@ -6,6 +6,9 @@ import 'package:hentai_library/features/library_admin/domain/local_library.dart'
 part 'library_form.freezed.dart';
 
 /// Library 创建/编辑草稿（name、root、Remote 凭证、扫描设置）。
+///
+/// 相对已有库的差异在 [LocalLibrary.formDiffAgainst]；
+/// 本类型只保留草稿编辑操作、字段级 [validate] 与 [normalized]。
 @freezed
 abstract class LibraryForm with _$LibraryForm {
   factory LibraryForm({
@@ -184,32 +187,4 @@ extension LibraryFormOps on LibraryForm {
           .toList(growable: false),
     );
   }
-
-  bool settingsDifferFrom(LocalLibrary original) =>
-      _settingsDiffer(normalized, original);
-}
-
-bool _settingsDiffer(LibraryForm ready, LocalLibrary original) {
-  return ready.name != original.name.trim() ||
-      ready.scanOnStartup != original.scanOnStartup ||
-      ready.scanInterval != original.scanInterval ||
-      !_sameOrderedGroups(
-        ready.enabledResourceFormatCategories,
-        original.enabledResourceFormatCategories,
-      );
-}
-
-bool _sameOrderedGroups(
-  List<ResourceFormatCategory> a,
-  List<ResourceFormatCategory> b,
-) {
-  if (a.length != b.length) {
-    return false;
-  }
-  for (int i = 0; i < a.length; i++) {
-    if (a[i] != b[i]) {
-      return false;
-    }
-  }
-  return true;
 }

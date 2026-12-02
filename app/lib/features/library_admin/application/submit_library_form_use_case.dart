@@ -1,11 +1,13 @@
 import 'package:hentai_library/shared/domain/events/events.dart';
 import 'package:hentai_library/features/library_admin/domain/library_repository.dart';
 import 'package:hentai_library/features/library_admin/domain/local_library.dart';
+import 'package:hentai_library/features/library_admin/domain/local_library_form_diff.dart';
 import 'package:hentai_library/features/library_admin/domain/value_objects/library_form.dart';
 
 /// 按已有连接、根与设置顺序提交表单，成功后发布目录事实。
 ///
 /// 多次仓储写入不构成一个事务；中途失败不发布整体成功或自动重试。
+/// 编辑路径差异由 [LocalLibrary.formDiffAgainst] 给出，本用例不重算。
 class SubmitLibraryFormUseCase {
   const SubmitLibraryFormUseCase(this.repository, this.events);
   final DomainEventPublisher events;
@@ -62,54 +64,50 @@ class SubmitLibraryFormUseCase {
       return LibraryFormApplyInvalid(validation);
     }
 
-    final bool rootChanged = ready.rootPath != original.rootPath.trim();
-    final bool settingsChanged = ready.settingsDifferFrom(original);
-    final bool remoteConnectionChanged =
-        ready.isRemote &&
-        (ready.rootPath != original.rootPath.trim() ||
-            ready.username != original.username.trim() ||
-            ready.allowHttp != original.allowHttp ||
-            ready.password.isNotEmpty);
+    switch (original.formDiffAgainst(ready)) {
+      case LibraryFormDraftUnchanged():
+        return const LibraryFormApplySucceeded();
+      case LibraryFormDraftChanges(
+        :final rootChanged,
+        :final settingsChanged,
+        :final remoteConnectionChanged,
+      ):
+        if (ready.isRemote) {
+          if (remoteConnectionChanged) {
+            await repository.updateRemote(
+              libraryId: original.libraryId,
+              rootUrl: ready.rootPath,
+              username: ready.username,
+              allowHttp: ready.allowHttp,
+              password: ready.password.isEmpty ? null : ready.password,
+            );
+          }
+        } else if (rootChanged) {
+          await repository.updateLocalRoot(
+            libraryId: original.libraryId,
+            rootPath: ready.rootPath,
+          );
+        }
 
-    if (!rootChanged && !settingsChanged && !remoteConnectionChanged) {
-      return const LibraryFormApplySucceeded();
+        if (settingsChanged) {
+          await repository.updateSettings(
+            libraryId: original.libraryId,
+            name: ready.name,
+            groups: ready.enabledResourceFormatCategories,
+            scanOnStartup: ready.scanOnStartup,
+            scanInterval: ready.scanInterval,
+          );
+        }
+
+        return LibraryFormApplySucceeded(rootChanged: rootChanged);
     }
-
-    if (ready.isRemote) {
-      if (remoteConnectionChanged) {
-        await repository.updateRemote(
-          libraryId: original.libraryId,
-          rootUrl: ready.rootPath,
-          username: ready.username,
-          allowHttp: ready.allowHttp,
-          password: ready.password.isEmpty ? null : ready.password,
-        );
-      }
-    } else if (rootChanged) {
-      await repository.updateLocalRoot(
-        libraryId: original.libraryId,
-        rootPath: ready.rootPath,
-      );
-    }
-
-    if (settingsChanged || ready.name != original.name.trim()) {
-      await repository.updateSettings(
-        libraryId: original.libraryId,
-        name: ready.name,
-        groups: ready.enabledResourceFormatCategories,
-        scanOnStartup: ready.scanOnStartup,
-        scanInterval: ready.scanInterval,
-      );
-    }
-
-    return LibraryFormApplySucceeded(rootChanged: rootChanged);
   }
 
   Future<void> _writeSettingsIfNeeded(
     LocalLibrary created,
     LibraryForm ready,
   ) async {
-    if (!ready.settingsDifferFrom(created)) {
+    if (!created.settingsDifferFromForm(ready)) {
       return;
     }
     await repository.updateSettings(
