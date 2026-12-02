@@ -3558,6 +3558,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get artworkDetailSave => '保存';
 
   @override
+  String get artworkDetailEditMetadata => '编辑元数据';
+
+  @override
+  String get artworkMetadataEditTitle => '编辑作品元数据';
+
+  @override
+  String get artworkDetailManagePages => '管理页面';
+
+  @override
+  String get artworkManagePagesTitle => '管理页面';
+
+  @override
   String get ingestOpenSessionsTitle => '未完成的导入';
 
   @override

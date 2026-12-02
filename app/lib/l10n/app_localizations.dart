@@ -6294,6 +6294,30 @@ abstract class AppLocalizations {
   /// **'保存'**
   String get artworkDetailSave;
 
+  /// No description provided for @artworkDetailEditMetadata.
+  ///
+  /// In zh, this message translates to:
+  /// **'编辑元数据'**
+  String get artworkDetailEditMetadata;
+
+  /// No description provided for @artworkMetadataEditTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'编辑作品元数据'**
+  String get artworkMetadataEditTitle;
+
+  /// No description provided for @artworkDetailManagePages.
+  ///
+  /// In zh, this message translates to:
+  /// **'管理页面'**
+  String get artworkDetailManagePages;
+
+  /// No description provided for @artworkManagePagesTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'管理页面'**
+  String get artworkManagePagesTitle;
+
   /// No description provided for @ingestOpenSessionsTitle.
   ///
   /// In zh, this message translates to:

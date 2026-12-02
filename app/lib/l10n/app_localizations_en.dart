@@ -3731,6 +3731,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get artworkDetailSave => 'Save';
 
   @override
+  String get artworkDetailEditMetadata => 'Edit metadata';
+
+  @override
+  String get artworkMetadataEditTitle => 'Edit artwork metadata';
+
+  @override
+  String get artworkDetailManagePages => 'Manage pages';
+
+  @override
+  String get artworkManagePagesTitle => 'Manage pages';
+
+  @override
   String get ingestOpenSessionsTitle => 'Unfinished imports';
 
   @override

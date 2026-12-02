@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hentai_library/features/image_set_library/application/edit_image_set_artwork_use_case.dart';
+import 'package:hentai_library/features/image_set_library/application/reorganize_image_set_artwork_use_case.dart';
 import 'package:hentai_library/features/image_set_library/domain/image_set.dart';
 import 'package:hentai_library/features/image_set_library/domain/image_set_artwork.dart';
 import 'package:hentai_library/features/image_set_library/domain/image_set_image.dart';
 import 'package:hentai_library/features/image_set_library/domain/image_set_named_facet_kind.dart';
 import 'package:hentai_library/features/image_set_library/presentation/providers/image_set_artwork_providers.dart';
 import 'package:hentai_library/features/image_set_library/presentation/providers/image_set_cover_providers.dart';
+import 'package:hentai_library/features/image_set_library/domain/image_set_image_thumb_event.dart';
 import 'package:hentai_library/features/image_set_library/presentation/providers/image_set_image_thumb_providers.dart';
 import 'package:hentai_library/features/image_set_library/presentation/providers/image_set_facet_dictionary_providers.dart';
 import 'package:hentai_library/features/image_set_library/presentation/providers/image_set_library_providers.dart';
@@ -82,6 +84,12 @@ List<Override> _overrides({
       const _LabEventPublisher(),
     ),
   ),
+  imageSetReorganizeArtworkProvider.overrideWith(
+    (Ref ref) => ReorganizeImageSetArtworkUseCase(
+      const _LabArtworkPort(),
+      const _LabEventPublisher(),
+    ),
+  ),
   imageSetPageBytesQueryProvider.overrideWithValue(
     (String libraryId, ImageSetImage image) async =>
         Md3eImageSetBrowsePreviewData.png1x1,
@@ -105,6 +113,9 @@ List<Override> _overrides({
   ),
   imageSetFindImageThumbQueryProvider.overrideWithValue(
     (String imageSetImageId) async => Md3eImageSetBrowsePreviewData.png1x1,
+  ),
+  imageSetWatchImageThumbEventsQueryProvider.overrideWithValue(
+    () => const Stream<ImageSetImageThumbEvent>.empty(),
   ),
   imageSetReaderEntryCommandProvider.overrideWithValue((_) {}),
 ];

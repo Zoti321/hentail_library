@@ -272,6 +272,21 @@ Future<void> _pump(
   await tester.pumpAndSettle();
 }
 
+Future<void> _openEdit(WidgetTester tester) async {
+  await tester.tap(find.byKey(const Key('artworkDetailEdit')));
+  await tester.pumpAndSettle();
+}
+
+Future<void> _openManage(WidgetTester tester) async {
+  await tester.tap(find.byKey(const Key('artworkDetailManagePages')));
+  await tester.pumpAndSettle();
+}
+
+Future<void> _confirmSave(WidgetTester tester) async {
+  await tester.tap(find.text('保存').last);
+  await tester.pumpAndSettle();
+}
+
 void main() {
   testWidgets(
     'wide viewport lays out two columns with page grid on the right',
@@ -281,6 +296,8 @@ void main() {
       expect(find.byKey(const Key('artworkDetailRightColumn')), findsOneWidget);
       expect(find.byKey(const Key('artworkDetailSingleColumn')), findsNothing);
       expect(find.byKey(const Key('artworkDetailPageGrid')), findsOneWidget);
+      expect(find.byKey(const Key('artworkDetailTitleField')), findsNothing);
+      expect(find.byKey(const Key('artworkDetailRead')), findsOneWidget);
     },
   );
 
@@ -295,11 +312,22 @@ void main() {
 
     expect(find.byKey(const Key('artworkDetailSingleColumn')), findsOneWidget);
     expect(find.byKey(const Key('artworkDetailRightColumn')), findsNothing);
-    // Page grid sits below viewing/metadata; may be offstage in a short viewport.
     expect(
       find.byKey(const Key('artworkDetailPageGrid'), skipOffstage: false),
       findsOneWidget,
     );
+  });
+
+  testWidgets('browse page shows readonly title and no inline form fields', (
+    WidgetTester tester,
+  ) async {
+    await _pump(tester, overrides: _overrides(_RecordingPort()));
+
+    expect(find.byKey(const Key('artworkDetailTitle')), findsOneWidget);
+    expect(find.text('Work One'), findsOneWidget);
+    expect(find.byKey(const Key('artworkDetailMetadataReadonly')), findsOneWidget);
+    expect(find.byKey(const Key('artworkDetailTitleField')), findsNothing);
+    expect(find.byKey(const Key('artworkDetailLinkField')), findsNothing);
   });
 
   testWidgets('title save writes trimmed title through Artwork port', (
@@ -307,6 +335,7 @@ void main() {
   ) async {
     final _RecordingPort port = _RecordingPort();
     await _pump(tester, overrides: _overrides(port));
+    await _openEdit(tester);
 
     await tester.enterText(
       find.descendant(
@@ -316,17 +345,17 @@ void main() {
       '  Renamed  ',
     );
     await tester.pump();
-    await tester.tap(find.byKey(const Key('artworkDetailSaveTitle')));
-    await tester.pumpAndSettle();
+    await _confirmSave(tester);
 
     expect(port.titles, <String>['w1:Renamed']);
   });
 
-  testWidgets('empty title disables save and shows validation error', (
+  testWidgets('empty title shows validation error and does not write', (
     WidgetTester tester,
   ) async {
     final _RecordingPort port = _RecordingPort();
     await _pump(tester, overrides: _overrides(port));
+    await _openEdit(tester);
 
     await tester.enterText(
       find.descendant(
@@ -336,14 +365,9 @@ void main() {
       '   ',
     );
     await tester.pump();
+    await _confirmSave(tester);
 
     expect(find.text('标题不能为空'), findsOneWidget);
-    expect(
-      tester
-          .widget<M3EButton>(find.byKey(const Key('artworkDetailSaveTitle')))
-          .onPressed,
-      isNull,
-    );
     expect(port.titles, isEmpty);
   });
 
@@ -352,6 +376,7 @@ void main() {
   ) async {
     final _RecordingPort port = _RecordingPort();
     await _pump(tester, overrides: _overrides(port));
+    await _openEdit(tester);
 
     await tester.enterText(
       find.descendant(
@@ -375,6 +400,7 @@ void main() {
   ) async {
     final _RecordingPort port = _RecordingPort();
     await _pump(tester, overrides: _overrides(port));
+    await _openEdit(tester);
 
     await tester.enterText(
       find.descendant(
@@ -385,8 +411,7 @@ void main() {
     );
     await tester.tap(find.byKey(const Key('artworkDetailAddLink')));
     await tester.pump();
-    await tester.tap(find.byKey(const Key('artworkDetailSaveLinks')));
-    await tester.pumpAndSettle();
+    await _confirmSave(tester);
 
     expect(port.linkWrites.single, <String>[
       'https://example.com/a',
@@ -405,6 +430,7 @@ void main() {
       links: List<String>.generate(50, (int i) => 'https://example.com/$i'),
     );
     await _pump(tester, overrides: _overrides(port, artwork: full));
+    await _openEdit(tester);
 
     expect(
       tester
@@ -422,10 +448,21 @@ void main() {
     );
   });
 
-  testWidgets('tag parody character groups render and no author entry exists', (
+  testWidgets('readonly facets render and no author entry exists', (
     WidgetTester tester,
   ) async {
     await _pump(tester, overrides: _overrides(_RecordingPort()));
+
+    expect(find.text('tag-a'), findsOneWidget);
+    expect(find.text('作者'), findsNothing);
+    expect(find.byKey(const Key('artworkDetailTitleField')), findsNothing);
+  });
+
+  testWidgets('edit dialog exposes tag parody character without author', (
+    WidgetTester tester,
+  ) async {
+    await _pump(tester, overrides: _overrides(_RecordingPort()));
+    await _openEdit(tester);
 
     expect(
       find.byKey(const ValueKey<String>('artworkFacet-tag')),
@@ -443,8 +480,6 @@ void main() {
       find.byKey(const ValueKey<String>('artworkFacet-author')),
       findsNothing,
     );
-    expect(find.text('作者'), findsNothing);
-    expect(find.text('tag-a'), findsOneWidget);
   });
 
   testWidgets('image set entry shows parent name', (WidgetTester tester) async {
@@ -455,10 +490,11 @@ void main() {
   });
 
   testWidgets(
-    'tag free-text submit writes full tag list through Artwork port',
+    'tag free-text submit then save writes full tag list through Artwork port',
     (WidgetTester tester) async {
       final _RecordingPort port = _RecordingPort();
       await _pump(tester, overrides: _overrides(port));
+      await _openEdit(tester);
 
       await tester.enterText(
         find.descendant(
@@ -468,7 +504,8 @@ void main() {
         'tag-new',
       );
       await tester.testTextInput.receiveAction(TextInputAction.done);
-      await tester.pumpAndSettle();
+      await tester.pump();
+      await _confirmSave(tester);
 
       expect(port.facetWrites.single.tags, <String>['tag-a', 'tag-new']);
       expect(port.facetWrites.single.parodies, isEmpty);
@@ -482,14 +519,13 @@ void main() {
     pageImageIds: <String>['i3'],
   );
 
-  Future<void> pumpPageSelect(
+  Future<void> pumpManage(
     WidgetTester tester,
     _RecordingPort port, {
     List<ImageSetArtwork> others = const <ImageSetArtwork>[],
   }) async {
     await _pump(tester, overrides: _overrides(port, others: others));
-    await tester.tap(find.byKey(const Key('artworkDetailPageSelect')));
-    await tester.pumpAndSettle();
+    await _openManage(tester);
   }
 
   bool splitEnabled(WidgetTester tester) =>
@@ -502,7 +538,7 @@ void main() {
     WidgetTester tester,
   ) async {
     final _RecordingPort port = _RecordingPort();
-    await pumpPageSelect(tester, port);
+    await pumpManage(tester, port);
 
     expect(splitEnabled(tester), isFalse);
     await tester.tap(find.byKey(const ValueKey<String>('artworkPageCell-i1')));
@@ -520,7 +556,7 @@ void main() {
     WidgetTester tester,
   ) async {
     final _RecordingPort port = _RecordingPort();
-    await pumpPageSelect(tester, port);
+    await pumpManage(tester, port);
     await tester.tap(find.byKey(const ValueKey<String>('artworkPageCell-i1')));
     await tester.pump();
 
@@ -539,7 +575,7 @@ void main() {
     WidgetTester tester,
   ) async {
     final _RecordingPort port = _RecordingPort();
-    await pumpPageSelect(
+    await pumpManage(
       tester,
       port,
       others: const <ImageSetArtwork>[otherWork],
@@ -563,7 +599,7 @@ void main() {
     WidgetTester tester,
   ) async {
     final _RecordingPort port = _RecordingPort();
-    await pumpPageSelect(tester, port);
+    await pumpManage(tester, port);
     await tester.tap(find.byKey(const ValueKey<String>('artworkPageCell-i1')));
     await tester.pump();
 
