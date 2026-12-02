@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hentai_library/design-system/design_system.dart';
 import 'package:hentai_library/features/image_set_library/domain/image_set_image.dart';
 import 'package:hentai_library/features/image_set_library/presentation/providers/image_set_image_thumb_providers.dart';
 import 'package:hentai_library/features/image_set_library/presentation/providers/image_set_library_providers.dart';
@@ -32,6 +33,42 @@ const ImageSetImage _image = ImageSetImage(
   carrierKind: 'loose',
   name: 'a.jpg',
 );
+
+Future<void> _pumpLetterboxed(
+  WidgetTester tester, {
+  required Future<Uint8List?> Function({
+    required String libraryId,
+    required String imageSetImageId,
+    required ThumbnailPriority priority,
+  })
+  ensure,
+  Future<Uint8List?> Function(String imageSetImageId)? find,
+  ImageSetImage? image = _image,
+}) {
+  return pumpLocalizedApp(
+    tester,
+    overrides: <Override>[
+      imageSetPageBytesQueryProvider.overrideWithValue(
+        (String libraryId, ImageSetImage page) async => _png1x1,
+      ),
+      imageSetEnsureImageThumbQueryProvider.overrideWithValue(ensure),
+      imageSetFindImageThumbQueryProvider.overrideWithValue(
+        find ?? ((String id) async => null),
+      ),
+    ],
+    wrapProviderScope: true,
+    home: Scaffold(
+      body: SizedBox(
+        width: 120,
+        height: 180,
+        child: ImageSetLetterboxedPageImage(
+          libraryId: 'lib-1',
+          image: image,
+        ),
+      ),
+    ),
+  );
+}
 
 void main() {
   testWidgets('letterboxed preview uses image thumb not page bytes', (
@@ -80,5 +117,32 @@ void main() {
     expect(find.byType(CardLetterboxedCoverImage), findsOneWidget);
     expect(thumbCalls, greaterThan(0));
     expect(pageBytesCalls, 0);
+  });
+
+  /// Feedback loop for blank Artwork covers: null thumb must not look "done".
+  /// Symptom from Ashtray detail: gray tile with no icon = loading placeholder.
+  testWidgets('null thumb bytes keep loading placeholder (blank cover symptom)', (
+    WidgetTester tester,
+  ) async {
+    await _pumpLetterboxed(
+      tester,
+      ensure: ({
+        required String libraryId,
+        required String imageSetImageId,
+        required ThumbnailPriority priority,
+      }) async => null,
+      find: (String id) async => null,
+    );
+    // Provider polls find after 500ms when ensure returns null.
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pump();
+
+    expect(find.byType(CardLetterboxedCoverImage), findsNothing);
+    expect(find.byType(ComicCoverPlaceholder), findsOneWidget);
+    final ComicCoverPlaceholder placeholder = tester.widget(
+      find.byType(ComicCoverPlaceholder),
+    );
+    expect(placeholder.kind, ComicCoverPlaceholderKind.loading);
   });
 }

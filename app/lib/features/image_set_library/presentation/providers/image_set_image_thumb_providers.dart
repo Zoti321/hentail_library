@@ -102,6 +102,9 @@ final imageSetImageThumbBytesProvider = FutureProvider.autoDispose
             priority: ThumbnailPriority.high,
           );
       if (ensured != null && ensured.isNotEmpty) {
+        if (!ref.mounted) {
+          return ensured;
+        }
         ref
             .read(
               imageSetImageThumbCacheProvider(key.imageSetImageId).notifier,
@@ -110,10 +113,16 @@ final imageSetImageThumbBytesProvider = FutureProvider.autoDispose
         return ensured;
       }
       await Future<void>.delayed(const Duration(milliseconds: 500));
+      if (!ref.mounted) {
+        return null;
+      }
       final Uint8List? found = await ref.read(
         imageSetFindImageThumbQueryProvider,
       )(key.imageSetImageId);
       if (found != null && found.isNotEmpty) {
+        if (!ref.mounted) {
+          return found;
+        }
         ref
             .read(
               imageSetImageThumbCacheProvider(key.imageSetImageId).notifier,

@@ -21,6 +21,7 @@ import 'package:hentai_library/features/image_set_library/presentation/views/ima
 import 'package:hentai_library/features/library_admin/public.dart';
 import 'package:hentai_library/shared/application/contracts/app_navigator.dart';
 import 'package:hentai_library/shared/presentation/providers/app_navigator_provider.dart';
+import 'package:hentai_library/shared/ui/widgets/element/image/card_letterboxed_cover_image.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:riverpod/misc.dart' show Override;
@@ -400,6 +401,9 @@ void main() {
       expect(find.text('1 页'), findsOneWidget);
       expect(find.text('2 页'), findsOneWidget);
       expect(find.byType(ComicCatalogCardShell), findsNWidgets(2));
+      // Artwork covers must paint letterboxed thumbs, not stuck gray placeholders.
+      expect(find.byType(CardLetterboxedCoverImage), findsNWidgets(2));
+      expect(find.byType(ComicCoverPlaceholder), findsNothing);
     },
   );
 
