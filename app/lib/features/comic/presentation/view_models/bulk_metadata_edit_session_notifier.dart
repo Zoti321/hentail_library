@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:hentai_library/features/comic/presentation/draft/bulk_metadata_edit_session.dart';
+import 'package:hentai_library/features/comic/domain/bulk_metadata_edit_session.dart';
 import 'package:hentai_library/features/library_admin/public.dart';
 import 'package:hentai_library/features/comic/presentation/providers/comic_detail_providers.dart';
 import 'package:hentai_library/features/comic/domain/comic.dart';
@@ -83,6 +83,9 @@ class BulkMetadataEditSessionNotifier
       showValidationErrors: true,
       revision: state.revision + 1,
     );
-    return _session.buildPatch();
+    return switch (_session.validate()) {
+      BulkMetadataEditReady(:final patch) => patch,
+      BulkMetadataEditInvalid() || BulkMetadataEditEmpty() => null,
+    };
   }
 }

@@ -1,5 +1,5 @@
 import 'package:hentai_library/features/comic/public/comic_metadata_types.dart';
-import 'package:hentai_library/features/comic/presentation/draft/bulk_metadata_edit_session.dart';
+import 'package:hentai_library/features/comic/domain/bulk_metadata_edit_session.dart';
 import 'package:hentai_library/features/comic/domain/comic.dart';
 import 'package:hentai_library/features/comic_metadata/public/comic_metadata_entities.dart';
 import 'package:hentai_library/shared/domain/models/enums.dart';
@@ -50,6 +50,14 @@ void main() {
         session.markDirty(BulkMetadataEditFieldKind.tags);
         expect(session.hasInvalidPublishedAt, isTrue);
         expect(session.buildPatch(), isNull);
+        expect(
+          session.validate(),
+          isA<BulkMetadataEditInvalid>().having(
+            (BulkMetadataEditInvalid v) => v.publishedAtInvalid,
+            'publishedAtInvalid',
+            isTrue,
+          ),
+        );
         expect(session.publishedAtField.publishedAtText, text);
       },
     );
@@ -93,6 +101,14 @@ void main() {
             session.buildPatch()!.publishedAt
                 as ComicMetadataBulkPublishedAtReplace;
         expect(patch.value, date);
+        expect(
+          session.validate(),
+          isA<BulkMetadataEditReady>().having(
+            (BulkMetadataEditReady v) => v.patch.enabledFieldCount,
+            'enabledFieldCount',
+            1,
+          ),
+        );
       },
     );
   }
@@ -100,6 +116,7 @@ void main() {
   test('buildPatch returns null when no fields are dirty', () {
     final BulkMetadataEditSession session = BulkMetadataEditSession();
     expect(session.buildPatch(), isNull);
+    expect(session.validate(), isA<BulkMetadataEditEmpty>());
   });
 
   test('buildPatch includes only dirty tag field', () {

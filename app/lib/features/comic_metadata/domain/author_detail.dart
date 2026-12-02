@@ -7,7 +7,7 @@ extension AuthorLinkPlatformX on AuthorLinkPlatform {
 /// Author link URL 校验失败原因（纯本地，无网络）。
 enum AuthorLinkUrlIssue { empty, notHttp, missingHost, invalidCreativeProfile }
 
-/// [parseAuthorLinkUrl] 的结果。
+/// [AuthorLinkUrlSpecification.parse] 的结果。
 sealed class AuthorLinkUrlParseResult {
   const AuthorLinkUrlParseResult();
 }
@@ -25,63 +25,82 @@ final class AuthorLinkUrlInvalid extends AuthorLinkUrlParseResult {
   final AuthorLinkUrlIssue issue;
 }
 
-/// 规范化 Author 显示名；空白返回 null。
-String? normalizeAuthorDisplayName(String raw) {
-  final String trimmed = raw.trim();
-  return trimmed.isEmpty ? null : trimmed;
-}
+/// Author 链接 URL / 平台推断规约（纯本地，无网络）。
+abstract final class AuthorLinkUrlSpecification {
+  AuthorLinkUrlSpecification._();
 
-/// 按 URL 主机名推断作者链接平台；无法识别时为 [AuthorLinkPlatform.other]。
-AuthorLinkPlatform detectAuthorLinkPlatform(String url) {
-  final Uri? uri = Uri.tryParse(url.trim());
-  final String host = (uri?.host ?? '').toLowerCase();
-  if (host.isEmpty) {
+  /// 规范化 Author 显示名；空白返回 null。
+  static String? normalizeDisplayName(String raw) {
+    final String trimmed = raw.trim();
+    return trimmed.isEmpty ? null : trimmed;
+  }
+
+  /// 按 URL 主机名推断作者链接平台；无法识别时为 [AuthorLinkPlatform.other]。
+  static AuthorLinkPlatform detectPlatform(String url) {
+    final Uri? uri = Uri.tryParse(url.trim());
+    final String host = (uri?.host ?? '').toLowerCase();
+    if (host.isEmpty) {
+      return AuthorLinkPlatform.other;
+    }
+    bool matches(String domain) => host == domain || host.endsWith('.$domain');
+    if (matches('fanbox.cc')) {
+      return AuthorLinkPlatform.fanbox;
+    }
+    if (matches('pixiv.net')) {
+      final String path = uri!.path.toLowerCase();
+      return path.startsWith('/fanbox')
+          ? AuthorLinkPlatform.fanbox
+          : AuthorLinkPlatform.pixiv;
+    }
+    if (matches('x.com') || matches('twitter.com')) {
+      return AuthorLinkPlatform.x;
+    }
+    if (matches('patreon.com')) {
+      return AuthorLinkPlatform.patreon;
+    }
+    if (matches('discord.gg') ||
+        matches('discord.com') ||
+        matches('discordapp.com')) {
+      return AuthorLinkPlatform.discord;
+    }
     return AuthorLinkPlatform.other;
   }
-  bool matches(String domain) => host == domain || host.endsWith('.$domain');
-  if (matches('fanbox.cc')) {
-    return AuthorLinkPlatform.fanbox;
+
+  /// 纯校验 Author link：绝对 http(s)+host；Creative 主机须匹配资料页形状。
+  static AuthorLinkUrlParseResult parse(String raw) {
+    final String trimmed = raw.trim();
+    if (trimmed.isEmpty) {
+      return const AuthorLinkUrlInvalid(AuthorLinkUrlIssue.empty);
+    }
+    final String lower = trimmed.toLowerCase();
+    if (!(lower.startsWith('http://') || lower.startsWith('https://'))) {
+      return const AuthorLinkUrlInvalid(AuthorLinkUrlIssue.notHttp);
+    }
+    final Uri? uri = Uri.tryParse(trimmed);
+    if (uri == null || uri.host.isEmpty) {
+      return const AuthorLinkUrlInvalid(AuthorLinkUrlIssue.missingHost);
+    }
+    final AuthorLinkPlatform platform = detectPlatform(trimmed);
+    if (platform.isCreative && !_matchesCreativeProfileShape(platform, uri)) {
+      return const AuthorLinkUrlInvalid(
+        AuthorLinkUrlIssue.invalidCreativeProfile,
+      );
+    }
+    return AuthorLinkUrlOk(url: trimmed, platform: platform);
   }
-  if (matches('pixiv.net')) {
-    final String path = uri!.path.toLowerCase();
-    return path.startsWith('/fanbox')
-        ? AuthorLinkPlatform.fanbox
-        : AuthorLinkPlatform.pixiv;
-  }
-  if (matches('x.com') || matches('twitter.com')) {
-    return AuthorLinkPlatform.x;
-  }
-  if (matches('patreon.com')) {
-    return AuthorLinkPlatform.patreon;
-  }
-  if (matches('discord.gg') ||
-      matches('discord.com') ||
-      matches('discordapp.com')) {
-    return AuthorLinkPlatform.discord;
-  }
-  return AuthorLinkPlatform.other;
 }
 
-/// 纯校验 Author link：绝对 http(s)+host；Creative 主机须匹配资料页形状。
-AuthorLinkUrlParseResult parseAuthorLinkUrl(String raw) {
-  final String trimmed = raw.trim();
-  if (trimmed.isEmpty) {
-    return const AuthorLinkUrlInvalid(AuthorLinkUrlIssue.empty);
-  }
-  final String lower = trimmed.toLowerCase();
-  if (!(lower.startsWith('http://') || lower.startsWith('https://'))) {
-    return const AuthorLinkUrlInvalid(AuthorLinkUrlIssue.notHttp);
-  }
-  final Uri? uri = Uri.tryParse(trimmed);
-  if (uri == null || uri.host.isEmpty) {
-    return const AuthorLinkUrlInvalid(AuthorLinkUrlIssue.missingHost);
-  }
-  final AuthorLinkPlatform platform = detectAuthorLinkPlatform(trimmed);
-  if (platform.isCreative && !_matchesCreativeProfileShape(platform, uri)) {
-    return const AuthorLinkUrlInvalid(AuthorLinkUrlIssue.invalidCreativeProfile);
-  }
-  return AuthorLinkUrlOk(url: trimmed, platform: platform);
-}
+/// 兼容出口；新代码用 [AuthorLinkUrlSpecification.normalizeDisplayName]。
+String? normalizeAuthorDisplayName(String raw) =>
+    AuthorLinkUrlSpecification.normalizeDisplayName(raw);
+
+/// 兼容出口；新代码用 [AuthorLinkUrlSpecification.detectPlatform]。
+AuthorLinkPlatform detectAuthorLinkPlatform(String url) =>
+    AuthorLinkUrlSpecification.detectPlatform(url);
+
+/// 兼容出口；新代码用 [AuthorLinkUrlSpecification.parse]。
+AuthorLinkUrlParseResult parseAuthorLinkUrl(String raw) =>
+    AuthorLinkUrlSpecification.parse(raw);
 
 bool _domainMatches(String host, String domain) {
   final String h = host.toLowerCase();

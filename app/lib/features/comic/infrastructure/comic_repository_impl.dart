@@ -156,6 +156,7 @@ class ComicRepositoryImpl
     String comicId, {
     String? title,
     String? description,
+    bool clearDescription = false,
     DateTime? publishedAt,
     bool clearPublishedAt = false,
     List<String>? authors,
@@ -165,13 +166,14 @@ class ComicRepositoryImpl
     List<String>? parodies,
     List<String>? characters,
   }) async {
+    // Wire: empty description string clears (Rust UpdateComicUserMetaDto).
     guardFrbSync(
       () => rust.updateComicUserMetaFrb(
         comicId: comicId,
         meta: rust.UpdateComicUserMetaFrbDto(
           title: title,
           contentRating: contentRating?.name,
-          description: description,
+          description: clearDescription ? '' : description,
           publishedAt: clearPublishedAt
               ? _kComicPublishedAtClearSentinel
               : publishedAt == null

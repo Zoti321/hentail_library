@@ -1,7 +1,8 @@
-import 'package:hentai_library/features/comic/domain/value_objects/content_rating.dart';
+import 'package:hentai_library/features/comic/domain/bulk_published_at_text_specification.dart';
 import 'package:hentai_library/features/comic/domain/comic.dart';
-import 'package:hentai_library/features/library_admin/public.dart';
 import 'package:hentai_library/features/comic/domain/comic_metadata_normalization.dart';
+import 'package:hentai_library/features/comic/domain/value_objects/content_rating.dart';
+import 'package:hentai_library/features/library_admin/public/library_admin_cross_feature_types.dart';
 
 enum BulkMetadataEditFieldKind {
   description,
@@ -25,7 +26,13 @@ class BulkMetadataEditScalarFieldState {
   bool mixedValues = false;
   String description = '';
   String publishedAtText = '';
-  DateTime? get publishedAt => DateTime.tryParse(publishedAtText.trim());
+
+  DateTime? get publishedAt => switch (BulkPublishedAtTextSpecification.parse(
+    publishedAtText,
+  )) {
+    BulkPublishedAtTextValue(:final value) => value,
+    BulkPublishedAtTextAbsent() || BulkPublishedAtTextInvalid() => null,
+  };
 }
 
 class BulkMetadataEditContentRatingFieldState {
@@ -33,8 +40,10 @@ class BulkMetadataEditContentRatingFieldState {
   bool mixedValues = false;
 }
 
-/// Draft state for Comic metadata bulk patch; merge semantics remain in Rust core.
-class BulkMetadataEditSession {
+/// Comic 批量元数据草稿；merge 语义仍在 Rust（ADR-0022）。
+///
+/// UI 只改字段与 dirty 集合；[validate] / [buildPatch] 为纯结果。
+final class BulkMetadataEditSession {
   BulkMetadataEditSession();
 
   final Map<BulkMetadataEditFieldKind, BulkMetadataEditMultiValueFieldState>
@@ -106,7 +115,20 @@ class BulkMetadataEditSession {
   bool get hasInvalidPublishedAt =>
       isFieldDirty(BulkMetadataEditFieldKind.publishedAt) &&
       publishedAtField.op == ComicMetadataBulkScalarOp.replace &&
-      publishedAtField.publishedAt == null;
+      BulkPublishedAtTextSpecification.parse(publishedAtField.publishedAtText)
+          is! BulkPublishedAtTextValue;
+
+  /// 字段级校验 + 可提交 patch；无脏字段或非法发布日 → Invalid / Empty。
+  BulkMetadataEditValidation validate() {
+    if (hasInvalidPublishedAt) {
+      return const BulkMetadataEditInvalid(publishedAtInvalid: true);
+    }
+    final ComicMetadataBulkPatch? patch = buildPatch();
+    if (patch == null) {
+      return const BulkMetadataEditEmpty();
+    }
+    return BulkMetadataEditReady(patch);
+  }
 
   ComicMetadataBulkPatch? buildPatch() {
     if (dirtyFields.isEmpty || hasInvalidPublishedAt) {
@@ -198,4 +220,24 @@ class BulkMetadataEditSession {
     }
     return true;
   }
+}
+
+sealed class BulkMetadataEditValidation {
+  const BulkMetadataEditValidation();
+}
+
+final class BulkMetadataEditInvalid extends BulkMetadataEditValidation {
+  const BulkMetadataEditInvalid({this.publishedAtInvalid = false});
+
+  final bool publishedAtInvalid;
+}
+
+final class BulkMetadataEditEmpty extends BulkMetadataEditValidation {
+  const BulkMetadataEditEmpty();
+}
+
+final class BulkMetadataEditReady extends BulkMetadataEditValidation {
+  const BulkMetadataEditReady(this.patch);
+
+  final ComicMetadataBulkPatch patch;
 }

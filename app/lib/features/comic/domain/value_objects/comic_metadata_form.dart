@@ -71,12 +71,13 @@ final class ComicMetadataDraftUnchanged extends ComicMetadataDraftDiff {
 
 /// 仅含相对原 Comic 值发生变化的字段。
 ///
-/// `null` 表示该字段不提交。清空发布日用 [clearPublishedAt]，
-/// 不靠 [publishedAt] 本身区分。`isR18` 映射为 Content rating。
+/// `null` 表示该字段不提交。清空概要用 [clearDescription]、清空发布日用
+/// [clearPublishedAt]，不靠字段值本身区分。`isR18` 映射为 Content rating。
 final class ComicMetadataDraftChanges extends ComicMetadataDraftDiff {
   const ComicMetadataDraftChanges({
     this.title,
     this.description,
+    this.clearDescription = false,
     this.publishedAt,
     this.clearPublishedAt = false,
     this.contentRating,
@@ -89,6 +90,7 @@ final class ComicMetadataDraftChanges extends ComicMetadataDraftDiff {
 
   final String? title;
   final String? description;
+  final bool clearDescription;
   final DateTime? publishedAt;
   final bool clearPublishedAt;
   final ContentRating? contentRating;

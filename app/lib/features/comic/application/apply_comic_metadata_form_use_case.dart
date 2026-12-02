@@ -57,6 +57,7 @@ class ApplyComicMetadataFormUseCase {
       case ComicMetadataDraftChanges(
         :final title,
         :final description,
+        :final clearDescription,
         :final publishedAt,
         :final clearPublishedAt,
         :final authors,
@@ -70,6 +71,7 @@ class ApplyComicMetadataFormUseCase {
           original.comicId,
           title: title,
           description: description,
+          clearDescription: clearDescription,
           publishedAt: publishedAt,
           clearPublishedAt: clearPublishedAt,
           authors: authors?.map((AuthorRef author) => author.name).toList(),

@@ -56,7 +56,9 @@ class AuthorEditFormState extends ConsumerState<AuthorEditForm> {
       return false;
     }
     final AppLocalizations l10n = context.l10n;
-    final String? name = normalizeAuthorDisplayName(_nameController.text);
+    final String? name = AuthorLinkUrlSpecification.normalizeDisplayName(
+      _nameController.text,
+    );
     if (name == null) {
       setState(() {
         _nameError = l10n.authorDetailNameEmpty;
@@ -67,7 +69,8 @@ class AuthorEditFormState extends ConsumerState<AuthorEditForm> {
 
     final String pendingUrl = _urlController.text.trim();
     if (pendingUrl.isNotEmpty) {
-      final AuthorLinkUrlParseResult parsed = parseAuthorLinkUrl(pendingUrl);
+      final AuthorLinkUrlParseResult parsed =
+          AuthorLinkUrlSpecification.parse(pendingUrl);
       if (parsed case AuthorLinkUrlInvalid(:final AuthorLinkUrlIssue issue)) {
         setState(() {
           _nameError = null;
@@ -148,7 +151,7 @@ class AuthorEditFormState extends ConsumerState<AuthorEditForm> {
 
   void _tryAddLink() {
     final AppLocalizations l10n = context.l10n;
-    final AuthorLinkUrlParseResult parsed = parseAuthorLinkUrl(
+    final AuthorLinkUrlParseResult parsed = AuthorLinkUrlSpecification.parse(
       _urlController.text,
     );
     switch (parsed) {

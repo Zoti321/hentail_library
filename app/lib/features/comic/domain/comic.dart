@@ -181,9 +181,19 @@ abstract class Comic with _$Comic {
     }
 
     final String? title = ready.title != this.title ? ready.title : null;
-    final String? description = ready.description != this.description
-        ? (ready.description ?? '')
-        : null;
+
+    final String? description;
+    final bool clearDescription;
+    if (ready.description == this.description) {
+      description = null;
+      clearDescription = false;
+    } else if (ready.description == null) {
+      description = null;
+      clearDescription = true;
+    } else {
+      description = ready.description;
+      clearDescription = false;
+    }
 
     final DateTime? publishedAt;
     final bool clearPublishedAt;
@@ -233,6 +243,7 @@ abstract class Comic with _$Comic {
     final bool hasChanges =
         title != null ||
         description != null ||
+        clearDescription ||
         publishedAt != null ||
         clearPublishedAt ||
         changedContentRating != null ||
@@ -248,6 +259,7 @@ abstract class Comic with _$Comic {
     return ComicMetadataDraftChanges(
       title: title,
       description: description,
+      clearDescription: clearDescription,
       publishedAt: publishedAt,
       clearPublishedAt: clearPublishedAt,
       contentRating: changedContentRating,

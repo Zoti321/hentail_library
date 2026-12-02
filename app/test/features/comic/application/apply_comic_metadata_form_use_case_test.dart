@@ -19,6 +19,7 @@ class _RecordingRepository implements ComicUserMetadataRepository {
     String comicId, {
     String? title,
     String? description,
+    bool clearDescription = false,
     DateTime? publishedAt,
     bool clearPublishedAt = false,
     List<String>? authors,
