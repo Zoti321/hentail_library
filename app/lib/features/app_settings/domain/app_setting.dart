@@ -3,26 +3,11 @@ import 'package:hentai_library/features/app_settings/domain/app_preferences.dart
 import 'package:hentai_library/features/app_settings/domain/app_setting_defaults.dart';
 import 'package:hentai_library/features/app_settings/domain/app_setting_migration.dart';
 import 'package:hentai_library/features/app_settings/domain/reading_preferences_schema.dart';
-import 'package:hentai_library/shared/domain/models/enums.dart';
 
 export 'package:hentai_library/features/app_settings/domain/app_preferences.dart';
 
 part 'app_setting.freezed.dart';
 part 'app_setting.g.dart';
-
-LibraryDisplayTarget defaultLibraryDisplayTargetFromJson(Object? raw) {
-  return switch (raw) {
-    'series' => LibraryDisplayTarget.series,
-    _ => LibraryDisplayTarget.comics,
-  };
-}
-
-String defaultLibraryDisplayTargetToJson(LibraryDisplayTarget value) {
-  return switch (value) {
-    LibraryDisplayTarget.comics => 'comics',
-    LibraryDisplayTarget.series => 'series',
-  };
-}
 
 @freezed
 abstract class AppSetting with _$AppSetting {
@@ -83,22 +68,9 @@ abstract class AppSetting with _$AppSetting {
     /// Healthy mode：库、搜索与历史中隐藏 R18 Comic（不修改分级）。
     @Default(false) bool healthyMode,
 
-    /// Series 浏览：Library root series 固定排在列表最前（Library browse preference）。
-    @Default(true) bool preferLibraryRootSeries,
-
     /// 库资源 Probe 提示：仅用于刷新首页待入库告警，不触发自动扫描（ADR-0021）。
     @Default(AppSettingDefaults.libraryResourceProbeHintsEnabled)
     bool libraryResourceProbeHintsEnabled,
-
-    /// Default library display target：进入库浏览时默认 Comics / Series。
-    @Default(AppSettingDefaults.defaultLibraryDisplayTarget)
-    // fromJson/toJson 需落在 factory 参数上，非 target 注解位置。
-    // ignore: invalid_annotation_target
-    @JsonKey(
-      fromJson: defaultLibraryDisplayTargetFromJson,
-      toJson: defaultLibraryDisplayTargetToJson,
-    )
-    LibraryDisplayTarget defaultLibraryDisplayTarget,
   }) = _AppSetting;
 
   const AppSetting._();

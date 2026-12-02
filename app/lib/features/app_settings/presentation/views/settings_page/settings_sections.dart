@@ -12,10 +12,8 @@ import 'package:hentai_library/features/app_settings/presentation/patterns/setti
 import 'package:hentai_library/features/app_settings/presentation/patterns/settings/settings_enum_navigation_tile.dart';
 import 'package:hentai_library/features/app_settings/presentation/views/dialogs/color_scheme_picker_dialog.dart';
 import 'package:hentai_library/design-system/design_system.dart';
-import 'package:hentai_library/shared/ui/l10n/library_display_target_l10n.dart';
 import 'package:hentai_library/features/app_settings/domain/app_setting.dart';
 import 'package:hentai_library/features/app_settings/domain/app_setting_defaults.dart';
-import 'package:hentai_library/shared/domain/models/enums.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:hentai_library/features/app_settings/presentation/l10n/app_settings_l10n.dart';
 
@@ -40,16 +38,15 @@ List<Widget> settingsSectionsFor(
         ],
       ),
     ],
-    SettingsCategory.interface => const <Widget>[
-      SettingsSection(tiles: <Widget>[_DefaultLibraryDisplayTargetTile()]),
-    ],
+    // Default library display target: library_browse owner sections (ADR-0081).
+    SettingsCategory.interface => const <Widget>[],
     SettingsCategory.reading => const <Widget>[],
     SettingsCategory.libraryBrowse => const <Widget>[
       SettingsSection(
         tiles: <Widget>[
           _SmartFacetMatchTile(),
           _HealthyModeTile(),
-          _PreferLibraryRootSeriesTile(),
+          // Prefer-root Series: library_browse owner tile (ADR-0081).
           // Library resource probe hint preference lives here (not General):
           // only refreshes Home probe alerts, never auto Library sync.
           _LibraryResourceProbeHintsTile(),
@@ -226,33 +223,6 @@ class _ColorSchemeTile extends ConsumerWidget {
   }
 }
 
-class _DefaultLibraryDisplayTargetTile extends ConsumerWidget {
-  const _DefaultLibraryDisplayTargetTile();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final AppLocalizations l10n = context.l10n;
-    final LibraryDisplayTarget preference = ref.watch(
-      settingsProvider.select(
-        (AsyncValue<AppSetting> async) =>
-            async.asData?.value.defaultLibraryDisplayTarget ??
-            AppSettingDefaults.defaultLibraryDisplayTarget,
-      ),
-    );
-    return SettingsEnumNavigationTile<LibraryDisplayTarget>(
-      leading: Symbols.tab,
-      title: Text(l10n.settingsDefaultLibraryDisplayTargetLabel),
-      description: Text(l10n.settingsDefaultLibraryDisplayTargetDescription),
-      preference: preference,
-      options: LibraryDisplayTarget.values,
-      labelOf: l10n.libraryDisplayTargetTabLabel,
-      onSelected: ref
-          .read(settingsProvider.notifier)
-          .setDefaultLibraryDisplayTarget,
-    );
-  }
-}
-
 class _SmartFacetMatchTile extends ConsumerWidget {
   const _SmartFacetMatchTile();
 
@@ -318,29 +288,6 @@ class _LibraryResourceProbeHintsTile extends ConsumerWidget {
       onChanged: (bool value) => ref
           .read(settingsProvider.notifier)
           .setLibraryResourceProbeHintsEnabled(value),
-    );
-  }
-}
-
-class _PreferLibraryRootSeriesTile extends ConsumerWidget {
-  const _PreferLibraryRootSeriesTile();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final AppLocalizations l10n = context.l10n;
-    final bool enabled = ref.watch(
-      settingsProvider.select(
-        (AsyncValue<AppSetting> async) =>
-            async.asData?.value.preferLibraryRootSeries ?? true,
-      ),
-    );
-    return SettingsSwitchTile(
-      leading: Symbols.low_priority,
-      title: Text(l10n.settingsPreferLibraryRootSeriesLabel),
-      description: Text(l10n.settingsPreferLibraryRootSeriesDescription),
-      value: enabled,
-      onChanged: (bool value) =>
-          ref.read(settingsProvider.notifier).setPreferLibraryRootSeries(value),
     );
   }
 }

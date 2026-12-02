@@ -78,3 +78,15 @@ flowchart TB
 | Dart `app/lib/core/` | Product-independent pure Dart utilities (ADR-0052); Generic tier |
 
 Neither path is the DDD Core Domain. Prefer “Catalog Core”, “Read Core”, or a feature owner name when discussing distillation. See [domain-naming.md](domain-naming.md).
+
+## Structural refactor stance
+
+**Do not restructure packages or features for Distillation alignment alone.** Feature ownership, public-only edges and the Catalog Shared Kernel already segregate Catalog and Read; this guide sets investment priority, not a move license. Mass moves that only mirror the Distillation table violate ADR-0035 trigger rules and “Ownership ≠ Distillation.”
+
+Watch items (open a dedicated Epic only when a trigger fires — Supporting/Generic starts defining Catalog or Read truth, or ADR-0035 §4 applies):
+
+1. **`library_admin` mix** — Sync / Path migration confirmation / Library form are Catalog Core; sidebar layout and some bulk-edit orchestration lean Supporting. Keep one owner unless change cadence and Gate edges clearly force a split.
+2. **Trash dual track** — Comic trash in `comic_trash`; Image set / Artwork trash in `image_set_library`. Catalog-kind split, not duplication to merge.
+3. **`app_settings` Generic host** — Preferences schema / migration / ReadingPreferences ACL stay Generic; treat Comic/Image set business rules landing here as pollution. Browse shell prefs `preferLibraryRootSeries` and `defaultLibraryDisplayTarget` already moved to `library_browse` (ADR-0081); remaining catalog-adjacent AppSetting fields (`healthyMode`, `smartFacetMatchEnabled`, probe hints) are still watch items.
+4. **Shared Kernel relocation** — Only under ADR-0035 §4; Distillation is not a trigger.
+5. **Rust `core/` dual implementation** — Fine for both cores; future crate splits need compile/test motives, not naming hygiene.

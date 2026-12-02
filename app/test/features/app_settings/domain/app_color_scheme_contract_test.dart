@@ -14,10 +14,6 @@ void main() {
       );
       expect(setting.useDynamicColor, AppSettingDefaults.useDynamicColor);
       expect(setting.fontPreference, AppSettingDefaults.fontPreference);
-      expect(
-        setting.defaultLibraryDisplayTarget,
-        AppSettingDefaults.defaultLibraryDisplayTarget,
-      );
     });
 
     test('migrateAppSettingJson fills reserved keys for legacy JSON', () {
@@ -35,10 +31,6 @@ void main() {
       expect(setting.useDynamicColor, AppSettingDefaults.useDynamicColor);
       expect(setting.fontPreference, AppSettingDefaults.fontPreference);
       expect(
-        setting.defaultLibraryDisplayTarget,
-        AppSettingDefaults.defaultLibraryDisplayTarget,
-      );
-      expect(
         setting.toJson()['colorSchemePreference'],
         AppSettingDefaults.colorSchemePreferenceJsonId,
       );
@@ -51,8 +43,8 @@ void main() {
         AppSettingDefaults.fontPreferenceJsonId,
       );
       expect(
-        setting.toJson()['defaultLibraryDisplayTarget'],
-        AppSettingDefaults.defaultLibraryDisplayTargetJsonId,
+        setting.toJson().containsKey('defaultLibraryDisplayTarget'),
+        isFalse,
       );
     });
 

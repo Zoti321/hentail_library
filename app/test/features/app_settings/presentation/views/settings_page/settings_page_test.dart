@@ -5,13 +5,11 @@ import 'package:hentai_library/l10n/app_localizations.dart';
 import 'package:hentai_library/features/app_settings/presentation/view_models/settings_notifier.dart';
 import 'package:hentai_library/features/app_settings/presentation/views/settings_page/settings_page.dart';
 import 'package:hentai_library/features/app_settings/domain/app_setting.dart';
-import 'package:hentai_library/shared/domain/models/enums.dart';
 import 'package:hentai_library/design-system/design_system.dart';
 
 import '../../../../../support/pump_localized_app.dart';
 
 import 'package:hentai_library/features/app_settings/public/ui/l10n/app_settings_l10n.dart';
-import 'package:hentai_library/shared/ui/l10n/library_display_target_l10n.dart';
 
 class _RecordingSettingsNotifier extends SettingsNotifier {
   _RecordingSettingsNotifier({AppSetting? initial})
@@ -23,8 +21,6 @@ class _RecordingSettingsNotifier extends SettingsNotifier {
       <AppColorSchemePreference>[];
   final List<bool> dynamicColorCalls = <bool>[];
   final List<bool> healthyCalls = <bool>[];
-  final List<LibraryDisplayTarget> defaultLibraryDisplayTargetCalls =
-      <LibraryDisplayTarget>[];
 
   @override
   Future<AppSetting> build() async => _initial;
@@ -48,13 +44,6 @@ class _RecordingSettingsNotifier extends SettingsNotifier {
   @override
   Future<void> setHealthyMode(bool value) async {
     healthyCalls.add(value);
-  }
-
-  @override
-  Future<void> setDefaultLibraryDisplayTarget(
-    LibraryDisplayTarget value,
-  ) async {
-    defaultLibraryDisplayTargetCalls.add(value);
   }
 }
 
@@ -185,9 +174,9 @@ void main() {
   });
 
   testWidgets(
-    'appearance hosts font and language; interface hosts Default library display target',
+    'appearance hosts font and language; interface needs browse owner sections',
     (WidgetTester tester) async {
-      final _RecordingSettingsNotifier notifier = await _pumpPage(tester);
+      await _pumpPage(tester);
       final AppLocalizations l10n = lookupAppLocalizations(const Locale('zh'));
 
       expect(find.text(l10n.settingsFontLabel), findsOneWidget);
@@ -201,27 +190,12 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text(l10n.settingsFontLabel), findsNothing);
+      // Without sectionsBuilder, Default library display target is owner-provided
+      // (ADR-0081) and absent from bare SettingsPage.
       expect(
         find.text(l10n.settingsDefaultLibraryDisplayTargetLabel),
-        findsOneWidget,
+        findsNothing,
       );
-
-      await tester.tap(
-        find.text(l10n.settingsDefaultLibraryDisplayTargetLabel),
-      );
-      await tester.pumpAndSettle();
-      await tester.tap(
-        find
-            .text(
-              l10n.libraryDisplayTargetTabLabel(LibraryDisplayTarget.series),
-            )
-            .last,
-      );
-      await tester.pumpAndSettle();
-
-      expect(notifier.defaultLibraryDisplayTargetCalls, <LibraryDisplayTarget>[
-        LibraryDisplayTarget.series,
-      ]);
     },
   );
 }

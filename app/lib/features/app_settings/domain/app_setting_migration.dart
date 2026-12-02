@@ -61,15 +61,13 @@ Map<String, dynamic> migrateAppSettingJson(Map<String, dynamic> json) {
     'colorSchemePreference',
     () => AppSettingDefaults.colorSchemePreferenceJsonId,
   );
-  migrated.putIfAbsent('preferLibraryRootSeries', () => true);
   migrated.putIfAbsent(
     'fontPreference',
     () => AppSettingDefaults.fontPreferenceJsonId,
   );
-  migrated.putIfAbsent(
-    'defaultLibraryDisplayTarget',
-    () => AppSettingDefaults.defaultLibraryDisplayTargetJsonId,
-  );
+  // Browse shell prefs moved to library_browse (ADR-0081); strip if present.
+  migrated.remove('preferLibraryRootSeries');
+  migrated.remove('defaultLibraryDisplayTarget');
   migrated.putIfAbsent(
     'libraryResourceProbeHintsEnabled',
     () => AppSettingDefaults.libraryResourceProbeHintsEnabled,

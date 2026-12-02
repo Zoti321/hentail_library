@@ -159,3 +159,4 @@ Accepted | Superseded by ADR-000N | Deprecated
 | [0078](./0078-series-scan-sources-remain-name-only.md) | Series scan sources remain name-only | Accepted; clarifies ADR-0007 Series scan-source contract |
 | [0079](./0079-image-set-artwork-and-archive-ingest.md) | Image set Artwork catalog and archive ingest | Accepted; supersedes ADR-0064 workspace / exclude / submission; extends ADR-0072 |
 | [0080](./0080-image-set-image-preview-thumbnail.md) | Image set image preview thumbnail | Accepted; extends ADR-0067; Read fidelity unchanged (ADR-0060/0065) |
+| [0081](./0081-library-browse-shell-preferences-ownership.md) | Library browse shell preferences ownership (`preferLibraryRootSeries` / default display target) | Accepted; reverses AppSetting absorption of prefer-root; relates ADR-0016/0042/0046 |

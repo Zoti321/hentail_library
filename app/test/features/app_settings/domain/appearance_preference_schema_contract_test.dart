@@ -52,10 +52,6 @@ void main() {
       expect(setting.localePreference, AppSettingDefaults.localePreference);
       expect(setting.fontPreference, AppSettingDefaults.fontPreference);
       expect(
-        setting.defaultLibraryDisplayTarget,
-        AppSettingDefaults.defaultLibraryDisplayTarget,
-      );
-      expect(
         setting.toJson()['fontPreference'],
         AppSettingDefaults.fontPreferenceJsonId,
       );

@@ -6,7 +6,8 @@ import 'package:hentai_library/features/app_settings/infrastructure/repositories
 import 'package:hentai_library/features/app_settings/domain/app_setting_migration.dart';
 import 'package:hentai_library/features/app_settings/domain/app_setting.dart';
 import 'package:hentai_library/features/app_settings/domain/app_setting_repository.dart';
-import 'package:hentai_library/features/app_settings/domain/legacy_browse_preferences.dart';
+import 'package:hentai_library/features/app_settings/domain/legacy_browse_preferences.dart'
+    show LegacySmartFacetMatchPreference;
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -72,10 +73,6 @@ class AppSettingRepositoryImpl implements AppSettingRepository {
             jsonDecode(raw) as Map<String, dynamic>;
         setting = AppSetting.fromJson(json);
       }
-      setting = await _migratePreferLibraryRootSeriesFromBrowsePrefs(
-        prefs,
-        setting,
-      );
       setting = await _migrateSmartFacetMatchFromLegacyKey(prefs, setting);
       return setting;
     } catch (e, st) {
@@ -189,24 +186,6 @@ class AppSettingRepositoryImpl implements AppSettingRepository {
   }
 
   static AppSetting defaultSettings() => AppSetting();
-
-  Future<AppSetting> _migratePreferLibraryRootSeriesFromBrowsePrefs(
-    SharedPreferences prefs,
-    AppSetting setting,
-  ) async {
-    if (!prefs.containsKey(LegacyLibraryPreferLibraryRootSeries.storageKey)) {
-      return setting;
-    }
-    final bool legacy = LegacyLibraryPreferLibraryRootSeries.fromStorage(
-      prefs.getBool(LegacyLibraryPreferLibraryRootSeries.storageKey),
-    );
-    final AppSetting migrated = setting.copyWith(
-      preferLibraryRootSeries: legacy,
-    );
-    await save(migrated);
-    await prefs.remove(LegacyLibraryPreferLibraryRootSeries.storageKey);
-    return migrated;
-  }
 
   /// 智能匹配旧键只在**存在**时迁入并删除；旧键缺失时不写盘（避免把默认值落地）。
   Future<AppSetting> _migrateSmartFacetMatchFromLegacyKey(

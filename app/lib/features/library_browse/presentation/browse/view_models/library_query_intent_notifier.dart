@@ -1,7 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hentai_library/core/util/debouncer.dart';
-import 'package:hentai_library/features/app_settings/public/providers/app_settings_providers.dart';
+import 'package:hentai_library/features/library_browse/domain/browse/library_browse_shell_preferences.dart';
 import 'package:hentai_library/features/library_browse/domain/browse/normalize_browse_keyword.dart';
+import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_browse_shell_preferences_notifier.dart';
 import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_query_intent.dart';
 import 'package:hentai_library/shared/domain/models/enums.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -23,10 +24,10 @@ class LibraryQueryIntentNotifier extends _$LibraryQueryIntentNotifier {
       _filterQueryDebouncer.dispose();
     });
     ref.listen<LibraryDisplayTarget>(
-      appSettingsProvider.select(
-        (async) =>
+      libraryBrowseShellPreferencesProvider.select(
+        (AsyncValue<LibraryBrowseShellPreferences> async) =>
             async.asData?.value.defaultLibraryDisplayTarget ??
-            LibraryDisplayTarget.comics,
+            LibraryBrowseShellPreferences.defaultDisplayTarget,
       ),
       (LibraryDisplayTarget? previous, LibraryDisplayTarget next) {
         if (previous == next) {
@@ -40,11 +41,11 @@ class LibraryQueryIntentNotifier extends _$LibraryQueryIntentNotifier {
 
   LibraryDisplayTarget _defaultLibraryDisplayTarget() {
     return ref
-            .read(appSettingsProvider)
+            .read(libraryBrowseShellPreferencesProvider)
             .asData
             ?.value
             .defaultLibraryDisplayTarget ??
-        LibraryDisplayTarget.comics;
+        LibraryBrowseShellPreferences.defaultDisplayTarget;
   }
 
   /// 写入当前 Tab 的关键词（先 [normalizeBrowseKeyword]）。

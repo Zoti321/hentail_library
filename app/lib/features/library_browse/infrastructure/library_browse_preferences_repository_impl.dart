@@ -2,6 +2,8 @@ import 'package:hentai_library/shared/domain/models/enums.dart';
 import 'package:hentai_library/shared/domain/models/value_objects/page_request.dart';
 import 'package:hentai_library/shared/domain/models/value_objects/library_tab_page_size_settings.dart';
 import 'package:hentai_library/features/library_browse/domain/browse/library_browse_preferences_repository.dart';
+import 'package:hentai_library/features/library_browse/domain/browse/library_browse_shell_preference_migration.dart';
+import 'package:hentai_library/features/library_browse/domain/browse/library_browse_shell_preferences.dart';
 import 'package:hentai_library/features/library_browse/domain/browse/library_comic_browse_preferences.dart';
 import 'package:hentai_library/features/library_browse/domain/browse/library_series_browse_preferences.dart';
 import 'package:hentai_library/features/comic/public/contracts.dart';
@@ -24,6 +26,12 @@ class LibraryBrowsePreferencesRepositoryImpl
   const LibraryBrowsePreferencesRepositoryImpl({required this._authors});
 
   final AuthorRepository _authors;
+
+  Future<SharedPreferences> _prefsWithShellMigration() async {
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    await migrateLibraryBrowseShellPreferences(prefs);
+    return prefs;
+  }
 
   @override
   Future<LibraryComicBrowsePreferences> loadComicFilters() async {
@@ -258,6 +266,57 @@ class LibraryBrowsePreferencesRepositoryImpl
       await prefs.remove(key);
     } else {
       await prefs.setInt(key, normalized);
+    }
+  }
+
+  @override
+  Future<LibraryBrowseShellPreferences> loadShellPreferences() async {
+    final SharedPreferences prefs = await _prefsWithShellMigration();
+    final bool? preferRaw = prefs.getBool(
+      LibraryBrowseShellPreferences.preferLibraryRootSeriesStorageKey,
+    );
+    final String? targetRaw = prefs.getString(
+      LibraryBrowseShellPreferences.defaultLibraryDisplayTargetStorageKey,
+    );
+    return LibraryBrowseShellPreferences(
+      preferLibraryRootSeries:
+          preferRaw ??
+          LibraryBrowseShellPreferences.defaultPreferLibraryRootSeries,
+      defaultLibraryDisplayTarget:
+          LibraryBrowseShellPreferences.displayTargetFromStorage(targetRaw),
+    );
+  }
+
+  @override
+  Future<void> savePreferLibraryRootSeries(bool value) async {
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    if (value ==
+        LibraryBrowseShellPreferences.defaultPreferLibraryRootSeries) {
+      await prefs.remove(
+        LibraryBrowseShellPreferences.preferLibraryRootSeriesStorageKey,
+      );
+    } else {
+      await prefs.setBool(
+        LibraryBrowseShellPreferences.preferLibraryRootSeriesStorageKey,
+        value,
+      );
+    }
+  }
+
+  @override
+  Future<void> saveDefaultLibraryDisplayTarget(
+    LibraryDisplayTarget target,
+  ) async {
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    if (target == LibraryBrowseShellPreferences.defaultDisplayTarget) {
+      await prefs.remove(
+        LibraryBrowseShellPreferences.defaultLibraryDisplayTargetStorageKey,
+      );
+    } else {
+      await prefs.setString(
+        LibraryBrowseShellPreferences.defaultLibraryDisplayTargetStorageKey,
+        LibraryBrowseShellPreferences.displayTargetToStorage(target),
+      );
     }
   }
 }

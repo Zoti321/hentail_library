@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:hentai_library/features/app_settings/presentation/providers/app_setting_repository_provider.dart';
 import 'package:hentai_library/features/app_settings/domain/app_setting.dart';
-import 'package:hentai_library/shared/domain/models/enums.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'settings_notifier.g.dart';
@@ -107,26 +106,12 @@ class SettingsNotifier extends _$SettingsNotifier {
     await updateSettings(current.copyWith(healthyMode: value));
   }
 
-  Future<void> setPreferLibraryRootSeries(bool value) async {
-    final AppSetting? current = state.asData?.value;
-    if (current == null) return;
-    await updateSettings(current.copyWith(preferLibraryRootSeries: value));
-  }
-
   Future<void> setLibraryResourceProbeHintsEnabled(bool value) async {
     final AppSetting? current = state.asData?.value;
     if (current == null) return;
     await updateSettings(
       current.copyWith(libraryResourceProbeHintsEnabled: value),
     );
-  }
-
-  Future<void> setDefaultLibraryDisplayTarget(
-    LibraryDisplayTarget value,
-  ) async {
-    final AppSetting? current = state.asData?.value;
-    if (current == null) return;
-    await updateSettings(current.copyWith(defaultLibraryDisplayTarget: value));
   }
 
   Future<void> setDismissedUpdateVersion(String value) async {

@@ -3,7 +3,6 @@ import 'package:hentai_library/features/app_settings/domain/app_setting.dart';
 import 'package:hentai_library/features/app_settings/domain/app_setting_defaults.dart';
 import 'package:hentai_library/features/app_settings/domain/app_setting_migration.dart';
 import 'package:hentai_library/features/app_settings/domain/reading_preferences_schema.dart';
-import 'package:hentai_library/shared/domain/models/enums.dart';
 
 void main() {
   group('migrateAppSettingJson', () {
@@ -91,33 +90,19 @@ void main() {
       expect(fromJp.fontPreference, AppFontPreference.notoSans);
     });
 
-    test(
-      'fills defaultLibraryDisplayTarget as comics and bumps version to 6',
-      () {
-        final AppSetting setting = AppSetting.fromJson(<String, dynamic>{
-          'version': 5,
-          'themePreference': 'light',
-        });
+    test('strips browse shell prefs and bumps version to 7', () {
+      final AppSetting setting = AppSetting.fromJson(<String, dynamic>{
+        'version': 6,
+        'themePreference': 'light',
+        'preferLibraryRootSeries': false,
+        'defaultLibraryDisplayTarget': 'series',
+      });
 
-        expect(setting.version, AppSettingDefaults.schemaVersion);
-        expect(
-          setting.defaultLibraryDisplayTarget,
-          AppSettingDefaults.defaultLibraryDisplayTarget,
-        );
-        expect(
-          setting.toJson()['defaultLibraryDisplayTarget'],
-          AppSettingDefaults.defaultLibraryDisplayTargetJsonId,
-        );
-      },
-    );
-
-    test('round-trips explicit defaultLibraryDisplayTarget', () {
-      final AppSetting setting = AppSetting(
-        defaultLibraryDisplayTarget: LibraryDisplayTarget.series,
-      );
+      expect(setting.version, AppSettingDefaults.schemaVersion);
+      expect(setting.toJson().containsKey('preferLibraryRootSeries'), isFalse);
       expect(
-        AppSetting.fromJson(setting.toJson()).defaultLibraryDisplayTarget,
-        LibraryDisplayTarget.series,
+        setting.toJson().containsKey('defaultLibraryDisplayTarget'),
+        isFalse,
       );
     });
   });
