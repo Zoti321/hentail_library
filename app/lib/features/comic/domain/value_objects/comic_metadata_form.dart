@@ -10,7 +10,8 @@ part 'comic_metadata_form.freezed.dart';
 /// Comic 用户元数据编辑草稿（UI 编辑态）。
 ///
 /// 语义迁移（应用到实体、与实体求差异）在 [Comic] 上（ADR-0041）；
-/// 本类型只保留草稿编辑操作（增删 facet、规范化、去重）。
+/// 本类型只保留草稿编辑操作、字段级 [validate] 与 [normalized]
+///（增删 facet、规范化、去重）。
 @freezed
 abstract class ComicMetadataForm with _$ComicMetadataForm {
   factory ComicMetadataForm({

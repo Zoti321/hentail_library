@@ -27,7 +27,7 @@ class ApplySeriesMetadataFormUseCase {
     SeriesMetadataForm form,
     Series original,
   ) async {
-    switch (form.diffAgainst(original)) {
+    switch (original.metadataDiffAgainst(form)) {
       case SeriesMetadataDraftInvalid(:final validation):
         return SeriesMetadataApplyInvalid(validation);
       case SeriesMetadataDraftUnchanged():

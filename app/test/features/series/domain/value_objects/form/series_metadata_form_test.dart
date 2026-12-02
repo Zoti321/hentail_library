@@ -22,13 +22,15 @@ Series _series({
 }
 
 void main() {
-  group('SeriesMetadataForm.diffAgainst', () {
+  group('Series.metadataDiffAgainst', () {
     test('validates all fields before parsing changes', () {
-      final diff = SeriesMetadataForm(
-        name: ' ',
-        serializationStatus: SerializationStatus.ended,
-        totalCountText: 'bad',
-      ).diffAgainst(_series());
+      final diff = _series().metadataDiffAgainst(
+        SeriesMetadataForm(
+          name: ' ',
+          serializationStatus: SerializationStatus.ended,
+          totalCountText: 'bad',
+        ),
+      );
       expect(diff, isA<SeriesMetadataDraftInvalid>());
       final invalid = diff as SeriesMetadataDraftInvalid;
       expect(invalid.validation.nameError, isNotNull);
@@ -37,39 +39,52 @@ void main() {
 
     test('trimmed names and equivalent numeric text produce no changes', () {
       final original = _series();
-      final diff = SeriesMetadataForm.fromSeries(original)
-          .copyWith(name: ' 原系列 ', totalCountText: ' 012 ')
-          .diffAgainst(original);
+      final diff = original.metadataDiffAgainst(
+        SeriesMetadataForm.fromSeries(original).copyWith(
+          name: ' 原系列 ',
+          totalCountText: ' 012 ',
+        ),
+      );
       expect(diff, isA<SeriesMetadataDraftUnchanged>());
     });
 
-    test('changed fields form one patch and blank count distinguishes clear from unchanged', () {
-      final original = _series();
-      final diff = SeriesMetadataForm(
-        name: ' 新名 ',
-        serializationStatus: SerializationStatus.ended,
-        totalCountText: '8',
-      ).diffAgainst(original) as SeriesMetadataDraftChanges;
-      expect(diff.name, '新名');
-      expect(diff.serializationStatus, SerializationStatus.ended);
-      expect(diff.totalCount, 8);
-      expect(diff.clearTotalCount, isFalse);
+    test(
+      'changed fields form one patch and blank count distinguishes clear from unchanged',
+      () {
+        final original = _series();
+        final diff =
+            original.metadataDiffAgainst(
+                  SeriesMetadataForm(
+                    name: ' 新名 ',
+                    serializationStatus: SerializationStatus.ended,
+                    totalCountText: '8',
+                  ),
+                )
+                as SeriesMetadataDraftChanges;
+        expect(diff.name, '新名');
+        expect(diff.serializationStatus, SerializationStatus.ended);
+        expect(diff.totalCount, 8);
+        expect(diff.clearTotalCount, isFalse);
 
-      final cleared =
-          SeriesMetadataForm.fromSeries(original)
-                  .copyWith(totalCountText: ' ')
-                  .diffAgainst(original)
-              as SeriesMetadataDraftChanges;
-      expect(cleared.name, isNull);
-      expect(cleared.totalCount, isNull);
-      expect(cleared.clearTotalCount, isTrue);
-      final noCount = _series(totalCount: null);
-      expect(
-        SeriesMetadataForm.fromSeries(noCount).diffAgainst(noCount),
-        isA<SeriesMetadataDraftUnchanged>(),
-      );
-    });
+        final cleared =
+            original.metadataDiffAgainst(
+                  SeriesMetadataForm.fromSeries(
+                    original,
+                  ).copyWith(totalCountText: ' '),
+                )
+                as SeriesMetadataDraftChanges;
+        expect(cleared.name, isNull);
+        expect(cleared.totalCount, isNull);
+        expect(cleared.clearTotalCount, isTrue);
+        final noCount = _series(totalCount: null);
+        expect(
+          noCount.metadataDiffAgainst(SeriesMetadataForm.fromSeries(noCount)),
+          isA<SeriesMetadataDraftUnchanged>(),
+        );
+      },
+    );
   });
+
   group('SeriesMetadataForm.fromSeries', () {
     test('maps name, status, and totalCount text', () {
       final SeriesMetadataForm form = SeriesMetadataForm.fromSeries(
@@ -88,6 +103,18 @@ void main() {
     });
   });
 
+  group('SeriesMetadataForm.normalized', () {
+    test('trims name and totalCountText', () {
+      final SeriesMetadataForm ready = SeriesMetadataForm(
+        name: ' 系列 ',
+        serializationStatus: SerializationStatus.ongoing,
+        totalCountText: ' 3 ',
+      ).normalized;
+      expect(ready.name, '系列');
+      expect(ready.totalCountText, '3');
+    });
+  });
+
   group('SeriesMetadataForm.validate', () {
     for (final count in [2147483648, 4294967297]) {
       test(
@@ -100,7 +127,7 @@ void main() {
           );
           expect(form.validate().totalCountError, isNotNull);
           expect(
-            form.diffAgainst(_series()),
+            _series().metadataDiffAgainst(form),
             isA<SeriesMetadataDraftInvalid>(),
           );
         },
@@ -114,7 +141,8 @@ void main() {
         totalCountText: '2147483647',
       );
       expect(form.validate().isValid, isTrue);
-      final diff = form.diffAgainst(_series()) as SeriesMetadataDraftChanges;
+      final diff =
+          _series().metadataDiffAgainst(form) as SeriesMetadataDraftChanges;
       expect(diff.totalCount, 2147483647);
     });
 

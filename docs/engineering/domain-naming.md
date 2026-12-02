@@ -14,6 +14,7 @@ Keep the file name aligned with its main type.
 - Strategy: an enum plus pure functions, `{name}_strategy.dart`.
 - Domain exception: `{Context}Exception`, `{context}_exceptions.dart`, based on `shared/domain/exceptions/domain_exception.dart`.
 - Domain event family: sealed `{Context}Event`, `{context}_events.dart`, under `shared/domain/events/` (ADR-0039).
+- Metadata draft contour (Comic/Series): the projection entity owns `applyMetadataDraft` / `metadataDiffAgainst`; `*MetadataForm` keeps UI edit ops, field-level `validate`, and `normalized` only. Application use cases orchestrate persistence from the entity diff and do not recompute it.
 
 New types belong to the feature owner. Comic/Series projection entities do not move Rust's transaction boundary into Dart — see [rust-write-semantics.md](rust-write-semantics.md). FRB mapping stays in owner infrastructure. Application errors (`shared/application/errors/`) are distinct from domain invariant failures; adapters map technical failures without discarding cause/stack. Concrete use-case orchestration belongs to `application/`, not a domain service.
 
