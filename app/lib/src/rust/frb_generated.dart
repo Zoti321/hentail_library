@@ -100,7 +100,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => 240871333;
+  int get rustContentHash => 576330084;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -1101,6 +1101,9 @@ abstract class RustLibApi extends BaseApi {
   crateApiSeriesWatchHomeSeriesComicOrderMapFrb();
 
   Stream<ImageSetCoverEventDto> crateApiImageSetWatchImageSetCoverEventsFrb();
+
+  Stream<ImageSetImageThumbEventDto>
+  crateApiImageSetWatchImageSetImageThumbEventsFrb();
 
   Stream<List<LibraryHomeStatDto>> crateApiHomeWatchLibraryHomeStatsFrb({
     required bool excludeR18,
@@ -8664,6 +8667,46 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Stream<ImageSetImageThumbEventDto>
+  crateApiImageSetWatchImageSetImageThumbEventsFrb() {
+    final sink = RustStreamSink<ImageSetImageThumbEventDto>();
+    unawaited(
+      handler.executeNormal(
+        NormalTask(
+          callFfi: (port_) {
+            final serializer = SseSerializer(generalizedFrbRustBinding);
+            sse_encode_StreamSink_image_set_image_thumb_event_dto_Sse(
+              sink,
+              serializer,
+            );
+            pdeCallFfi(
+              generalizedFrbRustBinding,
+              serializer,
+              funcId: 221,
+              port: port_,
+            );
+          },
+          codec: SseCodec(
+            decodeSuccessData: sse_decode_unit,
+            decodeErrorData: sse_decode_hentai_error_dto,
+          ),
+          constMeta: kCrateApiImageSetWatchImageSetImageThumbEventsFrbConstMeta,
+          argValues: [sink],
+          apiImpl: this,
+        ),
+      ),
+    );
+    return sink.stream;
+  }
+
+  TaskConstMeta
+  get kCrateApiImageSetWatchImageSetImageThumbEventsFrbConstMeta =>
+      const TaskConstMeta(
+        debugName: "watch_image_set_image_thumb_events_frb",
+        argNames: ["sink"],
+      );
+
+  @override
   Stream<List<LibraryHomeStatDto>> crateApiHomeWatchLibraryHomeStatsFrb({
     required bool excludeR18,
   }) {
@@ -8681,7 +8724,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             pdeCallFfi(
               generalizedFrbRustBinding,
               serializer,
-              funcId: 221,
+              funcId: 222,
               port: port_,
             );
           },
@@ -8720,7 +8763,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             pdeCallFfi(
               generalizedFrbRustBinding,
               serializer,
-              funcId: 222,
+              funcId: 223,
               port: port_,
             );
           },
@@ -8757,7 +8800,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             pdeCallFfi(
               generalizedFrbRustBinding,
               serializer,
-              funcId: 223,
+              funcId: 224,
               port: port_,
             );
           },
@@ -8798,7 +8841,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             pdeCallFfi(
               generalizedFrbRustBinding,
               serializer,
-              funcId: 224,
+              funcId: 225,
               port: port_,
             );
           },
@@ -8833,7 +8876,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             pdeCallFfi(
               generalizedFrbRustBinding,
               serializer,
-              funcId: 225,
+              funcId: 226,
               port: port_,
             );
           },
@@ -8913,6 +8956,13 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   @protected
   RustStreamSink<ImageSetCoverEventDto>
   dco_decode_StreamSink_image_set_cover_event_dto_Sse(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    throw UnimplementedError();
+  }
+
+  @protected
+  RustStreamSink<ImageSetImageThumbEventDto>
+  dco_decode_StreamSink_image_set_image_thumb_event_dto_Sse(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     throw UnimplementedError();
   }
@@ -9891,6 +9941,22 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       sourceModifiedMs: dco_decode_i_64(arr[2]),
       sourceSize: dco_decode_i_64(arr[3]),
     );
+  }
+
+  @protected
+  ImageSetImageThumbEventDto dco_decode_image_set_image_thumb_event_dto(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    switch (raw[0]) {
+      case 0:
+        return ImageSetImageThumbEventDto_Ready(
+          imageSetImageId: dco_decode_String(raw[1]),
+          thumbnail: dco_decode_opt_list_prim_u_8_strict(raw[2]),
+        );
+      default:
+        throw Exception("unreachable");
+    }
   }
 
   @protected
@@ -12032,6 +12098,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  RustStreamSink<ImageSetImageThumbEventDto>
+  sse_decode_StreamSink_image_set_image_thumb_event_dto_Sse(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    throw UnimplementedError('Unreachable ()');
+  }
+
+  @protected
   RustStreamSink<List<AuthorIdentityFrbDto>>
   sse_decode_StreamSink_list_author_identity_frb_dto_Sse(
     SseDeserializer deserializer,
@@ -13213,6 +13288,26 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       sourceModifiedMs: var_sourceModifiedMs,
       sourceSize: var_sourceSize,
     );
+  }
+
+  @protected
+  ImageSetImageThumbEventDto sse_decode_image_set_image_thumb_event_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var tag_ = sse_decode_i_32(deserializer);
+    switch (tag_) {
+      case 0:
+        var var_imageSetImageId = sse_decode_String(deserializer);
+        var var_thumbnail = sse_decode_opt_list_prim_u_8_strict(deserializer);
+        return ImageSetImageThumbEventDto_Ready(
+          imageSetImageId: var_imageSetImageId,
+          thumbnail: var_thumbnail,
+        );
+      default:
+        throw UnimplementedError('');
+    }
   }
 
   @protected
@@ -16042,6 +16137,23 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_StreamSink_image_set_image_thumb_event_dto_Sse(
+    RustStreamSink<ImageSetImageThumbEventDto> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(
+      self.setupAndSerialize(
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_image_set_image_thumb_event_dto,
+          decodeErrorData: sse_decode_AnyhowException,
+        ),
+      ),
+      serializer,
+    );
+  }
+
+  @protected
   void sse_encode_StreamSink_list_author_identity_frb_dto_Sse(
     RustStreamSink<List<AuthorIdentityFrbDto>> self,
     SseSerializer serializer,
@@ -17135,6 +17247,23 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_list_prim_u_8_strict(self.thumbnail, serializer);
     sse_encode_i_64(self.sourceModifiedMs, serializer);
     sse_encode_i_64(self.sourceSize, serializer);
+  }
+
+  @protected
+  void sse_encode_image_set_image_thumb_event_dto(
+    ImageSetImageThumbEventDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    switch (self) {
+      case ImageSetImageThumbEventDto_Ready(
+        imageSetImageId: final imageSetImageId,
+        thumbnail: final thumbnail,
+      ):
+        sse_encode_i_32(0, serializer);
+        sse_encode_String(imageSetImageId, serializer);
+        sse_encode_opt_list_prim_u_8_strict(thumbnail, serializer);
+    }
   }
 
   @protected

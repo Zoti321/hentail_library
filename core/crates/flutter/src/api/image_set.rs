@@ -16,9 +16,12 @@ use hentai_core::{
     set_image_set_resource_mutation as core_set_resource_mutation,
     summarize_unclassified_resources as core_summarize_unclassified,
     update_image_set_facets as core_update_facets, update_image_set_user_meta as core_update_meta,
-    watch_image_set_cover_events as core_watch_cover_events, ImageSetCoverDto as CoreCover,
+    watch_image_set_cover_events as core_watch_cover_events,
+    watch_image_set_image_thumb_events as core_watch_image_thumb_events,
+    ImageSetCoverDto as CoreCover,
     ImageSetCoverEvent as CoreCoverEvent, ImageSetDto as CoreImageSet,
     ImageSetImageThumbDto as CoreImageThumb,
+    ImageSetImageThumbEvent as CoreImageThumbEvent,
     ImageSetFacetsDto as CoreFacets, ImageSetImageDto as CoreImageSetImage,
     ImageSetLibraryGatesDto as CoreGates, ImageSetReaderSessionDto as CoreImageSetReaderSession,
     ImageSetSortFieldDto as CoreSortField,
@@ -574,6 +577,37 @@ pub async fn ensure_image_set_image_thumb_frb(
     .await
     .map(|opt| opt.map(ImageSetImageThumbDto::from))
     .map_err(HentaiErrorDto::from)
+}
+
+#[derive(Debug, Clone)]
+pub enum ImageSetImageThumbEventDto {
+    Ready {
+        image_set_image_id: String,
+        thumbnail: Option<Vec<u8>>,
+    },
+}
+
+fn map_image_thumb_event(event: CoreImageThumbEvent) -> ImageSetImageThumbEventDto {
+    match event {
+        CoreImageThumbEvent::Ready {
+            image_set_image_id,
+            thumbnail,
+        } => ImageSetImageThumbEventDto::Ready {
+            image_set_image_id,
+            thumbnail,
+        },
+    }
+}
+
+pub async fn watch_image_set_image_thumb_events_frb(
+    sink: crate::frb_generated::StreamSink<ImageSetImageThumbEventDto>,
+) -> Result<(), HentaiErrorDto> {
+    normalize_watch_result(
+        core_watch_image_thumb_events(|event| {
+            emit_or_closed(&sink, map_image_thumb_event(event))
+        })
+        .await,
+    )
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

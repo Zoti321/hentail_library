@@ -175,6 +175,9 @@ List<Override> imageSetLibraryOverrides() {
     imageSetFindImageThumbQueryProvider.overrideWithValue(
       bindImageSetFindImageThumb(repository),
     ),
+    imageSetWatchImageThumbEventsQueryProvider.overrideWithValue(
+      bindImageSetWatchImageThumbEvents(repository),
+    ),
     imageSetReaderEntryCommandProvider.overrideWith(
       (Ref ref) => (ImageSetReaderEntry entry) {
         final String imageId = entry.imageSetImageId.trim();

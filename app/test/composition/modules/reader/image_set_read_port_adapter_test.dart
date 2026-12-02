@@ -8,6 +8,7 @@ import 'package:hentai_library/features/image_set_library/domain/image_set_catal
 import 'package:hentai_library/features/image_set_library/domain/image_set_facets.dart';
 import 'package:hentai_library/features/image_set_library/domain/image_set_facets_patch.dart';
 import 'package:hentai_library/features/image_set_library/domain/image_set_image.dart';
+import 'package:hentai_library/features/image_set_library/domain/image_set_image_thumb_event.dart';
 import 'package:hentai_library/features/image_set_library/domain/image_set_library_gates.dart';
 import 'package:hentai_library/features/image_set_library/domain/image_set_reader_session.dart';
 import 'package:hentai_library/features/image_set_library/domain/image_set_repository.dart';
@@ -92,6 +93,10 @@ class _Repo implements ImageSetRepository {
     required String imageSetImageId,
     required ThumbnailPriority priority,
   }) => throw UnimplementedError();
+
+  @override
+  Stream<ImageSetImageThumbEvent> watchImageThumbEvents() =>
+      const Stream<ImageSetImageThumbEvent>.empty();
 
   @override
   Future<ImageSetLibraryGates> getLibraryGates(String libraryId) =>

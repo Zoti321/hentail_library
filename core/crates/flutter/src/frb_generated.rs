@@ -40,7 +40,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 240871333;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 576330084;
 
 // Section: executor
 
@@ -8493,6 +8493,47 @@ fn wire__crate__api__image_set__watch_image_set_cover_events_frb_impl(
         },
     )
 }
+fn wire__crate__api__image_set__watch_image_set_image_thumb_events_frb_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::SseCodec, _, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "watch_image_set_image_thumb_events_frb",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_sink = <StreamSink<
+                crate::api::image_set::ImageSetImageThumbEventDto,
+                flutter_rust_bridge::for_generated::SseCodec,
+            >>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| async move {
+                transform_result_sse::<_, crate::api::init::HentaiErrorDto>(
+                    (move || async move {
+                        let output_ok =
+                            crate::api::image_set::watch_image_set_image_thumb_events_frb(api_sink)
+                                .await?;
+                        std::result::Result::Ok(output_ok)
+                    })()
+                    .await,
+                )
+            }
+        },
+    )
+}
 fn wire__crate__api__home__watch_library_home_stats_frb_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
@@ -8766,6 +8807,19 @@ impl SseDecode for StreamSink<i32, flutter_rust_bridge::for_generated::SseCodec>
 impl SseDecode
     for StreamSink<
         crate::api::image_set::ImageSetCoverEventDto,
+        flutter_rust_bridge::for_generated::SseCodec,
+    >
+{
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <String>::sse_decode(deserializer);
+        return StreamSink::deserialize(inner);
+    }
+}
+
+impl SseDecode
+    for StreamSink<
+        crate::api::image_set::ImageSetImageThumbEventDto,
         flutter_rust_bridge::for_generated::SseCodec,
     >
 {
@@ -9746,6 +9800,26 @@ impl SseDecode for crate::api::image_set::ImageSetImageThumbDto {
             source_modified_ms: var_sourceModifiedMs,
             source_size: var_sourceSize,
         };
+    }
+}
+
+impl SseDecode for crate::api::image_set::ImageSetImageThumbEventDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut tag_ = <i32>::sse_decode(deserializer);
+        match tag_ {
+            0 => {
+                let mut var_imageSetImageId = <String>::sse_decode(deserializer);
+                let mut var_thumbnail = <Option<Vec<u8>>>::sse_decode(deserializer);
+                return crate::api::image_set::ImageSetImageThumbEventDto::Ready {
+                    image_set_image_id: var_imageSetImageId,
+                    thumbnail: var_thumbnail,
+                };
+            }
+            _ => {
+                unimplemented!("");
+            }
+        }
     }
 }
 
@@ -13438,31 +13512,37 @@ fn pde_ffi_dispatcher_primary_impl(
             rust_vec_len,
             data_len,
         ),
-        221 => wire__crate__api__home__watch_library_home_stats_frb_impl(
+        221 => wire__crate__api__image_set__watch_image_set_image_thumb_events_frb_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        222 => wire__crate__api__reading_activity__watch_reading_activity_stats_frb_impl(
+        222 => wire__crate__api__home__watch_library_home_stats_frb_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        223 => wire__crate__api__history__watch_reading_history_changes_frb_impl(
+        223 => wire__crate__api__reading_activity__watch_reading_activity_stats_frb_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        224 => wire__crate__api__home__watch_recently_added_on_home_frb_impl(
+        224 => wire__crate__api__history__watch_reading_history_changes_frb_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        225 => wire__crate__api__thumbnail__watch_thumbnail_events_frb_impl(
+        225 => wire__crate__api__home__watch_recently_added_on_home_frb_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        226 => wire__crate__api__thumbnail__watch_thumbnail_events_frb_impl(
             port,
             ptr,
             rust_vec_len,
@@ -14736,6 +14816,36 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::image_set::ImageSetImageThumb
     for crate::api::image_set::ImageSetImageThumbDto
 {
     fn into_into_dart(self) -> crate::api::image_set::ImageSetImageThumbDto {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::image_set::ImageSetImageThumbEventDto {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        match self {
+            crate::api::image_set::ImageSetImageThumbEventDto::Ready {
+                image_set_image_id,
+                thumbnail,
+            } => [
+                0.into_dart(),
+                image_set_image_id.into_into_dart().into_dart(),
+                thumbnail.into_into_dart().into_dart(),
+            ]
+            .into_dart(),
+            _ => {
+                unimplemented!("");
+            }
+        }
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::image_set::ImageSetImageThumbEventDto
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::image_set::ImageSetImageThumbEventDto>
+    for crate::api::image_set::ImageSetImageThumbEventDto
+{
+    fn into_into_dart(self) -> crate::api::image_set::ImageSetImageThumbEventDto {
         self
     }
 }
@@ -17226,6 +17336,18 @@ impl SseEncode
 
 impl SseEncode
     for StreamSink<
+        crate::api::image_set::ImageSetImageThumbEventDto,
+        flutter_rust_bridge::for_generated::SseCodec,
+    >
+{
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        unimplemented!("")
+    }
+}
+
+impl SseEncode
+    for StreamSink<
         Vec<crate::api::author::AuthorIdentityFrbDto>,
         flutter_rust_bridge::for_generated::SseCodec,
     >
@@ -17935,6 +18057,25 @@ impl SseEncode for crate::api::image_set::ImageSetImageThumbDto {
         <Vec<u8>>::sse_encode(self.thumbnail, serializer);
         <i64>::sse_encode(self.source_modified_ms, serializer);
         <i64>::sse_encode(self.source_size, serializer);
+    }
+}
+
+impl SseEncode for crate::api::image_set::ImageSetImageThumbEventDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        match self {
+            crate::api::image_set::ImageSetImageThumbEventDto::Ready {
+                image_set_image_id,
+                thumbnail,
+            } => {
+                <i32>::sse_encode(0, serializer);
+                <String>::sse_encode(image_set_image_id, serializer);
+                <Option<Vec<u8>>>::sse_encode(thumbnail, serializer);
+            }
+            _ => {
+                unimplemented!("");
+            }
+        }
     }
 }
 

@@ -1,9 +1,11 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hentai_library/design-system/design_system.dart';
 import 'package:hentai_library/features/image_set_library/domain/image_set_image.dart';
+import 'package:hentai_library/features/image_set_library/domain/image_set_image_thumb_event.dart';
 import 'package:hentai_library/features/image_set_library/presentation/providers/image_set_image_thumb_providers.dart';
 import 'package:hentai_library/features/image_set_library/presentation/providers/image_set_library_providers.dart';
 import 'package:hentai_library/features/image_set_library/presentation/views/image_set_letterboxed_page_image.dart';
@@ -34,6 +36,28 @@ const ImageSetImage _image = ImageSetImage(
   name: 'a.jpg',
 );
 
+List<Override> _thumbOverrides({
+  required Future<Uint8List?> Function({
+    required String libraryId,
+    required String imageSetImageId,
+    required ThumbnailPriority priority,
+  })
+  ensure,
+  Future<Uint8List?> Function(String imageSetImageId)? find,
+  Stream<ImageSetImageThumbEvent> Function()? watch,
+}) => <Override>[
+  imageSetPageBytesQueryProvider.overrideWithValue(
+    (String libraryId, ImageSetImage page) async => _png1x1,
+  ),
+  imageSetEnsureImageThumbQueryProvider.overrideWithValue(ensure),
+  imageSetFindImageThumbQueryProvider.overrideWithValue(
+    find ?? ((String id) async => null),
+  ),
+  imageSetWatchImageThumbEventsQueryProvider.overrideWithValue(
+    watch ?? (() => const Stream<ImageSetImageThumbEvent>.empty()),
+  ),
+];
+
 Future<void> _pumpLetterboxed(
   WidgetTester tester, {
   required Future<Uint8List?> Function({
@@ -43,19 +67,12 @@ Future<void> _pumpLetterboxed(
   })
   ensure,
   Future<Uint8List?> Function(String imageSetImageId)? find,
+  Stream<ImageSetImageThumbEvent> Function()? watch,
   ImageSetImage? image = _image,
 }) {
   return pumpLocalizedApp(
     tester,
-    overrides: <Override>[
-      imageSetPageBytesQueryProvider.overrideWithValue(
-        (String libraryId, ImageSetImage page) async => _png1x1,
-      ),
-      imageSetEnsureImageThumbQueryProvider.overrideWithValue(ensure),
-      imageSetFindImageThumbQueryProvider.overrideWithValue(
-        find ?? ((String id) async => null),
-      ),
-    ],
+    overrides: _thumbOverrides(ensure: ensure, find: find, watch: watch),
     wrapProviderScope: true,
     home: Scaffold(
       body: SizedBox(
@@ -75,31 +92,25 @@ void main() {
     WidgetTester tester,
   ) async {
     var pageBytesCalls = 0;
-    var thumbCalls = 0;
+    var ensureCalls = 0;
+    var findCalls = 0;
 
     await pumpLocalizedApp(
       tester,
-      overrides: <Override>[
-        imageSetPageBytesQueryProvider.overrideWithValue(
-          (String libraryId, ImageSetImage image) async {
-            pageBytesCalls += 1;
-            return _png1x1;
-          },
-        ),
-        imageSetEnsureImageThumbQueryProvider.overrideWithValue(
-          ({
-            required String libraryId,
-            required String imageSetImageId,
-            required ThumbnailPriority priority,
-          }) async {
-            thumbCalls += 1;
-            return _png1x1;
-          },
-        ),
-        imageSetFindImageThumbQueryProvider.overrideWithValue(
-          (String imageSetImageId) async => _png1x1,
-        ),
-      ],
+      overrides: _thumbOverrides(
+        ensure: ({
+          required String libraryId,
+          required String imageSetImageId,
+          required ThumbnailPriority priority,
+        }) async {
+          ensureCalls += 1;
+          return _png1x1;
+        },
+        find: (String imageSetImageId) async {
+          findCalls += 1;
+          return _png1x1;
+        },
+      ),
       wrapProviderScope: true,
       home: const Scaffold(
         body: SizedBox(
@@ -115,13 +126,13 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(CardLetterboxedCoverImage), findsOneWidget);
-    expect(thumbCalls, greaterThan(0));
+    expect(findCalls, greaterThan(0));
+    expect(ensureCalls, 0);
     expect(pageBytesCalls, 0);
   });
 
-  /// Feedback loop for blank Artwork covers: null thumb must not look "done".
-  /// Symptom from Ashtray detail: gray tile with no icon = loading placeholder.
-  testWidgets('null thumb bytes keep loading placeholder (blank cover symptom)', (
+  /// Feedback loop: pending thumb stays Loading (not terminal null-as-done).
+  testWidgets('pending thumb keeps loading placeholder (blank cover symptom)', (
     WidgetTester tester,
   ) async {
     await _pumpLetterboxed(
@@ -133,9 +144,8 @@ void main() {
       }) async => null,
       find: (String id) async => null,
     );
-    // Provider polls find after 500ms when ensure returns null.
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pump(const Duration(milliseconds: 50));
     await tester.pump();
 
     expect(find.byType(CardLetterboxedCoverImage), findsNothing);
@@ -144,5 +154,38 @@ void main() {
       find.byType(ComicCoverPlaceholder),
     );
     expect(placeholder.kind, ComicCoverPlaceholderKind.loading);
+  });
+
+  testWidgets('Ready event paints without remount', (WidgetTester tester) async {
+    final StreamController<ImageSetImageThumbEvent> events =
+        StreamController<ImageSetImageThumbEvent>.broadcast();
+    addTearDown(events.close);
+
+    await _pumpLetterboxed(
+      tester,
+      ensure: ({
+        required String libraryId,
+        required String imageSetImageId,
+        required ThumbnailPriority priority,
+      }) async => null,
+      find: (String id) async => null,
+      watch: () => events.stream,
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+
+    expect(find.byType(ComicCoverPlaceholder), findsOneWidget);
+
+    events.add(
+      ImageSetImageThumbReady(
+        imageSetImageId: 'img-1',
+        thumbnail: _png1x1,
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+
+    // CardLetterboxedCoverImage may briefly nest a decode loading placeholder.
+    expect(find.byType(CardLetterboxedCoverImage), findsOneWidget);
   });
 }

@@ -9,6 +9,7 @@ import 'package:hentai_library/features/image_set_library/domain/image_set.dart'
 import 'package:hentai_library/features/image_set_library/domain/image_set_library_gates.dart';
 import 'package:hentai_library/features/image_set_library/domain/image_set_facets.dart';
 import 'package:hentai_library/features/image_set_library/domain/image_set_image.dart';
+import 'package:hentai_library/features/image_set_library/domain/image_set_image_thumb_event.dart';
 import 'package:hentai_library/features/image_set_library/domain/image_set_artwork.dart';
 import 'package:hentai_library/features/image_set_library/domain/image_set_reader_entry.dart';
 import 'package:hentai_library/features/image_set_library/presentation/providers/image_set_cover_providers.dart';
@@ -211,6 +212,9 @@ List<Override> _overrides(
     ),
     imageSetFindImageThumbQueryProvider.overrideWithValue(
       (String imageSetImageId) async => _png1x1,
+    ),
+    imageSetWatchImageThumbEventsQueryProvider.overrideWithValue(
+      () => const Stream<ImageSetImageThumbEvent>.empty(),
     ),
     imageSetReaderEntryCommandProvider.overrideWithValue(probe.entries.add),
     appNavigatorProvider.overrideWithValue(_RecordingNavigator(probe)),

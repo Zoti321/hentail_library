@@ -3,7 +3,7 @@ use std::sync::Arc;
 use std::sync::OnceLock;
 use std::time::{Duration, Instant};
 
-use tokio::sync::{oneshot, Mutex, Notify};
+use tokio::sync::{broadcast, oneshot, Mutex, Notify};
 
 use crate::error::HentaiError;
 use crate::thumbnail::ThumbnailPriority;
@@ -16,6 +16,15 @@ use super::{
 const WORKER_COUNT: usize = 2;
 const NEGATIVE_CACHE_RETRY: Duration = Duration::from_secs(600);
 const CRITICAL_WAIT_TIMEOUT: Duration = Duration::from_secs(2);
+
+/// Preview-thumb queue completion signal for Dart observers (ADR-0080).
+#[derive(Debug, Clone)]
+pub enum ImageSetImageThumbEvent {
+    Ready {
+        image_set_image_id: String,
+        thumbnail: Option<Vec<u8>>,
+    },
+}
 
 #[derive(Debug, Clone, Hash, PartialEq, Eq)]
 struct ThumbJobKey {
@@ -72,13 +81,16 @@ impl QueueInner {
 struct ImageThumbQueue {
     inner: Mutex<QueueInner>,
     notify_workers: Notify,
+    events: broadcast::Sender<ImageSetImageThumbEvent>,
 }
 
 impl ImageThumbQueue {
     fn new() -> Self {
+        let (events, _) = broadcast::channel(256);
         Self {
             inner: Mutex::new(QueueInner::default()),
             notify_workers: Notify::new(),
+            events,
         }
     }
 
@@ -92,6 +104,10 @@ impl ImageThumbQueue {
                 });
             }
         });
+    }
+
+    fn subscribe(&self) -> broadcast::Receiver<ImageSetImageThumbEvent> {
+        self.events.subscribe()
     }
 
     async fn worker_loop(self: Arc<Self>) {
@@ -113,19 +129,27 @@ impl ImageThumbQueue {
         let outcome = self
             .generate_one(&key.library_id, &key.image_set_image_id, force_retry)
             .await;
-        {
+        let ready_bytes = {
             let mut inner = self.inner.lock().await;
             inner.in_flight.remove(&key);
             match outcome {
-                Ok(Some(_)) => {
+                Ok(Some(bytes)) => {
                     inner.negative_cache.remove(&key.image_set_image_id);
+                    Some(bytes)
                 }
                 Ok(None) | Err(_) => {
                     inner
                         .negative_cache
                         .insert(key.image_set_image_id.clone(), Instant::now());
+                    None
                 }
             }
+        };
+        if let Some(thumbnail) = ready_bytes {
+            let _ = self.events.send(ImageSetImageThumbEvent::Ready {
+                image_set_image_id: key.image_set_image_id.clone(),
+                thumbnail: Some(thumbnail),
+            });
         }
         let waiters = {
             let mut inner = self.inner.lock().await;
@@ -295,5 +319,20 @@ pub async fn enqueue_image_set_image_thumbs_low(
         return Ok(());
     }
     image_thumb_queue().enqueue_batch_low(jobs).await;
+    Ok(())
+}
+
+pub async fn watch_image_set_image_thumb_events(
+    mut emit: impl FnMut(ImageSetImageThumbEvent) -> Result<(), HentaiError>,
+) -> Result<(), HentaiError> {
+    let queue = image_thumb_queue();
+    let mut rx = queue.subscribe();
+    loop {
+        match rx.recv().await {
+            Ok(event) => emit(event)?,
+            Err(broadcast::error::RecvError::Lagged(_)) => {}
+            Err(broadcast::error::RecvError::Closed) => break,
+        }
+    }
     Ok(())
 }

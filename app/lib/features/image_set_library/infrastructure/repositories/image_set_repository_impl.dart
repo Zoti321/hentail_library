@@ -5,6 +5,7 @@ import 'package:hentai_library/features/image_set_library/domain/image_set_catal
 import 'package:hentai_library/features/image_set_library/domain/image_set_facets.dart';
 import 'package:hentai_library/features/image_set_library/domain/image_set_facets_patch.dart';
 import 'package:hentai_library/features/image_set_library/domain/image_set_image.dart';
+import 'package:hentai_library/features/image_set_library/domain/image_set_image_thumb_event.dart';
 import 'package:hentai_library/features/image_set_library/domain/image_set_library_gates.dart';
 import 'package:hentai_library/features/image_set_library/domain/image_set_reader_session.dart';
 import 'package:hentai_library/features/image_set_library/domain/image_set_repository.dart';
@@ -212,6 +213,12 @@ class ImageSetRepositoryImpl implements ImageSetRepository {
     }
     return Uint8List.fromList(row.thumbnail);
   }, fallbackMessage: '生成图集预览失败');
+
+  @override
+  Stream<ImageSetImageThumbEvent> watchImageThumbEvents() => guardFrbStream(
+    rust.watchImageSetImageThumbEventsFrb,
+    fallbackMessage: '图集预览事件流失败',
+  ).map(imageSetImageThumbEventFromFrb);
 
   @override
   Future<ImageSetLibraryGates> getLibraryGates(String libraryId) => guardFrb(

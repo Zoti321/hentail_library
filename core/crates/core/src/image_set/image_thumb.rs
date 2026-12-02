@@ -19,6 +19,7 @@ use super::dto::ImageSetImageDto;
 
 pub use queue::{
     enqueue_image_set_image_thumbs_low, ensure_image_set_image_thumb,
+    watch_image_set_image_thumb_events, ImageSetImageThumbEvent,
 };
 
 #[derive(Debug, Clone)]

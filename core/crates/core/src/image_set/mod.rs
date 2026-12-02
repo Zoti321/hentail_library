@@ -56,7 +56,7 @@ pub use image_thumb::{
     enqueue_image_set_image_thumbs_low, ensure_image_set_image_thumb, find_image_set_image_thumb,
     image_set_image_thumb_needs_generation, invalidate_image_set_image_thumb,
     list_image_set_image_thumb_targets, rekey_image_set_image_thumbs, store_image_set_image_thumb,
-    ImageSetImageThumbDto,
+    watch_image_set_image_thumb_events, ImageSetImageThumbDto, ImageSetImageThumbEvent,
 };
 pub use dto::{
     ImageSetAuthorGroupDto, ImageSetCatalogItemDto, ImageSetDto, ImageSetFacetFilterDto,

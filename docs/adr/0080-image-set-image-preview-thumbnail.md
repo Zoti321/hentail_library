@@ -16,6 +16,9 @@ ADR-0067 persisted one catalog cover JPEG per Image set for library cards and de
 4. Flutter Artwork tiles and Artwork page grids consume preview thumb bytes (session LRU). Read sessions continue to use page-bytes.
 5. Fingerprint / needs-generation reads use column projection only and never `SELECT` the thumbnail BLOB.
 6. Path migration remaps thumb rows when Image set image ids rewrite.
+7. Preview bytes are an **eventually-available** resource. The queue emits `ImageSetImageThumbEvent::Ready` when a thumb is stored. Flutter consumes via a **stateful Loading → Ready (or Error)** projection (find-first, then ensure) plus a Ready-event coordinator that updates the session LRU and active providers—same observer pattern as Comic `ThumbnailEventCoordinator`. A one-shot Future that terminalizes on `null` while the job is still queued is forbidden (observer gap / one-shot Future terminalization).
+
+> **实现修订（2026-12-02）**：Detail grids that settled `AsyncData(null)` after a single ensure+short poll left permanent loading placeholders until remount. Align consumption with Decision 7 (Ready push + Notifier), not longer polls.
 
 ## Consequences
 
@@ -23,13 +26,16 @@ ADR-0067 persisted one catalog cover JPEG per Image set for library cards and de
 
 - Detail gallery previews match Catalog Cover I/O and decode cost (`kCatalogImageFilterQuality`).
 - Artwork cover and page cells share one thumb per image id.
+- Visible tiles refresh when the queue finishes without requiring exit/re-enter.
 
 ### Negative
 
 - Additional SQLite BLOB storage per catalogued image; first open of a cold grid may wait on ensure while the low-priority backlog catches up.
+- Requires a Dart event subscription for image-thumb Ready (mirrors cover/comic thumbnail watches).
 
 ## References
 
 - ADR-0067 (Image set catalog cover)
 - ADR-0060 / ADR-0065 (Read page fidelity)
 - GLOSSARY: Image set, Image set image, Artwork
+- Comic cover: `ThumbnailEventCoordinator` + stateful `ComicCover` notifier

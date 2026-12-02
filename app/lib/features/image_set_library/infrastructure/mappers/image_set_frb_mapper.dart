@@ -1,8 +1,11 @@
+import 'dart:typed_data';
+
 import 'package:hentai_library/features/image_set_library/domain/image_set.dart';
 import 'package:hentai_library/features/image_set_library/domain/image_set_catalog_query.dart';
 import 'package:hentai_library/features/image_set_library/domain/image_set_facets.dart';
 import 'package:hentai_library/features/image_set_library/domain/image_set_facets_patch.dart';
 import 'package:hentai_library/features/image_set_library/domain/image_set_image.dart';
+import 'package:hentai_library/features/image_set_library/domain/image_set_image_thumb_event.dart';
 import 'package:hentai_library/features/image_set_library/domain/image_set_library_gates.dart';
 import 'package:hentai_library/src/rust/api/image_set.dart' as rust;
 
@@ -107,3 +110,16 @@ rust.ImageSetImageDto imageSetImageToFrb(ImageSetImage image) =>
 ImageSetLibraryGates imageSetLibraryGatesFromFrb(
   rust.ImageSetLibraryGatesDto dto,
 ) => ImageSetLibraryGates(resourceMutation: dto.resourceMutation);
+
+ImageSetImageThumbEvent imageSetImageThumbEventFromFrb(
+  rust.ImageSetImageThumbEventDto event,
+) => switch (event) {
+  rust.ImageSetImageThumbEventDto_Ready(
+    :final String imageSetImageId,
+    :final Uint8List? thumbnail,
+  ) =>
+    ImageSetImageThumbReady(
+      imageSetImageId: imageSetImageId,
+      thumbnail: thumbnail,
+    ),
+};

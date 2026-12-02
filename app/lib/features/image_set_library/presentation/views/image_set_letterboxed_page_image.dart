@@ -1,10 +1,9 @@
-import 'dart:typed_data';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hentai_library/design-system/design_system.dart';
 import 'package:hentai_library/features/image_set_library/domain/image_set_image.dart';
 import 'package:hentai_library/features/image_set_library/presentation/providers/image_set_image_thumb_providers.dart';
+import 'package:hentai_library/features/image_set_library/presentation/providers/image_set_image_thumb_state.dart';
 import 'package:hentai_library/shared/ui/models/comic_cover_source.dart';
 import 'package:hentai_library/shared/ui/widgets/element/image/card_letterboxed_cover_image.dart';
 
@@ -39,32 +38,24 @@ class ImageSetLetterboxedPageImage extends ConsumerWidget {
       );
     }
 
-    final AsyncValue<Uint8List?> bytes = ref.watch(
-      imageSetImageThumbBytesProvider((
+    final ImageSetImageThumbState thumb = ref.watch(
+      imageSetImageThumbProvider((
         libraryId: libraryId,
         imageSetImageId: page.imageSetImageId,
       )),
     );
-    return bytes.when(
-      data: (Uint8List? data) {
-        if (data == null || data.isEmpty) {
-          return ComicCoverPlaceholder(
-            variant: variant,
-            kind: ComicCoverPlaceholderKind.loading,
-          );
-        }
-        return CardLetterboxedCoverImage(
-          cover: ComicCoverSource.bytes(data),
-        );
-      },
-      loading: () => ComicCoverPlaceholder(
-        variant: variant,
-        kind: ComicCoverPlaceholderKind.loading,
+    return switch (thumb) {
+      ImageSetImageThumbLoaded(:final bytes) => CardLetterboxedCoverImage(
+        cover: ComicCoverSource.bytes(bytes),
       ),
-      error: (Object _, StackTrace _) => ComicCoverPlaceholder(
+      ImageSetImageThumbFailed() => ComicCoverPlaceholder(
         variant: variant,
         kind: ComicCoverPlaceholderKind.error,
       ),
-    );
+      ImageSetImageThumbLoading() => ComicCoverPlaceholder(
+        variant: variant,
+        kind: ComicCoverPlaceholderKind.loading,
+      ),
+    };
   }
 }

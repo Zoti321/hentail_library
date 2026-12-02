@@ -16,8 +16,8 @@ import 'package:freezed_annotation/freezed_annotation.dart' hide protected;
 import 'thumbnail.dart';
 part 'image_set.freezed.dart';
 
-// These functions are ignored because they are not marked as `pub`: `map_cover_event`, `map_cover_priority`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`
+// These functions are ignored because they are not marked as `pub`: `map_cover_event`, `map_cover_priority`, `map_image_thumb_event`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`
 
 Future<List<ImageSetDto>> listImageSetsFrb({required String libraryId}) =>
     RustLib.instance.api.crateApiImageSetListImageSetsFrb(libraryId: libraryId);
@@ -141,6 +141,9 @@ Future<ImageSetImageThumbDto?> ensureImageSetImageThumbFrb({
   imageSetImageId: imageSetImageId,
   priority: priority,
 );
+
+Stream<ImageSetImageThumbEventDto> watchImageSetImageThumbEventsFrb() =>
+    RustLib.instance.api.crateApiImageSetWatchImageSetImageThumbEventsFrb();
 
 Future<ImageSetLibraryGatesDto> getImageSetLibraryGatesFrb({
   required String libraryId,
@@ -489,6 +492,16 @@ class ImageSetImageThumbDto {
           thumbnail == other.thumbnail &&
           sourceModifiedMs == other.sourceModifiedMs &&
           sourceSize == other.sourceSize;
+}
+
+@freezed
+sealed class ImageSetImageThumbEventDto with _$ImageSetImageThumbEventDto {
+  const ImageSetImageThumbEventDto._();
+
+  const factory ImageSetImageThumbEventDto.ready({
+    required String imageSetImageId,
+    Uint8List? thumbnail,
+  }) = ImageSetImageThumbEventDto_Ready;
 }
 
 class ImageSetLibraryGatesDto {

@@ -91,6 +91,10 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   dco_decode_StreamSink_image_set_cover_event_dto_Sse(dynamic raw);
 
   @protected
+  RustStreamSink<ImageSetImageThumbEventDto>
+  dco_decode_StreamSink_image_set_image_thumb_event_dto_Sse(dynamic raw);
+
+  @protected
   RustStreamSink<List<AuthorIdentityFrbDto>>
   dco_decode_StreamSink_list_author_identity_frb_dto_Sse(dynamic raw);
 
@@ -420,6 +424,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   ImageSetImageThumbDto dco_decode_image_set_image_thumb_dto(dynamic raw);
+
+  @protected
+  ImageSetImageThumbEventDto dco_decode_image_set_image_thumb_event_dto(
+    dynamic raw,
+  );
 
   @protected
   ImageSetIngestReportDto dco_decode_image_set_ingest_report_dto(dynamic raw);
@@ -1127,6 +1136,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  RustStreamSink<ImageSetImageThumbEventDto>
+  sse_decode_StreamSink_image_set_image_thumb_event_dto_Sse(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   RustStreamSink<List<AuthorIdentityFrbDto>>
   sse_decode_StreamSink_list_author_identity_frb_dto_Sse(
     SseDeserializer deserializer,
@@ -1568,6 +1583,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   ImageSetImageThumbDto sse_decode_image_set_image_thumb_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  ImageSetImageThumbEventDto sse_decode_image_set_image_thumb_event_dto(
     SseDeserializer deserializer,
   );
 
@@ -2460,6 +2480,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_StreamSink_image_set_image_thumb_event_dto_Sse(
+    RustStreamSink<ImageSetImageThumbEventDto> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_StreamSink_list_author_identity_frb_dto_Sse(
     RustStreamSink<List<AuthorIdentityFrbDto>> self,
     SseSerializer serializer,
@@ -2999,6 +3025,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_image_set_image_thumb_dto(
     ImageSetImageThumbDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_image_set_image_thumb_event_dto(
+    ImageSetImageThumbEventDto self,
     SseSerializer serializer,
   );
 

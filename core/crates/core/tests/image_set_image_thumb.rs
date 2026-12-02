@@ -5,10 +5,14 @@ mod common;
 use std::fs;
 use std::path::{Path, PathBuf};
 
+use std::sync::mpsc;
+use std::time::Duration;
+
 use hentai_core::{
-    create_image_set_local_library, create_sync_handle, find_image_set_image_thumb,
-    image_set_image_thumb_needs_generation, init_db_at_path, list_image_set_images, list_image_sets,
-    store_image_set_image_thumb, sync_library, SyncScanMode,
+    create_image_set_local_library, create_sync_handle, ensure_image_set_image_thumb,
+    find_image_set_image_thumb, image_set_image_thumb_needs_generation, init_db_at_path,
+    list_image_set_images, list_image_sets, store_image_set_image_thumb, sync_library,
+    watch_image_set_image_thumb_events, ImageSetImageThumbEvent, SyncScanMode, ThumbnailPriority,
 };
 use image::{ImageBuffer, Rgb};
 use tempfile::TempDir;
@@ -149,5 +153,58 @@ fn needs_generation_when_carrier_fingerprint_changes() {
                 image,
             ))
             .expect("needs after rewrite"));
+    });
+}
+
+#[test]
+fn ensure_high_emits_ready_event() {
+    common::with_global_db(|| {
+        let fixture = Fixture::new("image_set_image_thumb_ready.sqlite");
+        write_solid_jpeg(&fixture.root.join("album/a.jpg"), 40, 50, 60);
+        fixture.sync();
+        let set_id = fixture.set_id("album");
+        let images = fixture
+            .runtime
+            .block_on(list_image_set_images(&fixture.library_id, &set_id))
+            .expect("images");
+        let image_id = images[0].image_set_image_id.clone();
+        let library_id = fixture.library_id.clone();
+
+        let (tx, rx) = mpsc::channel::<ImageSetImageThumbEvent>();
+        fixture.runtime.spawn(async move {
+            let _ = watch_image_set_image_thumb_events(move |event| {
+                let _ = tx.send(event);
+                Ok(())
+            })
+            .await;
+        });
+        // Let the watch subscribe before ensure enqueues.
+        fixture
+            .runtime
+            .block_on(async { tokio::time::sleep(Duration::from_millis(50)).await });
+
+        let ensured = fixture
+            .runtime
+            .block_on(ensure_image_set_image_thumb(
+                &library_id,
+                &image_id,
+                ThumbnailPriority::High,
+            ))
+            .expect("ensure")
+            .expect("thumb");
+        assert!(!ensured.thumbnail.is_empty());
+
+        let ready = rx
+            .recv_timeout(Duration::from_secs(5))
+            .expect("Ready event");
+        match ready {
+            ImageSetImageThumbEvent::Ready {
+                image_set_image_id,
+                thumbnail,
+            } => {
+                assert_eq!(image_set_image_id, image_id);
+                assert_eq!(thumbnail.as_deref(), Some(ensured.thumbnail.as_slice()));
+            }
+        }
     });
 }
