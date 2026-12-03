@@ -34,6 +34,31 @@ void main() {
       expect(() => session.updatePage(0), throwsA(isA<ReadSessionException>()));
     });
 
+    test('updatePage rejects index above pageCount', () {
+      final ReadSession session = ReadSession(
+        comic: _comic(pageCount: 5),
+        initialPageIndex: 1,
+        foregroundStartedAt: DateTime.utc(2026, 1, 1),
+      );
+      expect(
+        () => session.updatePage(6),
+        throwsA(isA<ReadSessionException>()),
+      );
+      session.updatePage(5);
+      expect(session.pageIndex, 5);
+    });
+
+    test('updatePage with pageCount 0 only enforces 1-based', () {
+      final ReadSession session = ReadSession(
+        comic: _comic(pageCount: 0),
+        initialPageIndex: 1,
+        foregroundStartedAt: DateTime.utc(2026, 1, 1),
+      );
+      session.updatePage(99);
+      expect(session.pageIndex, 99);
+      expect(() => session.updatePage(0), throwsA(isA<ReadSessionException>()));
+    });
+
     test('foreground accrual pauses and takes elapsed', () {
       final DateTime t0 = DateTime.utc(2026, 1, 1, 12);
       final ReadSession session = ReadSession(

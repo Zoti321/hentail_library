@@ -1,4 +1,10 @@
+import 'package:hentai_library/features/image_set_library/domain/image_set_facets.dart';
+import 'package:hentai_library/features/image_set_library/domain/image_set_metadata_form.dart';
+
 /// Image set：库内一级子目录或库根图集（GLOSSARY）。
+///
+/// 元数据草稿编辑态在 [ImageSetMetadataForm]；
+/// 应用/差异在本实体（[metadataDiffAgainst]）。Author 等 facets 由调用方传入当前投影。
 class ImageSet {
   const ImageSet({
     required this.imageSetId,
@@ -30,4 +36,48 @@ class ImageSet {
     isRoot: isRoot,
     nameLocked: nameLocked ?? this.nameLocked,
   );
+
+  /// 相对本实体与当前 facets 的同步差异。
+  ///
+  /// 名称变化时不单独出 `nameLocked` patch（Core 写名即 lock）。
+  ImageSetMetadataDraftDiff metadataDiffAgainst(
+    ImageSetMetadataForm draft, {
+    required ImageSetFacets currentFacets,
+  }) {
+    final ImageSetMetadataForm ready = draft.normalized;
+    final ImageSetMetadataFormValidation validation = ready.validate();
+    if (!validation.isValid) {
+      return ImageSetMetadataDraftInvalid(validation);
+    }
+
+    final String? namePatch = ready.name != name ? ready.name : null;
+    final bool? nameLockedPatch = namePatch == null && ready.nameLocked != nameLocked
+        ? ready.nameLocked
+        : null;
+    final List<String>? authorsPatch =
+        !_sameOrderedStrings(ready.authors, currentFacets.authors)
+        ? List<String>.of(ready.authors)
+        : null;
+
+    if (namePatch == null && nameLockedPatch == null && authorsPatch == null) {
+      return const ImageSetMetadataDraftUnchanged();
+    }
+    return ImageSetMetadataDraftChanges(
+      name: namePatch,
+      nameLocked: nameLockedPatch,
+      authors: authorsPatch,
+    );
+  }
+}
+
+bool _sameOrderedStrings(List<String> a, List<String> b) {
+  if (a.length != b.length) {
+    return false;
+  }
+  for (int i = 0; i < a.length; i++) {
+    if (a[i] != b[i]) {
+      return false;
+    }
+  }
+  return true;
 }

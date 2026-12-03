@@ -9,12 +9,6 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
-typedef AuthorEditLinkDraft = ({
-  int? id,
-  AuthorLinkPlatform platform,
-  String url,
-});
-
 /// Author 显示名 + 链接列表的自适应表单主体。
 class AuthorEditForm extends ConsumerStatefulWidget {
   const AuthorEditForm({super.key, required this.detail});
@@ -28,7 +22,7 @@ class AuthorEditForm extends ConsumerStatefulWidget {
 class AuthorEditFormState extends ConsumerState<AuthorEditForm> {
   late final TextEditingController _nameController;
   late final TextEditingController _urlController;
-  late List<AuthorEditLinkDraft> _links;
+  late AuthorDetailEditForm _draft;
   String? _nameError;
   String? _urlError;
   bool _saving = false;
@@ -36,12 +30,9 @@ class AuthorEditFormState extends ConsumerState<AuthorEditForm> {
   @override
   void initState() {
     super.initState();
-    _nameController = TextEditingController(text: widget.detail.name);
+    _draft = AuthorDetailEditForm.fromDetail(widget.detail);
+    _nameController = TextEditingController(text: _draft.name);
     _urlController = TextEditingController();
-    _links = <AuthorEditLinkDraft>[
-      for (final AuthorLink link in widget.detail.links)
-        (id: link.id, platform: link.platform, url: link.url),
-    ];
   }
 
   @override
@@ -56,96 +47,79 @@ class AuthorEditFormState extends ConsumerState<AuthorEditForm> {
       return false;
     }
     final AppLocalizations l10n = context.l10n;
-    final String? name = AuthorLinkUrlSpecification.normalizeDisplayName(
-      _nameController.text,
-    );
-    if (name == null) {
-      setState(() {
-        _nameError = l10n.authorDetailNameEmpty;
-        _urlError = null;
-      });
-      return false;
-    }
-
-    final String pendingUrl = _urlController.text.trim();
-    if (pendingUrl.isNotEmpty) {
-      final AuthorLinkUrlParseResult parsed =
-          AuthorLinkUrlSpecification.parse(pendingUrl);
-      if (parsed case AuthorLinkUrlInvalid(:final AuthorLinkUrlIssue issue)) {
+    final AuthorDetailEditPrepareResult prepared = _draft
+        .copyWith(name: _nameController.text)
+        .prepare(pendingUrl: _urlController.text);
+    switch (prepared) {
+      case AuthorDetailEditPrepareInvalid(
+        :final bool nameEmpty,
+        :final AuthorLinkUrlIssue? pendingUrlIssue,
+      ):
         setState(() {
-          _nameError = null;
-          _urlError = _urlIssueMessage(l10n, issue);
+          if (nameEmpty) {
+            _nameError = l10n.authorDetailNameEmpty;
+            _urlError = null;
+          } else if (pendingUrlIssue != null) {
+            _nameError = null;
+            _urlError = _urlIssueMessage(l10n, pendingUrlIssue);
+          }
         });
         return false;
-      }
-      if (parsed case AuthorLinkUrlOk(
-        :final String url,
-        :final AuthorLinkPlatform platform,
-      )) {
-        _links = <AuthorEditLinkDraft>[
-          ..._links,
-          (id: null, platform: platform, url: url),
-        ];
-        _urlController.clear();
-      }
-    }
+      case AuthorDetailEditPrepareReady(:final AuthorDetailEditForm form):
+        if (_urlController.text.trim().isNotEmpty) {
+          _draft = form;
+          _urlController.clear();
+        } else {
+          _draft = form;
+        }
+        final AuthorDetailEditDiff diff = widget.detail.editDiffAgainst(form);
+        switch (diff) {
+          case AuthorDetailEditUnchanged():
+            if (mounted) {
+              Navigator.of(context).pop();
+            }
+            return true;
+          case AuthorDetailEditChanges():
+            final AuthorDetailCommands commands = ref.read(
+              authorDetailCommandsProvider,
+            );
+            if (diff.newName != null) {
+              final int? existingId = await commands.idByName(diff.newName!);
+              if (!mounted) {
+                return false;
+              }
+              if (existingId != null && existingId != widget.detail.id) {
+                setState(() {
+                  _nameError = l10n.authorDetailNameDuplicate;
+                  _urlError = null;
+                });
+                return false;
+              }
+            }
 
-    final AuthorDetailCommands commands = ref.read(authorDetailCommandsProvider);
-    if (name != widget.detail.name) {
-      final int? existingId = await commands.idByName(name);
-      if (!mounted) {
-        return false;
-      }
-      if (existingId != null && existingId != widget.detail.id) {
-        setState(() {
-          _nameError = l10n.authorDetailNameDuplicate;
-          _urlError = null;
-        });
-        return false;
-      }
-    }
+            setState(() {
+              _nameError = null;
+              _urlError = null;
+              _saving = true;
+            });
 
-    setState(() {
-      _nameError = null;
-      _urlError = null;
-      _saving = true;
-    });
-
-    final List<int> originalIds = <int>[
-      for (final AuthorLink link in widget.detail.links) link.id,
-    ];
-    final List<int> keptIds = <int>[
-      for (final AuthorEditLinkDraft link in _links)
-        if (link.id != null) link.id!,
-    ];
-    final List<({AuthorLinkPlatform platform, String url})> added =
-        <({AuthorLinkPlatform platform, String url})>[
-          for (final AuthorEditLinkDraft link in _links)
-            if (link.id == null) (platform: link.platform, url: link.url),
-        ];
-
-    try {
-      await commands.saveEdit(
-        authorId: widget.detail.id,
-        currentName: widget.detail.name,
-        newName: name,
-        originalLinkIds: originalIds,
-        keptLinkIds: keptIds,
-        addedLinks: added,
-      );
-      if (mounted) {
-        Navigator.of(context).pop();
-      }
-      return true;
-    } catch (error) {
-      if (mounted) {
-        showErrorSnackbar(context, error);
-      }
-      return false;
-    } finally {
-      if (mounted) {
-        setState(() => _saving = false);
-      }
+            try {
+              await commands.saveEdit(detail: widget.detail, diff: diff);
+              if (mounted) {
+                Navigator.of(context).pop();
+              }
+              return true;
+            } catch (error) {
+              if (mounted) {
+                showErrorSnackbar(context, error);
+              }
+              return false;
+            } finally {
+              if (mounted) {
+                setState(() => _saving = false);
+              }
+            }
+        }
     }
   }
 
@@ -162,10 +136,12 @@ class AuthorEditFormState extends ConsumerState<AuthorEditForm> {
         :final AuthorLinkPlatform platform,
       ):
         setState(() {
-          _links = <AuthorEditLinkDraft>[
-            ..._links,
-            (id: null, platform: platform, url: url),
-          ];
+          _draft = _draft.copyWith(
+            links: <AuthorEditLinkDraft>[
+              ..._draft.links,
+              (id: null, platform: platform, url: url),
+            ],
+          );
           _urlController.clear();
           _urlError = null;
         });
@@ -174,10 +150,12 @@ class AuthorEditFormState extends ConsumerState<AuthorEditForm> {
 
   void _removeLink(int index) {
     setState(() {
-      _links = <AuthorEditLinkDraft>[
-        for (int i = 0; i < _links.length; i++)
-          if (i != index) _links[i],
-      ];
+      _draft = _draft.copyWith(
+        links: <AuthorEditLinkDraft>[
+          for (int i = 0; i < _draft.links.length; i++)
+            if (i != index) _draft.links[i],
+        ],
+      );
     });
   }
 
@@ -210,13 +188,13 @@ class AuthorEditFormState extends ConsumerState<AuthorEditForm> {
           ),
         ),
         SizedBox(height: spacing.sm),
-        for (int i = 0; i < _links.length; i++)
+        for (int i = 0; i < _draft.links.length; i++)
           ListTile(
             contentPadding: EdgeInsets.zero,
             dense: true,
             leading: Icon(Symbols.link, size: 18),
             title: Text(
-              _links[i].url,
+              _draft.links[i].url,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),

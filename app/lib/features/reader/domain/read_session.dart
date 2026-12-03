@@ -30,9 +30,12 @@ final class ReadSession {
 
   int get pageIndex => _pageIndex.value;
 
-  /// 更新当前页（只强制 1-based；总页上界由打开/UI 侧 clamp）。
+  /// 更新当前页；与构造同形用 [comic.pageCount] 做上界断言（`pageCount <= 0` 时仅验 1-based）。
   void updatePage(int pageIndex) {
-    _pageIndex = ReadSessionPageIndex.tryParse(pageIndex, totalPages: 0);
+    _pageIndex = ReadSessionPageIndex.tryParse(
+      pageIndex,
+      totalPages: comic.pageCount > 0 ? comic.pageCount : 0,
+    );
   }
 
   void pauseForeground(DateTime now) {

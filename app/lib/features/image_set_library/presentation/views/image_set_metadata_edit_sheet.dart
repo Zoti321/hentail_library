@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hentai_library/design-system/design_system.dart';
+import 'package:hentai_library/features/image_set_library/application/edit_image_set_metadata_use_case.dart';
 import 'package:hentai_library/features/image_set_library/domain/image_set.dart';
 import 'package:hentai_library/features/image_set_library/domain/image_set_facets.dart';
-import 'package:hentai_library/features/image_set_library/domain/image_set_facets_patch.dart';
+import 'package:hentai_library/features/image_set_library/domain/image_set_metadata_form.dart';
 import 'package:hentai_library/features/image_set_library/domain/image_set_named_facet_kind.dart';
-import 'package:hentai_library/features/image_set_library/presentation/patterns/metadata_edit/image_set_metadata_edit_draft.dart';
 import 'package:hentai_library/features/image_set_library/presentation/providers/image_set_library_providers.dart';
 import 'package:hentai_library/features/image_set_library/presentation/views/image_set_facet_multi_select_field.dart';
 import 'package:hentai_library/l10n/app_localizations.dart';
@@ -39,41 +39,30 @@ class ImageSetMetadataEditSheet extends ConsumerStatefulWidget {
 class _ImageSetMetadataEditSheetState
     extends ConsumerState<ImageSetMetadataEditSheet>
     implements MetadataEditSaveActions {
-  late ImageSetMetadataEditDraft _draft;
+  late ImageSetMetadataForm _draft;
   bool _saving = false;
   int _tabIndex = 0;
 
   @override
   void initState() {
     super.initState();
-    _draft = ImageSetMetadataEditDraft.from(
+    _draft = ImageSetMetadataForm.from(
       imageSet: widget.imageSet,
       facets: widget.initialFacets,
     );
   }
 
-  bool get _nameChanged => _draft.name.trim() != widget.imageSet.name;
-
-  bool get _lockChanged => _draft.nameLocked != widget.imageSet.nameLocked;
-
-  bool get _facetsChanged {
-    final ImageSetFacets baseline = widget.initialFacets;
-    bool listEq(List<String> a, List<String> b) {
-      if (a.length != b.length) {
-        return false;
-      }
-      for (int i = 0; i < a.length; i++) {
-        if (a[i] != b[i]) {
-          return false;
-        }
-      }
-      return true;
-    }
-
-    return !listEq(_draft.authors, baseline.authors);
+  bool get _canSave {
+    final ImageSetMetadataDraftDiff diff = widget.imageSet.metadataDiffAgainst(
+      _draft,
+      currentFacets: widget.initialFacets,
+    );
+    return switch (diff) {
+      ImageSetMetadataDraftChanges() => true,
+      ImageSetMetadataDraftInvalid() || ImageSetMetadataDraftUnchanged() =>
+        false,
+    };
   }
-
-  bool get _dirty => _nameChanged || _lockChanged || _facetsChanged;
 
   @override
   Future<void> saveAndPop() => _save();
@@ -86,51 +75,52 @@ class _ImageSetMetadataEditSheetState
   }
 
   Future<void> _save() async {
-    if (_saving || !_dirty) {
-      return;
-    }
-    final String trimmedName = _draft.name.trim();
-    if (trimmedName.isEmpty) {
+    if (_saving || !_canSave) {
       return;
     }
     setState(() => _saving = true);
     try {
-      if (_nameChanged) {
-        await ref.read(imageSetUpdateNameCommandProvider)(
-          widget.imageSet.imageSetId,
-          trimmedName,
-        );
-      } else if (_lockChanged) {
-        await ref.read(imageSetSetNameLockedCommandProvider)(
-          widget.imageSet.imageSetId,
-          locked: _draft.nameLocked,
-        );
-      }
-      if (_facetsChanged) {
-        await ref.read(imageSetUpdateFacetsCommandProvider)(
-          widget.imageSet.imageSetId,
-          ImageSetFacetsPatch(authors: List<String>.from(_draft.authors)),
-        );
-      }
+      final ImageSetMetadataApplyResult result =
+          await EditImageSetMetadataUseCase(
+            updateName: ref.read(imageSetUpdateNameCommandProvider),
+            setNameLocked: ref.read(imageSetSetNameLockedCommandProvider),
+            updateFacets: ref.read(imageSetUpdateFacetsCommandProvider),
+          ).applyMetadataForm(
+            original: widget.imageSet,
+            currentFacets: widget.initialFacets,
+            form: _draft,
+          );
       if (!mounted) {
         return;
       }
-      final bool nameLocked = _nameChanged ? true : _draft.nameLocked;
-      final ImageSet updated = widget.imageSet.copyWith(
-        name: trimmedName,
-        nameLocked: nameLocked,
-      );
-      if (widget.onSaved != null) {
-        widget.onSaved!(updated);
-      } else {
-        Navigator.of(context).pop(updated);
+      switch (result) {
+        case ImageSetMetadataApplyInvalid():
+          return;
+        case ImageSetMetadataApplySucceeded(
+          :final persisted,
+          :final nameLocked,
+        ):
+          if (!persisted) {
+            return;
+          }
+          final ImageSetMetadataForm ready = _draft.normalized;
+          final ImageSet updated = widget.imageSet.copyWith(
+            name: ready.name,
+            nameLocked: nameLocked,
+          );
+          if (widget.onSaved != null) {
+            widget.onSaved!(updated);
+          } else {
+            Navigator.of(context).pop(updated);
+          }
       }
     } on Object catch (error) {
       if (!mounted) {
         return;
       }
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(appErrorMessage(error))));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(appErrorMessage(error))));
     } finally {
       if (mounted) {
         setState(() => _saving = false);
@@ -172,7 +162,7 @@ class _ImageSetMetadataEditSheetState
       title: l10n.imageSetMetadataEditTitle,
       presentation: widget.presentation,
       saving: _saving,
-      saveEnabled: _dirty && _draft.name.trim().isNotEmpty,
+      saveEnabled: _canSave,
       onCancel: _handleCancel,
       onSave: _save,
       body: MetadataEditTabbedShell(

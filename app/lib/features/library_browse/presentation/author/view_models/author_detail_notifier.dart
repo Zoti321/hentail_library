@@ -130,28 +130,21 @@ class AuthorDetailCommands {
   }
 
   /// 一次提交显示名与链接增删（单 FRB 事务）；成功后只刷新该 Author detail。
+  ///
+  /// 差异由 [AuthorDetail.editDiffAgainst] 给出，本方法不重算。
   Future<void> saveEdit({
-    required int authorId,
-    required String currentName,
-    required String newName,
-    required List<int> originalLinkIds,
-    required List<int> keptLinkIds,
-    required List<({AuthorLinkPlatform platform, String url})> addedLinks,
+    required AuthorDetail detail,
+    required AuthorDetailEditChanges diff,
   }) async {
     final AuthorRepository repo = _ref.read(authorRepoProvider);
-    final String trimmed = newName.trim();
-    final List<int> deleteLinkIds = <int>[
-      for (final int linkId in originalLinkIds)
-        if (!keptLinkIds.contains(linkId)) linkId,
-    ];
     await repo.applyDetailEdit(
-      authorId: authorId,
-      newName: trimmed == currentName ? null : trimmed,
-      deleteLinkIds: deleteLinkIds,
-      newLinks: addedLinks,
+      authorId: detail.id,
+      newName: diff.newName,
+      deleteLinkIds: diff.deleteLinkIds,
+      newLinks: diff.addedLinks,
     );
     if (_ref.mounted) {
-      _ref.invalidate(authorDetailProvider(authorId));
+      _ref.invalidate(authorDetailProvider(detail.id));
     }
   }
 

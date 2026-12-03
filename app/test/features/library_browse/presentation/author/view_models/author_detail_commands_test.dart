@@ -73,6 +73,36 @@ class _PendingAuthorRepository extends EmptyAuthorRepository {
   }
 }
 
+AuthorDetail _authorDetailStub({
+  required int id,
+  required String name,
+  required List<int> linkIds,
+}) {
+  return AuthorDetail(
+    id: id,
+    name: name,
+    verified: false,
+    links: <AuthorLink>[
+      for (final int linkId in linkIds)
+        (
+          id: linkId,
+          platform: AuthorLinkPlatform.other,
+          url: 'https://example.com/$linkId',
+          sortKey: linkId,
+        ),
+    ],
+    tags: const <AuthorFacetCount>[],
+    parodies: const <AuthorFacetCount>[],
+    characters: const <AuthorFacetCount>[],
+    topComics: const <AuthorTopComic>[],
+    comicCount: 0,
+    image: (
+      avatarSource: AuthorImageSource.none,
+      backgroundSource: AuthorImageSource.none,
+    ),
+  );
+}
+
 void main() {
   test(
     'rename passes identity and refreshes only its detail after success',
@@ -188,14 +218,18 @@ void main() {
     await container.read(detail.future);
 
     await container.read(authorDetailCommandsProvider).saveEdit(
-      authorId: 5,
-      currentName: 'Alice',
-      newName: 'Carol',
-      originalLinkIds: const [7, 8],
-      keptLinkIds: const [8],
-      addedLinks: const [
-        (platform: AuthorLinkPlatform.x, url: 'https://x.com/carol'),
-      ],
+      detail: _authorDetailStub(
+        id: 5,
+        name: 'Alice',
+        linkIds: const <int>[7, 8],
+      ),
+      diff: const AuthorDetailEditChanges(
+        newName: 'Carol',
+        deleteLinkIds: <int>[7],
+        addedLinks: <({AuthorLinkPlatform platform, String url})>[
+          (platform: AuthorLinkPlatform.x, url: 'https://x.com/carol'),
+        ],
+      ),
     );
     await container.pump();
     await container.read(detail.future);
@@ -230,12 +264,16 @@ void main() {
 
     await expectLater(
       container.read(authorDetailCommandsProvider).saveEdit(
-        authorId: 5,
-        currentName: 'Alice',
-        newName: 'Carol',
-        originalLinkIds: const [7],
-        keptLinkIds: const <int>[],
-        addedLinks: const <({AuthorLinkPlatform platform, String url})>[],
+        detail: _authorDetailStub(
+          id: 5,
+          name: 'Alice',
+          linkIds: const <int>[7],
+        ),
+        diff: const AuthorDetailEditChanges(
+          newName: 'Carol',
+          deleteLinkIds: <int>[7],
+          addedLinks: <({AuthorLinkPlatform platform, String url})>[],
+        ),
       ),
       throwsA(isA<StateError>()),
     );
