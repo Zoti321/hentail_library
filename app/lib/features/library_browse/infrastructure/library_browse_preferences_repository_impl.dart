@@ -1,6 +1,8 @@
 import 'package:hentai_library/shared/domain/models/enums.dart';
 import 'package:hentai_library/shared/domain/models/value_objects/page_request.dart';
 import 'package:hentai_library/shared/domain/models/value_objects/library_tab_page_size_settings.dart';
+import 'package:hentai_library/features/library_browse/domain/browse/age_browsing_preference_migration.dart';
+import 'package:hentai_library/features/library_browse/domain/browse/age_browsing_preferences.dart';
 import 'package:hentai_library/features/library_browse/domain/browse/library_browse_preferences_repository.dart';
 import 'package:hentai_library/features/library_browse/domain/browse/library_browse_shell_preference_migration.dart';
 import 'package:hentai_library/features/library_browse/domain/browse/library_browse_shell_preferences.dart';
@@ -30,6 +32,7 @@ class LibraryBrowsePreferencesRepositoryImpl
   Future<SharedPreferences> _prefsWithShellMigration() async {
     final SharedPreferences prefs = await SharedPreferences.getInstance();
     await migrateLibraryBrowseShellPreferences(prefs);
+    await migrateAgeBrowsingPreferences(prefs);
     return prefs;
   }
 
@@ -317,6 +320,26 @@ class LibraryBrowsePreferencesRepositoryImpl
         LibraryBrowseShellPreferences.defaultLibraryDisplayTargetStorageKey,
         LibraryBrowseShellPreferences.displayTargetToStorage(target),
       );
+    }
+  }
+
+  @override
+  Future<AgeBrowsingPreferences> loadAgeBrowsingPreferences() async {
+    final SharedPreferences prefs = await _prefsWithShellMigration();
+    return AgeBrowsingPreferences(
+      healthyMode: AgeBrowsingPreferences.healthyModeFromStorage(
+        prefs.getBool(AgeBrowsingPreferences.healthyModeStorageKey),
+      ),
+    );
+  }
+
+  @override
+  Future<void> saveHealthyMode(bool value) async {
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    if (value == AgeBrowsingPreferences.defaultHealthyMode) {
+      await prefs.remove(AgeBrowsingPreferences.healthyModeStorageKey);
+    } else {
+      await prefs.setBool(AgeBrowsingPreferences.healthyModeStorageKey, value);
     }
   }
 }

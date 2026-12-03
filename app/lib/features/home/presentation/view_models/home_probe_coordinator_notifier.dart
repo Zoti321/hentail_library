@@ -2,14 +2,15 @@ import 'dart:async';
 
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
-import 'package:hentai_library/features/app_settings/public.dart';
 import 'package:hentai_library/features/home/domain/home_probe_library.dart';
 import 'package:hentai_library/features/home/domain/home_page_read_models.dart';
 import 'package:hentai_library/features/home/domain/home_page_repository.dart';
+import 'package:hentai_library/features/home/domain/home_probe_preferences.dart';
 import 'package:hentai_library/features/home/presentation/providers/home_page_providers.dart';
 import 'package:hentai_library/features/home/presentation/providers/home_page_visibility_provider.dart';
 import 'package:hentai_library/features/home/presentation/providers/home_probe_providers.dart';
 import 'package:hentai_library/features/home/presentation/view_models/home_alert_dismiss_notifier.dart';
+import 'package:hentai_library/features/home/presentation/view_models/home_probe_preferences_notifier.dart';
 import 'package:hentai_library/features/home/presentation/view_models/home_probe_results_notifier.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -60,11 +61,11 @@ class HomeProbeCoordinator extends _$HomeProbeCoordinator {
         );
       }
     });
-    ref.listen<AsyncValue<AppSetting>>(appSettingsProvider, (
-      AsyncValue<AppSetting>? _,
-      AsyncValue<AppSetting> next,
+    ref.listen<AsyncValue<HomeProbePreferences>>(homeProbePreferencesProvider, (
+      AsyncValue<HomeProbePreferences>? _,
+      AsyncValue<HomeProbePreferences> next,
     ) {
-      if (next.asData?.value.libraryResourceProbeHintsEnabled != true) {
+      if (next.asData?.value.hintsEnabled != true) {
         ref.read(homeProbeResultsProvider.notifier).clear();
       }
     });
@@ -79,12 +80,8 @@ class HomeProbeCoordinator extends _$HomeProbeCoordinator {
   }
 
   bool get _probeHintsEnabled {
-    return ref
-            .read(appSettingsProvider)
-            .asData
-            ?.value
-            .libraryResourceProbeHintsEnabled ??
-        false;
+    return ref.read(homeProbePreferencesProvider).asData?.value.hintsEnabled ??
+        HomeProbePreferences.defaultHintsEnabled;
   }
 
   void _scheduleIdleProbe(

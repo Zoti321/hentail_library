@@ -1,3 +1,4 @@
+import 'package:hentai_library/features/library_browse/domain/browse/age_browsing_preferences.dart';
 import 'package:hentai_library/features/library_browse/domain/browse/library_browse_preferences_repository.dart';
 import 'package:hentai_library/features/library_browse/domain/browse/library_browse_shell_preferences.dart';
 import 'package:hentai_library/features/library_browse/domain/browse/library_comic_browse_preferences.dart';
@@ -5,14 +6,17 @@ import 'package:hentai_library/features/library_browse/domain/browse/library_ser
 import 'package:hentai_library/shared/domain/models/enums.dart';
 import 'package:hentai_library/shared/domain/models/value_objects/library_tab_page_size_settings.dart';
 
-/// Minimal repository fake that only implements shell preference APIs.
+/// Minimal repository fake that only implements shell / age preference APIs.
 class FakeLibraryBrowseShellPreferencesRepository
     implements LibraryBrowsePreferencesRepository {
   FakeLibraryBrowseShellPreferencesRepository({
     LibraryBrowseShellPreferences? initial,
-  }) : _shell = initial ?? LibraryBrowseShellPreferences.defaults;
+    AgeBrowsingPreferences? ageBrowsing,
+  }) : _shell = initial ?? LibraryBrowseShellPreferences.defaults,
+       _age = ageBrowsing ?? AgeBrowsingPreferences.defaults;
 
   LibraryBrowseShellPreferences _shell;
+  AgeBrowsingPreferences _age;
 
   @override
   Future<LibraryBrowseShellPreferences> loadShellPreferences() async => _shell;
@@ -27,6 +31,14 @@ class FakeLibraryBrowseShellPreferencesRepository
     LibraryDisplayTarget target,
   ) async {
     _shell = _shell.copyWith(defaultLibraryDisplayTarget: target);
+  }
+
+  @override
+  Future<AgeBrowsingPreferences> loadAgeBrowsingPreferences() async => _age;
+
+  @override
+  Future<void> saveHealthyMode(bool value) async {
+    _age = _age.copyWith(healthyMode: value);
   }
 
   @override

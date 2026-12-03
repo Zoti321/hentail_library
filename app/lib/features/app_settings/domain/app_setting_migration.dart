@@ -68,10 +68,10 @@ Map<String, dynamic> migrateAppSettingJson(Map<String, dynamic> json) {
   // Browse shell prefs moved to library_browse (ADR-0081); strip if present.
   migrated.remove('preferLibraryRootSeries');
   migrated.remove('defaultLibraryDisplayTarget');
-  migrated.putIfAbsent(
-    'libraryResourceProbeHintsEnabled',
-    () => AppSettingDefaults.libraryResourceProbeHintsEnabled,
-  );
+  // Catalog-adjacent prefs moved to owners (ADR-0082); strip if present.
+  migrated.remove('smartFacetMatchEnabled');
+  migrated.remove('healthyMode');
+  migrated.remove('libraryResourceProbeHintsEnabled');
   // 设置项仅保留 miSans / notoSans；旧 SC/JP 选项并入 Noto Sans。
   final Object? rawFont = migrated['fontPreference'];
   if (rawFont == 'notoSansSc' || rawFont == 'notoSansJp') {

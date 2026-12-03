@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hentai_library/design-system/design_system.dart';
-import 'package:hentai_library/features/app_settings/public.dart';
 import 'package:hentai_library/features/library_admin/public/contracts.dart';
 import 'package:hentai_library/features/library_admin/public/providers.dart';
+import 'package:hentai_library/features/library_browse/public.dart';
 import 'package:hentai_library/features/resource_analysis/domain/observation_gateway.dart';
 import 'package:hentai_library/features/resource_analysis/presentation/observation_providers.dart';
 import 'package:hentai_library/features/resource_analysis/presentation/patterns/media_volume_storage.dart';
@@ -130,7 +130,8 @@ class _MediaAnalysisSectionState extends ConsumerState<MediaAnalysisSection> {
         return;
       }
       final bool showR18 =
-          ref.read(settingsProvider).asData?.value.healthyMode == false;
+          ref.read(ageBrowsingPreferencesProvider).asData?.value.healthyMode !=
+          true;
       ref.invalidate(mediaAnalysisOverviewProvider(showR18));
     } catch (_) {
       if (mounted) {
@@ -138,7 +139,12 @@ class _MediaAnalysisSectionState extends ConsumerState<MediaAnalysisSection> {
         // Partial Check may have written observations; refresh even on failure.
         if (checkedAny) {
           final bool showR18 =
-              ref.read(settingsProvider).asData?.value.healthyMode == false;
+              ref
+                  .read(ageBrowsingPreferencesProvider)
+                  .asData
+                  ?.value
+                  .healthyMode !=
+              true;
           ref.invalidate(mediaAnalysisOverviewProvider(showR18));
         }
       }
@@ -154,7 +160,8 @@ class _MediaAnalysisSectionState extends ConsumerState<MediaAnalysisSection> {
     final l10n = context.l10n;
     final theme = M3ETheme.of(context);
     final bool showR18 =
-        ref.watch(settingsProvider).asData?.value.healthyMode == false;
+        ref.watch(ageBrowsingPreferencesProvider).asData?.value.healthyMode !=
+        true;
     final overview = ref.watch(mediaAnalysisOverviewProvider(showR18));
     final NumberFormat format = NumberFormat.decimalPattern(
       Localizations.localeOf(context).toLanguageTag(),

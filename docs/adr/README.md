@@ -160,3 +160,4 @@ Accepted | Superseded by ADR-000N | Deprecated
 | [0079](./0079-image-set-artwork-and-archive-ingest.md) | Image set Artwork catalog and archive ingest | Accepted; supersedes ADR-0064 workspace / exclude / submission; extends ADR-0072 |
 | [0080](./0080-image-set-image-preview-thumbnail.md) | Image set image preview thumbnail | Accepted; extends ADR-0067; Read fidelity unchanged (ADR-0060/0065) |
 | [0081](./0081-library-browse-shell-preferences-ownership.md) | Library browse shell preferences ownership (`preferLibraryRootSeries` / default display target) | Accepted; reverses AppSetting absorption of prefer-root; relates ADR-0016/0042/0046 |
+| [0082](./0082-remaining-appsetting-catalog-preferences-ownership.md) | Remaining AppSetting catalog-adjacent prefs (`smartFacetMatch` / Healthy mode / probe hints) | Accepted; completes ADR-0081 §6; schema 8; relates ADR-0016/0046/0081 |

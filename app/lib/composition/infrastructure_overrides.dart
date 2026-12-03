@@ -1,5 +1,9 @@
+import 'package:hentai_library/features/comic/infrastructure/repositories/comic_smart_facet_preferences_repository_impl.dart';
+import 'package:hentai_library/features/comic/presentation/providers/comic_smart_facet_preferences_provider.dart';
 import 'package:hentai_library/features/home/infrastructure/repositories/home_alert_dismiss_repository_impl.dart';
+import 'package:hentai_library/features/home/infrastructure/repositories/home_probe_preferences_repository_impl.dart';
 import 'package:hentai_library/features/home/presentation/providers/home_alert_dismiss_repository_provider.dart';
+import 'package:hentai_library/features/home/presentation/providers/home_probe_preferences_provider.dart';
 import 'package:hentai_library/shared/presentation/providers/comic_read_query_provider.dart';
 import 'package:hentai_library/composition/modules/comic/comic_browse_repository_factory.dart';
 import 'package:hentai_library/composition/modules/comic/comic_read_query.dart';
@@ -36,6 +40,12 @@ List<Override> infrastructureOverrides() => <Override>[
   ...platformOverrides(),
   homeAlertDismissRepositoryProvider.overrideWith(
     (ref) => const HomeAlertDismissRepositoryImpl(),
+  ),
+  homeProbePreferencesRepositoryProvider.overrideWith(
+    (ref) => const HomeProbePreferencesRepositoryImpl(),
+  ),
+  comicSmartFacetPreferencesRepositoryProvider.overrideWith(
+    (ref) => const ComicSmartFacetPreferencesRepositoryImpl(),
   ),
   ...libraryBrowsePreferencesOverrides(),
   remoteLibraryCredentialsPortProvider.overrideWith(

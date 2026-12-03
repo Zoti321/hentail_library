@@ -6,8 +6,6 @@ import 'package:hentai_library/features/app_settings/infrastructure/repositories
 import 'package:hentai_library/features/app_settings/domain/app_setting_migration.dart';
 import 'package:hentai_library/features/app_settings/domain/app_setting.dart';
 import 'package:hentai_library/features/app_settings/domain/app_setting_repository.dart';
-import 'package:hentai_library/features/app_settings/domain/legacy_browse_preferences.dart'
-    show LegacySmartFacetMatchPreference;
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -73,7 +71,6 @@ class AppSettingRepositoryImpl implements AppSettingRepository {
             jsonDecode(raw) as Map<String, dynamic>;
         setting = AppSetting.fromJson(json);
       }
-      setting = await _migrateSmartFacetMatchFromLegacyKey(prefs, setting);
       return setting;
     } catch (e, st) {
       logError(AppLog.dataRepo('app_setting'), '加载设置失败，已回退默认值', e, st);
@@ -186,23 +183,4 @@ class AppSettingRepositoryImpl implements AppSettingRepository {
   }
 
   static AppSetting defaultSettings() => AppSetting();
-
-  /// 智能匹配旧键只在**存在**时迁入并删除；旧键缺失时不写盘（避免把默认值落地）。
-  Future<AppSetting> _migrateSmartFacetMatchFromLegacyKey(
-    SharedPreferences prefs,
-    AppSetting setting,
-  ) async {
-    if (!prefs.containsKey(LegacySmartFacetMatchPreference.storageKey)) {
-      return setting;
-    }
-    final bool legacy = LegacySmartFacetMatchPreference.fromStorage(
-      prefs.getBool(LegacySmartFacetMatchPreference.storageKey),
-    );
-    final AppSetting migrated = setting.copyWith(
-      smartFacetMatchEnabled: legacy,
-    );
-    await save(migrated);
-    await prefs.remove(LegacySmartFacetMatchPreference.storageKey);
-    return migrated;
-  }
 }

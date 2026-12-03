@@ -239,7 +239,7 @@ _Avoid_: expand by Series, Series mode list.
 **Default library display target**: Application preference selecting Comics (default) or Series on entering Library browsing, distinct from a temporary tab change.
 _Avoid_: homepage tab, default interface.
 
-**App preference**: Application-wide preferences persisted by Dart SharedPreferences, including theme/locale, reading options, updates, Healthy mode, root-Series preference, Smart facet match and default browse target. app_settings owns storage schema/defaults/clamps; Reader owns reading enums/semantics. They communicate through primitive ReadingPreferencesRecord with total decode fallback/reporting and exhaustive encode, with one readingPreferencesControllerProvider write entry. ADR-0016/0046.
+**App preference**: Application-wide preferences persisted by Dart SharedPreferences. Generic `app_settings` owns appearance/update schema and ReadingPreferences ACL primitives; Reader owns reading enums/semantics (ADR-0016/0046). Browse shell prefs and Healthy mode live under `library_browse`; Smart facet match under `comic`; Home probe hints under `home` (ADR-0081/0082). Do not re-absorb owner toggles into `AppSetting`.
 _Avoid_: Library property, settings.json, AppSetting DTO as a domain term.
 
 **Library browse preference**: Shared-across-Libraries browse state: filters, sort/group settings and page size, persisted in SharedPreferences. Author filters store stable IDs; name facets store names. Usually edited in browse, with the root-Series preference exposed in Settings.
@@ -372,8 +372,8 @@ _Avoid_: implicit restore, dry-run as user-facing terminology.
 **Metadata backup import preview**: Read-only use of the same matching plan to report restore/missing/ambiguous counts and examples before confirmation. Writes nothing, including orphan dictionary entries.
 _Avoid_: committing import, dry-run in user copy.
 
-**Healthy mode**: Application-wide browse filter hiding r18 Comics from Library/search/history without altering stored Content rating.
-_Avoid_: youth/safety mode, rating mutation.
+**Healthy mode**: Application-wide browse filter hiding r18 Comics without altering stored Content rating. Owned by `library_browse` as `AgeBrowsingPreferences` (key `library_healthy_mode`; ADR-0082). Orthogonal to Tab `LibraryAgeRestrictionFilter`.
+_Avoid_: youth/safety mode, rating mutation, folding into browse shell prefs.
 
 ## Design and UI
 

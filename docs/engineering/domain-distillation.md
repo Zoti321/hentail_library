@@ -87,6 +87,6 @@ Watch items (open a dedicated Epic only when a trigger fires — Supporting/Gene
 
 1. **`library_admin` mix** — Sync / Path migration confirmation / Library form are Catalog Core; sidebar layout and some bulk-edit orchestration lean Supporting. Keep one owner unless change cadence and Gate edges clearly force a split.
 2. **Trash dual track** — Comic trash in `comic_trash`; Image set / Artwork trash in `image_set_library`. Catalog-kind split, not duplication to merge.
-3. **`app_settings` Generic host** — Preferences schema / migration / ReadingPreferences ACL stay Generic; treat Comic/Image set business rules landing here as pollution. Browse shell prefs `preferLibraryRootSeries` and `defaultLibraryDisplayTarget` already moved to `library_browse` (ADR-0081); remaining catalog-adjacent AppSetting fields (`healthyMode`, `smartFacetMatchEnabled`, probe hints) are still watch items.
+3. **`app_settings` Generic host** — Preferences schema / migration / ReadingPreferences ACL stay Generic; treat Comic/Image set business rules landing here as pollution. Browse shell prefs moved to `library_browse` (ADR-0081); Smart facet → `comic`, Healthy mode → `library_browse` `AgeBrowsingPreferences`, probe hints → `home` (ADR-0082). Do not re-absorb owner prefs into `AppSetting`.
 4. **Shared Kernel relocation** — Only under ADR-0035 §4; Distillation is not a trigger.
 5. **Rust `core/` dual implementation** — Fine for both cores; future crate splits need compile/test motives, not naming hygiene.

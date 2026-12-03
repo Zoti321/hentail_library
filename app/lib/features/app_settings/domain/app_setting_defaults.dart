@@ -5,7 +5,7 @@ import 'package:hentai_library/features/app_settings/domain/app_preferences.dart
 /// Keep `@Default(...)`, migration `putIfAbsent`, UI fallbacks, and contract tests
 /// aligned with these constants (see `README.md`).
 abstract final class AppSettingDefaults {
-  static const int schemaVersion = 7;
+  static const int schemaVersion = 8;
 
   static const AppThemePreference themePreference = AppThemePreference.system;
   static const AppColorSchemePreference colorSchemePreference =
@@ -17,5 +17,4 @@ abstract final class AppSettingDefaults {
   static const String colorSchemePreferenceJsonId = 'brand';
   static const String themePreferenceJsonId = 'system';
   static const String localePreferenceJsonId = 'system';
-  static const bool libraryResourceProbeHintsEnabled = false;
 }

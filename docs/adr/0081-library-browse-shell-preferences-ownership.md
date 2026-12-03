@@ -17,7 +17,7 @@ ADR-0046 already partitioned **reading** preferences via ACL while keeping primi
 3. **Migration**: Browse adapter parses `app_setting_json` without importing `app_settings`, extracts the two fields when browse keys are absent, strips them from the aggregate JSON, and does not invent disk defaults when sources are missing.
 4. **AppSetting**: Remove the two fields; bump schema to **7**; `migrateAppSettingJson` strips leftover keys. Remove app_settings migration that absorbed prefer-root into AppSetting.
 5. **Settings UI**: Owner sections composed in bootstrap (`interface` + prefer-root under `libraryBrowse`), mirroring ADR-0046 §6. `app_settings ↛ library_browse` remains.
-6. **Out of scope**: `smartFacetMatchEnabled`, `healthyMode`, `libraryResourceProbeHintsEnabled` stay on `AppSetting` until a later slice.
+6. **Out of scope** (completed by ADR-0082): `smartFacetMatchEnabled`, `healthyMode`, `libraryResourceProbeHintsEnabled` stayed on `AppSetting` for this slice.
 
 ## Consequences
 

@@ -3,10 +3,10 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hentai_library/design-system/design_system.dart';
-import 'package:hentai_library/features/app_settings/public.dart';
 import 'package:hentai_library/features/comic_trash/public.dart';
 import 'package:hentai_library/features/image_set_library/public.dart';
 import 'package:hentai_library/features/library_admin/public/providers.dart';
+import 'package:hentai_library/features/library_browse/public.dart';
 import 'package:hentai_library/features/resource_metadata/public/contracts.dart';
 import 'package:hentai_library/features/resource_metadata/public/providers.dart';
 import 'package:hentai_library/features/resource_metadata/public/widgets.dart';
@@ -48,7 +48,8 @@ class _MediaPageState extends ConsumerState<MediaPage>
   void _refresh() {
     if (mounted && _active) {
       final showR18 =
-          ref.read(settingsProvider).asData?.value.healthyMode == false;
+          ref.read(ageBrowsingPreferencesProvider).asData?.value.healthyMode !=
+          true;
       ref.invalidate(_mediaOverviewProvider(showR18));
     }
   }
@@ -74,7 +75,8 @@ class _MediaPageState extends ConsumerState<MediaPage>
     final theme = M3ETheme.of(context);
     final layout = PageLayoutSpec.of(context);
     final showR18 =
-        ref.watch(settingsProvider).asData?.value.healthyMode == false;
+        ref.watch(ageBrowsingPreferencesProvider).asData?.value.healthyMode !=
+        true;
     final overview = ref.watch(_mediaOverviewProvider(showR18));
     final scheme = theme.colorScheme;
 

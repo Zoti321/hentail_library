@@ -10,10 +10,12 @@ import 'package:hentai_library/features/image_set_library/presentation/views/ima
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
+import 'package:hentai_library/features/comic/public/ui/comic_smart_facet_settings_sections.dart';
 import 'package:hentai_library/features/library_browse/public.dart';
 import 'package:hentai_library/features/library_browse/public/ui/library_browse_shell_settings_sections.dart';
 import 'package:hentai_library/features/app_settings/public.dart';
 import 'package:hentai_library/features/home/public.dart';
+import 'package:hentai_library/features/home/public/ui/home_probe_settings_sections.dart';
 import 'package:hentai_library/features/image_set_library/public.dart';
 import 'package:hentai_library/features/metadata_backup/public.dart';
 import 'package:hentai_library/features/reader/public.dart';
@@ -31,10 +33,11 @@ import 'package:hentai_library/shared/ui/navigation/app_root_navigator_key.dart'
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:hentai_library/features/resource_analysis/public/widgets.dart';
 
-/// 设置页分区组合根（ADR-0046 §6 / ADR-0081）：`app_settings` 自有分类 + owner 分区。
+/// 设置页分区组合根（ADR-0046 §6 / ADR-0081 / ADR-0082）：`app_settings` 自有分类 + owner 分区。
 ///
 /// 「阅读」由 `reader`、「元数据备份」由 `metadata_backup`、
-/// browse shell prefs 由 `library_browse` 提供；未注入的 owner 分类渲染为空列表。
+/// browse shell / Healthy mode 由 `library_browse`、Smart facet 由 `comic`、
+/// probe hints 由 `home` 提供；未注入的 owner 分类渲染为空列表。
 List<Widget> _settingsSections(
   BuildContext context,
   SettingsCategory category,
@@ -49,7 +52,14 @@ List<Widget> _settingsSections(
     ),
     SettingsCategory.libraryBrowse => <Widget>[
       ...settingsSectionsFor(SettingsCategory.libraryBrowse, context),
-      SettingsSection(tiles: libraryBrowsePreferRootSeriesTiles(context)),
+      SettingsSection(
+        tiles: <Widget>[
+          ...comicSmartFacetSettingsTiles(context),
+          ...libraryBrowseHealthyModeTiles(context),
+          ...libraryBrowsePreferRootSeriesTiles(context),
+          ...homeProbeHintsSettingsTiles(context),
+        ],
+      ),
     ],
     _ => settingsSectionsFor(category, context),
   };

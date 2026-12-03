@@ -328,7 +328,6 @@ class SettingsLabState {
     this.pageDirectionLabel = '从左到右',
     this.webtoonSideMarginPercent = 0,
     this.webtoonPageGapEnabled = false,
-    this.healthyMode = false,
   });
 
   final bool autoMetadataBackup;
@@ -342,7 +341,6 @@ class SettingsLabState {
   final String pageDirectionLabel;
   final int webtoonSideMarginPercent;
   final bool webtoonPageGapEnabled;
-  final bool healthyMode;
 
   SettingsLabState copyWith({
     bool? autoMetadataBackup,
@@ -356,7 +354,6 @@ class SettingsLabState {
     String? pageDirectionLabel,
     int? webtoonSideMarginPercent,
     bool? webtoonPageGapEnabled,
-    bool? healthyMode,
   }) {
     return SettingsLabState(
       autoMetadataBackup: autoMetadataBackup ?? this.autoMetadataBackup,
@@ -373,7 +370,6 @@ class SettingsLabState {
           webtoonSideMarginPercent ?? this.webtoonSideMarginPercent,
       webtoonPageGapEnabled:
           webtoonPageGapEnabled ?? this.webtoonPageGapEnabled,
-      healthyMode: healthyMode ?? this.healthyMode,
     );
   }
 }

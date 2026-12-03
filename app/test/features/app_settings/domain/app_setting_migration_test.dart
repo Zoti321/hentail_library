@@ -30,12 +30,6 @@ void main() {
       expect(setting.toJson()['readingMode'], 'dualPage');
     });
 
-    test('defaults libraryResourceProbeHintsEnabled to false', () {
-      final AppSetting setting = AppSetting.fromJson(<String, dynamic>{});
-
-      expect(setting.libraryResourceProbeHintsEnabled, isFalse);
-    });
-
     test(
       'drops legacy autoScan and enabledFormatGroups from AppSetting JSON',
       () {
@@ -90,7 +84,7 @@ void main() {
       expect(fromJp.fontPreference, AppFontPreference.notoSans);
     });
 
-    test('strips browse shell prefs and bumps version to 7', () {
+    test('strips browse shell prefs and bumps version to 7+', () {
       final AppSetting setting = AppSetting.fromJson(<String, dynamic>{
         'version': 6,
         'themePreference': 'light',
@@ -102,6 +96,24 @@ void main() {
       expect(setting.toJson().containsKey('preferLibraryRootSeries'), isFalse);
       expect(
         setting.toJson().containsKey('defaultLibraryDisplayTarget'),
+        isFalse,
+      );
+    });
+
+    test('strips catalog-adjacent prefs and bumps version to 8', () {
+      final AppSetting setting = AppSetting.fromJson(<String, dynamic>{
+        'version': 7,
+        'themePreference': 'light',
+        'smartFacetMatchEnabled': false,
+        'healthyMode': true,
+        'libraryResourceProbeHintsEnabled': true,
+      });
+
+      expect(setting.version, AppSettingDefaults.schemaVersion);
+      expect(setting.toJson().containsKey('smartFacetMatchEnabled'), isFalse);
+      expect(setting.toJson().containsKey('healthyMode'), isFalse);
+      expect(
+        setting.toJson().containsKey('libraryResourceProbeHintsEnabled'),
         isFalse,
       );
     });

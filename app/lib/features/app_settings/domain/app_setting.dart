@@ -61,16 +61,6 @@ abstract class AppSetting with _$AppSetting {
 
     /// 用户选择「稍后提醒」所忽略的远程版本号；空字符串表示未忽略。
     @Default('') String dismissedUpdateVersion,
-
-    /// 智能匹配：Comic 元数据表单是否按历史共现排序候选（默认开启）。
-    @Default(true) bool smartFacetMatchEnabled,
-
-    /// Healthy mode：库、搜索与历史中隐藏 R18 Comic（不修改分级）。
-    @Default(false) bool healthyMode,
-
-    /// 库资源 Probe 提示：仅用于刷新首页待入库告警，不触发自动扫描（ADR-0021）。
-    @Default(AppSettingDefaults.libraryResourceProbeHintsEnabled)
-    bool libraryResourceProbeHintsEnabled,
   }) = _AppSetting;
 
   const AppSetting._();

@@ -2,14 +2,13 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hentai_library/features/app_settings/domain/app_setting.dart';
-import 'package:hentai_library/features/app_settings/presentation/view_models/settings_notifier.dart';
-import 'package:hentai_library/features/app_settings/public/providers/app_settings_providers.dart';
 import 'package:hentai_library/features/comic/domain/comic.dart';
+import 'package:hentai_library/features/comic/domain/comic_smart_facet_preferences.dart';
 import 'package:hentai_library/features/comic/domain/repositories/comic_lookup_repository.dart';
 import 'package:hentai_library/features/comic/domain/smart_facet_match.dart';
 import 'package:hentai_library/features/comic/presentation/providers/comic_repository_providers.dart';
 import 'package:hentai_library/features/comic/presentation/view_models/comic_metadata_smart_facet_providers.dart';
+import 'package:hentai_library/features/comic/presentation/view_models/comic_smart_facet_preferences_notifier.dart';
 import 'package:hentai_library/features/comic/presentation/views/widgets/form/library_facet_multi_select_field.dart';
 import 'package:hentai_library/features/comic_metadata/public/comic_metadata_entities.dart';
 import 'package:hentai_library/features/comic_metadata/public/comic_metadata_form.dart';
@@ -61,15 +60,15 @@ class _Lookup implements ComicLookupRepository {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-class _Settings extends SettingsNotifier {
-  _Settings(this.load);
-  final Future<AppSetting> Function() load;
+class _SmartFacetPrefs extends ComicSmartFacetPreferencesNotifier {
+  _SmartFacetPrefs(this.load);
+  final Future<ComicSmartFacetPreferences> Function() load;
 
   @override
-  Future<AppSetting> build() => load();
+  Future<ComicSmartFacetPreferences> build() => load();
 
   void enabled(bool value) =>
-      state = AsyncData(AppSetting(smartFacetMatchEnabled: value));
+      state = AsyncData(ComicSmartFacetPreferences(enabled: value));
 }
 
 class _Roots extends Notifier<LibrariesState> {
@@ -133,8 +132,10 @@ List<Override> _base({bool enabled = true, bool includeListing = true}) => [
     namedFacetFormListingProvider.overrideWithValue(
       _Listing((_) async => _catalog),
     ),
-  appSettingsProvider.overrideWith(
-    () => _Settings(() async => AppSetting(smartFacetMatchEnabled: enabled)),
+  comicSmartFacetPreferencesProvider.overrideWith(
+    () => _SmartFacetPrefs(
+      () async => ComicSmartFacetPreferences(enabled: enabled),
+    ),
   ),
 ];
 
@@ -142,7 +143,7 @@ void main() {
   test('catalog completes before settings and context completes before roots and members', () async {
     final calls = <String>[];
     final catalog = Completer<List<NamedFacetFormCandidate>>();
-    final settings = Completer<AppSetting>();
+    final settings = Completer<ComicSmartFacetPreferences>();
     final context = Completer<SeriesReadingContext?>();
     final catalogRequested = Completer<void>();
     final settingsRequested = Completer<void>();
@@ -155,8 +156,8 @@ void main() {
           return catalog.future;
         }),
       ),
-      appSettingsProvider.overrideWith(
-        () => _Settings(() {
+      comicSmartFacetPreferencesProvider.overrideWith(
+        () => _SmartFacetPrefs(() {
           calls.add('settings');
           settingsRequested.complete();
           return settings.future;
@@ -187,7 +188,7 @@ void main() {
     await settingsRequested.future;
     expect(calls.last, 'settings');
     expect(calls, hasLength(2));
-    settings.complete(AppSetting());
+    settings.complete(const ComicSmartFacetPreferences());
     await contextRequested.future;
     expect(calls, [
       'catalog:NamedFacetFormKind.tag',
@@ -344,7 +345,9 @@ void main() {
     container.invalidate(namedFacetFormListingProvider);
     await container.pump();
     expect(listings, 1);
-    final settings = container.read(appSettingsProvider.notifier) as _Settings;
+    final settings =
+        container.read(comicSmartFacetPreferencesProvider.notifier)
+            as _SmartFacetPrefs;
     settings.enabled(false);
     await container.pump();
     final disabled = await container.read(provider.future);
@@ -439,8 +442,8 @@ void main() {
             }),
           ),
           if (source == 'settings')
-            appSettingsProvider.overrideWith(
-              () => _Settings(() async => throw failure),
+            comicSmartFacetPreferencesProvider.overrideWith(
+              () => _SmartFacetPrefs(() async => throw failure),
             ),
         ]);
         final provider = tagsSmartForComicMetadataFormProvider(_scope);

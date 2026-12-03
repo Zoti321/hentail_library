@@ -41,18 +41,9 @@ List<Widget> settingsSectionsFor(
     // Default library display target: library_browse owner sections (ADR-0081).
     SettingsCategory.interface => const <Widget>[],
     SettingsCategory.reading => const <Widget>[],
-    SettingsCategory.libraryBrowse => const <Widget>[
-      SettingsSection(
-        tiles: <Widget>[
-          _SmartFacetMatchTile(),
-          _HealthyModeTile(),
-          // Prefer-root Series: library_browse owner tile (ADR-0081).
-          // Library resource probe hint preference lives here (not General):
-          // only refreshes Home probe alerts, never auto Library sync.
-          _LibraryResourceProbeHintsTile(),
-        ],
-      ),
-    ],
+    // Smart facet / Healthy mode / prefer-root / probe hints: owner tiles
+    // composed in bootstrap (ADR-0081 / ADR-0082).
+    SettingsCategory.libraryBrowse => const <Widget>[],
     // 「元数据备份」分区由 metadata_backup 提供，组合根经 sectionsBuilder 注入。
     SettingsCategory.metadataBackup => const <Widget>[],
     SettingsCategory.about => const <Widget>[_AboutVersionSection()],
@@ -219,75 +210,6 @@ class _ColorSchemeTile extends ConsumerWidget {
       value: Text(l10n.colorSchemePreferenceLabel(state.preference)),
       enabled: !state.useDynamicColor,
       onTap: () => _handleTap(context, ref, state.preference),
-    );
-  }
-}
-
-class _SmartFacetMatchTile extends ConsumerWidget {
-  const _SmartFacetMatchTile();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final AppLocalizations l10n = context.l10n;
-    final bool enabled = ref.watch(
-      settingsProvider.select(
-        (AsyncValue<AppSetting> async) =>
-            async.asData?.value.smartFacetMatchEnabled ?? true,
-      ),
-    );
-    return SettingsSwitchTile(
-      leading: Symbols.auto_awesome,
-      title: Text(l10n.smartFacetMatchToggleLabel),
-      value: enabled,
-      onChanged: (bool value) =>
-          ref.read(settingsProvider.notifier).setSmartFacetMatchEnabled(value),
-    );
-  }
-}
-
-class _HealthyModeTile extends ConsumerWidget {
-  const _HealthyModeTile();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final AppLocalizations l10n = context.l10n;
-    final bool enabled = ref.watch(
-      settingsProvider.select(
-        (AsyncValue<AppSetting> async) =>
-            async.asData?.value.healthyMode ?? false,
-      ),
-    );
-    return SettingsSwitchTile(
-      leading: Symbols.shield,
-      title: Text(l10n.settingsHealthyModeLabel),
-      description: Text(l10n.settingsHealthyModeDescription),
-      value: enabled,
-      onChanged: (bool value) =>
-          ref.read(settingsProvider.notifier).setHealthyMode(value),
-    );
-  }
-}
-
-class _LibraryResourceProbeHintsTile extends ConsumerWidget {
-  const _LibraryResourceProbeHintsTile();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final AppLocalizations l10n = context.l10n;
-    final bool enabled = ref.watch(
-      settingsProvider.select(
-        (AsyncValue<AppSetting> async) =>
-            async.asData?.value.libraryResourceProbeHintsEnabled ?? false,
-      ),
-    );
-    return SettingsSwitchTile(
-      leading: Symbols.manage_search,
-      title: Text(l10n.settingsLibraryResourceProbeHintsLabel),
-      description: Text(l10n.settingsLibraryResourceProbeHintsDescription),
-      value: enabled,
-      onChanged: (bool value) => ref
-          .read(settingsProvider.notifier)
-          .setLibraryResourceProbeHintsEnabled(value),
     );
   }
 }

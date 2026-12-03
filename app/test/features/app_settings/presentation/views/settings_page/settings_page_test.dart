@@ -20,7 +20,6 @@ class _RecordingSettingsNotifier extends SettingsNotifier {
   final List<AppColorSchemePreference> colorSchemeCalls =
       <AppColorSchemePreference>[];
   final List<bool> dynamicColorCalls = <bool>[];
-  final List<bool> healthyCalls = <bool>[];
 
   @override
   Future<AppSetting> build() async => _initial;
@@ -39,11 +38,6 @@ class _RecordingSettingsNotifier extends SettingsNotifier {
   Future<void> setUseDynamicColor(bool value) async {
     dynamicColorCalls.add(value);
     state = AsyncData<AppSetting>(_initial.copyWith(useDynamicColor: value));
-  }
-
-  @override
-  Future<void> setHealthyMode(bool value) async {
-    healthyCalls.add(value);
   }
 }
 
@@ -159,22 +153,8 @@ void main() {
     expect(colorTile.enabled, isFalse);
   });
 
-  testWidgets('toggling healthy mode persists through SettingsNotifier', (
-    WidgetTester tester,
-  ) async {
-    final _RecordingSettingsNotifier notifier = await _pumpPage(tester);
-    final AppLocalizations l10n = lookupAppLocalizations(const Locale('zh'));
-
-    await tester.tap(find.text(l10n.settingsGroupLibraryBrowse));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text(l10n.settingsHealthyModeLabel));
-    await tester.pumpAndSettle();
-
-    expect(notifier.healthyCalls, <bool>[true]);
-  });
-
   testWidgets(
-    'appearance hosts font and language; interface needs browse owner sections',
+    'appearance hosts font and language; libraryBrowse owner tiles need composition',
     (WidgetTester tester) async {
       await _pumpPage(tester);
       final AppLocalizations l10n = lookupAppLocalizations(const Locale('zh'));
@@ -194,6 +174,17 @@ void main() {
       // (ADR-0081) and absent from bare SettingsPage.
       expect(
         find.text(l10n.settingsDefaultLibraryDisplayTargetLabel),
+        findsNothing,
+      );
+
+      await tester.tap(find.text(l10n.settingsGroupLibraryBrowse));
+      await tester.pumpAndSettle();
+      // ADR-0082 owner tiles (Healthy mode / Smart facet / probe hints) require
+      // bootstrap sectionsBuilder; bare SettingsPage stays empty.
+      expect(find.text(l10n.settingsHealthyModeLabel), findsNothing);
+      expect(find.text(l10n.smartFacetMatchToggleLabel), findsNothing);
+      expect(
+        find.text(l10n.settingsLibraryResourceProbeHintsLabel),
         findsNothing,
       );
     },
