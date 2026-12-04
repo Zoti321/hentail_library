@@ -1439,7 +1439,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeAlertPendingResources.
   ///
   /// In zh, this message translates to:
-  /// **'{libraryName}：发现 {count} 个新增或变更资源（新增 {added}、变更 {changed}）— 准备好后可仅同步此库'**
+  /// **'{libraryName}：发现 {count} 个待扫描资源（新增 {added} 个、变更 {changed} 个）。扫描此库可更新目录。'**
   String homeAlertPendingResources(
     String libraryName,
     int count,
@@ -2470,13 +2470,13 @@ abstract class AppLocalizations {
   /// No description provided for @syncPlanReviewTitle.
   ///
   /// In zh, this message translates to:
-  /// **'同步计划审阅'**
+  /// **'确认同步内容'**
   String get syncPlanReviewTitle;
 
   /// No description provided for @syncPlanReviewIntro.
   ///
   /// In zh, this message translates to:
-  /// **'确认将要发生的新增、移除与路径迁移。存在歧义配对时，须先确认或拒绝，再开始同步。'**
+  /// **'同步会更新漫画库。位置变更的漫画会保留阅读记录和元数据；移除仅影响库内记录，不会删除原文件。'**
   String get syncPlanReviewIntro;
 
   /// No description provided for @syncPlanReviewLoading.
@@ -2488,61 +2488,61 @@ abstract class AppLocalizations {
   /// No description provided for @syncPlanReviewAdds.
   ///
   /// In zh, this message translates to:
-  /// **'新增'**
+  /// **'将新增'**
   String get syncPlanReviewAdds;
 
   /// No description provided for @syncPlanReviewRemoves.
   ///
   /// In zh, this message translates to:
-  /// **'移除'**
+  /// **'将移除'**
   String get syncPlanReviewRemoves;
 
   /// No description provided for @syncPlanReviewEligibleMigrations.
   ///
   /// In zh, this message translates to:
-  /// **'自动迁移'**
+  /// **'已匹配位置变更'**
   String get syncPlanReviewEligibleMigrations;
 
   /// No description provided for @syncPlanReviewConfirmedMigrations.
   ///
   /// In zh, this message translates to:
-  /// **'已确认迁移'**
+  /// **'已确认位置变更'**
   String get syncPlanReviewConfirmedMigrations;
 
   /// No description provided for @syncPlanReviewPendingAmbiguous.
   ///
   /// In zh, this message translates to:
-  /// **'待确认歧义'**
+  /// **'待确认配对'**
   String get syncPlanReviewPendingAmbiguous;
 
   /// No description provided for @syncPlanReviewAmbiguousGateHint.
   ///
   /// In zh, this message translates to:
-  /// **'请先处理全部待确认的歧义配对，才能开始同步。'**
+  /// **'请确认每组待确认的漫画配对，再开始同步。'**
   String get syncPlanReviewAmbiguousGateHint;
 
   /// No description provided for @syncPlanReviewAmbiguousSection.
   ///
   /// In zh, this message translates to:
-  /// **'歧义路径迁移'**
+  /// **'请确认这些漫画是否为同一部'**
   String get syncPlanReviewAmbiguousSection;
 
   /// No description provided for @syncPlanReviewAmbiguousDigest.
   ///
   /// In zh, this message translates to:
-  /// **'内容指纹 {digest}'**
+  /// **'相同内容（{digest}）'**
   String syncPlanReviewAmbiguousDigest(String digest);
 
   /// No description provided for @syncPlanReviewFromPath.
   ///
   /// In zh, this message translates to:
-  /// **'旧路径'**
+  /// **'原位置'**
   String get syncPlanReviewFromPath;
 
   /// No description provided for @syncPlanReviewToPath.
   ///
   /// In zh, this message translates to:
-  /// **'新路径'**
+  /// **'新位置'**
   String get syncPlanReviewToPath;
 
   /// No description provided for @syncPlanReviewStatusPending.
@@ -2566,37 +2566,37 @@ abstract class AppLocalizations {
   /// No description provided for @syncPlanReviewConfirmAction.
   ///
   /// In zh, this message translates to:
-  /// **'确认保留连续性'**
+  /// **'是同一部，保留记录'**
   String get syncPlanReviewConfirmAction;
 
   /// No description provided for @syncPlanReviewRejectAction.
   ///
   /// In zh, this message translates to:
-  /// **'拒绝迁移'**
+  /// **'不是，分别处理'**
   String get syncPlanReviewRejectAction;
 
   /// No description provided for @syncPlanReviewRejectTitle.
   ///
   /// In zh, this message translates to:
-  /// **'拒绝路径迁移？'**
+  /// **'按两部不同的漫画处理？'**
   String get syncPlanReviewRejectTitle;
 
   /// No description provided for @syncPlanReviewRejectBody.
   ///
   /// In zh, this message translates to:
-  /// **'拒绝后，同步会将旧路径当作移除、新路径当作新增导入，不会保留该配对的元数据连续性。'**
+  /// **'同步后，原位置的漫画会被移除，新位置的漫画会作为新漫画加入；阅读记录和元数据不会转移。'**
   String get syncPlanReviewRejectBody;
 
   /// No description provided for @syncPlanReviewRejectConfirm.
   ///
   /// In zh, this message translates to:
-  /// **'拒绝迁移'**
+  /// **'分别处理'**
   String get syncPlanReviewRejectConfirm;
 
   /// No description provided for @syncPlanReviewDetailsTitle.
   ///
   /// In zh, this message translates to:
-  /// **'计划明细'**
+  /// **'查看变更明细'**
   String get syncPlanReviewDetailsTitle;
 
   /// No description provided for @syncPlanReviewConfirmSync.
@@ -2608,7 +2608,7 @@ abstract class AppLocalizations {
   /// No description provided for @syncPlanReviewConfirmSyncDisabled.
   ///
   /// In zh, this message translates to:
-  /// **'请先处理歧义配对'**
+  /// **'请先确认待处理配对'**
   String get syncPlanReviewConfirmSyncDisabled;
 
   /// No description provided for @libraryScrollToTop.
@@ -2824,7 +2824,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsLibraryResourceProbeHintsDescription.
   ///
   /// In zh, this message translates to:
-  /// **'开启后会在首页提示发现新增或变更的资源，仅刷新探测与提醒，不会自动开始库扫描。'**
+  /// **'开启后会在首页空闲时检查库目录中的新增或变更资源，并显示资源数量；不会自动扫描入库。'**
   String get settingsLibraryResourceProbeHintsDescription;
 
   /// No description provided for @librarySeriesSortName.

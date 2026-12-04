@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:hentai_library/features/library_admin/domain/sync_plan_cover_preview.dart';
 import 'package:hentai_library/features/library_admin/application/sync_library_use_case.dart';
 import 'package:hentai_library/features/library_admin/domain/library_sync_plan_port.dart';
 import 'package:hentai_library/features/library_admin/domain/sync_library_port.dart';
@@ -10,6 +11,8 @@ final Provider<SyncLibraryPort> syncLibraryPortProvider = requiredProvider(
 );
 final Provider<LibrarySyncPlanPort> librarySyncPlanPortProvider =
     requiredProvider('librarySyncPlanPortProvider');
+final Provider<SyncPlanCoverPreview> syncPlanCoverPreviewProvider =
+    requiredProvider('syncPlanCoverPreviewProvider');
 final Provider<Future<void> Function()> localFilesystemAccessProvider =
     requiredProvider('localFilesystemAccessProvider');
 final Provider<Future<bool> Function(String)> localLibraryRootReadableProvider =

@@ -5,11 +5,9 @@
 class HomeProbePreferences {
   const HomeProbePreferences({this.hintsEnabled = defaultHintsEnabled});
 
-  static const bool defaultHintsEnabled = false;
+  static const bool defaultHintsEnabled = true;
 
   static const HomeProbePreferences defaults = HomeProbePreferences();
-
-  static const String storageKey = 'home_library_resource_probe_hints_enabled';
 
   final bool hintsEnabled;
 
@@ -18,8 +16,6 @@ class HomeProbePreferences {
       hintsEnabled: hintsEnabled ?? this.hintsEnabled,
     );
   }
-
-  static bool fromStorage(bool? raw) => raw ?? defaultHintsEnabled;
 
   @override
   bool operator ==(Object other) {

@@ -1,4 +1,4 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:hentai_library/core/async/queued_state_writer.dart';
 import 'package:hentai_library/features/library_browse/domain/browse/library_browse_preferences_repository.dart';
 import 'package:hentai_library/features/library_browse/domain/browse/library_browse_shell_preferences.dart';
 import 'package:hentai_library/features/library_browse/presentation/providers/library_browse_preferences_provider.dart';
@@ -11,26 +11,35 @@ part 'library_browse_shell_preferences_notifier.g.dart';
 @Riverpod(keepAlive: true)
 class LibraryBrowseShellPreferencesNotifier
     extends _$LibraryBrowseShellPreferencesNotifier {
+  late final QueuedStateWriter<LibraryBrowseShellPreferences> _writer =
+      QueuedStateWriter(
+        onChanged: (updated) {
+          if (ref.mounted) {
+            state = AsyncData<LibraryBrowseShellPreferences>(updated);
+          }
+        },
+      );
+
   LibraryBrowsePreferencesRepository get _preferences =>
       ref.read(libraryBrowsePreferencesRepositoryProvider);
 
   @override
   Future<LibraryBrowseShellPreferences> build() =>
-      _preferences.loadShellPreferences();
+      _writer.load(_preferences.loadShellPreferences());
 
-  void _apply(LibraryBrowseShellPreferences updated) {
-    state = AsyncData<LibraryBrowseShellPreferences>(updated);
+  Future<void> setPreferLibraryRootSeries(bool value) {
+    final LibraryBrowsePreferencesRepository preferences = _preferences;
+    return _writer.write(
+      (current) => current.copyWith(preferLibraryRootSeries: value),
+      persist: () => preferences.savePreferLibraryRootSeries(value),
+    );
   }
 
-  Future<void> setPreferLibraryRootSeries(bool value) async {
-    _apply((await future).copyWith(preferLibraryRootSeries: value));
-    await _preferences.savePreferLibraryRootSeries(value);
-  }
-
-  Future<void> setDefaultLibraryDisplayTarget(
-    LibraryDisplayTarget target,
-  ) async {
-    _apply((await future).copyWith(defaultLibraryDisplayTarget: target));
-    await _preferences.saveDefaultLibraryDisplayTarget(target);
+  Future<void> setDefaultLibraryDisplayTarget(LibraryDisplayTarget target) {
+    final LibraryBrowsePreferencesRepository preferences = _preferences;
+    return _writer.write(
+      (current) => current.copyWith(defaultLibraryDisplayTarget: target),
+      persist: () => preferences.saveDefaultLibraryDisplayTarget(target),
+    );
   }
 }

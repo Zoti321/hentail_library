@@ -218,6 +218,8 @@ final GoRouter appRouter = GoRouter(
         GoRoute(
           path: AppRoutes.collections,
           name: AppRoutes.collectionsName,
+          redirect: (BuildContext context, GoRouterState state) =>
+              kComicCollectionUiEnabled ? null : AppRoutes.home,
           pageBuilder: (BuildContext context, GoRouterState state) =>
               buildShellNavPage(
                 state: state,
@@ -254,8 +256,7 @@ class LibraryBrowsePage extends HookConsumerWidget {
         .findById(libraryId);
     final bool imageSet = library != null && isImageSetLibrary(library);
 
-    final bool imageSetUiBlocked =
-        imageSet && !kImageSetLibraryUiEnabled;
+    final bool imageSetUiBlocked = imageSet && !kImageSetLibraryUiEnabled;
 
     useEffect(() {
       if (imageSetUiBlocked) {

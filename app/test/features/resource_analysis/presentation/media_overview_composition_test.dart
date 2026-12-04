@@ -11,7 +11,6 @@ import 'package:hentai_library/features/resource_analysis/domain/observation_gat
 import 'package:hentai_library/features/resource_analysis/public/providers.dart';
 import 'package:hentai_library/features/resource_analysis/public/widgets.dart';
 import 'package:hentai_library/features/resource_metadata/public/providers.dart';
-import 'package:hentai_library/features/resource_metadata/public/widgets.dart';
 import 'package:hentai_library/l10n/app_localizations.dart';
 import 'package:hentai_library/shared/application/contracts/app_navigator.dart';
 import 'package:hentai_library/shared/presentation/providers/app_navigator_provider.dart';
@@ -139,7 +138,9 @@ Future<void> _pump(
       imageSetTrashPortProvider.overrideWithValue(_ImageSetTrashPort()),
       appNavigatorProvider.overrideWithValue(_Navigator()),
       librariesProvider.overrideWith(
-        () => _Libraries(libraries ?? const <LocalLibrary>[_Libraries._localComic]),
+        () => _Libraries(
+          libraries ?? const <LocalLibrary>[_Libraries._localComic],
+        ),
       ),
       settingsProvider.overrideWith(() => FakeSettingsNotifier()),
     ],
@@ -210,59 +211,58 @@ void main() {
     },
   );
 
-  testWidgets(
-    'Check only probes analysis-scope libraries',
-    (WidgetTester tester) async {
-      final ObservationTestGateway observation = ObservationTestGateway();
-      await _pump(
-        tester,
-        observation: observation,
-        libraries: <LocalLibrary>[
-          _library(
-            libraryId: 'local-comic',
-            kind: 'local',
-            catalogKind: 'comic',
-            name: '本地漫画库',
-          ),
-          _library(
-            libraryId: 'remote-comic',
-            kind: 'remote',
-            catalogKind: 'comic',
-            name: '远程漫画库',
-          ),
-          _library(
-            libraryId: 'local-images',
-            kind: 'local',
-            catalogKind: 'image_set',
-            name: '本地图集库',
-          ),
-          _library(
-            libraryId: 'remote-images',
-            kind: 'remote',
-            catalogKind: 'image_set',
-            name: '远程图集库',
-          ),
-        ],
-      );
-      final AppLocalizations l10n = AppLocalizations.of(
-        tester.element(find.byType(MediaPage)),
-      );
+  testWidgets('Check only probes analysis-scope libraries', (
+    WidgetTester tester,
+  ) async {
+    final ObservationTestGateway observation = ObservationTestGateway();
+    await _pump(
+      tester,
+      observation: observation,
+      libraries: <LocalLibrary>[
+        _library(
+          libraryId: 'local-comic',
+          kind: 'local',
+          catalogKind: 'comic',
+          name: '本地漫画库',
+        ),
+        _library(
+          libraryId: 'remote-comic',
+          kind: 'remote',
+          catalogKind: 'comic',
+          name: '远程漫画库',
+        ),
+        _library(
+          libraryId: 'local-images',
+          kind: 'local',
+          catalogKind: 'image_set',
+          name: '本地图集库',
+        ),
+        _library(
+          libraryId: 'remote-images',
+          kind: 'remote',
+          catalogKind: 'image_set',
+          name: '远程图集库',
+        ),
+      ],
+    );
+    final AppLocalizations l10n = AppLocalizations.of(
+      tester.element(find.byType(MediaPage)),
+    );
 
-      await tester.scrollUntilVisible(
-        find.text(l10n.mediaCheckAction),
-        300,
-        scrollable: find.byType(Scrollable).first,
-      );
-      await tester.tap(find.text(l10n.mediaCheckAction));
-      await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text(l10n.mediaCheckAction),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text(l10n.mediaCheckAction));
+    await tester.pumpAndSettle();
 
-      expect(
-        observation.checkedLibraries,
-        unorderedEquals(<String>['local-comic', 'remote-comic', 'local-images']),
-      );
-      expect(observation.checkedLibraries, isNot(contains('remote-images')));
+    expect(
+      observation.checkedLibraries,
+      unorderedEquals(<String>['local-comic', 'remote-comic', 'local-images']),
+    );
+    expect(observation.checkedLibraries, isNot(contains('remote-images')));
 
-      await tester.pumpWidget(const SizedBox.shrink());
-    },
-  );
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
 }

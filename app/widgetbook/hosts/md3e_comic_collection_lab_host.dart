@@ -6,8 +6,6 @@ import 'package:hentai_library/features/comic_collection/domain/comic_user_colle
 import 'package:hentai_library/features/comic_collection/presentation/providers/comic_collection_providers.dart';
 import 'package:hentai_library/features/comic_collection/presentation/views/collections_virtual_shelf_page.dart';
 import 'package:hentai_library/features/comic_collection/presentation/views/library_collections_page.dart';
-import 'package:hentai_library/features/library_admin/domain/libraries_state.dart';
-import 'package:hentai_library/features/library_admin/domain/value_objects/scan_interval.dart';
 import 'package:hentai_library/features/library_admin/public.dart';
 import 'package:riverpod/misc.dart' show Override;
 
@@ -92,8 +90,9 @@ List<Override> _overrides(ComicCollectionLabScenario scenario) {
 }
 
 class _LabComicCollectionRepository implements ComicCollectionRepository {
-  _LabComicCollectionRepository({required Map<String, List<ComicUserCollection>> seed})
-    : _byLibrary = seed;
+  _LabComicCollectionRepository({
+    required Map<String, List<ComicUserCollection>> seed,
+  }) : _byLibrary = seed;
 
   final Map<String, List<ComicUserCollection>> _byLibrary;
 

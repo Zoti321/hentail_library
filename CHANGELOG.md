@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Snackbar 在 expanded+ 窗口中改为主内容区底部左对齐，随消息长度调整宽度（上限 560 逻辑像素），并避开常驻导航。
+- 暂时隐藏合集相关 UI 入口，保留功能与数据供后续完善；桌面窗口控制按钮移除悬浮提示，保留无障碍标签。
+- 首页库同步提醒改为依据目录探测到的新增或变更资源，不再仅按距上次同步时间提示。
+
 ## [0.3.0] - 2026-10-01
 
 ### Added

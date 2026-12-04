@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hentai_library/design-system/design_system.dart';
+import 'package:hentai_library/features/comic_metadata/public/author_detail_edit.dart';
 import 'package:hentai_library/features/comic_metadata/public/comic_metadata_entities.dart';
 import 'package:hentai_library/features/library_browse/presentation/author/view_models/author_detail_notifier.dart';
 import 'package:hentai_library/l10n/app_localizations.dart';
@@ -47,79 +48,49 @@ class AuthorEditFormState extends ConsumerState<AuthorEditForm> {
       return false;
     }
     final AppLocalizations l10n = context.l10n;
-    final AuthorDetailEditPrepareResult prepared = _draft
-        .copyWith(name: _nameController.text)
-        .prepare(pendingUrl: _urlController.text);
-    switch (prepared) {
-      case AuthorDetailEditPrepareInvalid(
-        :final bool nameEmpty,
-        :final AuthorLinkUrlIssue? pendingUrlIssue,
-      ):
-        setState(() {
-          if (nameEmpty) {
-            _nameError = l10n.authorDetailNameEmpty;
-            _urlError = null;
-          } else if (pendingUrlIssue != null) {
-            _nameError = null;
-            _urlError = _urlIssueMessage(l10n, pendingUrlIssue);
-          }
-        });
-        return false;
-      case AuthorDetailEditPrepareReady(:final AuthorDetailEditForm form):
-        if (_urlController.text.trim().isNotEmpty) {
-          _draft = form;
-          _urlController.clear();
-        } else {
-          _draft = form;
-        }
-        final AuthorDetailEditDiff diff = widget.detail.editDiffAgainst(form);
-        switch (diff) {
-          case AuthorDetailEditUnchanged():
-            if (mounted) {
-              Navigator.of(context).pop();
-            }
-            return true;
-          case AuthorDetailEditChanges():
-            final AuthorDetailCommands commands = ref.read(
-              authorDetailCommandsProvider,
-            );
-            if (diff.newName != null) {
-              final int? existingId = await commands.idByName(diff.newName!);
-              if (!mounted) {
-                return false;
-              }
-              if (existingId != null && existingId != widget.detail.id) {
-                setState(() {
-                  _nameError = l10n.authorDetailNameDuplicate;
-                  _urlError = null;
-                });
-                return false;
-              }
-            }
+    final AuthorDetailEditForm form = _draft.copyWith(
+      name: _nameController.text,
+    );
+    final String pendingUrl = _urlController.text;
+    setState(() {
+      _nameError = null;
+      _urlError = null;
+      _saving = true;
+    });
 
-            setState(() {
-              _nameError = null;
-              _urlError = null;
-              _saving = true;
-            });
-
-            try {
-              await commands.saveEdit(detail: widget.detail, diff: diff);
-              if (mounted) {
-                Navigator.of(context).pop();
-              }
-              return true;
-            } catch (error) {
-              if (mounted) {
-                showErrorSnackbar(context, error);
-              }
-              return false;
-            } finally {
-              if (mounted) {
-                setState(() => _saving = false);
-              }
-            }
-        }
+    try {
+      final AuthorDetailEditApplyResult result = await ref
+          .read(authorDetailCommandsProvider)
+          .saveEdit(detail: widget.detail, form: form, pendingUrl: pendingUrl);
+      if (!mounted) {
+        return result is AuthorDetailEditApplySucceeded;
+      }
+      switch (result) {
+        case AuthorDetailEditApplyInvalid(:final validation):
+          setState(() {
+            _nameError = validation.nameEmpty
+                ? l10n.authorDetailNameEmpty
+                : null;
+            final AuthorLinkUrlIssue? issue = validation.pendingUrlIssue;
+            _urlError = issue == null ? null : _urlIssueMessage(l10n, issue);
+          });
+          return false;
+        case AuthorDetailEditApplyDuplicateName():
+          setState(() => _nameError = l10n.authorDetailNameDuplicate);
+          return false;
+        case AuthorDetailEditApplySucceeded():
+          Navigator.of(context).pop();
+          return true;
+      }
+    } catch (error) {
+      if (mounted) {
+        showErrorSnackbar(context, error);
+      }
+      return false;
+    } finally {
+      if (mounted) {
+        setState(() => _saving = false);
+      }
     }
   }
 

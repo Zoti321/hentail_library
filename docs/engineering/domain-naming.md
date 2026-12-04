@@ -29,6 +29,8 @@ Keep the file name aligned with its main type.
 
 New types belong to the feature owner. Comic/Series projection entities do not move Rust's transaction boundary into Dart — see [rust-write-semantics.md](rust-write-semantics.md). FRB mapping stays in owner infrastructure. Application errors (`shared/application/errors/`) are distinct from domain invariant failures; adapters map technical failures without discarding cause/stack. Concrete use-case orchestration belongs to `application/`, not a domain service.
 
+Author detail edits use the `comic_metadata` application use case to prepare the draft, consume `AuthorDetail.editDiffAgainst`, check name conflicts for feedback, and call the repository's single-transaction edit. Rust remains authoritative for uniqueness at commit. Browse presentation submits the form and pending URL and maps the typed result to UI feedback; accepted edits survive presentation disposal.
+
 ## Reader
 
 The product module is `features/reader/`. A **Read session** is its domain lifecycle, not a module name.
@@ -43,6 +45,7 @@ Rules:
 - Do not use `comicId` for an Image set session key in new APIs (`sessionKey` is opaque cache identity). Enforced in part by `app/test/architecture/reader_no_image_set_string_protocol_test.dart`.
 - `ReadSessionCapabilities` is the only catalog-kind branch for shared vs Comic-only features (ADR-0061). Views read capabilities; they do not branch on catalog kind or call application services directly.
 - `ReadSession.updatePage` asserts with `comic.pageCount` via `ReadSessionPageIndex.tryParse` (same as construction); when `pageCount <= 0`, only the 1-based lower bound is enforced.
+- `ReadSession` measures foreground intervals with monotonic `Duration` clock readings. `ManageReadSessionUseCase` uses a Stopwatch by default and keeps its wall clock only for persisted `lastReadTime`. Pausing always stops the interval; a malformed negative interval contributes zero without reducing accrued Reading duration.
 - Route-only input (`OpenReaderArgs` for Comic) is not a session entity. Image set uses `ReadSessionSource` / route context.
 - Cross-feature Comic launch: AppNavigator + Reader public `openReader`. Image set: `ReaderPage.forSource` on a stacked route (ADR-0050).
 - `ManageReadSessionUseCase.prepareImageSetSwitch` closes the current Image set session and returns a new `ImageSetReadSessionSource` (no `OpenReaderArgs`, no progress writes).

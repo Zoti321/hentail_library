@@ -1,7 +1,7 @@
-/// Session / chrome / prefetch state (Mihon ReaderActivity state layer).
+/// Reader-internal session, chrome, prefetch and Series state exports.
 ///
-/// Implementation remains under `view_models/` so Riverpod codegen paths stay
-/// stable; import this barrel for new Shell/Viewer code.
+/// Keep state under `view_models/` (ADR-0017). Cross-feature consumers use the
+/// Reader public API.
 library;
 
 export 'package:hentai_library/features/reader/presentation/view_models/reader_view_model.dart';

@@ -747,7 +747,7 @@ class AppLocalizationsZh extends AppLocalizations {
     int added,
     int changed,
   ) {
-    return '$libraryName：发现 $count 个新增或变更资源（新增 $added、变更 $changed）— 准备好后可仅同步此库';
+    return '$libraryName：发现 $count 个待扫描资源（新增 $added 个、变更 $changed 个）。扫描此库可更新目录。';
   }
 
   @override
@@ -1341,45 +1341,46 @@ class AppLocalizationsZh extends AppLocalizations {
   String get libraryDeepScan => '深度扫描';
 
   @override
-  String get syncPlanReviewTitle => '同步计划审阅';
+  String get syncPlanReviewTitle => '确认同步内容';
 
   @override
-  String get syncPlanReviewIntro => '确认将要发生的新增、移除与路径迁移。存在歧义配对时，须先确认或拒绝，再开始同步。';
+  String get syncPlanReviewIntro =>
+      '同步会更新漫画库。位置变更的漫画会保留阅读记录和元数据；移除仅影响库内记录，不会删除原文件。';
 
   @override
   String get syncPlanReviewLoading => '正在生成同步计划…';
 
   @override
-  String get syncPlanReviewAdds => '新增';
+  String get syncPlanReviewAdds => '将新增';
 
   @override
-  String get syncPlanReviewRemoves => '移除';
+  String get syncPlanReviewRemoves => '将移除';
 
   @override
-  String get syncPlanReviewEligibleMigrations => '自动迁移';
+  String get syncPlanReviewEligibleMigrations => '已匹配位置变更';
 
   @override
-  String get syncPlanReviewConfirmedMigrations => '已确认迁移';
+  String get syncPlanReviewConfirmedMigrations => '已确认位置变更';
 
   @override
-  String get syncPlanReviewPendingAmbiguous => '待确认歧义';
+  String get syncPlanReviewPendingAmbiguous => '待确认配对';
 
   @override
-  String get syncPlanReviewAmbiguousGateHint => '请先处理全部待确认的歧义配对，才能开始同步。';
+  String get syncPlanReviewAmbiguousGateHint => '请确认每组待确认的漫画配对，再开始同步。';
 
   @override
-  String get syncPlanReviewAmbiguousSection => '歧义路径迁移';
+  String get syncPlanReviewAmbiguousSection => '请确认这些漫画是否为同一部';
 
   @override
   String syncPlanReviewAmbiguousDigest(String digest) {
-    return '内容指纹 $digest';
+    return '相同内容（$digest）';
   }
 
   @override
-  String get syncPlanReviewFromPath => '旧路径';
+  String get syncPlanReviewFromPath => '原位置';
 
   @override
-  String get syncPlanReviewToPath => '新路径';
+  String get syncPlanReviewToPath => '新位置';
 
   @override
   String get syncPlanReviewStatusPending => '待确认';
@@ -1391,29 +1392,29 @@ class AppLocalizationsZh extends AppLocalizations {
   String get syncPlanReviewStatusRejected => '已拒绝';
 
   @override
-  String get syncPlanReviewConfirmAction => '确认保留连续性';
+  String get syncPlanReviewConfirmAction => '是同一部，保留记录';
 
   @override
-  String get syncPlanReviewRejectAction => '拒绝迁移';
+  String get syncPlanReviewRejectAction => '不是，分别处理';
 
   @override
-  String get syncPlanReviewRejectTitle => '拒绝路径迁移？';
+  String get syncPlanReviewRejectTitle => '按两部不同的漫画处理？';
 
   @override
   String get syncPlanReviewRejectBody =>
-      '拒绝后，同步会将旧路径当作移除、新路径当作新增导入，不会保留该配对的元数据连续性。';
+      '同步后，原位置的漫画会被移除，新位置的漫画会作为新漫画加入；阅读记录和元数据不会转移。';
 
   @override
-  String get syncPlanReviewRejectConfirm => '拒绝迁移';
+  String get syncPlanReviewRejectConfirm => '分别处理';
 
   @override
-  String get syncPlanReviewDetailsTitle => '计划明细';
+  String get syncPlanReviewDetailsTitle => '查看变更明细';
 
   @override
   String get syncPlanReviewConfirmSync => '确认同步';
 
   @override
-  String get syncPlanReviewConfirmSyncDisabled => '请先处理歧义配对';
+  String get syncPlanReviewConfirmSyncDisabled => '请先确认待处理配对';
 
   @override
   String get libraryScrollToTop => '回到顶部';
@@ -1523,7 +1524,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsLibraryResourceProbeHintsDescription =>
-      '开启后会在首页提示发现新增或变更的资源，仅刷新探测与提醒，不会自动开始库扫描。';
+      '开启后会在首页空闲时检查库目录中的新增或变更资源，并显示资源数量；不会自动扫描入库。';
 
   @override
   String get librarySeriesSortName => '名称';

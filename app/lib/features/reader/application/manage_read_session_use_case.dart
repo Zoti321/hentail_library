@@ -29,12 +29,21 @@ class ManageReadSessionUseCase {
     required this.recordProgress,
     required this.recordActivity,
     DateTime Function()? now,
-  }) : _now = now ?? DateTime.now;
+    Duration Function()? elapsedNow,
+  }) : _now = now ?? DateTime.now {
+    if (elapsedNow != null) {
+      _elapsedNow = elapsedNow;
+    } else {
+      final stopwatch = Stopwatch()..start();
+      _elapsedNow = () => stopwatch.elapsed;
+    }
+  }
 
   final OpenReadSessionUseCase openReadSession;
   final RecordReadingProgressCommand recordProgress;
   final RecordReadSessionActivityCommand recordActivity;
   final DateTime Function() _now;
+  late final Duration Function() _elapsedNow;
 
   ReadSession? _session;
   Future<void>? _flushInFlight;
@@ -57,7 +66,8 @@ class ManageReadSessionUseCase {
       return;
     }
     final ReaderComicRef comicRef = comic;
-    if (previous != null && previous.comicId != comicRef.comicId) {
+    if (previous != null) {
+      previous.pauseForeground(_elapsedNow());
       await _flushSession(previous);
       if (generation != _sessionGeneration) {
         return;
@@ -70,7 +80,7 @@ class ManageReadSessionUseCase {
     final ReadSession session = ReadSession(
       comic: comicRef,
       initialPageIndex: initialPageIndex,
-      foregroundStartedAt: _now(),
+      foregroundStartedAt: _elapsedNow(),
     );
     _session = session;
     await _flushSession(session);
@@ -90,13 +100,13 @@ class ManageReadSessionUseCase {
     if (session == null) {
       return;
     }
-    session.pauseForeground(_now());
+    session.pauseForeground(_elapsedNow());
     await _reportActivity(session);
   }
 
   /// App 回到前台：重新开表。
   void resumeForeground() {
-    _session?.resumeForeground(_now());
+    _session?.resumeForeground(_elapsedNow());
   }
 
   Future<void> flushProgress() async {
@@ -114,6 +124,7 @@ class ManageReadSessionUseCase {
       return;
     }
     _session = null;
+    session.pauseForeground(_elapsedNow());
     await _flushSession(session);
     await _reportActivity(session);
   }
@@ -228,7 +239,7 @@ class ManageReadSessionUseCase {
   }
 
   Future<void> _reportActivity(ReadSession session) async {
-    final Duration elapsed = session.takeForegroundElapsed(_now());
+    final Duration elapsed = session.takeForegroundElapsed(_elapsedNow());
     await recordActivity(
       comicId: session.comicId,
       incognito: false,

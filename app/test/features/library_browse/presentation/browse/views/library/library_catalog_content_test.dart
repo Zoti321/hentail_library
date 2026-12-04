@@ -45,7 +45,8 @@ class _FixedComicsCatalog extends LibraryComicsCatalogController {
 
 class _PendingComicsCatalog extends LibraryComicsCatalogController {
   @override
-  Future<LibraryComicsCatalogState> build() => Completer<LibraryComicsCatalogState>().future;
+  Future<LibraryComicsCatalogState> build() =>
+      Completer<LibraryComicsCatalogState>().future;
 }
 
 class _FixedSeriesCatalog extends LibrarySeriesCatalogController {
@@ -55,11 +56,6 @@ class _FixedSeriesCatalog extends LibrarySeriesCatalogController {
 
   @override
   Future<LibrarySeriesCatalogState> build() async => _state;
-}
-
-class _PendingSeriesCatalog extends LibrarySeriesCatalogController {
-  @override
-  Future<LibrarySeriesCatalogState> build() => Completer<LibrarySeriesCatalogState>().future;
 }
 
 Future<void> _pumpContent(

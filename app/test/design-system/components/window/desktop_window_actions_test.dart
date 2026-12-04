@@ -5,6 +5,37 @@ import 'package:hentai_library/design-system/design_system.dart';
 import '../../../support/pump_design_system_app.dart';
 
 void main() {
+  testWidgets('window controls keep accessible labels without tooltips', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await pumpDesignSystemApp(
+      tester,
+      home: DesktopWindowControls(
+        onMinimize: () {},
+        onMaximize: () {},
+        onClose: () {},
+      ),
+    );
+
+    expect(find.byType(Tooltip), findsNothing);
+    for (final label in ['最小化', '最大化', '关闭']) {
+      expect(
+        tester.getSemantics(find.bySemanticsLabel(label)),
+        matchesSemantics(
+          label: label,
+          isButton: true,
+          hasTapAction: true,
+          hasFocusAction: true,
+          hasEnabledState: true,
+          isEnabled: true,
+          isFocusable: true,
+        ),
+      );
+    }
+    semantics.dispose();
+  });
+
   testWidgets(
     'chrome invokes supplied window actions without a window plugin',
     (tester) async {

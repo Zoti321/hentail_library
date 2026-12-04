@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hentai_library/features/comic_metadata/public/comic_metadata_entities.dart';
-import 'package:hentai_library/features/comic_metadata/public/providers/comic_metadata_repository_providers.dart';
 import 'package:hentai_library/features/library_browse/presentation/author/views/author_detail/author_detail_links.dart';
 import 'package:hentai_library/features/library_browse/presentation/author/widgets/fanbox_brand_icon.dart';
 import 'package:hentai_library/features/library_browse/presentation/providers/author_link_providers.dart';
@@ -37,14 +36,7 @@ const _detail = AuthorDetail(
   id: 1,
   name: 'Alice',
   verified: false,
-  links: [
-    (
-      id: 7,
-      platform: AuthorLinkPlatform.other,
-      url: _url,
-      sortKey: 0,
-    ),
-  ],
+  links: [(id: 7, platform: AuthorLinkPlatform.other, url: _url, sortKey: 0)],
   tags: [],
   parodies: [],
   characters: [],

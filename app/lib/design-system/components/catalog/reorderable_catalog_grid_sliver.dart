@@ -330,7 +330,7 @@ class _ReorderableCatalogGridSliverState
     // Prefer the dragged cell: its shift offset is kept at zero during drag.
     final int? prefer = _dragIndex;
     final List<int> order = <int>[
-      if (prefer != null) prefer,
+      ?prefer,
       for (int i = 0; i < widget.itemCount; i++)
         if (i != prefer) i,
     ];
@@ -396,8 +396,7 @@ class _ReorderableCatalogGridSliverState
     }
     _pointerGlobal = global;
     final Offset proxyTopLeft = global - _grabGlobal;
-    final Offset centerGlobal =
-        proxyTopLeft + _dragSize.center(Offset.zero);
+    final Offset centerGlobal = proxyTopLeft + _dragSize.center(Offset.zero);
     final Offset local = centerGlobal - contentOrigin;
     final int to = _placementFor(from, local, layout);
     if (to != _targetIndex) {
@@ -630,8 +629,7 @@ class _ReorderableCatalogGridSliverState
       _stopAutoScroll();
       return;
     }
-    final RenderBox? box =
-        scrollable.context.findRenderObject() as RenderBox?;
+    final RenderBox? box = scrollable.context.findRenderObject() as RenderBox?;
     if (box == null || !box.hasSize) {
       _stopAutoScroll();
       return;
@@ -643,8 +641,7 @@ class _ReorderableCatalogGridSliverState
       final double t = (1 - local.dy / _kAutoScrollEdge).clamp(0.0, 1.0);
       delta = -_kAutoScrollMaxStep * t;
     } else if (local.dy > h - _kAutoScrollEdge) {
-      final double t =
-          (1 - (h - local.dy) / _kAutoScrollEdge).clamp(0.0, 1.0);
+      final double t = (1 - (h - local.dy) / _kAutoScrollEdge).clamp(0.0, 1.0);
       delta = _kAutoScrollMaxStep * t;
     }
     if (delta.abs() < 0.5) {
@@ -702,11 +699,7 @@ class _ReorderableCatalogGridSliverState
                 final Object id = _idOf(index);
                 return CatalogGridCell(
                   key: ValueKey<Object>(id),
-                  child: _GridCell(
-                    state: this,
-                    index: index,
-                    layout: layout,
-                  ),
+                  child: _GridCell(state: this, index: index, layout: layout),
                 );
               },
               childCount: widget.itemCount,
@@ -757,9 +750,7 @@ class _GridCell extends StatelessWidget {
     );
 
     if (state._dragIndex == index) {
-      return IgnorePointer(
-        child: Opacity(opacity: 0, child: listening),
-      );
+      return IgnorePointer(child: Opacity(opacity: 0, child: listening));
     }
     return AnimatedBuilder(
       animation: state._offsetCtrl(index),

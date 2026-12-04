@@ -108,6 +108,7 @@ List<Override> platformOverrides() => <Override>[
   librarySyncPlanPortProvider.overrideWithValue(
     const LibrarySyncPlanFrbAdapter(),
   ),
+  syncPlanCoverPreviewProvider.overrideWithValue(previewSyncPlanCover),
   localFilesystemAccessProvider.overrideWithValue(ensureLocalFilesystemAccess),
   localLibraryRootReadableProvider.overrideWithValue(
     isLocalLibraryRootReadable,

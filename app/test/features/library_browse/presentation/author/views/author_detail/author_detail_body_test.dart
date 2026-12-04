@@ -1,5 +1,3 @@
-import 'dart:typed_data';
-
 import 'package:hentai_library/composition/modules/library_browse/library_browse_preferences_overrides.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -143,9 +141,7 @@ void main() {
       theme: buildAppTheme(Brightness.light),
       home: ThemeScope(
         m3e: m3e,
-        child: Scaffold(
-          body: AuthorDetailLayout(detail: detail),
-        ),
+        child: Scaffold(body: AuthorDetailLayout(detail: detail)),
       ),
     );
     await tester.pumpAndSettle();

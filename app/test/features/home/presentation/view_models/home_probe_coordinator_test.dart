@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hentai_library/features/home/domain/home_library_stat.dart';
 import 'package:hentai_library/features/home/domain/home_page_read_models.dart';
 import 'package:hentai_library/features/home/domain/home_page_repository.dart';
 import 'package:hentai_library/features/home/domain/home_probe_preferences.dart';
@@ -28,7 +27,9 @@ void main() {
     HomeProbeCoordinator.probeDebounceForTests = const Duration(minutes: 15);
   });
 
-  testWidgets('default preference off skips probe', (tester) async {
+  testWidgets('default preference enables probe on visible Home', (
+    tester,
+  ) async {
     final fakeRepo = _FakeHomePageRepository();
     final container = ProviderContainer(
       overrides: [
@@ -45,18 +46,16 @@ void main() {
     container.read(homeProbeCoordinatorProvider);
     await tester.pump();
     await _pumpIdleTasks(tester);
-    expect(fakeRepo.probeCalls, 0);
+    expect(fakeRepo.probeCalls, greaterThan(0));
   });
 
-  testWidgets('when enabled and home visible runs probe', (tester) async {
+  testWidgets('disabled preference skips probe', (tester) async {
     final fakeRepo = _FakeHomePageRepository();
     final container = ProviderContainer(
       overrides: [
         homePageRepoProvider.overrideWithValue(fakeRepo),
         homeProbePreferencesRepositoryProvider.overrideWithValue(
-          const _FakeProbePrefs(
-            HomeProbePreferences(hintsEnabled: true),
-          ),
+          const _FakeProbePrefs(HomeProbePreferences(hintsEnabled: false)),
         ),
         homeProbeLibrariesProvider.overrideWithValue(_sampleLibraries),
         homeProbeScanRunningProvider.overrideWithValue(false),
@@ -67,7 +66,7 @@ void main() {
     await container.read(homeProbePreferencesProvider.future);
     container.read(homeProbeCoordinatorProvider);
     await _pumpIdleTasks(tester);
-    expect(fakeRepo.probeCalls, greaterThan(0));
+    expect(fakeRepo.probeCalls, 0);
   });
 }
 

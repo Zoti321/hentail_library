@@ -36,17 +36,17 @@ class DesktopWindowControls extends StatelessWidget {
         children: <Widget>[
           _WindowControlButton(
             icon: Icons.remove,
-            tooltip: '最小化',
+            semanticLabel: '最小化',
             onPressed: onMinimize ?? actions?.onMinimize,
           ),
           _WindowControlButton(
             icon: Icons.crop_square,
-            tooltip: '最大化',
+            semanticLabel: '最大化',
             onPressed: onMaximize ?? actions?.onToggleMaximize,
           ),
           _WindowControlButton(
             icon: Icons.close,
-            tooltip: '关闭',
+            semanticLabel: '关闭',
             onPressed: onClose ?? actions?.onClose,
             decoration: closeWindowButtonDecoration(scheme),
           ),
@@ -85,27 +85,31 @@ M3EIconButtonDecoration closeWindowButtonDecoration(M3EColorScheme scheme) {
 class _WindowControlButton extends StatelessWidget {
   const _WindowControlButton({
     required this.icon,
-    required this.tooltip,
+    required this.semanticLabel,
     required this.onPressed,
     this.decoration,
   });
 
   final IconData icon;
-  final String tooltip;
+  final String semanticLabel;
   final VoidCallback? onPressed;
   final M3EIconButtonDecoration? decoration;
 
   @override
   Widget build(BuildContext context) {
-    return M3EIconButton(
-      icon: Icon(icon, size: DesktopTitleBarMetrics.windowButtonIconSize),
-      tooltip: tooltip,
-      onPressed: onPressed,
-      variant: M3EIconButtonVariant.standard,
-      size: M3EIconButtonSize.sm,
-      visualSize: DesktopWindowControls._buttonVisual,
-      inflateHitTarget: false,
-      decoration: decoration,
+    return MergeSemantics(
+      child: Semantics(
+        label: semanticLabel,
+        child: M3EIconButton(
+          icon: Icon(icon, size: DesktopTitleBarMetrics.windowButtonIconSize),
+          onPressed: onPressed,
+          variant: M3EIconButtonVariant.standard,
+          size: M3EIconButtonSize.sm,
+          visualSize: DesktopWindowControls._buttonVisual,
+          inflateHitTarget: false,
+          decoration: decoration,
+        ),
+      ),
     );
   }
 }

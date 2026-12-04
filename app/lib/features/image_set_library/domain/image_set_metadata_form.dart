@@ -77,16 +77,19 @@ final class ImageSetMetadataDraftUnchanged extends ImageSetMetadataDraftDiff {
   const ImageSetMetadataDraftUnchanged();
 }
 
-/// 仅含相对原 Image set / facets 发生变化的字段；`null` 表示不提交。
+/// 接受草稿后的投影与相对原 Image set / facets 的写入字段；`null` 表示不提交。
 ///
 /// 名称变化时不单独出 [nameLocked]（Core 写名即 lock）。
 final class ImageSetMetadataDraftChanges extends ImageSetMetadataDraftDiff {
   const ImageSetMetadataDraftChanges({
+    required this.updated,
     this.name,
     this.nameLocked,
     this.authors,
   });
 
+  /// Name writes imply a locked name in the resulting projection, as in Core.
+  final ImageSet updated;
   final String? name;
   final bool? nameLocked;
   final List<String>? authors;

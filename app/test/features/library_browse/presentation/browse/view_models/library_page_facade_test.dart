@@ -1,17 +1,13 @@
 import 'package:hentai_library/composition/modules/library_browse/library_browse_preferences_overrides.dart';
 import 'package:flutter/widgets.dart';
 import 'package:hentai_library/features/comic/public/contracts.dart';
-import 'package:hentai_library/features/comic/domain/value_objects/library_comic_grouping.dart';
 import 'package:hentai_library/composition/composition_overrides.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hentai_library/composition/feature_state_overrides.dart';
 import 'package:hentai_library/features/library_browse/domain/browse/library_age_restriction_filter.dart';
-import 'package:hentai_library/features/comic/domain/value_objects/library_comic_filter.dart';
-import 'package:hentai_library/features/comic/domain/value_objects/library_comic_sort_option.dart';
 import 'package:hentai_library/features/series/domain/library_series_grouping.dart';
 import 'package:hentai_library/features/series/domain/library_series_filter.dart';
 import 'package:hentai_library/features/series/domain/library_series_sort_option.dart';
-import 'package:hentai_library/features/comic/public/comic.dart';
 import 'package:hentai_library/features/series/domain/series.dart';
 import 'package:hentai_library/shared/domain/models/enums.dart';
 import 'package:hentai_library/shared/domain/models/value_objects/page_jump.dart';
@@ -252,10 +248,7 @@ void main() {
 
     facade.commitKeyword('comic-kw');
     expect(container.read(libraryPageFacadeProvider).keyword, 'comic-kw');
-    expect(
-      container.read(libraryQueryIntentProvider).comicKeyword,
-      'comic-kw',
-    );
+    expect(container.read(libraryQueryIntentProvider).comicKeyword, 'comic-kw');
     expect(container.read(libraryQueryIntentProvider).seriesKeyword, isEmpty);
 
     facade.selectDisplayTarget(LibraryDisplayTarget.series);
@@ -263,10 +256,7 @@ void main() {
 
     facade.commitKeyword('series-kw');
     expect(container.read(libraryPageFacadeProvider).keyword, 'series-kw');
-    expect(
-      container.read(libraryQueryIntentProvider).comicKeyword,
-      'comic-kw',
-    );
+    expect(container.read(libraryQueryIntentProvider).comicKeyword, 'comic-kw');
     expect(
       container.read(libraryQueryIntentProvider).seriesKeyword,
       'series-kw',
@@ -475,10 +465,7 @@ void main() {
 
     test('filter customization alone does not scroll', () {
       expect(
-        libraryPageShouldScrollToTop(
-          base,
-          copy(isFilterSortCustomized: true),
-        ),
+        libraryPageShouldScrollToTop(base, copy(isFilterSortCustomized: true)),
         false,
       );
     });

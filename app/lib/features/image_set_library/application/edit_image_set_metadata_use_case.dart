@@ -15,32 +15,24 @@ final class ImageSetMetadataApplyInvalid extends ImageSetMetadataApplyResult {
 
 final class ImageSetMetadataApplySucceeded extends ImageSetMetadataApplyResult {
   const ImageSetMetadataApplySucceeded({
+    required this.imageSet,
     this.persisted = false,
-    this.nameChanged = false,
-    this.nameLocked = false,
   });
 
   /// 本次是否实际调用了仓储写入（无字段变化时为 false）。
   final bool persisted;
 
-  /// 是否写入了名称（乐观投影应强制 nameLocked）。
-  final bool nameChanged;
-
-  /// 落盘后应展示的 nameLocked（改名时为 true）。
-  final bool nameLocked;
+  /// The accepted projection, returned only after its requested writes succeed.
+  final ImageSet imageSet;
 }
 
 /// Image set 名称 / 名称锁 / Author 写入；按实体 diff 编排，不重算差异。
 class EditImageSetMetadataUseCase {
   const EditImageSetMetadataUseCase({
-    required Future<void> Function(String imageSetId, String name) updateName,
-    required Future<void> Function(String imageSetId, {required bool locked})
-    setNameLocked,
-    required Future<void> Function(String imageSetId, ImageSetFacetsPatch patch)
-    updateFacets,
-  }) : _updateName = updateName,
-       _setNameLocked = setNameLocked,
-       _updateFacets = updateFacets;
+    required this._updateName,
+    required this._setNameLocked,
+    required this._updateFacets,
+  });
 
   final Future<void> Function(String imageSetId, String name) _updateName;
   final Future<void> Function(String imageSetId, {required bool locked})
@@ -53,15 +45,13 @@ class EditImageSetMetadataUseCase {
     required ImageSetFacets currentFacets,
     required ImageSetMetadataForm form,
   }) async {
-    switch (original.metadataDiffAgainst(
-      form,
-      currentFacets: currentFacets,
-    )) {
+    switch (original.metadataDiffAgainst(form, currentFacets: currentFacets)) {
       case ImageSetMetadataDraftInvalid(:final validation):
         return ImageSetMetadataApplyInvalid(validation);
       case ImageSetMetadataDraftUnchanged():
-        return ImageSetMetadataApplySucceeded(nameLocked: original.nameLocked);
+        return ImageSetMetadataApplySucceeded(imageSet: original);
       case ImageSetMetadataDraftChanges(
+        :final updated,
         :final name,
         :final nameLocked,
         :final authors,
@@ -77,11 +67,9 @@ class EditImageSetMetadataUseCase {
             ImageSetFacetsPatch(authors: authors),
           );
         }
-        final bool nameChanged = name != null;
         return ImageSetMetadataApplySucceeded(
+          imageSet: updated,
           persisted: true,
-          nameChanged: nameChanged,
-          nameLocked: nameChanged ? true : (nameLocked ?? original.nameLocked),
         );
     }
   }

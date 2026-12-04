@@ -1,16 +1,12 @@
 import 'package:hentai_library/composition/modules/library_browse/library_browse_preferences_overrides.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hentai_library/features/comic/public/contracts.dart';
-import 'package:hentai_library/features/comic/domain/value_objects/library_comic_grouping.dart';
 import 'package:hentai_library/composition/composition_overrides.dart';
 import 'package:hentai_library/composition/feature_state_overrides.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hentai_library/features/comic/domain/value_objects/library_comic_filter.dart';
-import 'package:hentai_library/features/comic/domain/value_objects/library_comic_sort_option.dart';
 import 'package:hentai_library/features/series/domain/library_series_grouping.dart';
 import 'package:hentai_library/features/series/domain/library_series_filter.dart';
 import 'package:hentai_library/features/series/domain/library_series_sort_option.dart';
-import 'package:hentai_library/features/comic/public/comic.dart';
 import 'package:hentai_library/features/series/domain/series.dart';
 import 'package:hentai_library/shared/domain/models/enums.dart';
 import 'package:hentai_library/shared/domain/models/value_objects/page_request.dart';
@@ -240,45 +236,56 @@ void main() {
     },
   );
 
-  test('commitKeyword refetches comics browse with non-null filter.query', () async {
-    final ProviderContainer container = createContainer();
-    addTearDown(container.dispose);
+  test(
+    'commitKeyword refetches comics browse with non-null filter.query',
+    () async {
+      final ProviderContainer container = createContainer();
+      addTearDown(container.dispose);
 
-    await container.read(libraryComicFiltersProvider.future);
-    await container.read(libraryComicsCatalogControllerProvider.future);
-    expect(comicRepo.browseFetchCount, 1);
-    expect(comicRepo.capturedBrowseQueries.single, isNull);
+      await container.read(libraryComicFiltersProvider.future);
+      await container.read(libraryComicsCatalogControllerProvider.future);
+      expect(comicRepo.browseFetchCount, 1);
+      expect(comicRepo.capturedBrowseQueries.single, isNull);
 
-    container.read(libraryQueryIntentProvider.notifier).commitKeyword('偶像大师');
-    await container.read(libraryComicsCatalogControllerProvider.future);
+      container.read(libraryQueryIntentProvider.notifier).commitKeyword('偶像大师');
+      await container.read(libraryComicsCatalogControllerProvider.future);
 
-    expect(comicRepo.browseFetchCount, greaterThan(1));
-    expect(comicRepo.capturedBrowseQueries, contains('偶像大师'));
-    expect(
-      container.read(libraryComicFilterQueryProvider).query,
-      '偶像大师',
-    );
-  });
+      expect(comicRepo.browseFetchCount, greaterThan(1));
+      expect(comicRepo.capturedBrowseQueries, contains('偶像大师'));
+      expect(container.read(libraryComicFilterQueryProvider).query, '偶像大师');
+    },
+  );
 
-  test('commitKeyword skips countAll when table emptiness already known', () async {
-    final ProviderContainer container = createContainer();
-    addTearDown(container.dispose);
+  test(
+    'commitKeyword skips countAll when table emptiness already known',
+    () async {
+      final ProviderContainer container = createContainer();
+      addTearDown(container.dispose);
 
-    await container.read(libraryComicFiltersProvider.future);
-    await container.read(libraryComicsCatalogControllerProvider.future);
-    expect(comicRepo.countAllCallCount, 1);
-    expect(
-      container.read(libraryComicsCatalogControllerProvider).value!.isComicTableEmpty,
-      isFalse,
-    );
+      await container.read(libraryComicFiltersProvider.future);
+      await container.read(libraryComicsCatalogControllerProvider.future);
+      expect(comicRepo.countAllCallCount, 1);
+      expect(
+        container
+            .read(libraryComicsCatalogControllerProvider)
+            .value!
+            .isComicTableEmpty,
+        isFalse,
+      );
 
-    container.read(libraryQueryIntentProvider.notifier).commitKeyword('zzznomatch');
-    await container.read(libraryComicsCatalogControllerProvider.future);
+      container
+          .read(libraryQueryIntentProvider.notifier)
+          .commitKeyword('zzznomatch');
+      await container.read(libraryComicsCatalogControllerProvider.future);
 
-    expect(comicRepo.countAllCallCount, 1);
-    expect(
-      container.read(libraryComicsCatalogControllerProvider).value!.isComicTableEmpty,
-      isFalse,
-    );
-  });
+      expect(comicRepo.countAllCallCount, 1);
+      expect(
+        container
+            .read(libraryComicsCatalogControllerProvider)
+            .value!
+            .isComicTableEmpty,
+        isFalse,
+      );
+    },
+  );
 }

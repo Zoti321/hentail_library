@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hentai_library/shared/application/product_ui_flags.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hentai_library/l10n/app_localizations.dart';
 import 'package:hentai_library/shared/ui/l10n/app_localizations_x.dart';
@@ -49,16 +50,15 @@ List<M3EMenuNode> buildLibraryOverflowEntries({
         leading: const Icon(Icons.checklist),
         onPressed: () => ref.read(catalogSelectionProvider.notifier).enter(),
       ),
-    if (comicLibrary && browseLibraryId != null)
+    if (kComicCollectionUiEnabled && comicLibrary && browseLibraryId != null)
       M3EMenuEntry(
         label: l10n.comicCollectionOverflowEntry,
         leading: const Icon(Icons.collections_bookmark_outlined),
         onPressed: () {
           Navigator.of(context).push<void>(
             MaterialPageRoute<void>(
-              builder: (BuildContext context) => LibraryCollectionsPage(
-                libraryId: browseLibraryId,
-              ),
+              builder: (BuildContext context) =>
+                  LibraryCollectionsPage(libraryId: browseLibraryId),
             ),
           );
         },

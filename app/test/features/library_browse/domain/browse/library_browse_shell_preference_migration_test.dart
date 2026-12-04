@@ -1,8 +1,11 @@
 import 'dart:convert';
 
+import 'package:hentai_library/features/library_browse/infrastructure/preferences/library_browse_shell_preference_storage.dart';
+
+import 'package:hentai_library/infrastructure/preferences/app_setting_json_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hentai_library/features/library_browse/domain/browse/library_browse_shell_preference_migration.dart';
-import 'package:hentai_library/features/library_browse/domain/browse/library_browse_shell_preferences.dart';
+import 'package:hentai_library/features/library_browse/infrastructure/migrations/library_browse_shell_preference_migration.dart';
+
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -12,44 +15,46 @@ void main() {
     SharedPreferences.setMockInitialValues(<String, Object>{});
   });
 
-  test('extracts shell prefs from app_setting_json and strips fields', () async {
-    SharedPreferences.setMockInitialValues(<String, Object>{
-      kAppSettingAggregateJsonStorageKey: jsonEncode(<String, Object?>{
-        'version': 6,
-        'preferLibraryRootSeries': false,
-        'defaultLibraryDisplayTarget': 'series',
-        'healthyMode': true,
-      }),
-    });
-    final SharedPreferences prefs = await SharedPreferences.getInstance();
+  test(
+    'extracts shell prefs from app_setting_json and strips fields',
+    () async {
+      SharedPreferences.setMockInitialValues(<String, Object>{
+        kAppSettingAggregateJsonStorageKey: jsonEncode(<String, Object?>{
+          'version': 6,
+          'preferLibraryRootSeries': false,
+          'defaultLibraryDisplayTarget': 'series',
+          'healthyMode': true,
+        }),
+      });
+      final SharedPreferences prefs = await SharedPreferences.getInstance();
 
-    await migrateLibraryBrowseShellPreferences(prefs);
+      await migrateLibraryBrowseShellPreferences(prefs);
 
-    expect(
-      prefs.getBool(
-        LibraryBrowseShellPreferences.preferLibraryRootSeriesStorageKey,
-      ),
-      isFalse,
-    );
-    expect(
-      prefs.getString(
-        LibraryBrowseShellPreferences.defaultLibraryDisplayTargetStorageKey,
-      ),
-      'series',
-    );
-    final Map<String, dynamic> aggregate =
-        jsonDecode(prefs.getString(kAppSettingAggregateJsonStorageKey)!)
-            as Map<String, dynamic>;
-    expect(aggregate.containsKey('preferLibraryRootSeries'), isFalse);
-    expect(aggregate.containsKey('defaultLibraryDisplayTarget'), isFalse);
-    expect(aggregate['healthyMode'], isTrue);
-  });
+      expect(
+        prefs.getBool(
+          LibraryBrowseShellPreferenceStorage.preferLibraryRootSeriesKey,
+        ),
+        isFalse,
+      );
+      expect(
+        prefs.getString(
+          LibraryBrowseShellPreferenceStorage.defaultDisplayTargetKey,
+        ),
+        'series',
+      );
+      final Map<String, dynamic> aggregate = jsonDecode(
+        prefs.getString(kAppSettingAggregateJsonStorageKey)!,
+      ) as Map<String, dynamic>;
+      expect(aggregate.containsKey('preferLibraryRootSeries'), isFalse);
+      expect(aggregate.containsKey('defaultLibraryDisplayTarget'), isFalse);
+      expect(aggregate['healthyMode'], isTrue);
+    },
+  );
 
   test('is idempotent when browse keys already present', () async {
     SharedPreferences.setMockInitialValues(<String, Object>{
-      LibraryBrowseShellPreferences.preferLibraryRootSeriesStorageKey: false,
-      LibraryBrowseShellPreferences.defaultLibraryDisplayTargetStorageKey:
-          'series',
+      LibraryBrowseShellPreferenceStorage.preferLibraryRootSeriesKey: false,
+      LibraryBrowseShellPreferenceStorage.defaultDisplayTargetKey: 'series',
       kAppSettingAggregateJsonStorageKey: jsonEncode(<String, Object?>{
         'preferLibraryRootSeries': true,
         'defaultLibraryDisplayTarget': 'comics',
@@ -62,19 +67,19 @@ void main() {
 
     expect(
       prefs.getBool(
-        LibraryBrowseShellPreferences.preferLibraryRootSeriesStorageKey,
+        LibraryBrowseShellPreferenceStorage.preferLibraryRootSeriesKey,
       ),
       isFalse,
     );
     expect(
       prefs.getString(
-        LibraryBrowseShellPreferences.defaultLibraryDisplayTargetStorageKey,
+        LibraryBrowseShellPreferenceStorage.defaultDisplayTargetKey,
       ),
       'series',
     );
-    final Map<String, dynamic> aggregate =
-        jsonDecode(prefs.getString(kAppSettingAggregateJsonStorageKey)!)
-            as Map<String, dynamic>;
+    final Map<String, dynamic> aggregate = jsonDecode(
+      prefs.getString(kAppSettingAggregateJsonStorageKey)!,
+    ) as Map<String, dynamic>;
     expect(aggregate.containsKey('preferLibraryRootSeries'), isFalse);
     expect(aggregate.containsKey('defaultLibraryDisplayTarget'), isFalse);
   });
@@ -86,13 +91,13 @@ void main() {
 
     expect(
       prefs.containsKey(
-        LibraryBrowseShellPreferences.preferLibraryRootSeriesStorageKey,
+        LibraryBrowseShellPreferenceStorage.preferLibraryRootSeriesKey,
       ),
       isFalse,
     );
     expect(
       prefs.containsKey(
-        LibraryBrowseShellPreferences.defaultLibraryDisplayTargetStorageKey,
+        LibraryBrowseShellPreferenceStorage.defaultDisplayTargetKey,
       ),
       isFalse,
     );

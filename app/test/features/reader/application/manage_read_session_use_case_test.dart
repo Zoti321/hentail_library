@@ -121,24 +121,70 @@ void main() {
   late _RecordingOpenReadSessionUseCase openReadSession;
   late ManageReadSessionUseCase coordinator;
   late DateTime now;
+  late Duration elapsed;
 
   setUp(() {
     readingCommands = _RecordingReadingHistoryCommands();
     activityCommands = _RecordingActivityCommands();
     openReadSession = _RecordingOpenReadSessionUseCase();
     now = DateTime.utc(2026, 1, 1, 12);
+    elapsed = Duration.zero;
     coordinator = ManageReadSessionUseCase(
       openReadSession: openReadSession,
       recordProgress: readingCommands.recordReading,
       recordActivity: activityCommands.record,
       now: () => now,
+      elapsedNow: () => elapsed,
     );
   });
+
+  test(
+    'wall-clock jumps do not affect foreground duration across sessions',
+    () async {
+      await coordinator.beginReadSession(
+        capabilities: _comicCaps(),
+        comic: _comic(),
+      );
+      elapsed += const Duration(seconds: 12);
+      now = now.add(const Duration(hours: 2));
+      await coordinator.pauseForeground();
+      expect(
+        activityCommands.records.single.foregroundElapsed,
+        const Duration(seconds: 12),
+      );
+      elapsed += const Duration(hours: 1);
+      coordinator.resumeForeground();
+      elapsed += const Duration(seconds: 15);
+      now = now.subtract(const Duration(hours: 3));
+      await coordinator.beginReadSession(
+        capabilities: _comicCaps(),
+        comic: _comic(id: 'c2'),
+      );
+      expect(
+        activityCommands.records.last.foregroundElapsed,
+        const Duration(seconds: 15),
+      );
+      expect(readingCommands.records.last.lastReadTime, now);
+      elapsed += const Duration(seconds: 11);
+      now = now.add(const Duration(days: 1));
+      await coordinator.endSession();
+      expect(
+        activityCommands.records.last.foregroundElapsed,
+        const Duration(seconds: 11),
+      );
+      expect(activityCommands.records.map((record) => record.comicId), [
+        'c1',
+        'c1',
+        'c2',
+      ]);
+      expect(readingCommands.records.last.lastReadTime, now);
+    },
+  );
 
   test('incognito beginReadSession is no-op', () async {
     await coordinator.beginReadSession(
       capabilities: _comicCaps(),
-      
+
       comic: _comic(),
       incognito: true,
       initialPageIndex: 3,
@@ -152,7 +198,9 @@ void main() {
   test('beginReadSession writes only comic history', () async {
     await coordinator.beginReadSession(
       capabilities: _comicCaps(),
-      comic: _comic(), initialPageIndex: 2);
+      comic: _comic(),
+      initialPageIndex: 2,
+    );
 
     expect(readingCommands.records, hasLength(1));
     expect(readingCommands.records.single.comicId, 'c1');
@@ -163,11 +211,14 @@ void main() {
   test('updatePage and flushProgress persist latest page only', () async {
     await coordinator.beginReadSession(
       capabilities: _comicCaps(),
-      comic: _comic(), initialPageIndex: 1);
+      comic: _comic(),
+      initialPageIndex: 1,
+    );
     readingCommands.records.clear();
     activityCommands.records.clear();
 
     now = now.add(const Duration(seconds: 5));
+    elapsed += const Duration(seconds: 5);
     coordinator.updatePage(7);
     await coordinator.flushProgress();
 
@@ -179,11 +230,14 @@ void main() {
   test('endSession reports foreground elapsed once', () async {
     await coordinator.beginReadSession(
       capabilities: _comicCaps(),
-      comic: _comic(), initialPageIndex: 3);
+      comic: _comic(),
+      initialPageIndex: 3,
+    );
     readingCommands.records.clear();
     activityCommands.records.clear();
 
     now = now.add(const Duration(seconds: 45));
+    elapsed += const Duration(seconds: 45);
     coordinator.updatePage(5);
     await coordinator.endSession();
 
@@ -204,11 +258,14 @@ void main() {
     'pauseForeground reports then resume continues without double count',
     () async {
       await coordinator.beginReadSession(
-      capabilities: _comicCaps(),
-      comic: _comic(), initialPageIndex: 1);
+        capabilities: _comicCaps(),
+        comic: _comic(),
+        initialPageIndex: 1,
+      );
       activityCommands.records.clear();
 
       now = now.add(const Duration(seconds: 20));
+      elapsed += const Duration(seconds: 20);
       await coordinator.pauseForeground();
       expect(activityCommands.records, hasLength(1));
       expect(
@@ -217,8 +274,10 @@ void main() {
       );
 
       now = now.add(const Duration(seconds: 30));
+      elapsed += const Duration(seconds: 30);
       coordinator.resumeForeground();
       now = now.add(const Duration(seconds: 15));
+      elapsed += const Duration(seconds: 15);
       await coordinator.endSession();
 
       expect(activityCommands.records, hasLength(2));
@@ -233,16 +292,19 @@ void main() {
     'exitReadSession flushes history, reports activity, closes I/O',
     () async {
       await coordinator.beginReadSession(
-      capabilities: _comicCaps(),
-      comic: _comic(), initialPageIndex: 2);
+        capabilities: _comicCaps(),
+        comic: _comic(),
+        initialPageIndex: 2,
+      );
       readingCommands.records.clear();
       activityCommands.records.clear();
 
       now = now.add(const Duration(seconds: 12));
+      elapsed += const Duration(seconds: 12);
       coordinator.updatePage(6);
       await coordinator.exitReadSession(
         capabilities: _comicCaps(),
-      sessionKey: 'c1',
+        sessionKey: 'c1',
         incognito: false,
         currentPageIndex: 6,
       );
@@ -276,12 +338,15 @@ void main() {
     'prepareSeriesSwitch returns next session that resumes progress',
     () async {
       await coordinator.beginReadSession(
-      capabilities: _comicCaps(),
-      comic: _comic(), initialPageIndex: 3);
+        capabilities: _comicCaps(),
+        comic: _comic(),
+        initialPageIndex: 3,
+      );
       readingCommands.records.clear();
       activityCommands.records.clear();
 
       now = now.add(const Duration(seconds: 11));
+      elapsed += const Duration(seconds: 11);
       final SeriesSwitchPlan plan = await coordinator.prepareSeriesSwitch(
         currentSession: const OpenReaderArgs(comicId: 'c1'),
         targetComicId: 'c2',
@@ -325,22 +390,23 @@ void main() {
       });
 
       final initial = coordinator.beginReadSession(
-      capabilities: _comicCaps(),
-      
+        capabilities: _comicCaps(),
+
         comic: _comic(),
         initialPageIndex: 1,
       );
       await initialStarted.future;
       now = now.add(const Duration(seconds: 12));
+      elapsed += const Duration(seconds: 12);
       final exiting = coordinator.exitReadSession(
         capabilities: _comicCaps(),
-      sessionKey: 'c1',
+        sessionKey: 'c1',
         incognito: false,
         currentPageIndex: 2,
       );
       final reopening = coordinator.beginReadSession(
-      capabilities: _comicCaps(),
-      
+        capabilities: _comicCaps(),
+
         comic: _comic(),
         initialPageIndex: 7,
       );
@@ -379,20 +445,22 @@ void main() {
     'an incognito begin supersedes an older begin awaiting its previous flush',
     () async {
       await coordinator.beginReadSession(
-      capabilities: _comicCaps(),
-      comic: _comic());
+        capabilities: _comicCaps(),
+        comic: _comic(),
+      );
       final oldFlush = Completer<void>();
       final oldFlushStarted = Completer<void>();
       readingCommands.pendingWrites[2] = oldFlush;
       readingCommands.startedWrites[2] = oldFlushStarted;
       final older = coordinator.beginReadSession(
-      capabilities: _comicCaps(),
-      comic: _comic(id: 'c2'));
+        capabilities: _comicCaps(),
+        comic: _comic(id: 'c2'),
+      );
       await oldFlushStarted.future;
 
       await coordinator.beginReadSession(
-      capabilities: _comicCaps(),
-      
+        capabilities: _comicCaps(),
+
         comic: _comic(id: 'private'),
         incognito: true,
       );
@@ -427,7 +495,7 @@ void main() {
 
     final initial = coordinator.beginReadSession(
       capabilities: _comicCaps(),
-      
+
       comic: _comic(),
       initialPageIndex: 1,
     );
@@ -442,7 +510,7 @@ void main() {
     final exitResult = expectLater(exiting, throwsA(same(secondFailure)));
     final reopening = coordinator.beginReadSession(
       capabilities: _comicCaps(),
-      
+
       comic: _comic(),
       initialPageIndex: 7,
     );
@@ -470,8 +538,9 @@ void main() {
     'queued flush reads the latest page and clock when its write starts',
     () async {
       await coordinator.beginReadSession(
-      capabilities: _comicCaps(),
-      comic: _comic());
+        capabilities: _comicCaps(),
+        comic: _comic(),
+      );
       final blockedWrite = Completer<void>();
       final blockedStarted = Completer<void>();
       final queuedStarted = Completer<void>();
@@ -484,9 +553,11 @@ void main() {
       final blocking = coordinator.flushProgress();
       await blockedStarted.future;
       now = now.add(const Duration(seconds: 1));
+      elapsed += const Duration(seconds: 1);
       coordinator.updatePage(3);
       final queued = coordinator.flushProgress();
       now = now.add(const Duration(seconds: 8));
+      elapsed += const Duration(seconds: 8);
       coordinator.updatePage(8);
       final writeTime = now;
 
@@ -509,15 +580,18 @@ void main() {
   test('ending during an older begin activity report does not resurrect that begin', () async {
     await coordinator.beginReadSession(
       capabilities: _comicCaps(),
-      comic: _comic());
+      comic: _comic(),
+    );
     now = now.add(const Duration(seconds: 12));
+    elapsed += const Duration(seconds: 12);
     final oldReport = Completer<void>();
     final reportStarted = Completer<void>();
     activityCommands.pendingReports[1] = oldReport;
     activityCommands.startedReports[1] = reportStarted;
     final older = coordinator.beginReadSession(
       capabilities: _comicCaps(),
-      comic: _comic(id: 'c2'));
+      comic: _comic(id: 'c2'),
+    );
     await reportStarted.future;
 
     await coordinator.endSession();
@@ -544,19 +618,22 @@ void main() {
   test('a newer begin supersedes an older begin waiting to flush the previous session', () async {
     await coordinator.beginReadSession(
       capabilities: _comicCaps(),
-      comic: _comic());
+      comic: _comic(),
+    );
     now = now.add(const Duration(seconds: 11));
+    elapsed += const Duration(seconds: 11);
     final oldFlush = Completer<void>();
     final oldStarted = Completer<void>();
     readingCommands.pendingWrites[2] = oldFlush;
     readingCommands.startedWrites[2] = oldStarted;
     final older = coordinator.beginReadSession(
       capabilities: _comicCaps(),
-      comic: _comic(id: 'c2'));
+      comic: _comic(id: 'c2'),
+    );
     await oldStarted.future;
     final latest = coordinator.beginReadSession(
       capabilities: _comicCaps(),
-      
+
       comic: _comic(id: 'c3'),
       initialPageIndex: 4,
     );
@@ -595,7 +672,8 @@ void main() {
 
     final initial = coordinator.beginReadSession(
       capabilities: _comicCaps(),
-      comic: _comic());
+      comic: _comic(),
+    );
     await firstStarted.future;
     await Future<void>.delayed(Duration.zero);
     expect(readingCommands.records, hasLength(1));

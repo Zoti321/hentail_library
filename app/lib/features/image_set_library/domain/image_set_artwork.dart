@@ -36,7 +36,13 @@ class ImageSetArtwork {
         ? ready.links
         : null;
     final ImageSetArtworkFacets? facetsPatch =
-        !_sameFacets(ready.facets, currentFacets) ? ready.facets : null;
+        !_sameFacets(ready.facets, currentFacets)
+        ? ImageSetArtworkFacets(
+            tags: List<String>.unmodifiable(ready.facets.tags),
+            parodies: List<String>.unmodifiable(ready.facets.parodies),
+            characters: List<String>.unmodifiable(ready.facets.characters),
+          )
+        : null;
 
     if (titlePatch == null && linksPatch == null && facetsPatch == null) {
       return const ImageSetArtworkMetadataDraftUnchanged();

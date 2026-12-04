@@ -8,7 +8,7 @@ final class ReadSession {
   ReadSession({
     required this.comic,
     required int initialPageIndex,
-    required DateTime this._foregroundStartedAt,
+    required Duration this._foregroundStartedAt,
   }) : _pageIndex = ReadSessionPageIndex.tryParse(
          _clampInitialPage(initialPageIndex, comic.pageCount),
          totalPages: comic.pageCount > 0 ? comic.pageCount : 0,
@@ -23,7 +23,8 @@ final class ReadSession {
 
   final ReaderComicRef comic;
   ReadSessionPageIndex _pageIndex;
-  DateTime? _foregroundStartedAt;
+  // All interval readings share the application-supplied monotonic clock origin.
+  Duration? _foregroundStartedAt;
   Duration _accruedForeground = Duration.zero;
 
   String get comicId => comic.comicId;
@@ -38,21 +39,25 @@ final class ReadSession {
     );
   }
 
-  void pauseForeground(DateTime now) {
-    final DateTime? started = _foregroundStartedAt;
+  void pauseForeground(Duration now) {
+    final Duration? started = _foregroundStartedAt;
     if (started == null) {
       return;
     }
-    _accruedForeground += now.difference(started);
+    final Duration elapsed = now - started;
+    // A malformed clock must not subtract previously accrued reading time.
+    if (!elapsed.isNegative) {
+      _accruedForeground += elapsed;
+    }
     _foregroundStartedAt = null;
   }
 
-  void resumeForeground(DateTime now) {
+  void resumeForeground(Duration now) {
     _foregroundStartedAt ??= now;
   }
 
   /// 取出并清零当前前台累计时长（含进行中的前台段）。
-  Duration takeForegroundElapsed(DateTime now) {
+  Duration takeForegroundElapsed(Duration now) {
     pauseForeground(now);
     final Duration elapsed = _accruedForeground;
     _accruedForeground = Duration.zero;

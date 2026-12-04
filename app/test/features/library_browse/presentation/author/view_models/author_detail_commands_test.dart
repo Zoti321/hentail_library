@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:typed_data';
 
+import 'package:hentai_library/features/comic_metadata/public/author_detail_edit.dart';
 import 'package:hentai_library/features/comic_metadata/public/comic_metadata_entities.dart';
 import 'package:hentai_library/features/comic_metadata/public/providers/comic_metadata_repository_providers.dart';
 import 'package:hentai_library/features/library_browse/presentation/author/view_models/author_detail_notifier.dart';
@@ -14,16 +15,17 @@ class _PendingAuthorRepository extends EmptyAuthorRepository {
   bool hangRename = false;
   bool hangApplyEdit = false;
   Object? applyEditError;
+  Future<List<Author>>? lookup;
   final List<(int, String)> renames = [];
   final List<(int, AuthorImageSlot, int)> sets = [];
   final List<(int, AuthorImageSlot)> clears = [];
-  final List<(
-    int,
-    String?,
-    List<int>,
-    List<({AuthorLinkPlatform platform, String url})>,
-  )>
+  final List<
+    (int, String?, List<int>, List<({AuthorLinkPlatform platform, String url})>)
+  >
   applyEdits = [];
+
+  @override
+  Future<List<Author>> listAll() => lookup ?? super.listAll();
 
   @override
   Future<void> renameById(int authorId, String newName) {
@@ -104,6 +106,144 @@ AuthorDetail _authorDetailStub({
 }
 
 void main() {
+  for (final bool duringLookup in [false, true]) {
+    for (final bool fail in [false, true]) {
+      test(
+        'saveEdit retains its result after disposal during ${duringLookup ? 'lookup' : 'transaction'}; failure=$fail',
+        () async {
+          final repo = _PendingAuthorRepository()
+            ..hangApplyEdit = !duringLookup;
+          final lookup = Completer<List<Author>>();
+          if (duringLookup) repo.lookup = lookup.future;
+          final container = ProviderContainer(
+            overrides: [authorRepoProvider.overrideWithValue(repo)],
+          );
+          final detail = _authorDetailStub(id: 5, name: 'Alice', linkIds: []);
+          final failure = StateError('owner operation failed');
+          final pending = container
+              .read(authorDetailCommandsProvider)
+              .saveEdit(
+                detail: detail,
+                form: AuthorDetailEditForm.fromDetail(detail)
+                    .copyWith(name: 'Carol'),
+              );
+          final observed = expectLater(
+            pending,
+            fail
+                ? throwsA(same(failure))
+                : completion(isA<AuthorDetailEditApplySucceeded>()),
+          );
+          if (!duringLookup) await container.pump();
+          container.dispose();
+
+          if (duringLookup) {
+            if (fail) {
+              lookup.completeError(failure);
+            } else {
+              lookup.complete([]);
+            }
+          } else if (fail) {
+            repo.completion.completeError(failure);
+          } else {
+            repo.completion.complete();
+          }
+          await observed;
+          expect(repo.applyEdits, hasLength(duringLookup && fail ? 0 : 1));
+        },
+      );
+    }
+  }
+
+  test('invalid and unchanged edits do not invalidate detail', () async {
+    final repo = _PendingAuthorRepository();
+    var detailReads = 0;
+    final provider = authorDetailProvider(5);
+    final container = ProviderContainer(
+      overrides: [
+        authorRepoProvider.overrideWithValue(repo),
+        provider.overrideWith((_) async {
+          detailReads++;
+          return null;
+        }),
+      ],
+    );
+    addTearDown(container.dispose);
+    container.listen(provider, (_, _) {});
+    await container.read(provider.future);
+    final detail = _authorDetailStub(id: 5, name: 'Alice', linkIds: []);
+    final commands = container.read(authorDetailCommandsProvider);
+
+    expect(
+      await commands.saveEdit(
+        detail: detail,
+        form: const AuthorDetailEditForm(name: '', links: []),
+      ),
+      isA<AuthorDetailEditApplyInvalid>(),
+    );
+    expect(
+      await commands.saveEdit(
+        detail: detail,
+        form: AuthorDetailEditForm.fromDetail(detail),
+      ),
+      isA<AuthorDetailEditApplySucceeded>().having(
+        (result) => result.persisted,
+        'persisted',
+        isFalse,
+      ),
+    );
+    repo.lookup = Future.value([Author(id: 9, name: 'Carol')]);
+    expect(
+      await commands.saveEdit(
+        detail: detail,
+        form: AuthorDetailEditForm.fromDetail(detail).copyWith(name: 'Carol'),
+      ),
+      isA<AuthorDetailEditApplyDuplicateName>(),
+    );
+    await container.pump();
+
+    expect(detailReads, 1);
+    expect(repo.applyEdits, isEmpty);
+  });
+
+  for (final String operation in [
+    'add link',
+    'update link',
+    'delete link',
+    'set image',
+    'clear image',
+  ]) {
+    test('$operation survives disposal after acceptance', () async {
+      final repo = _PendingAuthorRepository();
+      final container = ProviderContainer(
+        overrides: [authorRepoProvider.overrideWithValue(repo)],
+      );
+      final commands = container.read(authorDetailCommandsProvider);
+      final Future<void> pending = switch (operation) {
+        'add link' => commands.addLink(
+          authorId: 5,
+          platform: AuthorLinkPlatform.x,
+          url: 'https://x.com/alice',
+        ),
+        'update link' => commands.updateLink(
+          authorId: 5,
+          linkId: 7,
+          platform: AuthorLinkPlatform.x,
+          url: 'https://x.com/alice',
+        ),
+        'delete link' => commands.deleteLink(authorId: 5, linkId: 7),
+        'set image' => commands.setImage(
+          authorId: 5,
+          slot: AuthorImageSlot.avatar,
+          bytes: Uint8List.fromList([1]),
+        ),
+        _ => commands.clearImage(authorId: 5, slot: AuthorImageSlot.avatar),
+      };
+      container.dispose();
+
+      await expectLater(pending, completes);
+    });
+  }
+
   test(
     'rename passes identity and refreshes only its detail after success',
     () async {
@@ -217,20 +357,30 @@ void main() {
     container.listen(detail, (_, _) {});
     await container.read(detail.future);
 
-    await container.read(authorDetailCommandsProvider).saveEdit(
-      detail: _authorDetailStub(
-        id: 5,
-        name: 'Alice',
-        linkIds: const <int>[7, 8],
-      ),
-      diff: const AuthorDetailEditChanges(
-        newName: 'Carol',
-        deleteLinkIds: <int>[7],
-        addedLinks: <({AuthorLinkPlatform platform, String url})>[
-          (platform: AuthorLinkPlatform.x, url: 'https://x.com/carol'),
-        ],
-      ),
-    );
+    await container
+        .read(authorDetailCommandsProvider)
+        .saveEdit(
+          detail: _authorDetailStub(
+            id: 5,
+            name: 'Alice',
+            linkIds: const <int>[7, 8],
+          ),
+          form: const AuthorDetailEditForm(
+            name: 'Carol',
+            links: <AuthorEditLinkDraft>[
+              (
+                id: 8,
+                platform: AuthorLinkPlatform.other,
+                url: 'https://example.com/8',
+              ),
+              (
+                id: null,
+                platform: AuthorLinkPlatform.x,
+                url: 'https://x.com/carol',
+              ),
+            ],
+          ),
+        );
     await container.pump();
     await container.read(detail.future);
 
@@ -263,18 +413,19 @@ void main() {
     await container.read(detail.future);
 
     await expectLater(
-      container.read(authorDetailCommandsProvider).saveEdit(
-        detail: _authorDetailStub(
-          id: 5,
-          name: 'Alice',
-          linkIds: const <int>[7],
-        ),
-        diff: const AuthorDetailEditChanges(
-          newName: 'Carol',
-          deleteLinkIds: <int>[7],
-          addedLinks: <({AuthorLinkPlatform platform, String url})>[],
-        ),
-      ),
+      container
+          .read(authorDetailCommandsProvider)
+          .saveEdit(
+            detail: _authorDetailStub(
+              id: 5,
+              name: 'Alice',
+              linkIds: const <int>[7],
+            ),
+            form: const AuthorDetailEditForm(
+              name: 'Carol',
+              links: <AuthorEditLinkDraft>[],
+            ),
+          ),
       throwsA(isA<StateError>()),
     );
     await container.pump();
@@ -282,41 +433,44 @@ void main() {
     expect(detailReads, 1);
   });
 
-  test('setImage and clearImage go through repository and refresh detail', () async {
-    final repo = _PendingAuthorRepository();
-    var detailReads = 0;
-    final detail = authorDetailProvider(9);
-    final container = ProviderContainer(
-      overrides: [
-        authorRepoProvider.overrideWithValue(repo),
-        detail.overrideWith((_) async {
-          detailReads++;
-          return null;
-        }),
-      ],
-    );
-    addTearDown(container.dispose);
-    container.listen(detail, (_, _) {});
-    await container.read(detail.future);
+  test(
+    'setImage and clearImage go through repository and refresh detail',
+    () async {
+      final repo = _PendingAuthorRepository();
+      var detailReads = 0;
+      final detail = authorDetailProvider(9);
+      final container = ProviderContainer(
+        overrides: [
+          authorRepoProvider.overrideWithValue(repo),
+          detail.overrideWith((_) async {
+            detailReads++;
+            return null;
+          }),
+        ],
+      );
+      addTearDown(container.dispose);
+      container.listen(detail, (_, _) {});
+      await container.read(detail.future);
 
-    await container
-        .read(authorDetailCommandsProvider)
-        .setImage(
-          authorId: 9,
-          slot: AuthorImageSlot.avatar,
-          bytes: Uint8List.fromList(<int>[1, 2, 3]),
-        );
-    await container.pump();
-    await container.read(detail.future);
-    expect(repo.sets, [(9, AuthorImageSlot.avatar, 3)]);
-    expect(detailReads, 2);
+      await container
+          .read(authorDetailCommandsProvider)
+          .setImage(
+            authorId: 9,
+            slot: AuthorImageSlot.avatar,
+            bytes: Uint8List.fromList(<int>[1, 2, 3]),
+          );
+      await container.pump();
+      await container.read(detail.future);
+      expect(repo.sets, [(9, AuthorImageSlot.avatar, 3)]);
+      expect(detailReads, 2);
 
-    await container
-        .read(authorDetailCommandsProvider)
-        .clearImage(authorId: 9, slot: AuthorImageSlot.avatar);
-    await container.pump();
-    await container.read(detail.future);
-    expect(repo.clears, [(9, AuthorImageSlot.avatar)]);
-    expect(detailReads, 3);
-  });
+      await container
+          .read(authorDetailCommandsProvider)
+          .clearImage(authorId: 9, slot: AuthorImageSlot.avatar);
+      await container.pump();
+      await container.read(detail.future);
+      expect(repo.clears, [(9, AuthorImageSlot.avatar)]);
+      expect(detailReads, 3);
+    },
+  );
 }

@@ -2,8 +2,8 @@ import 'package:hentai_library/shared/domain/models/enums.dart';
 
 /// Library browse shell preferences (default tab + Series root-series pin).
 ///
-/// Distinct from Comics/Series filter preferences. Owner storage lives under
-/// SharedPreferences via [LibraryBrowsePreferencesRepository] (ADR-0081).
+/// Distinct from Comics/Series filter preferences. Persistence belongs to the
+/// owner adapter behind [LibraryBrowsePreferencesRepository] (ADR-0081).
 class LibraryBrowseShellPreferences {
   const LibraryBrowseShellPreferences({
     this.preferLibraryRootSeries = defaultPreferLibraryRootSeries,
@@ -16,14 +16,6 @@ class LibraryBrowseShellPreferences {
 
   static const LibraryBrowseShellPreferences defaults =
       LibraryBrowseShellPreferences();
-
-  /// Storage key for Series root-series preference (historical browse key).
-  static const String preferLibraryRootSeriesStorageKey =
-      'library_prefer_library_root_series';
-
-  /// Storage key for Default library display target id (`comics` / `series`).
-  static const String defaultLibraryDisplayTargetStorageKey =
-      'library_default_display_target';
 
   final bool preferLibraryRootSeries;
   final LibraryDisplayTarget defaultLibraryDisplayTarget;
@@ -38,20 +30,6 @@ class LibraryBrowseShellPreferences {
       defaultLibraryDisplayTarget:
           defaultLibraryDisplayTarget ?? this.defaultLibraryDisplayTarget,
     );
-  }
-
-  static LibraryDisplayTarget displayTargetFromStorage(String? raw) {
-    return switch (raw) {
-      'series' => LibraryDisplayTarget.series,
-      _ => LibraryDisplayTarget.comics,
-    };
-  }
-
-  static String displayTargetToStorage(LibraryDisplayTarget value) {
-    return switch (value) {
-      LibraryDisplayTarget.comics => 'comics',
-      LibraryDisplayTarget.series => 'series',
-    };
   }
 
   @override

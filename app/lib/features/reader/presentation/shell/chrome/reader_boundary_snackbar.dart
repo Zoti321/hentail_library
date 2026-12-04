@@ -87,14 +87,16 @@ class _ReaderBoundarySnackbarState extends State<ReaderBoundarySnackbar>
         snackTheme.overlayBottomInset + M3ESafeArea.overlayBottomOf(context),
       ),
       child: Align(
-        alignment: snackTheme.overlayAlignment,
+        alignment: windowSizeClassOf(context).isAtLeastExpanded
+            ? Alignment.bottomLeft
+            : Alignment.bottomCenter,
         child: SlideTransition(
           position: _offset,
           child: DefaultTextStyle.merge(
             style: TextStyle(fontFamily: appFontFamilyOf(context)),
             child: M3EComponentTheme(
               builder: (BuildContext context) =>
-                  M3ESnackbar(message: widget.message),
+                  AppSnackbarContent(message: widget.message),
             ),
           ),
         ),

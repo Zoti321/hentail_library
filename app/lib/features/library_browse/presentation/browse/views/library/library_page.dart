@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hentai_library/shared/application/product_ui_flags.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hentai_library/design-system/design_system.dart';
 import 'package:hentai_library/features/comic/public/providers/comic_cover_providers.dart';
@@ -41,10 +42,8 @@ class LibraryPage extends ConsumerStatefulWidget {
 class _LibraryPageState extends ConsumerState<LibraryPage> {
   final ScrollController _comicsScrollController = ScrollController();
   final ScrollController _seriesScrollController = ScrollController();
-  final TextEditingController _comicsSearchController =
-      TextEditingController();
-  final TextEditingController _seriesSearchController =
-      TextEditingController();
+  final TextEditingController _comicsSearchController = TextEditingController();
+  final TextEditingController _seriesSearchController = TextEditingController();
   CatalogViewMode _viewMode = CatalogViewMode.grid;
 
   /// 首帧后再挂非活跃 Tab / 预热其 catalog，避免与活跃 Tab 抢首屏。
@@ -262,10 +261,12 @@ class _LibraryTabScrollView extends ConsumerWidget {
       ),
     );
     final int? settledResultCount = switch (target) {
-      LibraryDisplayTarget.comics =>
-        ref.watch(libraryDisplayedComicCountProvider),
-      LibraryDisplayTarget.series =>
-        ref.watch(libraryDisplayedSeriesCountProvider),
+      LibraryDisplayTarget.comics => ref.watch(
+        libraryDisplayedComicCountProvider,
+      ),
+      LibraryDisplayTarget.series => ref.watch(
+        libraryDisplayedSeriesCountProvider,
+      ),
     };
     final bool catalogPending = switch (target) {
       LibraryDisplayTarget.comics => catalogAsyncIsPending(
@@ -377,8 +378,9 @@ class _LibraryModeHeader extends ConsumerWidget {
         if (browseLibraryId == null) {
           return false;
         }
-        final LocalLibrary? library =
-            async.asData?.value.findById(browseLibraryId);
+        final LocalLibrary? library = async.asData?.value.findById(
+          browseLibraryId,
+        );
         return library != null && isComicLibrary(library);
       }),
     );
@@ -398,20 +400,18 @@ class _LibraryModeHeader extends ConsumerWidget {
                       ids,
                       exitSelectionOnDone: true,
                     ),
-            onAddToCollection: comicLibrary &&
+            onAddToCollection:
+                kComicCollectionUiEnabled &&
+                    comicLibrary &&
                     target == LibraryDisplayTarget.comics &&
                     browseLibraryId != null
-                ? (
-                    BuildContext context,
-                    WidgetRef ref,
-                    List<String> ids,
-                  ) =>
-                    openAddComicsToComicCollectionFlow(
-                      context: context,
-                      ref: ref,
-                      libraryId: browseLibraryId,
-                      comicIds: ids,
-                    )
+                ? (BuildContext context, WidgetRef ref, List<String> ids) =>
+                      openAddComicsToComicCollectionFlow(
+                        context: context,
+                        ref: ref,
+                        libraryId: browseLibraryId,
+                        comicIds: ids,
+                      )
                 : null,
             pageComicIds: () {
               final String keyword = ref.watch(

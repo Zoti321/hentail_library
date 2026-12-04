@@ -1,7 +1,20 @@
+import 'dart:typed_data';
+
 import 'package:hentai_library/features/library_admin/domain/library_sync_candidate_plan.dart';
 import 'package:hentai_library/features/library_admin/domain/library_sync_plan_port.dart';
 import 'package:hentai_library/infrastructure/frb/frb_call_guard.dart';
 import 'package:hentai_library/src/rust/api/sync.dart' as rust;
+import 'package:hentai_library/src/rust/api/thumbnail.dart' as thumbnails;
+
+Future<Uint8List?> previewSyncPlanCover({
+  required String libraryId,
+  required String comicId,
+  required String path,
+}) => thumbnails.previewSyncCoverFrb(
+  libraryId: libraryId,
+  comicId: comicId,
+  path: path,
+);
 
 /// FRB adapter for comic sync candidate plan preview and migration decisions.
 class LibrarySyncPlanFrbAdapter implements LibrarySyncPlanPort {

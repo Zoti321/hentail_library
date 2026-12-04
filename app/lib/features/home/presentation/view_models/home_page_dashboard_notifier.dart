@@ -86,7 +86,7 @@ List<HomeLibraryAlert> _mergeProbeAlerts(
   final List<HomeLibraryAlert> merged = List<HomeLibraryAlert>.from(base);
   for (final HomeProbeResultEntry entry in probeResults.values) {
     final LibraryProbeResult result = entry.result;
-    if (result.baselineMissing || result.unreachable) {
+    if (result.unreachable) {
       continue;
     }
     final int pending = result.pendingCount;

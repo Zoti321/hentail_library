@@ -1,8 +1,11 @@
 import 'dart:convert';
 
+import 'package:hentai_library/features/home/infrastructure/preferences/home_probe_preference_storage.dart';
+
+import 'package:hentai_library/infrastructure/preferences/app_setting_json_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hentai_library/features/home/domain/home_probe_preference_migration.dart';
-import 'package:hentai_library/features/home/domain/home_probe_preferences.dart';
+import 'package:hentai_library/features/home/infrastructure/migrations/home_probe_preference_migration.dart';
+
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -24,20 +27,17 @@ void main() {
 
     await migrateHomeProbePreferences(prefs);
 
-    expect(prefs.getBool(HomeProbePreferences.storageKey), isTrue);
-    final Map<String, dynamic> aggregate =
-        jsonDecode(prefs.getString(kAppSettingAggregateJsonStorageKey)!)
-            as Map<String, dynamic>;
-    expect(
-      aggregate.containsKey('libraryResourceProbeHintsEnabled'),
-      isFalse,
-    );
+    expect(prefs.getBool(kHomeProbeHintsStorageKey), isTrue);
+    final Map<String, dynamic> aggregate = jsonDecode(
+      prefs.getString(kAppSettingAggregateJsonStorageKey)!,
+    ) as Map<String, dynamic>;
+    expect(aggregate.containsKey('libraryResourceProbeHintsEnabled'), isFalse);
     expect(aggregate['healthyMode'], isTrue);
   });
 
   test('is idempotent when owner key already present', () async {
     SharedPreferences.setMockInitialValues(<String, Object>{
-      HomeProbePreferences.storageKey: true,
+      kHomeProbeHintsStorageKey: true,
       kAppSettingAggregateJsonStorageKey: jsonEncode(<String, Object?>{
         'libraryResourceProbeHintsEnabled': false,
       }),
@@ -47,14 +47,11 @@ void main() {
     await migrateHomeProbePreferences(prefs);
     await migrateHomeProbePreferences(prefs);
 
-    expect(prefs.getBool(HomeProbePreferences.storageKey), isTrue);
-    final Map<String, dynamic> aggregate =
-        jsonDecode(prefs.getString(kAppSettingAggregateJsonStorageKey)!)
-            as Map<String, dynamic>;
-    expect(
-      aggregate.containsKey('libraryResourceProbeHintsEnabled'),
-      isFalse,
-    );
+    expect(prefs.getBool(kHomeProbeHintsStorageKey), isTrue);
+    final Map<String, dynamic> aggregate = jsonDecode(
+      prefs.getString(kAppSettingAggregateJsonStorageKey)!,
+    ) as Map<String, dynamic>;
+    expect(aggregate.containsKey('libraryResourceProbeHintsEnabled'), isFalse);
   });
 
   test('does not invent disk defaults when sources are absent', () async {
@@ -62,6 +59,6 @@ void main() {
 
     await migrateHomeProbePreferences(prefs);
 
-    expect(prefs.containsKey(HomeProbePreferences.storageKey), isFalse);
+    expect(prefs.containsKey(kHomeProbeHintsStorageKey), isFalse);
   });
 }

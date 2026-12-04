@@ -10,7 +10,6 @@ import 'package:riverpod/misc.dart' show Override;
 
 import '../../../../support/fakes/settings_test_fakes.dart';
 import '../../../../support/pump_localized_app.dart';
-import '../../../../support/test_view.dart';
 
 /// 打开阅读设置面板（使用真实的设置写入链路 + 内存仓库）。
 Future<void> _pumpSheet(

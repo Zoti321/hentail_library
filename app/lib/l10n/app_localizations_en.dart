@@ -780,7 +780,7 @@ class AppLocalizationsEn extends AppLocalizations {
     int added,
     int changed,
   ) {
-    return '$libraryName: $count new or changed resources ($added added, $changed changed) — sync this library when ready';
+    return '$libraryName: $count resources need scanning ($added added, $changed changed). Scan this library to update its catalog.';
   }
 
   @override
@@ -1432,47 +1432,47 @@ class AppLocalizationsEn extends AppLocalizations {
   String get libraryDeepScan => 'Deep scan';
 
   @override
-  String get syncPlanReviewTitle => 'Review sync plan';
+  String get syncPlanReviewTitle => 'Review sync changes';
 
   @override
   String get syncPlanReviewIntro =>
-      'Confirm upcoming adds, removals, and path migrations. Resolve every ambiguous pair before starting sync.';
+      'Sync updates your library. Matched location changes keep reading history and metadata. Removing a comic from the library does not delete its source files.';
 
   @override
   String get syncPlanReviewLoading => 'Building sync plan…';
 
   @override
-  String get syncPlanReviewAdds => 'Adds';
+  String get syncPlanReviewAdds => 'To add';
 
   @override
-  String get syncPlanReviewRemoves => 'Removes';
+  String get syncPlanReviewRemoves => 'To remove';
 
   @override
-  String get syncPlanReviewEligibleMigrations => 'Auto migrations';
+  String get syncPlanReviewEligibleMigrations => 'Matched location changes';
 
   @override
-  String get syncPlanReviewConfirmedMigrations => 'Confirmed migrations';
+  String get syncPlanReviewConfirmedMigrations => 'Confirmed location changes';
 
   @override
-  String get syncPlanReviewPendingAmbiguous => 'Pending ambiguous';
+  String get syncPlanReviewPendingAmbiguous => 'Pairs to confirm';
 
   @override
   String get syncPlanReviewAmbiguousGateHint =>
-      'Resolve all pending ambiguous pairs before starting sync.';
+      'Confirm each pending comic pair before syncing.';
 
   @override
-  String get syncPlanReviewAmbiguousSection => 'Ambiguous path migrations';
+  String get syncPlanReviewAmbiguousSection => 'Are these the same comic?';
 
   @override
   String syncPlanReviewAmbiguousDigest(String digest) {
-    return 'Digest $digest';
+    return 'Matching content ($digest)';
   }
 
   @override
-  String get syncPlanReviewFromPath => 'Previous path';
+  String get syncPlanReviewFromPath => 'Current location';
 
   @override
-  String get syncPlanReviewToPath => 'New path';
+  String get syncPlanReviewToPath => 'New location';
 
   @override
   String get syncPlanReviewStatusPending => 'Pending';
@@ -1484,30 +1484,29 @@ class AppLocalizationsEn extends AppLocalizations {
   String get syncPlanReviewStatusRejected => 'Rejected';
 
   @override
-  String get syncPlanReviewConfirmAction => 'Keep continuity';
+  String get syncPlanReviewConfirmAction => 'Same comic, keep its record';
 
   @override
-  String get syncPlanReviewRejectAction => 'Reject migration';
+  String get syncPlanReviewRejectAction => 'Different comics';
 
   @override
-  String get syncPlanReviewRejectTitle => 'Reject path migration?';
+  String get syncPlanReviewRejectTitle => 'Treat these as different comics?';
 
   @override
   String get syncPlanReviewRejectBody =>
-      'Rejecting treats the old path as a removal and the new path as a fresh import. Metadata continuity for this pair is not kept.';
+      'Sync will remove the comic at the current location and add the one at the new location. Reading history and metadata will not carry over.';
 
   @override
-  String get syncPlanReviewRejectConfirm => 'Reject migration';
+  String get syncPlanReviewRejectConfirm => 'Treat as different';
 
   @override
-  String get syncPlanReviewDetailsTitle => 'Plan details';
+  String get syncPlanReviewDetailsTitle => 'View change details';
 
   @override
   String get syncPlanReviewConfirmSync => 'Confirm sync';
 
   @override
-  String get syncPlanReviewConfirmSyncDisabled =>
-      'Resolve ambiguous pairs first';
+  String get syncPlanReviewConfirmSyncDisabled => 'Confirm pending pairs first';
 
   @override
   String get libraryScrollToTop => 'Back to top';
@@ -1619,7 +1618,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsLibraryResourceProbeHintsDescription =>
-      'When enabled, checks library folders for new or changed files and shows alerts on Home. Never starts library sync automatically.';
+      'When enabled, checks library folders while Home is idle and shows the number of new or changed resources. It never scans resources into the catalog automatically.';
 
   @override
   String get librarySeriesSortName => 'Name';

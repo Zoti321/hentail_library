@@ -1,4 +1,7 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
+import 'package:hentai_library/features/library_admin/domain/sync_plan_cover_preview.dart';
 import 'package:hentai_library/design-system/design_system.dart';
 import 'package:hentai_library/features/library_admin/domain/library_sync_candidate_plan.dart';
 import 'package:hentai_library/l10n/app_localizations.dart';
@@ -16,12 +19,14 @@ Future<bool> showSyncPlanReviewDialog({
   required LibrarySyncCandidatePlan plan,
   required SyncPlanPairDecision onConfirmPair,
   required SyncPlanPairDecision onRejectPair,
+  SyncPlanCoverPreview? previewCover,
 }) async {
   final bool? confirmed = await LabDialogPresenter.showBasic<bool>(
     context,
     barrierDismissible: false,
     dialog: SyncPlanReviewDialog(
       initialPlan: plan,
+      previewCover: previewCover,
       onConfirmPair: onConfirmPair,
       onRejectPair: onRejectPair,
     ),
@@ -35,9 +40,11 @@ class SyncPlanReviewDialog extends StatefulWidget {
     required this.initialPlan,
     required this.onConfirmPair,
     required this.onRejectPair,
+    this.previewCover,
   });
 
   final LibrarySyncCandidatePlan initialPlan;
+  final SyncPlanCoverPreview? previewCover;
   final SyncPlanPairDecision onConfirmPair;
   final SyncPlanPairDecision onRejectPair;
 
@@ -50,6 +57,29 @@ class _SyncPlanReviewDialogState extends State<SyncPlanReviewDialog> {
   bool _busy = false;
   String? _busyPairKey;
   String? _error;
+  bool _detailsExpanded = false;
+  final Map<String, Future<Uint8List?>> _covers = {};
+  Future<void> _coverQueue = Future<void>.value();
+
+  Future<Uint8List?> _cover(String comicId, String path) {
+    return _covers.putIfAbsent('$comicId:$path', () {
+      final future = _coverQueue.then((_) async {
+        if (!mounted) return null;
+        try {
+          return await widget.previewCover?.call(
+            libraryId: _plan.libraryId,
+            comicId: comicId,
+            path: path,
+          );
+        } on Object {
+          // A missing/unreadable preview must not block plan review.
+          return null;
+        }
+      });
+      _coverQueue = future.then<void>((_) {});
+      return future;
+    });
+  }
 
   @override
   void initState() {
@@ -61,6 +91,7 @@ class _SyncPlanReviewDialogState extends State<SyncPlanReviewDialog> {
   Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
     final bool canSync = !_busy && !_plan.hasPendingAmbiguous;
+    final details = _details(l10n);
 
     final double textScale = MediaQuery.textScalerOf(context).scale(1);
     final double maxHeight =
@@ -79,25 +110,38 @@ class _SyncPlanReviewDialogState extends State<SyncPlanReviewDialog> {
               children: <Widget>[
                 Text(l10n.syncPlanReviewIntro),
                 const SizedBox(height: 16),
-                _SummaryLine(
-                  label: l10n.syncPlanReviewAdds,
-                  value: _plan.adds.length.toString(),
-                ),
-                _SummaryLine(
-                  label: l10n.syncPlanReviewRemoves,
-                  value: _plan.removes.length.toString(),
-                ),
-                _SummaryLine(
-                  label: l10n.syncPlanReviewEligibleMigrations,
-                  value: _plan.eligibleMigrations.length.toString(),
-                ),
-                _SummaryLine(
-                  label: l10n.syncPlanReviewConfirmedMigrations,
-                  value: _plan.confirmedMigrations.length.toString(),
-                ),
-                _SummaryLine(
-                  label: l10n.syncPlanReviewPendingAmbiguous,
-                  value: _plan.pendingAmbiguousPairCount.toString(),
+                Wrap(
+                  spacing: 12,
+                  runSpacing: 8,
+                  children: [
+                    _SummaryLine(
+                      label: l10n.syncPlanReviewAdds,
+                      value: _plan.adds.length.toString(),
+                    ),
+                    _SummaryLine(
+                      label: l10n.syncPlanReviewRemoves,
+                      value: _plan.removes.length.toString(),
+                    ),
+                    _SummaryLine(
+                      label: l10n.syncPlanReviewEligibleMigrations,
+                      value: _plan.eligibleMigrations.length.toString(),
+                    ),
+                    _SummaryLine(
+                      label: l10n.syncPlanReviewConfirmedMigrations,
+                      value: {
+                        for (final m in _plan.confirmedMigrations)
+                          (m.fromComicId, m.toComicId),
+                        for (final b in _plan.ambiguousMigrations)
+                          for (final p in b.pairs)
+                            if (p.status == PathMigrationPairStatus.confirmed)
+                              (p.fromComicId, p.toComicId),
+                      }.length.toString(),
+                    ),
+                    _SummaryLine(
+                      label: l10n.syncPlanReviewPendingAmbiguous,
+                      value: _plan.pendingAmbiguousPairCount.toString(),
+                    ),
+                  ],
                 ),
                 if (_plan.hasPendingAmbiguous) ...<Widget>[
                   const SizedBox(height: 8),
@@ -139,42 +183,36 @@ class _SyncPlanReviewDialogState extends State<SyncPlanReviewDialog> {
                 if (_hasDetailLists) ...<Widget>[
                   const SizedBox(height: 8),
                   ExpansionTile(
-                    // Progressive disclosure: path lists behind the tile.
                     initiallyExpanded: false,
+                    shape: const Border(),
+                    collapsedShape: const Border(),
+                    onExpansionChanged: (value) =>
+                        setState(() => _detailsExpanded = value),
                     title: Text(l10n.syncPlanReviewDetailsTitle),
-                    children: <Widget>[
-                      for (final SyncPlanMigration migration
-                          in _plan.eligibleMigrations)
-                        _PathDetailTile(
-                          title: l10n.syncPlanReviewEligibleMigrations,
-                          fromPath: migration.fromPath,
-                          toPath: migration.toPath,
-                        ),
-                      for (final SyncPlanMigration migration
-                          in _plan.confirmedMigrations)
-                        _PathDetailTile(
-                          title: l10n.syncPlanReviewConfirmedMigrations,
-                          fromPath: migration.fromPath,
-                          toPath: migration.toPath,
-                        ),
-                      for (final SyncPlanComicRef ref in _plan.adds)
-                        ListTile(
-                          dense: true,
-                          title: Text(l10n.syncPlanReviewAdds),
-                          subtitle: Text(
-                            ref.path,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                      for (final SyncPlanComicRef ref in _plan.removes)
-                        ListTile(
-                          dense: true,
-                          title: Text(l10n.syncPlanReviewRemoves),
-                          subtitle: Text(
-                            ref.path,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
+                    children: [
+                      if (_detailsExpanded)
+                        SizedBox(
+                          height: 360,
+                          child: GridView.builder(
+                            primary: false,
+                            padding: const EdgeInsets.all(8),
+                            gridDelegate:
+                                const SliverGridDelegateWithMaxCrossAxisExtent(
+                                  maxCrossAxisExtent: 180,
+                                  mainAxisExtent: 280,
+                                  mainAxisSpacing: 16,
+                                  crossAxisSpacing: 12,
+                                ),
+                            itemCount: details.length,
+                            itemBuilder: (context, index) {
+                              final item = details[index];
+                              return _CoverDetailCard(
+                                label: item.label,
+                                path: item.path,
+                                fromPath: item.fromPath,
+                                cover: _cover(item.comicId, item.path),
+                              );
+                            },
                           ),
                         ),
                     ],
@@ -185,7 +223,7 @@ class _SyncPlanReviewDialogState extends State<SyncPlanReviewDialog> {
           ),
         ),
       ),
-      bottomDivider: true,
+      bottomDivider: false,
       actions: <Widget>[
         DialogActionBar(
           onCancel: () {
@@ -208,6 +246,38 @@ class _SyncPlanReviewDialogState extends State<SyncPlanReviewDialog> {
       ],
     );
   }
+
+  List<({String comicId, String path, String? fromPath, String label})>
+  _details(AppLocalizations l10n) => [
+    for (final item in _plan.adds)
+      (
+        comicId: item.comicId,
+        path: item.path,
+        fromPath: null,
+        label: l10n.syncPlanReviewAdds,
+      ),
+    for (final item in _plan.removes)
+      (
+        comicId: item.comicId,
+        path: item.path,
+        fromPath: null,
+        label: l10n.syncPlanReviewRemoves,
+      ),
+    for (final item in _plan.eligibleMigrations)
+      (
+        comicId: item.fromComicId,
+        path: item.toPath,
+        fromPath: item.fromPath,
+        label: l10n.syncPlanReviewEligibleMigrations,
+      ),
+    for (final item in _plan.confirmedMigrations)
+      (
+        comicId: item.fromComicId,
+        path: item.toPath,
+        fromPath: item.fromPath,
+        label: l10n.syncPlanReviewConfirmedMigrations,
+      ),
+  ];
 
   bool get _hasDetailLists =>
       _plan.adds.isNotEmpty ||
@@ -298,7 +368,7 @@ class _SummaryLine extends StatelessWidget {
           style: DefaultTextStyle.of(context).style,
           children: <TextSpan>[
             TextSpan(
-              text: '$label: ',
+              text: '$label  ',
               style: const TextStyle(fontWeight: FontWeight.w600),
             ),
             TextSpan(text: value),
@@ -423,23 +493,72 @@ class _AmbiguousPairCard extends StatelessWidget {
   }
 }
 
-class _PathDetailTile extends StatelessWidget {
-  const _PathDetailTile({
-    required this.title,
+class _CoverDetailCard extends StatelessWidget {
+  const _CoverDetailCard({
+    required this.label,
+    required this.path,
     required this.fromPath,
-    required this.toPath,
+    required this.cover,
   });
 
-  final String title;
-  final String fromPath;
-  final String toPath;
+  final String label;
+  final String path;
+  final String? fromPath;
+  final Future<Uint8List?> cover;
 
   @override
   Widget build(BuildContext context) {
-    return ListTile(
-      dense: true,
-      title: Text(title),
-      subtitle: PathCompareBlock(fromPath: fromPath, toPath: toPath),
+    final name =
+        path
+            .replaceAll('\\', '/')
+            .split('/')
+            .where((part) => part.isNotEmpty)
+            .lastOrNull ??
+        path;
+    final colors = Theme.of(context).colorScheme;
+    final placeholder = ColoredBox(
+      color: colors.surfaceContainerHighest,
+      child: Center(
+        child: Icon(Icons.menu_book_outlined, color: colors.onSurfaceVariant),
+      ),
+    );
+    return DesktopHoverLabel(
+      message: fromPath == null
+          ? path
+          : '${context.l10n.syncPlanReviewFromPath}: $fromPath\n${context.l10n.syncPlanReviewToPath}: $path',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(12),
+              child: SizedBox(
+                width: double.infinity,
+                child: FutureBuilder<Uint8List?>(
+                  future: cover,
+                  builder: (context, snapshot) => snapshot.data == null
+                      ? placeholder
+                      : Image.memory(
+                          snapshot.data!,
+                          fit: BoxFit.contain,
+                          cacheWidth: 320,
+                          errorBuilder: (_, error, stack) => placeholder,
+                        ),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(label, style: Theme.of(context).textTheme.labelSmall),
+          Text(name, maxLines: 2, overflow: TextOverflow.ellipsis),
+          Text(
+            path,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+        ],
+      ),
     );
   }
 }

@@ -32,7 +32,7 @@ void main() {
     expect(jpeg[1], 0xD8);
   });
 
-  Future<bool> _paintsPixels(WidgetTester tester, Finder root) async {
+  Future<bool> paintsPixels(WidgetTester tester, Finder root) async {
     for (int i = 0; i < 40; i++) {
       await tester.pump(const Duration(milliseconds: 16));
       final bool hasFlutterRaw = find
@@ -66,7 +66,7 @@ void main() {
     );
     await tester.pump();
     expect(
-      await _paintsPixels(tester, find.byKey(const Key('imageMemoryRoot'))),
+      await paintsPixels(tester, find.byKey(const Key('imageMemoryRoot'))),
       isTrue,
     );
   });
@@ -81,9 +81,7 @@ void main() {
           key: const Key('letterboxRoot'),
           width: 120,
           height: 180,
-          child: CardLetterboxedCoverImage(
-            cover: ComicCoverSource.bytes(jpeg),
-          ),
+          child: CardLetterboxedCoverImage(cover: ComicCoverSource.bytes(jpeg)),
         ),
       ),
     );
@@ -91,7 +89,7 @@ void main() {
     expect(find.byType(ExtendedImage), findsOneWidget);
     expect(find.byType(AppComicImage), findsOneWidget);
 
-    final bool painted = await _paintsPixels(
+    final bool painted = await paintsPixels(
       tester,
       find.byKey(const Key('letterboxRoot')),
     );

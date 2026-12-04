@@ -1,3 +1,7 @@
+import 'dart:async';
+
+import 'package:hentai_library/shared/application/product_ui_flags.dart';
+
 import 'package:flutter/material.dart';
 import 'package:hentai_library/features/home/presentation/providers/home_page_visibility_provider.dart';
 import 'package:hentai_library/features/home/presentation/view_models/home_page_dashboard_notifier.dart';
@@ -50,7 +54,7 @@ class _HomePageState extends ConsumerState<HomePage> {
   void dispose() {
     // Defer: Riverpod forbids mutating providers during dispose/unmount.
     final HomePageVisible visibility = _visibility;
-    Future<void>.microtask(() => visibility.setVisible(false));
+    unawaited(Future<void>.microtask(() => visibility.setVisible(false)));
     super.dispose();
   }
 
@@ -82,8 +86,9 @@ class _HomePageState extends ConsumerState<HomePage> {
       onOpenNavigation: appShellPageNavigationOpener(context),
       // 媒体与管理 tab：push + Shell fade-through，返回可走 reverse。
       onOpenMedia: () => ref.read(appNavigatorProvider).pushMedia(),
-      onOpenCollections: () =>
-          ref.read(appNavigatorProvider).pushCollections(),
+      onOpenCollections: kComicCollectionUiEnabled
+          ? () => ref.read(appNavigatorProvider).pushCollections()
+          : null,
       onOpenAuthors: () =>
           ref.read(appNavigatorProvider).pushMetadata(tab: 'authors'),
       onOpenParodies: () =>

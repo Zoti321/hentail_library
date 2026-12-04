@@ -93,13 +93,13 @@ Future<void> reviewSyncPlanAndScan({
   final bool confirmed = await showSyncPlanReviewDialog(
     context: context,
     plan: resolved,
-    onConfirmPair:
-        ({required String fromComicId, required String toComicId}) =>
-            port.confirmPathMigration(
-              libraryId: libraryId,
-              fromComicId: fromComicId,
-              toComicId: toComicId,
-            ),
+    previewCover: ref.read(syncPlanCoverPreviewProvider),
+    onConfirmPair: ({required String fromComicId, required String toComicId}) =>
+        port.confirmPathMigration(
+          libraryId: libraryId,
+          fromComicId: fromComicId,
+          toComicId: toComicId,
+        ),
     onRejectPair: ({required String fromComicId, required String toComicId}) =>
         port.rejectPathMigration(
           libraryId: libraryId,

@@ -59,8 +59,8 @@ class _ImageSetMetadataEditSheetState
     );
     return switch (diff) {
       ImageSetMetadataDraftChanges() => true,
-      ImageSetMetadataDraftInvalid() || ImageSetMetadataDraftUnchanged() =>
-        false,
+      ImageSetMetadataDraftInvalid() ||
+      ImageSetMetadataDraftUnchanged() => false,
     };
   }
 
@@ -96,31 +96,22 @@ class _ImageSetMetadataEditSheetState
       switch (result) {
         case ImageSetMetadataApplyInvalid():
           return;
-        case ImageSetMetadataApplySucceeded(
-          :final persisted,
-          :final nameLocked,
-        ):
+        case ImageSetMetadataApplySucceeded(:final persisted, :final imageSet):
           if (!persisted) {
             return;
           }
-          final ImageSetMetadataForm ready = _draft.normalized;
-          final ImageSet updated = widget.imageSet.copyWith(
-            name: ready.name,
-            nameLocked: nameLocked,
-          );
           if (widget.onSaved != null) {
-            widget.onSaved!(updated);
+            widget.onSaved!(imageSet);
           } else {
-            Navigator.of(context).pop(updated);
+            Navigator.of(context).pop(imageSet);
           }
       }
     } on Object catch (error) {
       if (!mounted) {
         return;
       }
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(appErrorMessage(error))));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(appErrorMessage(error))));
     } finally {
       if (mounted) {
         setState(() => _saving = false);

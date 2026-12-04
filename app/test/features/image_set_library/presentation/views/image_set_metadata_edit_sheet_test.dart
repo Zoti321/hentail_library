@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -25,6 +27,7 @@ const ImageSet _imageSet = ImageSet(
 );
 
 class _Probe {
+  Future<void>? pendingName;
   final List<({String imageSetId, String name})> nameCalls =
       <({String imageSetId, String name})>[];
   final List<({String imageSetId, bool locked})> lockCalls =
@@ -36,34 +39,41 @@ class _Probe {
 List<Override> _overrides(_Probe probe, {ImageSetFacets? facetsOverride}) {
   return <Override>[
     ...domainEventBusOverrides(),
-    imageSetUpdateNameCommandProvider.overrideWithValue(
-      (String imageSetId, String name) async {
-        probe.nameCalls.add((imageSetId: imageSetId, name: name));
-      },
-    ),
-    imageSetSetNameLockedCommandProvider.overrideWithValue(
-      (String imageSetId, {required bool locked}) async {
-        probe.lockCalls.add((imageSetId: imageSetId, locked: locked));
-      },
-    ),
-    imageSetUpdateFacetsCommandProvider.overrideWithValue(
-      (String imageSetId, ImageSetFacetsPatch patch) async {
-        probe.facetCalls.add((imageSetId: imageSetId, patch: patch));
-      },
-    ),
-    imageSetFacetDictionaryProvider.overrideWith(
-      (Ref ref, ImageSetNamedFacetKind kind) async {
-        if (facetsOverride != null) {
-          return switch (kind) {
-            ImageSetNamedFacetKind.author => facetsOverride.authors,
-            ImageSetNamedFacetKind.tag => facetsOverride.tags,
-            ImageSetNamedFacetKind.parody => facetsOverride.parodies,
-            ImageSetNamedFacetKind.character => facetsOverride.characters,
-          };
-        }
-        return const <String>['Alice', 'tag-a'];
-      },
-    ),
+    imageSetUpdateNameCommandProvider.overrideWithValue((
+      String imageSetId,
+      String name,
+    ) async {
+      probe.nameCalls.add((imageSetId: imageSetId, name: name));
+      if (probe.pendingName case final Future<void> pending) {
+        await pending;
+      }
+    }),
+    imageSetSetNameLockedCommandProvider.overrideWithValue((
+      String imageSetId, {
+      required bool locked,
+    }) async {
+      probe.lockCalls.add((imageSetId: imageSetId, locked: locked));
+    }),
+    imageSetUpdateFacetsCommandProvider.overrideWithValue((
+      String imageSetId,
+      ImageSetFacetsPatch patch,
+    ) async {
+      probe.facetCalls.add((imageSetId: imageSetId, patch: patch));
+    }),
+    imageSetFacetDictionaryProvider.overrideWith((
+      Ref ref,
+      ImageSetNamedFacetKind kind,
+    ) async {
+      if (facetsOverride != null) {
+        return switch (kind) {
+          ImageSetNamedFacetKind.author => facetsOverride.authors,
+          ImageSetNamedFacetKind.tag => facetsOverride.tags,
+          ImageSetNamedFacetKind.parody => facetsOverride.parodies,
+          ImageSetNamedFacetKind.character => facetsOverride.characters,
+        };
+      }
+      return const <String>['Alice', 'tag-a'];
+    }),
   ];
 }
 
@@ -72,6 +82,7 @@ Future<void> _pumpEdit(
   required List<Override> overrides,
   ImageSet imageSet = _imageSet,
   ImageSetFacets initialFacets = ImageSetFacets.empty,
+  ValueChanged<ImageSet>? onSaved,
 }) async {
   configureTestView(tester, const Size(1200, 1200));
   await pumpLocalizedApp(
@@ -81,12 +92,42 @@ Future<void> _pumpEdit(
       body: ImageSetMetadataEditSheet(
         imageSet: imageSet,
         initialFacets: initialFacets,
+        onSaved: onSaved,
       ),
     ),
   );
 }
 
 void main() {
+  testWidgets(
+    'save returns the accepted projection when the draft changes during persistence',
+    (tester) async {
+      final probe = _Probe();
+      final completion = Completer<void>();
+      probe.pendingName = completion.future;
+      final saved = <ImageSet>[];
+      await _pumpEdit(tester, overrides: _overrides(probe), onSaved: saved.add);
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(OutlinedTextField), 'accepted');
+      await tester.pump();
+      await tester.tap(find.text('保存'));
+      await tester.pump();
+      expect(probe.nameCalls.single.name, 'accepted');
+      expect(saved, isEmpty);
+
+      await tester.enterText(find.byType(OutlinedTextField), 'later draft');
+      await tester.pump();
+      completion.complete();
+      await tester.pumpAndSettle();
+
+      expect(saved.single.name, 'accepted');
+      expect(saved.single.nameLocked, isTrue);
+      expect(saved.single.imageSetId, _imageSet.imageSetId);
+      expect(saved.single.libraryId, _imageSet.libraryId);
+      expect(saved.single.relativePath, _imageSet.relativePath);
+    },
+  );
+
   testWidgets('save invokes update name command', (WidgetTester tester) async {
     final _Probe probe = _Probe();
     await _pumpEdit(tester, overrides: _overrides(probe));
@@ -102,7 +143,9 @@ void main() {
     expect(probe.nameCalls.single.name, 'renamed');
   });
 
-  testWidgets('save invokes set name locked command', (WidgetTester tester) async {
+  testWidgets('save invokes set name locked command', (
+    WidgetTester tester,
+  ) async {
     final _Probe probe = _Probe();
     await _pumpEdit(
       tester,
@@ -172,13 +215,11 @@ void main() {
       home: Builder(
         builder: (BuildContext context) => Scaffold(
           body: TextButton(
-            onPressed: () {
-              showImageSetMetadataEdit(
-                context: context,
-                imageSet: _imageSet,
-                initialFacets: ImageSetFacets.empty,
-              );
-            },
+            onPressed: () => showImageSetMetadataEdit(
+              context: context,
+              imageSet: _imageSet,
+              initialFacets: ImageSetFacets.empty,
+            ),
             child: const Text('open-edit'),
           ),
         ),
@@ -203,13 +244,11 @@ void main() {
       home: Builder(
         builder: (BuildContext context) => Scaffold(
           body: TextButton(
-            onPressed: () {
-              showImageSetMetadataEdit(
-                context: context,
-                imageSet: _imageSet,
-                initialFacets: ImageSetFacets.empty,
-              );
-            },
+            onPressed: () => showImageSetMetadataEdit(
+              context: context,
+              imageSet: _imageSet,
+              initialFacets: ImageSetFacets.empty,
+            ),
             child: const Text('open-edit'),
           ),
         ),

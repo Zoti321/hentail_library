@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hentai_library/design-system/design_system.dart';
 import 'package:hentai_library/features/library_admin/domain/library_sync_candidate_plan.dart';
@@ -69,16 +71,14 @@ void main() {
           body: Center(
             child: SyncPlanReviewDialog(
               initialPlan: plan,
-              onConfirmPair:
-                  ({
-                    required String fromComicId,
-                    required String toComicId,
-                  }) async {},
-              onRejectPair:
-                  ({
-                    required String fromComicId,
-                    required String toComicId,
-                  }) async {},
+              onConfirmPair: ({
+                required String fromComicId,
+                required String toComicId,
+              }) async {},
+              onRejectPair: ({
+                required String fromComicId,
+                required String toComicId,
+              }) async {},
             ),
           ),
         ),
@@ -88,8 +88,10 @@ void main() {
 
     expect(find.text(l10n.syncPlanReviewConfirmSyncDisabled), findsOneWidget);
     expect(
-      _dialogConfirmButton(tester, l10n.syncPlanReviewConfirmSyncDisabled)
-          .onPressed,
+      _dialogConfirmButton(
+        tester,
+        l10n.syncPlanReviewConfirmSyncDisabled,
+      ).onPressed,
       isNull,
     );
 
@@ -115,4 +117,97 @@ void main() {
       isNotNull,
     );
   });
+  testWidgets(
+    'cover previews load on expansion, are cached, and tolerate errors',
+    (tester) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      tester.view.physicalSize = const Size(900, 1000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      var calls = 0;
+      final m3e = buildThemeData();
+      await pumpLocalizedApp(
+        tester,
+        theme: materialThemeFromM3e(m3e),
+        home: ThemeScope(
+          m3e: m3e,
+          child: Scaffold(
+            body: Center(
+              child: SyncPlanReviewDialog(
+                initialPlan: const LibrarySyncCandidatePlan(
+                  libraryId: 'test-lib',
+                  adds: [
+                    SyncPlanComicRef(
+                      comicId: 'new',
+                      path: '/library/New comic.cbz',
+                    ),
+                  ],
+                  removes: [],
+                  eligibleMigrations: [],
+                  ambiguousMigrations: [],
+                  confirmedMigrations: [],
+                ),
+                previewCover:
+                    ({
+                      required libraryId,
+                      required comicId,
+                      required path,
+                    }) async {
+                      expect(libraryId, 'test-lib');
+                      expect(comicId, 'new');
+                      calls++;
+                      throw StateError('unreadable resource');
+                    },
+                onConfirmPair: ({
+                  required fromComicId,
+                  required toComicId,
+                }) async {},
+                onRejectPair: ({
+                  required fromComicId,
+                  required toComicId,
+                }) async {},
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(calls, 0);
+      expect(
+        tester.widget<M3EDialog>(find.byType(M3EDialog)).bottomDivider,
+        isFalse,
+      );
+      await tester.tap(find.text(l10n.syncPlanReviewDetailsTitle));
+      await tester.pumpAndSettle();
+      expect(calls, 1);
+      expect(find.text('New comic.cbz'), findsOneWidget);
+      expect(find.byIcon(Icons.menu_book_outlined), findsOneWidget);
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      await mouse.addPointer(location: Offset.zero);
+      await mouse.moveTo(tester.getCenter(find.byType(DesktopHoverLabel)));
+      await tester.pump(const Duration(milliseconds: 999));
+      expect(find.text('/library/New comic.cbz'), findsOneWidget);
+      await tester.pump(const Duration(milliseconds: 2));
+      expect(find.text('/library/New comic.cbz'), findsNWidgets(2));
+      await mouse.moveTo(Offset.zero);
+      await tester.pump();
+      expect(find.text('/library/New comic.cbz'), findsOneWidget);
+      await mouse.removePointer();
+      expect(
+        _dialogConfirmButton(tester, l10n.syncPlanReviewConfirmSync).onPressed,
+        isNotNull,
+      );
+      await tester.tap(find.text(l10n.syncPlanReviewDetailsTitle));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(l10n.syncPlanReviewDetailsTitle));
+      await tester.pumpAndSettle();
+      expect(calls, 1);
+      tester.view.physicalSize = const Size(400, 900);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      debugDefaultTargetPlatformOverride = null;
+    },
+  );
 }

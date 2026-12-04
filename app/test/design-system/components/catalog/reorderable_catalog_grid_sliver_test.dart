@@ -68,11 +68,7 @@ void main() {
         onReorder: (int from, int to) => calls.add((from, to)),
       );
 
-      await _longPressDrag(
-        tester,
-        find.text('A'),
-        delta: const Offset(200, 0),
-      );
+      await _longPressDrag(tester, find.text('A'), delta: const Offset(200, 0));
 
       expect(calls, isNotEmpty);
       final (int from, int to) = calls.single;
@@ -136,11 +132,7 @@ void main() {
         onReorder: (int from, int to) => calls.add((from, to)),
       );
 
-      await _longPressDrag(
-        tester,
-        find.text('A'),
-        delta: const Offset(180, 0),
-      );
+      await _longPressDrag(tester, find.text('A'), delta: const Offset(180, 0));
 
       expect(entered, isTrue);
       expect(calls, isNotEmpty);
@@ -157,11 +149,7 @@ void main() {
         onDragSessionEnded: () => events.add('ended'),
       );
 
-      await _longPressDrag(
-        tester,
-        find.text('A'),
-        delta: const Offset(200, 0),
-      );
+      await _longPressDrag(tester, find.text('A'), delta: const Offset(200, 0));
 
       expect(events, hasLength(2));
       expect(events.first, startsWith('reorder:'));
@@ -202,7 +190,7 @@ void main() {
             slivers: <Widget>[
               ReorderableCatalogGridSliver(
                 itemCount: 3,
-                onReorder: (_, __) {},
+                onReorder: (_, _) {},
                 itemKeyOf: (int index) => index,
                 itemBuilder:
                     (
@@ -302,7 +290,7 @@ void main() {
 
 /// Records whether the same [State] receives a different item id after rebuild.
 class _TrackedCover extends StatefulWidget {
-  const _TrackedCover({super.key, required this.id});
+  const _TrackedCover({required this.id});
 
   final String id;
 

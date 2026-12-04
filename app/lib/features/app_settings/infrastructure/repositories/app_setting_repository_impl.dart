@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:hentai_library/infrastructure/preferences/app_setting_json_storage.dart';
 import 'package:hentai_library/shared/application/logging/app_log.dart';
 import 'package:hentai_library/features/app_settings/infrastructure/repositories/app_setting_storage.dart';
 import 'package:hentai_library/features/app_settings/domain/app_setting_migration.dart';
@@ -82,10 +83,10 @@ class AppSettingRepositoryImpl implements AppSettingRepository {
   Future<void> save(AppSetting setting) async {
     try {
       final SharedPreferences prefs = await _prefs();
-      await prefs.setString(
-        AppSettingStorageKeys.aggregateJson,
-        jsonEncode(setting.toJson()),
-      );
+      await AppSettingJsonStorage.update(prefs, (aggregate) async {
+        // Owner migrations may not have consumed their legacy fields yet.
+        aggregate.addAll(setting.toJson());
+      });
     } catch (e, st) {
       logError(AppLog.dataRepo('app_setting'), '保存设置失败', e, st);
       rethrow;
@@ -166,10 +167,9 @@ class AppSettingRepositoryImpl implements AppSettingRepository {
     );
 
     final AppSetting setting = AppSetting.fromJson(raw);
-    await prefs.setString(
-      AppSettingStorageKeys.aggregateJson,
-      jsonEncode(setting.toJson()),
-    );
+    await AppSettingJsonStorage.update(prefs, (aggregate) async {
+      aggregate.addAll(<String, dynamic>{...raw, ...setting.toJson()});
+    });
     await legacyFile.delete();
   }
 

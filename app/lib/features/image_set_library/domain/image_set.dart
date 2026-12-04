@@ -51,7 +51,8 @@ class ImageSet {
     }
 
     final String? namePatch = ready.name != name ? ready.name : null;
-    final bool? nameLockedPatch = namePatch == null && ready.nameLocked != nameLocked
+    final bool? nameLockedPatch =
+        namePatch == null && ready.nameLocked != nameLocked
         ? ready.nameLocked
         : null;
     final List<String>? authorsPatch =
@@ -63,6 +64,12 @@ class ImageSet {
       return const ImageSetMetadataDraftUnchanged();
     }
     return ImageSetMetadataDraftChanges(
+      updated: namePatch == null && nameLockedPatch == null
+          ? this
+          : copyWith(
+              name: namePatch,
+              nameLocked: namePatch != null ? true : nameLockedPatch,
+            ),
       name: namePatch,
       nameLocked: nameLockedPatch,
       authors: authorsPatch,

@@ -8,6 +8,8 @@ Authority for layers, public barrels, forbidden edges and acyclicity: ADR-0034/0
 
 Keep business adapters with their feature owner (`infrastructure/repositories|mappers|adapters|services`). Existing flat layouts remain valid.
 
+Feature presentation state and internal state barrels belong under `view_models/`, including Reader's `reader_state.dart`; do not introduce a parallel `presentation/state/` entry (ADR-0017). Cross-feature consumers still use the owner's public API.
+
 | Concern | Placement |
 |---------|-----------|
 | SharedPreferences | Infrastructure only; owners expose typed repositories/commands; composition binds storage |
@@ -15,6 +17,10 @@ Keep business adapters with their feature owner (`infrastructure/repositories|ma
 | Metadata import IO | Accept selected bytes or paths; no `File` / `PlatformFile` in contracts |
 | PackageInfo | Infrastructure; installed-version query returns the version string via a shared FutureProvider |
 | url_launcher | Infrastructure; owner command bound by composition; disposed widgets show no delayed feedback |
+
+Legacy aggregate preference migrations live in owner infrastructure. All `app_setting_json` read-modify-write operations use `AppSettingJsonStorage.update` to serialize owner extraction and settings saves. Legacy file imports and Generic settings saves retain unclaimed JSON fields until the owner migration persists and removes them; the Generic host does not interpret owner fields.
+
+Owner preference saves perform any pending legacy migration themselves; callers do not need to load first. Preference values keep business defaults in domain, while storage keys and wire encoding stay in the owner adapter. Preference commands capture repositories when accepted, stage field edits without waiting for earlier saves, and retain save order across UI reloads. Reloading replaces the displayed snapshot, not the queue of accepted persistence operations.
 
 Dart `app/lib/core/` is product-independent pure Dart (no Flutter, Riverpod, `dart:io`, FRB or plugins) and sits in the Generic Distillation tier — not the DDD Core Domain ([domain-naming.md](domain-naming.md), [domain-distillation.md](domain-distillation.md)). Shared placement rules: [shared-domain-ownership.md](shared-domain-ownership.md). Design-system entry: [design-system.md](design-system.md).
 
@@ -50,6 +56,7 @@ Browse preference values and the typed preferences repository contract live unde
 | Library scan / interval | `library_admin` | `library_scan_domain_service_test.dart`, sync FRB adapter tests |
 | Metadata backup / import | `metadata_backup` | `run_metadata_auto_backup_use_case_test.dart`, `prepare_metadata_import_use_case_test.dart`, `metadata_backup_preferences_test.dart`, `metadata_auto_backup_coordinator_test.dart` |
 | Tag dictionary / named metadata | `comic_metadata` | `import_tag_dictionary_use_case_test.dart`, `named_facet_management_service_test.dart` |
+| Author detail edit | `comic_metadata` application; `library_browse` presentation | `apply_author_detail_edit_use_case_test.dart`, `author_detail_commands_test.dart`, `author_edit_dialog_test.dart` |
 | Comic metadata edit / Smart facet | `comic` | `apply_comic_metadata_form_use_case_test.dart`, `save_comic_metadata_use_case_test.dart`, `comic_metadata_edit_session_notifier_test.dart`, `load_comic_smart_facet_candidates_use_case_test.dart` |
 | Trash | `comic_trash` | `comic_trash_service_test.dart` |
 | Settings / app update | `app_settings` | `settings_notifier_test.dart`, `check_app_update_use_case_test.dart`; appearance enum checklist in `app/lib/features/app_settings/README.md` |
@@ -68,6 +75,7 @@ Browse preference values and the typed preferences repository contract live unde
 | Library scan runs | Each invocation owns cancellation and completion; earlier run progress cannot publish success for the current run. |
 | Auto-backup coordinator | Wait for persisted preferences before enabling; do not fall back to enabled with no previous backup. Completion records through the captured repository, not a UI Notifier. |
 | Reader session open | Lifetime keyed by `sessionKey`; late results must not restore an obsolete cache. Image set uses `ImageSetReadPort`. Consume `ReadSessionCapabilities` rather than catalog-kind branches. |
+| Reader session end / replacement | Stop the outgoing session's foreground clock before awaiting queued progress persistence; write latency is not Reading duration. Beginning a new persisted session settles the previous session even for the same Comic ID, retaining its elapsed time and last-page activity fact. |
 | Native Reader session/cache | Opaque session snapshots and request identities; obsolete clear/prefetch/decode must not refill or release a newer barrier. Details live with Reader/Rust tests and [rust-write-semantics.md](rust-write-semantics.md) for catalog writeback. |
 
 ## Verification

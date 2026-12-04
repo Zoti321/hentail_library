@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hentai_library/features/home/domain/home_page_read_models.dart';
 import 'package:hentai_library/features/home/presentation/providers/home_page_visibility_provider.dart';
 import 'package:hentai_library/features/home/presentation/view_models/home_page_dashboard_notifier.dart';
 import 'package:hentai_library/features/home/presentation/views/home/home_page.dart';
@@ -49,6 +48,10 @@ void main() {
       await tester.pump(); // post-frame → setVisible(true)
 
       expect(container.read(homePageVisibleProvider), isTrue);
+      expect(
+        tester.widget<HomeLayout>(find.byType(HomeLayout)).onOpenCollections,
+        isNull,
+      );
 
       // Home → library route unmounts HomePage while the shell ProviderScope lives.
       await tester.pumpWidget(shell(const SizedBox.shrink()));

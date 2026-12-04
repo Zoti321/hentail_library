@@ -1,10 +1,12 @@
+import 'package:hentai_library/features/library_browse/infrastructure/preferences/age_browsing_preference_storage.dart';
+import 'package:hentai_library/features/library_browse/infrastructure/preferences/library_browse_shell_preference_storage.dart';
 import 'package:hentai_library/shared/domain/models/enums.dart';
 import 'package:hentai_library/shared/domain/models/value_objects/page_request.dart';
 import 'package:hentai_library/shared/domain/models/value_objects/library_tab_page_size_settings.dart';
-import 'package:hentai_library/features/library_browse/domain/browse/age_browsing_preference_migration.dart';
+import 'package:hentai_library/features/library_browse/infrastructure/migrations/age_browsing_preference_migration.dart';
 import 'package:hentai_library/features/library_browse/domain/browse/age_browsing_preferences.dart';
 import 'package:hentai_library/features/library_browse/domain/browse/library_browse_preferences_repository.dart';
-import 'package:hentai_library/features/library_browse/domain/browse/library_browse_shell_preference_migration.dart';
+import 'package:hentai_library/features/library_browse/infrastructure/migrations/library_browse_shell_preference_migration.dart';
 import 'package:hentai_library/features/library_browse/domain/browse/library_browse_shell_preferences.dart';
 import 'package:hentai_library/features/library_browse/domain/browse/library_comic_browse_preferences.dart';
 import 'package:hentai_library/features/library_browse/domain/browse/library_series_browse_preferences.dart';
@@ -29,7 +31,7 @@ class LibraryBrowsePreferencesRepositoryImpl
 
   final AuthorRepository _authors;
 
-  Future<SharedPreferences> _prefsWithShellMigration() async {
+  Future<SharedPreferences> _prefsWithOwnerMigrations() async {
     final SharedPreferences prefs = await SharedPreferences.getInstance();
     await migrateLibraryBrowseShellPreferences(prefs);
     await migrateAgeBrowsingPreferences(prefs);
@@ -274,33 +276,32 @@ class LibraryBrowsePreferencesRepositoryImpl
 
   @override
   Future<LibraryBrowseShellPreferences> loadShellPreferences() async {
-    final SharedPreferences prefs = await _prefsWithShellMigration();
+    final SharedPreferences prefs = await _prefsWithOwnerMigrations();
     final bool? preferRaw = prefs.getBool(
-      LibraryBrowseShellPreferences.preferLibraryRootSeriesStorageKey,
+      LibraryBrowseShellPreferenceStorage.preferLibraryRootSeriesKey,
     );
     final String? targetRaw = prefs.getString(
-      LibraryBrowseShellPreferences.defaultLibraryDisplayTargetStorageKey,
+      LibraryBrowseShellPreferenceStorage.defaultDisplayTargetKey,
     );
     return LibraryBrowseShellPreferences(
       preferLibraryRootSeries:
           preferRaw ??
           LibraryBrowseShellPreferences.defaultPreferLibraryRootSeries,
       defaultLibraryDisplayTarget:
-          LibraryBrowseShellPreferences.displayTargetFromStorage(targetRaw),
+          LibraryBrowseShellPreferenceStorage.decodeDisplayTarget(targetRaw),
     );
   }
 
   @override
   Future<void> savePreferLibraryRootSeries(bool value) async {
-    final SharedPreferences prefs = await SharedPreferences.getInstance();
-    if (value ==
-        LibraryBrowseShellPreferences.defaultPreferLibraryRootSeries) {
+    final SharedPreferences prefs = await _prefsWithOwnerMigrations();
+    if (value == LibraryBrowseShellPreferences.defaultPreferLibraryRootSeries) {
       await prefs.remove(
-        LibraryBrowseShellPreferences.preferLibraryRootSeriesStorageKey,
+        LibraryBrowseShellPreferenceStorage.preferLibraryRootSeriesKey,
       );
     } else {
       await prefs.setBool(
-        LibraryBrowseShellPreferences.preferLibraryRootSeriesStorageKey,
+        LibraryBrowseShellPreferenceStorage.preferLibraryRootSeriesKey,
         value,
       );
     }
@@ -310,36 +311,36 @@ class LibraryBrowsePreferencesRepositoryImpl
   Future<void> saveDefaultLibraryDisplayTarget(
     LibraryDisplayTarget target,
   ) async {
-    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    final SharedPreferences prefs = await _prefsWithOwnerMigrations();
     if (target == LibraryBrowseShellPreferences.defaultDisplayTarget) {
       await prefs.remove(
-        LibraryBrowseShellPreferences.defaultLibraryDisplayTargetStorageKey,
+        LibraryBrowseShellPreferenceStorage.defaultDisplayTargetKey,
       );
     } else {
       await prefs.setString(
-        LibraryBrowseShellPreferences.defaultLibraryDisplayTargetStorageKey,
-        LibraryBrowseShellPreferences.displayTargetToStorage(target),
+        LibraryBrowseShellPreferenceStorage.defaultDisplayTargetKey,
+        LibraryBrowseShellPreferenceStorage.encodeDisplayTarget(target),
       );
     }
   }
 
   @override
   Future<AgeBrowsingPreferences> loadAgeBrowsingPreferences() async {
-    final SharedPreferences prefs = await _prefsWithShellMigration();
+    final SharedPreferences prefs = await _prefsWithOwnerMigrations();
     return AgeBrowsingPreferences(
-      healthyMode: AgeBrowsingPreferences.healthyModeFromStorage(
-        prefs.getBool(AgeBrowsingPreferences.healthyModeStorageKey),
-      ),
+      healthyMode:
+          prefs.getBool(kHealthyModeStorageKey) ??
+          AgeBrowsingPreferences.defaultHealthyMode,
     );
   }
 
   @override
   Future<void> saveHealthyMode(bool value) async {
-    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    final SharedPreferences prefs = await _prefsWithOwnerMigrations();
     if (value == AgeBrowsingPreferences.defaultHealthyMode) {
-      await prefs.remove(AgeBrowsingPreferences.healthyModeStorageKey);
+      await prefs.remove(kHealthyModeStorageKey);
     } else {
-      await prefs.setBool(AgeBrowsingPreferences.healthyModeStorageKey, value);
+      await prefs.setBool(kHealthyModeStorageKey, value);
     }
   }
 }

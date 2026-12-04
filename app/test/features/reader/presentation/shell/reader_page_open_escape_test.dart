@@ -21,7 +21,6 @@ import 'package:hentai_library/features/reader/domain/reader_page_payload.dart';
 import 'package:hentai_library/features/reader/presentation/providers/reader_dependencies.dart';
 import 'package:hentai_library/features/reader/presentation/providers/session_providers.dart';
 import 'package:hentai_library/features/reader/presentation/view_models/read_session_providers.dart';
-import 'package:hentai_library/features/reader/presentation/shell/reader_shell_layout.dart';
 import 'package:hentai_library/features/reader/presentation/shell/reader_shell_page.dart';
 import 'package:hentai_library/features/reader/presentation/shell/reader_open_error_panel.dart';
 import 'package:hentai_library/features/reading_history/public.dart';
@@ -98,8 +97,7 @@ class _StubImageSetReadPort implements ImageSetReadPort {
   }
 
   @override
-  Future<Uint8List> loadPageBytes(ImageSetReadPage page) async =>
-      Uint8List(0);
+  Future<Uint8List> loadPageBytes(ImageSetReadPage page) async => Uint8List(0);
 
   @override
   Future<List<ImageSetNavItem>> listNavigableImageSets({
@@ -126,12 +124,14 @@ List<Override> _baseOverrides({
     comicPageSourcePortProvider.overrideWithValue(_StubPageSource()),
     nativeReaderPortProvider.overrideWithValue(_StubNative()),
     readResumePageQueryProvider.overrideWithValue((_) async => null),
-    recordReadingProgressCommandProvider.overrideWithValue(({
-      required String comicId,
-      required String title,
-      required DateTime lastReadTime,
-      required int pageIndex,
-    }) async {}),
+    recordReadingProgressCommandProvider.overrideWithValue(
+      ({
+        required String comicId,
+        required String title,
+        required DateTime lastReadTime,
+        required int pageIndex,
+      }) async {},
+    ),
     recordReadSessionActivityCommandProvider.overrideWithValue(
       ({
         required String comicId,
@@ -214,27 +214,28 @@ Future<void> _pumpReaderHost(
 }
 
 void main() {
-  testWidgets('loading shell shows chrome back and exits without waiting open', (
-    WidgetTester tester,
-  ) async {
-    await tester.binding.setSurfaceSize(const Size(1024, 800));
-    final Completer<OpenedReadSession> hang = Completer<OpenedReadSession>();
-    await _pumpReaderHost(
-      tester,
-      overrides: _baseOverrides(open: () => hang.future),
-    );
+  testWidgets(
+    'loading shell shows chrome back and exits without waiting open',
+    (WidgetTester tester) async {
+      await tester.binding.setSurfaceSize(const Size(1024, 800));
+      final Completer<OpenedReadSession> hang = Completer<OpenedReadSession>();
+      await _pumpReaderHost(
+        tester,
+        overrides: _baseOverrides(open: () => hang.future),
+      );
 
-    expect(find.byType(ReaderPage), findsOneWidget);
-    expect(find.byType(ReaderLayout), findsOneWidget);
-    expect(find.byType(CircularProgressIndicator), findsWidgets);
+      expect(find.byType(ReaderPage), findsOneWidget);
+      expect(find.byType(ReaderLayout), findsOneWidget);
+      expect(find.byType(CircularProgressIndicator), findsWidgets);
 
-    await tester.tap(find.bySemanticsLabel('返回上一页'));
-    await _pumpFrames(tester);
+      await tester.tap(find.bySemanticsLabel('返回上一页'));
+      await _pumpFrames(tester);
 
-    expect(find.byType(ReaderPage), findsNothing);
-    expect(find.text('open-reader'), findsOneWidget);
-    await tester.binding.setSurfaceSize(null);
-  });
+      expect(find.byType(ReaderPage), findsNothing);
+      expect(find.text('open-reader'), findsOneWidget);
+      await tester.binding.setSurfaceSize(null);
+    },
+  );
 
   testWidgets('open error shows chrome and panel back exits', (
     WidgetTester tester,

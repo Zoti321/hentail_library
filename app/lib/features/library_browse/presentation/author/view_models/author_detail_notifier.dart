@@ -50,9 +50,7 @@ final authorImageThumbnailProvider = FutureProvider.autoDispose
     ) async {
       final AuthorRepository repo = ref.read(authorRepoProvider);
       final AuthorImageSource? source = await _authorImageSource(ref, request);
-      if (source == null ||
-          source == AuthorImageSource.none ||
-          !ref.mounted) {
+      if (source == null || source == AuthorImageSource.none || !ref.mounted) {
         return null;
       }
       return repo.loadImageThumbnail(
@@ -69,9 +67,7 @@ final authorImageProvider = FutureProvider.autoDispose
     ) async {
       final AuthorRepository repo = ref.read(authorRepoProvider);
       final AuthorImageSource? source = await _authorImageSource(ref, request);
-      if (source == null ||
-          source == AuthorImageSource.none ||
-          !ref.mounted) {
+      if (source == null || source == AuthorImageSource.none || !ref.mounted) {
         return null;
       }
       return repo.loadImage(authorId: request.authorId, slot: request.slot);
@@ -107,7 +103,9 @@ class AuthorDetailCommands {
     await _ref
         .read(authorRepoProvider)
         .addLink(authorId: authorId, platform: platform, url: url);
-    _ref.invalidate(authorDetailProvider(authorId));
+    if (_ref.mounted) {
+      _ref.invalidate(authorDetailProvider(authorId));
+    }
   }
 
   Future<void> updateLink({
@@ -119,33 +117,39 @@ class AuthorDetailCommands {
     await _ref
         .read(authorRepoProvider)
         .updateLink(linkId: linkId, platform: platform, url: url);
-    _ref.invalidate(authorDetailProvider(authorId));
+    if (_ref.mounted) {
+      _ref.invalidate(authorDetailProvider(authorId));
+    }
   }
 
   Future<void> deleteLink({required int authorId, required int linkId}) async {
     await _ref
         .read(authorRepoProvider)
         .deleteLink(authorId: authorId, linkId: linkId);
-    _ref.invalidate(authorDetailProvider(authorId));
+    if (_ref.mounted) {
+      _ref.invalidate(authorDetailProvider(authorId));
+    }
   }
 
   /// 一次提交显示名与链接增删（单 FRB 事务）；成功后只刷新该 Author detail。
   ///
-  /// 差异由 [AuthorDetail.editDiffAgainst] 给出，本方法不重算。
-  Future<void> saveEdit({
+  /// 草稿校验、查重与差异由 owner 应用用例处理。
+  Future<AuthorDetailEditApplyResult> saveEdit({
     required AuthorDetail detail,
-    required AuthorDetailEditChanges diff,
+    required AuthorDetailEditForm form,
+    String pendingUrl = '',
   }) async {
-    final AuthorRepository repo = _ref.read(authorRepoProvider);
-    await repo.applyDetailEdit(
-      authorId: detail.id,
-      newName: diff.newName,
-      deleteLinkIds: diff.deleteLinkIds,
-      newLinks: diff.addedLinks,
+    final apply = _ref.read(applyAuthorDetailEditProvider);
+    final result = await apply(
+      original: detail,
+      form: form,
+      pendingUrl: pendingUrl,
     );
-    if (_ref.mounted) {
+    if (result case AuthorDetailEditApplySucceeded(persisted: true)
+        when _ref.mounted) {
       _ref.invalidate(authorDetailProvider(detail.id));
     }
+    return result;
   }
 
   Future<void> setImage({
@@ -156,7 +160,9 @@ class AuthorDetailCommands {
     await _ref
         .read(authorRepoProvider)
         .setImage(authorId: authorId, slot: slot, bytes: bytes);
-    _ref.invalidate(authorDetailProvider(authorId));
+    if (_ref.mounted) {
+      _ref.invalidate(authorDetailProvider(authorId));
+    }
   }
 
   Future<void> clearImage({
@@ -166,7 +172,9 @@ class AuthorDetailCommands {
     await _ref
         .read(authorRepoProvider)
         .clearImage(authorId: authorId, slot: slot);
-    _ref.invalidate(authorDetailProvider(authorId));
+    if (_ref.mounted) {
+      _ref.invalidate(authorDetailProvider(authorId));
+    }
   }
 }
 

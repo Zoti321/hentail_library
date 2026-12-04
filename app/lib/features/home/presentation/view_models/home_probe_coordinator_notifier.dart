@@ -9,7 +9,6 @@ import 'package:hentai_library/features/home/domain/home_probe_preferences.dart'
 import 'package:hentai_library/features/home/presentation/providers/home_page_providers.dart';
 import 'package:hentai_library/features/home/presentation/providers/home_page_visibility_provider.dart';
 import 'package:hentai_library/features/home/presentation/providers/home_probe_providers.dart';
-import 'package:hentai_library/features/home/presentation/view_models/home_alert_dismiss_notifier.dart';
 import 'package:hentai_library/features/home/presentation/view_models/home_probe_preferences_notifier.dart';
 import 'package:hentai_library/features/home/presentation/view_models/home_probe_results_notifier.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -96,9 +95,11 @@ class HomeProbeCoordinator extends _$HomeProbeCoordinator {
         ? Duration.zero
         : (idleDelayForTests ?? const Duration(seconds: 2));
     _idleTimer = Timer(delay, () {
-      SchedulerBinding.instance.scheduleTask<void>(
-        () => unawaited(_probeDueLibraries(libraries)),
-        Priority.idle,
+      unawaited(
+        SchedulerBinding.instance.scheduleTask<void>(
+          () => unawaited(_probeDueLibraries(libraries)),
+          Priority.idle,
+        ),
       );
     });
   }
@@ -139,12 +140,6 @@ class HomeProbeCoordinator extends _$HomeProbeCoordinator {
         ref
             .read(homeProbeResultsProvider.notifier)
             .upsert(result, displayName: library.displayName);
-        await ref
-            .read(homeAlertDismissStoreProvider.notifier)
-            .clearForLibraryKind(
-              library.libraryId,
-              HomeLibraryAlertKind.pendingResourcesDetected,
-            );
       } catch (_) {
         // Probe failures are non-fatal; next idle cycle retries after debounce.
       }

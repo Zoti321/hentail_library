@@ -103,6 +103,9 @@ export 'components/dialog/lab_dialog_route.dart' show pushLabDialogRoute;
 export 'components/feedback/app_snackbar.dart'
     show
         kAppSnackbarDefaultDuration,
+        kAppSnackbarMaxWidth,
+        kAppSnackbarInset,
+        AppSnackbarContent,
         showAppSnackbar,
         showInfoSnackbar,
         showSuccessSnackbar;
