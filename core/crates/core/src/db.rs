@@ -116,7 +116,9 @@ pub fn connection() -> Result<DatabaseConnection, HentaiError> {
 /// 测试专用：打开任意 SQLite 文件并登记连接。
 pub async fn init_db_at_path(db_file_path: impl AsRef<Path>) -> Result<(), HentaiError> {
     let db_file_path = db_file_path.as_ref().to_path_buf();
-    let conn = open_connection(&db_file_path).await.map_err(|e| map_db_err(&e))?;
+    let conn = open_connection(&db_file_path)
+        .await
+        .map_err(|e| map_db_err(&e))?;
     {
         let mut guard = db_config_slot()
             .write()

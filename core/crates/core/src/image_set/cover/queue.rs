@@ -245,9 +245,7 @@ impl CoverQueue {
             if inner.priorities.contains_key(&key) || inner.in_flight.contains(&key) {
                 continue;
             }
-            inner
-                .priorities
-                .insert(key.clone(), ThumbnailPriority::Low);
+            inner.priorities.insert(key.clone(), ThumbnailPriority::Low);
             inner.low.push_back(key);
             newly_added += 1;
         }
@@ -336,9 +334,7 @@ pub async fn ensure_image_set_cover(
     find_image_set_cover(image_set_id).await
 }
 
-pub async fn enqueue_image_set_covers_low(
-    jobs: Vec<(String, String)>,
-) -> Result<(), HentaiError> {
+pub async fn enqueue_image_set_covers_low(jobs: Vec<(String, String)>) -> Result<(), HentaiError> {
     if jobs.is_empty() {
         return Ok(());
     }

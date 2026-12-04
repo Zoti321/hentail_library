@@ -82,7 +82,9 @@ impl ScanItem {
                 // Reuse did not parse metadata; an old projection is not a scan value.
                 let mut refreshed = current.clone();
                 refreshed.path.clone_from(&self.comic.path);
-                refreshed.resource_type.clone_from(&self.comic.resource_type);
+                refreshed
+                    .resource_type
+                    .clone_from(&self.comic.resource_type);
                 refreshed.resource_size = self.comic.resource_size;
                 if !self.comic.library_id.is_empty() {
                     refreshed.library_id.clone_from(&self.comic.library_id);

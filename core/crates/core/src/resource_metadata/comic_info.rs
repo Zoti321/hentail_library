@@ -161,7 +161,10 @@ fn parse_end(state: &mut ParseState, before: usize, after: usize) -> Result<(), 
     Ok(())
 }
 
-fn parse_text(state: &mut ParseState, text: &quick_xml::events::BytesText<'_>) -> Result<(), HentaiError> {
+fn parse_text(
+    state: &mut ParseState,
+    text: &quick_xml::events::BytesText<'_>,
+) -> Result<(), HentaiError> {
     let text = text.unescape().map_err(|err| invalid(err.to_string()))?;
     if !valid_xml_text(&text) {
         return Err(invalid("Forbidden XML character"));
@@ -177,7 +180,10 @@ fn parse_text(state: &mut ParseState, text: &quick_xml::events::BytesText<'_>) -
     Ok(())
 }
 
-fn parse_cdata(state: &mut ParseState, text: &quick_xml::events::BytesCData<'_>) -> Result<(), HentaiError> {
+fn parse_cdata(
+    state: &mut ParseState,
+    text: &quick_xml::events::BytesCData<'_>,
+) -> Result<(), HentaiError> {
     if state.depth == 0 {
         return Err(invalid("CDATA outside document root"));
     }

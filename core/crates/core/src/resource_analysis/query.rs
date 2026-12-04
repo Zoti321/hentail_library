@@ -36,7 +36,9 @@ async fn query_media_observations_impl(
     );
     let mut values: Vec<sea_orm::Value> = Vec::new();
     if !show_r18 {
-        sql.push_str(" AND (c.comic_id IS NULL OR m.content_rating IS NULL OR m.content_rating != 'r18')");
+        sql.push_str(
+            " AND (c.comic_id IS NULL OR m.content_rating IS NULL OR m.content_rating != 'r18')",
+        );
     }
     if let Some(library_id) = library_id {
         sql.push_str(" AND o.library_id = ?");
@@ -53,10 +55,15 @@ async fn query_media_observations_impl(
         .map_err(|e| map_db_err(&e))?;
     let mut out = Vec::with_capacity(rows.len());
     for row in rows {
-        let resource_key: String = row.try_get("", "resource_key").map_err(|e| map_db_err(&e))?;
-        let resource_kind: String = row.try_get("", "resource_kind").map_err(|e| map_db_err(&e))?;
-        let accessibility_raw: String =
-            row.try_get("", "accessibility").map_err(|e| map_db_err(&e))?;
+        let resource_key: String = row
+            .try_get("", "resource_key")
+            .map_err(|e| map_db_err(&e))?;
+        let resource_kind: String = row
+            .try_get("", "resource_kind")
+            .map_err(|e| map_db_err(&e))?;
+        let accessibility_raw: String = row
+            .try_get("", "accessibility")
+            .map_err(|e| map_db_err(&e))?;
         let accessibility = parse_accessibility(&accessibility_raw)?;
         let (comic_id, image_set_id) = resource_ids(&resource_key, &resource_kind);
         out.push(MediaObservationDto {
@@ -69,11 +76,15 @@ async fn query_media_observations_impl(
             observed_modified_ms: row
                 .try_get("", "observed_modified_ms")
                 .map_err(|e| map_db_err(&e))?,
-            observed_size: row.try_get("", "observed_size").map_err(|e| map_db_err(&e))?,
+            observed_size: row
+                .try_get("", "observed_size")
+                .map_err(|e| map_db_err(&e))?,
             catalog_modified_ms: row
                 .try_get("", "catalog_modified_ms")
                 .map_err(|e| map_db_err(&e))?,
-            catalog_size: row.try_get("", "catalog_size").map_err(|e| map_db_err(&e))?,
+            catalog_size: row
+                .try_get("", "catalog_size")
+                .map_err(|e| map_db_err(&e))?,
             last_checked_at: row
                 .try_get("", "last_checked_at")
                 .map_err(|e| map_db_err(&e))?,
@@ -84,7 +95,9 @@ async fn query_media_observations_impl(
 
 fn resource_ids(resource_key: &str, resource_kind: &str) -> (Option<String>, Option<String>) {
     match resource_kind {
-        "comic" if let Some(id) = resource_key.strip_prefix("comic:") => (Some(id.to_string()), None),
+        "comic" if let Some(id) = resource_key.strip_prefix("comic:") => {
+            (Some(id.to_string()), None)
+        }
         "image_set" if let Some(id) = resource_key.strip_prefix("image_set:") => {
             (None, Some(id.to_string()))
         }

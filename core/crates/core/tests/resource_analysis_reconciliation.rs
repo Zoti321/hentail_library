@@ -59,103 +59,118 @@ fn unchecked_vs_checked_missing_are_distinct() {
 
 #[test]
 fn observation_changed_when_size_differs_from_catalog_snapshot() {
-    common::with_local_library("recon_changed.sqlite", &[("book.cbz", 2)], |library, runtime| {
-        runtime.block_on(async {
-            let mut fake = FakeResourceAccess::new();
-            let root = library.root_path.replace('\\', "/");
-            fake.insert_dir(&root);
-            fake.insert_file(format!("{root}/book.cbz"), b"zip-bytes");
-            check_library_resources_with(&library.library_id, Some(&fake))
-                .await
-                .unwrap();
+    common::with_local_library(
+        "recon_changed.sqlite",
+        &[("book.cbz", 2)],
+        |library, runtime| {
+            runtime.block_on(async {
+                let mut fake = FakeResourceAccess::new();
+                let root = library.root_path.replace('\\', "/");
+                fake.insert_dir(&root);
+                fake.insert_file(format!("{root}/book.cbz"), b"zip-bytes");
+                check_library_resources_with(&library.library_id, Some(&fake))
+                    .await
+                    .unwrap();
 
-            let db = hentai_core::connection().unwrap();
-            db.execute(Statement::from_sql_and_values(
-                DatabaseBackend::Sqlite,
-                "UPDATE media_observations
+                let db = hentai_core::connection().unwrap();
+                db.execute(Statement::from_sql_and_values(
+                    DatabaseBackend::Sqlite,
+                    "UPDATE media_observations
                     SET observed_size = 999999, catalog_size = 1, accessibility = 'accessible'
                     WHERE library_id = ?",
-                [library.library_id.clone().into()],
-            ))
-            .await
-            .unwrap();
-
-            let findings = query_reconciliation_findings(Some(&library.library_id), true)
+                    [library.library_id.clone().into()],
+                ))
                 .await
                 .unwrap();
-            assert!(
-                findings
-                    .iter()
-                    .any(|f| f.kind == ReconciliationFindingKind::ObservationChanged),
-                "{findings:?}"
-            );
-        });
-    });
+
+                let findings = query_reconciliation_findings(Some(&library.library_id), true)
+                    .await
+                    .unwrap();
+                assert!(
+                    findings
+                        .iter()
+                        .any(|f| f.kind == ReconciliationFindingKind::ObservationChanged),
+                    "{findings:?}"
+                );
+            });
+        },
+    );
 }
 
 #[test]
 fn inaccessible_findings_carry_accessibility_class() {
-    common::with_local_library("recon_denied.sqlite", &[("secret.cbz", 1)], |library, runtime| {
-        runtime.block_on(async {
-            let mut fake = FakeResourceAccess::new();
-            let root = library.root_path.replace('\\', "/");
-            fake.insert_dir(&root);
-            let path = format!("{root}/secret.cbz");
-            fake.insert_file(&path, b"x");
-            fake.deny_location(&path);
-            check_library_resources_with(&library.library_id, Some(&fake as &dyn ResourceAccess))
+    common::with_local_library(
+        "recon_denied.sqlite",
+        &[("secret.cbz", 1)],
+        |library, runtime| {
+            runtime.block_on(async {
+                let mut fake = FakeResourceAccess::new();
+                let root = library.root_path.replace('\\', "/");
+                fake.insert_dir(&root);
+                let path = format!("{root}/secret.cbz");
+                fake.insert_file(&path, b"x");
+                fake.deny_location(&path);
+                check_library_resources_with(
+                    &library.library_id,
+                    Some(&fake as &dyn ResourceAccess),
+                )
                 .await
                 .unwrap();
 
-            let findings = query_reconciliation_findings(Some(&library.library_id), true)
-                .await
-                .unwrap();
-            assert!(
-                findings.iter().any(|f| {
-                    f.kind == ReconciliationFindingKind::Inaccessible
-                        && f.accessibility
-                            == Some(MediaObservationAccessibility::PermissionDenied)
-                }),
-                "{findings:?}"
-            );
-        });
-    });
+                let findings = query_reconciliation_findings(Some(&library.library_id), true)
+                    .await
+                    .unwrap();
+                assert!(
+                    findings.iter().any(|f| {
+                        f.kind == ReconciliationFindingKind::Inaccessible
+                            && f.accessibility
+                                == Some(MediaObservationAccessibility::PermissionDenied)
+                    }),
+                    "{findings:?}"
+                );
+            });
+        },
+    );
 }
 
 #[test]
 fn reconciliation_is_read_only_without_library_write_lock() {
-    common::with_local_library("recon_readonly.sqlite", &[("a.cbz", 1)], |library, runtime| {
-        runtime.block_on(async {
-            let db = hentai_core::connection().unwrap();
-            let count_before: i64 = db
-                .query_one(Statement::from_string(
-                    DatabaseBackend::Sqlite,
-                    "SELECT COUNT(*) AS c FROM comics".to_owned(),
-                ))
-                .await
-                .unwrap()
-                .unwrap()
-                .try_get("", "c")
-                .unwrap();
+    common::with_local_library(
+        "recon_readonly.sqlite",
+        &[("a.cbz", 1)],
+        |library, runtime| {
+            runtime.block_on(async {
+                let db = hentai_core::connection().unwrap();
+                let count_before: i64 = db
+                    .query_one(Statement::from_string(
+                        DatabaseBackend::Sqlite,
+                        "SELECT COUNT(*) AS c FROM comics".to_owned(),
+                    ))
+                    .await
+                    .unwrap()
+                    .unwrap()
+                    .try_get("", "c")
+                    .unwrap();
 
-            let _guard = try_acquire_library_write_lock().expect("hold write lock");
-            let findings = query_reconciliation_findings(Some(&library.library_id), true)
-                .await
-                .expect("reconcile must not need library write lock");
-            assert!(!findings.is_empty());
-            drop(_guard);
+                let _guard = try_acquire_library_write_lock().expect("hold write lock");
+                let findings = query_reconciliation_findings(Some(&library.library_id), true)
+                    .await
+                    .expect("reconcile must not need library write lock");
+                assert!(!findings.is_empty());
+                drop(_guard);
 
-            let count_after: i64 = db
-                .query_one(Statement::from_string(
-                    DatabaseBackend::Sqlite,
-                    "SELECT COUNT(*) AS c FROM comics".to_owned(),
-                ))
-                .await
-                .unwrap()
-                .unwrap()
-                .try_get("", "c")
-                .unwrap();
-            assert_eq!(count_before, count_after);
-        });
-    });
+                let count_after: i64 = db
+                    .query_one(Statement::from_string(
+                        DatabaseBackend::Sqlite,
+                        "SELECT COUNT(*) AS c FROM comics".to_owned(),
+                    ))
+                    .await
+                    .unwrap()
+                    .unwrap()
+                    .try_get("", "c")
+                    .unwrap();
+                assert_eq!(count_before, count_after);
+            });
+        },
+    );
 }

@@ -118,10 +118,7 @@ fn item_from_row(row: &QueryResult) -> Result<ImageSetCatalogItemDto, HentaiErro
 }
 
 fn where_clause(filter: &ImageSetFilterDto, values: &mut Vec<Value>) -> String {
-    let mut parts = vec![
-        "s.library_id = ?".to_string(),
-        visible_image_set_sql("s"),
-    ];
+    let mut parts = vec!["s.library_id = ?".to_string(), visible_image_set_sql("s")];
     push_facet(
         &mut parts,
         values,

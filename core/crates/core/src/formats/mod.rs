@@ -34,7 +34,8 @@ pub(crate) fn is_comic_image_name(name: &str) -> bool {
     let ext = Path::new(&file_name)
         .extension()
         .and_then(|e| e.to_str())
-        .map(|e| format!(".{}", e.to_lowercase())).unwrap_or_default();
+        .map(|e| format!(".{}", e.to_lowercase()))
+        .unwrap_or_default();
     is_comic_image_extension(&ext)
 }
 

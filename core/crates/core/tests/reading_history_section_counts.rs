@@ -43,7 +43,11 @@ async fn seed_relative_to_now(offset_minutes: i32) {
     let bounds = reading_history_section_bounds(now, offset_minutes);
     let samples = [
         ("today", "Alpha", bounds.today_start_ms + MS_PER_HOUR),
-        ("today2", "Zeta alpha", bounds.today_start_ms + 2 * MS_PER_HOUR),
+        (
+            "today2",
+            "Zeta alpha",
+            bounds.today_start_ms + 2 * MS_PER_HOUR,
+        ),
         ("yesterday", "Beta", bounds.yesterday_start_ms + MS_PER_HOUR),
         ("week", "Gamma", bounds.week_start_ms + MS_PER_HOUR),
         ("month", "Delta", bounds.month_start_ms + MS_PER_HOUR),
@@ -148,11 +152,20 @@ fn section_bounds_unit_fixture_matches_dart_wednesday() {
     }
     let now = days_from_civil(2026, 3, 11) * MS_PER_DAY + 15 * MS_PER_HOUR;
     let bounds = reading_history_section_bounds(now, 0);
-    assert_eq!(bounds.today_start_ms, days_from_civil(2026, 3, 11) * MS_PER_DAY);
+    assert_eq!(
+        bounds.today_start_ms,
+        days_from_civil(2026, 3, 11) * MS_PER_DAY
+    );
     assert_eq!(
         bounds.yesterday_start_ms,
         days_from_civil(2026, 3, 10) * MS_PER_DAY
     );
-    assert_eq!(bounds.week_start_ms, days_from_civil(2026, 3, 9) * MS_PER_DAY);
-    assert_eq!(bounds.month_start_ms, days_from_civil(2026, 3, 1) * MS_PER_DAY);
+    assert_eq!(
+        bounds.week_start_ms,
+        days_from_civil(2026, 3, 9) * MS_PER_DAY
+    );
+    assert_eq!(
+        bounds.month_start_ms,
+        days_from_civil(2026, 3, 1) * MS_PER_DAY
+    );
 }

@@ -3,15 +3,17 @@
 use std::collections::{HashMap, HashSet};
 use std::path::Path;
 
-use sea_orm::{ConnectionTrait, DatabaseConnection, EntityTrait, Statement, TransactionTrait, Value};
+use sea_orm::{
+    ConnectionTrait, DatabaseConnection, EntityTrait, Statement, TransactionTrait, Value,
+};
 
 use crate::comic::pagination::paginate;
-use crate::{now_ms, PageRequestDto};
 use crate::comic_id::normalize_path_for_key;
 use crate::db::{connection, map_db_err};
 use crate::entity::image_sets;
 use crate::error::HentaiError;
 use crate::library_write::{begin_library_write_txn, with_library_write};
+use crate::{now_ms, PageRequestDto};
 
 const MAX_ERROR_SAMPLES: usize = 5;
 const ID_BATCH_SIZE: usize = 500;

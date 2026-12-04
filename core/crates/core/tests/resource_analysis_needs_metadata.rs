@@ -4,7 +4,8 @@ mod common;
 
 use hentai_core::resource_analysis::query_needs_metadata;
 use hentai_core::{
-    create_local_library, init_db_at_path, trash_comics, update_comic_user_meta, UpdateComicUserMetaDto,
+    create_local_library, init_db_at_path, trash_comics, update_comic_user_meta,
+    UpdateComicUserMetaDto,
 };
 use sea_orm::{ConnectionTrait, DatabaseBackend, DatabaseConnection, Statement, Value};
 use tempfile::TempDir;
@@ -115,9 +116,7 @@ fn queue_respects_healthy_mode_trash_and_library_scope() {
         assert_eq!(healthy_ids, vec!["a-blank"]);
         assert!(!healthy_ids.contains(&"b-r18-rated"));
 
-        let with_r18 = query_needs_metadata(Some(&library_id), true)
-            .await
-            .unwrap();
+        let with_r18 = query_needs_metadata(Some(&library_id), true).await.unwrap();
         let with_r18_ids: Vec<_> = with_r18.iter().map(|r| r.comic_id.as_str()).collect();
         assert_eq!(with_r18_ids, vec!["a-blank"]);
         assert!(

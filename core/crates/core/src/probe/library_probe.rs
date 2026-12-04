@@ -1,12 +1,13 @@
 //! Read-only Library resource enumeration diffed against the last sync snapshot.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
-use sea_orm::DatabaseConnection;
+use sea_orm::{ColumnTrait, DatabaseConnection, EntityTrait, QueryFilter};
 
 use crate::comic::now_ms;
 use crate::comic_id::normalize_path_for_key;
 use crate::db::connection;
+use crate::entity::{comics, prelude::*};
 use crate::error::HentaiError;
 use crate::library::{
     find_library_by_id, is_image_set_catalog, list_libraries, remote_password_for, LibraryDto,
@@ -70,7 +71,12 @@ pub async fn probe_library(
             });
         }
     };
-    let diff = diff_enumerated(&snapshot, &enumerated);
+    let known_catalog_locations = if baseline_missing {
+        load_catalog_location_keys(&db, &library).await?
+    } else {
+        HashSet::new()
+    };
+    let diff = diff_enumerated(&snapshot, &enumerated, &known_catalog_locations);
     Ok(LibraryProbeResultDto {
         library_id: library_id.to_string(),
         added_count: diff.added,
@@ -113,6 +119,7 @@ struct ProbeDiff {
 fn diff_enumerated(
     snapshot: &HashMap<String, (i64, i64, String)>,
     enumerated: &[EnumeratedResource],
+    known_catalog_locations: &HashSet<String>,
 ) -> ProbeDiff {
     let mut added = 0i32;
     let mut changed = 0i32;
@@ -120,8 +127,11 @@ fn diff_enumerated(
     for item in enumerated {
         seen.insert(item.location_key.clone(), (item.modified_ms, item.size));
         match snapshot.get(&item.location_key) {
-            None => added += 1,
-            Some((modified_ms, size, _)) if *modified_ms != item.modified_ms || *size != item.size => {
+            None if !known_catalog_locations.contains(&item.location_key) => added += 1,
+            None => {}
+            Some((modified_ms, size, _))
+                if *modified_ms != item.modified_ms || *size != item.size =>
+            {
                 changed += 1
             }
             Some(_) => {}
@@ -138,6 +148,28 @@ fn diff_enumerated(
         changed,
         removed,
     }
+}
+
+async fn load_catalog_location_keys(
+    db: &DatabaseConnection,
+    library: &LibraryDto,
+) -> Result<HashSet<String>, HentaiError> {
+    let rows = Comics::find()
+        .filter(comics::Column::LibraryId.eq(&library.library_id))
+        .all(db)
+        .await
+        .map_err(|e| crate::db::map_db_err(&e))?;
+    Ok(rows
+        .into_iter()
+        .map(|comic| {
+            if library.kind == "remote" {
+                normalize_remote_location_key(&comic.path)
+            } else {
+                normalize_path_for_key(&comic.path)
+            }
+        })
+        .filter(|location_key| !location_key.is_empty())
+        .collect())
 }
 
 enum ProbeEnumerateOutcome {
@@ -198,17 +230,14 @@ fn probe_enumerate_remote(
             "缺少远程库凭证".to_string(),
         ));
     };
-    let access = match WebDavResourceAccess::connect(
-        &library.root_path,
-        &library.username,
-        &password,
-    ) {
-        Ok(access) => access,
-        Err(err) if err.is_remote_access_failure() => {
-            return Ok(ProbeEnumerateOutcome::Unreachable(err.message));
-        }
-        Err(err) => return Err(err),
-    };
+    let access =
+        match WebDavResourceAccess::connect(&library.root_path, &library.username, &password) {
+            Ok(access) => access,
+            Err(err) if err.is_remote_access_failure() => {
+                return Ok(ProbeEnumerateOutcome::Unreachable(err.message));
+            }
+            Err(err) => return Err(err),
+        };
     match enumerate_remote_resources(
         &access,
         &library.root_path,
@@ -265,9 +294,7 @@ fn enumerate_remote_resources(
             continue;
         }
         let path = normalize_remote_location_key(&location);
-        let Some((modified_ms, size)) =
-            read_source_stat_with(access, &path, resource_type)?
-        else {
+        let Some((modified_ms, size)) = read_source_stat_with(access, &path, resource_type)? else {
             continue;
         };
         out.push(EnumeratedResource {
@@ -278,6 +305,36 @@ fn enumerate_remote_resources(
         });
     }
     Ok(out)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn enumerated(location_key: &str) -> EnumeratedResource {
+        EnumeratedResource {
+            location_key: location_key.to_string(),
+            resource_type: "cbz".to_string(),
+            modified_ms: 1,
+            size: 1,
+        }
+    }
+
+    #[test]
+    fn missing_snapshot_only_reports_resources_absent_from_catalog() {
+        let snapshot = HashMap::new();
+        let enumerated = vec![
+            enumerated("/lib/already-cataloged.cbz"),
+            enumerated("/lib/new.cbz"),
+        ];
+        let known_catalog_locations = HashSet::from(["/lib/already-cataloged.cbz".to_string()]);
+
+        let diff = diff_enumerated(&snapshot, &enumerated, &known_catalog_locations);
+
+        assert_eq!(diff.added, 1);
+        assert_eq!(diff.changed, 0);
+        assert_eq!(diff.removed, 0);
+    }
 }
 
 #[allow(dead_code)]

@@ -11,9 +11,10 @@ use std::path::{Path, PathBuf};
 use hentai_core::{
     cancel_sync, connection, create_image_set_local_library, create_sync_handle, delete_library,
     init_db_at_path, list_artworks, list_image_set_images, list_image_sets,
-    list_unclassified_resources, set_image_set_meta_locks, summarize_unclassified_resources, sync_library,
-    update_artwork_title, update_image_set_user_meta, HentaiError, ImageSetDto, SetImageSetMetaLocksDto, SyncHandle,
-    SyncLibraryProgressDto, SyncScanMode, UpdateImageSetUserMetaDto,
+    list_unclassified_resources, set_image_set_meta_locks, summarize_unclassified_resources,
+    sync_library, update_artwork_title, update_image_set_user_meta, HentaiError, ImageSetDto,
+    SetImageSetMetaLocksDto, SyncHandle, SyncLibraryProgressDto, SyncScanMode,
+    UpdateImageSetUserMetaDto,
 };
 use sea_orm::{ConnectionTrait, DatabaseBackend, Statement};
 use tempfile::TempDir;
@@ -166,10 +167,7 @@ fn conformance_catalogues_root_loose_only_and_registers_unclassified() {
     common::with_global_db(|| {
         let fixture = Fixture::new("folder_root.sqlite");
         layout_folder_and_root(&fixture.root);
-        write_zip(
-            &fixture.root.join("album1/pack.zip"),
-            &[("a.jpg", b"img")],
-        );
+        write_zip(&fixture.root.join("album1/pack.zip"), &[("a.jpg", b"img")]);
         common::write_cbz(&fixture.root.join("root.zip"), 1);
 
         fixture.sync();
@@ -217,10 +215,7 @@ fn empty_first_level_directory_is_still_an_image_set() {
         assert_eq!(fixture.catalog(), vec!["set \"hollow\""]);
         assert_eq!(
             fixture.unclassified(),
-            vec![
-                "empty.zip [zip]",
-                "ignored.jpg [loose_image]",
-            ]
+            vec!["empty.zip [zip]", "ignored.jpg [loose_image]",]
         );
     });
 }
@@ -469,7 +464,10 @@ fn list_image_set_images_returns_all_members_in_sort_order() {
         let set = fixture.set("album");
         let images = fixture
             .runtime
-            .block_on(list_image_set_images(&fixture.library_id, &set.image_set_id))
+            .block_on(list_image_set_images(
+                &fixture.library_id,
+                &set.image_set_id,
+            ))
             .expect("images");
         assert_eq!(
             images.iter().map(|i| i.name.as_str()).collect::<Vec<_>>(),
@@ -499,7 +497,11 @@ fn sync_auto_catalogs_new_images_and_preserves_artwork_state() {
             .clone();
         fixture
             .runtime
-            .block_on(update_artwork_title(&fixture.library_id, &curated_id, "Curated"))
+            .block_on(update_artwork_title(
+                &fixture.library_id,
+                &curated_id,
+                "Curated",
+            ))
             .expect("retitle");
 
         write_file(&fixture.root.join("album/c.jpg"), b"c");
@@ -532,7 +534,9 @@ fn legacy_submission_and_exclude_schema_is_dropped() {
                 let rows = db
                     .query_all(Statement::from_string(
                         DatabaseBackend::Sqlite,
-                        format!("SELECT 1 FROM sqlite_master WHERE type='table' AND name='{table}'"),
+                        format!(
+                            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='{table}'"
+                        ),
                     ))
                     .await
                     .expect("master");
@@ -549,12 +553,17 @@ fn legacy_submission_and_exclude_schema_is_dropped() {
                 .iter()
                 .map(|row| row.try_get::<String>("", "name").expect("name"))
                 .collect();
-            assert!(!names.iter().any(|n| n == "excluded"), "excluded must be dropped: {names:?}");
+            assert!(
+                !names.iter().any(|n| n == "excluded"),
+                "excluded must be dropped: {names:?}"
+            );
             for table in ["unclassified_resources", "artworks", "artwork_pages"] {
                 let rows = db
                     .query_all(Statement::from_string(
                         DatabaseBackend::Sqlite,
-                        format!("SELECT 1 FROM sqlite_master WHERE type='table' AND name='{table}'"),
+                        format!(
+                            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='{table}'"
+                        ),
                     ))
                     .await
                     .expect("master");
@@ -583,8 +592,7 @@ fn legacy_submission_and_exclude_schema_is_dropped() {
 fn png_bytes(width: u32, height: u32) -> Vec<u8> {
     use image::{ImageBuffer, Rgb};
     use std::io::Cursor;
-    let img: ImageBuffer<Rgb<u8>, Vec<u8>> =
-        ImageBuffer::from_pixel(width, height, Rgb([0, 0, 0]));
+    let img: ImageBuffer<Rgb<u8>, Vec<u8>> = ImageBuffer::from_pixel(width, height, Rgb([0, 0, 0]));
     let mut out = Vec::new();
     img.write_to(&mut Cursor::new(&mut out), image::ImageFormat::Png)
         .expect("encode png");
@@ -601,7 +609,10 @@ fn sync_persists_image_dimensions_for_valid_png_and_leaves_junk_null() {
         let set = fixture.set("album");
         let images = fixture
             .runtime
-            .block_on(list_image_set_images(&fixture.library_id, &set.image_set_id))
+            .block_on(list_image_set_images(
+                &fixture.library_id,
+                &set.image_set_id,
+            ))
             .expect("images");
         assert_eq!(images.len(), 2);
         let wide = images

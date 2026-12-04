@@ -21,16 +21,16 @@ pub mod thumbnail;
 pub mod writer;
 
 pub use crate::library_write::try_acquire_library_write_lock;
-pub use dto::{
-    LibrarySyncCountsDto, SyncLibraryPhaseDto, SyncLibraryProgressDto, SyncLibraryRouteDto,
-    SyncScanMode,
-};
-pub use handle::{cancel_sync, create_sync_handle, SyncHandle};
 pub use candidate_plan::{
     confirm_path_migration, preview_library_sync_plan, reject_path_migration,
     LibrarySyncCandidatePlanDto, SyncPlanAmbiguousDto, SyncPlanAmbiguousPairDto,
     SyncPlanComicRefDto, SyncPlanMigrationDto,
 };
+pub use dto::{
+    LibrarySyncCountsDto, SyncLibraryPhaseDto, SyncLibraryProgressDto, SyncLibraryRouteDto,
+    SyncScanMode,
+};
+pub use handle::{cancel_sync, create_sync_handle, SyncHandle};
 pub use orchestrator::sync_library;
 pub use refresh::{
     refresh_comic_metadata, refresh_comic_metadata_with, refresh_library_metadata,

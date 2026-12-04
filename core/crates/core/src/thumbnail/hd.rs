@@ -84,7 +84,9 @@ fn with_comic_lock<T>(comic_id: &str, f: impl FnOnce() -> T) -> T {
     };
     let lock = Arc::clone(locks().entry(comic_id.to_string()).or_default());
     let result = {
-        let _guard = lock.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+        let _guard = lock
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
         f()
     };
     let mut map = locks();

@@ -89,13 +89,12 @@ pub fn library_id_from_webdav_root(normalized_root: &str) -> String {
 }
 
 fn looks_like_scheme(raw: &str) -> bool {
-    raw.split_once("://")
-        .is_some_and(|(scheme, _)| {
-            !scheme.is_empty()
-                && scheme
-                    .bytes()
-                    .all(|b| b.is_ascii_alphanumeric() || b == b'+' || b == b'-' || b == b'.')
-        })
+    raw.split_once("://").is_some_and(|(scheme, _)| {
+        !scheme.is_empty()
+            && scheme
+                .bytes()
+                .all(|b| b.is_ascii_alphanumeric() || b == b'+' || b == b'-' || b == b'.')
+    })
 }
 
 #[cfg(test)]

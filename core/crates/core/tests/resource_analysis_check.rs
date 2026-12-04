@@ -29,7 +29,10 @@ impl CountingAccess {
 }
 
 impl ResourceAccess for CountingAccess {
-    fn list(&self, location: &str) -> Result<Vec<hentai_core::resource::ResourceEntry>, hentai_core::HentaiError> {
+    fn list(
+        &self,
+        location: &str,
+    ) -> Result<Vec<hentai_core::resource::ResourceEntry>, hentai_core::HentaiError> {
         self.inner.list(location)
     }
 
@@ -48,35 +51,42 @@ impl ResourceAccess for CountingAccess {
 
 #[test]
 fn query_reads_cache_without_resource_access() {
-    common::with_local_library("resource_analysis_query.sqlite", &[("a/book.cbz", 2)], |library, runtime| {
-        runtime.block_on(async {
-            let before = query_media_observations(Some(&library.library_id), true)
-                .await
-                .unwrap();
-            assert!(before.is_empty());
+    common::with_local_library(
+        "resource_analysis_query.sqlite",
+        &[("a/book.cbz", 2)],
+        |library, runtime| {
+            runtime.block_on(async {
+                let before = query_media_observations(Some(&library.library_id), true)
+                    .await
+                    .unwrap();
+                assert!(before.is_empty());
 
-            let mut fake = FakeResourceAccess::new();
-            let root = library.root_path.replace('\\', "/");
-            fake.insert_dir(&root);
-            let comic_path = format!("{root}/a/book.cbz");
-            fake.insert_file(&comic_path, b"zip");
+                let mut fake = FakeResourceAccess::new();
+                let root = library.root_path.replace('\\', "/");
+                fake.insert_dir(&root);
+                let comic_path = format!("{root}/a/book.cbz");
+                fake.insert_file(&comic_path, b"zip");
 
-            let counting = CountingAccess::new(fake);
-            check_library_resources_with(&library.library_id, Some(&counting))
-                .await
-                .unwrap();
-            assert!(counting.stat_calls() > 0);
-            let calls_after_check = counting.stat_calls();
+                let counting = CountingAccess::new(fake);
+                check_library_resources_with(&library.library_id, Some(&counting))
+                    .await
+                    .unwrap();
+                assert!(counting.stat_calls() > 0);
+                let calls_after_check = counting.stat_calls();
 
-            let rows = query_media_observations(Some(&library.library_id), true)
-                .await
-                .unwrap();
-            assert_eq!(rows.len(), 1);
-            assert_eq!(rows[0].accessibility, MediaObservationAccessibility::Accessible);
-            assert!(rows[0].last_checked_at > 0);
-            assert_eq!(counting.stat_calls(), calls_after_check);
-        });
-    });
+                let rows = query_media_observations(Some(&library.library_id), true)
+                    .await
+                    .unwrap();
+                assert_eq!(rows.len(), 1);
+                assert_eq!(
+                    rows[0].accessibility,
+                    MediaObservationAccessibility::Accessible
+                );
+                assert!(rows[0].last_checked_at > 0);
+                assert_eq!(counting.stat_calls(), calls_after_check);
+            });
+        },
+    );
 }
 
 #[test]

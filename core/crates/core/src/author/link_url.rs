@@ -127,9 +127,7 @@ fn valid_x_handle(value: &str) -> bool {
 fn patreon_creator_path(uri: &Url, segments: &[&str]) -> bool {
     match segments {
         ["c", _] => true,
-        ["user"] => uri
-            .query_pairs()
-            .any(|(k, v)| k == "u" && !v.is_empty()),
+        ["user"] => uri.query_pairs().any(|(k, v)| k == "u" && !v.is_empty()),
         [vanity] => !PATREON_RESERVED.contains(vanity),
         _ => false,
     }

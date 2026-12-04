@@ -43,8 +43,8 @@ pub mod probe;
 pub mod reader;
 pub mod reading_activity;
 pub mod resource;
-pub mod resource_metadata;
 pub mod resource_analysis;
+pub mod resource_metadata;
 pub mod resource_verification;
 pub mod revision;
 pub mod runtime;
@@ -66,17 +66,11 @@ pub use author::{
     load_author_image, load_author_image_thumbnail, regenerate_author_image_thumbnails,
     reject_author_merge, rename_author, rename_author_identity, replace_comic_authors,
     replace_image_set_authors, resolve_author_image, set_author_image, update_author_link,
-    watch_authors, AuthorDetailDto, AuthorFacetCountDto,
-    AuthorIdentity, AuthorImageRef, AuthorImageSlot, AuthorImageSource, AuthorLinkDto,
-    AuthorLinkPlatform, AuthorTopComicDto, PagedAuthorIdentitiesDto, PagedAuthorNamesDto,
+    watch_authors, AuthorDetailDto, AuthorFacetCountDto, AuthorIdentity, AuthorImageRef,
+    AuthorImageSlot, AuthorImageSource, AuthorLinkDto, AuthorLinkPlatform, AuthorTopComicDto,
+    PagedAuthorIdentitiesDto, PagedAuthorNamesDto,
 };
 pub use character::{list_all_characters, list_distinct_characters};
-pub use comic_collection::{
-    add_comic_collection_members, comic_collection_id, create_comic_collection,
-    delete_comic_collection, get_comic_collection, list_comic_collections,
-    remove_comic_collection_members, rename_comic_collection, reorder_comic_collection_members,
-    ComicCollectionDto,
-};
 pub use comic::{
     apply_comic_metadata_bulk_patch, author_refs_from_names, count_all, count_trashed_comics,
     fetch_comics_browse_page, fetch_comics_page, fetch_trashed_comics_page, find_comic_by_id,
@@ -90,6 +84,12 @@ pub use comic::{
     ScalarPatch, SetComicMetaLocksDto, TrashedComicCountsDto, TrashedComicDto,
     UpdateComicUserMetaDto, BULK_PATCH_MAX_IDS,
 };
+pub use comic_collection::{
+    add_comic_collection_members, comic_collection_id, create_comic_collection,
+    delete_comic_collection, get_comic_collection, list_comic_collections,
+    remove_comic_collection_members, rename_comic_collection, reorder_comic_collection_members,
+    ComicCollectionDto,
+};
 pub use comic_id::{comic_id_from_normalized_path, comic_id_from_path, normalize_path_for_key};
 pub use db::{connection, db_config, init_db, init_db_at_path, shutdown_db};
 pub use error::{HentaiError, HentaiErrorCode};
@@ -98,9 +98,8 @@ pub use history::{
     fetch_reading_history_section_counts, fetch_reading_page, get_reading_by_comic_id,
     list_all_reading, list_read_page_indexes, reading_history_retention_cutoff_ms,
     reading_history_section_bounds, record_reading, watch_reading_history_changes,
-    PagedReadingHistoryDto, ReadPageIndexDto, ReadingHistoryDto,
-    ReadingHistorySectionBounds, ReadingHistoryTimeSectionCountsDto,
-    READING_HISTORY_RETENTION_DAYS,
+    PagedReadingHistoryDto, ReadPageIndexDto, ReadingHistoryDto, ReadingHistorySectionBounds,
+    ReadingHistoryTimeSectionCountsDto, READING_HISTORY_RETENTION_DAYS,
 };
 pub use home::{
     watch_continue_reading_top5, watch_home_library_alerts, watch_home_page_counts,
@@ -109,42 +108,35 @@ pub use home::{
     LibraryHomeStatDto,
 };
 pub use image_set::{
-    cancel_image_set_ingest, complete_image_set_ingest, list_image_set_ingest_sessions,
-    reopen_image_set_ingest, retire_image_set_ingest_source, run_image_set_ingest,
-    start_image_set_ingest, ImageSetIngestReportDto,
-    ImageSetIngestReportLineDto, ImageSetIngestSessionDto,
-    backfill_artworks_for_library, build_artwork_read_pages,
-    build_image_set_read_pages, copy_images_into_image_set,
-    count_trashed_image_sets, create_artwork,
+    backfill_artworks_for_library, build_artwork_read_pages, build_image_set_read_pages,
+    cancel_image_set_ingest, complete_image_set_ingest, copy_images_into_image_set,
+    count_trashed_artworks, count_trashed_image_sets, create_artwork,
     delete_image_set_images_on_disk, enqueue_image_set_covers_low,
     enqueue_image_set_image_thumbs_low, ensure_image_set_cover, ensure_image_set_image_thumb,
     fetch_image_sets_page, fetch_trashed_image_sets_page, find_image_set_cover,
-    find_image_set_image_thumb,
-    get_artwork_facets, get_image_set_facet_cache, get_image_set_facets, get_image_set_library_gates,
-    count_trashed_artworks, image_set_image_thumb_needs_generation, invalidate_image_set_cover,
-    invalidate_image_set_image_thumb, is_image_set_trashed, list_artworks,
-    list_trashed_artwork_entries, TrashedArtworkEntry,
-    list_image_set_cover_targets, list_image_set_image_thumb_targets,
-    list_image_set_images,
-    list_image_sets,
-    list_unclassified_resources, merge_artworks, move_artwork_pages, purge_artwork_pages,
-    purge_artworks, purge_image_sets, reorder_artwork_pages, reorder_artworks, restore_artwork_pages,
-    restore_artworks, restore_image_sets, set_image_set_meta_locks,
-    set_image_set_resource_mutation, split_artwork, store_image_set_cover,
-    store_image_set_image_thumb,
+    find_image_set_image_thumb, get_artwork_facets, get_image_set_facet_cache,
+    get_image_set_facets, get_image_set_library_gates, image_set_image_thumb_needs_generation,
+    invalidate_image_set_cover, invalidate_image_set_image_thumb, is_image_set_trashed,
+    list_artworks, list_image_set_cover_targets, list_image_set_image_thumb_targets,
+    list_image_set_images, list_image_set_ingest_sessions, list_image_sets,
+    list_trashed_artwork_entries, list_unclassified_resources, merge_artworks, move_artwork_pages,
+    purge_artwork_pages, purge_artworks, purge_image_sets, reopen_image_set_ingest,
+    reorder_artwork_pages, reorder_artworks, restore_artwork_pages, restore_artworks,
+    restore_image_sets, retire_image_set_ingest_source, run_image_set_ingest,
+    set_image_set_meta_locks, set_image_set_resource_mutation, split_artwork,
+    start_image_set_ingest, store_image_set_cover, store_image_set_image_thumb,
     summarize_unclassified_resources, trash_artwork_pages, trash_artworks, trash_image_sets,
     update_artwork_facets, update_artwork_links, update_artwork_title, update_image_set_facets,
-    update_image_set_user_meta, watch_image_set_cover_events,
-    watch_image_set_image_thumb_events, ArtworkDto, ArtworkFacetsDto,
-    ImageSetAuthorGroupDto, ImageSetCatalogItemDto, ImageSetCoverDto, ImageSetCoverEvent,
-    ImageSetImageThumbEvent,
-    ImageSetDto, ImageSetFacetFilterDto, ImageSetFacetsDto, ImageSetFilterDto, ImageSetGroupingDto,
-    ImageSetImageDto, ImageSetImageThumbDto, ImageSetLibraryGatesDto, ImageSetPurgeResultDto,
-    ImageSetSortFieldDto,
-    ImageSetSortOptionDto, PagedImageSetCatalogDto,
-    PagedTrashedImageSetResultDto, SetImageSetMetaLocksDto, TrashedImageSetCountsDto,
-    TrashedImageSetDto, UnclassifiedResourceDto, UnclassifiedResourceSummaryDto,
-    UpdateArtworkFacetsDto, UpdateImageSetFacetsDto, UpdateImageSetUserMetaDto,
+    update_image_set_user_meta, watch_image_set_cover_events, watch_image_set_image_thumb_events,
+    ArtworkDto, ArtworkFacetsDto, ImageSetAuthorGroupDto, ImageSetCatalogItemDto, ImageSetCoverDto,
+    ImageSetCoverEvent, ImageSetDto, ImageSetFacetFilterDto, ImageSetFacetsDto, ImageSetFilterDto,
+    ImageSetGroupingDto, ImageSetImageDto, ImageSetImageThumbDto, ImageSetImageThumbEvent,
+    ImageSetIngestReportDto, ImageSetIngestReportLineDto, ImageSetIngestSessionDto,
+    ImageSetLibraryGatesDto, ImageSetPurgeResultDto, ImageSetSortFieldDto, ImageSetSortOptionDto,
+    PagedImageSetCatalogDto, PagedTrashedImageSetResultDto, SetImageSetMetaLocksDto,
+    TrashedArtworkEntry, TrashedImageSetCountsDto, TrashedImageSetDto, UnclassifiedResourceDto,
+    UnclassifiedResourceSummaryDto, UpdateArtworkFacetsDto, UpdateImageSetFacetsDto,
+    UpdateImageSetUserMetaDto,
 };
 pub use library::{
     clear_remote_library_credentials, create_image_set_local_library, create_local_library,
@@ -165,6 +157,10 @@ pub use metadata_backup::{
     MatchTier, MetadataBackupManifest, MetadataBackupPayload, NotFoundSample, OrphanFacetsRecord,
     WouldApplySample, SCHEMA_VERSION,
 };
+pub use metadata_provider::{
+    apply_comic_metadata_provider, metadata_write_capability, parse_metadata_provider_envelope,
+    MetadataWriteCapability,
+};
 pub use named_facet::{
     add_named_facet_name, count_all_named_facet_names, count_named_facet_attachments,
     count_named_facet_attachments_batch, delete_named_facet_by_names,
@@ -174,10 +170,6 @@ pub use named_facet::{
     replace_image_set_named_facet, JunctionNamedFacet, ManagementFacetKind, NamedFacetFormEntry,
     PagedStringNamesDto,
 };
-pub use metadata_provider::{
-    apply_comic_metadata_provider, metadata_write_capability, parse_metadata_provider_envelope,
-    MetadataWriteCapability,
-};
 pub use parody::{list_all_parodies, list_distinct_parodies};
 pub use probe::{
     probe_library, rebuild_snapshot_after_sync, rebuild_snapshot_from_scan_items,
@@ -186,9 +178,14 @@ pub use probe::{
 pub use reader::{
     clear_reader_page_cache, clear_reader_sessions, close_reader, load_image_set_page_bytes,
     load_page_bytes, load_page_list, load_reader_page, open_artwork_reader, open_image_set_reader,
-    open_reader, open_reader_with, prefetch_reader_pages, session_path_and_type, writeback_after_open,
-    writeback_with_access, ImageSetReaderSessionDto, ReaderPageCacheRequest, ReaderPageDto,
-    ReaderPageListDto, ReaderPageRead, ReaderSessionRead,
+    open_reader, open_reader_with, prefetch_reader_pages, session_path_and_type,
+    writeback_after_open, writeback_with_access, ImageSetReaderSessionDto, ReaderPageCacheRequest,
+    ReaderPageDto, ReaderPageListDto, ReaderPageRead, ReaderSessionRead,
+};
+pub use reading_activity::{
+    add_reading_duration_ms, backfill_finished_comics_from_history, load_reading_activity_stats,
+    record_reading_activity, upsert_finished_comic_mark, watch_reading_activity_stats,
+    ReadingActivityStatsDto,
 };
 pub use resource_analysis::{
     check_library_resources, check_library_resources_with, check_one_comic, query_inventory,
@@ -196,11 +193,6 @@ pub use resource_analysis::{
     query_storage_accounting, InventoryRowDto, MediaCheckSummaryDto, MediaObservationAccessibility,
     MediaObservationDto, NeedsMetadataRowDto, ReconciliationFindingDto, ReconciliationFindingKind,
     StorageAccountingSummaryDto,
-};
-pub use reading_activity::{
-    add_reading_duration_ms, backfill_finished_comics_from_history, load_reading_activity_stats,
-    record_reading_activity, upsert_finished_comic_mark, watch_reading_activity_stats,
-    ReadingActivityStatsDto,
 };
 pub use series::{
     count_all_series, fetch_series_browse_page, fetch_series_comics_metadata,

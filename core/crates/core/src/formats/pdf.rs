@@ -38,7 +38,9 @@ fn bind_pdfium() -> Result<Pdfium, HentaiError> {
             // build.rs sets this; option_env keeps `cargo miri` / skipped build scripts from
             // failing at compile time when the not(miri) arm is still type-checked.
             let lib_dir = option_env!("HENTAI_PDFIUM_LIB_DIR").ok_or_else(|| {
-                HentaiError::validation("HENTAI_PDFIUM_LIB_DIR unset (run core/vendor/fetch-native-deps.sh)")
+                HentaiError::validation(
+                    "HENTAI_PDFIUM_LIB_DIR unset (run core/vendor/fetch-native-deps.sh)",
+                )
             })?;
             let lib_path = Pdfium::pdfium_platform_library_name_at_path(lib_dir);
             let bindings = Pdfium::bind_to_library(lib_path)
@@ -163,10 +165,14 @@ fn date_to_utc_ms(
 ) -> Option<i64> {
     use std::time::{Duration, SystemTime, UNIX_EPOCH};
     let days_from_ce = days_from_civil(year, month, day)?;
-    let secs =
-        i64::from(days_from_ce) * 86_400 + i64::from(hour) * 3600 + i64::from(minute) * 60 + i64::from(second);
+    let secs = i64::from(days_from_ce) * 86_400
+        + i64::from(hour) * 3600
+        + i64::from(minute) * 60
+        + i64::from(second);
     SystemTime::UNIX_EPOCH
-        .checked_add(Duration::from_secs(crate::util::i64_to_u64_nonnegative(secs.max(0))))
+        .checked_add(Duration::from_secs(crate::util::i64_to_u64_nonnegative(
+            secs.max(0),
+        )))
         .and_then(|t| t.duration_since(UNIX_EPOCH).ok())
         .map(|d| crate::util::milliseconds_to_i64(d.as_millis()))
 }

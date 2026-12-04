@@ -274,8 +274,7 @@ pub async fn get_image_set_facet_cache(
     let db = connection()?;
     Ok(ArtworkFacetsDto {
         tags: load_image_set_named_facet(&db, JunctionNamedFacet::Tag, image_set_id).await?,
-        parodies: load_image_set_named_facet(&db, JunctionNamedFacet::Parody, image_set_id)
-            .await?,
+        parodies: load_image_set_named_facet(&db, JunctionNamedFacet::Parody, image_set_id).await?,
         characters: load_image_set_named_facet(&db, JunctionNamedFacet::Character, image_set_id)
             .await?,
     })

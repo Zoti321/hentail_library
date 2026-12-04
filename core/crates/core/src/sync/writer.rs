@@ -71,7 +71,9 @@ pub(crate) async fn apply_scan_replace_plan_in(
                 HentaiError::validation(format!("待迁移漫画已移除: {}", migration.from_comic_id))
             })?;
             let mut to_comic = migration.scanned.merge_with_catalog(Some(source))?;
-            to_comic.comic_id.clone_from(&migration.scanned.comic.comic_id);
+            to_comic
+                .comic_id
+                .clone_from(&migration.scanned.comic.comic_id);
             Ok(ComicMigration {
                 from_comic_id: migration.from_comic_id.clone(),
                 to_comic,

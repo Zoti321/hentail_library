@@ -32,9 +32,7 @@ async fn apply_locked(comic_id: &str, snapshot: &MetadataSnapshot) -> Result<(),
     let txn = db.begin().await.map_err(|e| map_db_err(&e))?;
     let current = find_visible_comic_by_id_in(&txn, comic_id)
         .await?
-        .ok_or_else(|| {
-            HentaiError::validation(format!("漫画已移除或移入回收站: {comic_id}"))
-        })?;
+        .ok_or_else(|| HentaiError::validation(format!("漫画已移除或移入回收站: {comic_id}")))?;
     if current.path != existing.path
         || current.resource_type != existing.resource_type
         || current.library_id != existing.library_id

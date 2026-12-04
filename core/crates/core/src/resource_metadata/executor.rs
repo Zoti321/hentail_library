@@ -51,7 +51,9 @@ async fn process_next_locked(now: i64) -> Result<bool, HentaiError> {
     let id: String = row.try_get("", "comic_id").map_err(|e| map_db_err(&e))?;
     let revision: i64 = row.try_get("", "revision").map_err(|e| map_db_err(&e))?;
     let path: String = row.try_get("", "path").map_err(|e| map_db_err(&e))?;
-    let resource_type: String = row.try_get("", "resource_type").map_err(|e| map_db_err(&e))?;
+    let resource_type: String = row
+        .try_get("", "resource_type")
+        .map_err(|e| map_db_err(&e))?;
     if crate::metadata_provider::metadata_write_capability(&resource_type)
         == crate::metadata_provider::MetadataWriteCapability::Unsupported
     {
@@ -185,8 +187,7 @@ async fn invalidate_stale_recovery_plan(
         && (resource_type != "dir"
             || (recovery.target.parent() == Some(source_path)
                 && recovery.target.file_name().is_some_and(|name| {
-                    name.to_string_lossy()
-                        .eq_ignore_ascii_case("ComicInfo.xml")
+                    name.to_string_lossy().eq_ignore_ascii_case("ComicInfo.xml")
                 })))
     {
         return Ok(false);
@@ -236,7 +237,11 @@ async fn persist_staged_recovery(
         .await
         .map_err(|e| map_db_err(&e))?
         .ok_or_else(|| io_error("Writeback job disappeared"))?;
-    if current.try_get::<i64>("", "revision").map_err(|e| map_db_err(&e))? != recovery.revision {
+    if current
+        .try_get::<i64>("", "revision")
+        .map_err(|e| map_db_err(&e))?
+        != recovery.revision
+    {
         db.execute(Statement::from_sql_and_values(
             DatabaseBackend::Sqlite,
             "UPDATE resource_metadata_jobs SET state = 'pending', recovery = NULL, due_at = 0 WHERE comic_id = ?",

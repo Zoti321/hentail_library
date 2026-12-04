@@ -18,8 +18,10 @@ pub async fn maybe_snapshot_before_migration(db_file_path: &Path) -> Result<(), 
         return Ok(());
     }
 
-    let snapshot_dir = db_file_path
-        .parent().map_or_else(|| PathBuf::from(SNAPSHOT_DIR_NAME), |dir| dir.join(SNAPSHOT_DIR_NAME));
+    let snapshot_dir = db_file_path.parent().map_or_else(
+        || PathBuf::from(SNAPSHOT_DIR_NAME),
+        |dir| dir.join(SNAPSHOT_DIR_NAME),
+    );
 
     match create_snapshot(db_file_path, &snapshot_dir) {
         Ok(path) => {

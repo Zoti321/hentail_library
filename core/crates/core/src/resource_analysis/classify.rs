@@ -10,10 +10,14 @@ pub(crate) fn accessibility_from_error(error: &HentaiError) -> MediaObservationA
         HentaiErrorCode::RemoteUnreachable
         | HentaiErrorCode::RemoteAuthFailed
         | HentaiErrorCode::RemoteTlsFailed => MediaObservationAccessibility::LibraryRootUnreachable,
-        _ if error.is_remote_access_failure() => MediaObservationAccessibility::LibraryRootUnreachable,
+        _ if error.is_remote_access_failure() => {
+            MediaObservationAccessibility::LibraryRootUnreachable
+        }
         _ => {
             let lower = error.message.to_ascii_lowercase();
-            if lower.contains("permission") || lower.contains("access denied") || lower.contains("拒绝访问")
+            if lower.contains("permission")
+                || lower.contains("access denied")
+                || lower.contains("拒绝访问")
             {
                 MediaObservationAccessibility::PermissionDenied
             } else if lower.contains("不存在") || lower.contains("missing") {
@@ -77,13 +81,10 @@ pub(crate) fn observe_resource(
                 None,
                 Some(error.code),
             ),
-            Ok(None) => (
-                MediaObservationAccessibility::PathMissing,
-                None,
-                None,
-                None,
-            ),
-            Ok(Some(ResourceStat { modified_ms, size, .. })) => {
+            Ok(None) => (MediaObservationAccessibility::PathMissing, None, None, None),
+            Ok(Some(ResourceStat {
+                modified_ms, size, ..
+            })) => {
                 let size_i64 = i64::try_from(size).unwrap_or(i64::MAX);
                 match read_source_stat_with(access, path, resource_type) {
                     Err(error) => (

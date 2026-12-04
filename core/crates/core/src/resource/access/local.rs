@@ -62,7 +62,8 @@ impl ResourceAccess for LocalResourceAccess {
 
 fn list_unbounded(location: &str) -> Result<Vec<ResourceEntry>, HentaiError> {
     let dir = Path::new(location);
-    let entries = std::fs::read_dir(dir).map_err(|e| map_local_io_error("目录扫描失败", dir, &e))?;
+    let entries =
+        std::fs::read_dir(dir).map_err(|e| map_local_io_error("目录扫描失败", dir, &e))?;
     let mut out = Vec::new();
     for entry in entries {
         let entry = entry.map_err(|e| HentaiError::validation(e.to_string()))?;
@@ -129,10 +130,7 @@ fn map_local_io_error(prefix: &str, path: &Path, err: &std::io::Error) -> Hentai
         return HentaiError::timed_out(format!("{prefix}: {} ({err})", path.display()));
     }
     if matches!(kind, ErrorKind::PermissionDenied) {
-        return HentaiError::permission_denied(format!(
-            "{prefix}: {} ({err})",
-            path.display()
-        ));
+        return HentaiError::permission_denied(format!("{prefix}: {} ({err})", path.display()));
     }
     HentaiError::validation(format!("{prefix}: {} ({err})", path.display()))
 }

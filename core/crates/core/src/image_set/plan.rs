@@ -64,12 +64,7 @@ pub(crate) fn plan_image_set_sync(
         &obs_by_rel,
     );
     let desired_unclassified = build_desired_unclassified(library_id, now_ms, obs, prior);
-    let migrations = detect_content_digest_migrations(
-        prior,
-        &desired_sets,
-        digest_by_rel,
-        stored,
-    );
+    let migrations = detect_content_digest_migrations(prior, &desired_sets, digest_by_rel, stored);
     let migrated_from: HashSet<String> = migrations
         .iter()
         .map(|m| m.from_image_set_id.clone())
@@ -106,7 +101,10 @@ fn detect_content_digest_migrations(
         .map(|s| (s.image_set_id.as_str(), s))
         .collect();
     let prior_ids: HashSet<&str> = prior.sets.iter().map(|s| s.image_set_id.as_str()).collect();
-    let desired_ids: HashSet<&str> = desired_sets.iter().map(|s| s.image_set_id.as_str()).collect();
+    let desired_ids: HashSet<&str> = desired_sets
+        .iter()
+        .map(|s| s.image_set_id.as_str())
+        .collect();
     let removed: Vec<&image_sets::Model> = prior
         .sets
         .iter()
@@ -287,9 +285,7 @@ fn build_desired_unclassified(
     for prior_row in &prior.unclassified {
         let under_incomplete = incomplete_prefixes.iter().any(|prefix| {
             prior_row.relative_path == *prefix
-                || prior_row
-                    .relative_path
-                    .starts_with(&format!("{prefix}/"))
+                || prior_row.relative_path.starts_with(&format!("{prefix}/"))
         });
         if under_incomplete {
             desired
@@ -473,7 +469,11 @@ fn assign_append_sort_orders(
                     .cmp(&inserts[b].image_set_image_id)
             })
         });
-        let mut next = max_by_set.get(&set_id).copied().unwrap_or(-1).saturating_add(1);
+        let mut next = max_by_set
+            .get(&set_id)
+            .copied()
+            .unwrap_or(-1)
+            .saturating_add(1);
         for index in indexes {
             inserts[index].sort_order = next;
             next = next.saturating_add(1);

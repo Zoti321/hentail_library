@@ -4,20 +4,20 @@ use std::collections::{HashMap, HashSet};
 
 use sea_orm::{ConnectionTrait, DatabaseConnection, Statement};
 
+use crate::comic::now_ms;
 use crate::db::{connection, map_db_err};
 use crate::error::HentaiError;
 use crate::library::{find_library_by_id, is_image_set_catalog, list_libraries, LibraryDto};
 use crate::library_write::with_library_write;
 use crate::path_migration::ComicMigrationPair;
 use crate::resource::{local_access, normalize_roots, WebDavResourceAccess};
-use crate::comic::now_ms;
 
 use super::dto::SyncScanMode;
 use super::fingerprint;
 use super::handle::{create_sync_handle, SyncHandle};
 use super::plan::{
     build_scan_replace_plan_with_analysis, dedupe_scanned, load_existing_comics_map,
-    ContentDigestMigrationAnalysis, DigestMigrationBucket, ComicScanReplacePlan,
+    ComicScanReplacePlan, ContentDigestMigrationAnalysis, DigestMigrationBucket,
 };
 use super::remote::{scan_remote_lightweight, RemoteScanOutcome};
 use super::scanner::{scan_roots_excluding, ScanContext, ScanItem};
@@ -85,21 +85,14 @@ async fn preview_library_sync_plan_locked(
         return Err(HentaiError::validation("仅漫画库支持同步候选计划"));
     }
     let handle = create_sync_handle();
-    let scan_items = scan_comic_library_items(&db, &library, SyncScanMode::Incremental, &handle, None).await?;
+    let scan_items =
+        scan_comic_library_items(&db, &library, SyncScanMode::Incremental, &handle, None).await?;
     let (plan, analysis) =
         build_scan_replace_plan_with_analysis(&db, scan_items.clone(), library_id).await?;
     let unique = dedupe_scanned(scan_items);
     sync_ambiguous_candidate_rows(&db, library_id, &analysis.ambiguous_buckets).await?;
     let existing_by_id = load_existing_comics_map(&db).await?;
-    build_candidate_plan_dto(
-        library_id,
-        &plan,
-        &analysis,
-        &unique,
-        &existing_by_id,
-        &db,
-    )
-    .await
+    build_candidate_plan_dto(library_id, &plan, &analysis, &unique, &existing_by_id, &db).await
 }
 
 /// Mark an ambiguous path-migration candidate as confirmed (perfect matching).
@@ -208,7 +201,8 @@ pub(crate) async fn scan_comic_library_items(
         let password = password
             .filter(|p| !p.is_empty())
             .ok_or_else(|| HentaiError::validation("远程库需要凭证"))?;
-        let access = WebDavResourceAccess::connect(&library.root_path, &library.username, password)?;
+        let access =
+            WebDavResourceAccess::connect(&library.root_path, &library.username, password)?;
         let existing_by_id = load_existing_comics_map(db).await?;
         let thumbnail_stats = super::plan::load_thumbnail_stats(db).await?;
         let ctx = ScanContext {
@@ -307,18 +301,12 @@ async fn sync_ambiguous_candidate_rows(
                         db.get_database_backend(),
                         "SELECT status FROM path_migration_candidates
                          WHERE library_id = ? AND from_comic_id = ? AND to_comic_id = ?",
-                        [
-                            library_id.into(),
-                            from.clone().into(),
-                            to.clone().into(),
-                        ],
+                        [library_id.into(), from.clone().into(), to.clone().into()],
                     ))
                     .await
                     .map_err(|e| map_db_err(&e))?;
                 if let Some(row) = existing {
-                    let status: String = row
-                        .try_get("", "status")
-                        .map_err(|e| map_db_err(&e))?;
+                    let status: String = row.try_get("", "status").map_err(|e| map_db_err(&e))?;
                     if status != "pending" {
                         continue;
                     }
@@ -372,9 +360,7 @@ async fn sync_ambiguous_candidate_rows(
         let from: String = row
             .try_get("", "from_comic_id")
             .map_err(|e| map_db_err(&e))?;
-        let to: String = row
-            .try_get("", "to_comic_id")
-            .map_err(|e| map_db_err(&e))?;
+        let to: String = row.try_get("", "to_comic_id").map_err(|e| map_db_err(&e))?;
         if !current_pairs.contains(&(from.clone(), to.clone())) {
             db.execute(Statement::from_sql_and_values(
                 db.get_database_backend(),
@@ -438,8 +424,7 @@ async fn build_candidate_plan_dto(
         .iter()
         .filter(|row| {
             plan.migrations.iter().any(|m| {
-                m.from_comic_id == row.from_comic_id
-                    && m.scanned.comic.comic_id == row.to_comic_id
+                m.from_comic_id == row.from_comic_id && m.scanned.comic.comic_id == row.to_comic_id
             })
         })
         .filter_map(|row| {
@@ -456,8 +441,12 @@ async fn build_candidate_plan_dto(
         .collect();
 
     let status_by_pair = load_candidate_status_map(db, library_id).await?;
-    let ambiguous_migrations =
-        ambiguous_plan_dtos(&analysis.ambiguous_buckets, &status_by_pair, unique, existing_by_id);
+    let ambiguous_migrations = ambiguous_plan_dtos(
+        &analysis.ambiguous_buckets,
+        &status_by_pair,
+        unique,
+        existing_by_id,
+    );
 
     Ok(LibrarySyncCandidatePlanDto {
         library_id: library_id.to_string(),
@@ -565,9 +554,7 @@ async fn load_candidate_rows(
             from_comic_id: row
                 .try_get("", "from_comic_id")
                 .map_err(|e| map_db_err(&e))?,
-            to_comic_id: row
-                .try_get("", "to_comic_id")
-                .map_err(|e| map_db_err(&e))?,
+            to_comic_id: row.try_get("", "to_comic_id").map_err(|e| map_db_err(&e))?,
             status: row.try_get("", "status").map_err(|e| map_db_err(&e))?,
         })
     })

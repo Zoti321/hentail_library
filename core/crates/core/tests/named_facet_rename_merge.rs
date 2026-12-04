@@ -82,7 +82,8 @@ fn rename_onto_existing_name_merges_without_duplicate_junctions() {
             let c2 = db
                 .query_all(Statement::from_string(
                     sea_orm::DatabaseBackend::Sqlite,
-                    "SELECT tag_name FROM comic_tags WHERE comic_id = 'c2' ORDER BY tag_name".to_string(),
+                    "SELECT tag_name FROM comic_tags WHERE comic_id = 'c2' ORDER BY tag_name"
+                        .to_string(),
                 ))
                 .await
                 .unwrap();
@@ -103,12 +104,16 @@ fn merge_named_facet_still_rejects_missing_or_same() {
             add_named_facet_name(JunctionNamedFacet::Parody, "Only")
                 .await
                 .unwrap();
-            assert!(merge_named_facet_name(JunctionNamedFacet::Parody, "Missing", "Only")
-                .await
-                .is_err());
-            assert!(merge_named_facet_name(JunctionNamedFacet::Parody, "Only", "Only")
-                .await
-                .is_err());
+            assert!(
+                merge_named_facet_name(JunctionNamedFacet::Parody, "Missing", "Only")
+                    .await
+                    .is_err()
+            );
+            assert!(
+                merge_named_facet_name(JunctionNamedFacet::Parody, "Only", "Only")
+                    .await
+                    .is_err()
+            );
         });
     });
 }
@@ -122,14 +127,10 @@ fn unreachable_remote_root_update_saves_without_requiring_migration() {
             init_db_at_path(temp.path().join("remote_root.sqlite"))
                 .await
                 .unwrap();
-            let library = hentai_core::create_remote_library(
-                "https://127.0.0.1:9/dav/old",
-                "u",
-                false,
-                None,
-            )
-            .await
-            .unwrap();
+            let library =
+                hentai_core::create_remote_library("https://127.0.0.1:9/dav/old", "u", false, None)
+                    .await
+                    .unwrap();
             let updated = update_remote_library(
                 &library.library_id,
                 "https://127.0.0.1:9/dav/new",

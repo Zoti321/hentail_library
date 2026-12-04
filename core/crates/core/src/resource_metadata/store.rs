@@ -212,8 +212,12 @@ pub async fn status_for_comic(comic_id: &str) -> Result<Option<WritebackStatus>,
             comic_id: row.try_get("", "comic_id").map_err(|e| map_db_err(&e))?,
             state: row.try_get("", "state").map_err(|e| map_db_err(&e))?,
             revision: row.try_get("", "revision").map_err(|e| map_db_err(&e))?,
-            applied_revision: row.try_get("", "applied_revision").map_err(|e| map_db_err(&e))?,
-            last_success_at: row.try_get("", "last_success_at").map_err(|e| map_db_err(&e))?,
+            applied_revision: row
+                .try_get("", "applied_revision")
+                .map_err(|e| map_db_err(&e))?,
+            last_success_at: row
+                .try_get("", "last_success_at")
+                .map_err(|e| map_db_err(&e))?,
             error: row.try_get("", "error").map_err(|e| map_db_err(&e))?,
         })
     })

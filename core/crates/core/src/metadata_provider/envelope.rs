@@ -12,7 +12,9 @@ pub fn parse_metadata_provider_envelope(bytes: &[u8]) -> Result<MetadataSnapshot
         .map_err(|_| HentaiError::validation("Metadata Provider envelope is not valid UTF-8"))?;
     let trimmed = text.trim_start();
     if trimmed.is_empty() {
-        return Err(HentaiError::validation("Metadata Provider envelope is empty"));
+        return Err(HentaiError::validation(
+            "Metadata Provider envelope is empty",
+        ));
     }
     if trimmed.starts_with('<') {
         return read_comic_info(trimmed);
@@ -26,9 +28,8 @@ pub fn parse_metadata_provider_envelope(bytes: &[u8]) -> Result<MetadataSnapshot
 }
 
 fn snapshot_from_extension_json(raw: &str) -> Result<MetadataSnapshot, HentaiError> {
-    let value: serde_json::Value = serde_json::from_str(raw).map_err(|_| {
-        HentaiError::validation("Malformed Metadata Provider extension envelope")
-    })?;
+    let value: serde_json::Value = serde_json::from_str(raw)
+        .map_err(|_| HentaiError::validation("Malformed Metadata Provider extension envelope"))?;
     let version = value
         .get("version")
         .and_then(serde_json::Value::as_u64)

@@ -97,10 +97,7 @@ pub async fn set_author_image(
 }
 
 /// Clear one Author image slot (thumbnail row + HD file).
-pub async fn clear_author_image(
-    author_id: i64,
-    slot: AuthorImageSlot,
-) -> Result<(), HentaiError> {
+pub async fn clear_author_image(author_id: i64, slot: AuthorImageSlot) -> Result<(), HentaiError> {
     with_library_write(|| async move {
         let db = connection()?;
         ensure_author_exists(&db, author_id).await?;
@@ -192,13 +189,10 @@ fn prepare_author_image(
     match format {
         Some(ImageFormat::Jpeg | ImageFormat::Png | ImageFormat::WebP) => {}
         _ => {
-            return Err(HentaiError::validation(
-                "作者图片仅支持 JPEG、PNG 或 WebP",
-            ));
+            return Err(HentaiError::validation("作者图片仅支持 JPEG、PNG 或 WebP"));
         }
     }
-    let img = image::load_from_memory(bytes)
-        .map_err(|e| HentaiError::validation(e.to_string()))?;
+    let img = image::load_from_memory(bytes).map_err(|e| HentaiError::validation(e.to_string()))?;
     let cropped = crop_for_slot(&img, slot);
     let mut png = Vec::new();
     cropped
@@ -345,8 +339,7 @@ mod tests {
     #[test]
     fn background_thumbnail_long_edge_is_larger_than_catalog_default() {
         let src = png_bytes(1600, 800);
-        let prepared =
-            prepare_author_image(&src, AuthorImageSlot::Background).expect("prepare");
+        let prepared = prepare_author_image(&src, AuthorImageSlot::Background).expect("prepare");
         let thumb = image::load_from_memory(&prepared.thumbnail).expect("thumb");
         let (w, h) = thumb.dimensions();
         assert!(w.max(h) > 512, "got {w}x{h}");

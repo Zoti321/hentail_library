@@ -67,7 +67,9 @@ pub(crate) async fn load_fingerprints(
                 row.try_get("", "comic_id").map_err(|e| map_db_err(&e))?,
                 ResourceFingerprint {
                     digest: row.try_get("", "digest").map_err(|e| map_db_err(&e))?,
-                    resource_type: row.try_get("", "resource_type").map_err(|e| map_db_err(&e))?,
+                    resource_type: row
+                        .try_get("", "resource_type")
+                        .map_err(|e| map_db_err(&e))?,
                     modified_ms: row.try_get("", "modified_ms").map_err(|e| map_db_err(&e))?,
                     size: row.try_get("", "size").map_err(|e| map_db_err(&e))?,
                 },
@@ -108,7 +110,10 @@ fn verify_with(
     baseline: Option<&ResourceFingerprint>,
     mode: ResourceVerificationMode,
 ) -> Result<ResourceVerificationResult, HentaiError> {
-    use ResourceVerificationStatus::{Missing, ObservationChanged, BaselineUnavailable, Indeterminate, NotDetected, ContentMatches, ContentChanged};
+    use ResourceVerificationStatus::{
+        BaselineUnavailable, ContentChanged, ContentMatches, Indeterminate, Missing, NotDetected,
+        ObservationChanged,
+    };
     let Some(stat) = access.stat(path)? else {
         return Ok(ResourceVerificationResult {
             status: Missing,

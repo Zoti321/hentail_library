@@ -195,7 +195,10 @@ fn path_bound_parse_uses_adapter_local_paths_and_source_stats() {
         assert_eq!(parsed.path, location);
         assert_eq!(parsed.title, "Original title");
         assert_eq!(parsed.page_count, fixture.pages);
-        assert_eq!(parsed.resource_size, hentai_core::util::u64_to_i64(stat.size));
+        assert_eq!(
+            parsed.resource_size,
+            hentai_core::util::u64_to_i64(stat.size)
+        );
     }
 }
 

@@ -17,8 +17,7 @@ use sea_orm::{ConnectionTrait, Statement};
 use tempfile::TempDir;
 
 fn png_bytes(width: u32, height: u32, color: [u8; 3]) -> Vec<u8> {
-    let img: ImageBuffer<Rgb<u8>, Vec<u8>> =
-        ImageBuffer::from_pixel(width, height, Rgb(color));
+    let img: ImageBuffer<Rgb<u8>, Vec<u8>> = ImageBuffer::from_pixel(width, height, Rgb(color));
     let mut out = Vec::new();
     img.write_to(&mut Cursor::new(&mut out), ImageFormat::Png)
         .expect("encode png");

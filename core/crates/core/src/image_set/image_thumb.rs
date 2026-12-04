@@ -150,11 +150,7 @@ async fn carrier_fingerprint(
         .ok_or_else(|| HentaiError::validation(format!("图集库不存在: {library_id}")))?;
     let carrier = resolve_carrier_path(&library.root_path, &image.carrier_relative_path)?;
     let resource_type = carrier_resource_type(&image.carrier_kind);
-    read_source_stat_with(
-        local_access(),
-        &carrier.to_string_lossy(),
-        resource_type,
-    )
+    read_source_stat_with(local_access(), &carrier.to_string_lossy(), resource_type)
 }
 
 fn carrier_resource_type(carrier_kind: &str) -> &'static str {
@@ -213,9 +209,7 @@ pub async fn rekey_image_set_image_thumbs<C: sea_orm::ConnectionTrait>(
 }
 
 #[allow(dead_code)]
-pub async fn invalidate_image_set_image_thumb(
-    image_set_image_id: &str,
-) -> Result<(), HentaiError> {
+pub async fn invalidate_image_set_image_thumb(image_set_image_id: &str) -> Result<(), HentaiError> {
     let db = connection()?;
     ImageSetImageThumbnails::delete_by_id(image_set_image_id)
         .exec(&db)

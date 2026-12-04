@@ -7,9 +7,7 @@ use super::types::{MediaObservationAccessibility, ObservationUpsert};
 
 pub(crate) async fn upsert_single(row: &ObservationUpsert) -> Result<(), HentaiError> {
     let db = connection()?;
-    let last_error = row
-        .last_error_code
-        .map(|code| format!("{code:?}"));
+    let last_error = row.last_error_code.map(|code| format!("{code:?}"));
     txn_execute_upsert(&db, row, last_error).await
 }
 
@@ -36,9 +34,7 @@ pub(crate) async fn replace_library_observations(
 }
 
 async fn upsert_one(db: &impl ConnectionTrait, row: &ObservationUpsert) -> Result<(), HentaiError> {
-    let last_error = row
-        .last_error_code
-        .map(|code| format!("{code:?}"));
+    let last_error = row.last_error_code.map(|code| format!("{code:?}"));
     txn_execute_upsert(db, row, last_error).await
 }
 

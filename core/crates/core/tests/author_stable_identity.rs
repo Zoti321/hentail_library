@@ -184,10 +184,13 @@ fn identity_rename_targets_the_original_author_after_its_old_name_is_reused() {
             assert_eq!(links.len(), 1);
             assert_eq!(links[0].id, link.id);
             assert_eq!(links[0].url, "https://example.com/alice");
-            assert_eq!(list_author_links(replacement.id)
-                .await
-                .expect("replacement links")
-                .len(), 0);
+            assert_eq!(
+                list_author_links(replacement.id)
+                    .await
+                    .expect("replacement links")
+                    .len(),
+                0
+            );
             let comic = hentai_core::find_comic_by_id("identity-comic")
                 .await
                 .expect("comic")
@@ -261,9 +264,13 @@ fn rename_keeps_links_delete_cascades_and_filter_uses_id() {
                 .await
                 .expect("attach");
             let id = author_id_named(&db, "Alice").await;
-            add_author_link(id, AuthorLinkPlatform::Pixiv, "https://www.pixiv.net/users/1")
-                .await
-                .expect("link");
+            add_author_link(
+                id,
+                AuthorLinkPlatform::Pixiv,
+                "https://www.pixiv.net/users/1",
+            )
+            .await
+            .expect("link");
 
             rename_author("Alice", "Alicia").await.expect("rename");
             let links = list_author_links(id).await.expect("links");
@@ -447,9 +454,13 @@ fn author_link_crud_validates_url() {
             .await
             .expect("ok");
             assert_eq!(link.url, "https://www.patreon.com/c/creator");
-            update_author_link(link.id, AuthorLinkPlatform::Fanbox, "https://maker.fanbox.cc/")
-                .await
-                .expect("update");
+            update_author_link(
+                link.id,
+                AuthorLinkPlatform::Fanbox,
+                "https://maker.fanbox.cc/",
+            )
+            .await
+            .expect("update");
             let rejected = add_author_link(
                 created.id,
                 AuthorLinkPlatform::Pixiv,
@@ -463,10 +474,7 @@ fn author_link_crud_validates_url() {
             delete_author_link(created.id, link.id)
                 .await
                 .expect("delete");
-            assert_eq!(
-                list_author_links(created.id).await.expect("list").len(),
-                0
-            );
+            assert_eq!(list_author_links(created.id).await.expect("list").len(), 0);
             let missing = delete_author_link(created.id, link.id).await;
             assert!(missing.is_err());
             let other = add_author("OtherOwner").await.expect("other");
@@ -719,8 +727,8 @@ fn apply_author_detail_edit_rolls_back_on_failure_without_notify() {
             assert_eq!(detail.identity.name, "Rollback");
             assert_eq!(detail.links.len(), 1);
             assert_eq!(detail.links[0].id, link.id);
-            let _guard = hentai_core::try_acquire_library_write_lock()
-                .expect("failure releases lock");
+            let _guard =
+                hentai_core::try_acquire_library_write_lock().expect("failure releases lock");
         });
     });
 }

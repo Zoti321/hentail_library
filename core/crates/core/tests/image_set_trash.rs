@@ -4,14 +4,15 @@
 
 mod common;
 
-use std::fs;
 use hentai_core::{
-    count_trashed_image_sets, create_image_set_local_library, create_sync_handle, fetch_image_sets_page,
-    init_db_at_path, is_image_set_trashed, list_image_sets, open_image_set_reader,
-    purge_image_sets, restore_image_sets, sync_library, trash_image_sets, HentaiErrorCode, ImageSetFilterDto, ImageSetGroupingDto,
-    ImageSetSortOptionDto, PageRequestDto, SyncScanMode,
+    count_trashed_image_sets, create_image_set_local_library, create_sync_handle,
+    fetch_image_sets_page, init_db_at_path, is_image_set_trashed, list_image_sets,
+    open_image_set_reader, purge_image_sets, restore_image_sets, sync_library, trash_image_sets,
+    HentaiErrorCode, ImageSetFilterDto, ImageSetGroupingDto, ImageSetSortOptionDto, PageRequestDto,
+    SyncScanMode,
 };
 use sea_orm::{ConnectionTrait, Statement};
+use std::fs;
 use tempfile::TempDir;
 
 struct Fixture {
@@ -144,12 +145,10 @@ fn trash_hides_from_list_and_trashed_page_lists_it() {
             .block_on(count_trashed_image_sets())
             .expect("count");
         assert_eq!(counts.total, 1);
-        assert!(
-            fixture
-                .runtime
-                .block_on(is_image_set_trashed(&album_id))
-                .expect("is trashed")
-        );
+        assert!(fixture
+            .runtime
+            .block_on(is_image_set_trashed(&album_id))
+            .expect("is trashed"));
     });
 }
 
@@ -170,12 +169,10 @@ fn restore_returns_set_to_catalog() {
             .expect("restore");
 
         assert!(fixture.catalog_paths().contains(&"album".to_string()));
-        assert!(
-            !fixture
-                .runtime
-                .block_on(is_image_set_trashed(&album_id))
-                .expect("is trashed")
-        );
+        assert!(!fixture
+            .runtime
+            .block_on(is_image_set_trashed(&album_id))
+            .expect("is trashed"));
     });
 }
 
@@ -195,12 +192,10 @@ fn sync_does_not_resurrect_trashed_set() {
         fixture.sync();
 
         assert!(!fixture.catalog_paths().contains(&"album".to_string()));
-        assert!(
-            fixture
-                .runtime
-                .block_on(is_image_set_trashed(&album_id))
-                .expect("still trashed")
-        );
+        assert!(fixture
+            .runtime
+            .block_on(is_image_set_trashed(&album_id))
+            .expect("still trashed"));
         assert!(fixture.try_set_id("album").is_some());
     });
 }
@@ -266,11 +261,7 @@ fn reader_rejects_trashed_set() {
 
         let err = fixture
             .runtime
-            .block_on(open_image_set_reader(
-                &fixture.library_id,
-                &album_id,
-                0,
-            ))
+            .block_on(open_image_set_reader(&fixture.library_id, &album_id, 0))
             .expect_err("reader blocked");
         assert_eq!(err.code, HentaiErrorCode::Validation);
     });

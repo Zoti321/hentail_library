@@ -58,9 +58,7 @@ async fn table_exists<C: ConnectionTrait>(conn: &C, table: &str) -> Result<bool,
     let row = conn
         .query_one(Statement::from_string(
             sea_orm::DatabaseBackend::Sqlite,
-            format!(
-                "SELECT 1 FROM sqlite_master WHERE type='table' AND name='{table}' LIMIT 1"
-            ),
+            format!("SELECT 1 FROM sqlite_master WHERE type='table' AND name='{table}' LIMIT 1"),
         ))
         .await?;
     Ok(row.is_some())

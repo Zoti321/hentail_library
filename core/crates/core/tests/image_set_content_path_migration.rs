@@ -10,7 +10,8 @@ use std::path::Path;
 use hentai_core::{
     connection, create_image_set_local_library, create_sync_handle, get_image_set_facets,
     image_set::ids::{image_set_id, image_set_image_id},
-    init_db_at_path, is_image_set_trashed, list_artworks, list_image_sets, set_image_set_meta_locks, sync_library, trash_image_sets, update_artwork_facets,
+    init_db_at_path, is_image_set_trashed, list_artworks, list_image_sets,
+    set_image_set_meta_locks, sync_library, trash_image_sets, update_artwork_facets,
     update_image_set_user_meta, SetImageSetMetaLocksDto, SyncScanMode, UpdateArtworkFacetsDto,
     UpdateImageSetUserMetaDto,
 };
@@ -124,13 +125,11 @@ fn rename_folder_preserves_user_meta_facets_and_artworks() {
         let new_id = fx.id_for_rel(new_rel);
         assert_ne!(old_id, new_id);
         fx.runtime.block_on(async {
-            assert!(
-                list_image_sets(&fx.library_id)
-                    .await
-                    .expect("sets")
-                    .iter()
-                    .all(|s| s.image_set_id != old_id)
-            );
+            assert!(list_image_sets(&fx.library_id)
+                .await
+                .expect("sets")
+                .iter()
+                .all(|s| s.image_set_id != old_id));
             let set = list_image_sets(&fx.library_id)
                 .await
                 .expect("sets")
@@ -144,8 +143,7 @@ fn rename_folder_preserves_user_meta_facets_and_artworks() {
             let artworks = list_artworks(&fx.library_id, &new_id)
                 .await
                 .expect("artworks");
-            let new_first_id =
-                image_set_image_id(&fx.library_id, &format!("{new_rel}/01.jpg"), "");
+            let new_first_id = image_set_image_id(&fx.library_id, &format!("{new_rel}/01.jpg"), "");
             assert_eq!(
                 artworks
                     .iter()

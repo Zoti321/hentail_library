@@ -193,7 +193,10 @@ fn artwork_facets_write_through_set_cache_and_attachment_count() {
             .block_on(get_artwork_facets(&fixture.library_id, &artwork_id))
             .expect("artwork");
         assert_eq!(artwork_facets.tags, names(&["tag1", "tag2"]));
-        assert_eq!(fixture.facets(&fixture.id("album2")), ImageSetFacetsDto::default());
+        assert_eq!(
+            fixture.facets(&fixture.id("album2")),
+            ImageSetFacetsDto::default()
+        );
 
         let form = fixture
             .runtime
@@ -370,9 +373,7 @@ fn dictionary_rename_and_merge_carry_artwork_and_set_cache_bindings() {
 fn unknown_image_set_is_rejected() {
     common::with_global_db(|| {
         let fixture = Fixture::new("facets_unknown.sqlite");
-        assert!(fixture
-            .write_authors("missing", names(&["作者A"]))
-            .is_err());
+        assert!(fixture.write_authors("missing", names(&["作者A"])).is_err());
         assert!(fixture
             .runtime
             .block_on(get_image_set_facets("missing"))

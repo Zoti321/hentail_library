@@ -52,26 +52,13 @@ pub(crate) async fn sync_image_set_library(
         return Ok(None);
     };
     emit(progress(SyncLibraryPhaseDto::Scanning, 0, None));
-    let Some(digest_by_rel) = prepare_image_set_content_fingerprints(
-        db,
-        library_id,
-        root,
-        &obs.sets,
-        handle,
-    )
-    .await?
+    let Some(digest_by_rel) =
+        prepare_image_set_content_fingerprints(db, library_id, root, &obs.sets, handle).await?
     else {
         return Ok(None);
     };
     let stored = load_set_fingerprints(db, library_id).await?;
-    let mut plan = plan_image_set_sync(
-        library_id,
-        &obs,
-        &prior,
-        now_ms(),
-        &digest_by_rel,
-        &stored,
-    );
+    let mut plan = plan_image_set_sync(library_id, &obs, &prior, now_ms(), &digest_by_rel, &stored);
     enrich_insert_dimensions(root, &mut plan.images_insert);
     emit(progress(SyncLibraryPhaseDto::WritingDb, 0, None));
 
@@ -98,8 +85,11 @@ pub(crate) async fn sync_image_set_library(
     let cover_targets = super::cover::list_image_set_cover_targets(library_id).await?;
     let image_thumb_targets =
         super::image_thumb::list_image_set_image_thumb_targets(library_id).await?;
-    let thumbnail_total =
-        crate::util::usize_to_i32(cover_targets.len().saturating_add(image_thumb_targets.len()));
+    let thumbnail_total = crate::util::usize_to_i32(
+        cover_targets
+            .len()
+            .saturating_add(image_thumb_targets.len()),
+    );
     if !cover_targets.is_empty() {
         let jobs = cover_targets
             .into_iter()

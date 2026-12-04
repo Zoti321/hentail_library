@@ -63,7 +63,10 @@ fn collection_crud_and_ordered_membership_within_one_library() {
 
             let listed = list_comic_collections(&library.library_id).await.unwrap();
             assert_eq!(listed.len(), 1);
-            assert_eq!(listed[0].member_comic_ids, vec![one_id.clone(), two_id.clone()]);
+            assert_eq!(
+                listed[0].member_comic_ids,
+                vec![one_id.clone(), two_id.clone()]
+            );
 
             reorder_comic_collection_members(
                 &library.library_id,
@@ -75,7 +78,10 @@ fn collection_crud_and_ordered_membership_within_one_library() {
             let reordered = get_comic_collection(&library.library_id, &created.collection_id)
                 .await
                 .unwrap();
-            assert_eq!(reordered.member_comic_ids, vec![two_id.clone(), one_id.clone()]);
+            assert_eq!(
+                reordered.member_comic_ids,
+                vec![two_id.clone(), one_id.clone()]
+            );
 
             remove_comic_collection_members(
                 &library.library_id,
@@ -115,7 +121,9 @@ fn sync_folder_layout_change_keeps_membership_when_comic_identity_stable() {
         write_cbz(&comic_path);
         let runtime = tokio::runtime::Runtime::new().unwrap();
         runtime.block_on(async {
-            init_db_at_path(temp.join("sync_keep.sqlite")).await.unwrap();
+            init_db_at_path(temp.join("sync_keep.sqlite"))
+                .await
+                .unwrap();
             let library = create_local_library(&root.to_string_lossy(), None)
                 .await
                 .unwrap();
@@ -172,9 +180,10 @@ fn image_set_library_rejects_comic_collections() {
         let runtime = tokio::runtime::Runtime::new().unwrap();
         runtime.block_on(async {
             init_db_at_path(temp.join("gallery.sqlite")).await.unwrap();
-            let library = hentai_core::create_image_set_local_library(&root.to_string_lossy(), None)
-                .await
-                .unwrap();
+            let library =
+                hentai_core::create_image_set_local_library(&root.to_string_lossy(), None)
+                    .await
+                    .unwrap();
             assert!(create_comic_collection(&library.library_id, "Nope")
                 .await
                 .is_err());

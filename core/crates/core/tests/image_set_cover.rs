@@ -7,8 +7,8 @@ use std::path::{Path, PathBuf};
 
 use hentai_core::{
     create_image_set_local_library, create_sync_handle, find_image_set_cover, init_db_at_path,
-    invalidate_image_set_cover, list_image_set_images, list_image_sets,
-    store_image_set_cover, sync_library, SyncScanMode,
+    invalidate_image_set_cover, list_image_set_images, list_image_sets, store_image_set_cover,
+    sync_library, SyncScanMode,
 };
 use image::{ImageBuffer, Rgb};
 use tempfile::TempDir;
@@ -103,7 +103,10 @@ fn store_cover_from_first_image_in_user_order() {
             .runtime
             .block_on(list_image_set_images(&fixture.library_id, &set_id))
             .expect("images");
-        assert_eq!(found.source_image_set_image_id, images[0].image_set_image_id);
+        assert_eq!(
+            found.source_image_set_image_id,
+            images[0].image_set_image_id
+        );
     });
 }
 

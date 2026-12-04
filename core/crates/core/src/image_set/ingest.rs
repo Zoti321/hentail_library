@@ -14,8 +14,7 @@ use sha2::{Digest, Sha256};
 
 use crate::db::{connection, map_db_err};
 use crate::entity::{
-    artwork_pages, image_set_images, image_set_ingest_sessions, image_sets,
-    unclassified_resources,
+    artwork_pages, image_set_images, image_set_ingest_sessions, image_sets, unclassified_resources,
 };
 use crate::error::HentaiError;
 use crate::formats::{
@@ -70,7 +69,9 @@ pub async fn start_image_set_ingest(
     with_library_write(|| async {
         let db = connection()?;
         let txn = db.begin().await.map_err(|e| map_db_err(&e))?;
-        if let Some(existing) = find_session_by_source(&txn, library_id, source_relative_path).await? {
+        if let Some(existing) =
+            find_session_by_source(&txn, library_id, source_relative_path).await?
+        {
             if target_image_set_id.is_some_and(|id| id != existing.target_image_set_id) {
                 return Err(HentaiError::validation(
                     "该压缩包已绑定其他目标图集，请先完成或重开原会话".to_string(),
@@ -81,9 +82,9 @@ pub async fn start_image_set_ingest(
         let source = require_unclassified_archive(&txn, library_id, source_relative_path).await?;
         let target = match target_image_set_id {
             Some(id) => id.to_string(),
-            None => source.image_set_id.ok_or_else(|| {
-                HentaiError::validation("库根压缩包须指定目标图集".to_string())
-            })?,
+            None => source
+                .image_set_id
+                .ok_or_else(|| HentaiError::validation("库根压缩包须指定目标图集".to_string()))?,
         };
         require_writable_target(&txn, library_id, &target).await?;
         let now = millis_now();
@@ -116,11 +117,14 @@ pub async fn run_image_set_ingest(
         let txn = db.begin().await.map_err(|e| map_db_err(&e))?;
         let session = require_session(&txn, library_id, session_id).await?;
         if session.state != "in_progress" {
-            return Err(HentaiError::validation("仅进行中的会话可执行 ingest".to_string()));
+            return Err(HentaiError::validation(
+                "仅进行中的会话可执行 ingest".to_string(),
+            ));
         }
         let lib = require_mutation_library(&txn, library_id).await?;
         let set = require_writable_target(&txn, library_id, &session.target_image_set_id).await?;
-        let source = require_unclassified_archive(&txn, library_id, &session.source_relative_path).await?;
+        let source =
+            require_unclassified_archive(&txn, library_id, &session.source_relative_path).await?;
         let archive = resolve_under_root(&lib.root_path, &session.source_relative_path)?;
         let members = list_archive_members(&source.kind, &archive)?;
 
@@ -137,7 +141,13 @@ pub async fn run_image_set_ingest(
             let id = image_set_image_id(library_id, &carrier, "");
             pending.insert(
                 member,
-                PendingImage { line: lines.len(), name: name.clone(), carrier, dest, id: id.clone() },
+                PendingImage {
+                    line: lines.len(),
+                    name: name.clone(),
+                    carrier,
+                    dest,
+                    id: id.clone(),
+                },
             );
             lines.push(line(&name, "", Some(id)));
         }
@@ -191,8 +201,16 @@ pub async fn run_image_set_ingest(
             }
         }
         for p in to_insert {
-            insert_extracted_image(&txn, library_id, &set.image_set_id, &p.carrier, &p.name, &p.dest, &p.id)
-                .await?;
+            insert_extracted_image(
+                &txn,
+                library_id,
+                &set.image_set_id,
+                &p.carrier,
+                &p.name,
+                &p.dest,
+                &p.id,
+            )
+            .await?;
         }
 
         super::auto_catalog_unowned_images(&txn, library_id).await?;
@@ -245,7 +263,9 @@ pub async fn complete_image_set_ingest(
 ) -> Result<ImageSetIngestSessionDto, HentaiError> {
     update_session(library_id, session_id, |row| {
         if row.state != "in_progress" {
-            return Err(HentaiError::validation("仅进行中的会话可标记完成".to_string()));
+            return Err(HentaiError::validation(
+                "仅进行中的会话可标记完成".to_string(),
+            ));
         }
         row.state = "completed".to_string();
         Ok(())
@@ -264,13 +284,17 @@ pub async fn reopen_image_set_ingest(
         let lib = require_library(&txn, library_id).await?;
         let mut row = require_session(&txn, library_id, session_id).await?;
         if row.source_retired {
-            return Err(HentaiError::validation("源压缩包已退役，无法重开".to_string()));
+            return Err(HentaiError::validation(
+                "源压缩包已退役，无法重开".to_string(),
+            ));
         }
         if row.state != "completed" {
             return Err(HentaiError::validation("仅已完成的会话可重开".to_string()));
         }
         if !resolve_under_root(&lib.root_path, &row.source_relative_path)?.is_file() {
-            return Err(HentaiError::validation("源压缩包已不存在，无法重开".to_string()));
+            return Err(HentaiError::validation(
+                "源压缩包已不存在，无法重开".to_string(),
+            ));
         }
         row.state = "in_progress".to_string();
         let saved = touch_session(&txn, row).await?;
@@ -288,7 +312,9 @@ pub async fn retire_image_set_ingest_source(
     confirm: bool,
 ) -> Result<ImageSetIngestSessionDto, HentaiError> {
     if !confirm {
-        return Err(HentaiError::validation("删除源压缩包须明确确认".to_string()));
+        return Err(HentaiError::validation(
+            "删除源压缩包须明确确认".to_string(),
+        ));
     }
     with_library_write(|| async {
         let db = connection()?;
@@ -296,13 +322,19 @@ pub async fn retire_image_set_ingest_source(
         let lib = require_mutation_library(&txn, library_id).await?;
         let mut row = require_session(&txn, library_id, session_id).await?;
         if row.state != "completed" {
-            return Err(HentaiError::validation("仅已完成的会话可删除源压缩包".to_string()));
+            return Err(HentaiError::validation(
+                "仅已完成的会话可删除源压缩包".to_string(),
+            ));
         }
         if row.source_retired {
             return Ok(session_dto(row));
         }
         let archive = resolve_under_root(&lib.root_path, &row.source_relative_path)?;
-        let unlink = if archive.is_file() { vec![archive] } else { Vec::new() };
+        let unlink = if archive.is_file() {
+            vec![archive]
+        } else {
+            Vec::new()
+        };
         row.source_retired = true;
         let saved = touch_session(&txn, row).await?;
         txn.commit().await.map_err(|e| map_db_err(&e))?;
@@ -356,7 +388,11 @@ fn session_dto(row: image_set_ingest_sessions::Model) -> ImageSetIngestSessionDt
     }
 }
 
-fn line(name: &str, outcome: &str, image_set_image_id: Option<String>) -> ImageSetIngestReportLineDto {
+fn line(
+    name: &str,
+    outcome: &str,
+    image_set_image_id: Option<String>,
+) -> ImageSetIngestReportLineDto {
     ImageSetIngestReportLineDto {
         name: name.to_string(),
         outcome: outcome.to_string(),
@@ -368,7 +404,9 @@ static RUNNING_INGESTS: LazyLock<Mutex<HashMap<String, bool>>> =
     LazyLock::new(|| Mutex::new(HashMap::new()));
 
 fn running_ingests() -> MutexGuard<'static, HashMap<String, bool>> {
-    RUNNING_INGESTS.lock().unwrap_or_else(PoisonError::into_inner)
+    RUNNING_INGESTS
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
 }
 
 fn is_cancelled(session_id: &str) -> bool {
@@ -407,7 +445,8 @@ fn visit_archive_members(
 ) -> Result<(), HentaiError> {
     match kind {
         "zip" => {
-            let file = File::open(archive).map_err(|e| HentaiError::validation(format!("zip 打开失败: {e}")))?;
+            let file = File::open(archive)
+                .map_err(|e| HentaiError::validation(format!("zip 打开失败: {e}")))?;
             let mut zip = zip::ZipArchive::new(file)
                 .map_err(|e| HentaiError::validation(format!("zip 解析失败: {e}")))?;
             for i in 0..zip.len() {
@@ -428,7 +467,9 @@ fn visit_archive_members(
         }
         "rar" => visit_rar_members(archive, wants, visit),
         "sevenz" => visit_sevenz_members(archive, wants, visit),
-        _ => Err(HentaiError::validation("暂不支持该压缩格式 ingest".to_string())),
+        _ => Err(HentaiError::validation(
+            "暂不支持该压缩格式 ingest".to_string(),
+        )),
     }
 }
 
@@ -441,8 +482,9 @@ fn sha256_hex(bytes: &[u8]) -> String {
 }
 
 fn file_digest(path: &Path) -> Result<String, HentaiError> {
-    let bytes = std::fs::read(path)
-        .map_err(|e| HentaiError::validation(format!("读取已存在文件失败: {}: {e}", path.display())))?;
+    let bytes = std::fs::read(path).map_err(|e| {
+        HentaiError::validation(format!("读取已存在文件失败: {}: {e}", path.display()))
+    })?;
     Ok(sha256_hex(&bytes))
 }
 
@@ -562,7 +604,9 @@ async fn require_unclassified_archive<C: ConnectionTrait>(
         .map_err(|e| map_db_err(&e))?
         .ok_or_else(|| HentaiError::validation("仅支持未分类压缩包 ingest".to_string()))?;
     if !matches!(row.kind.as_str(), "zip" | "rar" | "sevenz") {
-        return Err(HentaiError::validation("仅支持未分类压缩包 ingest".to_string()));
+        return Err(HentaiError::validation(
+            "仅支持未分类压缩包 ingest".to_string(),
+        ));
     }
     Ok(row)
 }
@@ -574,7 +618,9 @@ async fn require_writable_target<C: ConnectionTrait>(
 ) -> Result<image_sets::Model, HentaiError> {
     let set = require_set(db, library_id, image_set_id).await?;
     if set.deleted_at.is_some() {
-        return Err(HentaiError::validation("目标图集已移入回收站，请先恢复".to_string()));
+        return Err(HentaiError::validation(
+            "目标图集已移入回收站，请先恢复".to_string(),
+        ));
     }
     Ok(set)
 }
@@ -582,7 +628,8 @@ async fn require_writable_target<C: ConnectionTrait>(
 fn list_archive_members(kind: &str, archive: &Path) -> Result<Vec<String>, HentaiError> {
     match kind {
         "zip" => {
-            let file = File::open(archive).map_err(|e| HentaiError::validation(format!("zip 打开失败: {e}")))?;
+            let file = File::open(archive)
+                .map_err(|e| HentaiError::validation(format!("zip 打开失败: {e}")))?;
             let mut zip = zip::ZipArchive::new(file)
                 .map_err(|e| HentaiError::validation(format!("zip 解析失败: {e}")))?;
             let mut names = Vec::new();
@@ -598,6 +645,8 @@ fn list_archive_members(kind: &str, archive: &Path) -> Result<Vec<String>, Henta
         }
         "rar" => list_rar_member_names(archive),
         "sevenz" => list_sevenz_member_names(archive),
-        _ => Err(HentaiError::validation("暂不支持该压缩格式 ingest".to_string())),
+        _ => Err(HentaiError::validation(
+            "暂不支持该压缩格式 ingest".to_string(),
+        )),
     }
 }

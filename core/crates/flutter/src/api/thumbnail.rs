@@ -7,6 +7,19 @@ use hentai_core::{
 };
 
 use super::init::HentaiErrorDto;
+
+/// Read-only cover preview for resources that have not been imported yet.
+#[flutter_rust_bridge::frb]
+pub async fn preview_sync_cover_frb(
+    library_id: String,
+    comic_id: String,
+    path: String,
+) -> Result<Option<Vec<u8>>, HentaiErrorDto> {
+    hentai_core::thumbnail::preview_sync_cover(&library_id, &comic_id, &path)
+        .await
+        .map_err(HentaiErrorDto::from)
+}
+
 use super::stream_watch::{emit_or_closed, normalize_watch_result};
 
 #[derive(Debug, Clone)]

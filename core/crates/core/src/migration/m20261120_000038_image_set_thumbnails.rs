@@ -40,9 +40,7 @@ async fn table_exists<C: ConnectionTrait>(
     let row = conn
         .query_one(Statement::from_string(
             backend,
-            format!(
-                "SELECT 1 FROM sqlite_master WHERE type='table' AND name='{table}' LIMIT 1"
-            ),
+            format!("SELECT 1 FROM sqlite_master WHERE type='table' AND name='{table}' LIMIT 1"),
         ))
         .await?;
     Ok(row.is_some())

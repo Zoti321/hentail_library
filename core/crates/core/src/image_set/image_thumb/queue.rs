@@ -221,9 +221,7 @@ impl ImageThumbQueue {
             if inner.priorities.contains_key(&key) || inner.in_flight.contains(&key) {
                 continue;
             }
-            inner
-                .priorities
-                .insert(key.clone(), ThumbnailPriority::Low);
+            inner.priorities.insert(key.clone(), ThumbnailPriority::Low);
             inner.low.push_back(key);
         }
         drop(inner);

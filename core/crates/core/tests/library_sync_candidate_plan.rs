@@ -4,6 +4,54 @@ mod common;
 
 use hentai_core::*;
 
+#[test]
+fn sync_cover_preview_does_not_import_or_persist_thumbnail() {
+    common::with_global_db(|| {
+        let root = tempfile::tempdir().unwrap().keep();
+        let library_root = root.join("library");
+        let path = library_root.join("new");
+        std::fs::create_dir_all(&path).unwrap();
+        image::RgbImage::new(32, 48)
+            .save(path.join("page.png"))
+            .unwrap();
+        tokio::runtime::Runtime::new().unwrap().block_on(async {
+            init_db_at_path(&root.join("db.sqlite")).await.unwrap();
+            let library = create_local_library(&library_root.to_string_lossy(), None)
+                .await
+                .unwrap();
+            let path = path.to_string_lossy();
+            let id = hentai_core::resource::comic_id_for_path(&path);
+            let bytes = hentai_core::thumbnail::preview_sync_cover(&library.library_id, &id, &path)
+                .await
+                .unwrap()
+                .unwrap();
+            assert!(!bytes.is_empty());
+            assert!(find_thumbnail_by_comic_id(&id).await.unwrap().is_none());
+            let plan = preview_library_sync_plan(&library.library_id)
+                .await
+                .unwrap();
+            assert_eq!(plan.adds.len(), 1);
+            let missing = hentai_core::thumbnail::preview_sync_cover(
+                &library.library_id,
+                "missing",
+                &library_root.join("missing.cbz").to_string_lossy(),
+            )
+            .await
+            .unwrap();
+            assert!(missing.is_none());
+            let outside = root.join("outside.cbz");
+            common::write_cbz(&outside, 1);
+            assert!(hentai_core::thumbnail::preview_sync_cover(
+                &library.library_id,
+                "outside",
+                &outside.to_string_lossy()
+            )
+            .await
+            .is_err());
+        });
+    });
+}
+
 async fn sync(library_id: &str) {
     sync_library(
         create_sync_handle(),
@@ -132,16 +180,15 @@ fn reject_migration_orphans_and_imports_without_rekey() {
             let nb = library_root.join("nb.cbz");
             std::fs::write(&na, &bytes).unwrap();
             std::fs::write(&nb, &bytes).unwrap();
-            preview_library_sync_plan(&library.library_id).await.unwrap();
+            preview_library_sync_plan(&library.library_id)
+                .await
+                .unwrap();
             let new_a = comic_id_from_path(&na.to_string_lossy());
             reject_path_migration(&library.library_id, &id_a, &new_a)
                 .await
                 .unwrap();
             sync(&library.library_id).await;
-            assert_eq!(
-                find_comic_by_id(&new_a).await.unwrap().unwrap().title,
-                "na"
-            );
+            assert_eq!(find_comic_by_id(&new_a).await.unwrap().unwrap().title, "na");
         });
     });
 }

@@ -11,16 +11,12 @@ impl MigrationTrait for Migration {
         let conn = manager.get_connection();
         let backend = manager.get_database_backend();
         if !has_column(conn, backend, "image_set_images", "width").await? {
-            conn.execute_unprepared(
-                "ALTER TABLE image_set_images ADD COLUMN width INTEGER NULL",
-            )
-            .await?;
+            conn.execute_unprepared("ALTER TABLE image_set_images ADD COLUMN width INTEGER NULL")
+                .await?;
         }
         if !has_column(conn, backend, "image_set_images", "height").await? {
-            conn.execute_unprepared(
-                "ALTER TABLE image_set_images ADD COLUMN height INTEGER NULL",
-            )
-            .await?;
+            conn.execute_unprepared("ALTER TABLE image_set_images ADD COLUMN height INTEGER NULL")
+                .await?;
         }
         Ok(())
     }

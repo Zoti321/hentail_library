@@ -10,9 +10,7 @@ use zip::ZipArchive;
 
 use crate::error::HentaiError;
 use crate::formats::{map_archive_err, read_rar_entry, read_sevenz_entry};
-use crate::image_set::{
-    build_artwork_read_pages, build_image_set_read_pages, ImageSetImageDto,
-};
+use crate::image_set::{build_artwork_read_pages, build_image_set_read_pages, ImageSetImageDto};
 use crate::library::{find_library_by_id, is_image_set_catalog};
 
 /// Catalog-ordered page snapshot of one Image set Read session.

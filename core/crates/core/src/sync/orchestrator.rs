@@ -13,12 +13,12 @@ use crate::reader::clear_reader_sessions;
 use crate::resource::{local_access, normalize_roots, WebDavResourceAccess};
 use sea_orm::TransactionTrait;
 
+use super::candidate_plan::sync_ambiguous_candidates_for_plan;
 use super::dto::{
     LibrarySyncCountsDto, SyncLibraryPhaseDto, SyncLibraryProgressDto, SyncLibraryRouteDto,
     SyncScanMode,
 };
 use super::handle::SyncHandle;
-use super::candidate_plan::sync_ambiguous_candidates_for_plan;
 use super::plan::{
     build_scan_replace_plan_with_analysis, load_existing_comics_map, load_thumbnail_stats,
     ComicScanReplacePlan,

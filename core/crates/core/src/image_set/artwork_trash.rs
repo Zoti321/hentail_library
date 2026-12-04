@@ -16,9 +16,7 @@ use crate::util::millis_now;
 use super::artwork::{load_pages, require_artwork};
 use super::artwork_facets::delete_artworks_refreshing_cache;
 use super::dto::CarrierKind;
-use super::mutation::{
-    require_mutation_library, resolve_deletable_file, unlink_committed_files,
-};
+use super::mutation::{require_mutation_library, resolve_deletable_file, unlink_committed_files};
 use super::set_access::require_set;
 
 pub async fn trash_artworks(library_id: &str, artwork_ids: &[String]) -> Result<(), HentaiError> {
@@ -100,7 +98,8 @@ pub async fn purge_artworks(library_id: &str, artwork_ids: &[String]) -> Result<
                 )));
             }
             let pages = load_pages(&txn, id).await?;
-            let image_ids: Vec<String> = pages.iter().map(|p| p.image_set_image_id.clone()).collect();
+            let image_ids: Vec<String> =
+                pages.iter().map(|p| p.image_set_image_id.clone()).collect();
             unlink.extend(delete_image_rows(&txn, &lib.root_path, library_id, &image_ids).await?);
         }
         delete_artworks_refreshing_cache(&txn, artwork_ids).await?;
@@ -125,7 +124,10 @@ pub async fn trash_artwork_pages(
         let txn = db.begin().await.map_err(|e| map_db_err(&e))?;
         let _ = require_artwork(&txn, library_id, artwork_id).await?;
         let pages = load_pages(&txn, artwork_id).await?;
-        let known: HashSet<&str> = pages.iter().map(|p| p.image_set_image_id.as_str()).collect();
+        let known: HashSet<&str> = pages
+            .iter()
+            .map(|p| p.image_set_image_id.as_str())
+            .collect();
         for id in page_image_ids {
             if !known.contains(id.as_str()) {
                 return Err(HentaiError::validation(format!(
@@ -168,7 +170,10 @@ pub async fn restore_artwork_pages(
         let txn = db.begin().await.map_err(|e| map_db_err(&e))?;
         let _ = require_artwork(&txn, library_id, artwork_id).await?;
         let pages = load_pages(&txn, artwork_id).await?;
-        let known: HashSet<&str> = pages.iter().map(|p| p.image_set_image_id.as_str()).collect();
+        let known: HashSet<&str> = pages
+            .iter()
+            .map(|p| p.image_set_image_id.as_str())
+            .collect();
         for id in page_image_ids {
             if !known.contains(id.as_str()) {
                 return Err(HentaiError::validation(format!(
@@ -275,7 +280,10 @@ async fn delete_image_rows<C: ConnectionTrait>(
                 "仅支持删除散落图片；压缩包成员不支持磁盘变更".to_string(),
             ));
         }
-        unlink.extend(resolve_deletable_file(root_path, &row.carrier_relative_path)?);
+        unlink.extend(resolve_deletable_file(
+            root_path,
+            &row.carrier_relative_path,
+        )?);
     }
     image_set_images::Entity::delete_many()
         .filter(image_set_images::Column::ImageSetImageId.is_in(image_ids.to_vec()))

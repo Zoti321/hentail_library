@@ -114,8 +114,7 @@ fn path_has_prefix(path: &str, mount: &str) -> bool {
         return path.starts_with(&format!("{mount}/"));
     }
     path.starts_with(mount)
-        && (path.len() == mount.len()
-            || path.as_bytes().get(mount.len()) == Some(&b'/'))
+        && (path.len() == mount.len() || path.as_bytes().get(mount.len()) == Some(&b'/'))
 }
 
 fn display_volume_key(mount_display: &str) -> String {

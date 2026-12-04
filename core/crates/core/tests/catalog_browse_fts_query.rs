@@ -278,12 +278,8 @@ fn suggest_filters_replace_query_that_only_hits_other_library() {
     run(|db| async move {
         insert_comic(&db, "c-a", "Alpha Only").await;
         insert_comic(&db, "c-b", "Beta Only").await;
-        let lib_a = create_local_library("E:/lib-a", None)
-            .await
-            .expect("lib a");
-        let lib_b = create_local_library("E:/lib-b", None)
-            .await
-            .expect("lib b");
+        let lib_a = create_local_library("E:/lib-a", None).await.expect("lib a");
+        let lib_b = create_local_library("E:/lib-b", None).await.expect("lib b");
         exec(
             &db,
             "UPDATE comics SET library_id = ? WHERE comic_id = ?",
@@ -364,14 +360,10 @@ fn multi_token_batch_verify_keeps_hitting_candidate() {
         )
         .await;
 
-        let suggestions = suggest_comic_browse_relaxations(
-            &db,
-            "zzzznomatch+foo+bar",
-            false,
-            Some(&library_id),
-        )
-        .await
-        .expect("suggest");
+        let suggestions =
+            suggest_comic_browse_relaxations(&db, "zzzznomatch+foo+bar", false, Some(&library_id))
+                .await
+                .expect("suggest");
         assert!(
             !suggestions.iter().any(|s| {
                 s.replacement_query

@@ -275,3 +275,53 @@ pub async fn generate_thumbnails(
         failed_count: failed,
     })
 }
+
+/// Generate an ephemeral preview without creating a catalog or thumbnail row.
+pub async fn preview_sync_cover(
+    library_id: &str,
+    comic_id: &str,
+    path: &str,
+) -> Result<Option<Vec<u8>>, HentaiError> {
+    if let Some(cached) = find_thumbnail_by_comic_id(comic_id).await? {
+        return Ok(Some(cached.thumbnail));
+    }
+    let library = crate::library::find_library_by_id(library_id)
+        .await?
+        .ok_or_else(|| crate::error::HentaiError::validation("库不存在"))?;
+    let library_id = library_id.to_owned();
+    let path = path.to_owned();
+    tokio::task::spawn_blocking(move || {
+        use crate::resource::{local_access, ResourceAccess, ResourceKind, WebDavResourceAccess};
+        let remote;
+        let access: &dyn ResourceAccess = if library.kind == "remote" {
+            let password = crate::library::remote_password_for(&library_id).unwrap_or_default();
+            remote =
+                WebDavResourceAccess::connect(&library.root_path, &library.username, &password)?;
+            &remote
+        } else {
+            let Ok(source) = std::path::Path::new(&path).canonicalize() else {
+                return Ok(None);
+            };
+            let root = std::path::Path::new(&library.root_path)
+                .canonicalize()
+                .map_err(|error| crate::error::HentaiError::validation(error.to_string()))?;
+            if !source.starts_with(root) {
+                return Err(crate::error::HentaiError::validation("资源不属于此库"));
+            }
+            local_access()
+        };
+        let Some(stat) = access.stat(&path)? else {
+            return Ok(None);
+        };
+        let resource_type = if stat.kind == ResourceKind::Dir {
+            "dir".to_owned()
+        } else {
+            crate::resource::extension_lower(std::path::Path::new(&path))
+                .trim_start_matches('.')
+                .to_owned()
+        };
+        crate::thumbnail::generate_thumbnail_jpeg_with(access, &path, &resource_type)
+    })
+    .await
+    .map_err(|error| crate::error::HentaiError::validation(error.to_string()))?
+}

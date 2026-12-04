@@ -259,7 +259,10 @@ fn trash_hides_comic_from_browse_surfaces_and_keeps_record() {
 
             let mut counts = None;
             let _ = watch_home_page_counts(false, capture(&mut counts)).await;
-            assert_eq!(i64::from(counts.expect("counts").comic_count), count_before - 1);
+            assert_eq!(
+                i64::from(counts.expect("counts").comic_count),
+                count_before - 1
+            );
             let mut continue_reading = None;
             let _ = watch_continue_reading_top5(false, capture(&mut continue_reading)).await;
             assert!(continue_reading

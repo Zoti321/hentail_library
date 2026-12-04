@@ -111,8 +111,14 @@ pub async fn rebuild_series_from_comics<C: ConnectionTrait>(
             continue;
         };
         let series_library_id = group_library.get(&folder_path).cloned().unwrap_or_default();
-        upsert_folder_series(db, &folder_path, series_library_id, &mut entries, &locked_orders)
-            .await?;
+        upsert_folder_series(
+            db,
+            &folder_path,
+            series_library_id,
+            &mut entries,
+            &locked_orders,
+        )
+        .await?;
     }
 
     Ok(())

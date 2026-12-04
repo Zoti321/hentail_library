@@ -115,7 +115,10 @@ pub async fn restore_comics(comic_ids: Vec<String>) -> Result<(), HentaiError> {
         )).await.map_err(|e| map_db_err(&e))?;
         restored.extend(
             rows.into_iter()
-                .map(|row| row.try_get::<String>("", "comic_id").map_err(|e| map_db_err(&e)))
+                .map(|row| {
+                    row.try_get::<String>("", "comic_id")
+                        .map_err(|e| map_db_err(&e))
+                })
                 .collect::<Result<Vec<_>, _>>()?,
         );
         write

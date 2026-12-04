@@ -54,8 +54,11 @@ fn storage_accounting_distinct_counts_and_unknown_size() {
 
 #[test]
 fn shared_resource_deduped_by_location_key() {
-    common::with_local_library("inventory_dedupe.sqlite", &[("shared.cbz", 2)], |library, runtime| {
-        runtime.block_on(async {
+    common::with_local_library(
+        "inventory_dedupe.sqlite",
+        &[("shared.cbz", 2)],
+        |library, runtime| {
+            runtime.block_on(async {
             let rows = query_inventory(Some(&library.library_id), true)
                 .await
                 .unwrap();
@@ -108,7 +111,8 @@ fn shared_resource_deduped_by_location_key() {
             assert_eq!(inventory.len(), 1);
             assert_eq!(inventory[0].catalog_entry_ids.len(), 2);
         });
-    });
+        },
+    );
 }
 
 #[test]
@@ -127,9 +131,10 @@ fn image_set_library_included_in_inventory() {
             init_db_at_path(&temp.path().join("inventory_imageset.sqlite"))
                 .await
                 .expect("init db");
-            let library = hentai_core::create_image_set_local_library(&root.to_string_lossy(), Some("Pics"))
-                .await
-                .expect("create image set library");
+            let library =
+                hentai_core::create_image_set_local_library(&root.to_string_lossy(), Some("Pics"))
+                    .await
+                    .expect("create image set library");
             sync_library(
                 create_sync_handle(),
                 SyncScanMode::Full,
@@ -230,21 +235,25 @@ fn remote_comic_scoped_in_storage_accounting() {
 
 #[test]
 fn observed_size_preferred_over_catalog_for_accounting() {
-    common::with_local_library("inventory_observed.sqlite", &[("size.cbz", 1)], |library, runtime| {
-        runtime.block_on(async {
-            let mut fake = FakeResourceAccess::new();
-            let root = library.root_path.replace('\\', "/");
-            fake.insert_dir(&root);
-            fake.insert_file(format!("{root}/size.cbz"), vec![b'x'; 10000]);
-            check_library_resources_with(&library.library_id, Some(&fake))
-                .await
-                .unwrap();
+    common::with_local_library(
+        "inventory_observed.sqlite",
+        &[("size.cbz", 1)],
+        |library, runtime| {
+            runtime.block_on(async {
+                let mut fake = FakeResourceAccess::new();
+                let root = library.root_path.replace('\\', "/");
+                fake.insert_dir(&root);
+                fake.insert_file(format!("{root}/size.cbz"), vec![b'x'; 10000]);
+                check_library_resources_with(&library.library_id, Some(&fake))
+                    .await
+                    .unwrap();
 
-            let summary = query_storage_accounting(Some(&library.library_id), true)
-                .await
-                .unwrap();
-            assert_eq!(summary.resource_count, 1);
-            assert!(summary.resource_total_size_known >= 10000);
-        });
-    });
+                let summary = query_storage_accounting(Some(&library.library_id), true)
+                    .await
+                    .unwrap();
+                assert_eq!(summary.resource_count, 1);
+                assert!(summary.resource_total_size_known >= 10000);
+            });
+        },
+    );
 }

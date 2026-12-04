@@ -301,9 +301,7 @@ async fn master_has<C: ConnectionTrait>(conn: &C, name: &str) -> Result<bool, Db
     let row = conn
         .query_one(Statement::from_string(
             sea_orm::DatabaseBackend::Sqlite,
-            format!(
-                "SELECT 1 FROM sqlite_master WHERE name='{name}' LIMIT 1"
-            ),
+            format!("SELECT 1 FROM sqlite_master WHERE name='{name}' LIMIT 1"),
         ))
         .await?;
     Ok(row.is_some())

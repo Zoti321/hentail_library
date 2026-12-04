@@ -27,13 +27,12 @@ pub async fn load_reading_activity_stats(
         .query_one(Statement::from_string(db.get_database_backend(), sql))
         .await
         .map_err(|e| map_db_err(&e))?;
-    let finished_count = row
-        .as_ref()
-        .map_or(0, |row| {
-            crate::util::i64_to_i32(row.try_get::<i64>("", "finished_count").unwrap_or(0))
-        });
-    let total_duration_ms = row
-        .map_or(0, |row| row.try_get::<i64>("", "total_duration_ms").unwrap_or(0));
+    let finished_count = row.as_ref().map_or(0, |row| {
+        crate::util::i64_to_i32(row.try_get::<i64>("", "finished_count").unwrap_or(0))
+    });
+    let total_duration_ms = row.map_or(0, |row| {
+        row.try_get::<i64>("", "total_duration_ms").unwrap_or(0)
+    });
 
     Ok(ReadingActivityStatsDto {
         finished_count,

@@ -104,7 +104,8 @@ pub(crate) fn observe_library(
                 obs.sets.push(set);
             }
             ResourceKind::File => {
-                if let Some(row) = classify_unclassified(entry, &entry.name, None, &mut obs.warnings)
+                if let Some(row) =
+                    classify_unclassified(entry, &entry.name, None, &mut obs.warnings)
                 {
                     obs.unclassified.push(row);
                 }

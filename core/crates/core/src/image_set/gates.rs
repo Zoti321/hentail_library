@@ -29,7 +29,10 @@ pub async fn set_image_set_resource_mutation(
         let lib = require_local_image_set_library(library_id).await?;
         let mut active: libraries::ActiveModel = lib.into();
         active.image_set_resource_mutation = Set(i32::from(enabled));
-        active.update(&connection()?).await.map_err(|e| map_db_err(&e))?;
+        active
+            .update(&connection()?)
+            .await
+            .map_err(|e| map_db_err(&e))?;
         crate::revision::notify_committed();
         Ok(())
     })

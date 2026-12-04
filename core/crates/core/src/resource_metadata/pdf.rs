@@ -194,7 +194,11 @@ fn apply_xmp_field_edits(
             } else {
                 ""
             };
-            let _ = write!(items, "<rdf:li{lang}>{}</rdf:li>", xml::escaped(value.as_str()));
+            let _ = write!(
+                items,
+                "<rdf:li{lang}>{}</rdf:li>",
+                xml::escaped(value.as_str())
+            );
         }
         let element =
             format!("<dc:{name} xmlns:dc=\"{DC}\" xmlns:rdf=\"{RDF}\"><rdf:{array}>{items}</rdf:{array}></dc:{name}>");

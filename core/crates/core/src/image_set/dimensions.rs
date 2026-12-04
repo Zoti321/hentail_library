@@ -124,7 +124,10 @@ mod tests {
     #[test]
     fn probe_image_dimensions_reads_png_ihdr() {
         assert_eq!(probe_image_dimensions(&png_bytes(32, 48)), Some((32, 48)));
-        assert_eq!(probe_image_dimensions(&png_bytes(200, 100)), Some((200, 100)));
+        assert_eq!(
+            probe_image_dimensions(&png_bytes(200, 100)),
+            Some((200, 100))
+        );
         assert_eq!(probe_image_dimensions(b"not-an-image"), None);
     }
 }

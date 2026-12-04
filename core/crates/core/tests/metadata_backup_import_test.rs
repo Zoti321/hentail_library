@@ -138,9 +138,13 @@ fn import_merges_author_links_idempotently_without_dropping_existing() {
             )
             .await
             .expect("pixiv");
-            add_author_link(author.id, AuthorLinkPlatform::Other, "https://example.com/a")
-                .await
-                .expect("other");
+            add_author_link(
+                author.id,
+                AuthorLinkPlatform::Other,
+                "https://example.com/a",
+            )
+            .await
+            .expect("other");
 
             let bytes = export_comic_metadata(ExportComicMetadataOptions::default())
                 .await
@@ -161,10 +165,8 @@ fn import_merges_author_links_idempotently_without_dropping_existing() {
             import_comic_metadata(&bytes).await.expect("re-import");
 
             let links = list_author_links(author.id).await.expect("links");
-            let summary: Vec<(AuthorLinkPlatform, &str)> = links
-                .iter()
-                .map(|l| (l.platform, l.url.as_str()))
-                .collect();
+            let summary: Vec<(AuthorLinkPlatform, &str)> =
+                links.iter().map(|l| (l.platform, l.url.as_str())).collect();
             assert_eq!(
                 summary,
                 vec![

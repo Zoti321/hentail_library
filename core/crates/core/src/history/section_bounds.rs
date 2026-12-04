@@ -39,7 +39,9 @@ pub fn reading_history_section_bounds(
 }
 
 fn local_day_start_to_utc_ms(local_day_index: i64, offset_ms: i64) -> i64 {
-    local_day_index.saturating_mul(MS_PER_DAY).saturating_sub(offset_ms)
+    local_day_index
+        .saturating_mul(MS_PER_DAY)
+        .saturating_sub(offset_ms)
 }
 
 /// Dart `DateTime.weekday`: Monday = 1 … Sunday = 7. Unix day 0 (1970-01-01) is Thursday = 4.
@@ -85,14 +87,23 @@ mod tests {
         // 2026-03-11 15:00 local with offset 0 (same as Dart clock DateTime(2026, 3, 11, 15)).
         let now = days_from_civil(2026, 3, 11) * MS_PER_DAY + 15 * 3_600_000;
         let bounds = reading_history_section_bounds(now, 0);
-        assert_eq!(bounds.today_start_ms, days_from_civil(2026, 3, 11) * MS_PER_DAY);
+        assert_eq!(
+            bounds.today_start_ms,
+            days_from_civil(2026, 3, 11) * MS_PER_DAY
+        );
         assert_eq!(
             bounds.yesterday_start_ms,
             days_from_civil(2026, 3, 10) * MS_PER_DAY
         );
         // Week starts Monday 2026-03-09.
-        assert_eq!(bounds.week_start_ms, days_from_civil(2026, 3, 9) * MS_PER_DAY);
-        assert_eq!(bounds.month_start_ms, days_from_civil(2026, 3, 1) * MS_PER_DAY);
+        assert_eq!(
+            bounds.week_start_ms,
+            days_from_civil(2026, 3, 9) * MS_PER_DAY
+        );
+        assert_eq!(
+            bounds.month_start_ms,
+            days_from_civil(2026, 3, 1) * MS_PER_DAY
+        );
     }
 
     #[test]

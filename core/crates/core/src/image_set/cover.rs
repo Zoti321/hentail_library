@@ -76,9 +76,7 @@ pub async fn image_set_cover_needs_generation(
     let Some((source_id, cached_ms, cached_size)) = cached else {
         return Ok(true);
     };
-    Ok(source_id != first.image_set_image_id
-        || cached_ms != modified_ms
-        || cached_size != size)
+    Ok(source_id != first.image_set_image_id || cached_ms != modified_ms || cached_size != size)
 }
 
 /// Stores cover JPEG. On success returns written bytes (command projection).
@@ -133,9 +131,7 @@ pub async fn invalidate_image_set_cover(image_set_id: &str) -> Result<(), Hentai
 }
 
 /// Image set ids in a library whose cover is missing or stale (projection only).
-pub async fn list_image_set_cover_targets(
-    library_id: &str,
-) -> Result<Vec<String>, HentaiError> {
+pub async fn list_image_set_cover_targets(library_id: &str) -> Result<Vec<String>, HentaiError> {
     let sets = super::catalog::list_image_sets(library_id).await?;
     let mut out = Vec::new();
     for set in sets {
@@ -163,11 +159,7 @@ async fn carrier_fingerprint(
         .ok_or_else(|| HentaiError::validation(format!("图集库不存在: {library_id}")))?;
     let carrier = resolve_carrier_path(&library.root_path, &image.carrier_relative_path)?;
     let resource_type = carrier_resource_type(&image.carrier_kind);
-    read_source_stat_with(
-        local_access(),
-        &carrier.to_string_lossy(),
-        resource_type,
-    )
+    read_source_stat_with(local_access(), &carrier.to_string_lossy(), resource_type)
 }
 
 fn carrier_resource_type(carrier_kind: &str) -> &'static str {

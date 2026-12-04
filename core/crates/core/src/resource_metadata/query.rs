@@ -54,7 +54,11 @@ pub async fn query_media_overview(show_r18: bool) -> Result<MediaOverview, Henta
         completed: row.try_get("", "completed").map_err(|e| map_db_err(&e))?,
         failed: row.try_get("", "failed").map_err(|e| map_db_err(&e))?,
         unsupported: row.try_get("", "unsupported").map_err(|e| map_db_err(&e))?,
-        local_libraries: row.try_get("", "local_libraries").map_err(|e| map_db_err(&e))?,
-        enabled_libraries: row.try_get("", "enabled_libraries").map_err(|e| map_db_err(&e))?,
+        local_libraries: row
+            .try_get("", "local_libraries")
+            .map_err(|e| map_db_err(&e))?,
+        enabled_libraries: row
+            .try_get("", "enabled_libraries")
+            .map_err(|e| map_db_err(&e))?,
     })
 }

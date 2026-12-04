@@ -8,7 +8,6 @@ use crate::comic::visibility::{
 use crate::db::{connection, map_db_err};
 use crate::error::HentaiError;
 use crate::history::reading_history_retention_cutoff_ms;
-use crate::library::ScanInterval;
 
 #[derive(Debug, Clone, Default)]
 pub struct HomePageCountsDto {
@@ -347,7 +346,7 @@ async fn load_home_library_alerts(
     let now = now_ms();
     let mut alerts = Vec::new();
     for model in models {
-        if let Some(kind) = classify_sync_alert(&model, now, db).await? {
+        if let Some(kind) = classify_sync_alert(&model) {
             alerts.push(HomeLibraryAlertDto {
                 library_id: model.library_id.clone(),
                 display_name: model.name.clone(),
@@ -361,22 +360,15 @@ async fn load_home_library_alerts(
     Ok(alerts)
 }
 
-async fn classify_sync_alert(
-    model: &crate::entity::libraries::Model,
-    now_ms: i64,
-    db: &DatabaseConnection,
-) -> Result<Option<HomeLibraryAlertKindDto>, HentaiError> {
+fn classify_sync_alert(model: &crate::entity::libraries::Model) -> Option<HomeLibraryAlertKindDto> {
     if let Some(error) = model.last_sync_error.as_deref().filter(|s| !s.is_empty()) {
-        return Ok(Some(if is_remote_unreachable_message(error) {
+        return Some(if is_remote_unreachable_message(error) {
             HomeLibraryAlertKindDto::RemoteUnreachable
         } else {
             HomeLibraryAlertKindDto::SyncFailed
-        }));
+        });
     }
-    if is_stale_sync(model, now_ms, db).await? {
-        return Ok(Some(HomeLibraryAlertKindDto::StaleSync));
-    }
-    Ok(None)
+    None
 }
 
 fn is_remote_unreachable_message(message: &str) -> bool {
@@ -392,45 +384,11 @@ fn is_remote_unreachable_message(message: &str) -> bool {
         || lower.contains("auth")
 }
 
-async fn is_stale_sync(
-    model: &crate::entity::libraries::Model,
-    now_ms: i64,
-    db: &DatabaseConnection,
-) -> Result<bool, HentaiError> {
-    let scan_interval =
-        crate::library::parse_scan_interval(&model.scan_interval).unwrap_or(ScanInterval::Disabled);
-    let Some(threshold_ms) = scan_interval.staleness_threshold_ms() else {
-        return Ok(false);
-    };
-    if let Some(last_success) = model.last_successful_sync_at {
-        return Ok(now_ms.saturating_sub(last_success) > threshold_ms);
-    }
-    let comic_count = count_comics_for_library(db, &model.library_id).await?;
-    Ok(comic_count > 0)
-}
-
 fn stale_days_for(model: &crate::entity::libraries::Model, now_ms: i64) -> Option<i32> {
     const DAY_MS: i64 = 24 * 60 * 60 * 1000;
     let last = model.last_successful_sync_at?;
     let days = crate::util::i64_to_i32((now_ms - last).max(0) / DAY_MS);
     Some(days.max(1))
-}
-
-async fn count_comics_for_library(
-    db: &DatabaseConnection,
-    library_id: &str,
-) -> Result<i32, HentaiError> {
-    let row = db
-        .query_one(Statement::from_sql_and_values(
-            db.get_database_backend(),
-            "SELECT COUNT(*) AS c FROM comics WHERE library_id = ?",
-            vec![Value::from(library_id)],
-        ))
-        .await
-        .map_err(|e| map_db_err(&e))?;
-    Ok(row
-        .and_then(|r| r.try_get::<i32>("", "c").ok())
-        .unwrap_or(0))
 }
 
 #[cfg(test)]
@@ -474,13 +432,21 @@ mod tests {
     #[test]
     fn sync_failed_when_error_not_unreachable() {
         let model = library_model(Some("解析 CBZ 失败"), None, "disabled");
-        let error = model.last_sync_error.as_deref().unwrap();
-        assert!(!is_remote_unreachable_message(error));
+        assert_eq!(
+            classify_sync_alert(&model),
+            Some(HomeLibraryAlertKindDto::SyncFailed)
+        );
     }
 
     #[test]
-    fn stale_days_at_least_one() {
+    fn elapsed_sync_interval_does_not_create_home_alert() {
         let model = library_model(None, Some(0), "weekly");
+        assert_eq!(classify_sync_alert(&model), None);
+    }
+
+    #[test]
+    fn stale_days_at_least_one_for_sync_metadata() {
+        let model = library_model(Some("解析失败"), Some(0), "weekly");
         let days = stale_days_for(&model, 3 * 24 * 60 * 60 * 1000).unwrap();
         assert!(days >= 1);
     }

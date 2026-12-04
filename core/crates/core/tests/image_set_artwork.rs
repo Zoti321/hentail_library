@@ -8,17 +8,15 @@ use std::fs;
 use std::path::Path;
 
 use hentai_core::{
-    build_artwork_read_pages, build_image_set_read_pages, create_artwork,
-    delete_image_set_images_on_disk, get_artwork_facets, get_image_set_facet_cache,
-    update_artwork_facets, UpdateArtworkFacetsDto,
-    create_image_set_local_library, create_sync_handle, init_db_at_path, list_artworks,
-    list_image_set_images, list_image_sets, merge_artworks, move_artwork_pages, open_artwork_reader,
-    open_image_set_reader, purge_artwork_pages, purge_artworks, reorder_artwork_pages,
-    reorder_artworks, restore_artwork_pages, restore_artworks, set_image_set_resource_mutation,
-    count_trashed_artworks, list_trashed_artwork_entries, split_artwork, sync_library,
-    trash_artwork_pages, trash_artworks,
-    update_artwork_links,
-    update_artwork_title, HentaiErrorCode, SyncScanMode,
+    build_artwork_read_pages, build_image_set_read_pages, count_trashed_artworks, create_artwork,
+    create_image_set_local_library, create_sync_handle, delete_image_set_images_on_disk,
+    get_artwork_facets, get_image_set_facet_cache, init_db_at_path, list_artworks,
+    list_image_set_images, list_image_sets, list_trashed_artwork_entries, merge_artworks,
+    move_artwork_pages, open_artwork_reader, open_image_set_reader, purge_artwork_pages,
+    purge_artworks, reorder_artwork_pages, reorder_artworks, restore_artwork_pages,
+    restore_artworks, set_image_set_resource_mutation, split_artwork, sync_library,
+    trash_artwork_pages, trash_artworks, update_artwork_facets, update_artwork_links,
+    update_artwork_title, HentaiErrorCode, SyncScanMode, UpdateArtworkFacetsDto,
 };
 use tempfile::TempDir;
 
@@ -85,18 +83,8 @@ fn write_jpg(path: &Path, tag: &[u8]) {
 fn sync_auto_catalogs_pn_group_and_one_to_one() {
     common::with_global_db(|| {
         let fixture = Fixture::new("artwork_auto_catalog.sqlite");
-        write_jpg(
-            &fixture
-                .root
-                .join("album/131992113_p0-櫻木真乃.png"),
-            b"p0",
-        );
-        write_jpg(
-            &fixture
-                .root
-                .join("album/131992113_p1-櫻木真乃.png"),
-            b"p1",
-        );
+        write_jpg(&fixture.root.join("album/131992113_p0-櫻木真乃.png"), b"p0");
+        write_jpg(&fixture.root.join("album/131992113_p1-櫻木真乃.png"), b"p1");
         write_jpg(
             &fixture
                 .root
@@ -140,19 +128,11 @@ fn sync_auto_catalogs_pn_group_and_one_to_one() {
             .expect("pn single");
         assert_eq!(single_pn.page_image_ids, vec![p3.clone()]);
 
-        let one_to_one = artworks
-            .iter()
-            .find(|a| a.title == "loose")
-            .expect("1:1");
+        let one_to_one = artworks.iter().find(|a| a.title == "loose").expect("1:1");
         assert_eq!(one_to_one.page_image_ids, vec![loose.clone()]);
 
         // Strategy A: already-owned images are not regrouped on later sync.
-        write_jpg(
-            &fixture
-                .root
-                .join("album/131992113_p2-櫻木真乃.png"),
-            b"p2",
-        );
+        write_jpg(&fixture.root.join("album/131992113_p2-櫻木真乃.png"), b"p2");
         fixture.sync();
         let images = fixture
             .runtime
@@ -253,11 +233,7 @@ fn forbid_empty_create_and_curate_title_links_reorder_merge_split_move() {
 
         fixture
             .runtime
-            .block_on(update_artwork_title(
-                &fixture.library_id,
-                &a_art,
-                "Alpha",
-            ))
+            .block_on(update_artwork_title(&fixture.library_id, &a_art, "Alpha"))
             .expect("title");
         fixture
             .runtime
@@ -294,7 +270,12 @@ fn forbid_empty_create_and_curate_title_links_reorder_merge_split_move() {
                 .iter()
                 .map(|x| x.artwork_id.as_str())
                 .collect::<Vec<_>>(),
-            vec![d_art.as_str(), c_art.as_str(), b_art.as_str(), a_art.as_str()]
+            vec![
+                d_art.as_str(),
+                c_art.as_str(),
+                b_art.as_str(),
+                a_art.as_str()
+            ]
         );
         assert_eq!(listed[3].title, "Alpha");
         assert_eq!(listed[3].links, vec!["https://example.com/a".to_string()]);
@@ -451,7 +432,10 @@ fn artwork_and_page_trash_restore_purge_respect_mutation_gate() {
             .runtime
             .block_on(list_artworks(&fixture.library_id, &set_id))
             .expect("list after restore page");
-        let a_row = listed.iter().find(|x| x.artwork_id == a_art).expect("a back");
+        let a_row = listed
+            .iter()
+            .find(|x| x.artwork_id == a_art)
+            .expect("a back");
         assert_eq!(a_row.page_image_ids, vec![a.clone()]);
 
         fixture
@@ -712,7 +696,12 @@ fn facet_cache_follows_page_moves_creates_and_purges() {
         // move_artwork_pages empties and deletes b_art; its bindings move to a_art.
         fixture
             .runtime
-            .block_on(move_artwork_pages(&fixture.library_id, &b_art, &a_art, &[b.clone()]))
+            .block_on(move_artwork_pages(
+                &fixture.library_id,
+                &b_art,
+                &a_art,
+                &[b.clone()],
+            ))
             .expect("move");
         assert_eq!(
             set_cache_tags(&fixture, &set_id),
@@ -723,7 +712,12 @@ fn facet_cache_follows_page_moves_creates_and_purges() {
         // create_artwork detaches c from c_art (emptied); the new Artwork copies c_art's bindings.
         fixture
             .runtime
-            .block_on(create_artwork(&fixture.library_id, &set_id, &[c.clone()], Some("C")))
+            .block_on(create_artwork(
+                &fixture.library_id,
+                &set_id,
+                &[c.clone()],
+                Some("C"),
+            ))
             .expect("create");
         assert_eq!(
             set_cache_tags(&fixture, &set_id),
@@ -738,11 +732,19 @@ fn facet_cache_follows_page_moves_creates_and_purges() {
             .expect("mutation on");
         fixture
             .runtime
-            .block_on(trash_artwork_pages(&fixture.library_id, &d_art, &[d.clone()]))
+            .block_on(trash_artwork_pages(
+                &fixture.library_id,
+                &d_art,
+                &[d.clone()],
+            ))
             .expect("trash page");
         fixture
             .runtime
-            .block_on(purge_artwork_pages(&fixture.library_id, &d_art, &[d.clone()]))
+            .block_on(purge_artwork_pages(
+                &fixture.library_id,
+                &d_art,
+                &[d.clone()],
+            ))
             .expect("purge page");
         assert_eq!(
             set_cache_tags(&fixture, &set_id),
@@ -787,22 +789,41 @@ fn create_and_split_reject_trashed_pages_without_reviving_them() {
             .clone();
         fixture
             .runtime
-            .block_on(move_artwork_pages(&fixture.library_id, &b_art, &a_art, &[b.clone()]))
+            .block_on(move_artwork_pages(
+                &fixture.library_id,
+                &b_art,
+                &a_art,
+                &[b.clone()],
+            ))
             .expect("merge pages");
         fixture
             .runtime
-            .block_on(trash_artwork_pages(&fixture.library_id, &a_art, &[b.clone()]))
+            .block_on(trash_artwork_pages(
+                &fixture.library_id,
+                &a_art,
+                &[b.clone()],
+            ))
             .expect("trash b");
 
         let err = fixture
             .runtime
-            .block_on(create_artwork(&fixture.library_id, &set_id, &[b.clone()], Some("X")))
+            .block_on(create_artwork(
+                &fixture.library_id,
+                &set_id,
+                &[b.clone()],
+                Some("X"),
+            ))
             .expect_err("create with trashed page");
         assert_eq!(err.code, HentaiErrorCode::Validation);
 
         let err = fixture
             .runtime
-            .block_on(split_artwork(&fixture.library_id, &a_art, &[b.clone()], Some("Y")))
+            .block_on(split_artwork(
+                &fixture.library_id,
+                &a_art,
+                &[b.clone()],
+                Some("Y"),
+            ))
             .expect_err("split trashed page");
         assert_eq!(err.code, HentaiErrorCode::Validation);
 
@@ -811,7 +832,11 @@ fn create_and_split_reject_trashed_pages_without_reviving_them() {
             .block_on(list_artworks(&fixture.library_id, &set_id))
             .expect("list after rejects");
         let a_row = listed.iter().find(|x| x.artwork_id == a_art).expect("a");
-        assert_eq!(a_row.page_image_ids, vec![a.clone()], "trashed page stays hidden");
+        assert_eq!(
+            a_row.page_image_ids,
+            vec![a.clone()],
+            "trashed page stays hidden"
+        );
         assert_eq!(listed.len(), 1);
     });
 }
@@ -968,8 +993,12 @@ fn move_and_split_reject_duplicate_page_ids() {
                 .artwork_id
                 .clone()
         };
-        let (a_art, b_art, c_art, d_art) =
-            (art_of("a.jpg"), art_of("b.jpg"), art_of("c.jpg"), art_of("d.jpg"));
+        let (a_art, b_art, c_art, d_art) = (
+            art_of("a.jpg"),
+            art_of("b.jpg"),
+            art_of("c.jpg"),
+            art_of("d.jpg"),
+        );
         fixture
             .runtime
             .block_on(merge_artworks(&fixture.library_id, &a_art, &[b_art, c_art]))
@@ -978,7 +1007,12 @@ fn move_and_split_reject_duplicate_page_ids() {
 
         let err = fixture
             .runtime
-            .block_on(split_artwork(&fixture.library_id, &a_art, &[a.clone(), a.clone()], None))
+            .block_on(split_artwork(
+                &fixture.library_id,
+                &a_art,
+                &[a.clone(), a.clone()],
+                None,
+            ))
             .expect_err("split duplicate");
         assert_eq!(err.code, HentaiErrorCode::Validation);
 
@@ -1031,7 +1065,9 @@ fn renaming_image_set_directory_keeps_artwork_membership() {
             .expect("after");
         assert_eq!(after.len(), 2, "artworks follow the renamed set");
         assert!(
-            after.iter().any(|x| x.title == "Kept" && x.page_image_ids.len() == 1),
+            after
+                .iter()
+                .any(|x| x.title == "Kept" && x.page_image_ids.len() == 1),
             "Artwork membership and title survive the set path migration"
         );
         assert!(after.iter().all(|x| x.image_set_id == new_set_id));
@@ -1125,8 +1161,16 @@ fn cover_is_first_non_trashed_page_and_chip_needs_multiple_pages() {
             .iter()
             .find(|x| x.artwork_id == a_art)
             .expect("artwork still visible");
-        assert_eq!(row.page_image_ids, vec![b.clone()], "cover moves to next non-trashed page");
-        assert_eq!(row.page_image_ids.len(), 1, "single non-trashed page: no chip");
+        assert_eq!(
+            row.page_image_ids,
+            vec![b.clone()],
+            "cover moves to next non-trashed page"
+        );
+        assert_eq!(
+            row.page_image_ids.len(),
+            1,
+            "single non-trashed page: no chip"
+        );
 
         fixture
             .runtime
@@ -1144,7 +1188,11 @@ fn cover_is_first_non_trashed_page_and_chip_needs_multiple_pages() {
             .iter()
             .find(|x| x.artwork_id == a_art)
             .expect("restored artwork");
-        assert_eq!(row.page_image_ids, vec![a, b], "cover returns to first page in page order");
+        assert_eq!(
+            row.page_image_ids,
+            vec![a, b],
+            "cover returns to first page in page order"
+        );
         assert!(row.page_image_ids.len() > 1, "multi-page: chip eligible");
     });
 }
@@ -1194,23 +1242,41 @@ fn split_copies_source_facets_and_emptied_move_keeps_them_on_target() {
             .expect("merge");
         let split = fixture
             .runtime
-            .block_on(split_artwork(&fixture.library_id, &a_art, &[b.clone()], None))
+            .block_on(split_artwork(
+                &fixture.library_id,
+                &a_art,
+                &[b.clone()],
+                None,
+            ))
             .expect("split");
         let split_facets = fixture
             .runtime
             .block_on(get_artwork_facets(&fixture.library_id, &split.artwork_id))
             .expect("split facets");
-        assert_eq!(split_facets.tags, vec!["alpha".to_string()], "new Artwork copies source T/P/C");
+        assert_eq!(
+            split_facets.tags,
+            vec!["alpha".to_string()],
+            "new Artwork copies source T/P/C"
+        );
         let source_facets = fixture
             .runtime
             .block_on(get_artwork_facets(&fixture.library_id, &a_art))
             .expect("source facets");
-        assert_eq!(source_facets.tags, vec!["alpha".to_string()], "source keeps its own bindings");
+        assert_eq!(
+            source_facets.tags,
+            vec!["alpha".to_string()],
+            "source keeps its own bindings"
+        );
 
         // Moving c (its only page) empties c; its bindings survive on the target.
         fixture
             .runtime
-            .block_on(move_artwork_pages(&fixture.library_id, &c_art, &a_art, &[c.clone()]))
+            .block_on(move_artwork_pages(
+                &fixture.library_id,
+                &c_art,
+                &a_art,
+                &[c.clone()],
+            ))
             .expect("move");
         let target_facets = fixture
             .runtime
@@ -1251,7 +1317,11 @@ fn count_trashed_artworks_matches_hidden_artworks_in_default_listing() {
             .expect("trash artwork");
         assert_eq!(count(&fixture), 1);
         assert_eq!(
-            fixture.runtime.block_on(list_artworks(&lib, &set_id)).expect("list").len(),
+            fixture
+                .runtime
+                .block_on(list_artworks(&lib, &set_id))
+                .expect("list")
+                .len(),
             1
         );
 
@@ -1260,7 +1330,11 @@ fn count_trashed_artworks_matches_hidden_artworks_in_default_listing() {
             .runtime
             .block_on(trash_artwork_pages(&lib, &artworks[1].artwork_id, &[page]))
             .expect("trash last page");
-        assert_eq!(count(&fixture), 2, "all pages trashed hides the Artwork too");
+        assert_eq!(
+            count(&fixture),
+            2,
+            "all pages trashed hides the Artwork too"
+        );
     });
 }
 
@@ -1292,7 +1366,11 @@ fn list_trashed_artwork_entries_lists_trashed_artworks_and_pages() {
         let page = artworks[1].page_image_ids[0].clone();
         fixture
             .runtime
-            .block_on(trash_artwork_pages(&lib, &artworks[1].artwork_id, &[page.clone()]))
+            .block_on(trash_artwork_pages(
+                &lib,
+                &artworks[1].artwork_id,
+                &[page.clone()],
+            ))
             .expect("trash page");
 
         let got = entries(&fixture);

@@ -246,7 +246,8 @@ fn load_zip_cover(
         let ext = Path::new(&name)
             .extension()
             .and_then(|e| e.to_str())
-            .map(|e| format!(".{}", e.to_lowercase())).unwrap_or_default();
+            .map(|e| format!(".{}", e.to_lowercase()))
+            .unwrap_or_default();
         if is_comic_image_extension(&ext) {
             entries.push((name, i));
         }
@@ -292,7 +293,8 @@ fn load_epub_cover(
         let ext = Path::new(&name)
             .extension()
             .and_then(|e| e.to_str())
-            .map(|e| format!(".{}", e.to_lowercase())).unwrap_or_default();
+            .map(|e| format!(".{}", e.to_lowercase()))
+            .unwrap_or_default();
         if is_comic_image_extension(&ext) {
             images.push((name, i));
         }

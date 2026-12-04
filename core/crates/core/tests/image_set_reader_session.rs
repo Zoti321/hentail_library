@@ -133,7 +133,10 @@ fn session_pages_follow_catalog_order_and_start_index() {
             &fixture.root.join("album/pack.zip"),
             &[("002.png", b"zip-two"), ("001.png", b"zip-one")],
         );
-        write_file(&fixture.root.join("ignored.jpg"), b"root-loose-unclassified");
+        write_file(
+            &fixture.root.join("ignored.jpg"),
+            b"root-loose-unclassified",
+        );
         fixture.sync();
 
         let set_id = fixture.set_id("album");

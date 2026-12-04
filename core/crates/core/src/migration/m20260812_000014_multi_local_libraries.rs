@@ -242,9 +242,15 @@ async fn assign_series_library_ids(
     for row in series_rows {
         let series_id: String = row.try_get_by_index(0)?;
         let folder_path: String = row.try_get_by_index(1)?;
-        let library_id =
-            resolve_series_library_id(db, backend, &series_id, &folder_path, &roots_norm, &comic_library)
-                .await?;
+        let library_id = resolve_series_library_id(
+            db,
+            backend,
+            &series_id,
+            &folder_path,
+            &roots_norm,
+            &comic_library,
+        )
+        .await?;
         if let Some(library_id) = library_id {
             db.execute(Statement::from_sql_and_values(
                 backend,
@@ -338,10 +344,7 @@ fn longest_matching_library(path: &str, roots: &[(String, String)]) -> Option<St
         }
         if path_key == *root_key || path_key.starts_with(&format!("{root_key}/")) {
             let len = root_key.len();
-            if best
-                .as_ref()
-                .is_none_or(|(best_len, _)| len > *best_len)
-            {
+            if best.as_ref().is_none_or(|(best_len, _)| len > *best_len) {
                 best = Some((len, library_id.clone()));
             }
         }

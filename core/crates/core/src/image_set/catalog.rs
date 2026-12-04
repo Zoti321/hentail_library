@@ -94,8 +94,8 @@ pub async fn summarize_unclassified_resources(
 ) -> Result<UnclassifiedResourceSummaryDto, HentaiError> {
     let rows = list_unclassified_resources(library_id).await?;
     let total = i64::try_from(rows.len()).unwrap_or(i64::MAX);
-    let root_count = i64::try_from(rows.iter().filter(|r| r.image_set_id.is_none()).count())
-        .unwrap_or(i64::MAX);
+    let root_count =
+        i64::try_from(rows.iter().filter(|r| r.image_set_id.is_none()).count()).unwrap_or(i64::MAX);
     Ok(UnclassifiedResourceSummaryDto {
         library_id: library_id.to_owned(),
         total,

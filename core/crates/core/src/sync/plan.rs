@@ -132,9 +132,11 @@ pub async fn build_scan_replace_plan(
     scanned: Vec<ScanItem>,
     library_id: &str,
 ) -> Result<ComicScanReplacePlan, HentaiError> {
-    Ok(build_scan_replace_plan_with_analysis(db, scanned, library_id)
-        .await?
-        .0)
+    Ok(
+        build_scan_replace_plan_with_analysis(db, scanned, library_id)
+            .await?
+            .0,
+    )
 }
 
 async fn detect_series_migrations_for_library(
@@ -205,7 +207,10 @@ pub(crate) fn dedupe_scanned(scanned: Vec<ScanItem>) -> HashMap<String, ScanItem
     map
 }
 
-pub(crate) fn compute_id_diff(existing_ids: &HashSet<String>, scanned_ids: &HashSet<String>) -> IdDiff {
+pub(crate) fn compute_id_diff(
+    existing_ids: &HashSet<String>,
+    scanned_ids: &HashSet<String>,
+) -> IdDiff {
     IdDiff {
         removed: existing_ids.difference(scanned_ids).cloned().collect(),
         added: scanned_ids.difference(existing_ids).cloned().collect(),
@@ -330,16 +335,17 @@ async fn load_confirmed_digest_migration_pairs(
         let from: String = row
             .try_get("", "from_comic_id")
             .map_err(|e| map_db_err(&e))?;
-        let to: String = row
-            .try_get("", "to_comic_id")
-            .map_err(|e| map_db_err(&e))?;
+        let to: String = row.try_get("", "to_comic_id").map_err(|e| map_db_err(&e))?;
         if !id_diff.removed.contains(&from) || !id_diff.added.contains(&to) {
             continue;
         }
         let Some(old) = stored.get(&from) else {
             continue;
         };
-        let Some(digest) = unique.get(&to).and_then(|item| item.content_digest.as_ref()) else {
+        let Some(digest) = unique
+            .get(&to)
+            .and_then(|item| item.content_digest.as_ref())
+        else {
             continue;
         };
         if old.resource_type != unique[&to].resource_type || old.digest != *digest {
@@ -459,7 +465,10 @@ pub async fn load_existing_comics_map(
 }
 
 pub async fn load_saved_paths(db: &DatabaseConnection) -> Result<Vec<String>, HentaiError> {
-    let rows = Libraries::find().all(db).await.map_err(|e| map_db_err(&e))?;
+    let rows = Libraries::find()
+        .all(db)
+        .await
+        .map_err(|e| map_db_err(&e))?;
     Ok(rows.into_iter().map(|r| r.root_path).collect())
 }
 

@@ -9,12 +9,12 @@ use std::io::Write;
 use std::path::Path;
 
 use hentai_core::{
-    cancel_image_set_ingest, create_image_set_local_library, create_sync_handle, init_db_at_path,
-    list_image_set_images, list_image_set_ingest_sessions,
-    HentaiErrorCode,
-    complete_image_set_ingest, list_artworks, purge_artwork_pages, trash_image_sets, list_image_sets, reopen_image_set_ingest, retire_image_set_ingest_source, run_image_set_ingest, set_image_set_resource_mutation,
-    trash_artwork_pages,
-    start_image_set_ingest, sync_library, ImageSetIngestReportDto, SyncScanMode,
+    cancel_image_set_ingest, complete_image_set_ingest, create_image_set_local_library,
+    create_sync_handle, init_db_at_path, list_artworks, list_image_set_images,
+    list_image_set_ingest_sessions, list_image_sets, purge_artwork_pages, reopen_image_set_ingest,
+    retire_image_set_ingest_source, run_image_set_ingest, set_image_set_resource_mutation,
+    start_image_set_ingest, sync_library, trash_artwork_pages, trash_image_sets, HentaiErrorCode,
+    ImageSetIngestReportDto, SyncScanMode,
 };
 use tempfile::TempDir;
 use zip::write::SimpleFileOptions;
@@ -111,14 +111,22 @@ fn explicit_zip_ingest_extracts_images_to_target_set_root_and_reports_skips() {
         fs::create_dir_all(fx.root.join("Target")).expect("set dir");
         write_zip(
             &fx.root.join("pack.zip"),
-            &[("nested/a.jpg", b"AAA"), ("b.png", b"BBB"), ("notes.txt", b"x")],
+            &[
+                ("nested/a.jpg", b"AAA"),
+                ("b.png", b"BBB"),
+                ("notes.txt", b"x"),
+            ],
         );
         fx.sync();
         let set = fx.set_id("Target");
         fx.enable_mutation();
 
         let session = fx
-            .block(start_image_set_ingest(&fx.library_id, "pack.zip", Some(&set)))
+            .block(start_image_set_ingest(
+                &fx.library_id,
+                "pack.zip",
+                Some(&set),
+            ))
             .expect("start");
         assert_eq!(session.state, "in_progress");
         assert!(!session.source_retired);
@@ -163,10 +171,18 @@ fn rerun_is_idempotent_and_collisions_are_skipped_without_overwrite() {
         fx.enable_mutation();
 
         let session = fx
-            .block(start_image_set_ingest(&fx.library_id, "pack.zip", Some(&set)))
+            .block(start_image_set_ingest(
+                &fx.library_id,
+                "pack.zip",
+                Some(&set),
+            ))
             .expect("start");
         let resumed = fx
-            .block(start_image_set_ingest(&fx.library_id, "pack.zip", Some(&set)))
+            .block(start_image_set_ingest(
+                &fx.library_id,
+                "pack.zip",
+                Some(&set),
+            ))
             .expect("resume");
         assert_eq!(resumed.session_id, session.session_id);
 
@@ -175,7 +191,10 @@ fn rerun_is_idempotent_and_collisions_are_skipped_without_overwrite() {
             .expect("first run");
         assert_eq!(
             outcomes(&first),
-            vec![pair("a.jpg", "extracted"), pair("c.png", "skipped_collision")]
+            vec![
+                pair("a.jpg", "extracted"),
+                pair("c.png", "skipped_collision")
+            ]
         );
         assert_eq!(fs::read(fx.root.join("Target/c.png")).expect("c"), b"ZZZ");
 
@@ -184,7 +203,10 @@ fn rerun_is_idempotent_and_collisions_are_skipped_without_overwrite() {
             .expect("second run");
         assert_eq!(
             outcomes(&second),
-            vec![pair("a.jpg", "already_present"), pair("c.png", "skipped_collision")]
+            vec![
+                pair("a.jpg", "already_present"),
+                pair("c.png", "skipped_collision")
+            ]
         );
     });
 }
@@ -199,9 +221,14 @@ fn archive_member_owned_by_trashed_page_is_blocked_without_restore() {
         fx.enable_mutation();
         let set = fx.set_id("Target");
         let s1 = fx
-            .block(start_image_set_ingest(&fx.library_id, "first.zip", Some(&set)))
+            .block(start_image_set_ingest(
+                &fx.library_id,
+                "first.zip",
+                Some(&set),
+            ))
             .expect("start");
-        fx.block(run_image_set_ingest(&fx.library_id, &s1.session_id)).expect("run");
+        fx.block(run_image_set_ingest(&fx.library_id, &s1.session_id))
+            .expect("run");
         fx.sync();
 
         let page = fx
@@ -227,7 +254,11 @@ fn archive_member_owned_by_trashed_page_is_blocked_without_restore() {
         write_zip(&fx.root.join("second.zip"), &[("a.jpg", b"AAA")]);
         fx.sync();
         let s2 = fx
-            .block(start_image_set_ingest(&fx.library_id, "second.zip", Some(&set)))
+            .block(start_image_set_ingest(
+                &fx.library_id,
+                "second.zip",
+                Some(&set),
+            ))
             .expect("start second");
         let report = fx
             .block(run_image_set_ingest(&fx.library_id, &s2.session_id))
@@ -247,7 +278,10 @@ fn ingest_runs_auto_catalog_and_sync_never_expands_archives() {
         fs::create_dir_all(fx.root.join("Target")).expect("set dir");
         write_zip(
             &fx.root.join("pack.zip"),
-            &[("131992113_p0-Title.jpg", b"P0"), ("131992113_p1-Title.jpg", b"P1")],
+            &[
+                ("131992113_p0-Title.jpg", b"P0"),
+                ("131992113_p1-Title.jpg", b"P1"),
+            ],
         );
         fx.sync();
         assert!(fx
@@ -257,9 +291,14 @@ fn ingest_runs_auto_catalog_and_sync_never_expands_archives() {
         fx.enable_mutation();
         let set = fx.set_id("Target");
         let session = fx
-            .block(start_image_set_ingest(&fx.library_id, "pack.zip", Some(&set)))
+            .block(start_image_set_ingest(
+                &fx.library_id,
+                "pack.zip",
+                Some(&set),
+            ))
             .expect("start");
-        fx.block(run_image_set_ingest(&fx.library_id, &session.session_id)).expect("run");
+        fx.block(run_image_set_ingest(&fx.library_id, &session.session_id))
+            .expect("run");
 
         let artworks = fx
             .block(list_artworks(&fx.library_id, &set))
@@ -279,7 +318,11 @@ fn run_requires_resource_mutation_gate() {
         fx.sync();
         let set = fx.set_id("Target");
         let session = fx
-            .block(start_image_set_ingest(&fx.library_id, "pack.zip", Some(&set)))
+            .block(start_image_set_ingest(
+                &fx.library_id,
+                "pack.zip",
+                Some(&set),
+            ))
             .expect("start");
         assert!(fx
             .block(run_image_set_ingest(&fx.library_id, &session.session_id))
@@ -293,44 +336,76 @@ fn complete_reopen_and_retire_source_follow_session_lifecycle() {
     common::with_global_db(|| {
         let fx = Fixture::new("ingest_lifecycle.db");
         fs::create_dir_all(fx.root.join("Target")).expect("set dir");
-        write_zip(&fx.root.join("pack.zip"), &[("a.jpg", b"AAA"), ("notes.txt", b"x")]);
+        write_zip(
+            &fx.root.join("pack.zip"),
+            &[("a.jpg", b"AAA"), ("notes.txt", b"x")],
+        );
         fx.sync();
         fx.enable_mutation();
         let set = fx.set_id("Target");
         let session = fx
-            .block(start_image_set_ingest(&fx.library_id, "pack.zip", Some(&set)))
+            .block(start_image_set_ingest(
+                &fx.library_id,
+                "pack.zip",
+                Some(&set),
+            ))
             .expect("start");
-        fx.block(run_image_set_ingest(&fx.library_id, &session.session_id)).expect("run");
+        fx.block(run_image_set_ingest(&fx.library_id, &session.session_id))
+            .expect("run");
 
-        assert!(fx
-            .block(retire_image_set_ingest_source(&fx.library_id, &session.session_id, true))
-            .is_err(), "retire before complete is forbidden");
+        assert!(
+            fx.block(retire_image_set_ingest_source(
+                &fx.library_id,
+                &session.session_id,
+                true
+            ))
+            .is_err(),
+            "retire before complete is forbidden"
+        );
 
         let done = fx
-            .block(complete_image_set_ingest(&fx.library_id, &session.session_id))
+            .block(complete_image_set_ingest(
+                &fx.library_id,
+                &session.session_id,
+            ))
             .expect("complete");
         assert_eq!(done.state, "completed");
 
-        assert!(fx
-            .block(retire_image_set_ingest_source(&fx.library_id, &session.session_id, false))
-            .is_err(), "retire requires explicit confirm");
+        assert!(
+            fx.block(retire_image_set_ingest_source(
+                &fx.library_id,
+                &session.session_id,
+                false
+            ))
+            .is_err(),
+            "retire requires explicit confirm"
+        );
         assert!(fx.root.join("pack.zip").is_file());
 
         let reopened = fx
             .block(reopen_image_set_ingest(&fx.library_id, &session.session_id))
             .expect("reopen while archive exists");
         assert_eq!(reopened.state, "in_progress");
-        fx.block(complete_image_set_ingest(&fx.library_id, &session.session_id))
-            .expect("complete again");
+        fx.block(complete_image_set_ingest(
+            &fx.library_id,
+            &session.session_id,
+        ))
+        .expect("complete again");
 
         let retired = fx
-            .block(retire_image_set_ingest_source(&fx.library_id, &session.session_id, true))
+            .block(retire_image_set_ingest_source(
+                &fx.library_id,
+                &session.session_id,
+                true,
+            ))
             .expect("retire");
         assert!(retired.source_retired);
         assert!(!fx.root.join("pack.zip").exists());
-        assert!(fx
-            .block(reopen_image_set_ingest(&fx.library_id, &session.session_id))
-            .is_err(), "reopen after retire is forbidden");
+        assert!(
+            fx.block(reopen_image_set_ingest(&fx.library_id, &session.session_id))
+                .is_err(),
+            "reopen after retire is forbidden"
+        );
     });
 }
 
@@ -344,9 +419,14 @@ fn page_trash_and_purge_do_not_block_or_reopen_session_while_set_trash_pauses_ru
         fx.enable_mutation();
         let set = fx.set_id("Target");
         let session = fx
-            .block(start_image_set_ingest(&fx.library_id, "pack.zip", Some(&set)))
+            .block(start_image_set_ingest(
+                &fx.library_id,
+                "pack.zip",
+                Some(&set),
+            ))
             .expect("start");
-        fx.block(run_image_set_ingest(&fx.library_id, &session.session_id)).expect("run");
+        fx.block(run_image_set_ingest(&fx.library_id, &session.session_id))
+            .expect("run");
         fx.sync();
 
         let page = fx
@@ -365,8 +445,11 @@ fn page_trash_and_purge_do_not_block_or_reopen_session_while_set_trash_pauses_ru
         ))
         .expect("trash page");
 
-        fx.block(complete_image_set_ingest(&fx.library_id, &session.session_id))
-            .expect("complete despite trashed page");
+        fx.block(complete_image_set_ingest(
+            &fx.library_id,
+            &session.session_id,
+        ))
+        .expect("complete despite trashed page");
         fx.block(purge_artwork_pages(
             &fx.library_id,
             &artwork_id,
@@ -374,12 +457,23 @@ fn page_trash_and_purge_do_not_block_or_reopen_session_while_set_trash_pauses_ru
         ))
         .expect("purge page");
         let after_purge = fx
-            .block(start_image_set_ingest(&fx.library_id, "pack.zip", Some(&set)))
+            .block(start_image_set_ingest(
+                &fx.library_id,
+                "pack.zip",
+                Some(&set),
+            ))
             .expect("resolve session");
-        assert_eq!(after_purge.state, "completed", "purge must not reopen the session");
+        assert_eq!(
+            after_purge.state, "completed",
+            "purge must not reopen the session"
+        );
 
         let retired = fx
-            .block(retire_image_set_ingest_source(&fx.library_id, &session.session_id, true))
+            .block(retire_image_set_ingest_source(
+                &fx.library_id,
+                &session.session_id,
+                true,
+            ))
             .expect("retire despite purged page");
         assert!(retired.source_retired);
     });
@@ -395,9 +489,14 @@ fn trashed_target_set_pauses_archive_run() {
         fx.enable_mutation();
         let set = fx.set_id("Target");
         let session = fx
-            .block(start_image_set_ingest(&fx.library_id, "pack.zip", Some(&set)))
+            .block(start_image_set_ingest(
+                &fx.library_id,
+                "pack.zip",
+                Some(&set),
+            ))
             .expect("start");
-        fx.block(trash_image_sets(vec![set.clone()])).expect("trash set");
+        fx.block(trash_image_sets(vec![set.clone()]))
+            .expect("trash set");
         assert!(fx
             .block(run_image_set_ingest(&fx.library_id, &session.session_id))
             .is_err());
@@ -421,7 +520,11 @@ fn rar_archive_members_are_extracted_by_basename() {
         fx.enable_mutation();
         let set = fx.set_id("Target");
         let session = fx
-            .block(start_image_set_ingest(&fx.library_id, "pack.cbr", Some(&set)))
+            .block(start_image_set_ingest(
+                &fx.library_id,
+                "pack.cbr",
+                Some(&set),
+            ))
             .expect("start");
         let report = fx
             .block(run_image_set_ingest(&fx.library_id, &session.session_id))
@@ -448,14 +551,20 @@ fn sevenz_archive_members_are_extracted_matching_reader_pages() {
         let fx = Fixture::new("ingest_7z.db");
         fs::create_dir_all(fx.root.join("Target")).expect("set dir");
         fs::copy(
-            std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/snapshot_page.cb7"),
+            std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+                .join("tests/fixtures/snapshot_page.cb7"),
             fx.root.join("pack.cb7"),
-        ).expect("copy 7z");
+        )
+        .expect("copy 7z");
         fx.sync();
         fx.enable_mutation();
         let set = fx.set_id("Target");
         let session = fx
-            .block(start_image_set_ingest(&fx.library_id, "pack.cb7", Some(&set)))
+            .block(start_image_set_ingest(
+                &fx.library_id,
+                "pack.cb7",
+                Some(&set),
+            ))
             .expect("start");
         let report = fx
             .block(run_image_set_ingest(&fx.library_id, &session.session_id))
@@ -487,7 +596,11 @@ fn rerun_recovers_missing_catalog_row_when_extracted_file_already_matches() {
         fs::write(fx.root.join("Target/a.jpg"), b"AAA").expect("pre-written file");
 
         let session = fx
-            .block(start_image_set_ingest(&fx.library_id, "pack.zip", Some(&set)))
+            .block(start_image_set_ingest(
+                &fx.library_id,
+                "pack.zip",
+                Some(&set),
+            ))
             .expect("start");
         let report = fx
             .block(run_image_set_ingest(&fx.library_id, &session.session_id))
@@ -500,7 +613,11 @@ fn rerun_recovers_missing_catalog_row_when_extracted_file_already_matches() {
             .into_iter()
             .map(|i| i.name)
             .collect();
-        assert_eq!(names, vec!["a.jpg".to_string()], "row recovered without duplicate");
+        assert_eq!(
+            names,
+            vec!["a.jpg".to_string()],
+            "row recovered without duplicate"
+        );
     });
 }
 
@@ -516,15 +633,27 @@ fn start_rejects_a_different_target_for_an_existing_session() {
         let other = fx.set_id("Other");
 
         let session = fx
-            .block(start_image_set_ingest(&fx.library_id, "pack.zip", Some(&target)))
+            .block(start_image_set_ingest(
+                &fx.library_id,
+                "pack.zip",
+                Some(&target),
+            ))
             .expect("start");
         let err = fx
-            .block(start_image_set_ingest(&fx.library_id, "pack.zip", Some(&other)))
+            .block(start_image_set_ingest(
+                &fx.library_id,
+                "pack.zip",
+                Some(&other),
+            ))
             .expect_err("different target");
         assert_eq!(err.code, HentaiErrorCode::Validation);
 
         let resumed = fx
-            .block(start_image_set_ingest(&fx.library_id, "pack.zip", Some(&target)))
+            .block(start_image_set_ingest(
+                &fx.library_id,
+                "pack.zip",
+                Some(&target),
+            ))
             .expect("same target resumes");
         assert_eq!(resumed.session_id, session.session_id);
         assert_eq!(resumed.target_image_set_id, target);
@@ -543,7 +672,10 @@ fn list_sessions_filters_by_state_and_is_empty_without_sessions() {
         let set = fx.set_id("Target");
 
         let empty = fx
-            .block(list_image_set_ingest_sessions(&fx.library_id, "in_progress"))
+            .block(list_image_set_ingest_sessions(
+                &fx.library_id,
+                "in_progress",
+            ))
             .expect("list empty");
         assert!(empty.is_empty());
 
@@ -557,7 +689,10 @@ fn list_sessions_filters_by_state_and_is_empty_without_sessions() {
             .expect("complete a");
 
         let open = fx
-            .block(list_image_set_ingest_sessions(&fx.library_id, "in_progress"))
+            .block(list_image_set_ingest_sessions(
+                &fx.library_id,
+                "in_progress",
+            ))
             .expect("list open");
         assert_eq!(open.len(), 1);
         assert_eq!(open[0].session_id, b.session_id);
@@ -585,13 +720,19 @@ fn cancel_stops_at_member_boundary_and_rerun_reports_already_present() {
         fx.enable_mutation();
         let set = fx.set_id("Target");
         let session = fx
-            .block(start_image_set_ingest(&fx.library_id, "big.zip", Some(&set)))
+            .block(start_image_set_ingest(
+                &fx.library_id,
+                "big.zip",
+                Some(&set),
+            ))
             .expect("start");
         let sid = session.session_id.clone();
 
-        assert!(fx
-            .block(cancel_image_set_ingest(&fx.library_id, &sid))
-            .is_err(), "cancel before run is rejected");
+        assert!(
+            fx.block(cancel_image_set_ingest(&fx.library_id, &sid))
+                .is_err(),
+            "cancel before run is rejected"
+        );
 
         let report = std::thread::scope(|scope| {
             let run = scope.spawn(|| fx.block(run_image_set_ingest(&fx.library_id, &sid)));
@@ -613,7 +754,11 @@ fn cancel_stops_at_member_boundary_and_rerun_reports_already_present() {
             .filter(|l| l.outcome == "extracted")
             .map(|l| l.name.clone())
             .collect();
-        let cancelled = report.lines.iter().filter(|l| l.outcome == "cancelled").count();
+        let cancelled = report
+            .lines
+            .iter()
+            .filter(|l| l.outcome == "cancelled")
+            .count();
         assert!(cancelled > 0, "cancel must stop before the last member");
         assert_eq!(extracted.len() + cancelled, names.len());
         for line in report.lines.iter().filter(|l| l.outcome == "cancelled") {
@@ -621,21 +766,30 @@ fn cancel_stops_at_member_boundary_and_rerun_reports_already_present() {
         }
 
         let open = fx
-            .block(list_image_set_ingest_sessions(&fx.library_id, "in_progress"))
+            .block(list_image_set_ingest_sessions(
+                &fx.library_id,
+                "in_progress",
+            ))
             .expect("list");
         assert_eq!(open.len(), 1, "cancel keeps the session in_progress");
 
         let catalogued = fx
             .block(list_image_set_images(&fx.library_id, &set))
             .expect("images");
-        assert_eq!(catalogued.len(), extracted.len(), "extracted files are kept");
+        assert_eq!(
+            catalogued.len(),
+            extracted.len(),
+            "extracted files are kept"
+        );
         for name in &extracted {
             assert!(fx.root.join("Target").join(name).is_file());
         }
 
-        assert!(fx
-            .block(cancel_image_set_ingest(&fx.library_id, &sid))
-            .is_err(), "cancel after run finished is rejected");
+        assert!(
+            fx.block(cancel_image_set_ingest(&fx.library_id, &sid))
+                .is_err(),
+            "cancel after run finished is rejected"
+        );
 
         let rerun = fx
             .block(run_image_set_ingest(&fx.library_id, &sid))

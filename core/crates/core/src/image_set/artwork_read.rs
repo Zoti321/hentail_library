@@ -60,7 +60,11 @@ async fn load_visible_images<C: sea_orm::ConnectionTrait>(
          ORDER BY a.sort_order, a.artwork_id, p.sort_order, p.image_set_image_id"
     );
     let rows = image_set_images::Entity::find()
-        .from_raw_sql(Statement::from_sql_and_values(DatabaseBackend::Sqlite, sql, values))
+        .from_raw_sql(Statement::from_sql_and_values(
+            DatabaseBackend::Sqlite,
+            sql,
+            values,
+        ))
         .all(db)
         .await
         .map_err(|e| map_db_err(&e))?;

@@ -126,7 +126,11 @@ async fn load_comic_inventory_lines(
     }
     sql.push_str(" ORDER BY c.comic_id ASC");
     let rows = db
-        .query_all(Statement::from_sql_and_values(DatabaseBackend::Sqlite, sql, values))
+        .query_all(Statement::from_sql_and_values(
+            DatabaseBackend::Sqlite,
+            sql,
+            values,
+        ))
         .await
         .map_err(|e| map_db_err(&e))?;
     rows.into_iter()
@@ -134,16 +138,22 @@ async fn load_comic_inventory_lines(
             let comic_id: String = row.try_get("", "comic_id").map_err(|e| map_db_err(&e))?;
             let library_id: String = row.try_get("", "library_id").map_err(|e| map_db_err(&e))?;
             let path: String = row.try_get("", "path").map_err(|e| map_db_err(&e))?;
-            let resource_type: String =
-                row.try_get("", "resource_type").map_err(|e| map_db_err(&e))?;
-            let resource_size: i64 = row.try_get("", "resource_size").map_err(|e| map_db_err(&e))?;
-            let library_kind: String =
-                row.try_get("", "library_kind").map_err(|e| map_db_err(&e))?;
+            let resource_type: String = row
+                .try_get("", "resource_type")
+                .map_err(|e| map_db_err(&e))?;
+            let resource_size: i64 = row
+                .try_get("", "resource_size")
+                .map_err(|e| map_db_err(&e))?;
+            let library_kind: String = row
+                .try_get("", "library_kind")
+                .map_err(|e| map_db_err(&e))?;
             let page_count: i32 = row.try_get("", "page_count").map_err(|e| map_db_err(&e))?;
-            let accessibility: Option<String> =
-                row.try_get("", "accessibility").map_err(|e| map_db_err(&e))?;
-            let observed_size: Option<i64> =
-                row.try_get("", "observed_size").map_err(|e| map_db_err(&e))?;
+            let accessibility: Option<String> = row
+                .try_get("", "accessibility")
+                .map_err(|e| map_db_err(&e))?;
+            let observed_size: Option<i64> = row
+                .try_get("", "observed_size")
+                .map_err(|e| map_db_err(&e))?;
             let location_key = comic_location_key(&library_kind, &path);
             let dedupe_key = format!("comic:{location_key}");
             Ok(ComicInventoryLine {
@@ -154,7 +164,11 @@ async fn load_comic_inventory_lines(
                 catalog_id: comic_id,
                 file_count: comic_file_count(&resource_type, page_count),
                 image_page_count: i64::from(page_count.max(0)),
-                known_size: resolve_comic_size(accessibility.as_deref(), observed_size, resource_size),
+                known_size: resolve_comic_size(
+                    accessibility.as_deref(),
+                    observed_size,
+                    resource_size,
+                ),
             })
         })
         .collect()
@@ -185,23 +199,31 @@ async fn load_image_set_inventory_lines(
     }
     sql.push_str(" ORDER BY s.image_set_id ASC");
     let rows = db
-        .query_all(Statement::from_sql_and_values(DatabaseBackend::Sqlite, sql, values))
+        .query_all(Statement::from_sql_and_values(
+            DatabaseBackend::Sqlite,
+            sql,
+            values,
+        ))
         .await
         .map_err(|e| map_db_err(&e))?;
     rows.into_iter()
         .map(|row| {
-            let image_set_id: String =
-                row.try_get("", "image_set_id").map_err(|e| map_db_err(&e))?;
+            let image_set_id: String = row
+                .try_get("", "image_set_id")
+                .map_err(|e| map_db_err(&e))?;
             let library_id: String = row.try_get("", "library_id").map_err(|e| map_db_err(&e))?;
-            let relative_path: String =
-                row.try_get("", "relative_path").map_err(|e| map_db_err(&e))?;
+            let relative_path: String = row
+                .try_get("", "relative_path")
+                .map_err(|e| map_db_err(&e))?;
             let root_path: String = row.try_get("", "root_path").map_err(|e| map_db_err(&e))?;
             let loose_files: i64 = row.try_get("", "loose_files").map_err(|e| map_db_err(&e))?;
             let image_pages: i64 = row.try_get("", "image_pages").map_err(|e| map_db_err(&e))?;
-            let accessibility: Option<String> =
-                row.try_get("", "accessibility").map_err(|e| map_db_err(&e))?;
-            let observed_size: Option<i64> =
-                row.try_get("", "observed_size").map_err(|e| map_db_err(&e))?;
+            let accessibility: Option<String> = row
+                .try_get("", "accessibility")
+                .map_err(|e| map_db_err(&e))?;
+            let observed_size: Option<i64> = row
+                .try_get("", "observed_size")
+                .map_err(|e| map_db_err(&e))?;
             let location_key = image_set_location_key(&root_path, &relative_path);
             Ok(ImageSetInventoryLine {
                 image_set_id,
@@ -232,17 +254,23 @@ async fn load_unclassified_inventory_lines(
     }
     sql.push_str(" ORDER BY u.library_id ASC, u.relative_path ASC");
     let rows = db
-        .query_all(Statement::from_sql_and_values(DatabaseBackend::Sqlite, sql, values))
+        .query_all(Statement::from_sql_and_values(
+            DatabaseBackend::Sqlite,
+            sql,
+            values,
+        ))
         .await
         .map_err(|e| map_db_err(&e))?;
     rows.into_iter()
         .map(|row| {
             let library_id: String = row.try_get("", "library_id").map_err(|e| map_db_err(&e))?;
-            let relative_path: String =
-                row.try_get("", "relative_path").map_err(|e| map_db_err(&e))?;
+            let relative_path: String = row
+                .try_get("", "relative_path")
+                .map_err(|e| map_db_err(&e))?;
             let kind: String = row.try_get("", "kind").map_err(|e| map_db_err(&e))?;
-            let observed_size: i64 =
-                row.try_get("", "observed_size").map_err(|e| map_db_err(&e))?;
+            let observed_size: i64 = row
+                .try_get("", "observed_size")
+                .map_err(|e| map_db_err(&e))?;
             let root_path: String = row.try_get("", "root_path").map_err(|e| map_db_err(&e))?;
             Ok(UnclassifiedInventoryLine {
                 relative_path: relative_path.clone(),
@@ -267,16 +295,18 @@ fn merge_inventory_lines(
     let mut by_key: HashMap<String, InventoryRowDto> = HashMap::new();
 
     for line in comics {
-        let entry = by_key.entry(line.dedupe_key.clone()).or_insert_with(|| InventoryRowDto {
-            location_key: line.location_key.clone(),
-            library_id: line.library_id.clone(),
-            resource_kind: "comic".to_string(),
-            resource_type: line.resource_type.clone(),
-            catalog_entry_ids: Vec::new(),
-            known_size: line.known_size,
-            file_count: line.file_count,
-            image_page_count: line.image_page_count,
-        });
+        let entry = by_key
+            .entry(line.dedupe_key.clone())
+            .or_insert_with(|| InventoryRowDto {
+                location_key: line.location_key.clone(),
+                library_id: line.library_id.clone(),
+                resource_kind: "comic".to_string(),
+                resource_type: line.resource_type.clone(),
+                catalog_entry_ids: Vec::new(),
+                known_size: line.known_size,
+                file_count: line.file_count,
+                image_page_count: line.image_page_count,
+            });
         entry.catalog_entry_ids.push(line.catalog_id);
         if let Some(size) = line.known_size {
             entry.known_size = Some(match entry.known_size {

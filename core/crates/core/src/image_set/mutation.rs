@@ -154,7 +154,10 @@ pub async fn delete_image_set_images_on_disk(
 
         let mut unlink = Vec::with_capacity(to_delete.len());
         for row in &to_delete {
-            unlink.extend(resolve_deletable_file(&lib.root_path, &row.carrier_relative_path)?);
+            unlink.extend(resolve_deletable_file(
+                &lib.root_path,
+                &row.carrier_relative_path,
+            )?);
         }
 
         image_set_images::Entity::delete_many()
@@ -223,13 +226,18 @@ fn validate_source_image(path: &Path) -> Result<(), HentaiError> {
 }
 
 /// Resolves a catalog file for deletion. Missing files yield `None`; symlinks are refused.
-pub(crate) fn resolve_deletable_file(root: &str, relative: &str) -> Result<Option<PathBuf>, HentaiError> {
+pub(crate) fn resolve_deletable_file(
+    root: &str,
+    relative: &str,
+) -> Result<Option<PathBuf>, HentaiError> {
     let path = resolve_under_root(root, relative)?;
     if !path.exists() {
         return Ok(None);
     }
     if std::fs::symlink_metadata(&path).is_ok_and(|m| m.file_type().is_symlink()) {
-        return Err(HentaiError::validation(format!("拒绝删除符号链接: {relative}")));
+        return Err(HentaiError::validation(format!(
+            "拒绝删除符号链接: {relative}"
+        )));
     }
     Ok(Some(path))
 }

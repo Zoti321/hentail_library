@@ -9,7 +9,8 @@ use hentai_core::resource::FakeResourceAccess;
 use hentai_core::sync::handle::create_sync_handle;
 use hentai_core::sync::resource_format_category::ResourceFormatCategory;
 use hentai_core::sync::scanner::enumerate_resources_with;
-use hentai_core::{create_local_library, init_db_at_path};
+use hentai_core::{connection, create_local_library, init_db_at_path};
+use sea_orm::{ConnectionTrait, DatabaseBackend, Statement};
 use tempfile::TempDir;
 use zip::write::SimpleFileOptions;
 use zip::ZipWriter;
@@ -52,7 +53,9 @@ fn probe_diff_counts_added_changed_removed_with_fake_access() {
         seen.insert(item.location_key.clone(), (item.modified_ms, item.size));
         match snapshot.get(&item.location_key) {
             None => added += 1,
-            Some((modified_ms, size, _)) if *modified_ms != item.modified_ms || *size != item.size => {
+            Some((modified_ms, size, _))
+                if *modified_ms != item.modified_ms || *size != item.size =>
+            {
                 changed += 1
             }
             Some(_) => {}
@@ -89,6 +92,52 @@ fn probe_baseline_missing_when_no_snapshot_rows() {
                 .expect("probe");
             assert!(result.baseline_missing);
             assert!(result.added_count > 0);
+        });
+    });
+}
+
+#[test]
+fn probe_without_snapshot_only_reports_resources_missing_from_catalog() {
+    common::with_global_db(|| {
+        let temp = TempDir::new().expect("tempdir");
+        let root = temp.path().join("library");
+        std::fs::create_dir_all(&root).expect("mkdir");
+        write_minimal_cbz(&root.join("known.cbz"));
+
+        let runtime = tokio::runtime::Runtime::new().expect("runtime");
+        runtime.block_on(async {
+            init_db_at_path(temp.path().join("missing_snapshot.sqlite"))
+                .await
+                .expect("init db");
+            let library = create_local_library(&root.to_string_lossy(), None)
+                .await
+                .expect("create library");
+            hentai_core::sync_library(
+                hentai_core::create_sync_handle(),
+                hentai_core::SyncScanMode::Full,
+                false,
+                Some(&library.library_id),
+                vec![],
+                |_| {},
+            )
+            .await
+            .expect("sync library");
+
+            let db = connection().expect("db");
+            db.execute(Statement::from_string(
+                DatabaseBackend::Sqlite,
+                "DELETE FROM library_resource_snapshots".to_string(),
+            ))
+            .await
+            .expect("remove probe baseline");
+            write_minimal_cbz(&root.join("new.cbz"));
+
+            let result = probe_library(&library.library_id, None)
+                .await
+                .expect("probe");
+            assert!(result.baseline_missing);
+            assert_eq!(result.added_count, 1);
+            assert_eq!(result.changed_count, 0);
         });
     });
 }

@@ -125,12 +125,7 @@ fn build_where_clause(filter: &SeriesFilterDto, values: &mut Vec<Value>) -> Stri
         parts.push(format!("NOT {visible_r18_member}"));
     }
     if let Some(query) = &filter.query {
-        push_series_browse_query_predicate(
-            &mut parts,
-            values,
-            query,
-            filter.library_id.as_deref(),
-        );
+        push_series_browse_query_predicate(&mut parts, values, query, filter.library_id.as_deref());
     }
     if let Some(status) = &filter.serialization_status {
         parts.push("s.serialization_status = ?".to_string());
@@ -317,7 +312,11 @@ mod tests {
             0,
         );
         assert!(query.sql.contains("instr(lower("), "sql={}", query.sql);
-        assert!(!query.sql.contains("series_search_fts MATCH"), "sql={}", query.sql);
+        assert!(
+            !query.sql.contains("series_search_fts MATCH"),
+            "sql={}",
+            query.sql
+        );
         assert_eq!(query.values.len(), 3);
         match &query.values[0] {
             Value::String(Some(s)) => assert_eq!(s.as_str(), "群交"),

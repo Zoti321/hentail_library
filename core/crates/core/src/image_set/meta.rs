@@ -33,7 +33,10 @@ pub async fn update_image_set_user_meta(
     let mut active: image_sets::ActiveModel = find_image_set(&db, image_set_id).await?.into();
     active.name = Set(name.to_string());
     active.name_locked = Set(true);
-    active.update(&connection()?).await.map_err(|e| map_db_err(&e))?;
+    active
+        .update(&connection()?)
+        .await
+        .map_err(|e| map_db_err(&e))?;
     crate::revision::notify_committed();
     Ok(())
 }
@@ -49,7 +52,10 @@ pub async fn set_image_set_meta_locks(
     let db = connection()?;
     let mut active: image_sets::ActiveModel = find_image_set(&db, image_set_id).await?.into();
     active.name_locked = Set(name_locked);
-    active.update(&connection()?).await.map_err(|e| map_db_err(&e))?;
+    active
+        .update(&connection()?)
+        .await
+        .map_err(|e| map_db_err(&e))?;
     crate::revision::notify_committed();
     Ok(())
 }

@@ -1,11 +1,11 @@
 use sea_orm::{ConnectionTrait, DatabaseBackend, Statement};
 
 use crate::comic::now_ms;
+use crate::comic::{find_comic_by_id, find_comics_by_ids};
 use crate::db::{connection, map_db_err};
 use crate::error::HentaiError;
-use crate::comic::{find_comic_by_id, find_comics_by_ids};
-use crate::library::{find_library_by_id, is_image_set_catalog, remote_password_for, LibraryDto};
 use crate::library::resolve_access_for_comic;
+use crate::library::{find_library_by_id, is_image_set_catalog, remote_password_for, LibraryDto};
 use crate::resource::{local_access, ResourceAccess, WebDavResourceAccess};
 use crate::sync::remote::normalize_remote_location_key;
 
@@ -30,7 +30,9 @@ struct ImageSetTarget {
 ///
 /// # Errors
 /// Returns validation errors for unknown or out-of-scope libraries, and DB / access failures.
-pub async fn check_library_resources(library_id: &str) -> Result<MediaCheckSummaryDto, HentaiError> {
+pub async fn check_library_resources(
+    library_id: &str,
+) -> Result<MediaCheckSummaryDto, HentaiError> {
     check_library_resources_with(library_id, None).await
 }
 
@@ -55,13 +57,13 @@ pub async fn check_library_resources_with(
         probe_root_reachable(local_access(), &library.root_path).is_err()
     };
     let rows = if is_image_set_catalog(&library.catalog_kind) {
-        build_image_set_observations(&library, access_override, checked_at, root_unreachable).await?
+        build_image_set_observations(&library, access_override, checked_at, root_unreachable)
+            .await?
     } else {
         build_comic_observations(&library, access_override, checked_at, root_unreachable).await?
     };
     let checked_count = i64::try_from(rows.len()).unwrap_or(i64::MAX);
-    let last_checked_at =
-        replace_library_observations(library_id, rows, checked_at).await?;
+    let last_checked_at = replace_library_observations(library_id, rows, checked_at).await?;
     Ok(MediaCheckSummaryDto {
         library_id: library_id.to_string(),
         checked_count,
@@ -71,7 +73,9 @@ pub async fn check_library_resources_with(
 
 fn validate_analysis_scope(library: &LibraryDto) -> Result<(), HentaiError> {
     if library.kind != "local" && library.kind != "remote" {
-        return Err(HentaiError::validation("Unsupported library kind for analysis"));
+        return Err(HentaiError::validation(
+            "Unsupported library kind for analysis",
+        ));
     }
     if is_image_set_catalog(&library.catalog_kind) && library.kind != "local" {
         return Err(HentaiError::validation(
@@ -160,11 +164,15 @@ async fn load_comic_targets(library_id: &str) -> Result<Vec<ComicTarget>, Hentai
             Ok(ComicTarget {
                 comic_id: row.try_get("", "comic_id").map_err(|e| map_db_err(&e))?,
                 path: row.try_get("", "path").map_err(|e| map_db_err(&e))?,
-                resource_type: row.try_get("", "resource_type").map_err(|e| map_db_err(&e))?,
+                resource_type: row
+                    .try_get("", "resource_type")
+                    .map_err(|e| map_db_err(&e))?,
                 catalog_modified_ms: row
                     .try_get("", "last_updated_at")
                     .map_err(|e| map_db_err(&e))?,
-                catalog_size: row.try_get("", "resource_size").map_err(|e| map_db_err(&e))?,
+                catalog_size: row
+                    .try_get("", "resource_size")
+                    .map_err(|e| map_db_err(&e))?,
             })
         })
         .collect()
@@ -212,8 +220,12 @@ async fn load_image_set_targets(library_id: &str) -> Result<Vec<ImageSetTarget>,
     rows.into_iter()
         .map(|row| {
             Ok(ImageSetTarget {
-                image_set_id: row.try_get("", "image_set_id").map_err(|e| map_db_err(&e))?,
-                relative_path: row.try_get("", "relative_path").map_err(|e| map_db_err(&e))?,
+                image_set_id: row
+                    .try_get("", "image_set_id")
+                    .map_err(|e| map_db_err(&e))?,
+                relative_path: row
+                    .try_get("", "relative_path")
+                    .map_err(|e| map_db_err(&e))?,
             })
         })
         .collect()
@@ -232,7 +244,9 @@ fn image_set_access_path(root: &str, relative_path: &str) -> String {
 ///
 /// # Errors
 /// Returns validation / trash / DB errors, or access failures while probing.
-pub async fn check_one_comic(comic_id: &str) -> Result<super::types::MediaObservationDto, HentaiError> {
+pub async fn check_one_comic(
+    comic_id: &str,
+) -> Result<super::types::MediaObservationDto, HentaiError> {
     check_one_comic_with(comic_id, None).await
 }
 

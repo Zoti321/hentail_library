@@ -4,8 +4,7 @@ use hentai_core::comic::{ComicDto, ComicMetaLocks};
 use hentai_core::metadata_lock::{
     merge_kept_scan_with_existing, merge_scanned_text, merge_series_name,
     resolve_member_sort_order, scanned_text_needs_write, series_auto_locks,
-    series_name_needs_write, ComicAutoLocks, ComicMetaField, SeriesAutoLockInputs,
-    SeriesMetaField,
+    series_name_needs_write, ComicAutoLocks, ComicMetaField, SeriesAutoLockInputs, SeriesMetaField,
 };
 
 fn comic(id: &str, path: &str, resource_type: &str, title: &str, page_count: i32) -> ComicDto {

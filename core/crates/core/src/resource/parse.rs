@@ -181,7 +181,8 @@ pub fn parse_zip_archive_with(
         let ext = Path::new(&name)
             .extension()
             .and_then(|e| e.to_str())
-            .map(|e| format!(".{}", e.to_lowercase())).unwrap_or_default();
+            .map(|e| format!(".{}", e.to_lowercase()))
+            .unwrap_or_default();
         if is_comic_image_extension(&ext) {
             page_count += 1;
         }
@@ -194,7 +195,8 @@ pub fn parse_zip_archive_with(
     let meta = root_info
         .or(comic_info_xml)
         .as_deref()
-        .map(parse_comic_info_xml).unwrap_or_default();
+        .map(parse_comic_info_xml)
+        .unwrap_or_default();
     let title = if meta.title.trim().is_empty() {
         basename_without_extension(Path::new(location))
     } else {
@@ -553,10 +555,14 @@ fn date_to_utc_ms(
     second: u32,
 ) -> Option<i64> {
     let days_from_ce = days_from_civil(year, month, day)?;
-    let secs =
-        i64::from(days_from_ce) * 86_400 + i64::from(hour) * 3600 + i64::from(minute) * 60 + i64::from(second);
+    let secs = i64::from(days_from_ce) * 86_400
+        + i64::from(hour) * 3600
+        + i64::from(minute) * 60
+        + i64::from(second);
     UNIX_EPOCH
-        .checked_add(Duration::from_secs(crate::util::i64_to_u64_nonnegative(secs.max(0))))
+        .checked_add(Duration::from_secs(crate::util::i64_to_u64_nonnegative(
+            secs.max(0),
+        )))
         .and_then(|t| t.duration_since(UNIX_EPOCH).ok())
         .map(|d| crate::util::milliseconds_to_i64(d.as_millis()))
 }
@@ -599,7 +605,8 @@ fn count_epub_images<R: std::io::Read + std::io::Seek>(
         let ext = Path::new(&name)
             .extension()
             .and_then(|e| e.to_str())
-            .map(|e| format!(".{}", e.to_lowercase())).unwrap_or_default();
+            .map(|e| format!(".{}", e.to_lowercase()))
+            .unwrap_or_default();
         if is_comic_image_extension(&ext) {
             count += 1;
         }

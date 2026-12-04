@@ -55,6 +55,14 @@ suppresses only `inference_failure_on_instance_creation` in generated FRB output
 remove that workaround when the generator supplies the type. Do not hand-edit
 generated output or exclude all generated files from Analyzer.
 
+After FRB or its Freezed generation, run `dart run tool/frb_codegen_compat.dart`
+from `app/`, then format `lib/src/rust`. The version-specific repair selects the
+single thumbnail event's public factory for Freezed copyWith and checks the FRB
+Int64 wire value using the platform decoder's inferred argument type. It preserves
+native typed data and Web BigInt decoding. Unknown templates fail for review;
+remove each repair when the corresponding generator fixes its output. CI applies
+the same repairs after generation and before checking drift.
+
 ## DCL
 
 `dart-lint` runs dart_code_linter on production and tests in one CLI invocation;

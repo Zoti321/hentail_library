@@ -391,7 +391,12 @@ pub async fn fetch_named_facet_names_page(
             page_size: window.page_size,
         });
     }
-    let items = fetch_named_facet_page(facet, window.page_size, crate::util::i64_to_i32(window.offset)).await?;
+    let items = fetch_named_facet_page(
+        facet,
+        window.page_size,
+        crate::util::i64_to_i32(window.offset),
+    )
+    .await?;
     Ok(PagedStringNamesDto {
         items,
         total_count: total,
@@ -767,7 +772,10 @@ pub async fn count_named_facet_attachments(
     let row = db
         .query_one(Statement::from_sql_and_values(
             sea_orm::DatabaseBackend::Sqlite,
-            format!("SELECT ({}) AS attachment_count", facet.attachment_count_expr("?")),
+            format!(
+                "SELECT ({}) AS attachment_count",
+                facet.attachment_count_expr("?")
+            ),
             [Value::String(Some(Box::new(name.to_string())))],
         ))
         .await
@@ -863,10 +871,7 @@ mod tests {
             let sql = facet.form_listing_sql();
             assert!(sql.contains(facet.dict_table()), "{facet:?}");
             assert!(sql.contains(facet.junction_table()), "{facet:?}");
-            assert!(
-                sql.contains(facet.artwork_junction_table()),
-                "{facet:?}"
-            );
+            assert!(sql.contains(facet.artwork_junction_table()), "{facet:?}");
             assert!(sql.contains("attachment_count DESC"), "{facet:?}");
             assert!(sql.contains("d.name ASC"), "{facet:?}");
         }
@@ -882,10 +887,7 @@ mod tests {
             let sql = facet.management_page_sql();
             assert!(sql.contains(facet.dict_table()), "{facet:?}");
             assert!(sql.contains(facet.junction_table()), "{facet:?}");
-            assert!(
-                sql.contains(facet.artwork_junction_table()),
-                "{facet:?}"
-            );
+            assert!(sql.contains(facet.artwork_junction_table()), "{facet:?}");
             assert!(sql.contains("ORDER BY d.name ASC"), "{facet:?}");
             assert!(sql.contains("LIMIT ? OFFSET ?"), "{facet:?}");
             assert!(!sql.contains("attachment_count DESC"), "{facet:?}");

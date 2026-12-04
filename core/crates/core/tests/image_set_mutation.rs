@@ -11,7 +11,8 @@ use std::path::Path;
 use hentai_core::{
     copy_images_into_image_set, create_image_set_local_library, create_sync_handle,
     delete_image_set_images_on_disk, get_image_set_library_gates, init_db_at_path,
-    list_image_set_images, list_image_sets, set_image_set_resource_mutation, sync_library, HentaiErrorCode, SyncScanMode,
+    list_image_set_images, list_image_sets, set_image_set_resource_mutation, sync_library,
+    HentaiErrorCode, SyncScanMode,
 };
 use tempfile::TempDir;
 use zip::write::SimpleFileOptions;

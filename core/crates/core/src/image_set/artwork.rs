@@ -36,9 +36,7 @@ struct PnMatch {
 
 fn pn_regex() -> &'static Regex {
     static RE: OnceLock<Regex> = OnceLock::new();
-    RE.get_or_init(|| {
-        Regex::new(r"^(?<id>\d+)_p(?<page>\d+)-(?<title>.+)$").expect("pn regex")
-    })
+    RE.get_or_init(|| Regex::new(r"^(?<id>\d+)_p(?<page>\d+)-(?<title>.+)$").expect("pn regex"))
 }
 
 fn stem_without_extension(basename: &str) -> &str {
@@ -334,7 +332,9 @@ pub async fn reorder_artworks(
                 )));
             }
             if !seen.insert(id.as_str()) {
-                return Err(HentaiError::validation(format!("排序列表含重复 Artwork: {id}")));
+                return Err(HentaiError::validation(format!(
+                    "排序列表含重复 Artwork: {id}"
+                )));
             }
         }
         let by_id: HashMap<&str, &artworks::Model> =
@@ -368,7 +368,10 @@ pub async fn reorder_artwork_pages(
                 "排序列表必须包含该 Artwork 全部页面且数量一致".to_string(),
             ));
         }
-        let known: HashSet<&str> = pages.iter().map(|p| p.image_set_image_id.as_str()).collect();
+        let known: HashSet<&str> = pages
+            .iter()
+            .map(|p| p.image_set_image_id.as_str())
+            .collect();
         let mut seen = HashSet::new();
         for id in ordered_page_ids {
             if !known.contains(id.as_str()) {
@@ -407,7 +410,9 @@ pub async fn merge_artworks(
         return Err(HentaiError::validation("合并源不能为空".to_string()));
     }
     if source_artwork_ids.iter().any(|id| id == target_artwork_id) {
-        return Err(HentaiError::validation("不能将 Artwork 合并到自身".to_string()));
+        return Err(HentaiError::validation(
+            "不能将 Artwork 合并到自身".to_string(),
+        ));
     }
     with_library_write(|| async {
         let db = connection()?;
@@ -428,7 +433,14 @@ pub async fn merge_artworks(
                 ));
             }
             for page in load_pages(&txn, source_id).await? {
-                rebind_page(&txn, source_id, target_artwork_id, &page.image_set_image_id, next).await?;
+                rebind_page(
+                    &txn,
+                    source_id,
+                    target_artwork_id,
+                    &page.image_set_image_id,
+                    next,
+                )
+                .await?;
                 next = next.saturating_add(1);
             }
         }
@@ -458,7 +470,10 @@ pub async fn split_artwork(
         let txn = db.begin().await.map_err(|e| map_db_err(&e))?;
         let source = require_artwork(&txn, library_id, artwork_id).await?;
         let pages = load_pages(&txn, artwork_id).await?;
-        let known: HashSet<&str> = pages.iter().map(|p| p.image_set_image_id.as_str()).collect();
+        let known: HashSet<&str> = pages
+            .iter()
+            .map(|p| p.image_set_image_id.as_str())
+            .collect();
         for id in page_image_ids {
             if !known.contains(id.as_str()) {
                 return Err(HentaiError::validation(format!(
@@ -556,7 +571,8 @@ pub async fn move_artwork_pages(
         }
         let remaining = load_pages(&txn, from_artwork_id).await?;
         if remaining.is_empty() {
-            merge_artwork_facet_bindings(&txn, to_artwork_id, &[from_artwork_id.to_string()]).await?;
+            merge_artwork_facet_bindings(&txn, to_artwork_id, &[from_artwork_id.to_string()])
+                .await?;
             delete_artworks_refreshing_cache(&txn, &[from_artwork_id.to_string()]).await?;
         } else {
             renumber_pages(&txn, from_artwork_id).await?;
@@ -607,8 +623,8 @@ fn validate_artwork_url(url: &str) -> Result<String, HentaiError> {
             "链接必须以 http:// 或 https:// 开头".to_string(),
         ));
     }
-    let parsed = Url::parse(&trimmed)
-        .map_err(|_| HentaiError::validation("链接格式无效".to_string()))?;
+    let parsed =
+        Url::parse(&trimmed).map_err(|_| HentaiError::validation("链接格式无效".to_string()))?;
     if parsed.host_str().unwrap_or("").is_empty() {
         return Err(HentaiError::validation("链接主机无效".to_string()));
     }
@@ -634,7 +650,9 @@ pub(super) async fn require_artwork<C: ConnectionTrait>(
         .map_err(|e| map_db_err(&e))?
         .ok_or_else(|| HentaiError::validation(format!("Artwork 不存在: {artwork_id}")))?;
     if row.library_id != library_id {
-        return Err(HentaiError::validation("Artwork 不属于该图集库".to_string()));
+        return Err(HentaiError::validation(
+            "Artwork 不属于该图集库".to_string(),
+        ));
     }
     Ok(row)
 }
@@ -683,7 +701,10 @@ async fn load_set_pages_by_artwork<C: ConnectionTrait>(
         .map_err(|e| map_db_err(&e))?;
     let mut by_artwork: HashMap<String, Vec<artwork_pages::Model>> = HashMap::new();
     for row in rows {
-        by_artwork.entry(row.artwork_id.clone()).or_default().push(row);
+        by_artwork
+            .entry(row.artwork_id.clone())
+            .or_default()
+            .push(row);
     }
     Ok(by_artwork)
 }
@@ -799,10 +820,7 @@ async fn reject_trashed_pages<C: ConnectionTrait>(
 }
 
 /// Detach pages from current Artworks; delete Artworks left empty.
-async fn detach_pages(
-    txn: &DatabaseTransaction,
-    page_ids: &[String],
-) -> Result<(), HentaiError> {
+async fn detach_pages(txn: &DatabaseTransaction, page_ids: &[String]) -> Result<(), HentaiError> {
     let bindings = artwork_pages::Entity::find()
         .filter(artwork_pages::Column::ImageSetImageId.is_in(page_ids.to_vec()))
         .all(txn)
@@ -828,10 +846,7 @@ async fn detach_pages(
     delete_artworks_refreshing_cache(txn, &emptied).await
 }
 
-async fn renumber_pages(
-    txn: &DatabaseTransaction,
-    artwork_id: &str,
-) -> Result<(), HentaiError> {
+async fn renumber_pages(txn: &DatabaseTransaction, artwork_id: &str) -> Result<(), HentaiError> {
     let pages = load_pages(txn, artwork_id).await?;
     for (sort_order, page) in pages.into_iter().enumerate() {
         let mut active: artwork_pages::ActiveModel = page.into();

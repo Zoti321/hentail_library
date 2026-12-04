@@ -9,6 +9,8 @@
 
 Rust 侧补充：`core/` 为 Cargo workspace；体积说明见 [rust-binary-size.md](docs/engineering/rust-binary-size.md)；Nightly 含 fuzz / miri（`.github/workflows/nightly.yml`）。
 
+FRB 或相关 Freezed 生成完成后，从 `app/` 执行 `dart run tool/frb_codegen_compat.dart`，再执行 `dart format lib/src/rust`。该步骤修复 FRB 2.13 / Freezed 4 的已知生成模板兼容问题；若模板变化会失败并要求重新核对，不能手改生成文件或忽略类型错误。
+
 PR 测试范围由 `app/test/gate/manifest.txt` 统一维护；目录项已覆盖的测试文件不重复列出。Nightly 用一次全量 `flutter test --coverage` 同时完成快慢轨回归和覆盖率采集；平台集成冒烟仍走 Watch。
 
 `codegen-drift` 会就地生成并比较 `app/`、`core/` 与 HEAD 的差异，运行前先保存并提交相关改动。Agent 在当前 clone 和分支工作，新分支或 worktree 需要用户明确允许。

@@ -211,12 +211,7 @@ pub(super) fn build_catalog_where_clause(
         parts.push("m.content_rating != 'r18'".to_string());
     }
     if let Some(query) = &filter.query {
-        push_comic_browse_query_predicate(
-            &mut parts,
-            values,
-            query,
-            filter.library_id.as_deref(),
-        );
+        push_comic_browse_query_predicate(&mut parts, values, query, filter.library_id.as_deref());
     }
     if !filter.resource_types.is_empty() {
         let ph = placeholders(filter.resource_types.len());

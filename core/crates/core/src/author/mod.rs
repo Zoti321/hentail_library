@@ -196,7 +196,8 @@ pub async fn fetch_authors_page_result(
             page_size: window.page_size,
         });
     }
-    let items = fetch_authors_page(window.page_size, crate::util::i64_to_i32(window.offset)).await?;
+    let items =
+        fetch_authors_page(window.page_size, crate::util::i64_to_i32(window.offset)).await?;
     Ok(PagedAuthorIdentitiesDto {
         items,
         total_count: total,
@@ -229,7 +230,8 @@ pub async fn fetch_author_names_page_result(
             page_size: window.page_size,
         });
     }
-    let items = fetch_author_name_page(window.page_size, crate::util::i64_to_i32(window.offset)).await?;
+    let items =
+        fetch_author_name_page(window.page_size, crate::util::i64_to_i32(window.offset)).await?;
     Ok(PagedAuthorNamesDto {
         items,
         total_count: total,

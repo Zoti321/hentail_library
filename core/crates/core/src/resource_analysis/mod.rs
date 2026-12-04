@@ -10,9 +10,7 @@ mod store;
 mod types;
 mod volume_space;
 
-pub use check::{
-    check_library_resources, check_library_resources_with, check_one_comic,
-};
+pub use check::{check_library_resources, check_library_resources_with, check_one_comic};
 pub use inventory::{query_inventory, query_storage_accounting};
 pub use needs_metadata::query_needs_metadata;
 pub use query::query_media_observations;

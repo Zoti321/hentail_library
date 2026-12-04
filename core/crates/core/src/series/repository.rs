@@ -153,8 +153,7 @@ pub async fn fetch_series_browse_page(
     let mut items = load_series_browse_by_ids(&db, page.series_ids.clone()).await?;
     if let Some(ref q) = query {
         if !q.trim().is_empty() {
-            let snippets =
-                crate::search::series_snippets_for_ids(&db, &page.series_ids, q).await?;
+            let snippets = crate::search::series_snippets_for_ids(&db, &page.series_ids, q).await?;
             for item in &mut items {
                 item.search_snippet = snippets.get(&item.series_id).cloned();
             }
@@ -324,9 +323,13 @@ pub async fn fetch_series_comics_page(
             page_size: window.page_size,
         });
     }
-    let id_orders =
-        query_series_comic_id_orders_page(&db, series_id, window.page_size, crate::util::i64_to_i32(window.offset))
-            .await?;
+    let id_orders = query_series_comic_id_orders_page(
+        &db,
+        series_id,
+        window.page_size,
+        crate::util::i64_to_i32(window.offset),
+    )
+    .await?;
     let comic_ids: Vec<String> = id_orders.iter().map(|(id, _, _)| id.clone()).collect();
     let order_by_id: HashMap<String, (f64, bool)> = id_orders
         .into_iter()
@@ -678,9 +681,7 @@ async fn count_series_items(db: &DatabaseConnection, series_id: &str) -> Result<
 /// 系列成员 comicId 完整有序列表（可见 comic，按 sort_order）。
 ///
 /// 供 Series 页内拖拽 splice 后调用 [set_series_items_order]。
-pub async fn list_series_ordered_comic_ids(
-    series_id: &str,
-) -> Result<Vec<String>, HentaiError> {
+pub async fn list_series_ordered_comic_ids(series_id: &str) -> Result<Vec<String>, HentaiError> {
     let series_id = series_id.trim();
     if series_id.is_empty() {
         return Err(HentaiError::validation("系列标识无效".to_string()));
@@ -1011,7 +1012,10 @@ async fn count_visible_series_members(
 
 pub async fn load_home_series_comic_order_map() -> Result<HashMap<String, f64>, HentaiError> {
     let db = connection()?;
-    let rows = SeriesItems::find().all(&db).await.map_err(|e| map_db_err(&e))?;
+    let rows = SeriesItems::find()
+        .all(&db)
+        .await
+        .map_err(|e| map_db_err(&e))?;
     let mut map = HashMap::new();
     for row in rows {
         map.insert(

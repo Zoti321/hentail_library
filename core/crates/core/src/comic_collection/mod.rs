@@ -35,7 +35,9 @@ pub fn comic_collection_id(library_id: &str, name: &str, millis: i64) -> String 
 ///
 /// # Errors
 /// Returns DB failures or when `library_id` is not a Comic library.
-pub async fn list_comic_collections(library_id: &str) -> Result<Vec<ComicCollectionDto>, HentaiError> {
+pub async fn list_comic_collections(
+    library_id: &str,
+) -> Result<Vec<ComicCollectionDto>, HentaiError> {
     let db = connection()?;
     require_comic_library(&db, library_id).await?;
     let rows = comic_collections::Entity::find()
@@ -397,7 +399,9 @@ async fn load_visible_member_ids<C: ConnectionTrait>(
                  WHERE m.collection_id = ? AND {visible}
                  ORDER BY m.sort_order ASC, m.comic_id ASC"
             ),
-            [sea_orm::Value::String(Some(Box::new(collection_id.to_string())))],
+            [sea_orm::Value::String(Some(Box::new(
+                collection_id.to_string(),
+            )))],
         ))
         .await
         .map_err(|e| map_db_err(&e))?;

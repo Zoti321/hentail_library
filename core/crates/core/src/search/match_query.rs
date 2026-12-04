@@ -94,10 +94,7 @@ mod tests {
 
     #[test]
     fn escapes_quotes() {
-        assert_eq!(
-            build_fts_match_query("a\"b").as_deref(),
-            Some("\"a\"\"b\"")
-        );
+        assert_eq!(build_fts_match_query("a\"b").as_deref(), Some("\"a\"\"b\""));
     }
 
     #[test]

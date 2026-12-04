@@ -74,8 +74,7 @@ pub async fn fetch_comics_browse_page(
     let mut items = load_comics_browse_ordered(&db, page.comic_ids.clone()).await?;
     if let Some(ref q) = query {
         if !q.trim().is_empty() {
-            let snippets =
-                crate::search::comic_snippets_for_ids(&db, &page.comic_ids, q).await?;
+            let snippets = crate::search::comic_snippets_for_ids(&db, &page.comic_ids, q).await?;
             for item in &mut items {
                 item.search_snippet = snippets.get(&item.comic_id).cloned();
             }

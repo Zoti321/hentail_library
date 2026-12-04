@@ -135,7 +135,11 @@ pub fn library_id_from_root(root: &str) -> String {
 }
 
 pub fn serialize_resource_format_categories(groups: &[ResourceFormatCategory]) -> String {
-    let names: Vec<&str> = groups.iter().copied().map(resource_format_category_name).collect();
+    let names: Vec<&str> = groups
+        .iter()
+        .copied()
+        .map(resource_format_category_name)
+        .collect();
     serde_json::to_string(&names).unwrap_or_else(|_| "[]".to_string())
 }
 

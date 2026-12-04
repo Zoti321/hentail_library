@@ -9,11 +9,17 @@ use crate::comic_id::normalize_path_for_key;
 ///
 /// Remote `WebDAV` URL roots use string prefix rules; Local filesystem roots use path strip.
 #[must_use]
-pub(crate) fn remap_root_relative_path(path: &str, old_root: &str, new_root: &str) -> Option<String> {
+pub(crate) fn remap_root_relative_path(
+    path: &str,
+    old_root: &str,
+    new_root: &str,
+) -> Option<String> {
     let normalized_path = normalize_path_for_key(path);
     let normalized_old_root = normalize_path_for_key(old_root);
     let normalized_new_root = normalize_path_for_key(new_root);
-    if normalized_path.is_empty() || normalized_old_root.is_empty() || normalized_new_root.is_empty()
+    if normalized_path.is_empty()
+        || normalized_old_root.is_empty()
+        || normalized_new_root.is_empty()
     {
         return None;
     }

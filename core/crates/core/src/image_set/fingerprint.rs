@@ -1,8 +1,8 @@
 //! Root-loose content digests for Image set Path migration (ADR-0074).
 
-use std::collections::HashMap;
 use sea_orm::{ConnectionTrait, Statement};
 use sha2::{Digest, Sha256};
+use std::collections::HashMap;
 
 use crate::db::map_db_err;
 use crate::error::HentaiError;
@@ -138,7 +138,10 @@ fn loose_set_content_digest(
 ) -> Result<Option<String>, HentaiError> {
     let mut loose = set.loose.clone();
     loose.sort_by(|a, b| compare_filename_natural(a, b).then_with(|| a.cmp(b)));
-    if loose.windows(2).any(|pair| compare_filename_natural(&pair[0], &pair[1]).is_eq()) {
+    if loose
+        .windows(2)
+        .any(|pair| compare_filename_natural(&pair[0], &pair[1]).is_eq())
+    {
         return Ok(None);
     }
     if loose.is_empty() {

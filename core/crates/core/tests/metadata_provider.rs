@@ -6,15 +6,15 @@ use std::fs::{self, File};
 use std::io::Write;
 use std::path::Path;
 
+use hentai_core::resource::{parse_file, parsed_to_comic};
+use hentai_core::sync::plan::build_scan_replace_plan;
+use hentai_core::sync::scanner::ScanItem;
+use hentai_core::sync::writer::apply_scan_replace_plan;
 use hentai_core::{
     apply_comic_metadata_provider, comic_id_from_path, connection, find_comic_by_id,
     init_db_at_path, metadata_write_capability, parse_metadata_provider_envelope,
     refresh_comic_metadata, MetadataWriteCapability,
 };
-use hentai_core::resource::{parse_file, parsed_to_comic};
-use hentai_core::sync::plan::build_scan_replace_plan;
-use hentai_core::sync::scanner::ScanItem;
-use hentai_core::sync::writer::apply_scan_replace_plan;
 use sea_orm::{ConnectionTrait, DatabaseConnection, Statement};
 use tempfile::TempDir;
 use zip::write::SimpleFileOptions;
@@ -31,7 +31,8 @@ fn create_cbz(path: &Path, embedded_title: &str) {
 </ComicInfo>"#
     );
     zip.start_file("ComicInfo.xml", options).expect("comicinfo");
-    zip.write_all(comic_info.as_bytes()).expect("write comicinfo");
+    zip.write_all(comic_info.as_bytes())
+        .expect("write comicinfo");
     zip.start_file("01.jpg", options).expect("page");
     zip.write_all(b"fake-jpeg").expect("write page");
     zip.finish().expect("finish");
@@ -82,9 +83,7 @@ fn sidecar_comic_info_overlays_embedded_on_refresh_under_locks() {
             )
             .expect("sidecar");
 
-            refresh_comic_metadata(&comic_id)
-                .await
-                .expect("refresh");
+            refresh_comic_metadata(&comic_id).await.expect("refresh");
 
             let comic = find_comic_by_id(&comic_id)
                 .await

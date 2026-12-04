@@ -8,7 +8,9 @@ use std::collections::HashMap;
 use sea_orm::{ColumnTrait, ConnectionTrait, EntityTrait, QueryFilter, Set, Statement};
 
 use crate::db::map_db_err;
-use crate::entity::{comic_meta, comics, image_set_images, image_set_thumbnails, image_sets, prelude::*};
+use crate::entity::{
+    comic_meta, comics, image_set_images, image_set_thumbnails, image_sets, prelude::*,
+};
 use crate::error::HentaiError;
 use crate::series_id::series_name_from_folder_path;
 use crate::util::compute_sort_key;
@@ -47,11 +49,8 @@ pub const IMAGE_SET_CHILD_TABLES: &[&str] = &[
 ];
 
 #[cfg(test)]
-const IMAGE_SET_REKEY_VIA_REINSERT: &[&str] = &[
-    "image_sets",
-    "image_set_images",
-    "image_set_thumbnails",
-];
+const IMAGE_SET_REKEY_VIA_REINSERT: &[&str] =
+    &["image_sets", "image_set_images", "image_set_thumbnails"];
 
 #[derive(Debug, Clone)]
 pub(crate) struct ImageSetMigration {
@@ -207,7 +206,10 @@ async fn apply_series_rekey<C: ConnectionTrait>(
         total_count_locked: Set(row.total_count_locked),
         library_id: Set(row.library_id.clone()),
     };
-    Series::insert(active).exec(db).await.map_err(|e| map_db_err(&e))?;
+    Series::insert(active)
+        .exec(db)
+        .await
+        .map_err(|e| map_db_err(&e))?;
     db.execute(Statement::from_sql_and_values(
         sea_orm::DatabaseBackend::Sqlite,
         "UPDATE series_items SET series_id = ? WHERE series_id = ?",
@@ -256,7 +258,8 @@ async fn apply_image_set_rekey<C: ConnectionTrait>(
     };
 
     let scanned = to_rel.rsplit('/').next().unwrap_or(to_rel.as_str());
-    let name = crate::metadata_lock::merge_scanned_text(from_row.name_locked, &from_row.name, scanned);
+    let name =
+        crate::metadata_lock::merge_scanned_text(from_row.name_locked, &from_row.name, scanned);
     let active = image_sets::ActiveModel {
         image_set_id: Set(to_id.clone()),
         library_id: Set(to.library_id.clone()),
@@ -267,7 +270,10 @@ async fn apply_image_set_rekey<C: ConnectionTrait>(
         created_at: Set(from_row.created_at),
         deleted_at: Set(from_row.deleted_at),
     };
-    ImageSets::insert(active).exec(db).await.map_err(|e| map_db_err(&e))?;
+    ImageSets::insert(active)
+        .exec(db)
+        .await
+        .map_err(|e| map_db_err(&e))?;
 
     let prior_images = ImageSetImages::find()
         .filter(image_set_images::Column::ImageSetId.eq(from_id.as_str()))
@@ -275,8 +281,7 @@ async fn apply_image_set_rekey<C: ConnectionTrait>(
         .await
         .map_err(|e| map_db_err(&e))?;
 
-    let image_id_map =
-        reinsert_image_set_images(db, &prior_images, to, from_rel, to_rel).await?;
+    let image_id_map = reinsert_image_set_images(db, &prior_images, to, from_rel, to_rel).await?;
     rekey_image_set_thumbnail(db, from_id, to_id, &image_id_map).await?;
     crate::image_set::rekey_image_set_image_thumbs(db, &image_id_map).await?;
 
@@ -284,8 +289,14 @@ async fn apply_image_set_rekey<C: ConnectionTrait>(
         rekey_image_set_child_table(db, table, from_id, to_id).await?;
     }
     for (from_image_id, to_image_id) in &image_id_map {
-        rekey_reference_column(db, "artwork_pages", "image_set_image_id", from_image_id, to_image_id)
-            .await?;
+        rekey_reference_column(
+            db,
+            "artwork_pages",
+            "image_set_image_id",
+            from_image_id,
+            to_image_id,
+        )
+        .await?;
     }
     rekey_reference_column(db, "unclassified_resources", "image_set_id", from_id, to_id).await?;
 
