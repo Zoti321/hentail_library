@@ -8,7 +8,9 @@ const String kImageSetBrowsePageSizeKey = 'image_set_browse_page_size';
 const String kImageSetBrowseSortFieldKey = 'image_set_browse_sort_field';
 const String kImageSetBrowseSortDescKey = 'image_set_browse_sort_descending';
 const String kImageSetBrowseGroupingKey = 'image_set_browse_grouping';
-const String kImageSetBrowseRequireImagesKey = 'image_set_browse_require_images';
+const String kImageSetBrowseRequireImagesKey =
+    'image_set_browse_require_images';
+
 /// Legacy ADR-0068 key; removed on load/save/reset so old installs drop it.
 const String kImageSetBrowseCarrierShapeKey = 'image_set_browse_carrier_shape';
 const String kImageSetBrowseAuthorsAnyKey = 'image_set_browse_authors_any';
@@ -77,7 +79,9 @@ class ImageSetBrowsePreferencesRepositoryImpl
         descending: prefs.getBool(kImageSetBrowseSortDescKey) ?? false,
       ),
       grouping: _readGrouping(prefs.getString(kImageSetBrowseGroupingKey)),
-      pageSize: normalizeLibraryPageSize(prefs.getInt(kImageSetBrowsePageSizeKey)),
+      pageSize: normalizeLibraryPageSize(
+        prefs.getInt(kImageSetBrowsePageSizeKey),
+      ),
     );
   }
 
@@ -92,10 +96,7 @@ class ImageSetBrowsePreferencesRepositoryImpl
       kImageSetBrowseSortFieldKey,
       _sortFieldKey(normalized.sort.field),
     );
-    await prefs.setBool(
-      kImageSetBrowseSortDescKey,
-      normalized.sort.descending,
-    );
+    await prefs.setBool(kImageSetBrowseSortDescKey, normalized.sort.descending);
     await prefs.setString(
       kImageSetBrowseGroupingKey,
       _groupingKey(normalized.grouping),

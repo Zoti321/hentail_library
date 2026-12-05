@@ -14,10 +14,8 @@ class ImageSetFacetDictionaryGateway implements ImageSetFacetDictionaryPort {
   const ImageSetFacetDictionaryGateway();
 
   @override
-  Future<List<String>> listAll(ImageSetNamedFacetKind kind) => guardFrb(
-    () => _listAll(kind),
-    fallbackMessage: _fallbackMessage(kind),
-  );
+  Future<List<String>> listAll(ImageSetNamedFacetKind kind) =>
+      guardFrb(() => _listAll(kind), fallbackMessage: _fallbackMessage(kind));
 
   String _fallbackMessage(ImageSetNamedFacetKind kind) => switch (kind) {
     ImageSetNamedFacetKind.author => '读取作者列表失败',
@@ -29,9 +27,11 @@ class ImageSetFacetDictionaryGateway implements ImageSetFacetDictionaryPort {
   Future<List<String>> _listAll(ImageSetNamedFacetKind kind) async {
     switch (kind) {
       case ImageSetNamedFacetKind.author:
-        final List<author_rust.AuthorIdentityFrbDto> authors =
-            await author_rust.listAllAuthorsFrb();
-        return authors.map((author_rust.AuthorIdentityFrbDto a) => a.name).toList()
+        final List<author_rust.AuthorIdentityFrbDto> authors = await author_rust
+            .listAllAuthorsFrb();
+        return authors
+            .map((author_rust.AuthorIdentityFrbDto a) => a.name)
+            .toList()
           ..sort();
       case ImageSetNamedFacetKind.tag:
         return facet_rust.listAllNamedFacetNamesFrb(

@@ -218,9 +218,8 @@ class _CompactFacetSearchBarState extends State<_CompactFacetSearchBar> {
       color: theme.colorScheme.onSurface,
     );
     final bool showClear = widget.controller.text.isNotEmpty;
-    final String clearLabel = MaterialLocalizations.of(
-      context,
-    ).deleteButtonTooltip;
+    final String clearLabel = MaterialLocalizations.of(context)
+        .deleteButtonTooltip;
 
     return M3ETheme(
       data: theme.copyWith(searchBarTheme: compactTheme),

@@ -131,32 +131,30 @@ List<Override> _labOverrides({
       progress: null,
     )),
     imageSetBrowsePreferencesRepositoryProvider.overrideWithValue(prefs),
-    imageSetCatalogPageQueryProvider.overrideWithValue(
-      ({
-        required String libraryId,
-        required PageRequest request,
-        required ImageSetBrowsePreferences preferences,
-      }) async {
-        switch (scenario) {
-          case ImageSetLibraryLabScenario.loading:
-            return Completer<PagedImageSetCatalog>().future;
-          case ImageSetLibraryLabScenario.empty:
-            return PagedImageSetCatalog(
-              items: const <ImageSetCatalogItem>[],
-              totalCount: 0,
-              page: request.page,
-              pageSize: request.pageSize,
-            );
-          case ImageSetLibraryLabScenario.populated:
-            return PagedImageSetCatalog(
-              items: Md3eImageSetBrowsePreviewData.populatedItems,
-              totalCount: Md3eImageSetBrowsePreviewData.populatedItems.length,
-              page: request.page,
-              pageSize: request.pageSize,
-            );
-        }
-      },
-    ),
+    imageSetCatalogPageQueryProvider.overrideWithValue(({
+      required String libraryId,
+      required PageRequest request,
+      required ImageSetBrowsePreferences preferences,
+    }) async {
+      switch (scenario) {
+        case ImageSetLibraryLabScenario.loading:
+          return Completer<PagedImageSetCatalog>().future;
+        case ImageSetLibraryLabScenario.empty:
+          return PagedImageSetCatalog(
+            items: const <ImageSetCatalogItem>[],
+            totalCount: 0,
+            page: request.page,
+            pageSize: request.pageSize,
+          );
+        case ImageSetLibraryLabScenario.populated:
+          return PagedImageSetCatalog(
+            items: Md3eImageSetBrowsePreviewData.populatedItems,
+            totalCount: Md3eImageSetBrowsePreviewData.populatedItems.length,
+            page: request.page,
+            pageSize: request.pageSize,
+          );
+      }
+    }),
     imageSetImagesQueryProvider.overrideWithValue(
       (String libraryId, String imageSetId) async =>
           imageSetId == Md3eImageSetBrowsePreviewData.alpha.imageSetId

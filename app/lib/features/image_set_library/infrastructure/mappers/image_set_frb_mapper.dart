@@ -9,11 +9,12 @@ import 'package:hentai_library/features/image_set_library/domain/image_set_image
 import 'package:hentai_library/features/image_set_library/domain/image_set_library_gates.dart';
 import 'package:hentai_library/src/rust/api/image_set.dart' as rust;
 
-rust.ImageSetFacetFilterDto imageSetFacetFilterToFrb(ImageSetFacetFilter filter) =>
-    rust.ImageSetFacetFilterDto(
-      any: filter.any.toList()..sort(),
-      unassigned: filter.unassigned,
-    );
+rust.ImageSetFacetFilterDto imageSetFacetFilterToFrb(
+  ImageSetFacetFilter filter,
+) => rust.ImageSetFacetFilterDto(
+  any: filter.any.toList()..sort(),
+  unassigned: filter.unassigned,
+);
 
 rust.ImageSetSortOptionDto imageSetSortToFrb(ImageSetSortOption sort) =>
     rust.ImageSetSortOptionDto(
@@ -45,13 +46,14 @@ rust.ImageSetFilterDto imageSetFilterToFrb({
   requireImages: preferences.requireImages,
 );
 
-ImageSetCatalogItem imageSetCatalogItemFromFrb(rust.ImageSetCatalogItemDto dto) =>
-    ImageSetCatalogItem(
-      imageSet: imageSetFromFrb(dto.imageSet),
-      imageCount: dto.imageCount.toInt(),
-      createdAt: dto.createdAt.toInt(),
-      groupAuthorName: dto.groupAuthor?.name,
-    );
+ImageSetCatalogItem imageSetCatalogItemFromFrb(
+  rust.ImageSetCatalogItemDto dto,
+) => ImageSetCatalogItem(
+  imageSet: imageSetFromFrb(dto.imageSet),
+  imageCount: dto.imageCount.toInt(),
+  createdAt: dto.createdAt.toInt(),
+  groupAuthorName: dto.groupAuthor?.name,
+);
 
 PagedImageSetCatalog pagedImageSetCatalogFromFrb(
   rust.PagedImageSetCatalogDto dto,
@@ -73,14 +75,15 @@ ImageSet imageSetFromFrb(rust.ImageSetDto dto) => ImageSet(
 
 ImageSetFacets imageSetFacetsFromFrb(rust.ImageSetFacetsDto dto) =>
     ImageSetFacets(
-      authors: List<String>.from(dto.authors),
-      tags: List<String>.from(dto.tags),
-      parodies: List<String>.from(dto.parodies),
-      characters: List<String>.from(dto.characters),
+      authors: List<String>.of(dto.authors),
+      tags: List<String>.of(dto.tags),
+      parodies: List<String>.of(dto.parodies),
+      characters: List<String>.of(dto.characters),
     );
 
-rust.UpdateImageSetFacetsDto imageSetFacetsPatchToFrb(ImageSetFacetsPatch patch) =>
-    rust.UpdateImageSetFacetsDto(authors: patch.authors);
+rust.UpdateImageSetFacetsDto imageSetFacetsPatchToFrb(
+  ImageSetFacetsPatch patch,
+) => rust.UpdateImageSetFacetsDto(authors: patch.authors);
 
 ImageSetImage imageSetImageFromFrb(rust.ImageSetImageDto dto) => ImageSetImage(
   imageSetImageId: dto.imageSetImageId,

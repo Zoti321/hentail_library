@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hentai_library/design-system/design_system.dart';
@@ -41,6 +43,37 @@ class ImageSetLibraryPage extends ConsumerStatefulWidget {
 class _ImageSetLibraryPageState extends ConsumerState<ImageSetLibraryPage> {
   final ScrollController _listScrollController = ScrollController();
   late CatalogViewMode _viewMode = widget.initialViewMode;
+
+  void _showIngestDialog(BuildContext context) {
+    final AppLocalizations l10n = context.l10n;
+    unawaited(
+      LabDialogPresenter.showBasic<void>(
+        context,
+        dialog: Builder(
+          builder: (BuildContext dialogContext) => M3EDialog(
+            title: l10n.ingestTitle,
+            content: SizedBox(
+              width: 480,
+              child: ImageSetIngestSheet(libraryId: widget.libraryId),
+            ),
+            actions: <Widget>[
+              M3EButton(
+                onPressed: () => Navigator.of(dialogContext).pop(),
+                style: M3EButtonStyle.text,
+                label: Text(l10n.commonCancel),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _setCatalogPageIndex(int page) {
+    ref
+        .read(imageSetCatalogPageIndexProvider.notifier)
+        .setPage(widget.libraryId, page);
+  }
 
   @override
   void dispose() {
@@ -126,34 +159,7 @@ class _ImageSetLibraryPageState extends ConsumerState<ImageSetLibraryPage> {
                   M3EMenuEntry(
                     label: context.l10n.ingestTitle,
                     leading: const Icon(Icons.archive_outlined),
-                    onPressed: () {
-                      final AppLocalizations l10n = context.l10n;
-                      // ignore: discarded_futures
-                      LabDialogPresenter.showBasic<void>(
-                        context,
-                        dialog: Builder(
-                          builder: (BuildContext dialogContext) {
-                            return M3EDialog(
-                              title: l10n.ingestTitle,
-                              content: SizedBox(
-                                width: 480,
-                                child: ImageSetIngestSheet(
-                                  libraryId: widget.libraryId,
-                                ),
-                              ),
-                              actions: <Widget>[
-                                M3EButton(
-                                  onPressed: () =>
-                                      Navigator.of(dialogContext).pop(),
-                                  style: M3EButtonStyle.text,
-                                  label: Text(l10n.commonCancel),
-                                ),
-                              ],
-                            );
-                          },
-                        ),
-                      );
-                    },
+                    onPressed: () => _showIngestDialog(context),
                   ),
                 ],
               ),
@@ -194,11 +200,7 @@ class _ImageSetLibraryPageState extends ConsumerState<ImageSetLibraryPage> {
                   scrollController: _listScrollController,
                   horizontalInset: horizontalInset,
                   onOpen: _openDetail,
-                  onPageChanged: (int page) {
-                    ref
-                        .read(imageSetCatalogPageIndexProvider.notifier)
-                        .setPage(widget.libraryId, page);
-                  },
+                  onPageChanged: _setCatalogPageIndex,
                 ),
                 loading: () => _ScrollableBodyChrome(
                   viewMode: _viewMode,

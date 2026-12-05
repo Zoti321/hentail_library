@@ -75,18 +75,14 @@ void main() {
     test('emits only changed fields', () {
       final artwork = _artwork();
       final facets = ImageSetArtworkFacets.empty;
-      final diff =
-          artwork.metadataDiffAgainst(
-                ImageSetArtworkMetadataForm(
-                  title: '新标题',
-                  links: const <String>['https://b.example'],
-                  facets: const ImageSetArtworkFacets(
-                    tags: <String>['tag'],
-                  ),
-                ),
-                currentFacets: facets,
-              )
-              as ImageSetArtworkMetadataDraftChanges;
+      final diff = artwork.metadataDiffAgainst(
+        ImageSetArtworkMetadataForm(
+          title: '新标题',
+          links: const <String>['https://b.example'],
+          facets: const ImageSetArtworkFacets(tags: <String>['tag']),
+        ),
+        currentFacets: facets,
+      ) as ImageSetArtworkMetadataDraftChanges;
       expect(diff.title, '新标题');
       expect(diff.links, <String>['https://b.example']);
       expect(diff.facets?.tags, <String>['tag']);

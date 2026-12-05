@@ -41,12 +41,11 @@ class ImageSetCover extends ConsumerWidget {
           height: double.infinity,
           gaplessPlayback: true,
           filterQuality: kCatalogImageFilterQuality,
-          errorBuilder:
-              (
-                BuildContext context,
-                Object error,
-                StackTrace? stackTrace,
-              ) => _ImageSetCoverPlaceholder(theme: theme, broken: true),
+          errorBuilder: (
+            BuildContext context,
+            Object error,
+            StackTrace? stackTrace,
+          ) => _ImageSetCoverPlaceholder(theme: theme, broken: true),
         );
       },
       loading: () => _ImageSetCoverPlaceholder(theme: theme),

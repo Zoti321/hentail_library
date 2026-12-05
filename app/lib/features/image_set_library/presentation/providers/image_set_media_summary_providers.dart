@@ -17,7 +17,9 @@ final Provider<ImageSetTrashPort> imageSetTrashPortProvider = requiredProvider(
 
 /// Media overview rollup of Unclassified resources across Local Image set libraries.
 final unclassifiedMediaSummaryProvider =
-    FutureProvider.autoDispose<UnclassifiedResourcesMediaTotals>((Ref ref) async {
+    FutureProvider.autoDispose<UnclassifiedResourcesMediaTotals>((
+      Ref ref,
+    ) async {
       ref.watch(
         domainEventRevisionsProvider.select(
           (DomainEventRevisionsState s) => s.catalogRevision,

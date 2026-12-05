@@ -39,8 +39,8 @@ class ImageSetRepositoryImpl implements ImageSetRepository {
             ImageSetBrowsePreferences.defaults;
         final List<ImageSet> sets = <ImageSet>[];
         for (int page = 1; ; page++) {
-          final rust.PagedImageSetCatalogDto dto =
-              await rust.fetchImageSetsPageFrb(
+          final rust.PagedImageSetCatalogDto dto = await rust
+              .fetchImageSetsPageFrb(
                 request: PageRequestDto(page: page, pageSize: _catalogPageSize),
                 filter: imageSetFilterToFrb(
                   libraryId: libraryId,
@@ -64,21 +64,18 @@ class ImageSetRepositoryImpl implements ImageSetRepository {
     required String libraryId,
     required PageRequest request,
     required ImageSetBrowsePreferences preferences,
-  }) => guardFrb(
-    () async {
-      final rust.PagedImageSetCatalogDto dto = await rust.fetchImageSetsPageFrb(
-        request: PageRequestDto(page: request.page, pageSize: request.pageSize),
-        filter: imageSetFilterToFrb(
-          libraryId: libraryId,
-          preferences: preferences,
-        ),
-        sort: imageSetSortToFrb(preferences.sort),
-        grouping: imageSetGroupingToFrb(preferences.grouping),
-      );
-      return pagedImageSetCatalogFromFrb(dto);
-    },
-    fallbackMessage: '读取图集失败',
-  );
+  }) => guardFrb(() async {
+    final rust.PagedImageSetCatalogDto dto = await rust.fetchImageSetsPageFrb(
+      request: PageRequestDto(page: request.page, pageSize: request.pageSize),
+      filter: imageSetFilterToFrb(
+        libraryId: libraryId,
+        preferences: preferences,
+      ),
+      sort: imageSetSortToFrb(preferences.sort),
+      grouping: imageSetGroupingToFrb(preferences.grouping),
+    );
+    return pagedImageSetCatalogFromFrb(dto);
+  }, fallbackMessage: '读取图集失败');
 
   @override
   Future<ImageSetFacets> fetchFacets(String imageSetId) => guardFrb(
@@ -186,10 +183,8 @@ class ImageSetRepositoryImpl implements ImageSetRepository {
   @override
   Future<Uint8List?> findImageThumb(String imageSetImageId) =>
       guardFrb(() async {
-        final rust.ImageSetImageThumbDto? row =
-            await rust.findImageSetImageThumbFrb(
-              imageSetImageId: imageSetImageId,
-            );
+        final rust.ImageSetImageThumbDto? row = await rust
+            .findImageSetImageThumbFrb(imageSetImageId: imageSetImageId);
         if (row == null) {
           return null;
         }
@@ -202,8 +197,8 @@ class ImageSetRepositoryImpl implements ImageSetRepository {
     required String imageSetImageId,
     required ThumbnailPriority priority,
   }) => guardFrb(() async {
-    final rust.ImageSetImageThumbDto? row =
-        await rust.ensureImageSetImageThumbFrb(
+    final rust.ImageSetImageThumbDto? row = await rust
+        .ensureImageSetImageThumbFrb(
           libraryId: libraryId,
           imageSetImageId: imageSetImageId,
           priority: _mapCoverPriority(priority),
@@ -229,16 +224,14 @@ class ImageSetRepositoryImpl implements ImageSetRepository {
   );
 
   @override
-  Future<void> setResourceMutation(
-    String libraryId, {
-    required bool enabled,
-  }) => guardFrb(
-    () => rust.setImageSetResourceMutationFrb(
-      libraryId: libraryId,
-      enabled: enabled,
-    ),
-    fallbackMessage: '设置图集资源变更失败',
-  );
+  Future<void> setResourceMutation(String libraryId, {required bool enabled}) =>
+      guardFrb(
+        () => rust.setImageSetResourceMutationFrb(
+          libraryId: libraryId,
+          enabled: enabled,
+        ),
+        fallbackMessage: '设置图集资源变更失败',
+      );
 
   @override
   Future<List<ImageSetImage>> copyImagesIn(

@@ -14,12 +14,11 @@ const int kImageSetCoverThumbnailCacheMaxEntries = 80;
 
 typedef ImageSetCoverKey = ({String libraryId, String imageSetId});
 
-typedef ImageSetEnsureCoverQuery =
-    Future<Uint8List?> Function({
-      required String libraryId,
-      required String imageSetId,
-      required ThumbnailPriority priority,
-    });
+typedef ImageSetEnsureCoverQuery = Future<Uint8List?> Function({
+  required String libraryId,
+  required String imageSetId,
+  required ThumbnailPriority priority,
+});
 
 typedef ImageSetFindCoverQuery = Future<Uint8List?> Function(String imageSetId);
 
@@ -80,18 +79,22 @@ class ImageSetCoverThumbnailCache extends _$ImageSetCoverThumbnailCache {
 
 /// Catalog cover bytes for one Image set (ensure + session LRU).
 final imageSetCoverBytesProvider = FutureProvider.autoDispose
-    .family<Uint8List?, ImageSetCoverKey>((Ref ref, ImageSetCoverKey key) async {
+    .family<Uint8List?, ImageSetCoverKey>((
+      Ref ref,
+      ImageSetCoverKey key,
+    ) async {
       final Uint8List? cached = ref.read(
         imageSetCoverThumbnailCacheProvider(key.imageSetId),
       );
       if (cached != null && cached.isNotEmpty) {
         return cached;
       }
-      final Uint8List? ensured = await ref.read(imageSetEnsureCoverQueryProvider)(
-        libraryId: key.libraryId,
-        imageSetId: key.imageSetId,
-        priority: ThumbnailPriority.high,
-      );
+      final Uint8List? ensured =
+          await ref.read(imageSetEnsureCoverQueryProvider)(
+            libraryId: key.libraryId,
+            imageSetId: key.imageSetId,
+            priority: ThumbnailPriority.high,
+          );
       if (ensured != null && ensured.isNotEmpty) {
         ref
             .read(imageSetCoverThumbnailCacheProvider(key.imageSetId).notifier)
@@ -112,7 +115,9 @@ final imageSetCoverBytesProvider = FutureProvider.autoDispose
     });
 
 /// Binds cover ensure/find to [ImageSetRepository].
-ImageSetEnsureCoverQuery bindImageSetEnsureCover(ImageSetRepository repository) {
+ImageSetEnsureCoverQuery bindImageSetEnsureCover(
+  ImageSetRepository repository,
+) {
   return ({
     required String libraryId,
     required String imageSetId,

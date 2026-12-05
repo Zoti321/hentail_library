@@ -22,17 +22,18 @@ typedef ImageSetImageThumbKey = ({String libraryId, String imageSetImageId});
 
 /// libraryId for active thumb family members (Ready events only carry image id).
 /// Module map avoids Riverpod life-cycle Ref restrictions on bind/unbind.
-final Map<String, String> _activeImageSetImageThumbLibraries = <String, String>{};
+final Map<String, String> _activeImageSetImageThumbLibraries =
+    <String, String>{};
 
-typedef ImageSetEnsureImageThumbQuery =
-    Future<Uint8List?> Function({
-      required String libraryId,
-      required String imageSetImageId,
-      required ThumbnailPriority priority,
-    });
+typedef ImageSetEnsureImageThumbQuery = Future<Uint8List?> Function({
+  required String libraryId,
+  required String imageSetImageId,
+  required ThumbnailPriority priority,
+});
 
-typedef ImageSetFindImageThumbQuery =
-    Future<Uint8List?> Function(String imageSetImageId);
+typedef ImageSetFindImageThumbQuery = Future<Uint8List?> Function(
+  String imageSetImageId,
+);
 
 typedef ImageSetWatchImageThumbEventsQuery =
     Stream<ImageSetImageThumbEvent> Function();
@@ -165,8 +166,8 @@ class ImageSetImageThumb extends _$ImageSetImageThumb {
         return;
       }
 
-      final Uint8List? ensured = await ref
-          .read(imageSetEnsureImageThumbQueryProvider)(
+      final Uint8List? ensured =
+          await ref.read(imageSetEnsureImageThumbQueryProvider)(
             libraryId: key.libraryId,
             imageSetImageId: key.imageSetImageId,
             priority: ThumbnailPriority.high,

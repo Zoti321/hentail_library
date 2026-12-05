@@ -8,17 +8,14 @@ class ImageSetTrashFrbAdapter implements ImageSetTrashPort {
 
   @override
   Future<TrashedImageSetCounts> countTrashed() {
-    return guardFrb(
-      () async {
-        final rust.TrashedImageSetCountsFrbDto dto =
-            await rust.countTrashedImageSetsFrb();
-        return (
-          total: dto.total.toInt(),
-          local: dto.local.toInt(),
-          remote: dto.remote.toInt(),
-        );
-      },
-      fallbackMessage: '汇总图集回收站失败',
-    );
+    return guardFrb(() async {
+      final rust.TrashedImageSetCountsFrbDto dto = await rust
+          .countTrashedImageSetsFrb();
+      return (
+        total: dto.total.toInt(),
+        local: dto.local.toInt(),
+        remote: dto.remote.toInt(),
+      );
+    }, fallbackMessage: '汇总图集回收站失败');
   }
 }

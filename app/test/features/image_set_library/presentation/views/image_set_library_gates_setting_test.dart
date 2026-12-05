@@ -24,9 +24,7 @@ void main() {
       tester,
       overrides: <Override>[
         imageSetLibraryGatesQueryProvider.overrideWithValue(
-          (_) async => const ImageSetLibraryGates(
-            resourceMutation: false,
-          ),
+          (_) async => const ImageSetLibraryGates(resourceMutation: false),
         ),
         imageSetSetResourceMutationCommandProvider.overrideWithValue(
           probe.setMutation,

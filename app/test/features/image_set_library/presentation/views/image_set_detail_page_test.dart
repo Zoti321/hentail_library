@@ -523,27 +523,26 @@ void main() {
     expect(probe.entries.single.artworkId, isNull);
   });
 
-  testWidgets(
-    'tapping an artwork opens artwork detail for that artwork',
-    (WidgetTester tester) async {
-      final _Probe probe = _Probe();
-      await _pumpDetail(
-        tester,
-        overrides: _overrides(
-          probe,
-          browseImages: <ImageSetImage>[_image1],
-          artworks: const <ImageSetArtwork>[work],
-        ),
-      );
-      await tester.pumpAndSettle();
+  testWidgets('tapping an artwork opens artwork detail for that artwork', (
+    WidgetTester tester,
+  ) async {
+    final _Probe probe = _Probe();
+    await _pumpDetail(
+      tester,
+      overrides: _overrides(
+        probe,
+        browseImages: <ImageSetImage>[_image1],
+        artworks: const <ImageSetArtwork>[work],
+      ),
+    );
+    await tester.pumpAndSettle();
 
-      await tester.tap(find.byKey(const ValueKey<String>('w1')));
-      await tester.pump();
+    await tester.tap(find.byKey(const ValueKey<String>('w1')));
+    await tester.pump();
 
-      expect(probe.entries, isEmpty);
-      expect(probe.editedArtworks.single, 'img-1/a/w1');
-    },
-  );
+    expect(probe.entries, isEmpty);
+    expect(probe.editedArtworks.single, 'img-1/a/w1');
+  });
 
   testWidgets(
     'desktop secondary tap shows artwork pointer menu with same action',
@@ -795,5 +794,4 @@ void main() {
     expect(probe.merged.single.target, 'w1');
     expect(probe.merged.single.sources, <String>['w2']);
   });
-
 }

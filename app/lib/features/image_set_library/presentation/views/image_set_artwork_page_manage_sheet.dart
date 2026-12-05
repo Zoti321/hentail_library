@@ -211,9 +211,8 @@ class _ImageSetArtworkPageManageBodyState
       }
       showSuccessSnackbar(context, l10n.artworkMoveDone);
       if (emptiesSource) {
-        Navigator.of(context).pop(
-          const ArtworkPageManageResult(sourceEmptied: true),
-        );
+        Navigator.of(context)
+            .pop(const ArtworkPageManageResult(sourceEmptied: true));
       } else {
         _clearSelection();
       }

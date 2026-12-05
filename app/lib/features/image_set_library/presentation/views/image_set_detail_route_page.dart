@@ -24,10 +24,7 @@ class ImageSetDetailRoutePage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final AsyncValue<ImageSet?> imageSetAsync = ref.watch(
-      imageSetForRouteProvider((
-        libraryId: libraryId,
-        imageSetId: imageSetId,
-      )),
+      imageSetForRouteProvider((libraryId: libraryId, imageSetId: imageSetId)),
     );
     return PopScope(
       canPop: appNavigatorOf(context).canPop(),

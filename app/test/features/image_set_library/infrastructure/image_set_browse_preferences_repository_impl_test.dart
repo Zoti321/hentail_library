@@ -45,9 +45,7 @@ void main() {
   });
 
   test('normalizes invalid page size to default option', () async {
-    await repository.save(
-      const ImageSetBrowsePreferences(pageSize: 7),
-    );
+    await repository.save(const ImageSetBrowsePreferences(pageSize: 7));
     expect((await repository.load()).pageSize, 50);
   });
 }

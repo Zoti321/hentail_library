@@ -325,7 +325,10 @@ void main() {
 
     expect(find.byKey(const Key('artworkDetailTitle')), findsOneWidget);
     expect(find.text('Work One'), findsOneWidget);
-    expect(find.byKey(const Key('artworkDetailMetadataReadonly')), findsOneWidget);
+    expect(
+      find.byKey(const Key('artworkDetailMetadataReadonly')),
+      findsOneWidget,
+    );
     expect(find.byKey(const Key('artworkDetailTitleField')), findsNothing);
     expect(find.byKey(const Key('artworkDetailLinkField')), findsNothing);
   });
@@ -575,11 +578,7 @@ void main() {
     WidgetTester tester,
   ) async {
     final _RecordingPort port = _RecordingPort();
-    await pumpManage(
-      tester,
-      port,
-      others: const <ImageSetArtwork>[otherWork],
-    );
+    await pumpManage(tester, port, others: const <ImageSetArtwork>[otherWork]);
     await tester.tap(find.byKey(const ValueKey<String>('artworkPageCell-i1')));
     await tester.pump();
 

@@ -220,15 +220,12 @@ class _ImageSetIngestSheetState extends ConsumerState<ImageSetIngestSheet> {
     }
   }
 
-  Future<void> _complete() =>
-      _perform((ImageSetIngestUseCase useCase) async {
-        final ImageSetIngestSession session = await useCase.complete(
-          _session!,
-        );
-        if (mounted) {
-          setState(() => _session = session);
-        }
-      });
+  Future<void> _complete() => _perform((ImageSetIngestUseCase useCase) async {
+    final ImageSetIngestSession session = await useCase.complete(_session!);
+    if (mounted) {
+      setState(() => _session = session);
+    }
+  });
 
   Future<void> _retire() => _perform((ImageSetIngestUseCase useCase) async {
     final AppLocalizations l10n = context.l10n;
@@ -422,18 +419,18 @@ class _ImageSetIngestSheetState extends ConsumerState<ImageSetIngestSheet> {
           if (_report == null)
             Text(l10n.ingestReportEmpty)
           else
-            ConstrainedBox(
-              constraints: const BoxConstraints(maxHeight: 320),
-              child: ListView(
-                shrinkWrap: true,
-                children: <Widget>[
-                  for (final ImageSetIngestReportLine line in _report!.lines)
-                    ListTile(
-                      dense: true,
-                      title: Text(line.name),
-                      trailing: Text(_outcomeLabel(l10n, line.outcome)),
-                    ),
-                ],
+            SizedBox(
+              height: 320,
+              child: ListView.builder(
+                itemCount: _report!.lines.length,
+                itemBuilder: (BuildContext context, int index) {
+                  final ImageSetIngestReportLine line = _report!.lines[index];
+                  return ListTile(
+                    dense: true,
+                    title: Text(line.name),
+                    trailing: Text(_outcomeLabel(l10n, line.outcome)),
+                  );
+                },
               ),
             ),
         ],

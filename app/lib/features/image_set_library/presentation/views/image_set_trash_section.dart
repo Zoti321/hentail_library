@@ -40,27 +40,6 @@ class _ImageSetTrashSectionState extends ConsumerState<ImageSetTrashSection> {
   ImageSetArtworkScope get _scope =>
       (libraryId: widget.libraryId, imageSetId: widget.imageSetId);
 
-  Future<void> _run(Future<void> Function() action, String toast) async {
-    try {
-      await action();
-      if (mounted) {
-        showSuccessSnackbar(context, toast);
-      }
-    } catch (err) {
-      if (mounted) {
-        showErrorSnackbar(context, err);
-      }
-    }
-  }
-
-  Future<bool> _confirmPurge(int count) => showConfirmDialog(
-    context,
-    title: context.l10n.imageSetTrashPurgeConfirmTitle,
-    content: Text(context.l10n.imageSetTrashPurgeConfirmContent(count)),
-    confirmLabel: context.l10n.imageSetTrashPurge,
-    destructive: true,
-  );
-
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
@@ -140,22 +119,133 @@ class _ImageSetTrashSectionState extends ConsumerState<ImageSetTrashSection> {
                 ),
               ),
             for (final TrashedArtworkEntry entry in list)
-              _entryRow(l10n, theme, entry, imageById),
+              _ImageSetTrashEntryRow(
+                key: ValueKey<String>('imageSetTrashEntry-${entry.artworkId}'),
+                libraryId: widget.libraryId,
+                canPurge: widget.canPurge,
+                entry: entry,
+                imageById: imageById,
+              ),
           ],
       ],
     );
   }
+}
 
-  Widget _entryRow(
-    AppLocalizations l10n,
-    M3EThemeData theme,
-    TrashedArtworkEntry entry,
-    Map<String, ImageSetImage> imageById,
-  ) {
+class _ImageSetTrashEntryRow extends ConsumerWidget {
+  const _ImageSetTrashEntryRow({
+    super.key,
+    required this.libraryId,
+    required this.canPurge,
+    required this.entry,
+    required this.imageById,
+  });
+
+  final String libraryId;
+  final bool canPurge;
+  final TrashedArtworkEntry entry;
+  final Map<String, ImageSetImage> imageById;
+
+  Future<void> _run(
+    BuildContext context,
+    Future<void> Function() action,
+    String toast,
+  ) async {
+    try {
+      await action();
+      if (context.mounted) {
+        showSuccessSnackbar(context, toast);
+      }
+    } catch (err) {
+      if (context.mounted) {
+        showErrorSnackbar(context, err);
+      }
+    }
+  }
+
+  Future<bool> _confirmPurge(BuildContext context, int count) =>
+      showConfirmDialog(
+        context,
+        title: context.l10n.imageSetTrashPurgeConfirmTitle,
+        content: Text(context.l10n.imageSetTrashPurgeConfirmContent(count)),
+        confirmLabel: context.l10n.imageSetTrashPurge,
+        destructive: true,
+      );
+
+  Future<void> _restoreArtwork(BuildContext context, WidgetRef ref) => _run(
+    context,
+    () => ref
+        .read(imageSetManageTrashedArtworksProvider)
+        .restoreArtworks(
+          libraryId: libraryId,
+          artworkIds: <String>[entry.artworkId],
+        ),
+    context.l10n.imageSetTrashRestoredToast,
+  );
+
+  Future<void> _purgeArtwork(BuildContext context, WidgetRef ref) async {
+    if (!canPurge ||
+        !await _confirmPurge(context, entry.trashedPageImageIds.length) ||
+        !context.mounted) {
+      return;
+    }
+    await _run(
+      context,
+      () => ref
+          .read(imageSetManageTrashedArtworksProvider)
+          .purgeArtworks(
+            libraryId: libraryId,
+            artworkIds: <String>[entry.artworkId],
+          ),
+      context.l10n.imageSetTrashPurgedToast,
+    );
+  }
+
+  Future<void> _restorePage(
+    BuildContext context,
+    WidgetRef ref,
+    String pageId,
+  ) => _run(
+    context,
+    () => ref
+        .read(imageSetManageTrashedArtworksProvider)
+        .restorePages(
+          libraryId: libraryId,
+          artworkId: entry.artworkId,
+          pageImageIds: <String>[pageId],
+        ),
+    context.l10n.imageSetTrashRestoredToast,
+  );
+
+  Future<void> _purgePage(
+    BuildContext context,
+    WidgetRef ref,
+    String pageId,
+  ) async {
+    if (!canPurge || !await _confirmPurge(context, 1) || !context.mounted) {
+      return;
+    }
+    await _run(
+      context,
+      () => ref
+          .read(imageSetManageTrashedArtworksProvider)
+          .purgePages(
+            libraryId: libraryId,
+            artworkId: entry.artworkId,
+            pageImageIds: <String>[pageId],
+          ),
+      context.l10n.imageSetTrashPurgedToast,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final AppLocalizations l10n = context.l10n;
+    final M3EThemeData theme = M3ETheme.of(context);
     final int pages = entry.trashedPageImageIds.length;
     final String pagesLabel = l10n.imageSetTrashPagesCount(pages);
+
     return Column(
-      key: ValueKey<String>('imageSetTrashEntry-${entry.artworkId}'),
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         Row(
@@ -184,39 +274,17 @@ class _ImageSetTrashSectionState extends ConsumerState<ImageSetTrashSection> {
               ),
             ),
             if (entry.artworkTrashed) ...<Widget>[
-              _action(
+              _TrashActionButton(
                 key: Key('imageSetTrashRestore-${entry.artworkId}'),
                 tooltip: l10n.imageSetTrashRestore,
                 icon: Symbols.restore_from_trash,
-                onPressed: () => _run(
-                  () => ref
-                      .read(imageSetManageTrashedArtworksProvider)
-                      .restoreArtworks(
-                        libraryId: widget.libraryId,
-                        artworkIds: <String>[entry.artworkId],
-                      ),
-                  l10n.imageSetTrashRestoredToast,
-                ),
+                onPressed: () => _restoreArtwork(context, ref),
               ),
-              _action(
+              _TrashActionButton(
                 key: Key('imageSetTrashPurgeArtwork-${entry.artworkId}'),
                 tooltip: l10n.imageSetTrashPurge,
                 icon: Symbols.delete_forever,
-                onPressed: widget.canPurge
-                    ? () async {
-                        if (await _confirmPurge(pages) && mounted) {
-                          await _run(
-                            () => ref
-                                .read(imageSetManageTrashedArtworksProvider)
-                                .purgeArtworks(
-                                  libraryId: widget.libraryId,
-                                  artworkIds: <String>[entry.artworkId],
-                                ),
-                            l10n.imageSetTrashPurgedToast,
-                          );
-                        }
-                      }
-                    : null,
+                onPressed: canPurge ? () => _purgeArtwork(context, ref) : null,
               ),
             ],
           ],
@@ -234,40 +302,18 @@ class _ImageSetTrashSectionState extends ConsumerState<ImageSetTrashSection> {
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
-                  _action(
+                  _TrashActionButton(
                     key: Key('imageSetTrashRestorePage-$pageId'),
                     tooltip: l10n.imageSetTrashRestore,
                     icon: Symbols.restore_from_trash,
-                    onPressed: () => _run(
-                      () => ref
-                          .read(imageSetManageTrashedArtworksProvider)
-                          .restorePages(
-                            libraryId: widget.libraryId,
-                            artworkId: entry.artworkId,
-                            pageImageIds: <String>[pageId],
-                          ),
-                      l10n.imageSetTrashRestoredToast,
-                    ),
+                    onPressed: () => _restorePage(context, ref, pageId),
                   ),
-                  _action(
+                  _TrashActionButton(
                     key: Key('imageSetTrashPurgePage-$pageId'),
                     tooltip: l10n.imageSetTrashPurge,
                     icon: Symbols.delete_forever,
-                    onPressed: widget.canPurge
-                        ? () async {
-                            if (await _confirmPurge(1) && mounted) {
-                              await _run(
-                                () => ref
-                                    .read(imageSetManageTrashedArtworksProvider)
-                                    .purgePages(
-                                      libraryId: widget.libraryId,
-                                      artworkId: entry.artworkId,
-                                      pageImageIds: <String>[pageId],
-                                    ),
-                                l10n.imageSetTrashPurgedToast,
-                              );
-                            }
-                          }
+                    onPressed: canPurge
+                        ? () => _purgePage(context, ref, pageId)
                         : null,
                   ),
                 ],
@@ -276,18 +322,28 @@ class _ImageSetTrashSectionState extends ConsumerState<ImageSetTrashSection> {
       ],
     );
   }
+}
 
-  Widget _action({
-    required Key key,
-    required String tooltip,
-    required IconData icon,
-    required VoidCallback? onPressed,
-  }) => M3EIconButton(
-    key: key,
-    icon: Icon(icon),
-    variant: M3EIconButtonVariant.standard,
-    size: M3EIconButtonSize.md,
-    tooltip: tooltip,
-    onPressed: onPressed,
-  );
+class _TrashActionButton extends StatelessWidget {
+  const _TrashActionButton({
+    super.key,
+    required this.tooltip,
+    required this.icon,
+    required this.onPressed,
+  });
+
+  final String tooltip;
+  final IconData icon;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return M3EIconButton(
+      icon: Icon(icon),
+      variant: M3EIconButtonVariant.standard,
+      size: M3EIconButtonSize.md,
+      tooltip: tooltip,
+      onPressed: onPressed,
+    );
+  }
 }

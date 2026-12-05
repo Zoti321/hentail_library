@@ -184,15 +184,20 @@ class _ImageSetFilterSortBodyState
 
   void _scheduleFacetCommit() {
     _facetDebounce?.cancel();
-    _facetDebounce = Timer(const Duration(milliseconds: 300), () {
-      if (!mounted) {
-        return;
-      }
-      final ImageSetBrowsePreferences base = ref
-          .read(imageSetBrowsePreferencesProvider)
-          .requireValue;
-      unawaited(_replaceFromFacets(base));
-    });
+    _facetDebounce = Timer(
+      const Duration(milliseconds: 300),
+      _commitFacetsIfMounted,
+    );
+  }
+
+  void _commitFacetsIfMounted() {
+    if (!mounted) {
+      return;
+    }
+    final ImageSetBrowsePreferences base = ref
+        .read(imageSetBrowsePreferencesProvider)
+        .requireValue;
+    unawaited(_replaceFromFacets(base));
   }
 
   Future<void> _reset() async {

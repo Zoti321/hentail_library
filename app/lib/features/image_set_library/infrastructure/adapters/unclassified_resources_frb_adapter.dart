@@ -7,21 +7,16 @@ class UnclassifiedResourcesFrbAdapter implements UnclassifiedResourcesPort {
   const UnclassifiedResourcesFrbAdapter();
 
   @override
-  Future<UnclassifiedResourcesSummary> summarize({
-    required String libraryId,
-  }) {
-    return guardFrb(
-      () async {
-        final rust.UnclassifiedResourceSummaryDto dto =
-            await rust.summarizeUnclassifiedResourcesFrb(libraryId: libraryId);
-        return UnclassifiedResourcesSummary(
-          libraryId: dto.libraryId,
-          total: dto.total.toInt(),
-          rootCount: dto.rootCount.toInt(),
-          underSetCount: dto.underSetCount.toInt(),
-        );
-      },
-      fallbackMessage: '汇总未分类资源失败',
-    );
+  Future<UnclassifiedResourcesSummary> summarize({required String libraryId}) {
+    return guardFrb(() async {
+      final rust.UnclassifiedResourceSummaryDto dto = await rust
+          .summarizeUnclassifiedResourcesFrb(libraryId: libraryId);
+      return UnclassifiedResourcesSummary(
+        libraryId: dto.libraryId,
+        total: dto.total.toInt(),
+        rootCount: dto.rootCount.toInt(),
+        underSetCount: dto.underSetCount.toInt(),
+      );
+    }, fallbackMessage: '汇总未分类资源失败');
   }
 }

@@ -5,12 +5,11 @@ import 'package:hentai_library/features/library_admin/public.dart';
 import 'package:hentai_library/shared/domain/models/value_objects/page_request.dart';
 import 'package:hentai_library/shared/presentation/providers/required_provider.dart';
 
-typedef ImageSetCatalogPageQuery =
-    Future<PagedImageSetCatalog> Function({
-      required String libraryId,
-      required PageRequest request,
-      required ImageSetBrowsePreferences preferences,
-    });
+typedef ImageSetCatalogPageQuery = Future<PagedImageSetCatalog> Function({
+  required String libraryId,
+  required PageRequest request,
+  required ImageSetBrowsePreferences preferences,
+});
 
 final Provider<ImageSetBrowsePreferencesRepository>
 imageSetBrowsePreferencesRepositoryProvider = requiredProvider(

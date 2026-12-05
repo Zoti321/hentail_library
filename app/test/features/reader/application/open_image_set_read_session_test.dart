@@ -236,48 +236,45 @@ void main() {
     expect(payload, isA<ReaderPageBytes>());
   });
 
-  test(
-    'beginReadSession skips progress for Image set capabilities',
-    () async {
-      int writes = 0;
-      final OpenReadSessionUseCase sessions = OpenReadSessionUseCase(
-        comicLookup: _NoComicLookup(),
-        pageSource: _UnusedPageSource(),
-        readResumePage: (_) async => null,
-        sessionPort: _UnusedNative(),
-        imageSetReadPort: _FakeImageSetPort(),
-      );
-      final ManageReadSessionUseCase app = ManageReadSessionUseCase(
-        openReadSession: sessions,
-        recordProgress:
-            ({
-              required String comicId,
-              required String title,
-              required DateTime lastReadTime,
-              required int pageIndex,
-            }) async {
-              writes += 1;
-            },
-        recordActivity: ({
-          required String comicId,
-          required bool incognito,
-          required Duration foregroundElapsed,
-          required int pageIndex,
-          required int pageCount,
-        }) async {},
-      );
+  test('beginReadSession skips progress for Image set capabilities', () async {
+    int writes = 0;
+    final OpenReadSessionUseCase sessions = OpenReadSessionUseCase(
+      comicLookup: _NoComicLookup(),
+      pageSource: _UnusedPageSource(),
+      readResumePage: (_) async => null,
+      sessionPort: _UnusedNative(),
+      imageSetReadPort: _FakeImageSetPort(),
+    );
+    final ManageReadSessionUseCase app = ManageReadSessionUseCase(
+      openReadSession: sessions,
+      recordProgress:
+          ({
+            required String comicId,
+            required String title,
+            required DateTime lastReadTime,
+            required int pageIndex,
+          }) async {
+            writes += 1;
+          },
+      recordActivity: ({
+        required String comicId,
+        required bool incognito,
+        required Duration foregroundElapsed,
+        required int pageIndex,
+        required int pageCount,
+      }) async {},
+    );
 
-      await app.beginReadSession(
-        capabilities: ReadSessionCapabilities.from(
-          const ImageSetReadSessionSource(
-            libraryId: 'lib',
-            imageSetId: 'set',
-            startIndex: 0,
-          ),
+    await app.beginReadSession(
+      capabilities: ReadSessionCapabilities.from(
+        const ImageSetReadSessionSource(
+          libraryId: 'lib',
+          imageSetId: 'set',
+          startIndex: 0,
         ),
-      );
-      expect(writes, 0);
-      expect(app.hasActiveSession, isFalse);
-    },
-  );
+      ),
+    );
+    expect(writes, 0);
+    expect(app.hasActiveSession, isFalse);
+  });
 }

@@ -10,7 +10,10 @@ final imageSetFacetDictionaryPortProvider =
     );
 
 final imageSetFacetDictionaryProvider = FutureProvider.autoDispose
-    .family<List<String>, ImageSetNamedFacetKind>((Ref ref, ImageSetNamedFacetKind kind) {
+    .family<List<String>, ImageSetNamedFacetKind>((
+      Ref ref,
+      ImageSetNamedFacetKind kind,
+    ) {
       ref.watch(
         domainEventRevisionsProvider.select(
           (DomainEventRevisionsState s) => s.dictionaryRevision,

@@ -35,10 +35,7 @@ class EditImageSetArtworkUseCase {
     required ImageSetArtworkFacets currentFacets,
     required ImageSetArtworkMetadataForm form,
   }) async {
-    switch (original.metadataDiffAgainst(
-      form,
-      currentFacets: currentFacets,
-    )) {
+    switch (original.metadataDiffAgainst(form, currentFacets: currentFacets)) {
       case ImageSetArtworkMetadataDraftInvalid(:final validation):
         return ImageSetArtworkMetadataApplyInvalid(validation);
       case ImageSetArtworkMetadataDraftUnchanged():

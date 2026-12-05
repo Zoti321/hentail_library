@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hentai_library/design-system/design_system.dart';
@@ -111,8 +113,9 @@ class _ImageSetDetailPageState extends ConsumerState<ImageSetDetailPage> {
     ),
   );
 
-  void _editArtwork(ImageSetArtwork artwork) =>
-      ref.read(appNavigatorProvider).pushImageSetArtworkDetail(
+  void _editArtwork(ImageSetArtwork artwork) => ref
+      .read(appNavigatorProvider)
+      .pushImageSetArtworkDetail(
         libraryId: widget.libraryId,
         imageSetId: _imageSet.imageSetId,
         artworkId: artwork.artworkId,
@@ -158,6 +161,15 @@ class _ImageSetDetailPageState extends ConsumerState<ImageSetDetailPage> {
         globalPosition: globalPosition,
         actions: _artworkActions(artwork),
       );
+
+  void _handleArtworkSecondaryTap(
+    ImageSetArtwork artwork,
+    Offset globalPosition,
+  ) {
+    if (!_selecting) {
+      _showArtworkMenu(artwork, globalPosition);
+    }
+  }
 
   List<ImageSetArtworkAction> _artworkActions(ImageSetArtwork artwork) =>
       imageSetArtworkActions(
@@ -253,65 +265,6 @@ class _ImageSetDetailPageState extends ConsumerState<ImageSetDetailPage> {
     }
   }
 
-  Widget _selectionBar({
-    required AppLocalizations l10n,
-    required M3EThemeData theme,
-    required List<ImageSetArtwork> artworks,
-  }) {
-    final int count = _selectedInOrder(artworks).length;
-    final bool canMerge = count >= 2;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        Row(
-          children: <Widget>[
-            DetailHeaderIconButton(
-              icon: Symbols.close,
-              tooltip: l10n.artworkSelectExit,
-              semanticLabel: l10n.artworkSelectExit,
-              onPressed: _exitSelecting,
-              iconColor: theme.colorScheme.onSurfaceVariant,
-            ),
-            SizedBox(width: theme.spacing.sm),
-            Expanded(
-              child: Text(
-                l10n.artworkSelectedCount(count),
-                key: const Key('imageSetSelectionCount'),
-                style: theme.typeScale.titleMedium.copyWith(
-                  color: theme.colorScheme.onSurface,
-                ),
-              ),
-            ),
-            M3EButton(
-              key: const Key('imageSetSelectionMerge'),
-              onPressed: canMerge ? () => _mergeSelected(artworks) : null,
-              style: M3EButtonStyle.tonal,
-              label: Text(l10n.artworkMerge),
-            ),
-            SizedBox(width: theme.spacing.sm),
-            M3EButton(
-              key: const Key('imageSetSelectionTrash'),
-              onPressed: count > 0 ? () => _trashSelected(artworks) : null,
-              style: M3EButtonStyle.filled,
-              label: Text(l10n.artworkTrash),
-            ),
-          ],
-        ),
-        if (!canMerge)
-          Padding(
-            padding: EdgeInsets.only(top: theme.spacing.xs),
-            child: Text(
-              l10n.artworkMergeNeedTwo,
-              key: const Key('imageSetSelectionMergeHint'),
-              style: theme.typeScale.labelMedium.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-            ),
-          ),
-      ],
-    );
-  }
-
   Future<void> _openMetadataEdit() async {
     final ImageSetFacets facets = await ref.read(imageSetFacetsQueryProvider)(
       _imageSet.imageSetId,
@@ -341,6 +294,9 @@ class _ImageSetDetailPageState extends ConsumerState<ImageSetDetailPage> {
     final List<ImageSetArtwork> artworks =
         ref.watch(imageSetArtworksProvider(_artworkScope)).asData?.value ??
         const <ImageSetArtwork>[];
+    final List<String> selected = _selecting
+        ? _selectedInOrder(artworks)
+        : const <String>[];
 
     return Scaffold(
       body: SafeArea(
@@ -353,7 +309,18 @@ class _ImageSetDetailPageState extends ConsumerState<ImageSetDetailPage> {
                 vertical: theme.spacing.sm,
               ),
               child: _selecting
-                  ? _selectionBar(l10n: l10n, theme: theme, artworks: artworks)
+                  ? _ImageSetSelectionBar(
+                      l10n: l10n,
+                      theme: theme,
+                      selectedCount: selected.length,
+                      onExit: _exitSelecting,
+                      onMerge: selected.length >= 2
+                          ? () => unawaited(_mergeSelected(artworks))
+                          : null,
+                      onTrash: selected.isNotEmpty
+                          ? () => unawaited(_trashSelected(artworks))
+                          : null,
+                    )
                   : Row(
                       children: <Widget>[
                         DetailHeaderBackButton(
@@ -480,7 +447,14 @@ class _ImageSetDetailPageState extends ConsumerState<ImageSetDetailPage> {
         else if (list.isEmpty)
           SliverFillRemaining(
             hasScrollBody: false,
-            child: Center(child: _emptyState(images.isEmpty)),
+            child: Center(
+              child: _ImageSetArtworkEmptyState(
+                noImages: images.isEmpty,
+                scope: _artworkScope,
+                canAddImages: _canCopyIn,
+                onAddImages: _copyImagesIn,
+              ),
+            ),
           )
         else
           CatalogGridSliver(
@@ -504,11 +478,8 @@ class _ImageSetDetailPageState extends ConsumerState<ImageSetDetailPage> {
                     onLongPress: _selecting
                         ? () => _toggleSelect(artwork.artworkId)
                         : () => _showArtworkSheet(artwork),
-                    onSecondaryTap: (Offset globalPosition) {
-                      if (!_selecting) {
-                        _showArtworkMenu(artwork, globalPosition);
-                      }
-                    },
+                    onSecondaryTap: (Offset globalPosition) =>
+                        _handleArtworkSecondaryTap(artwork, globalPosition),
                   );
                 },
           ),
@@ -516,26 +487,108 @@ class _ImageSetDetailPageState extends ConsumerState<ImageSetDetailPage> {
       ],
     );
   }
+}
 
-  /// Empty grid: no images at all → copy-in next step; images but no visible artwork →
-  /// all-trashed (hidden artworks exist) or nothing organized yet.
-  Widget _emptyState(bool noImages) {
+/// Empty grid offers copy-in when the image set itself contains no images.
+class _ImageSetArtworkEmptyState extends ConsumerWidget {
+  const _ImageSetArtworkEmptyState({
+    required this.noImages,
+    required this.scope,
+    required this.canAddImages,
+    required this.onAddImages,
+  });
+
+  final bool noImages;
+  final ImageSetArtworkScope scope;
+  final bool canAddImages;
+  final VoidCallback onAddImages;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
     if (noImages) {
       return ImageSetArtworkEmptyState(
         kind: ImageSetArtworkEmptyKind.noImages,
-        onAddImages: _canCopyIn ? _copyImagesIn : null,
+        onAddImages: canAddImages ? onAddImages : null,
       );
     }
     final int hidden =
-        ref
-            .watch(imageSetHiddenArtworkCountProvider(_artworkScope))
-            .asData
-            ?.value ??
-        0;
+        ref.watch(imageSetHiddenArtworkCountProvider(scope)).asData?.value ?? 0;
     return ImageSetArtworkEmptyState(
       kind: hidden > 0
           ? ImageSetArtworkEmptyKind.allTrashed
           : ImageSetArtworkEmptyKind.noArtworks,
+    );
+  }
+}
+
+class _ImageSetSelectionBar extends StatelessWidget {
+  const _ImageSetSelectionBar({
+    required this.l10n,
+    required this.theme,
+    required this.selectedCount,
+    required this.onExit,
+    required this.onMerge,
+    required this.onTrash,
+  });
+
+  final AppLocalizations l10n;
+  final M3EThemeData theme;
+  final int selectedCount;
+  final VoidCallback onExit;
+  final VoidCallback? onMerge;
+  final VoidCallback? onTrash;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Row(
+          children: <Widget>[
+            DetailHeaderIconButton(
+              icon: Symbols.close,
+              tooltip: l10n.artworkSelectExit,
+              semanticLabel: l10n.artworkSelectExit,
+              onPressed: onExit,
+              iconColor: theme.colorScheme.onSurfaceVariant,
+            ),
+            SizedBox(width: theme.spacing.sm),
+            Expanded(
+              child: Text(
+                l10n.artworkSelectedCount(selectedCount),
+                key: const Key('imageSetSelectionCount'),
+                style: theme.typeScale.titleMedium.copyWith(
+                  color: theme.colorScheme.onSurface,
+                ),
+              ),
+            ),
+            M3EButton(
+              key: const Key('imageSetSelectionMerge'),
+              onPressed: onMerge,
+              style: M3EButtonStyle.tonal,
+              label: Text(l10n.artworkMerge),
+            ),
+            SizedBox(width: theme.spacing.sm),
+            M3EButton(
+              key: const Key('imageSetSelectionTrash'),
+              onPressed: onTrash,
+              style: M3EButtonStyle.filled,
+              label: Text(l10n.artworkTrash),
+            ),
+          ],
+        ),
+        if (selectedCount < 2)
+          Padding(
+            padding: EdgeInsets.only(top: theme.spacing.xs),
+            child: Text(
+              l10n.artworkMergeNeedTwo,
+              key: const Key('imageSetSelectionMergeHint'),
+              style: theme.typeScale.labelMedium.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ),
+      ],
     );
   }
 }

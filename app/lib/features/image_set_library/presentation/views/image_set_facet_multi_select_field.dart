@@ -31,15 +31,14 @@ class ImageSetFacetMultiSelectField extends ConsumerWidget {
     final AsyncValue<List<String>> namesAsync = ref.watch(
       imageSetFacetDictionaryProvider(kind),
     );
-    final ({
-      List<String> items,
-      bool loading,
-      bool error,
-    }) candidates = namesAsync.when(
-      data: (List<String> items) => (items: items, loading: false, error: false),
-      loading: () => (items: const <String>[], loading: true, error: false),
-      error: (_, _) => (items: const <String>[], loading: false, error: true),
-    );
+    final ({List<String> items, bool loading, bool error}) candidates =
+        namesAsync.when(
+          data: (List<String> items) =>
+              (items: items, loading: false, error: false),
+          loading: () => (items: const <String>[], loading: true, error: false),
+          error: (_, _) =>
+              (items: const <String>[], loading: false, error: true),
+        );
 
     return FacetMultiSelectField<String>(
       label: label,

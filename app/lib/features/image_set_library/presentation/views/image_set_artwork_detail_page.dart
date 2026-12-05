@@ -9,7 +9,8 @@ import 'package:hentai_library/features/image_set_library/presentation/patterns/
 import 'package:hentai_library/features/image_set_library/presentation/providers/image_set_artwork_providers.dart';
 import 'package:hentai_library/features/image_set_library/presentation/providers/image_set_library_providers.dart';
 import 'package:hentai_library/features/image_set_library/presentation/views/image_set_artwork_detail_metadata.dart';
-import 'package:hentai_library/features/image_set_library/presentation/views/image_set_artwork_detail_page_grid.dart';
+import 'package:hentai_library/features/image_set_library/presentation/views/image_set_artwork_detail_page_header.dart';
+import 'package:hentai_library/features/image_set_library/presentation/views/image_set_artwork_detail_page_sliver.dart';
 import 'package:hentai_library/features/image_set_library/presentation/views/image_set_artwork_page_manage_sheet.dart';
 import 'package:hentai_library/features/image_set_library/presentation/views/image_set_letterboxed_page_image.dart';
 import 'package:hentai_library/l10n/app_localizations.dart';
@@ -155,16 +156,20 @@ class _ImageSetArtworkDetailPageState
               if (artwork == null)
                 SliverFillRemaining(
                   hasScrollBody: false,
-                  child: _buildPlaceholder(l10n, artworks),
+                  child: _ImageSetArtworkDetailPlaceholder(
+                    l10n: l10n,
+                    artworks: artworks,
+                  ),
                 )
               else
-                ..._buildBodySlivers(
-                  l10n: l10n,
-                  theme: theme,
-                  horizontalInset: horizontalInset,
+                _ImageSetArtworkDetailBody(
+                  libraryId: widget.libraryId,
+                  imageSet: widget.imageSet,
                   artwork: artwork,
                   imageById: imageById,
                   facets: facets,
+                  horizontalInset: horizontalInset,
+                  onRead: () => _readArtwork(artwork),
                 ),
             ],
           ),
@@ -172,11 +177,19 @@ class _ImageSetArtworkDetailPageState
       ),
     );
   }
+}
 
-  Widget _buildPlaceholder(
-    AppLocalizations l10n,
-    AsyncValue<List<ImageSetArtwork>> artworks,
-  ) {
+class _ImageSetArtworkDetailPlaceholder extends StatelessWidget {
+  const _ImageSetArtworkDetailPlaceholder({
+    required this.l10n,
+    required this.artworks,
+  });
+
+  final AppLocalizations l10n;
+  final AsyncValue<List<ImageSetArtwork>> artworks;
+
+  @override
+  Widget build(BuildContext context) {
     if (artworks.hasError) {
       return Center(child: Text(appErrorMessage(artworks.error!)));
     }
@@ -185,112 +198,161 @@ class _ImageSetArtworkDetailPageState
     }
     return Center(child: Text(l10n.artworkDetailNotFound));
   }
+}
 
-  List<Widget> _buildBodySlivers({
-    required AppLocalizations l10n,
-    required M3EThemeData theme,
-    required double horizontalInset,
-    required ImageSetArtwork artwork,
-    required Map<String, ImageSetImage> imageById,
-    required ImageSetArtworkFacets facets,
-  }) {
-    final Widget viewing = _buildViewingArea(l10n, theme, artwork, imageById);
-    final Widget metadata = ImageSetArtworkDetailMetadataReadonly(
-      artwork: artwork,
-      facets: facets,
-    );
-    final ImageSetArtworkDetailPageGrid pages = ImageSetArtworkDetailPageGrid(
-      l10n: l10n,
-      theme: theme,
-      libraryId: widget.libraryId,
-      artwork: artwork,
-      imageById: imageById,
-    );
+class _ImageSetArtworkDetailBody extends StatelessWidget {
+  const _ImageSetArtworkDetailBody({
+    required this.libraryId,
+    required this.imageSet,
+    required this.artwork,
+    required this.imageById,
+    required this.facets,
+    required this.horizontalInset,
+    required this.onRead,
+  });
+
+  final String libraryId;
+  final ImageSet imageSet;
+  final ImageSetArtwork artwork;
+  final Map<String, ImageSetImage> imageById;
+  final ImageSetArtworkFacets facets;
+  final double horizontalInset;
+  final VoidCallback onRead;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = context.l10n;
+    final M3EThemeData theme = M3ETheme.of(context);
     final EdgeInsets padding = EdgeInsets.fromLTRB(
       horizontalInset,
       0,
       horizontalInset,
       theme.spacing.lg,
     );
+    final Widget viewing = _ImageSetArtworkViewingArea(
+      libraryId: libraryId,
+      imageSet: imageSet,
+      artwork: artwork,
+      cover: imageById[artwork.coverImageId],
+      onRead: onRead,
+    );
+    final Widget metadata = ImageSetArtworkDetailMetadataReadonly(
+      artwork: artwork,
+      facets: facets,
+    );
+    final ImageSetArtworkDetailPageHeader pageHeader =
+        ImageSetArtworkDetailPageHeader(
+          l10n: l10n,
+          theme: theme,
+          artwork: artwork,
+        );
+    final ImageSetArtworkDetailPageSliver pageSliver =
+        ImageSetArtworkDetailPageSliver(
+          libraryId: libraryId,
+          artwork: artwork,
+          imageById: imageById,
+          theme: theme,
+        );
 
-    return <Widget>[
-      SliverLayoutBuilder(
-        builder: (BuildContext context, constraints) {
-          if (constraints.crossAxisExtent >= Breakpoints.expanded) {
-            return SliverPadding(
+    return SliverLayoutBuilder(
+      builder: (BuildContext context, constraints) {
+        if (constraints.crossAxisExtent >= Breakpoints.expanded) {
+          return SliverPadding(
+            padding: padding,
+            sliver: SliverToBoxAdapter(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Expanded(
+                    flex: 5,
+                    child: Column(
+                      key: const Key('artworkDetailLeftColumn'),
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        viewing,
+                        SizedBox(height: theme.spacing.lg),
+                        metadata,
+                      ],
+                    ),
+                  ),
+                  SizedBox(width: theme.spacing.lg),
+                  Expanded(
+                    flex: 4,
+                    child: Column(
+                      key: const Key('artworkDetailRightColumn'),
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        pageHeader,
+                        CustomScrollView(
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          slivers: <Widget>[pageSliver],
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        }
+        return SliverMainAxisGroup(
+          slivers: <Widget>[
+            SliverPadding(
               padding: padding,
               sliver: SliverToBoxAdapter(
-                child: Row(
+                child: Column(
+                  key: const Key('artworkDetailSingleColumn'),
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    Expanded(
-                      flex: 5,
-                      child: Column(
-                        key: const Key('artworkDetailLeftColumn'),
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: <Widget>[
-                          viewing,
-                          SizedBox(height: theme.spacing.lg),
-                          metadata,
-                        ],
-                      ),
-                    ),
-                    SizedBox(width: theme.spacing.lg),
-                    Expanded(
-                      flex: 4,
-                      child: Column(
-                        key: const Key('artworkDetailRightColumn'),
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: <Widget>[
-                          pages.buildHeader(),
-                          // Nested non-scroll grid for wide column.
-                          CustomScrollView(
-                            shrinkWrap: true,
-                            physics: const NeverScrollableScrollPhysics(),
-                            slivers: <Widget>[pages.buildPageSliver()],
-                          ),
-                        ],
-                      ),
-                    ),
+                    viewing,
+                    SizedBox(height: theme.spacing.lg),
+                    metadata,
+                    SizedBox(height: theme.spacing.lg),
+                    pageHeader,
                   ],
                 ),
               ),
-            );
-          }
-          return SliverMainAxisGroup(
-            slivers: <Widget>[
-              SliverPadding(
-                padding: padding,
-                sliver: SliverToBoxAdapter(
-                  child: Column(
-                    key: const Key('artworkDetailSingleColumn'),
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      viewing,
-                      SizedBox(height: theme.spacing.lg),
-                      metadata,
-                      SizedBox(height: theme.spacing.lg),
-                      pages.buildHeader(),
-                    ],
-                  ),
-                ),
-              ),
-              pages.buildPageSliver(padding: padding),
-            ],
-          );
-        },
-      ),
-    ];
+            ),
+            ImageSetArtworkDetailPageSliver(
+              libraryId: libraryId,
+              artwork: artwork,
+              imageById: imageById,
+              theme: theme,
+              padding: padding,
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _ImageSetArtworkViewingArea extends ConsumerWidget {
+  const _ImageSetArtworkViewingArea({
+    required this.libraryId,
+    required this.imageSet,
+    required this.artwork,
+    required this.cover,
+    required this.onRead,
+  });
+
+  final String libraryId;
+  final ImageSet imageSet;
+  final ImageSetArtwork artwork;
+  final ImageSetImage? cover;
+  final VoidCallback onRead;
+
+  void _openImageSet(WidgetRef ref) {
+    ref
+        .read(appNavigatorProvider)
+        .pushImageSetDetail(libraryId, imageSet.imageSetId);
   }
 
-  /// 观看区：封面 + 标题 + 阅读 CTA + 所属 Image set 入口。
-  Widget _buildViewingArea(
-    AppLocalizations l10n,
-    M3EThemeData theme,
-    ImageSetArtwork artwork,
-    Map<String, ImageSetImage> imageById,
-  ) {
-    final ImageSetImage? cover = imageById[artwork.coverImageId];
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final M3EThemeData theme = M3ETheme.of(context);
+    final AppLocalizations l10n = context.l10n;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
@@ -299,7 +361,7 @@ class _ImageSetArtworkDetailPageState
           child: AspectRatio(
             aspectRatio: 2 / 3,
             child: ImageSetLetterboxedPageImage(
-              libraryId: widget.libraryId,
+              libraryId: libraryId,
               image: cover,
               variant: ComicCoverPlaceholderVariant.detail,
             ),
@@ -316,7 +378,7 @@ class _ImageSetArtworkDetailPageState
         SizedBox(height: theme.spacing.md),
         M3EButton(
           key: const Key('artworkDetailRead'),
-          onPressed: () => _readArtwork(artwork),
+          onPressed: onRead,
           style: M3EButtonStyle.filled,
           label: Text(l10n.artworkReadThis),
         ),
@@ -324,12 +386,7 @@ class _ImageSetArtworkDetailPageState
         InkWell(
           key: const Key('artworkDetailImageSetEntry'),
           borderRadius: BorderRadius.circular(context.tokens.radius.md),
-          onTap: () => ref
-              .read(appNavigatorProvider)
-              .pushImageSetDetail(
-                widget.libraryId,
-                widget.imageSet.imageSetId,
-              ),
+          onTap: () => _openImageSet(ref),
           child: Padding(
             padding: EdgeInsets.symmetric(vertical: theme.spacing.sm),
             child: Column(
@@ -342,7 +399,7 @@ class _ImageSetArtworkDetailPageState
                   ),
                 ),
                 Text(
-                  widget.imageSet.name,
+                  imageSet.name,
                   overflow: TextOverflow.ellipsis,
                   style: theme.typeScale.bodyLarge.copyWith(
                     color: theme.colorScheme.onSurface,

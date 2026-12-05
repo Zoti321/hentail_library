@@ -53,10 +53,7 @@ class ImageSetArtworkTile extends StatelessWidget {
       child: ComicCard(
         title: artwork.title,
         subtitle: pageCountLabel,
-        cover: ImageSetLetterboxedPageImage(
-          libraryId: libraryId,
-          image: cover,
-        ),
+        cover: ImageSetLetterboxedPageImage(libraryId: libraryId, image: cover),
         selectionMode: selectionMode,
         selected: selected ?? false,
         onSelectionChanged: selectionMode ? (_) => onTap() : null,

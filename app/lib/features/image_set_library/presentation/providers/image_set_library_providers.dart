@@ -18,29 +18,38 @@ typedef ImageSetSyncCommand = Future<ImageSetSyncOutcome> Function(
 typedef ImageSetReaderEntryCommand = void Function(ImageSetReaderEntry entry);
 typedef ImageSetImagesKey = ({String libraryId, String imageSetId});
 typedef ImageSetPageBytesKey = ({String libraryId, ImageSetImage image});
-typedef ImageSetFacetsQuery = Future<ImageSetFacets> Function(String imageSetId);
-typedef ImageSetUpdateNameCommand =
-    Future<void> Function(String imageSetId, String name);
-typedef ImageSetSetNameLockedCommand =
-    Future<void> Function(String imageSetId, {required bool locked});
-typedef ImageSetUpdateFacetsCommand =
-    Future<void> Function(String imageSetId, ImageSetFacetsPatch patch);
-typedef ImageSetLibraryGatesQuery =
-    Future<ImageSetLibraryGates> Function(String libraryId);
-typedef ImageSetSetResourceMutationCommand =
-    Future<void> Function(String libraryId, {required bool enabled});
-typedef ImageSetCopyImagesInCommand =
-    Future<List<ImageSetImage>> Function(
-      String libraryId,
-      String imageSetId,
-      List<String> sourcePaths,
-    );
-typedef ImageSetDeleteImagesOnDiskCommand =
-    Future<void> Function(
-      String libraryId,
-      String imageSetId,
-      List<String> imageIds,
-    );
+typedef ImageSetFacetsQuery = Future<ImageSetFacets> Function(
+  String imageSetId,
+);
+typedef ImageSetUpdateNameCommand = Future<void> Function(
+  String imageSetId,
+  String name,
+);
+typedef ImageSetSetNameLockedCommand = Future<void> Function(
+  String imageSetId, {
+  required bool locked,
+});
+typedef ImageSetUpdateFacetsCommand = Future<void> Function(
+  String imageSetId,
+  ImageSetFacetsPatch patch,
+);
+typedef ImageSetLibraryGatesQuery = Future<ImageSetLibraryGates> Function(
+  String libraryId,
+);
+typedef ImageSetSetResourceMutationCommand = Future<void> Function(
+  String libraryId, {
+  required bool enabled,
+});
+typedef ImageSetCopyImagesInCommand = Future<List<ImageSetImage>> Function(
+  String libraryId,
+  String imageSetId,
+  List<String> sourcePaths,
+);
+typedef ImageSetDeleteImagesOnDiskCommand = Future<void> Function(
+  String libraryId,
+  String imageSetId,
+  List<String> imageIds,
+);
 
 typedef ImageSetRouteKey = ({String libraryId, String imageSetId});
 
@@ -78,8 +87,10 @@ imageSetSetResourceMutationCommandProvider = requiredProvider(
   'imageSetSetResourceMutationCommandProvider',
 );
 
-final Provider<ImageSetCopyImagesInCommand> imageSetCopyImagesInCommandProvider =
-    requiredProvider('imageSetCopyImagesInCommandProvider');
+final Provider<ImageSetCopyImagesInCommand>
+imageSetCopyImagesInCommandProvider = requiredProvider(
+  'imageSetCopyImagesInCommandProvider',
+);
 
 final Provider<ImageSetDeleteImagesOnDiskCommand>
 imageSetDeleteImagesOnDiskCommandProvider = requiredProvider(
@@ -156,8 +167,9 @@ final imageSetPageBytesProvider = FutureProvider.autoDispose
 final imageSetForRouteProvider = FutureProvider.autoDispose
     .family<ImageSet?, ImageSetRouteKey>((Ref ref, ImageSetRouteKey key) async {
       ref.watch(libraryRevisionStateProvider.select((s) => s.revision));
-      final List<ImageSet> sets =
-          await ref.watch(imageSetListQueryProvider)(key.libraryId);
+      final List<ImageSet> sets = await ref.watch(imageSetListQueryProvider)(
+        key.libraryId,
+      );
       for (final ImageSet set in sets) {
         if (set.imageSetId == key.imageSetId) {
           return set;

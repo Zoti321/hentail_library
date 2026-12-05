@@ -62,9 +62,8 @@ class ImageSetArtworkMetadataEditFormState
     super.dispose();
   }
 
-  ImageSetArtworkMetadataForm get _draftForm => _form.copyWith(
-    title: _titleCtrl.text,
-  );
+  ImageSetArtworkMetadataForm get _draftForm =>
+      _form.copyWith(title: _titleCtrl.text);
 
   bool get _canSave {
     final ImageSetArtworkMetadataForm draft = _draftForm;
@@ -72,10 +71,9 @@ class ImageSetArtworkMetadataEditFormState
       return false;
     }
     return widget.artwork.metadataDiffAgainst(
-          draft,
-          currentFacets: widget.initialFacets,
-        )
-        is ImageSetArtworkMetadataDraftChanges;
+      draft,
+      currentFacets: widget.initialFacets,
+    ) is ImageSetArtworkMetadataDraftChanges;
   }
 
   @override
@@ -237,21 +235,27 @@ class ImageSetArtworkMetadataEditFormState
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
-              _linkAction(
+              M3EIconButton(
+                icon: const Icon(Symbols.arrow_upward),
+                variant: M3EIconButtonVariant.standard,
+                size: M3EIconButtonSize.md,
                 tooltip: l10n.artworkDetailMoveUp,
-                icon: Symbols.arrow_upward,
                 onPressed: i > 0 ? () => _moveLink(i, -1) : null,
               ),
-              _linkAction(
+              M3EIconButton(
+                icon: const Icon(Symbols.arrow_downward),
+                variant: M3EIconButtonVariant.standard,
+                size: M3EIconButtonSize.md,
                 tooltip: l10n.artworkDetailMoveDown,
-                icon: Symbols.arrow_downward,
                 onPressed: i < _form.links.length - 1
                     ? () => _moveLink(i, 1)
                     : null,
               ),
-              _linkAction(
+              M3EIconButton(
+                icon: const Icon(Symbols.close),
+                variant: M3EIconButtonVariant.standard,
+                size: M3EIconButtonSize.md,
                 tooltip: l10n.artworkDetailRemoveLink,
-                icon: Symbols.close,
                 onPressed: () => _removeLink(i),
               ),
             ],
@@ -264,11 +268,23 @@ class ImageSetArtworkMetadataEditFormState
           ),
         ),
         SizedBox(height: theme.spacing.sm),
-        _facetField(ImageSetNamedFacetKind.tag, l10n.metadataTabTags),
-        _facetField(ImageSetNamedFacetKind.parody, l10n.metadataTabParodies),
-        _facetField(
-          ImageSetNamedFacetKind.character,
-          l10n.metadataTabCharacters,
+        _ArtworkFacetField(
+          kind: ImageSetNamedFacetKind.tag,
+          label: l10n.metadataTabTags,
+          facets: _form.facets,
+          onFacetsChanged: _setFacets,
+        ),
+        _ArtworkFacetField(
+          kind: ImageSetNamedFacetKind.parody,
+          label: l10n.metadataTabParodies,
+          facets: _form.facets,
+          onFacetsChanged: _setFacets,
+        ),
+        _ArtworkFacetField(
+          kind: ImageSetNamedFacetKind.character,
+          label: l10n.metadataTabCharacters,
+          facets: _form.facets,
+          onFacetsChanged: _setFacets,
         ),
       ],
     );
@@ -278,24 +294,60 @@ class ImageSetArtworkMetadataEditFormState
       presentation: widget.presentation,
       saving: _saving,
       saveEnabled: _canSave,
-      onCancel: () {
-        if (Navigator.canPop(context)) {
-          Navigator.of(context).pop();
-        }
-      },
-      onSave: () => _save(),
+      onCancel: _cancelEdit,
+      onSave: _save,
       body: body,
     );
   }
 
-  Widget _facetField(ImageSetNamedFacetKind kind, String label) {
-    final ImageSetArtworkFacets facets = _form.facets;
-    final List<String> selected = switch (kind) {
-      ImageSetNamedFacetKind.tag => facets.tags,
-      ImageSetNamedFacetKind.parody => facets.parodies,
-      ImageSetNamedFacetKind.character => facets.characters,
-      ImageSetNamedFacetKind.author => const <String>[],
-    };
+  void _cancelEdit() {
+    if (Navigator.canPop(context)) Navigator.of(context).pop();
+  }
+}
+
+class _ArtworkFacetField extends StatelessWidget {
+  const _ArtworkFacetField({
+    required this.kind,
+    required this.label,
+    required this.facets,
+    required this.onFacetsChanged,
+  });
+
+  final ImageSetNamedFacetKind kind;
+  final String label;
+  final ImageSetArtworkFacets facets;
+  final ValueChanged<ImageSetArtworkFacets> onFacetsChanged;
+
+  void _addFacet(String name) {
+    final List<String> selected = _selectedFacets;
+    if (selected.contains(name)) return;
+    onFacetsChanged(_withFacet(facets, kind, <String>[...selected, name]));
+  }
+
+  void _removeFacet(String name) {
+    onFacetsChanged(
+      _withFacet(
+        facets,
+        kind,
+        _selectedFacets.where((String value) => value != name).toList(),
+      ),
+    );
+  }
+
+  void _clearFacets() {
+    onFacetsChanged(_withFacet(facets, kind, const <String>[]));
+  }
+
+  List<String> get _selectedFacets => switch (kind) {
+    ImageSetNamedFacetKind.tag => facets.tags,
+    ImageSetNamedFacetKind.parody => facets.parodies,
+    ImageSetNamedFacetKind.character => facets.characters,
+    ImageSetNamedFacetKind.author => const <String>[],
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final List<String> selected = _selectedFacets;
     return Padding(
       padding: EdgeInsets.only(bottom: M3ETheme.of(context).spacing.sm),
       child: ImageSetFacetMultiSelectField(
@@ -303,22 +355,9 @@ class ImageSetArtworkMetadataEditFormState
         kind: kind,
         label: label,
         selectedNames: selected,
-        onAdd: (String name) {
-          if (selected.contains(name)) {
-            return;
-          }
-          _setFacets(_withFacet(facets, kind, <String>[...selected, name]));
-        },
-        onRemove: (String name) => _setFacets(
-          _withFacet(
-            facets,
-            kind,
-            selected.where((String s) => s != name).toList(),
-          ),
-        ),
-        onClearAll: selected.isEmpty
-            ? null
-            : () => _setFacets(_withFacet(facets, kind, const <String>[])),
+        onAdd: _addFacet,
+        onRemove: _removeFacet,
+        onClearAll: selected.isEmpty ? null : _clearFacets,
       ),
     );
   }
@@ -345,16 +384,4 @@ class ImageSetArtworkMetadataEditFormState
     ),
     ImageSetNamedFacetKind.author => facets,
   };
-
-  static Widget _linkAction({
-    required String tooltip,
-    required IconData icon,
-    required VoidCallback? onPressed,
-  }) => M3EIconButton(
-    icon: Icon(icon),
-    variant: M3EIconButtonVariant.standard,
-    size: M3EIconButtonSize.md,
-    tooltip: tooltip,
-    onPressed: onPressed,
-  );
 }

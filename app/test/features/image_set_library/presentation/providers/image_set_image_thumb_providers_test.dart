@@ -16,40 +16,41 @@ void main() {
   );
   final Uint8List bytes = Uint8List.fromList(<int>[1, 2, 3]);
 
-  test('stays Loading when ensure returns null (no AsyncData null terminal)', () async {
-    final ProviderContainer container = ProviderContainer(
-      overrides: <Override>[
-        imageSetFindImageThumbQueryProvider.overrideWithValue(
-          (String id) async => null,
-        ),
-        imageSetEnsureImageThumbQueryProvider.overrideWithValue(
-          ({
-            required String libraryId,
-            required String imageSetImageId,
-            required ThumbnailPriority priority,
-          }) async => null,
-        ),
-        imageSetWatchImageThumbEventsQueryProvider.overrideWithValue(
-          () => const Stream<ImageSetImageThumbEvent>.empty(),
-        ),
-      ],
-    );
-    addTearDown(container.dispose);
+  test(
+    'stays Loading when ensure returns null (no AsyncData null terminal)',
+    () async {
+      final ProviderContainer container = ProviderContainer(
+        overrides: <Override>[
+          imageSetFindImageThumbQueryProvider.overrideWithValue(
+            (String id) async => null,
+          ),
+          imageSetEnsureImageThumbQueryProvider.overrideWithValue(
+            ({
+              required String libraryId,
+              required String imageSetImageId,
+              required ThumbnailPriority priority,
+            }) async => null,
+          ),
+          imageSetWatchImageThumbEventsQueryProvider.overrideWithValue(
+            () => const Stream<ImageSetImageThumbEvent>.empty(),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
 
-    final ProviderSubscription<ImageSetImageThumbState> sub = container.listen(
-      imageSetImageThumbProvider(key),
-      (_, _) {},
-    );
-    addTearDown(sub.close);
+      final ProviderSubscription<ImageSetImageThumbState> sub = container
+          .listen(imageSetImageThumbProvider(key), (_, _) {});
+      addTearDown(sub.close);
 
-    await Future<void>.delayed(Duration.zero);
-    await Future<void>.delayed(Duration.zero);
+      await Future<void>.delayed(Duration.zero);
+      await Future<void>.delayed(Duration.zero);
 
-    expect(
-      container.read(imageSetImageThumbProvider(key)),
-      isA<ImageSetImageThumbLoading>(),
-    );
-  });
+      expect(
+        container.read(imageSetImageThumbProvider(key)),
+        isA<ImageSetImageThumbLoading>(),
+      );
+    },
+  );
 
   test('find-first skips ensure when thumb already stored', () async {
     var ensureCalls = 0;
@@ -58,16 +59,14 @@ void main() {
         imageSetFindImageThumbQueryProvider.overrideWithValue(
           (String id) async => bytes,
         ),
-        imageSetEnsureImageThumbQueryProvider.overrideWithValue(
-          ({
-            required String libraryId,
-            required String imageSetImageId,
-            required ThumbnailPriority priority,
-          }) async {
-            ensureCalls += 1;
-            return null;
-          },
-        ),
+        imageSetEnsureImageThumbQueryProvider.overrideWithValue(({
+          required String libraryId,
+          required String imageSetImageId,
+          required ThumbnailPriority priority,
+        }) async {
+          ensureCalls += 1;
+          return null;
+        }),
         imageSetWatchImageThumbEventsQueryProvider.overrideWithValue(
           () => const Stream<ImageSetImageThumbEvent>.empty(),
         ),
