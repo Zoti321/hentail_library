@@ -9,9 +9,7 @@ import 'package:hentai_library/features/reading_history/presentation/view_models
 Future<void> clearAllReadingHistory(BuildContext context, WidgetRef ref) async {
   final AppLocalizations l10n = context.l10n;
   try {
-    await ref
-        .read(historyPagedFeedNotifierProvider.notifier)
-        .clearAllHistory();
+    await ref.read(historyPagedFeedNotifierProvider.notifier).clearAllHistory();
     if (context.mounted) {
       showSuccessSnackbar(context, l10n.historyClearedToast);
     }

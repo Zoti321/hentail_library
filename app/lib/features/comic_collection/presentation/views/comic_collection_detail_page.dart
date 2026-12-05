@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hentai_library/design-system/design_system.dart';
@@ -157,18 +159,14 @@ class ComicCollectionDetailPage extends ConsumerWidget {
                             IconButton(
                               icon: const Icon(Symbols.edit),
                               tooltip: l10n.comicCollectionRenameTitle,
-                              onPressed: () {
-                                // ignore: discarded_futures
-                                _rename(context, ref, collection);
-                              },
+                              onPressed: () =>
+                                  unawaited(_rename(context, ref, collection)),
                             ),
                             IconButton(
                               icon: const Icon(Symbols.delete),
                               tooltip: l10n.comicCollectionDeleteTitle,
-                              onPressed: () {
-                                // ignore: discarded_futures
-                                _delete(context, ref, collection);
-                              },
+                              onPressed: () =>
+                                  unawaited(_delete(context, ref, collection)),
                             ),
                           ],
                         ],
@@ -217,10 +215,9 @@ class ComicCollectionDetailPage extends ConsumerWidget {
                                 : IconButton(
                                     icon: const Icon(Symbols.close),
                                     tooltip: l10n.comicCollectionRemoveMember,
-                                    onPressed: () {
-                                      // ignore: discarded_futures
-                                      _removeMember(ref, collection, comicId);
-                                    },
+                                    onPressed: () => unawaited(
+                                      _removeMember(ref, collection, comicId),
+                                    ),
                                   ),
                           );
                         },
@@ -233,7 +230,7 @@ class ComicCollectionDetailPage extends ConsumerWidget {
                   error: (Object error, StackTrace stack) =>
                       SliverFillRemaining(
                         hasScrollBody: false,
-                        child: comicCollectionLoadErrorBody(
+                        child: ComicCollectionLoadErrorBody(
                           l10n: l10n,
                           onRetry: () => ref.invalidate(
                             _memberTitlesProvider(collection.memberComicIds),
@@ -246,7 +243,7 @@ class ComicCollectionDetailPage extends ConsumerWidget {
           },
           loading: () => const Center(child: M3EProgressIndicator.circular()),
           error: (Object error, StackTrace stack) =>
-              comicCollectionLoadErrorBody(
+              ComicCollectionLoadErrorBody(
                 l10n: l10n,
                 onRetry: () => ref.invalidate(
                   comicCollectionsForLibraryProvider(libraryId),

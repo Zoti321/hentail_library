@@ -63,28 +63,11 @@ class _SeriesDetailComicsGridState
       // Stale parent order (pre-reload) must not overwrite optimistic _items.
       return;
     }
-    if (_sameIdMultiset(_items, widget.items)) {
-      // Same page membership: never reshuffle from parent (avoids flash when
-      // catalog still holds the pre-reorder sequence).
-      _items = _mergeMetadata(_items, widget.items);
-    } else {
-      _items = _copyItems(widget.items);
-    }
-  }
-
-  void _handleTap({
-    required bool selectionActive,
-    required String? comicId,
-    required CatalogSelectionNotifier selectionNotifier,
-    required int index,
-  }) {
-    if (selectionActive) {
-      if (comicId != null) {
-        selectionNotifier.toggle(comicId);
-      }
-      return;
-    }
-    widget.onComicTap?.call(index);
+    // Same page membership: never reshuffle from parent (avoids flash when
+    // catalog still holds the pre-reorder sequence).
+    _items = _sameIdMultiset(_items, widget.items)
+        ? _mergeMetadata(_items, widget.items)
+        : _copyItems(widget.items);
   }
 
   Future<void> _onReorder(int oldIndex, int newIndex) async {
@@ -134,9 +117,8 @@ class _SeriesDetailComicsGridState
       // adopt a same-membership reordered parent sequence.
       ref
           .read(
-            seriesDetailComicsCatalogControllerProvider(
-              widget.seriesId,
-            ).notifier,
+            seriesDetailComicsCatalogControllerProvider(widget.seriesId)
+                .notifier,
           )
           .reloadKeepingPage();
       try {
@@ -167,99 +149,10 @@ class _SeriesDetailComicsGridState
     }
   }
 
-  Widget _coverFor({
-    required SeriesDetailComicItem item,
-    required int index,
-    required SeriesMemberCoverSlot? coverSlot,
-    required M3EColorScheme scheme,
-  }) {
-    final String? comicId = item.comic?.comicId;
-    if (comicId != null && coverSlot != null) {
-      // Build at paint-index so CoverViewportSensor tracks the slot, not a
-      // gridIndex baked before applyReorder moved the item.
-      return KeyedSubtree(
-        key: ValueKey<String>('cover-$comicId'),
-        child: coverSlot(
-          SeriesMemberCoverSlotArgs(
-            comicId: comicId,
-            gridIndex: index,
-            // Matches CoverViewportScopes.seriesDetail(seriesId).
-            coverViewportScope: 'series-detail:${widget.seriesId}',
-          ),
-        ),
-      );
+  void _handleDragSessionEnded() {
+    if (ref.read(seriesReorderModeProvider).isActiveFor(widget.seriesId)) {
+      ref.read(seriesReorderModeProvider.notifier).exit();
     }
-    return item.cover ??
-        ColoredBox(
-          color: scheme.surfaceContainerHigh,
-          child: Icon(Icons.image_outlined, color: scheme.onSurfaceVariant),
-        );
-  }
-
-  Widget _buildCard({
-    required BuildContext context,
-    required SeriesDetailComicItem item,
-    required int index,
-    required bool selectionActive,
-    required bool reorderActive,
-    required CatalogSelectionState selection,
-    required CatalogSelectionNotifier selectionNotifier,
-    required SeriesMemberCardSlot? cardSlot,
-    required SeriesMemberCoverSlot? coverSlot,
-    required AppLocalizations l10n,
-    required M3EColorScheme scheme,
-  }) {
-    final String? subtitle = item.pageCount == null
-        ? null
-        : l10n.comicDetailPageCount(item.pageCount!);
-    final Comic? comic = item.comic;
-    final String? comicId = comic?.comicId;
-
-    final bool dragProxy = ReorderableCatalogDragProxyScope.maybeOf(context);
-    final Widget cover = _coverFor(
-      item: item,
-      index: index,
-      coverSlot: coverSlot,
-      scheme: scheme,
-    );
-
-    final Widget card = ComicCard(
-      title: item.title,
-      subtitle: subtitle,
-      readProgress: item.readProgress,
-      cover: cover,
-      visualState: dragProxy ? ComicCardVisualState.dragged : null,
-      selectionMode: selectionActive,
-      selected: comicId != null && selection.selectedIds.contains(comicId),
-      onSelectionChanged: comicId == null || reorderActive
-          ? null
-          : (_) => selectionNotifier.toggle(comicId),
-      onTap: reorderActive
-          ? null
-          : () => _handleTap(
-              selectionActive: selectionActive,
-              comicId: comicId,
-              selectionNotifier: selectionNotifier,
-              index: index,
-            ),
-    );
-
-    final SeriesMemberCardSlot? slot = cardSlot;
-    if (comic == null || slot == null) {
-      return KeyedSubtree(
-        key: ValueKey<String>(comicId ?? 'idx-$index'),
-        child: card,
-      );
-    }
-    return KeyedSubtree(
-      key: ValueKey<String>(comic.comicId),
-      child: slot((
-        comicId: comic.comicId,
-        title: item.title,
-        pageCount: item.pageCount,
-        path: comic.path,
-      ), card),
-    );
   }
 
   @override
@@ -295,9 +188,8 @@ class _SeriesDetailComicsGridState
           child: Center(
             child: Text(
               l10n.seriesDetailNoComics,
-              style: M3ETheme.of(
-                context,
-              ).typeScale.bodySmall.copyWith(color: scheme.onSurfaceVariant),
+              style: M3ETheme.of(context).typeScale.bodySmall
+                  .copyWith(color: scheme.onSurfaceVariant),
             ),
           ),
         ),
@@ -309,8 +201,8 @@ class _SeriesDetailComicsGridState
       int index,
       CatalogGridLayout layout,
     ) {
-      return _buildCard(
-        context: context,
+      return _SeriesComicCard(
+        seriesId: widget.seriesId,
         item: _items[index],
         index: index,
         selectionActive: selectionActive,
@@ -321,6 +213,7 @@ class _SeriesDetailComicsGridState
         coverSlot: coverSlot,
         l10n: l10n,
         scheme: scheme,
+        onComicTap: widget.onComicTap,
       );
     }
 
@@ -334,16 +227,9 @@ class _SeriesDetailComicsGridState
             : () => ref
                   .read(seriesReorderModeProvider.notifier)
                   .enter(widget.seriesId),
-        onDragSessionEnded: () {
-          if (ref
-              .read(seriesReorderModeProvider)
-              .isActiveFor(widget.seriesId)) {
-            ref.read(seriesReorderModeProvider.notifier).exit();
-          }
-        },
+        onDragSessionEnded: _handleDragSessionEnded,
         onReorder: _onReorder,
-        itemKeyOf: (int index) =>
-            _items[index].comic?.comicId ?? 'idx-$index',
+        itemKeyOf: (int index) => _items[index].comic?.comicId ?? 'idx-$index',
         itemBuilder: itemBuilder,
       );
     }
@@ -353,6 +239,135 @@ class _SeriesDetailComicsGridState
       itemCount: _items.length,
       itemBuilder: itemBuilder,
     );
+  }
+}
+
+class _SeriesComicCard extends StatelessWidget {
+  const _SeriesComicCard({
+    required this.seriesId,
+    required this.item,
+    required this.index,
+    required this.selectionActive,
+    required this.reorderActive,
+    required this.selection,
+    required this.selectionNotifier,
+    required this.cardSlot,
+    required this.coverSlot,
+    required this.l10n,
+    required this.scheme,
+    required this.onComicTap,
+  });
+
+  final String seriesId;
+  final SeriesDetailComicItem item;
+  final int index;
+  final bool selectionActive;
+  final bool reorderActive;
+  final CatalogSelectionState selection;
+  final CatalogSelectionNotifier selectionNotifier;
+  final SeriesMemberCardSlot? cardSlot;
+  final SeriesMemberCoverSlot? coverSlot;
+  final AppLocalizations l10n;
+  final M3EColorScheme scheme;
+  final ValueChanged<int>? onComicTap;
+
+  void _handleTap(String? comicId) {
+    if (selectionActive) {
+      if (comicId != null) {
+        selectionNotifier.toggle(comicId);
+      }
+      return;
+    }
+    onComicTap?.call(index);
+  }
+
+  void _toggleSelection(String comicId, bool _) {
+    selectionNotifier.toggle(comicId);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final String? subtitle = item.pageCount == null
+        ? null
+        : l10n.comicDetailPageCount(item.pageCount!);
+    final Comic? comic = item.comic;
+    final String? comicId = comic?.comicId;
+    final bool dragProxy = ReorderableCatalogDragProxyScope.maybeOf(context);
+    final Widget cover = _SeriesComicCover(
+      seriesId: seriesId,
+      item: item,
+      index: index,
+      coverSlot: coverSlot,
+      scheme: scheme,
+    );
+    final Widget card = ComicCard(
+      title: item.title,
+      subtitle: subtitle,
+      readProgress: item.readProgress,
+      cover: cover,
+      visualState: dragProxy ? ComicCardVisualState.dragged : null,
+      selectionMode: selectionActive,
+      selected: comicId != null && selection.selectedIds.contains(comicId),
+      onSelectionChanged: comicId == null || reorderActive
+          ? null
+          : (bool selected) => _toggleSelection(comicId, selected),
+      onTap: reorderActive ? null : () => _handleTap(comicId),
+    );
+
+    final SeriesMemberCardSlot? slot = cardSlot;
+    if (comic == null || slot == null) {
+      return KeyedSubtree(
+        key: ValueKey<String>(comicId ?? 'idx-$index'),
+        child: card,
+      );
+    }
+    return KeyedSubtree(
+      key: ValueKey<String>(comic.comicId),
+      child: slot((
+        comicId: comic.comicId,
+        title: item.title,
+        pageCount: item.pageCount,
+        path: comic.path,
+      ), card),
+    );
+  }
+}
+
+class _SeriesComicCover extends StatelessWidget {
+  const _SeriesComicCover({
+    required this.seriesId,
+    required this.item,
+    required this.index,
+    required this.coverSlot,
+    required this.scheme,
+  });
+
+  final String seriesId;
+  final SeriesDetailComicItem item;
+  final int index;
+  final SeriesMemberCoverSlot? coverSlot;
+  final M3EColorScheme scheme;
+
+  @override
+  Widget build(BuildContext context) {
+    final String? comicId = item.comic?.comicId;
+    if (comicId != null && coverSlot != null) {
+      return KeyedSubtree(
+        key: ValueKey<String>('cover-$comicId'),
+        child: coverSlot!(
+          SeriesMemberCoverSlotArgs(
+            comicId: comicId,
+            gridIndex: index,
+            coverViewportScope: 'series-detail:$seriesId',
+          ),
+        ),
+      );
+    }
+    return item.cover ??
+        ColoredBox(
+          color: scheme.surfaceContainerHigh,
+          child: Icon(Icons.image_outlined, color: scheme.onSurfaceVariant),
+        );
   }
 }
 
@@ -406,10 +421,11 @@ List<SeriesDetailComicItem> _mergeMetadata(
   List<SeriesDetailComicItem> current,
   List<SeriesDetailComicItem> incoming,
 ) {
-  final Map<String, SeriesDetailComicItem> byId = <String, SeriesDetailComicItem>{
-    for (final SeriesDetailComicItem item in incoming)
-      if (item.comic != null) item.comic!.comicId: item,
-  };
+  final Map<String, SeriesDetailComicItem> byId =
+      <String, SeriesDetailComicItem>{
+        for (final SeriesDetailComicItem item in incoming)
+          if (item.comic != null) item.comic!.comicId: item,
+      };
   return <SeriesDetailComicItem>[
     for (final SeriesDetailComicItem item in current)
       if (item.comic != null && byId.containsKey(item.comic!.comicId))

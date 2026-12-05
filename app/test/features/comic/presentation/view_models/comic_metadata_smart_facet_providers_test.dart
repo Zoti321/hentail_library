@@ -345,9 +345,9 @@ void main() {
     container.invalidate(namedFacetFormListingProvider);
     await container.pump();
     expect(listings, 1);
-    final settings =
-        container.read(comicSmartFacetPreferencesProvider.notifier)
-            as _SmartFacetPrefs;
+    final settings = container.read(
+      comicSmartFacetPreferencesProvider.notifier,
+    ) as _SmartFacetPrefs;
     settings.enabled(false);
     await container.pump();
     final disabled = await container.read(provider.future);

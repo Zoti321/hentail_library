@@ -70,11 +70,8 @@ abstract class Series with _$Series {
         : null;
 
     final int? parsedTotal = _plannedCountOrNull(ready.totalCountText);
-    final int? totalCountPatch = parsedTotal != totalCount
-        ? parsedTotal
-        : null;
-    final bool clearTotalCount =
-        parsedTotal == null && totalCount != null;
+    final int? totalCountPatch = parsedTotal != totalCount ? parsedTotal : null;
+    final bool clearTotalCount = parsedTotal == null && totalCount != null;
 
     if (namePatch == null &&
         statusPatch == null &&

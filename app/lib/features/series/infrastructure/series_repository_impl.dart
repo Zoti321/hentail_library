@@ -68,23 +68,31 @@ class SeriesRepositoryImpl implements SeriesRepository {
       fallbackMessage: '读取系列浏览分页失败',
     );
     return (
-      page: PagedResult<
-        ({String id, String name, int volumeCount, String? searchSnippet})
-      >(
-        items:
-            <({String id, String name, int volumeCount, String? searchSnippet})>[
-              for (final rust_series.SeriesBrowseItemDto item in page.items)
-                (
-                  id: item.seriesId,
-                  name: item.name,
-                  volumeCount: item.volumeCount,
-                  searchSnippet: item.searchSnippet,
-                ),
-            ],
-        page: page.page,
-        pageSize: page.pageSize,
-        totalCount: page.totalCount.toInt(),
-      ),
+      page:
+          PagedResult<
+            ({String id, String name, int volumeCount, String? searchSnippet})
+          >(
+            items:
+                <
+                  ({
+                    String id,
+                    String name,
+                    int volumeCount,
+                    String? searchSnippet,
+                  })
+                >[
+                  for (final rust_series.SeriesBrowseItemDto item in page.items)
+                    (
+                      id: item.seriesId,
+                      name: item.name,
+                      volumeCount: item.volumeCount,
+                      searchSnippet: item.searchSnippet,
+                    ),
+                ],
+            page: page.page,
+            pageSize: page.pageSize,
+            totalCount: page.totalCount.toInt(),
+          ),
       suggestions: <({String kind, String label, String? replacementQuery})>[
         for (final s in page.suggestions)
           (kind: s.kind, label: s.label, replacementQuery: s.replacementQuery),

@@ -26,7 +26,9 @@ class ReorderSeriesPageItemsUseCase {
       return false;
     }
 
-    final List<String> fullIds = await _repository.listOrderedComicIds(seriesId);
+    final List<String> fullIds = await _repository.listOrderedComicIds(
+      seriesId,
+    );
     final int pageStart = (page - 1) * pageSize;
     final List<String>? next = spliceSeriesPageReorder(
       fullOrderedIds: fullIds,

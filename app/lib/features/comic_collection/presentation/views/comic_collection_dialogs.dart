@@ -15,7 +15,7 @@ Future<String?> showComicCollectionNameDialog({
   required String fieldLabel,
   String initialName = '',
   bool requireNonEmptyName = false,
-}) async {
+}) {
   return LabDialogPresenter.showBasic<String>(
     context,
     dialog: _ComicCollectionNameDialog(
@@ -101,7 +101,7 @@ class _ComicCollectionNameDialogState
 Future<bool> showComicCollectionDeleteConfirmDialog({
   required BuildContext context,
   required String collectionName,
-}) async {
+}) {
   final AppLocalizations l10n = context.l10n;
   return showConfirmDialog(
     context,

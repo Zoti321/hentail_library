@@ -42,10 +42,8 @@ abstract class SeriesMetadataFormValidation
 
 extension SeriesMetadataFormOps on SeriesMetadataForm {
   /// trim 名称与计划卷数文本。
-  SeriesMetadataForm get normalized => copyWith(
-    name: name.trim(),
-    totalCountText: totalCountText.trim(),
-  );
+  SeriesMetadataForm get normalized =>
+      copyWith(name: name.trim(), totalCountText: totalCountText.trim());
 
   /// 一次算出全部字段错误（可同时亮 name + totalCount）。
   SeriesMetadataFormValidation validate() {

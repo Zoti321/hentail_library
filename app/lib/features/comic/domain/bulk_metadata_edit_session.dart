@@ -27,12 +27,11 @@ class BulkMetadataEditScalarFieldState {
   String description = '';
   String publishedAtText = '';
 
-  DateTime? get publishedAt => switch (BulkPublishedAtTextSpecification.parse(
-    publishedAtText,
-  )) {
-    BulkPublishedAtTextValue(:final value) => value,
-    BulkPublishedAtTextAbsent() || BulkPublishedAtTextInvalid() => null,
-  };
+  DateTime? get publishedAt =>
+      switch (BulkPublishedAtTextSpecification.parse(publishedAtText)) {
+        BulkPublishedAtTextValue(:final value) => value,
+        BulkPublishedAtTextAbsent() || BulkPublishedAtTextInvalid() => null,
+      };
 }
 
 class BulkMetadataEditContentRatingFieldState {

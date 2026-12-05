@@ -26,7 +26,9 @@ AuthorDetail _detail({
 void main() {
   test('prepare rejects empty name', () {
     final AuthorDetailEditPrepareResult prepared =
-        AuthorDetailEditForm.fromDetail(_detail()).copyWith(name: '  ').prepare();
+        AuthorDetailEditForm.fromDetail(_detail())
+            .copyWith(name: '  ')
+            .prepare();
     expect(
       prepared,
       isA<AuthorDetailEditPrepareInvalid>().having(
@@ -39,9 +41,8 @@ void main() {
 
   test('prepare absorbs pending URL into links', () {
     final AuthorDetailEditPrepareResult prepared =
-        AuthorDetailEditForm.fromDetail(_detail()).prepare(
-          pendingUrl: 'https://x.com/alice',
-        );
+        AuthorDetailEditForm.fromDetail(_detail())
+            .prepare(pendingUrl: 'https://x.com/alice');
     expect(
       prepared,
       isA<AuthorDetailEditPrepareReady>().having(
@@ -60,11 +61,7 @@ void main() {
     expect(
       diff,
       isA<AuthorDetailEditChanges>()
-          .having(
-            (AuthorDetailEditChanges c) => c.newName,
-            'newName',
-            'Carol',
-          )
+          .having((AuthorDetailEditChanges c) => c.newName, 'newName', 'Carol')
           .having(
             (AuthorDetailEditChanges c) => c.deleteLinkIds,
             'deleteLinkIds',
@@ -98,12 +95,12 @@ void main() {
     final AuthorDetailEditForm form = AuthorDetailEditForm(
       name: detail.name,
       links: <AuthorEditLinkDraft>[
-        (id: 8, platform: AuthorLinkPlatform.other, url: 'https://example.com/8'),
         (
-          id: null,
-          platform: AuthorLinkPlatform.x,
-          url: 'https://x.com/carol',
+          id: 8,
+          platform: AuthorLinkPlatform.other,
+          url: 'https://example.com/8',
         ),
+        (id: null, platform: AuthorLinkPlatform.x, url: 'https://x.com/carol'),
       ],
     );
     final AuthorDetailEditDiff diff = detail.editDiffAgainst(form);

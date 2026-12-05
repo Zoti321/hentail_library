@@ -40,9 +40,8 @@ class SeriesSerializationQuickPick extends StatelessWidget {
           selected: isSelected,
           leading: isSelected ? const Icon(Symbols.check) : null,
           onPressed: enabled
-              ? () => onChanged(
-                  isSelected ? SerializationStatus.unknown : status,
-                )
+              ? () =>
+                    onChanged(isSelected ? SerializationStatus.unknown : status)
               : null,
         );
       }).toList(),

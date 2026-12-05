@@ -38,17 +38,15 @@ void main() {
     test('splices page and persists full order', () async {
       final _Repo repo = _Repo();
       final _Events events = _Events();
-      final bool ok = await ReorderSeriesPageItemsUseCase(
-        repository: repo,
-        events: events,
-      )(
-        seriesId: 's1',
-        page: 2,
-        pageSize: 3,
-        pageComicIds: <String>['d', 'e', 'f'],
-        oldIndex: 0,
-        newIndex: 3,
-      );
+      final bool ok =
+          await ReorderSeriesPageItemsUseCase(repository: repo, events: events)(
+            seriesId: 's1',
+            page: 2,
+            pageSize: 3,
+            pageComicIds: <String>['d', 'e', 'f'],
+            oldIndex: 0,
+            newIndex: 3,
+          );
 
       expect(ok, isTrue);
       expect(repo.writeCalls, 1);
@@ -59,17 +57,18 @@ void main() {
 
     test('returns false when page set mismatches server slice', () async {
       final _Repo repo = _Repo();
-      final bool ok = await ReorderSeriesPageItemsUseCase(
-        repository: repo,
-        events: _Events(),
-      )(
-        seriesId: 's1',
-        page: 1,
-        pageSize: 3,
-        pageComicIds: <String>['a', 'x', 'c'],
-        oldIndex: 0,
-        newIndex: 2,
-      );
+      final bool ok =
+          await ReorderSeriesPageItemsUseCase(
+            repository: repo,
+            events: _Events(),
+          )(
+            seriesId: 's1',
+            page: 1,
+            pageSize: 3,
+            pageComicIds: <String>['a', 'x', 'c'],
+            oldIndex: 0,
+            newIndex: 2,
+          );
       expect(ok, isFalse);
       expect(repo.writeCalls, 0);
     });

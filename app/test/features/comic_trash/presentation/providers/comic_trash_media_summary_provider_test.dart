@@ -24,11 +24,7 @@ void main() {
   test(
     'comicTrashMediaSummaryProvider returns Comic trash counts only',
     () async {
-      final _CountsRepo repo = _CountsRepo((
-        total: 4,
-        local: 3,
-        remote: 1,
-      ));
+      final _CountsRepo repo = _CountsRepo((total: 4, local: 3, remote: 1));
       final ProviderContainer container = ProviderContainer(
         overrides: <Override>[
           ...domainEventBusOverrides(),

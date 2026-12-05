@@ -75,33 +75,35 @@ void main() {
     });
 
     test('clears planned count when draft text is blank', () {
-      final Series applied = Series(
-        id: 'series-1',
-        folderInfo: const SeriesFolderInfo(folderPath: '/library/series'),
-        metadata: const SeriesMetadata(name: 'Original', totalCount: 12),
-      ).applyMetadataDraft(
-        SeriesMetadataForm(
-          name: 'Original',
-          serializationStatus: SerializationStatus.unknown,
-          totalCountText: ' ',
-        ),
-      );
+      final Series applied =
+          Series(
+            id: 'series-1',
+            folderInfo: const SeriesFolderInfo(folderPath: '/library/series'),
+            metadata: const SeriesMetadata(name: 'Original', totalCount: 12),
+          ).applyMetadataDraft(
+            SeriesMetadataForm(
+              name: 'Original',
+              serializationStatus: SerializationStatus.unknown,
+              totalCountText: ' ',
+            ),
+          );
 
       expect(applied.totalCount, isNull);
     });
 
     test('rejects a blank name', () {
       expect(
-        () => Series(
-          id: 'series-1',
-          folderInfo: const SeriesFolderInfo(folderPath: '/library/series'),
-          metadata: const SeriesMetadata(name: 'Original'),
-        ).applyMetadataDraft(
-          SeriesMetadataForm(
-            name: '  ',
-            serializationStatus: SerializationStatus.ongoing,
-          ),
-        ),
+        () =>
+            Series(
+              id: 'series-1',
+              folderInfo: const SeriesFolderInfo(folderPath: '/library/series'),
+              metadata: const SeriesMetadata(name: 'Original'),
+            ).applyMetadataDraft(
+              SeriesMetadataForm(
+                name: '  ',
+                serializationStatus: SerializationStatus.ongoing,
+              ),
+            ),
         throwsArgumentError,
       );
     });

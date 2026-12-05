@@ -48,7 +48,8 @@ class _FakeReadingHistoryRepo implements ReadingHistoryRepository {
     String? keyword,
   }) async {
     sectionCountsCalls++;
-    final Completer<ReadingHistorySectionCounts>? pending = pendingSectionCounts;
+    final Completer<ReadingHistorySectionCounts>? pending =
+        pendingSectionCounts;
     if (pending != null) {
       return pending.future;
     }
@@ -613,58 +614,66 @@ void main() {
     expect(repo.requests.single.page, 1);
   });
 
-  test('section counts hydrate after first page without blocking feed', () async {
-    feedSubscription.close();
-    container.dispose();
-    disposed = true;
+  test(
+    'section counts hydrate after first page without blocking feed',
+    () async {
+      feedSubscription.close();
+      container.dispose();
+      disposed = true;
 
-    final Completer<ReadingHistorySectionCounts> countsCompleter =
-        Completer<ReadingHistorySectionCounts>();
-    final _FakeReadingHistoryRepo delayedRepo = _FakeReadingHistoryRepo(
-      <String, List<PagedResult<ReadingHistory>>>{
-        '1:': <PagedResult<ReadingHistory>>[
-          _page(
-            page: 1,
-            totalCount: 2,
-            items: <ReadingHistory>[
-              _history(comicId: 'c1', title: 'Alpha', lastReadTimeMs: 3000),
-              _history(comicId: 'c2', title: 'Beta', lastReadTimeMs: 2000),
-            ],
-          ),
+      final Completer<ReadingHistorySectionCounts> countsCompleter =
+          Completer<ReadingHistorySectionCounts>();
+      final _FakeReadingHistoryRepo delayedRepo = _FakeReadingHistoryRepo(
+        <String, List<PagedResult<ReadingHistory>>>{
+          '1:': <PagedResult<ReadingHistory>>[
+            _page(
+              page: 1,
+              totalCount: 2,
+              items: <ReadingHistory>[
+                _history(comicId: 'c1', title: 'Alpha', lastReadTimeMs: 3000),
+                _history(comicId: 'c2', title: 'Beta', lastReadTimeMs: 2000),
+              ],
+            ),
+          ],
+        },
+      )..pendingSectionCounts = countsCompleter;
+
+      final ProviderContainer local = ProviderContainer(
+        overrides: <Override>[
+          readingHistoryRepoProvider.overrideWith((Ref ref) => delayedRepo),
         ],
-      },
-    )..pendingSectionCounts = countsCompleter;
+      );
+      addTearDown(local.dispose);
+      local.listen(historyPagedFeedNotifierProvider, (_, _) {});
 
-    final ProviderContainer local = ProviderContainer(
-      overrides: <Override>[
-        readingHistoryRepoProvider.overrideWith((Ref ref) => delayedRepo),
-      ],
-    );
-    addTearDown(local.dispose);
-    local.listen(historyPagedFeedNotifierProvider, (_, _) {});
+      final HistoryPagedFeedState first = await local.read(
+        historyPagedFeedNotifierProvider.future,
+      );
+      expect(first.items, hasLength(2));
+      expect(first.sectionCounts.today, 0);
+      expect(delayedRepo.requests, hasLength(1));
 
-    final HistoryPagedFeedState first = await local.read(
-      historyPagedFeedNotifierProvider.future,
-    );
-    expect(first.items, hasLength(2));
-    expect(first.sectionCounts.today, 0);
-    expect(delayedRepo.requests, hasLength(1));
-
-    countsCompleter.complete(
-      const ReadingHistorySectionCounts(
-        today: 3,
-        yesterday: 0,
-        thisWeek: 0,
-        thisMonth: 0,
-        earlier: 0,
-      ),
-    );
-    await Future<void>.delayed(Duration.zero);
-    expect(
-      local.read(historyPagedFeedNotifierProvider).asData?.value.sectionCounts.today,
-      3,
-    );
-  });
+      countsCompleter.complete(
+        const ReadingHistorySectionCounts(
+          today: 3,
+          yesterday: 0,
+          thisWeek: 0,
+          thisMonth: 0,
+          earlier: 0,
+        ),
+      );
+      await Future<void>.delayed(Duration.zero);
+      expect(
+        local
+            .read(historyPagedFeedNotifierProvider)
+            .asData
+            ?.value
+            .sectionCounts
+            .today,
+        3,
+      );
+    },
+  );
 
   test('loadMore appends next page', () async {
     await container.read(historyPagedFeedNotifierProvider.future);
@@ -835,10 +844,11 @@ void main() {
     await Future<void>.delayed(Duration.zero);
 
     expect(state()?.loadedPage, 2);
-    expect(
-      state()?.items.map((item) => item.comicId).toList(),
-      <String>['c1b', 'c2', 'c3'],
-    );
+    expect(state()?.items.map((item) => item.comicId).toList(), <String>[
+      'c1b',
+      'c2',
+      'c3',
+    ]);
     expect(state()?.sectionCounts.today, 1);
     expect(repo.requests.last.page, 1);
     expect(repo.requests.last.pageSize, kHistoryFeedPageSize * 2);

@@ -350,11 +350,12 @@ class HistoryPagedFeedNotifier extends _$HistoryPagedFeedNotifier {
     final Future<ReadingHistorySectionCounts> countsFuture = ref
         .read(readingHistoryRepoProvider)
         .fetchSectionCounts(keyword: keyword.isEmpty ? null : keyword);
-    final List<Object> results = await Future.wait<Object>(
-      <Future<Object>>[pageFuture, countsFuture],
-    );
+    final List<Object> results = await Future.wait<Object>(<Future<Object>>[
+      pageFuture,
+      countsFuture,
+    ]);
     final PagedResult<entity.ReadingHistory> page =
-        results[0] as PagedResult<entity.ReadingHistory>;
+        results.first as PagedResult<entity.ReadingHistory>;
     final ReadingHistorySectionCounts sectionCounts =
         results[1] as ReadingHistorySectionCounts;
     return _stateFromPage(

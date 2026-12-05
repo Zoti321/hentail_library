@@ -16,9 +16,9 @@ final comicCollectionsForLibraryProvider = FutureProvider.autoDispose
           (DomainEventRevisionsState s) => s.catalogRevision,
         ),
       );
-      return ref.watch(comicCollectionRepositoryProvider).listForLibrary(
-        libraryId,
-      );
+      return ref
+          .watch(comicCollectionRepositoryProvider)
+          .listForLibrary(libraryId);
     });
 
 final comicCollectionsVirtualShelfProvider =
@@ -30,8 +30,10 @@ final comicCollectionsVirtualShelfProvider =
           (DomainEventRevisionsState s) => s.catalogRevision,
         ),
       );
-      final LibrariesState? libraries =
-          ref.watch(librariesStateProvider).asData?.value;
+      final LibrariesState? libraries = ref
+          .watch(librariesStateProvider)
+          .asData
+          ?.value;
       if (libraries == null) {
         return const <ComicCollectionVirtualShelfEntry>[];
       }
@@ -60,24 +62,29 @@ final comicCollectionsVirtualShelfProvider =
       );
     });
 
-typedef ComicCollectionCreateCommand =
-    Future<ComicUserCollection> Function(String libraryId, String name);
-typedef ComicCollectionRenameCommand =
-    Future<void> Function(String libraryId, String collectionId, String name);
-typedef ComicCollectionDeleteCommand =
-    Future<void> Function(String libraryId, String collectionId);
-typedef ComicCollectionAddMembersCommand =
-    Future<void> Function(
-      String libraryId,
-      String collectionId,
-      List<String> comicIds,
-    );
-typedef ComicCollectionRemoveMembersCommand =
-    Future<void> Function(
-      String libraryId,
-      String collectionId,
-      List<String> comicIds,
-    );
+typedef ComicCollectionCreateCommand = Future<ComicUserCollection> Function(
+  String libraryId,
+  String name,
+);
+typedef ComicCollectionRenameCommand = Future<void> Function(
+  String libraryId,
+  String collectionId,
+  String name,
+);
+typedef ComicCollectionDeleteCommand = Future<void> Function(
+  String libraryId,
+  String collectionId,
+);
+typedef ComicCollectionAddMembersCommand = Future<void> Function(
+  String libraryId,
+  String collectionId,
+  List<String> comicIds,
+);
+typedef ComicCollectionRemoveMembersCommand = Future<void> Function(
+  String libraryId,
+  String collectionId,
+  List<String> comicIds,
+);
 
 void _invalidateCollectionQueries(Ref ref, String libraryId) {
   ref.invalidate(comicCollectionsForLibraryProvider(libraryId));
@@ -104,11 +111,7 @@ comicCollectionRenameCommandProvider = Provider<ComicCollectionRenameCommand>((
   return (String libraryId, String collectionId, String name) async {
     await ref
         .read(comicCollectionRepositoryProvider)
-        .rename(
-          libraryId: libraryId,
-          collectionId: collectionId,
-          name: name,
-        );
+        .rename(libraryId: libraryId, collectionId: collectionId, name: name);
     _invalidateCollectionQueries(ref, libraryId);
   };
 });

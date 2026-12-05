@@ -17,6 +17,21 @@ import 'package:material_symbols_icons/symbols.dart';
 class CollectionsVirtualShelfPage extends ConsumerWidget {
   const CollectionsVirtualShelfPage({super.key});
 
+  void _openCollection(
+    BuildContext context,
+    ComicCollectionVirtualShelfEntry entry,
+  ) {
+    Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (BuildContext context) => ComicCollectionDetailPage(
+          libraryId: entry.libraryId,
+          initialCollection: entry.collection,
+          readOnly: true,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final AppLocalizations l10n = context.l10n;
@@ -116,18 +131,7 @@ class CollectionsVirtualShelfPage extends ConsumerWidget {
                         ),
                       ),
                       trailing: const Icon(Symbols.chevron_right),
-                      onTap: () {
-                        Navigator.of(context).push<void>(
-                          MaterialPageRoute<void>(
-                            builder: (BuildContext context) =>
-                                ComicCollectionDetailPage(
-                                  libraryId: entry.libraryId,
-                                  initialCollection: entry.collection,
-                                  readOnly: true,
-                                ),
-                          ),
-                        );
-                      },
+                      onTap: () => _openCollection(context, entry),
                     ),
                   );
                   children.add(SizedBox(height: theme.spacing.sm));
@@ -149,7 +153,7 @@ class CollectionsVirtualShelfPage extends ConsumerWidget {
               ),
               error: (Object error, StackTrace stack) => SliverFillRemaining(
                 hasScrollBody: false,
-                child: comicCollectionLoadErrorBody(
+                child: ComicCollectionLoadErrorBody(
                   l10n: l10n,
                   onRetry: () =>
                       ref.invalidate(comicCollectionsVirtualShelfProvider),

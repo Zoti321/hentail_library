@@ -25,9 +25,9 @@ class FakeComicCollectionRepository implements ComicCollectionRepository {
       name: name,
       memberComicIds: const <String>[],
     );
-    _byLibrary.putIfAbsent(libraryId, () => <ComicUserCollection>[]).add(
-      created,
-    );
+    _byLibrary
+        .putIfAbsent(libraryId, () => <ComicUserCollection>[])
+        .add(created);
     return created;
   }
 
@@ -41,10 +41,9 @@ class FakeComicCollectionRepository implements ComicCollectionRepository {
   Future<ComicUserCollection> get({
     required String libraryId,
     required String collectionId,
-  }) async =>
-      _byLibrary[libraryId]!.firstWhere(
-        (ComicUserCollection c) => c.collectionId == collectionId,
-      );
+  }) async => _byLibrary[libraryId]!.firstWhere(
+    (ComicUserCollection c) => c.collectionId == collectionId,
+  );
 
   @override
   Future<List<ComicUserCollection>> listForLibrary(String libraryId) async =>

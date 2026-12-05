@@ -20,19 +20,17 @@ class ComicCollectionRepositoryImpl implements ComicCollectionRepository {
   Future<ComicUserCollection> get({
     required String libraryId,
     required String collectionId,
-  }) async =>
-      comicUserCollectionFromFrb(
-        await _adapter.get(libraryId: libraryId, collectionId: collectionId),
-      );
+  }) async => comicUserCollectionFromFrb(
+    await _adapter.get(libraryId: libraryId, collectionId: collectionId),
+  );
 
   @override
   Future<ComicUserCollection> create({
     required String libraryId,
     required String name,
-  }) async =>
-      comicUserCollectionFromFrb(
-        await _adapter.create(libraryId: libraryId, name: name),
-      );
+  }) async => comicUserCollectionFromFrb(
+    await _adapter.create(libraryId: libraryId, name: name),
+  );
 
   @override
   Future<void> rename({

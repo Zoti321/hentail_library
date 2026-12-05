@@ -40,49 +40,38 @@ void main() {
     test('trimmed names and equivalent numeric text produce no changes', () {
       final original = _series();
       final diff = original.metadataDiffAgainst(
-        SeriesMetadataForm.fromSeries(original).copyWith(
-          name: ' 原系列 ',
-          totalCountText: ' 012 ',
-        ),
+        SeriesMetadataForm.fromSeries(original)
+            .copyWith(name: ' 原系列 ', totalCountText: ' 012 '),
       );
       expect(diff, isA<SeriesMetadataDraftUnchanged>());
     });
 
-    test(
-      'changed fields form one patch and blank count distinguishes clear from unchanged',
-      () {
-        final original = _series();
-        final diff =
-            original.metadataDiffAgainst(
-                  SeriesMetadataForm(
-                    name: ' 新名 ',
-                    serializationStatus: SerializationStatus.ended,
-                    totalCountText: '8',
-                  ),
-                )
-                as SeriesMetadataDraftChanges;
-        expect(diff.name, '新名');
-        expect(diff.serializationStatus, SerializationStatus.ended);
-        expect(diff.totalCount, 8);
-        expect(diff.clearTotalCount, isFalse);
+    test('changed fields form one patch and blank count distinguishes clear from unchanged', () {
+      final original = _series();
+      final diff = original.metadataDiffAgainst(
+        SeriesMetadataForm(
+          name: ' 新名 ',
+          serializationStatus: SerializationStatus.ended,
+          totalCountText: '8',
+        ),
+      ) as SeriesMetadataDraftChanges;
+      expect(diff.name, '新名');
+      expect(diff.serializationStatus, SerializationStatus.ended);
+      expect(diff.totalCount, 8);
+      expect(diff.clearTotalCount, isFalse);
 
-        final cleared =
-            original.metadataDiffAgainst(
-                  SeriesMetadataForm.fromSeries(
-                    original,
-                  ).copyWith(totalCountText: ' '),
-                )
-                as SeriesMetadataDraftChanges;
-        expect(cleared.name, isNull);
-        expect(cleared.totalCount, isNull);
-        expect(cleared.clearTotalCount, isTrue);
-        final noCount = _series(totalCount: null);
-        expect(
-          noCount.metadataDiffAgainst(SeriesMetadataForm.fromSeries(noCount)),
-          isA<SeriesMetadataDraftUnchanged>(),
-        );
-      },
-    );
+      final cleared = original.metadataDiffAgainst(
+        SeriesMetadataForm.fromSeries(original).copyWith(totalCountText: ' '),
+      ) as SeriesMetadataDraftChanges;
+      expect(cleared.name, isNull);
+      expect(cleared.totalCount, isNull);
+      expect(cleared.clearTotalCount, isTrue);
+      final noCount = _series(totalCount: null);
+      expect(
+        noCount.metadataDiffAgainst(SeriesMetadataForm.fromSeries(noCount)),
+        isA<SeriesMetadataDraftUnchanged>(),
+      );
+    });
   });
 
   group('SeriesMetadataForm.fromSeries', () {

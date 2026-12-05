@@ -27,9 +27,8 @@ abstract final class SeriesPlannedCountSpecification {
   static String? errorMessage(SeriesPlannedCountParse result) {
     return switch (result) {
       SeriesPlannedCountAbsent() || SeriesPlannedCountValue() => null,
-      SeriesPlannedCountInvalid(:final exceedsMax) => exceedsMax
-          ? '漫画总数不能超过 $maxSeriesTotalCount'
-          : '漫画总数须为正整数，留空表示不设置',
+      SeriesPlannedCountInvalid(:final exceedsMax) =>
+        exceedsMax ? '漫画总数不能超过 $maxSeriesTotalCount' : '漫画总数须为正整数，留空表示不设置',
     };
   }
 }

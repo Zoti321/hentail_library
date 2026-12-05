@@ -84,41 +84,42 @@ class ComicRepositoryImpl
       fallbackMessage: '读取漫画浏览分页失败',
     );
     return (
-      page: PagedResult<
-        ({
-          String comicId,
-          String title,
-          int pageCount,
-          String path,
-          List<String> tagNames,
-          String? searchSnippet,
-        })
-      >(
-        items:
-            <
-              ({
-                String comicId,
-                String title,
-                int pageCount,
-                String path,
-                List<String> tagNames,
-                String? searchSnippet,
-              })
-            >[
-              for (final rust.ComicBrowseItemDto item in page.items)
-                (
-                  comicId: item.comicId,
-                  title: item.title,
-                  pageCount: item.pageCount,
-                  path: item.path,
-                  tagNames: item.tagNames,
-                  searchSnippet: item.searchSnippet,
-                ),
-            ],
-        page: page.page,
-        pageSize: page.pageSize,
-        totalCount: page.totalCount.toInt(),
-      ),
+      page:
+          PagedResult<
+            ({
+              String comicId,
+              String title,
+              int pageCount,
+              String path,
+              List<String> tagNames,
+              String? searchSnippet,
+            })
+          >(
+            items:
+                <
+                  ({
+                    String comicId,
+                    String title,
+                    int pageCount,
+                    String path,
+                    List<String> tagNames,
+                    String? searchSnippet,
+                  })
+                >[
+                  for (final rust.ComicBrowseItemDto item in page.items)
+                    (
+                      comicId: item.comicId,
+                      title: item.title,
+                      pageCount: item.pageCount,
+                      path: item.path,
+                      tagNames: item.tagNames,
+                      searchSnippet: item.searchSnippet,
+                    ),
+                ],
+            page: page.page,
+            pageSize: page.pageSize,
+            totalCount: page.totalCount.toInt(),
+          ),
       suggestions: <BrowseSearchSuggestion>[
         for (final rust.SearchRelaxSuggestionDto s in page.suggestions)
           BrowseSearchSuggestion(

@@ -185,8 +185,7 @@ bool _matchesCreativeProfileShape(AuthorLinkPlatform platform, Uri uri) {
             _ => false,
           },
     AuthorLinkPlatform.patreon =>
-      _domainMatches(host, 'patreon.com') &&
-          _patreonCreatorPath(uri, segments),
+      _domainMatches(host, 'patreon.com') && _patreonCreatorPath(uri, segments),
     AuthorLinkPlatform.fanbox =>
       (host.endsWith('.fanbox.cc') && host != 'www.fanbox.cc') ||
           (_domainMatches(host, 'pixiv.net') &&

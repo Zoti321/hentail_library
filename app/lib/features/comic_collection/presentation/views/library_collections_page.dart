@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hentai_library/design-system/design_system.dart';
@@ -77,10 +79,7 @@ class LibraryCollectionsPage extends ConsumerWidget {
                         ),
                       ),
                       M3EButton(
-                        onPressed: () {
-                          // ignore: discarded_futures
-                          _create(context, ref);
-                        },
+                        onPressed: () => unawaited(_create(context, ref)),
                         style: M3EButtonStyle.text,
                         icon: const Icon(Symbols.add),
                         label: Text(l10n.comicCollectionCreateAction),
@@ -101,10 +100,7 @@ class LibraryCollectionsPage extends ConsumerWidget {
                         icon: Symbols.collections_bookmark,
                         title: l10n.comicCollectionLibraryEmpty,
                         action: M3EButton(
-                          onPressed: () {
-                            // ignore: discarded_futures
-                            _create(context, ref);
-                          },
+                          onPressed: () => unawaited(_create(context, ref)),
                           style: M3EButtonStyle.filled,
                           size: M3EButtonSize.sm,
                           icon: const Icon(Symbols.add),
@@ -150,7 +146,7 @@ class LibraryCollectionsPage extends ConsumerWidget {
               ),
               error: (Object error, StackTrace stack) => SliverFillRemaining(
                 hasScrollBody: false,
-                child: comicCollectionLoadErrorBody(
+                child: ComicCollectionLoadErrorBody(
                   l10n: l10n,
                   onRetry: () => ref.invalidate(
                     comicCollectionsForLibraryProvider(libraryId),

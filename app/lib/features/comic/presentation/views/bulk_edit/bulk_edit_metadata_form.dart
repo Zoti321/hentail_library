@@ -200,7 +200,9 @@ class _BulkTabBar extends StatelessWidget {
     return ExpressiveSegmentedBar(
       segments: <ExpressiveSegmentedSegment>[
         ExpressiveSegmentedSegment(label: l10n.dialogEditMetadataTabGeneral),
-        ExpressiveSegmentedSegment(label: l10n.dialogEditMetadataTabAuthorsTags),
+        ExpressiveSegmentedSegment(
+          label: l10n.dialogEditMetadataTabAuthorsTags,
+        ),
       ],
       selectedIndex: selectedTab.index,
       onSelected: onSelected,
@@ -546,7 +548,9 @@ class _BulkOpBar extends StatelessWidget {
           segments: ComicMetadataBulkMultiValueOp.values
               .map(
                 (ComicMetadataBulkMultiValueOp op) =>
-                    ExpressiveSegmentedSegment(label: _bulkMultiOpLabel(l10n, op)),
+                    ExpressiveSegmentedSegment(
+                      label: _bulkMultiOpLabel(l10n, op),
+                    ),
               )
               .toList(growable: false),
           selectedIndex: state.op.index,

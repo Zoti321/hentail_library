@@ -16,9 +16,6 @@ class HistoryEmptyBody extends StatelessWidget {
         ? custom
         : context.l10n.historyEmpty;
 
-    return PageEdgeStateBody(
-      icon: Symbols.history,
-      title: title,
-    );
+    return PageEdgeStateBody(icon: Symbols.history, title: title);
   }
 }

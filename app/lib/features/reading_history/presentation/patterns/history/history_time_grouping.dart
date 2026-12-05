@@ -76,18 +76,21 @@ ReadingHistorySectionCounts decrementSectionCount(
   HistoryTimeSection section,
 ) {
   return switch (section) {
-    HistoryTimeSection.today =>
-      counts.copyWith(today: (counts.today - 1).clamp(0, counts.today)),
+    HistoryTimeSection.today => counts.copyWith(
+      today: (counts.today - 1).clamp(0, counts.today),
+    ),
     HistoryTimeSection.yesterday => counts.copyWith(
       yesterday: (counts.yesterday - 1).clamp(0, counts.yesterday),
     ),
-    HistoryTimeSection.thisWeek =>
-      counts.copyWith(thisWeek: (counts.thisWeek - 1).clamp(0, counts.thisWeek)),
+    HistoryTimeSection.thisWeek => counts.copyWith(
+      thisWeek: (counts.thisWeek - 1).clamp(0, counts.thisWeek),
+    ),
     HistoryTimeSection.thisMonth => counts.copyWith(
       thisMonth: (counts.thisMonth - 1).clamp(0, counts.thisMonth),
     ),
-    HistoryTimeSection.earlier =>
-      counts.copyWith(earlier: (counts.earlier - 1).clamp(0, counts.earlier)),
+    HistoryTimeSection.earlier => counts.copyWith(
+      earlier: (counts.earlier - 1).clamp(0, counts.earlier),
+    ),
   };
 }
 
