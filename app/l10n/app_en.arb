@@ -350,7 +350,8 @@
   "homeStatSeries": "Series",
   "homeStatTags": "Tags",
   "homeStatAuthors": "Authors",
-  "homeStatFinishedComics": "Finished",
+  "homeActivityStatsTitle": "Reading stats",
+  "homeStatFinishedComics": "Finished comics",
   "homeFinishedComicCount": "{count, plural, one{1 comic} other{{count} comics}}",
   "@homeFinishedComicCount": {
     "placeholders": {
@@ -1614,10 +1615,14 @@
   "authorDetailInvalidProfileUrl": "Creative platform links must be a profile page URL",
   "authorDetailOpenLinkFailed": "Could not open the link",
   "mediaTitle": "Media",
-  "mediaSubtitle": "Overview of resource status and storage, metadata writing, Unclassified resources, and trash.",
-  "mediaAnalysisSection": "Resource status and storage",
+  "mediaSubtitle": "View storage space and maintenance status.",
+  "mediaCountHelp": "How counts are calculated",
+  "mediaCountExplainer": "Catalog entries are visible Comics or Image sets. Resources are deduplicated by identity. File counts exclude archive contents; image pages include pages within resources. Counts exclude Comic trash and respect Healthy mode. Resource size sums known values only: unknown sizes are not zero, and this is not exact disk usage.",
+  "mediaCheckHelp": "About resource checks",
+  "mediaAnalysisRefreshFailed": "Resource overview could not be refreshed. Previously loaded statistics are shown.",
+  "mediaAnalysisSection": "Resource overview",
   "mediaCatalogEntryCount": "Catalog entry count",
-  "mediaObservationExplainer": "This section shows Media observation (the Check probe cache). A Library resource snapshot is written by Library sync; a successful sync is not a fresh Media check.",
+  "mediaObservationExplainer": "Only Check updates resource observations. Library sync does not refresh these results. Checking records resource status without changing the catalog or deleting files.",
   "mediaUnclassifiedSection": "Unclassified resource",
   "mediaUnclassifiedTitle": "Unclassified resources",
   "mediaUnclassifiedCaption": "Library root {rootCount} · under Image sets {underSetCount} (not counted in Catalog entry count)",
@@ -1638,10 +1643,25 @@
   "mediaResourceCount": "Resources",
   "mediaFileCount": "Files",
   "mediaImagePageCount": "Image pages",
-  "mediaResourceTotalSize": "Resource total size",
+  "mediaResourceTotalSize": "Known resource total size",
+  "mediaStorageUnavailable": "Volume capacity unavailable",
+  "mediaStorageUnavailableCaption": "Capacity could not be read for these libraries. Their existing resource statistics are still shown.",
+  "mediaStorageCapacityUnavailable": "Volume capacity is unavailable. Existing resource statistics are still shown.",
+  "mediaStorageRetry": "Retry volume capacity",
+  "mediaStorageRemoteLibraries": "Remote libraries",
+  "mediaStorageRemoteCaption": "Resource statistics only; remote disk capacity is not included.",
+  "mediaStorageLibrarySizes": "Known resource sizes by library",
+  "mediaStorageTotal": "Total {size}",
+  "@mediaStorageTotal": {"placeholders": {"size": {"type": "String"}}},
+  "mediaStorageUsed": "Used {size}",
+  "@mediaStorageUsed": {"placeholders": {"size": {"type": "String"}}},
+  "mediaStorageAvailable": "Available {size}",
+  "@mediaStorageAvailable": {"placeholders": {"size": {"type": "String"}}},
+  "mediaStorageKnownSize": "Known {size}",
+  "@mediaStorageKnownSize": {"placeholders": {"size": {"type": "String"}}},
   "mediaStorageSection": "Storage",
-  "mediaStorageCaption": "Known catalog resource size relative to volume capacity; not exact disk usage.",
-  "mediaStorageEmpty": "No local libraries with volume capacity to show.",
+  "mediaStorageCaption": "Resource sizes include known values, not exact disk usage. Volume space comes from system capacity queries.",
+  "mediaStorageEmpty": "No media libraries to show storage information for.",
   "mediaStorageVolumeSummary": "{used} / {total}",
   "@mediaStorageVolumeSummary": {
     "placeholders": {
@@ -1714,12 +1734,12 @@
     }
   },
   "mediaLastCheckedNever": "Not checked yet",
-  "mediaObservationCached": "Cached Media observation — not a live scan or Library resource snapshot",
+  "mediaObservationCached": "Results from the last check, not a live scan.",
   "mediaCheckAction": "Check",
-  "mediaReconciliationSection": "Reconciliation",
+  "mediaReconciliationSection": "Resource check",
   "mediaFindingUnchecked": "Unchecked",
   "mediaFindingMissing": "Missing resource",
-  "mediaFindingChanged": "Observation changed",
+  "mediaFindingChanged": "Resource changed",
   "mediaFindingInaccessible": "Inaccessible",
   "mediaChecking": "Checking…",
   "mediaCheckFailed": "Check failed. Try again.",
@@ -1741,15 +1761,29 @@
   "mediaWrittenCaption": "Current metadata saved to original resources",
   "mediaNotEnabled": "Automatic writing off",
   "mediaNotEnabledCaption": "Resources in libraries with automatic writing disabled",
-  "mediaWritingOverview": "Automatic file writing",
+  "mediaWritingOverview": "Write metadata to Comic files",
+  "mediaWritingIntro": "This summarizes automatic writes; it does not compare each field in the source file live.",
+  "mediaWritingScopeDescription": "Choose which local libraries participate below.",
+  "mediaWritingCompletedPercentLabel": "Writable resources completed",
+  "mediaWritingCompletedOf": "{completed} / {writable}",
+  "mediaWritingRemaining": "{count} resources still need completion",
+  "mediaWritingNoWritableResources": "There are no writable resources right now.",
+  "mediaWritingNoLocalLibraries": "There are no local libraries with writeback activity to summarize.",
+  "mediaWritingNoResources": "There are no resources to write in the local libraries.",
+  "mediaWritingAllDisabled": "Automatic writing is disabled for every local library.",
+  "mediaWritingAllUnsupported": "Resources in enabled libraries do not support automatic writing.",
+  "mediaWritingProcessing": "Processing",
+  "mediaWritingProcessingCaption": "Waiting or currently writing",
+  "mediaWritingNeedsAttention": "Needs attention",
+  "mediaWritingCompletedCaption": "Latest automatic writeback succeeded",
   "mediaEnabledScope": "Enabled for {enabled} of {total} local libraries",
   "mediaPendingCaption": "Waiting for automatic writing",
   "mediaProcessingCaption": "Writing metadata to original resources",
   "mediaFailedCaption": "Will retry automatically while the app is active",
   "mediaUnsupportedCaption": "Resources the current version cannot write to",
-  "mediaLibrarySettings": "Write settings by library",
-  "mediaAutomaticInfo": "Off by default. Enabling also writes existing metadata to original resources. Writing and retries run while the app is active.",
-  "mediaNoLocalLibraries": "Add a local library to enable automatic file writing.",
+  "mediaLibrarySettings": "Choose local libraries",
+  "mediaAutomaticInfo": "Automatic writing is off by default. When enabled, in-app metadata is written to local Comic files. Jobs and retries run while the app is active.",
+  "mediaNoLocalLibraries": "Add a local library to enable automatic writing here.",
   "mediaRefreshFailed": "Could not update the overview. Showing the last available counts.",
   "@mediaLocalScope": {
     "placeholders": {
@@ -1765,6 +1799,23 @@
       },
       "total": {
         "type": "int"
+      }
+    }
+  },
+  "@mediaWritingCompletedOf": {
+    "placeholders": {
+      "completed": {
+        "type": "String"
+      },
+      "writable": {
+        "type": "String"
+      }
+    }
+  },
+  "@mediaWritingRemaining": {
+    "placeholders": {
+      "count": {
+        "type": "String"
       }
     }
   },

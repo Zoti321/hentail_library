@@ -143,17 +143,40 @@ void main() {
         300,
         scrollable: find.byType(Scrollable).first,
       );
-      expect(find.text('24'), findsOneWidget);
+      expect(find.text('71%'), findsOneWidget);
       expect(find.text('12'), findsOneWidget);
       expect(find.text('6'), findsOneWidget);
       expect(find.text(l10n.mediaWritingOverview), findsOneWidget);
+      expect(find.text(l10n.mediaWritingIntro), findsOneWidget);
+      expect(find.text(l10n.mediaLibrarySettings), findsOneWidget);
+      final writebackSection = find.ancestor(
+        of: find.text(l10n.mediaWritingOverview),
+        matching: find.byType(SettingsSection),
+      );
+      expect(
+        find.descendant(
+          of: writebackSection,
+          matching: find.text(l10n.mediaLibrarySettings),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.text(l10n.mediaWritingCompletedOf('12', '17')),
+        findsOneWidget,
+      );
       await tester.scrollUntilVisible(
-        find.text('本地漫画库'),
+        find.byType(WritebackSetting),
         300,
         scrollable: find.byType(Scrollable).first,
       );
       expect(find.byType(WritebackSetting), findsOneWidget);
-      expect(find.text('Remote library'), findsNothing);
+      expect(
+        find.descendant(
+          of: find.byType(WritebackSetting),
+          matching: find.text('Remote library'),
+        ),
+        findsNothing,
+      );
       expect(find.byType(DropdownButton<String>), findsNothing);
       expect(find.byType(ListTile), findsNothing);
       expect(gateway.processed, 0);
@@ -167,25 +190,98 @@ void main() {
     final gateway = ResourceMetadataTestGateway();
     await _pump(tester, gateway);
     await tester.scrollUntilVisible(
-      find.text('24'),
+      find.text('71%'),
       300,
       scrollable: find.byType(Scrollable).first,
     );
-    final card = find.text('24');
+    final card = find.text('71%');
     final element = tester.element(card);
     final response = Completer<void>();
     gateway.queryDelay = response.future;
     final reads = gateway.enabledReads;
     await tester.pump(const Duration(seconds: 5));
     await tester.pump();
-    expect(find.text('24'), findsOneWidget);
+    expect(find.text('71%'), findsOneWidget);
     expect(tester.element(card), same(element));
     expect(gateway.enabledReads, reads);
     response.complete();
     await tester.pumpAndSettle();
-    expect(find.text('24'), findsOneWidget);
+    expect(find.text('71%'), findsOneWidget);
     await tester.pumpWidget(const SizedBox.shrink());
   });
+
+  for (final state in [
+    (
+      name: 'no local libraries',
+      summary: (
+        total: 0,
+        disabled: 0,
+        pending: 0,
+        processing: 0,
+        completed: 0,
+        failed: 0,
+        unsupported: 0,
+        localLibraries: 0,
+        enabledLibraries: 0,
+      ),
+      message: (AppLocalizations l10n) => l10n.mediaWritingNoLocalLibraries,
+    ),
+    (
+      name: 'no resources',
+      summary: (
+        total: 0,
+        disabled: 0,
+        pending: 0,
+        processing: 0,
+        completed: 0,
+        failed: 0,
+        unsupported: 0,
+        localLibraries: 2,
+        enabledLibraries: 1,
+      ),
+      message: (AppLocalizations l10n) => l10n.mediaWritingNoResources,
+    ),
+    (
+      name: 'all libraries disabled',
+      summary: (
+        total: 8,
+        disabled: 8,
+        pending: 0,
+        processing: 0,
+        completed: 0,
+        failed: 0,
+        unsupported: 0,
+        localLibraries: 2,
+        enabledLibraries: 0,
+      ),
+      message: (AppLocalizations l10n) => l10n.mediaWritingAllDisabled,
+    ),
+    (
+      name: 'all resources unsupported',
+      summary: (
+        total: 8,
+        disabled: 0,
+        pending: 0,
+        processing: 0,
+        completed: 0,
+        failed: 0,
+        unsupported: 8,
+        localLibraries: 2,
+        enabledLibraries: 2,
+      ),
+      message: (AppLocalizations l10n) => l10n.mediaWritingAllUnsupported,
+    ),
+  ]) {
+    testWidgets('overview explains $state.name', (tester) async {
+      final gateway = ResourceMetadataTestGateway()..summary = state.summary;
+      await _pump(tester, gateway);
+      final l10n = AppLocalizations.of(tester.element(find.byType(MediaPage)));
+      expect(find.text('—'), findsOneWidget);
+      expect(find.text(state.message(l10n)), findsOneWidget);
+      expect(find.text(l10n.mediaWritingNoWritableResources), findsOneWidget);
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
+  }
 
   testWidgets(
     'revision reload retains content and failed refresh keeps last counts',
@@ -194,7 +290,7 @@ void main() {
       await _pump(tester, gateway);
       final l10n = AppLocalizations.of(tester.element(find.byType(MediaPage)));
       await tester.scrollUntilVisible(
-        find.text('24'),
+        find.text('71%'),
         300,
         scrollable: find.byType(Scrollable).first,
       );
@@ -205,11 +301,11 @@ void main() {
       );
       scope.read(writebackRevisionProvider.notifier).changed();
       await tester.pump();
-      expect(find.text('24'), findsOneWidget);
+      expect(find.text('71%'), findsOneWidget);
       gateway.queryError = StateError('unavailable');
       response.complete();
       await tester.pumpAndSettle();
-      expect(find.text('24'), findsOneWidget);
+      expect(find.text('71%'), findsOneWidget);
       expect(find.text(l10n.mediaRefreshFailed), findsOneWidget);
       await tester.pumpWidget(const SizedBox.shrink());
     },
@@ -227,11 +323,11 @@ void main() {
       await tester.tap(find.text(l10n.commonRetry));
       await tester.pumpAndSettle();
       await tester.scrollUntilVisible(
-        find.text('24'),
+        find.text('71%'),
         300,
         scrollable: find.byType(Scrollable).first,
       );
-      expect(find.text('24'), findsOneWidget);
+      expect(find.text('71%'), findsOneWidget);
       expect(gateway.processed, 0);
       await tester.pumpWidget(const SizedBox.shrink());
     },
@@ -286,11 +382,11 @@ void main() {
         textScale: config.scale,
       );
       await tester.scrollUntilVisible(
-        find.text('24'),
+        find.text('71%'),
         300,
         scrollable: find.byType(Scrollable).first,
       );
-      expect(find.text('24'), findsOneWidget);
+      expect(find.text('71%'), findsOneWidget);
       expect(tester.takeException(), isNull);
       await tester.scrollUntilVisible(
         find.byType(WritebackSetting),

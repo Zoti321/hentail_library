@@ -15,6 +15,7 @@ class ObservationTestGateway implements ObservationGateway {
     this.inventoryRows = const <InventoryRow>[],
     this.findings = const <ReconciliationFinding>[],
     this.volumes = const <String, VolumeSpace>{},
+    this.libraryAccounting = const <String, StorageAccountingSummary>{},
   });
 
   List<MediaObservation> rows;
@@ -23,6 +24,7 @@ class ObservationTestGateway implements ObservationGateway {
   List<InventoryRow> inventoryRows;
   List<ReconciliationFinding> findings;
   Map<String, VolumeSpace> volumes;
+  Map<String, StorageAccountingSummary> libraryAccounting;
   final List<String> checkedLibraries = <String>[];
 
   @override
@@ -42,8 +44,10 @@ class ObservationTestGateway implements ObservationGateway {
     String? libraryId,
   }) async {
     return rows
-        .where((MediaObservation row) =>
-            libraryId == null || row.libraryId == libraryId)
+        .where(
+          (MediaObservation row) =>
+              libraryId == null || row.libraryId == libraryId,
+        )
         .toList(growable: false);
   }
 
@@ -51,15 +55,13 @@ class ObservationTestGateway implements ObservationGateway {
   Future<StorageAccountingSummary> storageAccounting({
     required bool showR18,
     String? libraryId,
-  }) async =>
-      accounting;
+  }) async => libraryAccounting[libraryId] ?? accounting;
 
   @override
   Future<List<InventoryRow>> inventory({
     required bool showR18,
     String? libraryId,
-  }) async =>
-      inventoryRows;
+  }) async => inventoryRows;
 
   @override
   Future<List<ReconciliationFinding>> reconciliationFindings({
@@ -67,8 +69,10 @@ class ObservationTestGateway implements ObservationGateway {
     String? libraryId,
   }) async {
     return findings
-        .where((ReconciliationFinding row) =>
-            libraryId == null || row.libraryId == libraryId)
+        .where(
+          (ReconciliationFinding row) =>
+              libraryId == null || row.libraryId == libraryId,
+        )
         .toList(growable: false);
   }
 

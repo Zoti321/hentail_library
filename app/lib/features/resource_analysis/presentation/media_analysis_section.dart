@@ -18,25 +18,24 @@ class MediaAnalysisOverview {
     required this.accounting,
     required this.findings,
     required this.volumeBars,
-    required this.remoteResourceTotalSizeKnown,
+    required this.remoteLibraries,
+    required this.unavailableLibraries,
     this.lastCheckedAt,
   });
 
   final StorageAccountingSummary accounting;
   final List<ReconciliationFinding> findings;
   final List<VolumeStorageBar> volumeBars;
-  final int remoteResourceTotalSizeKnown;
+  final List<LibraryStorageSummary> remoteLibraries;
+  final List<LibraryStorageSummary> unavailableLibraries;
   final int? lastCheckedAt;
 
   int findingCount(ReconciliationFindingKind kind) =>
       findings.where((ReconciliationFinding f) => f.kind == kind).length;
 }
 
-final mediaAnalysisOverviewProvider =
-    FutureProvider.autoDispose.family<MediaAnalysisOverview, bool>((
-      ref,
-      showR18,
-    ) async {
+final mediaAnalysisOverviewProvider = FutureProvider.autoDispose
+    .family<MediaAnalysisOverview, bool>((ref, showR18) async {
       final ObservationGateway gateway = ref.watch(observationGatewayProvider);
       final StorageAccountingSummary accounting = await gateway
           .storageAccounting(showR18: showR18);
@@ -53,8 +52,10 @@ final mediaAnalysisOverviewProvider =
         }
       }
 
-      final LibrariesState? librariesState =
-          ref.watch(librariesProvider).asData?.value;
+      final LibrariesState? librariesState = ref
+          .watch(librariesProvider)
+          .asData
+          ?.value;
       final List<LocalLibrary> scoped =
           (librariesState?.libraries ?? const <LocalLibrary>[])
               .where(_isResourceAnalysisScope)
@@ -62,25 +63,37 @@ final mediaAnalysisOverviewProvider =
 
       final List<LibraryVolumeContribution> contributions =
           <LibraryVolumeContribution>[];
-      var remoteKnown = 0;
+      final remoteLibraries = <LibraryStorageSummary>[];
+      final unavailableLibraries = <LibraryStorageSummary>[];
       for (final LocalLibrary library in scoped) {
         final StorageAccountingSummary perLibrary = await gateway
             .storageAccounting(showR18: showR18, libraryId: library.libraryId);
+        final summary = LibraryStorageSummary(
+          libraryId: library.libraryId,
+          displayName: localLibraryDisplayName(library),
+          resourceTotalSizeKnown: perLibrary.resourceTotalSizeKnown,
+          resourceTotalSizeUnknownCount:
+              perLibrary.resourceTotalSizeUnknownCount,
+        );
         if (isRemoteLibrary(library)) {
-          remoteKnown += perLibrary.resourceTotalSizeKnown;
+          remoteLibraries.add(summary);
           continue;
         }
         try {
-          final VolumeSpace volume = await gateway.volumeSpace(library.rootPath);
+          final VolumeSpace volume = await gateway.volumeSpace(
+            library.rootPath,
+          );
           contributions.add(
             LibraryVolumeContribution(
               library: library,
               resourceTotalSizeKnown: perLibrary.resourceTotalSizeKnown,
+              resourceTotalSizeUnknownCount:
+                  perLibrary.resourceTotalSizeUnknownCount,
               volume: volume,
             ),
           );
         } catch (_) {
-          // Volume probe failed (missing path, permission); skip bar segment.
+          unavailableLibraries.add(summary);
         }
       }
 
@@ -88,7 +101,8 @@ final mediaAnalysisOverviewProvider =
         accounting: accounting,
         findings: findings,
         volumeBars: groupVolumeStorageBars(contributions),
-        remoteResourceTotalSizeKnown: remoteKnown,
+        remoteLibraries: List.unmodifiable(remoteLibraries),
+        unavailableLibraries: List.unmodifiable(unavailableLibraries),
         lastCheckedAt: lastCheckedAt,
       );
     });
@@ -117,7 +131,10 @@ class _MediaAnalysisSectionState extends ConsumerState<MediaAnalysisSection> {
     var checkedAny = false;
     try {
       final ObservationGateway gateway = ref.read(observationGatewayProvider);
-      final LibrariesState? libraries = ref.read(librariesProvider).asData?.value;
+      final LibrariesState? libraries = ref
+          .read(librariesProvider)
+          .asData
+          ?.value;
       final Iterable<String> ids =
           (libraries?.libraries ?? const <LocalLibrary>[])
               .where(_isResourceAnalysisScope)
@@ -170,16 +187,30 @@ class _MediaAnalysisSectionState extends ConsumerState<MediaAnalysisSection> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SettingsSectionHeader(title: Text(l10n.mediaAnalysisSection)),
-        SizedBox(height: theme.spacing.sm),
+        if (overview.hasError && overview.hasValue) ...[
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              l10n.mediaAnalysisRefreshFailed,
+              style: theme.typeScale.bodyMedium.copyWith(
+                color: theme.colorScheme.error,
+              ),
+            ),
+          ),
+          SizedBox(height: theme.spacing.sm),
+        ],
         overview.when(
           skipLoadingOnReload: true,
+          skipError: true,
           data: (MediaAnalysisOverview data) => _AnalysisBody(
             overview: data,
             format: format,
             checking: _checking,
             checkError: _checkError,
             onCheck: _runCheck,
+            onRetryStorage: overview.isLoading
+                ? null
+                : () => ref.invalidate(mediaAnalysisOverviewProvider(showR18)),
           ),
           loading: () => const Padding(
             padding: EdgeInsets.all(16),
@@ -221,6 +252,76 @@ class _AnalysisBody extends StatelessWidget {
     required this.checking,
     required this.checkError,
     required this.onCheck,
+    required this.onRetryStorage,
+  });
+
+  final MediaAnalysisOverview overview;
+  final NumberFormat format;
+  final bool checking;
+  final String? checkError;
+  final VoidCallback onCheck;
+  final VoidCallback? onRetryStorage;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = M3ETheme.of(context);
+    final StorageAccountingSummary accounting = overview.accounting;
+    final gap = theme.spacing.lg;
+    final storage = TonalSurface(
+      padding: EdgeInsets.all(gap),
+      child: MediaVolumeStorageBars(
+        volumes: overview.volumeBars,
+        resourceTotalSizeKnown: accounting.resourceTotalSizeKnown,
+        remoteLibraries: overview.remoteLibraries,
+        unavailableLibraries: overview.unavailableLibraries,
+        onRetry: onRetryStorage,
+        resourceTotalSizeUnknownCount: accounting.resourceTotalSizeUnknownCount,
+      ),
+    );
+    final checks = TonalSurface(
+      padding: EdgeInsets.all(gap),
+      child: _CheckOverview(
+        overview: overview,
+        format: format,
+        checking: checking,
+        checkError: checkError,
+        onCheck: onCheck,
+      ),
+    );
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final scale = MediaQuery.textScalerOf(context).scale(1);
+        if (constraints.maxWidth >= 960 && scale <= 1.5) {
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(flex: 2, child: storage),
+              SizedBox(width: gap),
+              Expanded(child: checks),
+            ],
+          );
+        }
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            storage,
+            SizedBox(height: gap),
+            checks,
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _CheckOverview extends StatelessWidget {
+  const _CheckOverview({
+    required this.overview,
+    required this.format,
+    required this.checking,
+    required this.checkError,
+    required this.onCheck,
   });
 
   final MediaAnalysisOverview overview;
@@ -234,26 +335,14 @@ class _AnalysisBody extends StatelessWidget {
     final l10n = context.l10n;
     final theme = M3ETheme.of(context);
     final scheme = theme.colorScheme;
-    final StorageAccountingSummary accounting = overview.accounting;
-    final String? lastCheckedLabel = overview.lastCheckedAt == null
-        ? null
-        : DateFormat.yMMMd(
-            Localizations.localeOf(context).toLanguageTag(),
-          ).add_Hm().format(
-            DateTime.fromMillisecondsSinceEpoch(overview.lastCheckedAt!),
+    final lastCheckedAt = overview.lastCheckedAt;
+    final lastCheckedLabel = lastCheckedAt == null
+        ? l10n.mediaLastCheckedNever
+        : l10n.mediaLastChecked(
+            DateFormat.yMMMd(Localizations.localeOf(context).toLanguageTag())
+                .add_Hm()
+                .format(DateTime.fromMillisecondsSinceEpoch(lastCheckedAt)),
           );
-
-    final metrics = <(String, String, String)>[
-      (
-        l10n.mediaCatalogEntryCount,
-        format.format(accounting.catalogEntryCount),
-        '',
-      ),
-      (l10n.mediaResourceCount, format.format(accounting.resourceCount), ''),
-      (l10n.mediaFileCount, format.format(accounting.fileCount), ''),
-      (l10n.mediaImagePageCount, format.format(accounting.imagePageCount), ''),
-    ];
-
     final findings = <(String, int)>[
       (
         l10n.mediaFindingUnchecked,
@@ -276,20 +365,11 @@ class _AnalysisBody extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          l10n.mediaObservationExplainer,
-          style: theme.typeScale.bodySmall.copyWith(
-            color: scheme.onSurfaceVariant,
-          ),
-        ),
+        SettingsSectionHeader(title: Text(l10n.mediaReconciliationSection)),
         SizedBox(height: theme.spacing.sm),
         Text(
-          overview.lastCheckedAt == null
-              ? l10n.mediaLastCheckedNever
-              : l10n.mediaLastChecked(lastCheckedLabel!),
-          style: theme.typeScale.bodyMedium.copyWith(
-            color: scheme.onSurfaceVariant,
-          ),
+          lastCheckedLabel,
+          style: theme.typeScale.bodyMedium.copyWith(color: scheme.onSurface),
         ),
         SizedBox(height: theme.spacing.xs),
         Text(
@@ -300,7 +380,7 @@ class _AnalysisBody extends StatelessWidget {
         ),
         SizedBox(height: theme.spacing.md),
         Align(
-          alignment: Alignment.centerLeft,
+          alignment: AlignmentDirectional.centerStart,
           child: M3EButton(
             onPressed: checking ? null : onCheck,
             label: Text(checking ? l10n.mediaChecking : l10n.mediaCheckAction),
@@ -308,115 +388,88 @@ class _AnalysisBody extends StatelessWidget {
         ),
         if (checkError != null) ...[
           SizedBox(height: theme.spacing.sm),
-          Text(
-            checkError!,
-            style: theme.typeScale.bodyMedium.copyWith(color: scheme.error),
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              checkError!,
+              style: theme.typeScale.bodyMedium.copyWith(color: scheme.error),
+            ),
           ),
         ],
-        SizedBox(height: theme.spacing.lg),
-        SplitListGroup(
-          children: [
-            for (final metric in metrics)
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 14,
-                ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            metric.$1,
-                            style: theme.typeScale.titleMedium.copyWith(
-                              color: scheme.onSurface,
-                            ),
-                          ),
-                          if (metric.$3.isNotEmpty) ...[
-                            SizedBox(height: theme.spacing.xs),
-                            Text(
-                              metric.$3,
-                              style: theme.typeScale.bodyMedium.copyWith(
-                                color: scheme.onSurfaceVariant,
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
+        SizedBox(height: theme.spacing.md),
+        for (final finding in findings)
+          Padding(
+            padding: EdgeInsets.symmetric(vertical: theme.spacing.sm),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    finding.$1,
+                    style: theme.typeScale.bodyMedium.copyWith(
+                      color: scheme.onSurface,
                     ),
-                    Text(
-                      metric.$2,
-                      style: theme.typeScale.titleLarge.copyWith(
-                        color: scheme.onSurface,
-                        fontWeight: FontWeight.w600,
-                        fontFeatures: const [FontFeature.tabularFigures()],
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
+                SizedBox(width: theme.spacing.sm),
+                Text(
+                  format.format(finding.$2),
+                  style: theme.typeScale.titleMedium.copyWith(
+                    color: scheme.onSurface,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        _AnalysisHelp(
+          title: l10n.mediaCheckHelp,
+          description: l10n.mediaObservationExplainer,
+        ),
+      ],
+    );
+  }
+}
+
+class _AnalysisHelp extends StatefulWidget {
+  const _AnalysisHelp({required this.title, required this.description});
+
+  final String title;
+  final String description;
+
+  @override
+  State<_AnalysisHelp> createState() => _AnalysisHelpState();
+}
+
+class _AnalysisHelpState extends State<_AnalysisHelp> {
+  bool _expanded = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = M3ETheme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Semantics(
+          expanded: _expanded,
+          child: TextButton.icon(
+            onPressed: () => setState(() => _expanded = !_expanded),
+            icon: Icon(_expanded ? Symbols.expand_less : Symbols.expand_more),
+            label: Text(widget.title),
+            style: TextButton.styleFrom(
+              foregroundColor: theme.colorScheme.primary,
+            ),
+          ),
+        ),
+        if (_expanded)
+          Padding(
+            padding: EdgeInsets.only(top: theme.spacing.xs),
+            child: Text(
+              widget.description,
+              style: theme.typeScale.bodySmall.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
               ),
-          ],
-        ),
-        SizedBox(height: theme.spacing.xl),
-        Padding(
-          padding: EdgeInsets.symmetric(horizontal: theme.spacing.lg),
-          child: MediaVolumeStorageBars(
-            volumes: overview.volumeBars,
-            remoteResourceTotalSizeKnown: overview.remoteResourceTotalSizeKnown,
-            resourceTotalSizeUnknownCount:
-                accounting.resourceTotalSizeUnknownCount,
+            ),
           ),
-        ),
-        SizedBox(height: theme.spacing.xl),
-        Padding(
-          padding: EdgeInsets.only(
-            left: theme.spacing.lg,
-            right: theme.spacing.lg,
-            bottom: theme.spacing.sm,
-          ),
-          child: SettingsSectionHeader(
-            title: Text(l10n.mediaReconciliationSection),
-          ),
-        ),
-        SplitListGroup(
-          children: [
-            for (final finding in findings)
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 14,
-                ),
-                child: Row(
-                  children: [
-                    Icon(
-                      Symbols.rule,
-                      size: 20,
-                      color: scheme.onSurfaceVariant,
-                    ),
-                    SizedBox(width: theme.spacing.md),
-                    Expanded(
-                      child: Text(
-                        finding.$1,
-                        style: theme.typeScale.titleMedium.copyWith(
-                          color: scheme.onSurface,
-                        ),
-                      ),
-                    ),
-                    Text(
-                      format.format(finding.$2),
-                      style: theme.typeScale.titleLarge.copyWith(
-                        color: scheme.onSurface,
-                        fontWeight: FontWeight.w600,
-                        fontFeatures: const [FontFeature.tabularFigures()],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-          ],
-        ),
       ],
     );
   }

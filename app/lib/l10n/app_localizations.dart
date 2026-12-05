@@ -1465,10 +1465,16 @@ abstract class AppLocalizations {
   /// **'作者'**
   String get homeStatAuthors;
 
+  /// No description provided for @homeActivityStatsTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'阅读统计'**
+  String get homeActivityStatsTitle;
+
   /// No description provided for @homeStatFinishedComics.
   ///
   /// In zh, this message translates to:
-  /// **'读完'**
+  /// **'读完漫画'**
   String get homeStatFinishedComics;
 
   /// No description provided for @homeFinishedComicCount.
@@ -5517,25 +5523,49 @@ abstract class AppLocalizations {
   /// No description provided for @mediaSubtitle.
   ///
   /// In zh, this message translates to:
-  /// **'查看资源状态与存储、元数据写入、Unclassified resource 与回收站概况。'**
+  /// **'查看存储空间与维护状态。'**
   String get mediaSubtitle;
+
+  /// No description provided for @mediaCountHelp.
+  ///
+  /// In zh, this message translates to:
+  /// **'统计口径'**
+  String get mediaCountHelp;
+
+  /// No description provided for @mediaCountExplainer.
+  ///
+  /// In zh, this message translates to:
+  /// **'馆藏条目为可见的漫画或图集；资源按唯一身份去重。文件数不展开压缩包，图像页数包含资源中的图像页。统计不含漫画回收站，并遵循健康模式。资源大小仅合计已知值，未知大小不按零计算，也不代表精确磁盘占用。'**
+  String get mediaCountExplainer;
+
+  /// No description provided for @mediaCheckHelp.
+  ///
+  /// In zh, this message translates to:
+  /// **'关于资源检查'**
+  String get mediaCheckHelp;
+
+  /// No description provided for @mediaAnalysisRefreshFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'资源概况更新失败，当前显示上次获取的统计。'**
+  String get mediaAnalysisRefreshFailed;
 
   /// No description provided for @mediaAnalysisSection.
   ///
   /// In zh, this message translates to:
-  /// **'资源状态与存储'**
+  /// **'资源概览'**
   String get mediaAnalysisSection;
 
   /// No description provided for @mediaCatalogEntryCount.
   ///
   /// In zh, this message translates to:
-  /// **'Catalog entry count'**
+  /// **'馆藏条目'**
   String get mediaCatalogEntryCount;
 
   /// No description provided for @mediaObservationExplainer.
   ///
   /// In zh, this message translates to:
-  /// **'此处为 Media observation（显式 Check 的探测缓存）。Library resource snapshot 由 Library sync 写入，同步成功不等于已完成 Media 检查。'**
+  /// **'只有点击“检查”才会更新资源检查结果。漫画库同步不会刷新此结果；检查只记录资源状态，不会修改馆藏或删除文件。'**
   String get mediaObservationExplainer;
 
   /// No description provided for @mediaUnclassifiedSection.
@@ -5601,8 +5631,74 @@ abstract class AppLocalizations {
   /// No description provided for @mediaResourceTotalSize.
   ///
   /// In zh, this message translates to:
-  /// **'资源总大小'**
+  /// **'已知资源总大小'**
   String get mediaResourceTotalSize;
+
+  /// No description provided for @mediaStorageUnavailable.
+  ///
+  /// In zh, this message translates to:
+  /// **'卷容量未获取'**
+  String get mediaStorageUnavailable;
+
+  /// No description provided for @mediaStorageUnavailableCaption.
+  ///
+  /// In zh, this message translates to:
+  /// **'无法读取以下库所在卷的容量，已有资源统计仍可查看。'**
+  String get mediaStorageUnavailableCaption;
+
+  /// No description provided for @mediaStorageCapacityUnavailable.
+  ///
+  /// In zh, this message translates to:
+  /// **'卷容量暂不可用，已有资源统计仍可查看。'**
+  String get mediaStorageCapacityUnavailable;
+
+  /// No description provided for @mediaStorageRetry.
+  ///
+  /// In zh, this message translates to:
+  /// **'重试读取卷容量'**
+  String get mediaStorageRetry;
+
+  /// No description provided for @mediaStorageRemoteLibraries.
+  ///
+  /// In zh, this message translates to:
+  /// **'远程库'**
+  String get mediaStorageRemoteLibraries;
+
+  /// No description provided for @mediaStorageRemoteCaption.
+  ///
+  /// In zh, this message translates to:
+  /// **'仅显示资源统计，不包含远程磁盘容量。'**
+  String get mediaStorageRemoteCaption;
+
+  /// No description provided for @mediaStorageLibrarySizes.
+  ///
+  /// In zh, this message translates to:
+  /// **'各库资源已知大小'**
+  String get mediaStorageLibrarySizes;
+
+  /// No description provided for @mediaStorageTotal.
+  ///
+  /// In zh, this message translates to:
+  /// **'总容量 {size}'**
+  String mediaStorageTotal(String size);
+
+  /// No description provided for @mediaStorageUsed.
+  ///
+  /// In zh, this message translates to:
+  /// **'已用 {size}'**
+  String mediaStorageUsed(String size);
+
+  /// No description provided for @mediaStorageAvailable.
+  ///
+  /// In zh, this message translates to:
+  /// **'可用 {size}'**
+  String mediaStorageAvailable(String size);
+
+  /// No description provided for @mediaStorageKnownSize.
+  ///
+  /// In zh, this message translates to:
+  /// **'已知 {size}'**
+  String mediaStorageKnownSize(String size);
 
   /// No description provided for @mediaStorageSection.
   ///
@@ -5613,13 +5709,13 @@ abstract class AppLocalizations {
   /// No description provided for @mediaStorageCaption.
   ///
   /// In zh, this message translates to:
-  /// **'各库资源已知大小相对卷容量；非精确磁盘占用。'**
+  /// **'资源大小按已知值统计，并非精确磁盘占用；卷空间来自系统容量查询。'**
   String get mediaStorageCaption;
 
   /// No description provided for @mediaStorageEmpty.
   ///
   /// In zh, this message translates to:
-  /// **'暂无本地库可展示卷容量。'**
+  /// **'暂无媒体库可展示存储信息。'**
   String get mediaStorageEmpty;
 
   /// No description provided for @mediaStorageVolumeSummary.
@@ -5673,7 +5769,7 @@ abstract class AppLocalizations {
   /// No description provided for @mediaObservationCached.
   ///
   /// In zh, this message translates to:
-  /// **'缓存的 Media observation — 非实时扫描，也非 Library resource snapshot'**
+  /// **'显示上次检查结果，非实时扫描。'**
   String get mediaObservationCached;
 
   /// No description provided for @mediaCheckAction.
@@ -5685,7 +5781,7 @@ abstract class AppLocalizations {
   /// No description provided for @mediaReconciliationSection.
   ///
   /// In zh, this message translates to:
-  /// **'对账'**
+  /// **'资源检查'**
   String get mediaReconciliationSection;
 
   /// No description provided for @mediaFindingUnchecked.
@@ -5703,7 +5799,7 @@ abstract class AppLocalizations {
   /// No description provided for @mediaFindingChanged.
   ///
   /// In zh, this message translates to:
-  /// **'观测已变'**
+  /// **'资源有变化'**
   String get mediaFindingChanged;
 
   /// No description provided for @mediaFindingInaccessible.
@@ -5829,8 +5925,92 @@ abstract class AppLocalizations {
   /// No description provided for @mediaWritingOverview.
   ///
   /// In zh, this message translates to:
-  /// **'自动写入概况'**
+  /// **'原文件元数据写入'**
   String get mediaWritingOverview;
+
+  /// No description provided for @mediaWritingIntro.
+  ///
+  /// In zh, this message translates to:
+  /// **'这里汇总自动写入状态，不会实时逐字段比较原文件内容。'**
+  String get mediaWritingIntro;
+
+  /// No description provided for @mediaWritingScopeDescription.
+  ///
+  /// In zh, this message translates to:
+  /// **'下方列出可参与自动写入的本地库。'**
+  String get mediaWritingScopeDescription;
+
+  /// No description provided for @mediaWritingCompletedPercentLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'可写入资源已完成'**
+  String get mediaWritingCompletedPercentLabel;
+
+  /// No description provided for @mediaWritingCompletedOf.
+  ///
+  /// In zh, this message translates to:
+  /// **'{completed} / {writable}'**
+  String mediaWritingCompletedOf(String completed, String writable);
+
+  /// No description provided for @mediaWritingRemaining.
+  ///
+  /// In zh, this message translates to:
+  /// **'还有 {count} 个资源待完成'**
+  String mediaWritingRemaining(String count);
+
+  /// No description provided for @mediaWritingNoWritableResources.
+  ///
+  /// In zh, this message translates to:
+  /// **'当前没有可写入资源'**
+  String get mediaWritingNoWritableResources;
+
+  /// No description provided for @mediaWritingNoLocalLibraries.
+  ///
+  /// In zh, this message translates to:
+  /// **'当前没有本地库可汇总写入状态。'**
+  String get mediaWritingNoLocalLibraries;
+
+  /// No description provided for @mediaWritingNoResources.
+  ///
+  /// In zh, this message translates to:
+  /// **'当前本地库中没有需要写入的资源。'**
+  String get mediaWritingNoResources;
+
+  /// No description provided for @mediaWritingAllDisabled.
+  ///
+  /// In zh, this message translates to:
+  /// **'所有本地库都未开启自动写入。'**
+  String get mediaWritingAllDisabled;
+
+  /// No description provided for @mediaWritingAllUnsupported.
+  ///
+  /// In zh, this message translates to:
+  /// **'已开启写入的资源都不支持自动写入。'**
+  String get mediaWritingAllUnsupported;
+
+  /// No description provided for @mediaWritingProcessing.
+  ///
+  /// In zh, this message translates to:
+  /// **'处理中'**
+  String get mediaWritingProcessing;
+
+  /// No description provided for @mediaWritingProcessingCaption.
+  ///
+  /// In zh, this message translates to:
+  /// **'等待或正在写入'**
+  String get mediaWritingProcessingCaption;
+
+  /// No description provided for @mediaWritingNeedsAttention.
+  ///
+  /// In zh, this message translates to:
+  /// **'需要关注'**
+  String get mediaWritingNeedsAttention;
+
+  /// No description provided for @mediaWritingCompletedCaption.
+  ///
+  /// In zh, this message translates to:
+  /// **'最近一次自动写入已成功'**
+  String get mediaWritingCompletedCaption;
 
   /// No description provided for @mediaEnabledScope.
   ///
@@ -5865,19 +6045,19 @@ abstract class AppLocalizations {
   /// No description provided for @mediaLibrarySettings.
   ///
   /// In zh, this message translates to:
-  /// **'各库写入设置'**
+  /// **'选择本地库'**
   String get mediaLibrarySettings;
 
   /// No description provided for @mediaAutomaticInfo.
   ///
   /// In zh, this message translates to:
-  /// **'默认关闭。开启后也会将已有元数据写入原始资源；写入与失败重试在应用运行期间自动进行。'**
+  /// **'自动写入默认关闭；开启后，应用内元数据会写入本地漫画原文件。任务和失败重试在应用运行期间自动执行。'**
   String get mediaAutomaticInfo;
 
   /// No description provided for @mediaNoLocalLibraries.
   ///
   /// In zh, this message translates to:
-  /// **'添加本地库后，可开启文件元数据自动写入。'**
+  /// **'添加本地库后，可在这里启用自动写入。'**
   String get mediaNoLocalLibraries;
 
   /// No description provided for @mediaRefreshFailed.

@@ -1,6 +1,8 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:hentai_library/features/resource_metadata/public/contracts.dart';
-import 'package:hentai_library/design-system/design_system.dart';
+import 'package:hentai_library/l10n/app_localizations.dart';
 import 'package:hentai_library/shared/ui/l10n/app_localizations_x.dart';
 import 'package:intl/intl.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
@@ -8,166 +10,238 @@ import 'package:material_symbols_icons/symbols.dart';
 
 class MediaDashboard extends StatelessWidget {
   const MediaDashboard({super.key, required this.summary});
+
   final MediaOverview summary;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = M3ETheme.of(context);
-    final scheme = theme.colorScheme;
-    final format = NumberFormat.decimalPattern(
-      Localizations.localeOf(context).toLanguageTag(),
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final format = NumberFormat.decimalPattern(locale);
+    final writable = math.max(
+      summary.total - summary.disabled - summary.unsupported,
+      0,
     );
-    final writeable = summary.total - summary.disabled;
-    final coverage = writeable <= 0
-        ? 0.0
-        : (summary.completed / writeable).clamp(0.0, 1.0);
-    final stats = [
-      (
-        label: l10n.mediaResourceTotal,
-        count: summary.total,
-        caption: l10n.mediaLocalScope(summary.localLibraries),
-        icon: Symbols.perm_media,
-        color: scheme.primaryContainer,
-        foreground: scheme.onPrimaryContainer,
-        radius: const BorderRadius.only(
-          topLeft: Radius.circular(28),
-          topRight: Radius.circular(12),
-          bottomLeft: Radius.circular(12),
-          bottomRight: Radius.circular(28),
-        ),
-        emphasis: true,
-      ),
-      (
-        label: l10n.mediaWritten,
-        count: summary.completed,
-        caption: l10n.mediaWrittenCaption,
-        icon: Symbols.check_circle,
-        color: scheme.secondaryContainer,
-        foreground: scheme.onSecondaryContainer,
-        radius: const BorderRadius.only(
-          topLeft: Radius.circular(12),
-          topRight: Radius.circular(28),
-          bottomLeft: Radius.circular(28),
-          bottomRight: Radius.circular(12),
-        ),
-        emphasis: false,
-      ),
-      (
-        label: l10n.mediaNotEnabled,
-        count: summary.disabled,
-        caption: l10n.mediaNotEnabledCaption,
-        icon: Symbols.pause_circle,
-        color: scheme.surfaceContainerHigh,
-        foreground: scheme.onSurface,
-        radius: BorderRadius.circular(16),
-        emphasis: false,
-      ),
-    ];
+    final completed = math.min(math.max(summary.completed, 0), writable);
+    final progress = writable == 0 ? null : completed / writable;
+    final processing = summary.pending + summary.processing;
+    final emptyMessage = _emptyMessage(l10n, writable);
     final statuses = [
-      (
-        label: l10n.writebackPending,
-        count: summary.pending,
-        caption: l10n.mediaPendingCaption,
-        icon: Symbols.schedule,
+      _WritebackStatus(
+        label: l10n.mediaWritten,
+        count: completed,
+        caption: l10n.mediaWritingCompletedCaption,
+        icon: Symbols.check_circle,
         tone: _StatusTone.neutral,
       ),
-      (
-        label: l10n.writebackProcessing,
-        count: summary.processing,
-        caption: l10n.mediaProcessingCaption,
+      _WritebackStatus(
+        label: l10n.mediaWritingProcessing,
+        count: processing,
+        caption: l10n.mediaWritingProcessingCaption,
         icon: Symbols.sync,
         tone: _StatusTone.active,
       ),
-      (
-        label: l10n.writebackFailed,
+      _WritebackStatus(
+        label: l10n.mediaWritingNeedsAttention,
         count: summary.failed,
         caption: l10n.mediaFailedCaption,
         icon: Symbols.error_outline,
         tone: _StatusTone.error,
       ),
-      (
+      _WritebackStatus(
         label: l10n.writebackUnsupported,
         count: summary.unsupported,
         caption: l10n.mediaUnsupportedCaption,
         icon: Symbols.info,
         tone: _StatusTone.neutral,
       ),
+      _WritebackStatus(
+        label: l10n.mediaNotEnabled,
+        count: summary.disabled,
+        caption: l10n.mediaNotEnabledCaption,
+        icon: Symbols.pause_circle,
+        tone: _StatusTone.neutral,
+      ),
     ];
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        LayoutBuilder(
-          builder: (context, constraints) {
-            final scaler = MediaQuery.textScalerOf(context).scale(1);
-            final columns = switch ((constraints.maxWidth, scaler)) {
-              (final w, final s) when w >= 960 && s <= 1.5 => 3,
-              (final w, final s) when w >= 560 && s <= 1.8 => 2,
-              _ => 1,
-            };
-            final gap = theme.spacing.md;
-            final width =
-                (constraints.maxWidth - gap * (columns - 1)) / columns;
-            return Wrap(
-              spacing: gap,
-              runSpacing: gap,
-              children: [
-                for (final stat in stats)
-                  SizedBox(
-                    width: width,
-                    child: _MetricCard(
-                      label: stat.label,
-                      value: format.format(stat.count),
-                      caption: stat.caption,
-                      icon: stat.icon,
-                      color: stat.color,
-                      foreground: stat.foreground,
-                      borderRadius: stat.radius,
-                      emphasis: stat.emphasis,
-                    ),
-                  ),
-              ],
-            );
-          },
-        ),
-        if (writeable > 0) ...[
-          SizedBox(height: theme.spacing.md),
-          _WriteCoverageStrip(
-            label: l10n.mediaWritten,
-            detail: '${format.format(summary.completed)} / '
-                '${format.format(writeable)}',
-            progress: coverage,
-          ),
-        ],
-        SizedBox(height: theme.spacing.xl),
-        Padding(
-          padding: EdgeInsets.only(
-            left: theme.spacing.lg,
-            right: theme.spacing.lg,
-            bottom: theme.spacing.sm,
-          ),
-          child: SettingsSectionHeader(
-            title: Text(l10n.mediaWritingOverview),
-            description: Text(
-              l10n.mediaEnabledScope(
-                summary.enabledLibraries,
-                summary.localLibraries,
-              ),
+    final countLabel = progress == null
+        ? l10n.mediaWritingNoWritableResources
+        : l10n.mediaWritingCompletedOf(
+            format.format(completed),
+            format.format(writable),
+          );
+
+    return Padding(
+      padding: EdgeInsets.all(theme.spacing.lg),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            l10n.mediaWritingIntro,
+            style: theme.typeScale.bodyMedium.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+              height: 1.4,
             ),
           ),
-        ),
-        SplitListGroup(
-          children: [
-            for (final status in statuses)
-              _StatusRow(
-                label: status.label,
-                caption: status.caption,
-                count: format.format(status.count),
-                icon: status.icon,
-                tone: status.tone,
-                hasCount: status.count > 0,
-              ),
+          SizedBox(height: theme.spacing.md),
+          _CompletionSummary(
+            percentage: progress == null
+                ? '—'
+                : NumberFormat.percentPattern(locale).format(progress),
+            completedOf: countLabel,
+            remaining: progress == null
+                ? null
+                : l10n.mediaWritingRemaining(
+                    format.format(math.max(writable - completed, 0)),
+                  ),
+            progress: progress,
+          ),
+          if (emptyMessage != null) ...[
+            SizedBox(height: theme.spacing.md),
+            _InfoMessage(message: emptyMessage),
           ],
+          SizedBox(height: theme.spacing.md),
+          Wrap(
+            spacing: theme.spacing.sm,
+            runSpacing: theme.spacing.sm,
+            children: [
+              for (final status in statuses)
+                _WritebackStatusBadge(
+                  status: status,
+                  count: format.format(status.count),
+                  hasCount: status.count > 0,
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  String? _emptyMessage(AppLocalizations l10n, int writable) {
+    if (summary.localLibraries == 0) {
+      return l10n.mediaWritingNoLocalLibraries;
+    }
+    if (summary.total == 0) {
+      return l10n.mediaWritingNoResources;
+    }
+    if (summary.disabled == summary.total) {
+      return l10n.mediaWritingAllDisabled;
+    }
+    if (writable == 0 && summary.unsupported > 0) {
+      return l10n.mediaWritingAllUnsupported;
+    }
+    return null;
+  }
+}
+
+class _CompletionSummary extends StatelessWidget {
+  const _CompletionSummary({
+    required this.percentage,
+    required this.completedOf,
+    required this.remaining,
+    required this.progress,
+  });
+
+  final String percentage;
+  final String completedOf;
+  final String? remaining;
+  final double? progress;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = M3ETheme.of(context);
+    final scheme = theme.colorScheme;
+    return Semantics(
+      container: true,
+      label: '$percentage, $completedOf',
+      excludeSemantics: true,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: theme.spacing.sm,
+            runSpacing: theme.spacing.xs,
+            children: [
+              Text(
+                percentage,
+                style: theme.typeScale.headlineSmall.copyWith(
+                  color: scheme.onSurface,
+                  fontWeight: FontWeight.w600,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+              Text(
+                l10n.mediaWritingCompletedPercentLabel,
+                style: theme.typeScale.bodyMedium.copyWith(
+                  color: scheme.onSurfaceVariant,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+              Text(
+                '·',
+                style: theme.typeScale.bodyMedium.copyWith(
+                  color: scheme.onSurfaceVariant,
+                ),
+              ),
+              Text(
+                completedOf,
+                style: theme.typeScale.bodyMedium.copyWith(
+                  color: scheme.onSurfaceVariant,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+            ],
+          ),
+          if (progress != null) ...[
+            SizedBox(height: theme.spacing.sm),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(999),
+              child: LinearProgressIndicator(
+                value: progress,
+                minHeight: 8,
+                backgroundColor: scheme.surfaceContainerHighest,
+                color: scheme.primary,
+              ),
+            ),
+            if (remaining != null) ...[
+              SizedBox(height: theme.spacing.xs),
+              Text(
+                remaining!,
+                style: theme.typeScale.bodySmall.copyWith(
+                  color: scheme.onSurfaceVariant,
+                ),
+              ),
+            ],
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _InfoMessage extends StatelessWidget {
+  const _InfoMessage({required this.message});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = M3ETheme.of(context);
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(Symbols.info, size: 20, color: theme.colorScheme.onSurfaceVariant),
+        SizedBox(width: theme.spacing.sm),
+        Expanded(
+          child: Text(
+            message,
+            style: theme.typeScale.bodyMedium.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
         ),
       ],
     );
@@ -176,254 +250,83 @@ class MediaDashboard extends StatelessWidget {
 
 enum _StatusTone { neutral, active, error }
 
-class _WriteCoverageStrip extends StatelessWidget {
-  const _WriteCoverageStrip({
+class _WritebackStatus {
+  const _WritebackStatus({
     required this.label,
-    required this.detail,
-    required this.progress,
-  });
-
-  final String label;
-  final String detail;
-  final double progress;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = M3ETheme.of(context);
-    final scheme = theme.colorScheme;
-    return Semantics(
-      label: '$label, $detail',
-      child: TonalSurface(
-        padding: EdgeInsets.fromLTRB(
-          theme.spacing.lg,
-          theme.spacing.md,
-          theme.spacing.lg,
-          theme.spacing.md + 2,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    label,
-                    style: theme.typeScale.titleSmall.copyWith(
-                      color: scheme.onSurface,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-                Text(
-                  detail,
-                  style: theme.typeScale.labelLarge.copyWith(
-                    color: scheme.onSurfaceVariant,
-                    fontFeatures: const [FontFeature.tabularFigures()],
-                  ),
-                ),
-              ],
-            ),
-            SizedBox(height: theme.spacing.sm + 2),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(999),
-              child: LinearProgressIndicator(
-                value: progress,
-                minHeight: 6,
-                backgroundColor: scheme.surfaceContainerHighest,
-                color: scheme.primary,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _MetricCard extends StatelessWidget {
-  const _MetricCard({
-    required this.label,
-    required this.value,
-    required this.caption,
-    required this.icon,
-    required this.color,
-    required this.foreground,
-    required this.borderRadius,
-    required this.emphasis,
-  });
-  final String label;
-  final String value;
-  final String caption;
-  final IconData icon;
-  final Color color;
-  final Color foreground;
-  final BorderRadius borderRadius;
-  final bool emphasis;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = M3ETheme.of(context);
-    final type = theme.typeScale;
-    final valueSize = emphasis ? 36.0 : 28.0;
-    return Semantics(
-      container: true,
-      label: '$label, $value, $caption',
-      excludeSemantics: true,
-      child: Material(
-        color: color,
-        borderRadius: borderRadius,
-        clipBehavior: Clip.antiAlias,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 132),
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(
-              theme.spacing.lg,
-              theme.spacing.md + 2,
-              theme.spacing.lg,
-              theme.spacing.lg,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Row(
-                  children: [
-                    Container(
-                      width: emphasis ? 40 : 36,
-                      height: emphasis ? 40 : 36,
-                      decoration: BoxDecoration(
-                        color: foreground.withValues(alpha: 0.14),
-                        shape: BoxShape.circle,
-                      ),
-                      child: Icon(
-                        icon,
-                        size: emphasis ? 22 : 20,
-                        color: foreground,
-                      ),
-                    ),
-                    const Spacer(),
-                    Flexible(
-                      child: Text(
-                        label,
-                        textAlign: TextAlign.end,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: type.labelLarge.copyWith(
-                          color: foreground.withValues(alpha: 0.88),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                SizedBox(height: theme.spacing.md),
-                Text(
-                  value,
-                  style: type.headlineLarge.copyWith(
-                    fontSize: valueSize,
-                    height: 1.05,
-                    fontWeight: FontWeight.w600,
-                    letterSpacing: -0.5,
-                    color: foreground,
-                    fontFeatures: const [FontFeature.tabularFigures()],
-                  ),
-                ),
-                SizedBox(height: theme.spacing.xs),
-                Text(
-                  caption,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: type.bodySmall.copyWith(
-                    color: foreground.withValues(alpha: 0.72),
-                    height: 1.3,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _StatusRow extends StatelessWidget {
-  const _StatusRow({
-    required this.label,
-    required this.caption,
     required this.count,
+    required this.caption,
     required this.icon,
     required this.tone,
+  });
+
+  final String label;
+  final int count;
+  final String caption;
+  final IconData icon;
+  final _StatusTone tone;
+}
+
+class _WritebackStatusBadge extends StatelessWidget {
+  const _WritebackStatusBadge({
+    required this.status,
+    required this.count,
     required this.hasCount,
   });
 
-  final String label;
-  final String caption;
+  final _WritebackStatus status;
   final String count;
-  final IconData icon;
-  final _StatusTone tone;
   final bool hasCount;
 
   @override
   Widget build(BuildContext context) {
     final theme = M3ETheme.of(context);
     final scheme = theme.colorScheme;
-    final (Color accent, Color countColor) = switch ((tone, hasCount)) {
-      (_StatusTone.error, true) => (scheme.error, scheme.error),
-      (_StatusTone.active, true) => (scheme.primary, scheme.onSurface),
-      (_StatusTone.neutral, true) => (
-        scheme.onSurfaceVariant,
-        scheme.onSurface,
-      ),
-      (_, false) => (
-        scheme.onSurfaceVariant.withValues(alpha: 0.72),
-        scheme.onSurfaceVariant,
-      ),
+    final Color accent = switch ((status.tone, hasCount)) {
+      (_StatusTone.error, true) => scheme.error,
+      (_StatusTone.active, true) => scheme.primary,
+      (_, false) => scheme.onSurfaceVariant,
+      _ => scheme.onSurfaceVariant,
     };
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      child: Row(
-        children: [
-          Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              color: accent.withValues(alpha: 0.12),
-              shape: BoxShape.circle,
-            ),
-            child: Icon(icon, color: accent, size: 22),
+    return Tooltip(
+      message: status.caption,
+      child: Semantics(
+        container: true,
+        label: '${status.label}: $count. ${status.caption}',
+        excludeSemantics: true,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: accent.withValues(alpha: 0.1),
+            borderRadius: BorderRadius.circular(12),
           ),
-          SizedBox(width: theme.spacing.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+          child: Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: theme.spacing.sm,
+              vertical: theme.spacing.xs,
+            ),
+            child: Wrap(
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: theme.spacing.xs,
+              runSpacing: 2,
               children: [
+                Icon(status.icon, size: 18, color: accent),
                 Text(
-                  label,
-                  style: theme.typeScale.titleMedium.copyWith(
-                    color: scheme.onSurface,
-                  ),
+                  status.label,
+                  softWrap: true,
+                  style: theme.typeScale.labelMedium.copyWith(color: accent),
                 ),
-                SizedBox(height: theme.spacing.xs),
                 Text(
-                  caption,
-                  style: theme.typeScale.bodyMedium.copyWith(
-                    color: scheme.onSurfaceVariant,
+                  count,
+                  style: theme.typeScale.labelLarge.copyWith(
+                    color: accent,
+                    fontWeight: FontWeight.w600,
+                    fontFeatures: const [FontFeature.tabularFigures()],
                   ),
                 ),
               ],
             ),
           ),
-          SizedBox(width: theme.spacing.sm),
-          Text(
-            count,
-            style: theme.typeScale.titleLarge.copyWith(
-              color: countColor,
-              fontWeight: FontWeight.w600,
-              fontFeatures: const [FontFeature.tabularFigures()],
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }

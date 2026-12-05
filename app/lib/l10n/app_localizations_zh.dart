@@ -760,7 +760,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get homeStatAuthors => '作者';
 
   @override
-  String get homeStatFinishedComics => '读完';
+  String get homeActivityStatsTitle => '阅读统计';
+
+  @override
+  String get homeStatFinishedComics => '读完漫画';
 
   @override
   String homeFinishedComicCount(int count) {
@@ -3120,17 +3123,30 @@ class AppLocalizationsZh extends AppLocalizations {
   String get mediaTitle => '媒体';
 
   @override
-  String get mediaSubtitle => '查看资源状态与存储、元数据写入、Unclassified resource 与回收站概况。';
+  String get mediaSubtitle => '查看存储空间与维护状态。';
 
   @override
-  String get mediaAnalysisSection => '资源状态与存储';
+  String get mediaCountHelp => '统计口径';
 
   @override
-  String get mediaCatalogEntryCount => 'Catalog entry count';
+  String get mediaCountExplainer =>
+      '馆藏条目为可见的漫画或图集；资源按唯一身份去重。文件数不展开压缩包，图像页数包含资源中的图像页。统计不含漫画回收站，并遵循健康模式。资源大小仅合计已知值，未知大小不按零计算，也不代表精确磁盘占用。';
+
+  @override
+  String get mediaCheckHelp => '关于资源检查';
+
+  @override
+  String get mediaAnalysisRefreshFailed => '资源概况更新失败，当前显示上次获取的统计。';
+
+  @override
+  String get mediaAnalysisSection => '资源概览';
+
+  @override
+  String get mediaCatalogEntryCount => '馆藏条目';
 
   @override
   String get mediaObservationExplainer =>
-      '此处为 Media observation（显式 Check 的探测缓存）。Library resource snapshot 由 Library sync 写入，同步成功不等于已完成 Media 检查。';
+      '只有点击“检查”才会更新资源检查结果。漫画库同步不会刷新此结果；检查只记录资源状态，不会修改馆藏或删除文件。';
 
   @override
   String get mediaUnclassifiedSection => 'Unclassified resource';
@@ -3167,16 +3183,57 @@ class AppLocalizationsZh extends AppLocalizations {
   String get mediaImagePageCount => '图像页';
 
   @override
-  String get mediaResourceTotalSize => '资源总大小';
+  String get mediaResourceTotalSize => '已知资源总大小';
+
+  @override
+  String get mediaStorageUnavailable => '卷容量未获取';
+
+  @override
+  String get mediaStorageUnavailableCaption => '无法读取以下库所在卷的容量，已有资源统计仍可查看。';
+
+  @override
+  String get mediaStorageCapacityUnavailable => '卷容量暂不可用，已有资源统计仍可查看。';
+
+  @override
+  String get mediaStorageRetry => '重试读取卷容量';
+
+  @override
+  String get mediaStorageRemoteLibraries => '远程库';
+
+  @override
+  String get mediaStorageRemoteCaption => '仅显示资源统计，不包含远程磁盘容量。';
+
+  @override
+  String get mediaStorageLibrarySizes => '各库资源已知大小';
+
+  @override
+  String mediaStorageTotal(String size) {
+    return '总容量 $size';
+  }
+
+  @override
+  String mediaStorageUsed(String size) {
+    return '已用 $size';
+  }
+
+  @override
+  String mediaStorageAvailable(String size) {
+    return '可用 $size';
+  }
+
+  @override
+  String mediaStorageKnownSize(String size) {
+    return '已知 $size';
+  }
 
   @override
   String get mediaStorageSection => '存储空间';
 
   @override
-  String get mediaStorageCaption => '各库资源已知大小相对卷容量；非精确磁盘占用。';
+  String get mediaStorageCaption => '资源大小按已知值统计，并非精确磁盘占用；卷空间来自系统容量查询。';
 
   @override
-  String get mediaStorageEmpty => '暂无本地库可展示卷容量。';
+  String get mediaStorageEmpty => '暂无媒体库可展示存储信息。';
 
   @override
   String mediaStorageVolumeSummary(String used, String total) {
@@ -3217,14 +3274,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get mediaLastCheckedNever => '尚未检查';
 
   @override
-  String get mediaObservationCached =>
-      '缓存的 Media observation — 非实时扫描，也非 Library resource snapshot';
+  String get mediaObservationCached => '显示上次检查结果，非实时扫描。';
 
   @override
   String get mediaCheckAction => '检查';
 
   @override
-  String get mediaReconciliationSection => '对账';
+  String get mediaReconciliationSection => '资源检查';
 
   @override
   String get mediaFindingUnchecked => '未检查';
@@ -3233,7 +3289,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get mediaFindingMissing => '资源缺失';
 
   @override
-  String get mediaFindingChanged => '观测已变';
+  String get mediaFindingChanged => '资源有变化';
 
   @override
   String get mediaFindingInaccessible => '不可访问';
@@ -3299,7 +3355,53 @@ class AppLocalizationsZh extends AppLocalizations {
   String get mediaNotEnabledCaption => '所属库尚未开启自动写入的资源';
 
   @override
-  String get mediaWritingOverview => '自动写入概况';
+  String get mediaWritingOverview => '原文件元数据写入';
+
+  @override
+  String get mediaWritingIntro => '这里汇总自动写入状态，不会实时逐字段比较原文件内容。';
+
+  @override
+  String get mediaWritingScopeDescription => '下方列出可参与自动写入的本地库。';
+
+  @override
+  String get mediaWritingCompletedPercentLabel => '可写入资源已完成';
+
+  @override
+  String mediaWritingCompletedOf(String completed, String writable) {
+    return '$completed / $writable';
+  }
+
+  @override
+  String mediaWritingRemaining(String count) {
+    return '还有 $count 个资源待完成';
+  }
+
+  @override
+  String get mediaWritingNoWritableResources => '当前没有可写入资源';
+
+  @override
+  String get mediaWritingNoLocalLibraries => '当前没有本地库可汇总写入状态。';
+
+  @override
+  String get mediaWritingNoResources => '当前本地库中没有需要写入的资源。';
+
+  @override
+  String get mediaWritingAllDisabled => '所有本地库都未开启自动写入。';
+
+  @override
+  String get mediaWritingAllUnsupported => '已开启写入的资源都不支持自动写入。';
+
+  @override
+  String get mediaWritingProcessing => '处理中';
+
+  @override
+  String get mediaWritingProcessingCaption => '等待或正在写入';
+
+  @override
+  String get mediaWritingNeedsAttention => '需要关注';
+
+  @override
+  String get mediaWritingCompletedCaption => '最近一次自动写入已成功';
 
   @override
   String mediaEnabledScope(int enabled, int total) {
@@ -3319,13 +3421,14 @@ class AppLocalizationsZh extends AppLocalizations {
   String get mediaUnsupportedCaption => '当前版本无法写入的资源';
 
   @override
-  String get mediaLibrarySettings => '各库写入设置';
+  String get mediaLibrarySettings => '选择本地库';
 
   @override
-  String get mediaAutomaticInfo => '默认关闭。开启后也会将已有元数据写入原始资源；写入与失败重试在应用运行期间自动进行。';
+  String get mediaAutomaticInfo =>
+      '自动写入默认关闭；开启后，应用内元数据会写入本地漫画原文件。任务和失败重试在应用运行期间自动执行。';
 
   @override
-  String get mediaNoLocalLibraries => '添加本地库后，可开启文件元数据自动写入。';
+  String get mediaNoLocalLibraries => '添加本地库后，可在这里启用自动写入。';
 
   @override
   String get mediaRefreshFailed => '概况更新失败，当前显示上次获取的统计。';

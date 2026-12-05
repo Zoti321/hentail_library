@@ -350,7 +350,8 @@
   "homeStatSeries": "系列",
   "homeStatTags": "标签",
   "homeStatAuthors": "作者",
-  "homeStatFinishedComics": "读完",
+  "homeActivityStatsTitle": "阅读统计",
+  "homeStatFinishedComics": "读完漫画",
   "homeFinishedComicCount": "{count, plural, other{{count} 本}}",
   "@homeFinishedComicCount": {
     "placeholders": {
@@ -1630,10 +1631,14 @@
   "authorDetailInvalidProfileUrl": "创作平台链接须为主页资料页地址",
   "authorDetailOpenLinkFailed": "无法打开链接",
   "mediaTitle": "媒体",
-  "mediaSubtitle": "查看资源状态与存储、元数据写入、Unclassified resource 与回收站概况。",
-  "mediaAnalysisSection": "资源状态与存储",
-  "mediaCatalogEntryCount": "Catalog entry count",
-  "mediaObservationExplainer": "此处为 Media observation（显式 Check 的探测缓存）。Library resource snapshot 由 Library sync 写入，同步成功不等于已完成 Media 检查。",
+  "mediaSubtitle": "查看存储空间与维护状态。",
+  "mediaCountHelp": "统计口径",
+  "mediaCountExplainer": "馆藏条目为可见的漫画或图集；资源按唯一身份去重。文件数不展开压缩包，图像页数包含资源中的图像页。统计不含漫画回收站，并遵循健康模式。资源大小仅合计已知值，未知大小不按零计算，也不代表精确磁盘占用。",
+  "mediaCheckHelp": "关于资源检查",
+  "mediaAnalysisRefreshFailed": "资源概况更新失败，当前显示上次获取的统计。",
+  "mediaAnalysisSection": "资源概览",
+  "mediaCatalogEntryCount": "馆藏条目",
+  "mediaObservationExplainer": "只有点击“检查”才会更新资源检查结果。漫画库同步不会刷新此结果；检查只记录资源状态，不会修改馆藏或删除文件。",
   "mediaUnclassifiedSection": "Unclassified resource",
   "mediaUnclassifiedTitle": "未分类资源",
   "mediaUnclassifiedCaption": "库根 {rootCount} · Image set 下 {underSetCount}（不计入 Catalog entry count）",
@@ -1654,10 +1659,25 @@
   "mediaResourceCount": "资源",
   "mediaFileCount": "文件",
   "mediaImagePageCount": "图像页",
-  "mediaResourceTotalSize": "资源总大小",
+  "mediaResourceTotalSize": "已知资源总大小",
+  "mediaStorageUnavailable": "卷容量未获取",
+  "mediaStorageUnavailableCaption": "无法读取以下库所在卷的容量，已有资源统计仍可查看。",
+  "mediaStorageCapacityUnavailable": "卷容量暂不可用，已有资源统计仍可查看。",
+  "mediaStorageRetry": "重试读取卷容量",
+  "mediaStorageRemoteLibraries": "远程库",
+  "mediaStorageRemoteCaption": "仅显示资源统计，不包含远程磁盘容量。",
+  "mediaStorageLibrarySizes": "各库资源已知大小",
+  "mediaStorageTotal": "总容量 {size}",
+  "@mediaStorageTotal": {"placeholders": {"size": {"type": "String"}}},
+  "mediaStorageUsed": "已用 {size}",
+  "@mediaStorageUsed": {"placeholders": {"size": {"type": "String"}}},
+  "mediaStorageAvailable": "可用 {size}",
+  "@mediaStorageAvailable": {"placeholders": {"size": {"type": "String"}}},
+  "mediaStorageKnownSize": "已知 {size}",
+  "@mediaStorageKnownSize": {"placeholders": {"size": {"type": "String"}}},
   "mediaStorageSection": "存储空间",
-  "mediaStorageCaption": "各库资源已知大小相对卷容量；非精确磁盘占用。",
-  "mediaStorageEmpty": "暂无本地库可展示卷容量。",
+  "mediaStorageCaption": "资源大小按已知值统计，并非精确磁盘占用；卷空间来自系统容量查询。",
+  "mediaStorageEmpty": "暂无媒体库可展示存储信息。",
   "mediaStorageVolumeSummary": "{used} / {total}",
   "@mediaStorageVolumeSummary": {
     "placeholders": {
@@ -1730,12 +1750,12 @@
     }
   },
   "mediaLastCheckedNever": "尚未检查",
-  "mediaObservationCached": "缓存的 Media observation — 非实时扫描，也非 Library resource snapshot",
+  "mediaObservationCached": "显示上次检查结果，非实时扫描。",
   "mediaCheckAction": "检查",
-  "mediaReconciliationSection": "对账",
+  "mediaReconciliationSection": "资源检查",
   "mediaFindingUnchecked": "未检查",
   "mediaFindingMissing": "资源缺失",
-  "mediaFindingChanged": "观测已变",
+  "mediaFindingChanged": "资源有变化",
   "mediaFindingInaccessible": "不可访问",
   "mediaChecking": "正在检查…",
   "mediaCheckFailed": "检查失败，请重试。",
@@ -1756,15 +1776,29 @@
   "mediaWrittenCaption": "当前元数据已保存到原始资源",
   "mediaNotEnabled": "未开启自动写入",
   "mediaNotEnabledCaption": "所属库尚未开启自动写入的资源",
-  "mediaWritingOverview": "自动写入概况",
+  "mediaWritingOverview": "原文件元数据写入",
+  "mediaWritingIntro": "这里汇总自动写入状态，不会实时逐字段比较原文件内容。",
+  "mediaWritingScopeDescription": "下方列出可参与自动写入的本地库。",
+  "mediaWritingCompletedPercentLabel": "可写入资源已完成",
+  "mediaWritingCompletedOf": "{completed} / {writable}",
+  "mediaWritingRemaining": "还有 {count} 个资源待完成",
+  "mediaWritingNoWritableResources": "当前没有可写入资源",
+  "mediaWritingNoLocalLibraries": "当前没有本地库可汇总写入状态。",
+  "mediaWritingNoResources": "当前本地库中没有需要写入的资源。",
+  "mediaWritingAllDisabled": "所有本地库都未开启自动写入。",
+  "mediaWritingAllUnsupported": "已开启写入的资源都不支持自动写入。",
+  "mediaWritingProcessing": "处理中",
+  "mediaWritingProcessingCaption": "等待或正在写入",
+  "mediaWritingNeedsAttention": "需要关注",
+  "mediaWritingCompletedCaption": "最近一次自动写入已成功",
   "mediaEnabledScope": "已在 {enabled} / {total} 个本地库开启",
   "mediaPendingCaption": "等待自动写入",
   "mediaProcessingCaption": "正在将元数据写入原始资源",
   "mediaFailedCaption": "应用运行期间会自动重试",
   "mediaUnsupportedCaption": "当前版本无法写入的资源",
-  "mediaLibrarySettings": "各库写入设置",
-  "mediaAutomaticInfo": "默认关闭。开启后也会将已有元数据写入原始资源；写入与失败重试在应用运行期间自动进行。",
-  "mediaNoLocalLibraries": "添加本地库后，可开启文件元数据自动写入。",
+  "mediaLibrarySettings": "选择本地库",
+  "mediaAutomaticInfo": "自动写入默认关闭；开启后，应用内元数据会写入本地漫画原文件。任务和失败重试在应用运行期间自动执行。",
+  "mediaNoLocalLibraries": "添加本地库后，可在这里启用自动写入。",
   "mediaRefreshFailed": "概况更新失败，当前显示上次获取的统计。",
   "@mediaLocalScope": {
     "placeholders": {
@@ -1780,6 +1814,23 @@
       },
       "total": {
         "type": "int"
+      }
+    }
+  },
+  "@mediaWritingCompletedOf": {
+    "placeholders": {
+      "completed": {
+        "type": "String"
+      },
+      "writable": {
+        "type": "String"
+      }
+    }
+  },
+  "@mediaWritingRemaining": {
+    "placeholders": {
+      "count": {
+        "type": "String"
       }
     }
   },

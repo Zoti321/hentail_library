@@ -180,6 +180,12 @@ _Avoid_: physical file information when directories or WebDAV Resources are incl
 **Comic metadata**: Descriptive catalog information about a Comic, including its title, description, publication date, content rating and descriptive facets, together with their field locks. It may originate from Resource parsing or user edits; provenance does not make it Resource information.
 _Avoid_: digital-world metadata, user-only metadata.
 
+**In-app metadata**: The current Comic metadata held in the application catalog. It may include parsed values and later user edits, so it can differ from metadata currently stored in the original Resource until embedding succeeds.
+_Avoid_: user-only metadata, treating a successful past embedding as proof that current Resource values still match.
+
+**Original Resource metadata**: Comic descriptive metadata represented in a Local Resource. Metadata refresh reads supported values into the catalog; Resource metadata embedding writes catalog values back to the Resource. The two representations can differ between those operations.
+_Avoid_: treating it as the Resource's location, format, size or page-count information.
+
 **Scan**: Root traversal and Resource discovery/registration/parsing. User-triggered Scan and Library sync refer to the same operation; domain documentation prefers Library sync.
 _Avoid_: import/index when reconciliation semantics matter.
 

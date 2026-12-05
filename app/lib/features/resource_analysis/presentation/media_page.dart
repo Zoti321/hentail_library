@@ -78,6 +78,43 @@ class _MediaPageState extends ConsumerState<MediaPage>
         ref.watch(ageBrowsingPreferencesProvider).asData?.value.healthyMode !=
         true;
     final overview = ref.watch(_mediaOverviewProvider(showR18));
+    final libraries = ref.watch(librariesProvider);
+    final libraryTiles = libraries.when<List<Widget>>(
+      skipLoadingOnReload: true,
+      data: (state) {
+        final local = state.libraries
+            .where((library) => library.kind == 'local')
+            .toList(growable: false);
+        if (local.isEmpty) {
+          return [
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Text(l10n.mediaNoLocalLibraries),
+            ),
+          ];
+        }
+        return [
+          for (final library in local)
+            WritebackSetting(
+              key: ValueKey(library.libraryId),
+              libraryId: library.libraryId,
+              libraryName: library.name,
+            ),
+        ];
+      },
+      loading: () => [
+        const Padding(
+          padding: EdgeInsets.all(16),
+          child: M3EProgressIndicator.linear(),
+        ),
+      ],
+      error: (error, stack) => [
+        Padding(
+          padding: const EdgeInsets.all(16),
+          child: Text(l10n.shellLoadFailed),
+        ),
+      ],
+    );
     final scheme = theme.colorScheme;
 
     return ColoredBox(
@@ -129,15 +166,30 @@ class _MediaPageState extends ConsumerState<MediaPage>
                     _RefreshFailureBanner(message: l10n.mediaRefreshFailed),
                     SizedBox(height: theme.spacing.md),
                   ],
-                  overview.when(
-                    skipLoadingOnReload: true,
-                    skipError: true,
-                    data: (summary) => MediaDashboard(summary: summary),
-                    loading: () => const _OverviewLoading(),
-                    error: (error, stack) => _OverviewError(onRetry: _refresh),
+                  SettingsSection(
+                    title: Text(l10n.mediaWritingOverview),
+                    bottomInfo: Text(l10n.mediaAutomaticInfo),
+                    margin: EdgeInsets.zero,
+                    tiles: [
+                      overview.when(
+                        skipLoadingOnReload: true,
+                        skipError: true,
+                        data: (summary) => MediaDashboard(summary: summary),
+                        loading: () => const _OverviewLoading(),
+                        error: (error, stack) =>
+                            _OverviewError(onRetry: _refresh),
+                      ),
+                      _LibrarySettingsHeader(
+                        scope: overview.asData?.value == null
+                            ? null
+                            : l10n.mediaEnabledScope(
+                                overview.asData!.value.enabledLibraries,
+                                overview.asData!.value.localLibraries,
+                              ),
+                      ),
+                      ...libraryTiles,
+                    ],
                   ),
-                  SizedBox(height: theme.spacing.xl + theme.spacing.sm),
-                  const _LibraryWritingSettings(),
                   SizedBox(height: theme.spacing.xl + theme.spacing.sm),
                   if (kImageSetLibraryUiEnabled) ...<Widget>[
                     const UnclassifiedMediaSummary(),
@@ -164,60 +216,12 @@ class _OverviewLoading extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = M3ETheme.of(context);
-    final scheme = theme.colorScheme;
     return Semantics(
       container: true,
       liveRegion: true,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (var i = 0; i < 3; i++) ...[
-            if (i > 0) SizedBox(height: theme.spacing.md),
-            _SkeletonBlock(
-              height: 120,
-              radius: i == 0
-                  ? const BorderRadius.only(
-                      topLeft: Radius.circular(28),
-                      topRight: Radius.circular(12),
-                      bottomLeft: Radius.circular(12),
-                      bottomRight: Radius.circular(28),
-                    )
-                  : BorderRadius.circular(16),
-              color: i == 0
-                  ? scheme.primaryContainer.withValues(alpha: 0.45)
-                  : scheme.surfaceContainerHigh,
-            ),
-          ],
-          SizedBox(height: theme.spacing.xl),
-          _SkeletonBlock(
-            height: 168,
-            radius: BorderRadius.circular(kTonalSurfaceRadius),
-            color: scheme.surfaceContainer,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _SkeletonBlock extends StatelessWidget {
-  const _SkeletonBlock({
-    required this.height,
-    required this.radius,
-    required this.color,
-  });
-
-  final double height;
-  final BorderRadius radius;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return ExcludeSemantics(
-      child: Material(
-        color: color,
-        borderRadius: radius,
-        child: SizedBox(height: height, width: double.infinity),
+      child: Padding(
+        padding: EdgeInsets.all(theme.spacing.lg),
+        child: const M3EProgressIndicator.linear(),
       ),
     );
   }
@@ -234,10 +238,7 @@ class _OverviewError extends StatelessWidget {
     return PageEdgeStateBody(
       icon: Symbols.cloud_off,
       title: l10n.shellLoadFailed,
-      action: M3EButton(
-        onPressed: onRetry,
-        label: Text(l10n.commonRetry),
-      ),
+      action: M3EButton(onPressed: onRetry, label: Text(l10n.commonRetry)),
     );
   }
 }
@@ -285,49 +286,37 @@ class _RefreshFailureBanner extends StatelessWidget {
   }
 }
 
-class _LibraryWritingSettings extends ConsumerWidget {
-  const _LibraryWritingSettings();
+class _LibrarySettingsHeader extends StatelessWidget {
+  const _LibrarySettingsHeader({this.scope});
+
+  final String? scope;
+
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final libraries = ref.watch(librariesProvider);
-    return SettingsSection(
-      margin: EdgeInsets.zero,
-      title: Text(l10n.mediaLibrarySettings),
-      bottomInfo: Text(l10n.mediaAutomaticInfo),
-      tiles: libraries.when(
-        skipLoadingOnReload: true,
-        data: (state) {
-          final local = state.libraries
-              .where((library) => library.kind == 'local')
-              .toList();
-          if (local.isEmpty) {
-            return [
-              Padding(
-                padding: const EdgeInsets.all(16),
-                child: Text(l10n.mediaNoLocalLibraries),
-              ),
-            ];
-          }
-          return [
-            for (final library in local)
-              WritebackSetting(
-                key: ValueKey(library.libraryId),
-                libraryId: library.libraryId,
-                libraryName: library.name,
-              ),
-          ];
-        },
-        loading: () => [
-          const Padding(
-            padding: EdgeInsets.all(16),
-            child: M3EProgressIndicator.linear(),
+    final theme = M3ETheme.of(context);
+    final scheme = theme.colorScheme;
+    return Padding(
+      padding: EdgeInsets.symmetric(
+        horizontal: theme.spacing.lg,
+        vertical: theme.spacing.md,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            l10n.mediaLibrarySettings,
+            style: theme.typeScale.titleMedium.copyWith(
+              color: scheme.onSurface,
+              fontWeight: FontWeight.w600,
+            ),
           ),
-        ],
-        error: (error, stack) => [
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Text(l10n.shellLoadFailed),
+          SizedBox(height: theme.spacing.xs),
+          Text(
+            scope ?? l10n.mediaWritingScopeDescription,
+            style: theme.typeScale.bodySmall.copyWith(
+              color: scheme.onSurfaceVariant,
+            ),
           ),
         ],
       ),

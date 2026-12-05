@@ -793,7 +793,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeStatAuthors => 'Authors';
 
   @override
-  String get homeStatFinishedComics => 'Finished';
+  String get homeActivityStatsTitle => 'Reading stats';
+
+  @override
+  String get homeStatFinishedComics => 'Finished comics';
 
   @override
   String homeFinishedComicCount(int count) {
@@ -3275,18 +3278,31 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mediaTitle => 'Media';
 
   @override
-  String get mediaSubtitle =>
-      'Overview of resource status and storage, metadata writing, Unclassified resources, and trash.';
+  String get mediaSubtitle => 'View storage space and maintenance status.';
 
   @override
-  String get mediaAnalysisSection => 'Resource status and storage';
+  String get mediaCountHelp => 'How counts are calculated';
+
+  @override
+  String get mediaCountExplainer =>
+      'Catalog entries are visible Comics or Image sets. Resources are deduplicated by identity. File counts exclude archive contents; image pages include pages within resources. Counts exclude Comic trash and respect Healthy mode. Resource size sums known values only: unknown sizes are not zero, and this is not exact disk usage.';
+
+  @override
+  String get mediaCheckHelp => 'About resource checks';
+
+  @override
+  String get mediaAnalysisRefreshFailed =>
+      'Resource overview could not be refreshed. Previously loaded statistics are shown.';
+
+  @override
+  String get mediaAnalysisSection => 'Resource overview';
 
   @override
   String get mediaCatalogEntryCount => 'Catalog entry count';
 
   @override
   String get mediaObservationExplainer =>
-      'This section shows Media observation (the Check probe cache). A Library resource snapshot is written by Library sync; a successful sync is not a fresh Media check.';
+      'Only Check updates resource observations. Library sync does not refresh these results. Checking records resource status without changing the catalog or deleting files.';
 
   @override
   String get mediaUnclassifiedSection => 'Unclassified resource';
@@ -3323,18 +3339,62 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mediaImagePageCount => 'Image pages';
 
   @override
-  String get mediaResourceTotalSize => 'Resource total size';
+  String get mediaResourceTotalSize => 'Known resource total size';
+
+  @override
+  String get mediaStorageUnavailable => 'Volume capacity unavailable';
+
+  @override
+  String get mediaStorageUnavailableCaption =>
+      'Capacity could not be read for these libraries. Their existing resource statistics are still shown.';
+
+  @override
+  String get mediaStorageCapacityUnavailable =>
+      'Volume capacity is unavailable. Existing resource statistics are still shown.';
+
+  @override
+  String get mediaStorageRetry => 'Retry volume capacity';
+
+  @override
+  String get mediaStorageRemoteLibraries => 'Remote libraries';
+
+  @override
+  String get mediaStorageRemoteCaption =>
+      'Resource statistics only; remote disk capacity is not included.';
+
+  @override
+  String get mediaStorageLibrarySizes => 'Known resource sizes by library';
+
+  @override
+  String mediaStorageTotal(String size) {
+    return 'Total $size';
+  }
+
+  @override
+  String mediaStorageUsed(String size) {
+    return 'Used $size';
+  }
+
+  @override
+  String mediaStorageAvailable(String size) {
+    return 'Available $size';
+  }
+
+  @override
+  String mediaStorageKnownSize(String size) {
+    return 'Known $size';
+  }
 
   @override
   String get mediaStorageSection => 'Storage';
 
   @override
   String get mediaStorageCaption =>
-      'Known catalog resource size relative to volume capacity; not exact disk usage.';
+      'Resource sizes include known values, not exact disk usage. Volume space comes from system capacity queries.';
 
   @override
   String get mediaStorageEmpty =>
-      'No local libraries with volume capacity to show.';
+      'No media libraries to show storage information for.';
 
   @override
   String mediaStorageVolumeSummary(String used, String total) {
@@ -3376,13 +3436,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mediaObservationCached =>
-      'Cached Media observation — not a live scan or Library resource snapshot';
+      'Results from the last check, not a live scan.';
 
   @override
   String get mediaCheckAction => 'Check';
 
   @override
-  String get mediaReconciliationSection => 'Reconciliation';
+  String get mediaReconciliationSection => 'Resource check';
 
   @override
   String get mediaFindingUnchecked => 'Unchecked';
@@ -3391,7 +3451,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mediaFindingMissing => 'Missing resource';
 
   @override
-  String get mediaFindingChanged => 'Observation changed';
+  String get mediaFindingChanged => 'Resource changed';
 
   @override
   String get mediaFindingInaccessible => 'Inaccessible';
@@ -3459,7 +3519,62 @@ class AppLocalizationsEn extends AppLocalizations {
       'Resources in libraries with automatic writing disabled';
 
   @override
-  String get mediaWritingOverview => 'Automatic file writing';
+  String get mediaWritingOverview => 'Write metadata to Comic files';
+
+  @override
+  String get mediaWritingIntro =>
+      'This summarizes automatic writes; it does not compare each field in the source file live.';
+
+  @override
+  String get mediaWritingScopeDescription =>
+      'Choose which local libraries participate below.';
+
+  @override
+  String get mediaWritingCompletedPercentLabel =>
+      'Writable resources completed';
+
+  @override
+  String mediaWritingCompletedOf(String completed, String writable) {
+    return '$completed / $writable';
+  }
+
+  @override
+  String mediaWritingRemaining(String count) {
+    return '$count resources still need completion';
+  }
+
+  @override
+  String get mediaWritingNoWritableResources =>
+      'There are no writable resources right now.';
+
+  @override
+  String get mediaWritingNoLocalLibraries =>
+      'There are no local libraries with writeback activity to summarize.';
+
+  @override
+  String get mediaWritingNoResources =>
+      'There are no resources to write in the local libraries.';
+
+  @override
+  String get mediaWritingAllDisabled =>
+      'Automatic writing is disabled for every local library.';
+
+  @override
+  String get mediaWritingAllUnsupported =>
+      'Resources in enabled libraries do not support automatic writing.';
+
+  @override
+  String get mediaWritingProcessing => 'Processing';
+
+  @override
+  String get mediaWritingProcessingCaption => 'Waiting or currently writing';
+
+  @override
+  String get mediaWritingNeedsAttention => 'Needs attention';
+
+  @override
+  String get mediaWritingCompletedCaption =>
+      'Latest automatic writeback succeeded';
 
   @override
   String mediaEnabledScope(int enabled, int total) {
@@ -3481,15 +3596,15 @@ class AppLocalizationsEn extends AppLocalizations {
       'Resources the current version cannot write to';
 
   @override
-  String get mediaLibrarySettings => 'Write settings by library';
+  String get mediaLibrarySettings => 'Choose local libraries';
 
   @override
   String get mediaAutomaticInfo =>
-      'Off by default. Enabling also writes existing metadata to original resources. Writing and retries run while the app is active.';
+      'Automatic writing is off by default. When enabled, in-app metadata is written to local Comic files. Jobs and retries run while the app is active.';
 
   @override
   String get mediaNoLocalLibraries =>
-      'Add a local library to enable automatic file writing.';
+      'Add a local library to enable automatic writing here.';
 
   @override
   String get mediaRefreshFailed =>

@@ -101,14 +101,15 @@ List<WidgetbookNode> buildMd3eWidgetbookDirectories() {
               ],
             ),
             WidgetbookComponent(
-              name: 'Media metadata',
+              name: 'Media overview',
               useCases: [
-                WidgetbookUseCase(
-                  name: 'Resource writing states',
-                  builder: (_) => const Md3eWidgetbookScope(
-                    child: ResourceMetadataMediaPreview(),
+                for (final state in MediaPreviewState.values)
+                  WidgetbookUseCase(
+                    name: state.name,
+                    builder: (_) => Md3eWidgetbookScope(
+                      child: ResourceMetadataMediaPreview(state: state),
+                    ),
                   ),
-                ),
               ],
             ),
             WidgetbookComponent(
