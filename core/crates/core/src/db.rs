@@ -23,6 +23,11 @@ fn db_conn_slot() -> &'static RwLock<Option<DatabaseConnection>> {
     DB_CONN.get_or_init(|| RwLock::new(None))
 }
 
+/// Initializes the db.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub fn init_db(app_data_dir: &str, db_file_name: &str) -> Result<(), HentaiError> {
     crate::runtime::block_on(init_db_async(app_data_dir, db_file_name))
 }
@@ -48,6 +53,11 @@ pub async fn shutdown_db_async() {
 }
 
 #[tracing::instrument(err, fields(app_data_dir, db_file_name))]
+/// Initializes the database async.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn init_db_async(app_data_dir: &str, db_file_name: &str) -> Result<(), HentaiError> {
     let app_data_dir = app_data_dir.trim();
     let db_file_name = db_file_name.trim();
@@ -91,6 +101,11 @@ pub async fn init_db_async(app_data_dir: &str, db_file_name: &str) -> Result<(),
     Ok(())
 }
 
+/// Performs the config.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub fn db_config() -> Result<DbConfig, HentaiError> {
     let guard = db_config_slot()
         .read()
@@ -102,6 +117,11 @@ pub fn db_config() -> Result<DbConfig, HentaiError> {
     })
 }
 
+/// Performs the requested operation.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub fn connection() -> Result<DatabaseConnection, HentaiError> {
     let guard = db_conn_slot()
         .read()
@@ -114,6 +134,9 @@ pub fn connection() -> Result<DatabaseConnection, HentaiError> {
 }
 
 /// 测试专用：打开任意 SQLite 文件并登记连接。
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn init_db_at_path(db_file_path: impl AsRef<Path>) -> Result<(), HentaiError> {
     let db_file_path = db_file_path.as_ref().to_path_buf();
     let conn = open_connection(&db_file_path)

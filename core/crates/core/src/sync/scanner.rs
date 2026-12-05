@@ -103,6 +103,11 @@ pub struct EnumeratedResource {
     pub size: i64,
 }
 
+/// Performs the roots.
+///
+/// # Errors
+///
+/// Returns an error if validation, remote access, or local persistence fails.
 pub fn scan_roots(
     roots: &[PathBuf],
     ctx: &ScanContext,
@@ -113,6 +118,11 @@ pub fn scan_roots(
     scan_roots_excluding(roots, &[], ctx, handle, force_full_parse, enabled_groups)
 }
 
+/// Performs the roots excluding.
+///
+/// # Errors
+///
+/// Returns an error if validation, remote access, or local persistence fails.
 pub fn scan_roots_excluding(
     roots: &[PathBuf],
     exclude_roots: &[String],
@@ -136,6 +146,11 @@ pub fn scan_roots_excluding(
     )
 }
 
+/// Performs the roots with.
+///
+/// # Errors
+///
+/// Returns an error if validation, remote access, or local persistence fails.
 pub fn scan_roots_with(
     access: &dyn ResourceAccess,
     roots: &[String],
@@ -198,6 +213,11 @@ pub fn scan_roots_with(
     Ok(items)
 }
 
+/// Performs the local resources.
+///
+/// # Errors
+///
+/// Returns an error if validation, remote access, or local persistence fails.
 pub fn enumerate_local_resources(
     roots: &[PathBuf],
     exclude_roots: &[String],
@@ -218,6 +238,11 @@ pub fn enumerate_local_resources(
     )
 }
 
+/// Performs the resources with.
+///
+/// # Errors
+///
+/// Returns an error if validation, remote access, or local persistence fails.
 pub fn enumerate_resources_with(
     access: &dyn ResourceAccess,
     roots: &[String],

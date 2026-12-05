@@ -54,6 +54,11 @@ pub struct ReaderSessionRead {
 }
 
 impl ReaderSessionRead {
+    /// Captures the requested operation.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error if the resource cannot be opened, decoded, or read.
     pub fn capture(comic_id: &str) -> Result<Self, HentaiError> {
         let store = store()
             .lock()
@@ -389,6 +394,9 @@ impl Drop for EphemeralReaderLease<'_> {
 
 /// Flutter / explicit open: acquire a session (create or reuse).
 #[tracing::instrument(err, fields(comic_id, resource_type, path))]
+/// # Errors
+///
+/// Returns an error if the resource cannot be opened, decoded, or read.
 pub fn open_reader(comic_id: &str, path: &str, resource_type: &str) -> Result<(), HentaiError> {
     let identity = capture_open_lifetime(comic_id)?;
     match block_on(crate::comic::is_comic_trashed(comic_id)) {
@@ -401,6 +409,9 @@ pub fn open_reader(comic_id: &str, path: &str, resource_type: &str) -> Result<()
 }
 
 /// Test / injected-access open (`FakeResourceAccess`, etc.).
+/// # Errors
+///
+/// Returns an error if the resource cannot be opened, decoded, or read.
 pub fn open_reader_with(
     access: &dyn ResourceAccess,
     comic_id: &str,
@@ -412,6 +423,9 @@ pub fn open_reader_with(
 }
 
 /// Cold-path helper: acquire → run → release (drops session when ref hits 0).
+/// # Errors
+///
+/// Returns an error if the resource cannot be opened, decoded, or read.
 pub fn with_ephemeral_reader<T>(
     comic_id: &str,
     path: &str,
@@ -428,6 +442,9 @@ pub fn with_ephemeral_reader<T>(
 }
 
 /// Returns `(normalized_path, resource_type)` for an open session.
+/// # Errors
+///
+/// Returns an error if the resource cannot be opened, decoded, or read.
 pub fn session_path_and_type(comic_id: &str) -> Result<(String, String), HentaiError> {
     let store = store()
         .lock()

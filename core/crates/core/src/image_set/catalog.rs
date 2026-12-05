@@ -32,6 +32,9 @@ fn sort_image_set_images(rows: &mut [image_set_images::Model]) {
 }
 
 /// Image sets of one library in natural order by name (legacy `is_root` rows still sort first).
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn list_image_sets(library_id: &str) -> Result<Vec<ImageSetDto>, HentaiError> {
     let db = connection()?;
     let mut rows = image_sets::Entity::find()
@@ -59,6 +62,9 @@ pub async fn list_image_sets(library_id: &str) -> Result<Vec<ImageSetDto>, Henta
 }
 
 /// Image set members in user `sort_order` (ADR-0064).
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn list_image_set_images(
     library_id: &str,
     image_set_id: &str,
@@ -75,6 +81,9 @@ pub async fn list_image_set_images(
 }
 
 /// Unclassified resources of one library, ordered by relative path.
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn list_unclassified_resources(
     library_id: &str,
 ) -> Result<Vec<UnclassifiedResourceDto>, HentaiError> {
@@ -89,6 +98,9 @@ pub async fn list_unclassified_resources(
 }
 
 /// Unclassified counts for one library (Healthy mode N/A — no content rating).
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn summarize_unclassified_resources(
     library_id: &str,
 ) -> Result<UnclassifiedResourceSummaryDto, HentaiError> {

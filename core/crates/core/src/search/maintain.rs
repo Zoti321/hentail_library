@@ -16,6 +16,9 @@ fn join_names(names: &[String]) -> String {
 }
 
 /// Rebuild one comic search document from live catalog tables.
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn refresh_comic_search_doc_by_id(
     db: &impl ConnectionTrait,
     comic_id: &str,
@@ -67,6 +70,9 @@ pub async fn refresh_comic_search_doc_by_id(
 }
 
 /// Rebuild comic search docs (and containing series docs) for many comics.
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn refresh_search_docs_for_comic_ids(
     db: &impl ConnectionTrait,
     comic_ids: &[String],
@@ -79,6 +85,9 @@ pub async fn refresh_search_docs_for_comic_ids(
 }
 
 /// Refresh search docs for every series that contains `comic_id`.
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn refresh_series_search_docs_for_comic(
     db: &impl ConnectionTrait,
     comic_id: &str,
@@ -101,6 +110,9 @@ pub async fn refresh_series_search_docs_for_comic(
 }
 
 /// Upsert one comic search document from a write-set DTO (triggers refresh FTS).
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn upsert_comic_search_doc(
     db: &impl ConnectionTrait,
     comic: &ComicDto,
@@ -139,6 +151,11 @@ pub async fn upsert_comic_search_doc(
     Ok(())
 }
 
+/// Upserts the comic search docs from dtos.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn upsert_comic_search_docs_from_dtos(
     db: &DatabaseTransaction,
     comics: &[ComicDto],
@@ -152,14 +169,19 @@ pub async fn upsert_comic_search_docs_from_dtos(
     Ok(())
 }
 
+/// Deletes the comic search docs.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn delete_comic_search_docs(
     db: &DatabaseTransaction,
     comic_ids: &[String],
 ) -> Result<(), HentaiError> {
+    const BATCH: usize = 500;
     if comic_ids.is_empty() {
         return Ok(());
     }
-    const BATCH: usize = 500;
     for chunk in comic_ids.chunks(BATCH) {
         let placeholders = chunk.iter().map(|_| "?").collect::<Vec<_>>().join(",");
         let values: Vec<Value> = chunk
@@ -178,6 +200,9 @@ pub async fn delete_comic_search_docs(
 }
 
 /// Rebuild one series search document from live junction aggregates.
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn upsert_series_search_doc(
     db: &impl ConnectionTrait,
     series_id: &str,
@@ -242,6 +267,11 @@ pub async fn upsert_series_search_doc(
     Ok(())
 }
 
+/// Upserts the series search docs for library.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn upsert_series_search_docs_for_library(
     db: &DatabaseTransaction,
     library_id: Option<&str>,
@@ -251,9 +281,8 @@ pub async fn upsert_series_search_docs_for_library(
     } else {
         "SELECT series_id FROM series"
     };
-    let values: Vec<Value> = library_id
-        .map(|id| vec![Value::String(Some(Box::new(id.to_string())))])
-        .unwrap_or_default();
+    let values: Vec<Value> =
+        library_id.map_or_default(|id| vec![Value::String(Some(Box::new(id.to_string())))]);
     let rows = db
         .query_all(Statement::from_sql_and_values(
             sea_orm::DatabaseBackend::Sqlite,
@@ -271,6 +300,11 @@ pub async fn upsert_series_search_docs_for_library(
     Ok(())
 }
 
+/// Deletes the series search docs.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn delete_series_search_docs(
     db: &impl ConnectionTrait,
     series_ids: &[String],
@@ -294,6 +328,9 @@ pub async fn delete_series_search_docs(
 }
 
 /// Full rebuild (tests / repair). Clears docs then re-inserts from catalog tables.
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn reindex_all_search_docs(db: &DatabaseTransaction) -> Result<(), HentaiError> {
     db.execute_unprepared("DELETE FROM comic_search_doc")
         .await

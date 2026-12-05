@@ -17,10 +17,16 @@ use crate::resource::{
     is_comic_image_extension, read_source_stat_with, ResourceAccess, ResourceKind,
 };
 use crate::util::natural_sort::compare_filename_natural;
+use sea_orm::QuerySelect;
 
 const MAX_LONG_EDGE: u32 = 512;
 const JPEG_QUALITY: u8 = 85;
 
+/// Performs the needs generation.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn thumbnail_needs_generation(
     db: &DatabaseConnection,
     comic: &ComicDto,
@@ -35,7 +41,6 @@ pub async fn thumbnail_needs_generation(
         return Ok(false);
     };
     // Fingerprint / user-set check only — never load the thumbnail BLOB.
-    use sea_orm::QuerySelect;
     let cached: Option<(bool, Option<i64>, Option<i64>)> =
         ComicThumbnails::find_by_id(comic.comic_id.clone())
             .select_only()
@@ -56,6 +61,9 @@ pub async fn thumbnail_needs_generation(
 }
 
 /// Stores a generated catalog JPEG. On success returns the written bytes (command projection).
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn store_thumbnail_for_comic(
     db: &DatabaseConnection,
     comic: &ComicDto,
@@ -65,6 +73,9 @@ pub async fn store_thumbnail_for_comic(
 }
 
 /// Stores a generated catalog JPEG. On success returns the written bytes (command projection).
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn store_thumbnail_for_comic_with(
     db: &DatabaseConnection,
     access: &dyn ResourceAccess,
@@ -113,6 +124,11 @@ pub async fn store_thumbnail_for_comic_with(
     Ok(Some(jpeg))
 }
 
+/// Generates the thumbnail JPEG.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub fn generate_thumbnail_jpeg(
     path: &Path,
     resource_type: &str,
@@ -124,6 +140,11 @@ pub fn generate_thumbnail_jpeg(
     )
 }
 
+/// Generates the thumbnail JPEG with.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub fn generate_thumbnail_jpeg_with(
     access: &dyn ResourceAccess,
     location: &str,
@@ -136,6 +157,11 @@ pub fn generate_thumbnail_jpeg_with(
     encode_thumbnail_jpeg(&bytes)
 }
 
+/// Encodes the thumbnail JPEG.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub fn encode_thumbnail_jpeg(source_bytes: &[u8]) -> Result<Option<Vec<u8>>, HentaiError> {
     let img = image::load_from_memory(source_bytes)
         .map_err(|e| HentaiError::validation(e.to_string()))?;
@@ -246,8 +272,7 @@ fn load_zip_cover(
         let ext = Path::new(&name)
             .extension()
             .and_then(|e| e.to_str())
-            .map(|e| format!(".{}", e.to_lowercase()))
-            .unwrap_or_default();
+            .map_or_default(|e| format!(".{}", e.to_lowercase()));
         if is_comic_image_extension(&ext) {
             entries.push((name, i));
         }
@@ -293,8 +318,7 @@ fn load_epub_cover(
         let ext = Path::new(&name)
             .extension()
             .and_then(|e| e.to_str())
-            .map(|e| format!(".{}", e.to_lowercase()))
-            .unwrap_or_default();
+            .map_or_default(|e| format!(".{}", e.to_lowercase()));
         if is_comic_image_extension(&ext) {
             images.push((name, i));
         }

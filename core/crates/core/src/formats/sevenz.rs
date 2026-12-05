@@ -13,6 +13,11 @@ pub struct SevenZBackend {
     pub(crate) remote_temp: Option<tempfile::NamedTempFile>,
 }
 
+/// Counts the sevenz images.
+///
+/// # Errors
+///
+/// Returns an error if the resource cannot be opened, decoded, or read.
 pub fn count_sevenz_images(file: &Path) -> Result<Option<i32>, HentaiError> {
     let names = list_sevenz_image_names(file)?;
     if names.is_empty() {
@@ -21,6 +26,11 @@ pub fn count_sevenz_images(file: &Path) -> Result<Option<i32>, HentaiError> {
     Ok(Some(crate::util::usize_to_i32(names.len())))
 }
 
+/// Opens the sevenz backend.
+///
+/// # Errors
+///
+/// Returns an error if the resource cannot be opened, decoded, or read.
 pub fn open_sevenz_backend(file: &Path) -> Result<SevenZBackend, HentaiError> {
     let entry_names = list_sevenz_image_names(file)?;
     if entry_names.is_empty() {
@@ -36,6 +46,11 @@ pub fn open_sevenz_backend(file: &Path) -> Result<SevenZBackend, HentaiError> {
     })
 }
 
+/// Opens the sevenz backend kept.
+///
+/// # Errors
+///
+/// Returns an error if the resource cannot be opened, decoded, or read.
 pub fn open_sevenz_backend_kept(
     file: &Path,
     keep: tempfile::NamedTempFile,
@@ -45,6 +60,11 @@ pub fn open_sevenz_backend_kept(
     Ok(backend)
 }
 
+/// Reads the sevenz page.
+///
+/// # Errors
+///
+/// Returns an error if the resource cannot be opened, decoded, or read.
 pub fn read_sevenz_page(
     backend: &SevenZBackend,
     page_index: usize,

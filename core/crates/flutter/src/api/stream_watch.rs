@@ -3,7 +3,7 @@ use hentai_core::HentaiError;
 use crate::api::init::HentaiErrorDto;
 use crate::frb_generated::{SseEncode, StreamSink};
 
-/// Dart 侧取消 Stream 订阅后，向已关闭的 [StreamSink] 写入会失败；这是正常生命周期，不是错误。
+/// Dart 侧取消 Stream 订阅后，向已关闭的 [`StreamSink`] 写入会失败；这是正常生命周期，不是错误。
 pub const STREAM_CLOSED: &str = "stream closed";
 
 #[flutter_rust_bridge::frb(ignore)]

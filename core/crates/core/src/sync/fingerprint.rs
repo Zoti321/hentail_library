@@ -35,6 +35,9 @@ pub(crate) async fn load_fingerprints(
 }
 
 /// Capture missing/changed fingerprints. False means cancellation; nothing has been written.
+/// # Errors
+///
+/// Returns an error if validation, remote access, or local persistence fails.
 pub async fn prepare_content_fingerprints(
     db: &impl ConnectionTrait,
     library_id: &str,
@@ -277,11 +280,16 @@ mod tests {
         access.insert_file("/book.cbz", b"abc");
         let handle = crate::create_sync_handle();
         let digest = hash_file(&access, "/book.cbz", &handle).unwrap().unwrap();
+        let actual_hex = digest
+            .iter()
+            .fold(String::with_capacity(64), |mut hex, byte| {
+                const DIGITS: &[u8; 16] = b"0123456789abcdef";
+                hex.push(char::from(DIGITS[usize::from(byte >> 4)]));
+                hex.push(char::from(DIGITS[usize::from(byte & 0x0f)]));
+                hex
+            });
         assert_eq!(
-            digest
-                .iter()
-                .map(|byte| format!("{byte:02x}"))
-                .collect::<String>(),
+            actual_hex,
             "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
         );
         crate::cancel_sync(&handle);

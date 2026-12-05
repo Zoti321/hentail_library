@@ -96,10 +96,9 @@ pub fn push_browse_query_predicate(
         parts.push("1=0".to_string());
         return;
     }
-    if or_parts.len() == 1 {
-        parts.push(or_parts.pop().expect("one"));
-    } else {
-        parts.push(format!("({})", or_parts.join(" OR ")));
+    match or_parts.as_slice() {
+        [only] => parts.push(only.clone()),
+        _ => parts.push(format!("({})", or_parts.join(" OR "))),
     }
 }
 

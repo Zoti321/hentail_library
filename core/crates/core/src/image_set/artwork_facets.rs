@@ -32,6 +32,11 @@ pub struct UpdateArtworkFacetsDto {
     pub characters: Option<Vec<String>>,
 }
 
+/// Gets the artwork facets.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn get_artwork_facets(
     library_id: &str,
     artwork_id: &str,
@@ -46,6 +51,11 @@ pub async fn get_artwork_facets(
     })
 }
 
+/// Updates the artwork facets.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn update_artwork_facets(
     library_id: &str,
     artwork_id: &str,
@@ -268,6 +278,9 @@ fn names_from_rows(rows: Vec<sea_orm::QueryResult>) -> Result<Vec<String>, Henta
 }
 
 /// Read-back helper used by tests asserting set cache equals Artwork union.
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn get_image_set_facet_cache(
     image_set_id: &str,
 ) -> Result<ArtworkFacetsDto, HentaiError> {

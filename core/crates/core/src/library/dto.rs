@@ -58,6 +58,11 @@ impl ScanInterval {
     }
 }
 
+/// Parses the scan interval.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub fn parse_scan_interval(raw: &str) -> Result<ScanInterval, HentaiError> {
     match raw.trim().to_ascii_lowercase().as_str() {
         "disabled" => Ok(ScanInterval::Disabled),

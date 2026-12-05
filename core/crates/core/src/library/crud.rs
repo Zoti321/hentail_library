@@ -31,6 +31,11 @@ pub(crate) fn resolve_library_name(explicit: Option<&str>, derived: String) -> S
         .map_or(derived, str::to_string)
 }
 
+/// Lists the libraries.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn list_libraries() -> Result<Vec<LibraryDto>, HentaiError> {
     let db = connection()?;
     let rows = Libraries::find()
@@ -54,6 +59,9 @@ pub(crate) fn next_pinned_sidebar_order(libs: &[LibraryDto]) -> i32 {
 /// Replace every Library's pin group and Library sidebar order.
 ///
 /// [placements] must contain each existing Library exactly once.
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn update_library_sidebar_layout(
     placements: Vec<LibrarySidebarPlacement>,
 ) -> Result<Vec<LibraryDto>, HentaiError> {
@@ -98,6 +106,11 @@ pub async fn update_library_sidebar_layout(
     list_libraries().await
 }
 
+/// Creates the local library.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn create_local_library(
     root_path: &str,
     name: Option<&str>,
@@ -106,6 +119,9 @@ pub async fn create_local_library(
 }
 
 /// Create a Local Image set library. Catalog kind is immutable afterwards.
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn create_image_set_local_library(
     root_path: &str,
     name: Option<&str>,
@@ -208,6 +224,11 @@ fn existing_local_or_conflict(
     Ok(dto)
 }
 
+/// Creates the remote library.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn create_remote_library(
     root_url: &str,
     username: &str,
@@ -281,6 +302,11 @@ pub async fn create_remote_library(
     Ok(dto)
 }
 
+/// Updates the remote library.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn update_remote_library(
     library_id: &str,
     root_url: &str,
@@ -357,6 +383,11 @@ fn normalize_webdav_comparable(root: &str) -> String {
     root.trim().trim_end_matches('/').to_ascii_lowercase()
 }
 
+/// Deletes the library.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn delete_library(library_id: &str) -> Result<(), HentaiError> {
     let id = library_id.trim();
     if id.is_empty() {
@@ -395,6 +426,11 @@ async fn delete_library_locked(id: &str) -> Result<(), HentaiError> {
     Ok(())
 }
 
+/// Updates the library resource format categories.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn update_library_resource_format_categories(
     library_id: &str,
     groups: Vec<ResourceFormatCategory>,
@@ -424,6 +460,11 @@ pub async fn update_library_resource_format_categories(
     Ok(model_to_dto(updated))
 }
 
+/// Updates the library settings.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn update_library_settings(
     library_id: &str,
     name: &str,
@@ -471,6 +512,9 @@ pub async fn update_library_settings(
 }
 
 /// Used when migrating legacy app-level `autoScan: true` onto every Library.
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn set_all_libraries_scan_on_startup(enabled: bool) -> Result<(), HentaiError> {
     let db = connection()?;
     let flag = i32::from(enabled);
@@ -485,6 +529,11 @@ pub async fn set_all_libraries_scan_on_startup(enabled: bool) -> Result<(), Hent
     Ok(())
 }
 
+/// Finds the library by ID.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn find_library_by_id(library_id: &str) -> Result<Option<LibraryDto>, HentaiError> {
     let db = connection()?;
     let row = Libraries::find_by_id(library_id.to_string())
@@ -495,6 +544,9 @@ pub async fn find_library_by_id(library_id: &str) -> Result<Option<LibraryDto>, 
 }
 
 /// Normalize browse/search scope: only an explicit non-empty library id is in scope.
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn resolve_browse_library_id(
     filter_library_id: Option<String>,
 ) -> Result<Option<String>, HentaiError> {

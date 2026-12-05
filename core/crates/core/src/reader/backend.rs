@@ -49,10 +49,20 @@ pub struct EpubBackend {
 }
 
 #[tracing::instrument(err, fields(resource_type, path))]
+/// Opens the backend.
+///
+/// # Errors
+///
+/// Returns an error if the resource cannot be opened, decoded, or read.
 pub fn open_backend(path: &str, resource_type: &str) -> Result<OpenedReaderBackend, HentaiError> {
     open_backend_with(local_access(), path, resource_type)
 }
 
+/// Opens the backend with.
+///
+/// # Errors
+///
+/// Returns an error if the resource cannot be opened, decoded, or read.
 pub fn open_backend_with(
     access: &dyn ResourceAccess,
     path: &str,
@@ -190,8 +200,7 @@ fn open_zip(access: &dyn ResourceAccess, location: &str) -> Result<ZipBackend, H
         let ext = Path::new(&name)
             .extension()
             .and_then(|e| e.to_str())
-            .map(|e| format!(".{}", e.to_lowercase()))
-            .unwrap_or_default();
+            .map_or_default(|e| format!(".{}", e.to_lowercase()));
         if is_comic_image_extension(&ext) {
             entries.push((i, name));
         }
@@ -314,8 +323,7 @@ fn collect_epub_image_indices(archive: &mut StreamArchive) -> Result<Vec<usize>,
         let ext = Path::new(&name)
             .extension()
             .and_then(|e| e.to_str())
-            .map(|e| format!(".{}", e.to_lowercase()))
-            .unwrap_or_default();
+            .map_or_default(|e| format!(".{}", e.to_lowercase()));
         if is_comic_image_extension(&ext) {
             name_to_index.insert(name.clone(), i);
             all_images.push((i, name));
@@ -342,6 +350,11 @@ fn collect_epub_image_indices(archive: &mut StreamArchive) -> Result<Vec<usize>,
     Ok(all_images.into_iter().map(|(i, _)| i).collect())
 }
 
+/// Reads the zip page.
+///
+/// # Errors
+///
+/// Returns an error if the resource cannot be opened, decoded, or read.
 pub fn read_zip_page(backend: &ZipBackend, page_index: usize) -> Result<Vec<u8>, HentaiError> {
     let idx = *backend.entry_indices.get(page_index).ok_or_else(|| {
         HentaiError::reader_invalid_content(format!(
@@ -363,6 +376,11 @@ pub fn read_zip_page(backend: &ZipBackend, page_index: usize) -> Result<Vec<u8>,
     Ok(buf)
 }
 
+/// Reads the EPUB page.
+///
+/// # Errors
+///
+/// Returns an error if the resource cannot be opened, decoded, or read.
 pub fn read_epub_page(backend: &EpubBackend, page_index: usize) -> Result<Vec<u8>, HentaiError> {
     let idx = *backend.image_entries.get(page_index).ok_or_else(|| {
         HentaiError::reader_invalid_content(format!(

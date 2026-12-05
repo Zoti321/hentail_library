@@ -24,6 +24,9 @@ pub struct ImageSetReaderSessionDto {
 }
 
 /// Opens an Image set Read session as Artwork order × page order (skip trash).
+/// # Errors
+///
+/// Returns an error if the resource cannot be opened, decoded, or read.
 pub async fn open_image_set_reader(
     library_id: &str,
     image_set_id: &str,
@@ -53,6 +56,9 @@ pub async fn open_image_set_reader(
 }
 
 /// Opens a Read session constructed from one Artwork's visible pages.
+/// # Errors
+///
+/// Returns an error if the resource cannot be opened, decoded, or read.
 pub async fn open_artwork_reader(
     library_id: &str,
     artwork_id: &str,
@@ -83,6 +89,9 @@ pub async fn open_artwork_reader(
 }
 
 /// Raw bytes of one Image set page, resolved from its catalog carrier under the Library root.
+/// # Errors
+///
+/// Returns an error if the resource cannot be opened, decoded, or read.
 pub async fn load_image_set_page_bytes(
     library_id: &str,
     image: &ImageSetImageDto,

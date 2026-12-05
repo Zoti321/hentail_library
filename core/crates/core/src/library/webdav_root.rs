@@ -10,6 +10,9 @@ use crate::error::HentaiError;
 /// - Lowercases host
 /// - Strips default ports, credentials in URL, fragment, and trailing slash (except `/`)
 /// - Rejects non-http(s) schemes and `http` unless `allow_http`
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub fn normalize_webdav_root(raw: &str, allow_http: bool) -> Result<String, HentaiError> {
     let trimmed = raw.trim();
     if trimmed.is_empty() {

@@ -74,6 +74,9 @@ impl MetadataWriteIntent {
     }
 
     /// Merge the extension object without removing fields introduced by another version.
+    /// # Errors
+    ///
+    /// Returns an error if validation fails or the required database operation cannot be completed.
     pub fn extension_json(&self, existing: Option<&str>) -> Result<String, HentaiError> {
         let mut extension: Extension = match existing {
             Some(raw) => serde_json::from_str(raw)

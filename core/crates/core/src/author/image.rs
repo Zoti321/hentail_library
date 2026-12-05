@@ -25,7 +25,7 @@ const AUTHOR_AVATAR_THUMB_MAX_EDGE: u32 = 512;
 const AUTHOR_BACKGROUND_THUMB_MAX_EDGE: u32 = 1280;
 const AUTHOR_THUMB_JPEG_QUALITY: u8 = 90;
 /// Stored background crop aspect (width / height); Pixiv-like 2:1 keeps vertical content.
-const BACKGROUND_ASPECT: f64 = 2.0;
+const BACKGROUND_ASPECT_NUMERATOR: u64 = 2;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum AuthorImageSlot {
@@ -42,6 +42,11 @@ impl AuthorImageSlot {
         }
     }
 
+    /// Parses an author image slot name.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error if the image slot is unsupported.
     pub fn parse(raw: &str) -> Result<Self, HentaiError> {
         match raw {
             "avatar" => Ok(Self::Avatar),
@@ -54,6 +59,9 @@ impl AuthorImageSlot {
 }
 
 /// Encode and persist a user-uploaded Author image for one slot.
+/// # Errors
+///
+/// Returns an error if image data cannot be read, decoded, or stored.
 pub async fn set_author_image(
     author_id: i64,
     slot: AuthorImageSlot,
@@ -97,6 +105,9 @@ pub async fn set_author_image(
 }
 
 /// Clear one Author image slot (thumbnail row + HD file).
+/// # Errors
+///
+/// Returns an error if image data cannot be read, decoded, or stored.
 pub async fn clear_author_image(author_id: i64, slot: AuthorImageSlot) -> Result<(), HentaiError> {
     with_library_write(|| async move {
         let db = connection()?;
@@ -117,6 +128,9 @@ pub async fn clear_author_image(author_id: i64, slot: AuthorImageSlot) -> Result
 }
 
 /// Resolve which slots have a user-uploaded Author image.
+/// # Errors
+///
+/// Returns an error if image data cannot be read, decoded, or stored.
 pub async fn resolve_author_image(author_id: i64) -> Result<AuthorImageRef, HentaiError> {
     let db = connection()?;
     let rows = AuthorImageThumbnails::find()
@@ -140,6 +154,9 @@ pub async fn resolve_author_image(author_id: i64) -> Result<AuthorImageRef, Hent
 }
 
 /// Load HD bytes for one slot; `None` when unset or HD file missing.
+/// # Errors
+///
+/// Returns an error if image data cannot be read, decoded, or stored.
 pub fn load_author_image(
     author_id: i64,
     slot: AuthorImageSlot,
@@ -152,6 +169,9 @@ pub fn load_author_image(
 }
 
 /// Load thumbnail BLOB for one slot; `None` when unset.
+/// # Errors
+///
+/// Returns an error if image data cannot be read, decoded, or stored.
 pub async fn load_author_image_thumbnail(
     author_id: i64,
     slot: AuthorImageSlot,
@@ -178,8 +198,7 @@ fn prepare_author_image(
 ) -> Result<PreparedAuthorImage, HentaiError> {
     if bytes.len() > AUTHOR_IMAGE_MAX_BYTES {
         return Err(HentaiError::validation(format!(
-            "作者图片不能超过 {} 字节",
-            AUTHOR_IMAGE_MAX_BYTES
+            "作者图片不能超过 {AUTHOR_IMAGE_MAX_BYTES} 字节"
         )));
     }
     let format = ImageReader::new(Cursor::new(bytes))
@@ -235,16 +254,16 @@ fn crop_for_slot(img: &DynamicImage, slot: AuthorImageSlot) -> DynamicImage {
             img.crop_imm(x, y, side, side)
         }
         AuthorImageSlot::Background => {
-            let current = f64::from(w) / f64::from(h);
-            if (current - BACKGROUND_ASPECT).abs() < f64::EPSILON {
+            let target_width = u64::from(h) * BACKGROUND_ASPECT_NUMERATOR;
+            if u64::from(w) == target_width {
                 return img.clone();
             }
-            if current > BACKGROUND_ASPECT {
-                let new_w = ((f64::from(h) * BACKGROUND_ASPECT).round() as u32).clamp(1, w);
+            if u64::from(w) > target_width {
+                let new_w = h.saturating_mul(2).clamp(1, w);
                 let x = (w - new_w) / 2;
                 img.crop_imm(x, 0, new_w, h)
             } else {
-                let new_h = ((f64::from(w) / BACKGROUND_ASPECT).round() as u32).clamp(1, h);
+                let new_h = (w / 2 + w % 2).clamp(1, h);
                 // Top-biased: keep the top of the frame.
                 img.crop_imm(0, 0, w, new_h)
             }
@@ -255,6 +274,9 @@ fn crop_for_slot(img: &DynamicImage, slot: AuthorImageSlot) -> DynamicImage {
 /// Rebuild thumbnail BLOBs from on-disk HD for every Author image row (quality upgrade).
 ///
 /// Skips rows whose HD file is missing. Returns how many thumbnails were rewritten.
+/// # Errors
+///
+/// Returns an error if image data cannot be read, decoded, or stored.
 pub async fn regenerate_author_image_thumbnails() -> Result<u32, HentaiError> {
     with_library_write(|| async move {
         let db = connection()?;

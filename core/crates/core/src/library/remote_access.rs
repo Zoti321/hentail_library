@@ -66,6 +66,9 @@ impl ResolvedAccess {
 }
 
 /// Look up Library for [comic] and build Local or `WebDAV` access.
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub fn resolve_access_for_comic(comic: &ComicDto) -> Result<ResolvedAccess, HentaiError> {
     if comic.library_id.trim().is_empty() {
         return Ok(ResolvedAccess::Local(local_access()));

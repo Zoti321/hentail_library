@@ -61,6 +61,9 @@ pub struct ImageSetIngestReportDto {
 
 /// Opens (or resumes) the ingest session for an Unclassified archive. Library-root archives need an
 /// explicit `target_image_set_id`; under-set archives default to their set.
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn start_image_set_ingest(
     library_id: &str,
     source_relative_path: &str,
@@ -107,6 +110,9 @@ pub async fn start_image_set_ingest(
 }
 
 /// Extracts image members into the target Image set root; idempotent per path+content.
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn run_image_set_ingest(
     library_id: &str,
     session_id: &str,
@@ -128,29 +134,8 @@ pub async fn run_image_set_ingest(
         let archive = resolve_under_root(&lib.root_path, &session.source_relative_path)?;
         let members = list_archive_members(&source.kind, &archive)?;
 
-        let mut lines = Vec::with_capacity(members.len());
-        let mut pending: HashMap<String, PendingImage> = HashMap::new();
-        for member in members {
-            let name = leaf_name(&member).to_string();
-            if !is_comic_image_name(&name) {
-                lines.push(line(&name, "skipped_non_image", None));
-                continue;
-            }
-            let carrier = format!("{}/{}", set.relative_path, name);
-            let dest = resolve_under_root(&lib.root_path, &carrier)?;
-            let id = image_set_image_id(library_id, &carrier, "");
-            pending.insert(
-                member,
-                PendingImage {
-                    line: lines.len(),
-                    name: name.clone(),
-                    carrier,
-                    dest,
-                    id: id.clone(),
-                },
-            );
-            lines.push(line(&name, "", Some(id)));
-        }
+        let (mut lines, mut pending) =
+            plan_ingest_members(library_id, &set.relative_path, &lib.root_path, members)?;
 
         let ids: Vec<String> = pending.values().map(|p| p.id.clone()).collect();
         let (existing, trashed) = owned_state(&txn, &ids).await?;
@@ -226,6 +211,9 @@ pub async fn run_image_set_ingest(
 
 /// Requests cancellation of a running ingest; it takes effect at the next member boundary (ADR-0079 §23).
 /// The session stays `in_progress` and already-extracted files are kept.
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn cancel_image_set_ingest(
     library_id: &str,
     session_id: &str,
@@ -241,6 +229,9 @@ pub async fn cancel_image_set_ingest(
 }
 
 /// Lists a library's ingest sessions in one state (e.g. `in_progress`), most recently updated first.
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn list_image_set_ingest_sessions(
     library_id: &str,
     state: &str,
@@ -257,6 +248,9 @@ pub async fn list_image_set_ingest_sessions(
 }
 
 /// User intent: extraction is finished for this session (full extraction not required).
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn complete_image_set_ingest(
     library_id: &str,
     session_id: &str,
@@ -274,6 +268,9 @@ pub async fn complete_image_set_ingest(
 }
 
 /// Reopens a completed session while the source archive still exists.
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn reopen_image_set_ingest(
     library_id: &str,
     session_id: &str,
@@ -306,6 +303,9 @@ pub async fn reopen_image_set_ingest(
 }
 
 /// Deletes the source archive after completion; requires explicit confirmation and mutation gate.
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn retire_image_set_ingest_source(
     library_id: &str,
     session_id: &str,
@@ -435,6 +435,44 @@ struct PendingImage {
     carrier: String,
     dest: PathBuf,
     id: String,
+}
+
+fn plan_ingest_members(
+    library_id: &str,
+    set_relative_path: &str,
+    library_root: &str,
+    members: Vec<String>,
+) -> Result<
+    (
+        Vec<ImageSetIngestReportLineDto>,
+        HashMap<String, PendingImage>,
+    ),
+    HentaiError,
+> {
+    let mut lines = Vec::with_capacity(members.len());
+    let mut pending = HashMap::new();
+    for member in members {
+        let name = leaf_name(&member).to_string();
+        if !is_comic_image_name(&name) {
+            lines.push(line(&name, "skipped_non_image", None));
+            continue;
+        }
+        let carrier = format!("{set_relative_path}/{name}");
+        let dest = resolve_under_root(library_root, &carrier)?;
+        let id = image_set_image_id(library_id, &carrier, "");
+        pending.insert(
+            member,
+            PendingImage {
+                line: lines.len(),
+                name: name.clone(),
+                carrier,
+                dest,
+                id: id.clone(),
+            },
+        );
+        lines.push(line(&name, "", Some(id)));
+    }
+    Ok((lines, pending))
 }
 
 fn visit_archive_members(

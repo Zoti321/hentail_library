@@ -3,6 +3,7 @@
 mod common;
 
 use std::path::Path;
+use std::io::Write as _;
 
 use hentai_core::{
     comic_id_from_path, create_local_library, create_remote_library, create_sync_handle,
@@ -32,7 +33,6 @@ fn write_cbz(path: &Path) {
     let options =
         zip::write::SimpleFileOptions::default().compression_method(zip::CompressionMethod::Stored);
     zip.start_file("001.jpg", options).expect("start");
-    use std::io::Write as _;
     zip.write_all(b"page").expect("write");
     zip.finish().expect("finish");
 }

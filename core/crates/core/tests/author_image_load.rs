@@ -66,8 +66,8 @@ fn set_resolve_load_clear_author_image_slots_independently() {
         let banner_hd = load_author_image(author_id, AuthorImageSlot::Background)
             .expect("load banner")
             .expect("banner bytes");
-        assert!(!avatar_hd.is_empty());
-        assert!(!banner_hd.is_empty());
+        assert_ne!(avatar_hd, [] as [u8; 0]);
+        assert_ne!(banner_hd, [] as [u8; 0]);
         assert_ne!(avatar_hd, banner_hd);
 
         let avatar_thumb = runtime
@@ -84,8 +84,8 @@ fn set_resolve_load_clear_author_image_slots_independently() {
             ))
             .expect("thumb banner")
             .expect("banner thumb bytes");
-        assert!(!avatar_thumb.is_empty());
-        assert!(!banner_thumb.is_empty());
+        assert_ne!(avatar_thumb, [] as [u8; 0]);
+        assert_ne!(banner_thumb, [] as [u8; 0]);
         assert_ne!(avatar_thumb, banner_thumb);
         assert_ne!(avatar_thumb, avatar_hd);
 

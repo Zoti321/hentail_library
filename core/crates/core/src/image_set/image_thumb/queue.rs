@@ -132,17 +132,14 @@ impl ImageThumbQueue {
         let ready_bytes = {
             let mut inner = self.inner.lock().await;
             inner.in_flight.remove(&key);
-            match outcome {
-                Ok(Some(bytes)) => {
-                    inner.negative_cache.remove(&key.image_set_image_id);
-                    Some(bytes)
-                }
-                Ok(None) | Err(_) => {
-                    inner
-                        .negative_cache
-                        .insert(key.image_set_image_id.clone(), Instant::now());
-                    None
-                }
+            if let Ok(Some(bytes)) = outcome {
+                inner.negative_cache.remove(&key.image_set_image_id);
+                Some(bytes)
+            } else {
+                inner
+                    .negative_cache
+                    .insert(key.image_set_image_id.clone(), Instant::now());
+                None
             }
         };
         if let Some(thumbnail) = ready_bytes {
@@ -248,6 +245,11 @@ fn image_thumb_queue() -> Arc<ImageThumbQueue> {
     Arc::clone(queue)
 }
 
+/// Ensures the image set image thumb.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn ensure_image_set_image_thumb(
     library_id: &str,
     image_set_image_id: &str,
@@ -310,6 +312,11 @@ pub async fn ensure_image_set_image_thumb(
     find_image_set_image_thumb(image_set_image_id).await
 }
 
+/// Enqueues the image set image thumbs low.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn enqueue_image_set_image_thumbs_low(
     jobs: Vec<(String, String)>,
 ) -> Result<(), HentaiError> {
@@ -320,6 +327,11 @@ pub async fn enqueue_image_set_image_thumbs_low(
     Ok(())
 }
 
+/// Watches for changes to image set image thumb events.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn watch_image_set_image_thumb_events(
     mut emit: impl FnMut(ImageSetImageThumbEvent) -> Result<(), HentaiError>,
 ) -> Result<(), HentaiError> {

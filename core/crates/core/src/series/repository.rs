@@ -111,6 +111,11 @@ pub struct SeriesReadingContextDto {
     pub current_index: i32,
 }
 
+/// Counts all series.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn count_all_series() -> Result<i64, HentaiError> {
     let db = connection()?;
     Series::find()
@@ -121,6 +126,11 @@ pub async fn count_all_series() -> Result<i64, HentaiError> {
         .map(crate::util::u64_to_i64)
 }
 
+/// Fetches a page of series.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn fetch_series_page(
     request: PageRequestDto,
     filter: SeriesFilterDto,
@@ -139,6 +149,9 @@ pub async fn fetch_series_page(
 }
 
 /// 库浏览系列列表：不加载成员 items，只返回名称与可见成员数。
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn fetch_series_browse_page(
     request: PageRequestDto,
     filter: SeriesFilterDto,
@@ -162,7 +175,9 @@ pub async fn fetch_series_browse_page(
     // Suggestions are best-effort: never fail an empty browse page on dictionary SQL.
     let suggestions = if page.total_count == 0 {
         if let Some(ref q) = query {
-            if !q.trim().is_empty() {
+            if q.trim().is_empty() {
+                vec![]
+            } else {
                 match crate::search::suggest_series_browse_relaxations(
                     &db,
                     q,
@@ -177,8 +192,6 @@ pub async fn fetch_series_browse_page(
                         vec![]
                     }
                 }
-            } else {
-                vec![]
             }
         } else {
             vec![]
@@ -300,6 +313,11 @@ async fn query_series_ids(
         .collect()
 }
 
+/// Fetches a page of series comics.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn fetch_series_comics_page(
     series_id: &str,
     request: PageRequestDto,
@@ -358,6 +376,11 @@ pub async fn fetch_series_comics_page(
     })
 }
 
+/// Fetches the series comics metadata.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn fetch_series_comics_metadata(
     series_id: &str,
 ) -> Result<SeriesComicsMetadataDto, HentaiError> {
@@ -377,6 +400,11 @@ pub async fn fetch_series_comics_metadata(
     })
 }
 
+/// Finds the series by ID.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn find_series_by_id(series_id: &str) -> Result<Option<SeriesDto>, HentaiError> {
     let db = connection()?;
     let exists = Series::find_by_id(series_id)
@@ -391,6 +419,9 @@ pub async fn find_series_by_id(series_id: &str) -> Result<Option<SeriesDto>, Hen
 }
 
 /// 按 comicId 反查成员归属（`series_items.comic_id` 唯一，故至多一行）；无归属返回 None。
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn find_series_item_by_comic_id(
     comic_id: &str,
 ) -> Result<Option<SeriesItemDto>, HentaiError> {
@@ -412,6 +443,11 @@ pub async fn find_series_item_by_comic_id(
     }))
 }
 
+/// Gets the series reading context by comic ID.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn get_series_reading_context_by_comic_id(
     comic_id: &str,
 ) -> Result<Option<SeriesReadingContextDto>, HentaiError> {
@@ -525,6 +561,9 @@ fn interpolate_reordered_values(members: &[ReorderMember]) -> Vec<f64> {
 /// 语义：写入完整新序的 `sort_order`（锚点 + 夹缝插值，尽量保留已锁成员原值），
 /// 并将本次提交的所有成员一律置为 `sort_order_locked = true`，
 /// 使后续 Library sync 不再按文件名覆盖该顺序。整批在单事务内提交。
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn set_series_items_order(
     series_id: &str,
     ordered_comic_ids: Vec<String>,
@@ -590,6 +629,11 @@ pub async fn set_series_items_order(
     Ok(())
 }
 
+/// Searches the series by keyword.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn search_series_by_keyword(
     keyword: &str,
     library_id: Option<String>,
@@ -623,6 +667,11 @@ pub async fn search_series_by_keyword(
     load_series_by_ids(&db, ids).await
 }
 
+/// Searches the series by tag expression.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn search_series_by_tag_expression(
     must_include: Vec<String>,
     optional_or: Vec<String>,
@@ -678,9 +727,12 @@ async fn count_series_items(db: &DatabaseConnection, series_id: &str) -> Result<
         .map_err(|e| HentaiError::db_query_failed(e.to_string(), None))
 }
 
-/// 系列成员 comicId 完整有序列表（可见 comic，按 sort_order）。
+/// 系列成员 comicId 完整有序列表（可见 comic，按 `sort_order`）。
 ///
-/// 供 Series 页内拖拽 splice 后调用 [set_series_items_order]。
+/// 供 Series 页内拖拽 splice 后调用 [`set_series_items_order`]。
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn list_series_ordered_comic_ids(series_id: &str) -> Result<Vec<String>, HentaiError> {
     let series_id = series_id.trim();
     if series_id.is_empty() {
@@ -1010,6 +1062,11 @@ async fn count_visible_series_members(
     Ok(map)
 }
 
+/// Loads the home series comic order map.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn load_home_series_comic_order_map() -> Result<HashMap<String, f64>, HentaiError> {
     let db = connection()?;
     let rows = SeriesItems::find()
@@ -1026,6 +1083,11 @@ pub async fn load_home_series_comic_order_map() -> Result<HashMap<String, f64>, 
     Ok(map)
 }
 
+/// Watches for changes to home series comic order map.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn watch_home_series_comic_order_map(
     mut emit: impl FnMut(HashMap<String, f64>) -> Result<(), HentaiError>,
 ) -> Result<(), HentaiError> {

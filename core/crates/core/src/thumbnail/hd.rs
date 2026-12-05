@@ -23,6 +23,9 @@ pub struct ThumbnailCoverMeta {
 /// Comic 高清封面：与库缩略图同一页（用户指定页优先，否则默认封面选图规则），按源版本缓存。
 ///
 /// 返回 `None` 表示只用缩略图：无可用封面，或迁移前的用户指定封面没有记录页码。
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub fn load_comic_hd_cover_with(
     cache: &ImageCache,
     access: &dyn ResourceAccess,
@@ -98,6 +101,9 @@ fn with_comic_lock<T>(comic_id: &str, f: impl FnOnce() -> T) -> T {
 }
 
 /// 高清规格：长边 ≤ [`HD_MAX_LONG_EDGE`] 时原样返回源字节，否则 Lanczos3 缩放后重新编码。
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub fn encode_hd_image(source_bytes: &[u8]) -> Result<Vec<u8>, HentaiError> {
     let (width, height) = ImageReader::new(Cursor::new(source_bytes))
         .with_guessed_format()

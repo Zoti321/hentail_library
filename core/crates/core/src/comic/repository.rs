@@ -25,6 +25,11 @@ use super::pagination::paginate;
 use super::visibility::visible_comic_sql;
 use crate::metadata_lock::normalize_tag_expression_tokens;
 
+/// Counts all.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn count_all() -> Result<i64, HentaiError> {
     let db = connection()?;
     let row = db
@@ -42,6 +47,11 @@ pub async fn count_all() -> Result<i64, HentaiError> {
         .map_err(|e| HentaiError::db_query_failed(e.to_string(), None))
 }
 
+/// Fetches a page of comics.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn fetch_comics_page(
     request: PageRequestDto,
     filter: ComicFilterDto,
@@ -60,6 +70,9 @@ pub async fn fetch_comics_page(
 }
 
 /// 库浏览列表：只返回卡面字段，跳过 authors/tags 等关系加载。
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn fetch_comics_browse_page(
     request: PageRequestDto,
     filter: ComicFilterDto,
@@ -83,7 +96,9 @@ pub async fn fetch_comics_browse_page(
     // Suggestions are best-effort: never fail an empty browse page on dictionary SQL.
     let suggestions = if page.total_count == 0 {
         if let Some(ref q) = query {
-            if !q.trim().is_empty() {
+            if q.trim().is_empty() {
+                vec![]
+            } else {
                 match crate::search::suggest_comic_browse_relaxations(
                     &db,
                     q,
@@ -98,8 +113,6 @@ pub async fn fetch_comics_browse_page(
                         vec![]
                     }
                 }
-            } else {
-                vec![]
             }
         } else {
             vec![]
@@ -206,6 +219,11 @@ async fn resolve_library_root_path(
     )))
 }
 
+/// Finds the comic by ID.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn find_comic_by_id(comic_id: &str) -> Result<Option<ComicDto>, HentaiError> {
     let db = connection()?;
     let comics = load_comics_ordered(&db, vec![comic_id.to_string()]).await?;
@@ -232,6 +250,9 @@ pub(crate) async fn find_visible_comic_by_id_in(
 
 /// Load full Comic records for the given ids, preserving request order among found rows.
 /// Missing ids are omitted (callers keep truncated-id title fallbacks).
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn find_comics_by_ids(comic_ids: Vec<String>) -> Result<Vec<ComicDto>, HentaiError> {
     if comic_ids.is_empty() {
         return Ok(vec![]);
@@ -240,6 +261,11 @@ pub async fn find_comics_by_ids(comic_ids: Vec<String>) -> Result<Vec<ComicDto>,
     load_comics_ordered(&db, comic_ids).await
 }
 
+/// Searches by keyword.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn search_by_keyword(
     keyword: &str,
     library_id: Option<String>,
@@ -256,6 +282,11 @@ pub async fn search_by_keyword(
     Ok(page.items)
 }
 
+/// Searches by keyword page.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn search_by_keyword_page(
     keyword: &str,
     request: PageRequestDto,
@@ -425,6 +456,11 @@ async fn query_metadata_expression_comic_ids(
     .await
 }
 
+/// Searches the comic IDs by tag expression.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn search_comic_ids_by_tag_expression(
     must_include: Vec<String>,
     optional_or: Vec<String>,
@@ -441,6 +477,11 @@ pub async fn search_comic_ids_by_tag_expression(
     query_metadata_expression_comic_ids(&db, &terms, None, 0).await
 }
 
+/// Searches by tag expression.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn search_by_tag_expression(
     must_include: Vec<String>,
     optional_or: Vec<String>,
@@ -461,6 +502,11 @@ pub async fn search_by_tag_expression(
     Ok(page.items)
 }
 
+/// Searches by tag expression page.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn search_by_tag_expression_page(
     must_include: Vec<String>,
     optional_or: Vec<String>,
@@ -550,6 +596,11 @@ async fn query_ids_from_stmt(
         .collect()
 }
 
+/// Loads the comics ordered.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn load_comics_ordered(
     db: &impl ConnectionTrait,
     comic_ids: Vec<String>,

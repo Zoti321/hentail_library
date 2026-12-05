@@ -16,7 +16,7 @@ fn snapshot_paths(dir: &Path) -> Vec<std::path::PathBuf> {
     }
     fs::read_dir(&snapshot_dir)
         .expect("read snapshot dir")
-        .filter_map(|entry| entry.ok())
+        .filter_map(std::result::Result::ok)
         .map(|entry| entry.path())
         .filter(|path| path.is_file())
         .collect()

@@ -14,6 +14,11 @@ pub struct RarBackend {
     pub(crate) remote_temp: Option<tempfile::NamedTempFile>,
 }
 
+/// Counts the RAR images.
+///
+/// # Errors
+///
+/// Returns an error if the resource cannot be opened, decoded, or read.
 pub fn count_rar_images(file: &Path) -> Result<Option<i32>, HentaiError> {
     let names = list_rar_image_names(file)?;
     if names.is_empty() {
@@ -22,6 +27,11 @@ pub fn count_rar_images(file: &Path) -> Result<Option<i32>, HentaiError> {
     Ok(Some(crate::util::usize_to_i32(names.len())))
 }
 
+/// Opens the RAR backend.
+///
+/// # Errors
+///
+/// Returns an error if the resource cannot be opened, decoded, or read.
 pub fn open_rar_backend(file: &Path) -> Result<RarBackend, HentaiError> {
     let entry_names = list_rar_image_names(file)?;
     if entry_names.is_empty() {
@@ -37,6 +47,11 @@ pub fn open_rar_backend(file: &Path) -> Result<RarBackend, HentaiError> {
     })
 }
 
+/// Opens the RAR backend kept.
+///
+/// # Errors
+///
+/// Returns an error if the resource cannot be opened, decoded, or read.
 pub fn open_rar_backend_kept(
     file: &Path,
     keep: tempfile::NamedTempFile,
@@ -46,6 +61,11 @@ pub fn open_rar_backend_kept(
     Ok(backend)
 }
 
+/// Reads the RAR cover bytes.
+///
+/// # Errors
+///
+/// Returns an error if the resource cannot be opened, decoded, or read.
 pub fn read_rar_cover_bytes(file: &Path) -> Result<Option<Vec<u8>>, HentaiError> {
     let names = list_rar_image_names(file)?;
     if names.is_empty() {
@@ -61,6 +81,11 @@ pub fn read_rar_cover_bytes(file: &Path) -> Result<Option<Vec<u8>>, HentaiError>
     read_rar_entry(file, chosen).map(Some)
 }
 
+/// Reads the RAR page.
+///
+/// # Errors
+///
+/// Returns an error if the resource cannot be opened, decoded, or read.
 pub fn read_rar_page(backend: &RarBackend, page_index: usize) -> Result<Vec<u8>, HentaiError> {
     let target = backend.entry_names.get(page_index).ok_or_else(|| {
         HentaiError::reader_invalid_content(format!(

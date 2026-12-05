@@ -83,6 +83,9 @@ impl From<CoreImageSetImage> for ImageSetImageDto {
     }
 }
 
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 pub async fn list_image_sets_frb(library_id: String) -> Result<Vec<ImageSetDto>, HentaiErrorDto> {
     core_list_sets(&library_id)
         .await
@@ -90,6 +93,9 @@ pub async fn list_image_sets_frb(library_id: String) -> Result<Vec<ImageSetDto>,
         .map_err(HentaiErrorDto::from)
 }
 
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 pub async fn list_image_set_images_frb(
     library_id: String,
     image_set_id: String,
@@ -146,6 +152,9 @@ impl From<CoreUnclassifiedSummary> for UnclassifiedResourceSummaryDto {
     }
 }
 
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 pub async fn list_unclassified_resources_frb(
     library_id: String,
 ) -> Result<Vec<UnclassifiedResourceDto>, HentaiErrorDto> {
@@ -159,6 +168,9 @@ pub async fn list_unclassified_resources_frb(
         .map_err(HentaiErrorDto::from)
 }
 
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 pub async fn summarize_unclassified_resources_frb(
     library_id: String,
 ) -> Result<UnclassifiedResourceSummaryDto, HentaiErrorDto> {
@@ -299,6 +311,9 @@ impl From<hentai_core::PagedImageSetCatalogDto> for PagedImageSetCatalogDto {
 }
 
 /// One clamped page of the Image set catalog (filter / sort / Author grouping).
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 pub async fn fetch_image_sets_page_frb(
     request: PageRequestDto,
     filter: ImageSetFilterDto,
@@ -312,6 +327,9 @@ pub async fn fetch_image_sets_page_frb(
 }
 
 /// Writes the user name; a written name is auto-locked.
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 pub async fn update_image_set_name_frb(
     image_set_id: String,
     name: String,
@@ -322,6 +340,9 @@ pub async fn update_image_set_name_frb(
 }
 
 /// Sets the name Metadata field lock only; unlocking does not rescan.
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 pub async fn set_image_set_name_locked_frb(
     image_set_id: String,
     locked: bool,
@@ -357,6 +378,9 @@ pub struct UpdateImageSetFacetsDto {
     pub authors: Option<Vec<String>>,
 }
 
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 pub async fn get_image_set_facets_frb(
     image_set_id: String,
 ) -> Result<ImageSetFacetsDto, HentaiErrorDto> {
@@ -366,6 +390,9 @@ pub async fn get_image_set_facets_frb(
         .map_err(HentaiErrorDto::from)
 }
 
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 pub async fn update_image_set_facets_frb(
     image_set_id: String,
     patch: UpdateImageSetFacetsDto,
@@ -407,6 +434,9 @@ impl From<CoreImageSetReaderSession> for ImageSetReaderSessionDto {
 }
 
 /// Opens an Image set Read session in catalog order; `start_index` is 0-based.
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 pub async fn open_image_set_reader_frb(
     library_id: String,
     image_set_id: String,
@@ -424,6 +454,9 @@ pub async fn open_image_set_reader_frb(
 }
 
 /// Raw bytes of one page; `image` is a page from the opened session.
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 pub async fn load_image_set_page_bytes_frb(
     library_id: String,
     image: ImageSetImageDto,
@@ -506,6 +539,9 @@ fn map_cover_event(event: CoreCoverEvent) -> ImageSetCoverEventDto {
 }
 
 /// Catalog cover JPEG (≤512); `None` when missing / still queued (non-critical).
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 pub async fn find_image_set_cover_frb(
     image_set_id: String,
 ) -> Result<Option<ImageSetCoverDto>, HentaiErrorDto> {
@@ -515,6 +551,9 @@ pub async fn find_image_set_cover_frb(
         .map_err(HentaiErrorDto::from)
 }
 
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 pub async fn ensure_image_set_cover_frb(
     library_id: String,
     image_set_id: String,
@@ -526,6 +565,9 @@ pub async fn ensure_image_set_cover_frb(
         .map_err(HentaiErrorDto::from)
 }
 
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 pub async fn watch_image_set_cover_events_frb(
     sink: crate::frb_generated::StreamSink<ImageSetCoverEventDto>,
 ) -> Result<(), HentaiErrorDto> {
@@ -554,6 +596,9 @@ impl From<CoreImageThumb> for ImageSetImageThumbDto {
 }
 
 /// Detail-grid preview JPEG (≤512); `None` when missing / still queued (non-critical).
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 pub async fn find_image_set_image_thumb_frb(
     image_set_image_id: String,
 ) -> Result<Option<ImageSetImageThumbDto>, HentaiErrorDto> {
@@ -563,6 +608,9 @@ pub async fn find_image_set_image_thumb_frb(
         .map_err(HentaiErrorDto::from)
 }
 
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 pub async fn ensure_image_set_image_thumb_frb(
     library_id: String,
     image_set_image_id: String,
@@ -598,6 +646,9 @@ fn map_image_thumb_event(event: CoreImageThumbEvent) -> ImageSetImageThumbEventD
     }
 }
 
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 pub async fn watch_image_set_image_thumb_events_frb(
     sink: crate::frb_generated::StreamSink<ImageSetImageThumbEventDto>,
 ) -> Result<(), HentaiErrorDto> {
@@ -620,6 +671,9 @@ impl From<CoreGates> for ImageSetLibraryGatesDto {
     }
 }
 
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 pub async fn get_image_set_library_gates_frb(
     library_id: String,
 ) -> Result<ImageSetLibraryGatesDto, HentaiErrorDto> {
@@ -629,6 +683,9 @@ pub async fn get_image_set_library_gates_frb(
         .map_err(HentaiErrorDto::from)
 }
 
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 pub async fn set_image_set_resource_mutation_frb(
     library_id: String,
     enabled: bool,
@@ -639,6 +696,9 @@ pub async fn set_image_set_resource_mutation_frb(
 }
 
 /// Copy local image files into a directory Image set (requires resource mutation).
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 pub async fn copy_images_into_image_set_frb(
     library_id: String,
     image_set_id: String,
@@ -651,6 +711,9 @@ pub async fn copy_images_into_image_set_frb(
 }
 
 /// Delete loose Image set image files on disk and catalog rows (requires resource mutation).
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 pub async fn delete_image_set_images_on_disk_frb(
     library_id: String,
     image_set_id: String,

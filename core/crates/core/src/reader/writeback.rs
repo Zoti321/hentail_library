@@ -14,6 +14,9 @@ use super::backend::normalize_reader_location_for_session;
 use super::manager::ReaderSessionRead;
 
 /// Reconcile physical metadata for the source used by a successful reader page-list.
+/// # Errors
+///
+/// Returns an error if the resource cannot be opened, decoded, or read.
 pub async fn writeback_after_open(
     read: &ReaderSessionRead,
     page_count: i32,
@@ -32,6 +35,11 @@ pub async fn writeback_after_open(
     reconcile(&db, resolved.as_dyn(), read, existing, page_count).await
 }
 
+/// Performs with access.
+///
+/// # Errors
+///
+/// Returns an error if the resource cannot be opened, decoded, or read.
 pub async fn writeback_with_access(
     access: &dyn ResourceAccess,
     read: &ReaderSessionRead,

@@ -312,7 +312,7 @@ fn delete_library_clears_only_that_library_comics_and_series() {
                 },
                 filter,
                 ComicGrouping::None,
-                Default::default(),
+                hentai_core::ComicSortOptionDto::default(),
             )
             .await
             .expect("page");
@@ -355,7 +355,7 @@ fn browse_requires_explicit_library_id() {
                 },
                 ComicFilterDto::default(),
                 ComicGrouping::None,
-                Default::default(),
+                hentai_core::ComicSortOptionDto::default(),
             )
             .await
             .expect("empty scope");
@@ -372,7 +372,7 @@ fn browse_requires_explicit_library_id() {
                 },
                 filter_a,
                 ComicGrouping::None,
-                Default::default(),
+                hentai_core::ComicSortOptionDto::default(),
             )
             .await
             .expect("page a");
@@ -390,7 +390,7 @@ fn browse_requires_explicit_library_id() {
                 },
                 filter_b,
                 ComicGrouping::None,
-                Default::default(),
+                hentai_core::ComicSortOptionDto::default(),
             )
             .await
             .expect("page b");

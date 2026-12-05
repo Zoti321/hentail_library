@@ -36,6 +36,11 @@ fn now_ms() -> i64 {
         .map_or(0, |d| crate::util::milliseconds_to_i64(d.as_millis()))
 }
 
+/// Finds the image set cover.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn find_image_set_cover(
     image_set_id: &str,
 ) -> Result<Option<ImageSetCoverDto>, HentaiError> {
@@ -80,6 +85,9 @@ pub async fn image_set_cover_needs_generation(
 }
 
 /// Stores cover JPEG. On success returns written bytes (command projection).
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn store_image_set_cover(
     library_id: &str,
     image_set_id: &str,
@@ -121,6 +129,9 @@ pub async fn store_image_set_cover(
 }
 
 /// Drops the cached cover so the next ensure regenerates (first-image change).
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn invalidate_image_set_cover(image_set_id: &str) -> Result<(), HentaiError> {
     let db = connection()?;
     ImageSetThumbnails::delete_by_id(image_set_id)
@@ -131,6 +142,9 @@ pub async fn invalidate_image_set_cover(image_set_id: &str) -> Result<(), Hentai
 }
 
 /// Image set ids in a library whose cover is missing or stale (projection only).
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn list_image_set_cover_targets(library_id: &str) -> Result<Vec<String>, HentaiError> {
     let sets = super::catalog::list_image_sets(library_id).await?;
     let mut out = Vec::new();

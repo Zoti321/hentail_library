@@ -76,9 +76,11 @@ pub(crate) fn plan_image_set_sync(
     diff(
         obs,
         prior,
-        &desired_sets,
-        &desired_images,
-        &desired_unclassified,
+        &DesiredCatalog {
+            sets: &desired_sets,
+            images: &desired_images,
+            unclassified: &desired_unclassified,
+        },
         &migrated_from,
         &migrated_to,
         migrations,
@@ -309,8 +311,7 @@ fn unclassified_row(
         .unclassified
         .iter()
         .find(|row| row.relative_path == obs.relative_path)
-        .map(|row| row.created_at)
-        .unwrap_or(now_ms);
+        .map_or(now_ms, |row| row.created_at);
     let image_set_id = obs
         .set_relative_path
         .as_ref()
@@ -326,12 +327,16 @@ fn unclassified_row(
     }
 }
 
+struct DesiredCatalog<'a> {
+    sets: &'a [image_sets::Model],
+    images: &'a [image_set_images::Model],
+    unclassified: &'a [unclassified_resources::Model],
+}
+
 fn diff(
     obs: &LibraryObs,
     prior: &PriorCatalog,
-    desired_sets: &[image_sets::Model],
-    desired_images: &[image_set_images::Model],
-    desired_unclassified: &[unclassified_resources::Model],
+    desired: &DesiredCatalog<'_>,
     migrated_from: &HashSet<String>,
     migrated_to: &HashSet<String>,
     migrations: Vec<ImageSetMigration>,
@@ -341,31 +346,22 @@ fn diff(
         .iter()
         .map(|s| (s.image_set_id.as_str(), s))
         .collect();
-    let desired_set_ids: HashSet<&str> = desired_sets
-        .iter()
-        .map(|s| s.image_set_id.as_str())
-        .collect();
+    let desired_set_ids = index_desired_set_ids(desired.sets);
     let prior_images: HashMap<&str, &image_set_images::Model> = prior
         .images
         .iter()
         .map(|i| (i.image_set_image_id.as_str(), i))
         .collect();
-    let desired_image_ids: HashSet<&str> = desired_images
+    let desired_image_ids: HashSet<&str> = desired
+        .images
         .iter()
         .map(|i| i.image_set_image_id.as_str())
         .collect();
-    let prior_unc: HashMap<&str, &unclassified_resources::Model> = prior
-        .unclassified
-        .iter()
-        .map(|u| (u.relative_path.as_str(), u))
-        .collect();
-    let desired_unc: HashMap<&str, &unclassified_resources::Model> = desired_unclassified
-        .iter()
-        .map(|u| (u.relative_path.as_str(), u))
-        .collect();
+    let (prior_unc, desired_unc) = index_unclassified(&prior.unclassified, desired.unclassified);
 
     ImageSetPlan {
-        sets_insert: desired_sets
+        sets_insert: desired
+            .sets
             .iter()
             .filter(|s| {
                 !prior_sets.contains_key(s.image_set_id.as_str())
@@ -373,7 +369,8 @@ fn diff(
             })
             .cloned()
             .collect(),
-        sets_update: desired_sets
+        sets_update: desired
+            .sets
             .iter()
             .filter(|s| {
                 prior_sets
@@ -392,7 +389,8 @@ fn diff(
             .map(|s| s.image_set_id.clone())
             .collect(),
         images_insert: {
-            let mut inserts: Vec<_> = desired_images
+            let mut inserts: Vec<_> = desired
+                .images
                 .iter()
                 .filter(|i| {
                     !prior_images.contains_key(i.image_set_image_id.as_str())
@@ -412,7 +410,8 @@ fn diff(
             })
             .map(|i| i.image_set_image_id.clone())
             .collect(),
-        unclassified_insert: desired_unclassified
+        unclassified_insert: desired
+            .unclassified
             .iter()
             .filter(|u| {
                 prior_unc
@@ -431,7 +430,8 @@ fn diff(
             })
             .map(|u| u.relative_path.clone())
             .collect(),
-        kept_count: desired_images
+        kept_count: desired
+            .images
             .iter()
             .filter(|i| prior_images.contains_key(i.image_set_image_id.as_str()))
             .count(),
@@ -439,6 +439,28 @@ fn diff(
         migrations,
         warnings: obs.warnings.clone(),
     }
+}
+
+fn index_desired_set_ids(sets: &[image_sets::Model]) -> HashSet<&str> {
+    sets.iter().map(|set| set.image_set_id.as_str()).collect()
+}
+
+fn index_unclassified<'a>(
+    prior: &'a [unclassified_resources::Model],
+    desired: &'a [unclassified_resources::Model],
+) -> (
+    HashMap<&'a str, &'a unclassified_resources::Model>,
+    HashMap<&'a str, &'a unclassified_resources::Model>,
+) {
+    let prior = prior
+        .iter()
+        .map(|row| (row.relative_path.as_str(), row))
+        .collect();
+    let desired = desired
+        .iter()
+        .map(|row| (row.relative_path.as_str(), row))
+        .collect();
+    (prior, desired)
 }
 
 fn assign_append_sort_orders(

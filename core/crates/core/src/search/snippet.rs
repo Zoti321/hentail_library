@@ -8,6 +8,9 @@ use crate::error::HentaiError;
 use crate::search::build_fts_match_query;
 
 /// Load best-column snippets for comic ids under the given browse keyword.
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn comic_snippets_for_ids(
     db: &impl ConnectionTrait,
     comic_ids: &[String],
@@ -24,6 +27,11 @@ pub async fn comic_snippets_for_ids(
     .await
 }
 
+/// Performs the snippets for IDs.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn series_snippets_for_ids(
     db: &impl ConnectionTrait,
     series_ids: &[String],

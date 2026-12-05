@@ -64,6 +64,9 @@ struct PurgeTarget {
 }
 
 /// Image set trash: mark deleted; catalog children and on-disk folder stay.
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn trash_image_sets(image_set_ids: Vec<String>) -> Result<(), HentaiError> {
     let ids = dedupe_ids(image_set_ids);
     if ids.is_empty() {
@@ -93,6 +96,9 @@ pub async fn trash_image_sets(image_set_ids: Vec<String>) -> Result<(), HentaiEr
 }
 
 /// Image set restore: clear trash timestamp.
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn restore_image_sets(image_set_ids: Vec<String>) -> Result<(), HentaiError> {
     let ids = dedupe_ids(image_set_ids);
     if ids.is_empty() {
@@ -117,6 +123,9 @@ pub async fn restore_image_sets(image_set_ids: Vec<String>) -> Result<(), Hentai
 }
 
 /// Image set purge: Local deletes the set directory then clears the row; Remote clears only.
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn purge_image_sets(
     image_set_ids: Vec<String>,
 ) -> Result<ImageSetPurgeResultDto, HentaiError> {
@@ -169,6 +178,9 @@ async fn purge_one(db: &DatabaseConnection, target: &PurgeTarget) -> Result<(), 
 }
 
 /// Trashed Image sets across all libraries, newest first.
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn fetch_trashed_image_sets_page(
     request: PageRequestDto,
 ) -> Result<PagedTrashedImageSetResultDto, HentaiError> {
@@ -224,6 +236,11 @@ pub async fn fetch_trashed_image_sets_page(
     })
 }
 
+/// Counts the trashed image sets.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn count_trashed_image_sets() -> Result<TrashedImageSetCountsDto, HentaiError> {
     let db = connection()?;
     let row = db
@@ -252,6 +269,9 @@ pub async fn count_trashed_image_sets() -> Result<TrashedImageSetCountsDto, Hent
 }
 
 /// Read session guard: trashed sets cannot open.
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn is_image_set_trashed(image_set_id: &str) -> Result<bool, HentaiError> {
     let db = connection()?;
     let row = db

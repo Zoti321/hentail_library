@@ -491,29 +491,8 @@ fn unverified_member_move_keeps_destination_state_without_source_order() {
                 .await
                 .expect("apply migration");
 
-            let target = find_series_by_id(&target_series)
-                .await
-                .expect("target lookup")
-                .expect("existing target retained");
-            assert_eq!(target.items.len(), 2);
-            let moved = target
-                .items
-                .iter()
-                .find(|item| item.comic_id == moved_comic)
-                .unwrap();
-            assert!(!moved.sort_order_locked);
-            let kept = target
-                .items
-                .iter()
-                .find(|item| item.comic_id == target_comic)
-                .unwrap();
-            assert!(kept.sort_order_locked);
-            assert_eq!(target.name, "Existing destination");
-            assert_eq!(target.serialization_status, "ended");
-            assert_eq!(target.total_count, Some(7));
-            assert!(
-                target.locks.name && target.locks.serialization_status && target.locks.total_count
-            );
+            assert_moved_series_preserves_destination(&target_series, &target_comic, &moved_comic)
+                .await;
             assert!(find_series_by_id(&source_series)
                 .await
                 .expect("source lookup")
@@ -529,4 +508,32 @@ fn unverified_member_move_keeps_destination_state_without_source_order() {
             assert_eq!(hentai_core::revision::notify_count(), notifications + 1);
         });
     });
+}
+
+async fn assert_moved_series_preserves_destination(
+    target_series_id: &str,
+    target_comic_id: &str,
+    moved_comic_id: &str,
+) {
+    let target = find_series_by_id(target_series_id)
+        .await
+        .expect("target lookup")
+        .expect("existing target retained");
+    assert_eq!(target.items.len(), 2);
+    let moved = target
+        .items
+        .iter()
+        .find(|item| item.comic_id == moved_comic_id)
+        .unwrap();
+    assert!(!moved.sort_order_locked);
+    let kept = target
+        .items
+        .iter()
+        .find(|item| item.comic_id == target_comic_id)
+        .unwrap();
+    assert!(kept.sort_order_locked);
+    assert_eq!(target.name, "Existing destination");
+    assert_eq!(target.serialization_status, "ended");
+    assert_eq!(target.total_count, Some(7));
+    assert!(target.locks.name && target.locks.serialization_status && target.locks.total_count);
 }

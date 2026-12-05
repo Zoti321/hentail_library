@@ -73,6 +73,12 @@ pub(crate) struct LibraryObs {
     pub warnings: Vec<String>,
 }
 
+struct WalkSetOutput<'a> {
+    set: &'a mut SetObs,
+    unclassified: &'a mut Vec<UnclassifiedObs>,
+    warnings: &'a mut Vec<String>,
+}
+
 /// `None` when the sync was cancelled mid-walk; the caller must not write.
 pub(crate) fn observe_library(
     root: &str,
@@ -91,15 +97,18 @@ pub(crate) fn observe_library(
         match entry.kind {
             ResourceKind::Dir => {
                 let mut set = SetObs::new(&entry.name);
+                let mut output = WalkSetOutput {
+                    set: &mut set,
+                    unclassified: &mut obs.unclassified,
+                    warnings: &mut obs.warnings,
+                };
                 walk_set(
                     &entry.location,
                     &entry.name,
                     &entry.name,
                     true,
-                    &mut set,
-                    &mut obs.unclassified,
+                    &mut output,
                     handle,
-                    &mut obs.warnings,
                 );
                 obs.sets.push(set);
             }
@@ -120,16 +129,14 @@ fn walk_set(
     set_relative_path: &str,
     relative_path: &str,
     at_set_root: bool,
-    set: &mut SetObs,
-    unclassified: &mut Vec<UnclassifiedObs>,
+    output: &mut WalkSetOutput<'_>,
     handle: &SyncHandle,
-    warnings: &mut Vec<String>,
 ) {
     let entries = match local_access().list(location) {
         Ok(entries) => entries,
         Err(err) => {
-            set.complete = false;
-            warnings.push(format!(
+            output.set.complete = false;
+            output.warnings.push(format!(
                 "图集目录无法完整枚举，保留已有记录: {relative_path}: {}",
                 err.message
             ));
@@ -147,22 +154,20 @@ fn walk_set(
                 set_relative_path,
                 &child,
                 false,
-                set,
-                unclassified,
+                output,
                 handle,
-                warnings,
             ),
             ResourceKind::File if at_set_root => {
                 let path = Path::new(&entry.location);
                 if is_comic_image_extension(&extension_lower(path)) {
-                    set.loose.push(child);
+                    output.set.loose.push(child);
                 } else if let Some(row) = classify_unclassified(
                     entry,
                     &child,
                     Some(set_relative_path.to_string()),
-                    warnings,
+                    &mut *output.warnings,
                 ) {
-                    unclassified.push(row);
+                    output.unclassified.push(row);
                 }
             }
             ResourceKind::File => {
@@ -170,9 +175,9 @@ fn walk_set(
                     entry,
                     &child,
                     Some(set_relative_path.to_string()),
-                    warnings,
+                    &mut *output.warnings,
                 ) {
-                    unclassified.push(row);
+                    output.unclassified.push(row);
                 }
             }
         }

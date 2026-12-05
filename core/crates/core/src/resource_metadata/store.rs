@@ -20,6 +20,11 @@ pub struct WritebackStatus {
     pub error: Option<String>,
 }
 
+/// Reports whether enabled.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn is_enabled(library_id: &str) -> Result<bool, HentaiError> {
     enabled_in(&connection()?, library_id).await
 }
@@ -36,6 +41,11 @@ async fn enabled_in(db: &impl ConnectionTrait, library_id: &str) -> Result<bool,
         .map_err(|e| map_db_err(&e))
 }
 
+/// Sets the enabled.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn set_enabled(library_id: &str, enabled: bool) -> Result<(), HentaiError> {
     with_library_write(|| async {
         let db = connection()?;
@@ -195,6 +205,11 @@ pub(super) fn decode_fields(raw: &str) -> Result<BTreeSet<ComicMetaField>, Henta
         .collect()
 }
 
+/// Performs for comic.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn status_for_comic(comic_id: &str) -> Result<Option<WritebackStatus>, HentaiError> {
     let db = connection()?;
     let row = db.query_one(Statement::from_sql_and_values(DatabaseBackend::Sqlite,

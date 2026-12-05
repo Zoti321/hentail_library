@@ -81,6 +81,11 @@ fn bind_pdfium_ios() -> Result<Pdfium, HentaiError> {
     }
 }
 
+/// Counts the PDF pages.
+///
+/// # Errors
+///
+/// Returns an error if the resource cannot be opened, decoded, or read.
 pub fn count_pdf_pages(file: &Path) -> Result<Option<i32>, HentaiError> {
     let pdfium = bind_pdfium()?;
     let document = pdfium
@@ -95,6 +100,11 @@ pub fn count_pdf_pages(file: &Path) -> Result<Option<i32>, HentaiError> {
 
 type PdfEmbeddedMeta = (Option<String>, Vec<String>, Option<String>, Option<i64>);
 
+/// Reads the PDF embedded meta.
+///
+/// # Errors
+///
+/// Returns an error if the resource cannot be opened, decoded, or read.
 pub fn read_pdf_embedded_meta(file: &Path) -> Result<PdfEmbeddedMeta, HentaiError> {
     let pdfium = bind_pdfium()?;
     let document = pdfium
@@ -190,6 +200,11 @@ fn days_from_civil(year: i32, month: u32, day: u32) -> Option<u32> {
     Some(era * 146_097 + doe - 719_468)
 }
 
+/// Opens the PDF backend.
+///
+/// # Errors
+///
+/// Returns an error if the resource cannot be opened, decoded, or read.
 pub fn open_pdf_backend(file: &Path) -> Result<PdfBackend, HentaiError> {
     let page_count = count_pdf_pages(file)?.unwrap_or(0);
     if page_count == 0 {
@@ -205,6 +220,11 @@ pub fn open_pdf_backend(file: &Path) -> Result<PdfBackend, HentaiError> {
     })
 }
 
+/// Opens the PDF backend kept.
+///
+/// # Errors
+///
+/// Returns an error if the resource cannot be opened, decoded, or read.
 pub fn open_pdf_backend_kept(
     file: &Path,
     keep: tempfile::NamedTempFile,
@@ -214,6 +234,11 @@ pub fn open_pdf_backend_kept(
     Ok(backend)
 }
 
+/// Reads the PDF page.
+///
+/// # Errors
+///
+/// Returns an error if the resource cannot be opened, decoded, or read.
 pub fn read_pdf_page(backend: &PdfBackend, page_index: usize) -> Result<Vec<u8>, HentaiError> {
     if page_index >= crate::util::i32_to_usize(backend.page_count) {
         return Err(HentaiError::reader_invalid_content(format!(

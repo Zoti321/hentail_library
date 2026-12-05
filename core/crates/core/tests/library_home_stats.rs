@@ -10,6 +10,7 @@ use hentai_core::{
     LibraryHomeStatDto, SyncScanMode,
 };
 use std::fs;
+use std::io::Write as _;
 use tempfile::TempDir;
 
 fn write_cbz(path: &Path, pages: usize) {
@@ -18,7 +19,6 @@ fn write_cbz(path: &Path, pages: usize) {
     let mut zip = zip::ZipWriter::new(file);
     let options =
         zip::write::SimpleFileOptions::default().compression_method(zip::CompressionMethod::Stored);
-    use std::io::Write as _;
     for page in 0..pages {
         zip.start_file(format!("{page:03}.jpg"), options)
             .expect("start");

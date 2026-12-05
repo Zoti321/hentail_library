@@ -59,7 +59,7 @@ fn query_reads_cache_without_resource_access() {
                 let before = query_media_observations(Some(&library.library_id), true)
                     .await
                     .unwrap();
-                assert!(before.is_empty());
+                assert_eq!(before, [] as [hentai_core::MediaObservationDto; 0]);
 
                 let mut fake = FakeResourceAccess::new();
                 let root = library.root_path.replace('\\', "/");

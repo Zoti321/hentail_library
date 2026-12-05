@@ -82,6 +82,11 @@ fn apply_series_lock(active: &mut series::ActiveModel, field: SeriesMetaField, l
     }
 }
 
+/// Updates the series user meta.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn update_series_user_meta(
     series_id: &str,
     meta: UpdateSeriesUserMetaDto,
@@ -131,6 +136,11 @@ pub async fn update_series_user_meta(
     Ok(())
 }
 
+/// Sets the series meta locks.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn set_series_meta_locks(
     series_id: &str,
     locks: SetSeriesMetaLocksDto,
@@ -157,6 +167,9 @@ pub async fn set_series_meta_locks(
 }
 
 /// 写入系列成员排序序号并加锁（Komga numberSort + numberSortLock）。
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn update_series_item_sort_order(
     series_id: &str,
     comic_id: &str,
@@ -192,6 +205,9 @@ pub async fn update_series_item_sort_order(
 }
 
 /// 设置系列成员排序锁；解锁后下次 Library sync rebuild 会按文件名重编号。
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn set_series_item_sort_order_locked(
     series_id: &str,
     comic_id: &str,

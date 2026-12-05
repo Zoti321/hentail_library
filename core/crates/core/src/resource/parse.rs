@@ -67,10 +67,20 @@ fn finalize_parsed_with(
     }))
 }
 
+/// Parses the directory.
+///
+/// # Errors
+///
+/// Returns an error if the resource cannot be accessed, parsed, or verified.
 pub fn parse_directory(dir: &Path) -> Result<Option<ParsedResource>, HentaiError> {
     parse_directory_with(local_access(), &dir.to_string_lossy())
 }
 
+/// Parses the directory with.
+///
+/// # Errors
+///
+/// Returns an error if the resource cannot be accessed, parsed, or verified.
 pub fn parse_directory_with(
     access: &dyn ResourceAccess,
     location: &str,
@@ -138,6 +148,11 @@ pub fn parse_directory_with(
     Ok(parsed)
 }
 
+/// Parses the zip archive.
+///
+/// # Errors
+///
+/// Returns an error if the resource cannot be accessed, parsed, or verified.
 pub fn parse_zip_archive(
     file: &Path,
     resource_type: &str,
@@ -145,6 +160,11 @@ pub fn parse_zip_archive(
     parse_zip_archive_with(local_access(), &file.to_string_lossy(), resource_type)
 }
 
+/// Parses the zip archive with.
+///
+/// # Errors
+///
+/// Returns an error if the resource cannot be accessed, parsed, or verified.
 pub fn parse_zip_archive_with(
     access: &dyn ResourceAccess,
     location: &str,
@@ -181,8 +201,7 @@ pub fn parse_zip_archive_with(
         let ext = Path::new(&name)
             .extension()
             .and_then(|e| e.to_str())
-            .map(|e| format!(".{}", e.to_lowercase()))
-            .unwrap_or_default();
+            .map_or_default(|e| format!(".{}", e.to_lowercase()));
         if is_comic_image_extension(&ext) {
             page_count += 1;
         }
@@ -195,8 +214,7 @@ pub fn parse_zip_archive_with(
     let meta = root_info
         .or(comic_info_xml)
         .as_deref()
-        .map(parse_comic_info_xml)
-        .unwrap_or_default();
+        .map_or_default(parse_comic_info_xml);
     let title = if meta.title.trim().is_empty() {
         basename_without_extension(Path::new(location))
     } else {
@@ -240,11 +258,19 @@ fn extend_authors(authors: &mut Vec<String>, raw: &str) {
     }
 }
 
+/// Parses the file.
+///
+/// # Errors
+///
+/// Returns an error if the resource cannot be accessed, parsed, or verified.
 pub fn parse_file(file: &Path) -> Result<Option<ParsedResource>, HentaiError> {
     parse_file_with(local_access(), &file.to_string_lossy())
 }
 
 /// Parse a Resource using the kind reported by its access adapter.
+/// # Errors
+///
+/// Returns an error if the resource cannot be accessed, parsed, or verified.
 pub fn parse_resource_with(
     access: &dyn ResourceAccess,
     location: &str,
@@ -258,6 +284,11 @@ pub fn parse_resource_with(
     }
 }
 
+/// Parses the file with.
+///
+/// # Errors
+///
+/// Returns an error if the resource cannot be accessed, parsed, or verified.
 pub fn parse_file_with(
     access: &dyn ResourceAccess,
     location: &str,
@@ -339,6 +370,11 @@ fn parse_image_archive_with(
     Ok(parsed)
 }
 
+/// Parses the RAR archive.
+///
+/// # Errors
+///
+/// Returns an error if the resource cannot be accessed, parsed, or verified.
 pub fn parse_rar_archive(
     file: &Path,
     resource_type: &str,
@@ -351,6 +387,11 @@ pub fn parse_rar_archive(
     )
 }
 
+/// Parses the sevenz archive.
+///
+/// # Errors
+///
+/// Returns an error if the resource cannot be accessed, parsed, or verified.
 pub fn parse_sevenz_archive(
     file: &Path,
     resource_type: &str,
@@ -363,6 +404,11 @@ pub fn parse_sevenz_archive(
     )
 }
 
+/// Parses the pdf.
+///
+/// # Errors
+///
+/// Returns an error if the resource cannot be accessed, parsed, or verified.
 pub fn parse_pdf(file: &Path) -> Result<Option<ParsedResource>, HentaiError> {
     parse_pdf_with(local_access(), &file.to_string_lossy())
 }
@@ -409,10 +455,20 @@ fn parse_pdf_with(
     })
 }
 
+/// Parses the epub.
+///
+/// # Errors
+///
+/// Returns an error if the resource cannot be accessed, parsed, or verified.
 pub fn parse_epub(file: &Path) -> Result<Option<ParsedResource>, HentaiError> {
     parse_epub_with(local_access(), &file.to_string_lossy())
 }
 
+/// Parses the EPUB with.
+///
+/// # Errors
+///
+/// Returns an error if the resource cannot be accessed, parsed, or verified.
 pub fn parse_epub_with(
     access: &dyn ResourceAccess,
     location: &str,
@@ -605,8 +661,7 @@ fn count_epub_images<R: std::io::Read + std::io::Seek>(
         let ext = Path::new(&name)
             .extension()
             .and_then(|e| e.to_str())
-            .map(|e| format!(".{}", e.to_lowercase()))
-            .unwrap_or_default();
+            .map_or_default(|e| format!(".{}", e.to_lowercase()));
         if is_comic_image_extension(&ext) {
             count += 1;
         }

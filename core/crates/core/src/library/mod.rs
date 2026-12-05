@@ -31,6 +31,11 @@ use crate::db::{connection, map_db_err};
 use crate::entity::{libraries, prelude::*};
 use crate::error::HentaiError;
 
+/// Records the library sync success.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn record_library_sync_success(library_id: &str) -> Result<(), HentaiError> {
     let db = connection()?;
     record_library_sync_success_in(&db, library_id).await?;
@@ -55,6 +60,11 @@ pub(crate) async fn record_library_sync_success_in(
     Ok(())
 }
 
+/// Records the library sync failure.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn record_library_sync_failure(
     library_id: &str,
     error_message: &str,

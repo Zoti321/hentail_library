@@ -2,6 +2,8 @@
 
 mod queue;
 
+use std::collections::HashMap;
+use std::hash::BuildHasher;
 use std::path::{Component, Path, PathBuf};
 
 use sea_orm::{EntityTrait, QuerySelect, Set};
@@ -36,6 +38,11 @@ fn now_ms() -> i64 {
         .map_or(0, |d| crate::util::milliseconds_to_i64(d.as_millis()))
 }
 
+/// Finds the image set image thumb.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn find_image_set_image_thumb(
     image_set_image_id: &str,
 ) -> Result<Option<ImageSetImageThumbDto>, HentaiError> {
@@ -53,6 +60,9 @@ pub async fn find_image_set_image_thumb(
 }
 
 /// Fingerprint check only — never load the thumbnail BLOB.
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn image_set_image_thumb_needs_generation(
     library_id: &str,
     image: &ImageSetImageDto,
@@ -76,6 +86,9 @@ pub async fn image_set_image_thumb_needs_generation(
 }
 
 /// Stores preview JPEG. On success returns written bytes.
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn store_image_set_image_thumb(
     library_id: &str,
     image: &ImageSetImageDto,
@@ -125,6 +138,9 @@ pub async fn find_image_set_image_by_id(
 }
 
 /// Image ids in a library whose preview thumb is missing or stale (projection only).
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn list_image_set_image_thumb_targets(
     library_id: &str,
 ) -> Result<Vec<String>, HentaiError> {
@@ -177,9 +193,12 @@ fn resolve_carrier_path(root: &str, carrier_relative_path: &str) -> Result<PathB
 }
 
 /// Re-insert preview thumbs under new image ids during Path migration (before old images delete).
-pub async fn rekey_image_set_image_thumbs<C: sea_orm::ConnectionTrait>(
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
+pub async fn rekey_image_set_image_thumbs<C: sea_orm::ConnectionTrait, S: BuildHasher>(
     db: &C,
-    image_id_map: &std::collections::HashMap<String, String>,
+    image_id_map: &HashMap<String, String, S>,
 ) -> Result<(), HentaiError> {
     for (from_id, to_id) in image_id_map {
         if from_id == to_id {
@@ -209,6 +228,11 @@ pub async fn rekey_image_set_image_thumbs<C: sea_orm::ConnectionTrait>(
 }
 
 #[allow(dead_code)]
+/// Invalidates the image set image thumb.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn invalidate_image_set_image_thumb(image_set_image_id: &str) -> Result<(), HentaiError> {
     let db = connection()?;
     ImageSetImageThumbnails::delete_by_id(image_set_image_id)

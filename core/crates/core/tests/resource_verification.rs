@@ -53,16 +53,7 @@ fn persisted_fingerprint_is_projected_and_verification_never_accepts_a_new_basel
                 ResourceVerificationStatus::ContentMatches
             );
 
-            let modified = std::fs::metadata(&path).unwrap().modified().unwrap();
-            let mut bytes = std::fs::read(&path).unwrap();
-            bytes[0] ^= 1;
-            std::fs::write(&path, bytes).unwrap();
-            std::fs::File::options()
-                .write(true)
-                .open(&path)
-                .unwrap()
-                .set_times(std::fs::FileTimes::new().set_modified(modified))
-                .unwrap();
+            edit_file_preserving_modified_time(&path);
             assert_eq!(
                 verify_comic_resource(&id, ResourceVerificationMode::Quick)
                     .await
@@ -118,4 +109,17 @@ fn persisted_fingerprint_is_projected_and_verification_never_accepts_a_new_basel
             );
         });
     });
+}
+
+fn edit_file_preserving_modified_time(path: &std::path::Path) {
+    let modified = std::fs::metadata(path).unwrap().modified().unwrap();
+    let mut bytes = std::fs::read(path).unwrap();
+    bytes[0] ^= 1;
+    std::fs::write(path, bytes).unwrap();
+    std::fs::File::options()
+        .write(true)
+        .open(path)
+        .unwrap()
+        .set_times(std::fs::FileTimes::new().set_modified(modified))
+        .unwrap();
 }

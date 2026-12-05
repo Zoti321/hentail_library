@@ -37,6 +37,11 @@ pub(crate) struct IdDiff {
     pub(crate) kept: HashSet<String>,
 }
 
+/// Builds the scan replace plan with analysis.
+///
+/// # Errors
+///
+/// Returns an error if validation, remote access, or local persistence fails.
 pub async fn build_scan_replace_plan_with_analysis(
     db: &DatabaseConnection,
     scanned: Vec<ScanItem>,
@@ -127,6 +132,11 @@ pub async fn build_scan_replace_plan_with_analysis(
     Ok((plan, analysis))
 }
 
+/// Builds the scan replace plan.
+///
+/// # Errors
+///
+/// Returns an error if validation, remote access, or local persistence fails.
 pub async fn build_scan_replace_plan(
     db: &DatabaseConnection,
     scanned: Vec<ScanItem>,
@@ -430,6 +440,9 @@ async fn needs_thumbnail_generation(
 }
 
 /// Fingerprint index for sync planning — never `SELECT` the thumbnail BLOB.
+/// # Errors
+///
+/// Returns an error if validation, remote access, or local persistence fails.
 pub async fn load_thumbnail_stats(
     db: &DatabaseConnection,
 ) -> Result<HashMap<String, (i64, i64)>, HentaiError> {
@@ -454,6 +467,11 @@ pub async fn load_thumbnail_stats(
     Ok(map)
 }
 
+/// Loads the existing comics map.
+///
+/// # Errors
+///
+/// Returns an error if validation, remote access, or local persistence fails.
 pub async fn load_existing_comics_map(
     db: &DatabaseConnection,
 ) -> Result<HashMap<String, ComicDto>, HentaiError> {
@@ -464,6 +482,11 @@ pub async fn load_existing_comics_map(
         .collect())
 }
 
+/// Loads the saved paths.
+///
+/// # Errors
+///
+/// Returns an error if validation, remote access, or local persistence fails.
 pub async fn load_saved_paths(db: &DatabaseConnection) -> Result<Vec<String>, HentaiError> {
     let rows = Libraries::find()
         .all(db)
@@ -472,6 +495,11 @@ pub async fn load_saved_paths(db: &DatabaseConnection) -> Result<Vec<String>, He
     Ok(rows.into_iter().map(|r| r.root_path).collect())
 }
 
+/// Counts the comic IDs for library.
+///
+/// # Errors
+///
+/// Returns an error if validation, remote access, or local persistence fails.
 pub async fn count_comic_ids_for_library(
     db: &DatabaseConnection,
     library_id: &str,

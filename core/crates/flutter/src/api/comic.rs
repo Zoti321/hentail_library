@@ -45,6 +45,8 @@ pub struct ComicFilterDto {
 }
 
 #[derive(Debug, Clone)]
+// This FFI wire shape mirrors independently persisted metadata lock fields.
+#[allow(clippy::struct_excessive_bools)]
 pub struct ComicMetaLocksDto {
     pub title: bool,
     pub description: bool,
@@ -534,9 +536,9 @@ fn map_scalar_patch(patch: ScalarPatchFrbDto) -> hentai_core::ScalarPatch {
     }
 }
 
-fn map_published_at_patch(patch: PublishedAtPatchFrbDto) -> hentai_core::PublishedAtPatch {
+fn map_published_at_patch(patch: &PublishedAtPatchFrbDto) -> hentai_core::PublishedAtPatch {
     match patch {
-        PublishedAtPatchFrbDto::Replace(value) => hentai_core::PublishedAtPatch::Replace(value),
+        PublishedAtPatchFrbDto::Replace(value) => hentai_core::PublishedAtPatch::Replace(*value),
         PublishedAtPatchFrbDto::Clear => hentai_core::PublishedAtPatch::Clear,
     }
 }
@@ -550,7 +552,7 @@ fn map_bulk_patch(patch: ComicMetadataBulkPatchFrbDto) -> hentai_core::ComicMeta
         characters: patch.characters.map(map_multi_value_patch),
         content_rating: patch.content_rating,
         description: patch.description.map(map_scalar_patch),
-        published_at: patch.published_at.map(map_published_at_patch),
+        published_at: patch.published_at.as_ref().map(map_published_at_patch),
     }
 }
 

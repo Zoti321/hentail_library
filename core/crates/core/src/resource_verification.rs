@@ -79,6 +79,11 @@ pub(crate) async fn load_fingerprints(
     Ok(fingerprints)
 }
 
+/// Verifies the comic resource.
+///
+/// # Errors
+///
+/// Returns an error if the input is invalid or the requested operation cannot be completed.
 pub async fn verify_comic_resource(
     comic_id: &str,
     mode: ResourceVerificationMode,
@@ -228,10 +233,7 @@ mod tests {
         let (modified_ms, size) = read_source_stat_with(access, path, kind).unwrap().unwrap();
         ResourceFingerprint {
             // Independently known SHA-256("abc") for the ordinary-file fixture.
-            digest: if kind != "dir" {
-                "sha256-file-v1:ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
-                    .into()
-            } else {
+            digest: if kind == "dir" {
                 crate::sync::fingerprint::resource_content_digest(
                     access,
                     path,
@@ -240,6 +242,9 @@ mod tests {
                 )
                 .unwrap()
                 .unwrap()
+            } else {
+                "sha256-file-v1:ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+                    .into()
             },
             resource_type: kind.into(),
             modified_ms,

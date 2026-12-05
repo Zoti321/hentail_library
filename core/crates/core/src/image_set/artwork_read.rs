@@ -15,6 +15,9 @@ use super::dto::ImageSetImageDto;
 use super::set_access::require_set;
 
 /// Non-trashed pages of one Artwork in page order.
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn build_artwork_read_pages(
     library_id: &str,
     artwork_id: &str,
@@ -31,6 +34,9 @@ pub async fn build_artwork_read_pages(
 }
 
 /// Whole-set flatten: Artwork `sort_order` × page `sort_order`, skipping trash.
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn build_image_set_read_pages(
     library_id: &str,
     image_set_id: &str,

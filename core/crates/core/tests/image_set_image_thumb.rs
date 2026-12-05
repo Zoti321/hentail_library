@@ -106,7 +106,7 @@ fn store_preview_thumb_for_image() {
             .block_on(store_image_set_image_thumb(&fixture.library_id, image))
             .expect("store")
             .expect("jpeg");
-        assert!(!jpeg.is_empty());
+        assert_ne!(jpeg, [] as [u8; 0]);
         assert_eq!(jpeg[0..2], [0xFF, 0xD8], "JPEG SOI");
 
         let found = fixture
@@ -192,7 +192,7 @@ fn ensure_high_emits_ready_event() {
             ))
             .expect("ensure")
             .expect("thumb");
-        assert!(!ensured.thumbnail.is_empty());
+        assert_ne!(ensured.thumbnail, [] as [u8; 0]);
 
         let ready = rx
             .recv_timeout(Duration::from_secs(5))

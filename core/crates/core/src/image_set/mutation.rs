@@ -19,6 +19,9 @@ use super::ids::image_set_image_id;
 use super::set_access::{load_set_images, require_set};
 
 /// Copies local image files into a directory Image set's first-level folder; appends catalog order.
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn copy_images_into_image_set(
     library_id: &str,
     image_set_id: &str,
@@ -43,8 +46,7 @@ pub async fn copy_images_into_image_set(
             .iter()
             .map(|row| row.sort_order)
             .max()
-            .map(|m| m.saturating_add(1))
-            .unwrap_or(0);
+            .map_or(0, |m| m.saturating_add(1));
         let mut used_names: HashSet<String> = existing.iter().map(|row| row.name.clone()).collect();
         // Also reserve first-level filenames already on disk.
         if let Ok(entries) = std::fs::read_dir(&set_dir) {
@@ -107,6 +109,9 @@ pub async fn copy_images_into_image_set(
 }
 
 /// Deletes loose Image set image files on disk and catalog rows (Artwork pages cascade).
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn delete_image_set_images_on_disk(
     library_id: &str,
     image_set_id: &str,
@@ -280,8 +285,7 @@ fn unique_file_name(original: &str, used: &HashSet<String>) -> String {
     let ext = path
         .extension()
         .and_then(|s| s.to_str())
-        .map(|e| format!(".{e}"))
-        .unwrap_or_default();
+        .map_or_default(|e| format!(".{e}"));
     let mut n = 1u32;
     loop {
         let candidate = format!("{stem}_{n}{ext}");

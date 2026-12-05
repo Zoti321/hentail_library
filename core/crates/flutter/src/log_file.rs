@@ -46,8 +46,7 @@ fn rotate_if_needed(log_path: &Path) -> io::Result<()> {
     }
     let timestamp = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
-        .map(|d| d.as_millis())
-        .unwrap_or(0);
+        .map_or(0, |d| d.as_millis());
     let backup_path = log_path.with_file_name(format!("rust_log_{timestamp}.bak"));
     fs::rename(log_path, backup_path)?;
     Ok(())

@@ -363,6 +363,11 @@ fn prepare_sevenz(
     })
 }
 
+/// Reads the sevenz metadata.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub fn read_sevenz_metadata(source: &Path) -> Result<Option<super::MetadataSnapshot>, HentaiError> {
     let mut reader = sevenz_rust::SevenZReader::open(source, sevenz_rust::Password::empty())
         .map_err(io_error)?;

@@ -13,10 +13,11 @@ pub struct ReadingHistorySectionBounds {
     pub month_start_ms: i64,
 }
 
-/// Compute section day-start boundaries for [now_ms] in the client's local zone.
+/// Compute section day-start boundaries for [`now_ms`] in the client's local zone.
 ///
-/// [client_timezone_offset_minutes] matches Dart `DateTime.timeZoneOffset.inMinutes`
+/// [`client_timezone_offset_minutes`] matches Dart `DateTime.timeZoneOffset.inMinutes`
 /// (east of UTC positive).
+#[must_use]
 pub fn reading_history_section_bounds(
     now_ms: i64,
     client_timezone_offset_minutes: i32,
@@ -26,7 +27,7 @@ pub fn reading_history_section_bounds(
     let today_day = local_ms.div_euclid(MS_PER_DAY);
     let weekday = weekday_mon1(today_day);
     let yesterday_day = today_day - 1;
-    let week_start_day = today_day - i64::from(weekday - 1);
+    let week_start_day = today_day - (weekday - 1);
     let (year, month, _) = civil_from_days(today_day);
     let month_start_day = days_from_civil(year, month, 1);
 
@@ -45,15 +46,15 @@ fn local_day_start_to_utc_ms(local_day_index: i64, offset_ms: i64) -> i64 {
 }
 
 /// Dart `DateTime.weekday`: Monday = 1 … Sunday = 7. Unix day 0 (1970-01-01) is Thursday = 4.
-fn weekday_mon1(unix_day: i64) -> i32 {
-    ((unix_day + 3).rem_euclid(7) + 1) as i32
+fn weekday_mon1(unix_day: i64) -> i64 {
+    (unix_day + 3).rem_euclid(7) + 1
 }
 
 /// Days since Unix epoch for civil Y-M-D (Howard Hinnant).
-fn days_from_civil(year: i32, month: u32, day: u32) -> i64 {
-    let mut y = i64::from(year);
-    let m = i64::from(month);
-    let d = i64::from(day);
+fn days_from_civil(year: i64, month: i64, day: i64) -> i64 {
+    let mut y = year;
+    let m = month;
+    let d = day;
     y -= i64::from(m <= 2);
     let era = y.div_euclid(400);
     let yoe = y - era * 400;
@@ -62,7 +63,7 @@ fn days_from_civil(year: i32, month: u32, day: u32) -> i64 {
     era * 146_097 + doe - 719_468
 }
 
-fn civil_from_days(z: i64) -> (i32, u32, u32) {
+fn civil_from_days(z: i64) -> (i64, i64, i64) {
     let z = z + 719_468;
     let era = z.div_euclid(146_097);
     let doe = z - era * 146_097;
@@ -73,7 +74,7 @@ fn civil_from_days(z: i64) -> (i32, u32, u32) {
     let d = doy - (153 * mp + 2) / 5 + 1;
     let m = mp + if mp < 10 { 3 } else { -9 };
     let y = y + i64::from(m <= 2);
-    (y as i32, m as u32, d as u32)
+    (y, m, d)
 }
 
 #[cfg(test)]

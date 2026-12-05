@@ -56,8 +56,23 @@ pub trait ResourceAccess: Send + Sync {
         None
     }
 
+    /// Lists the requested operation.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error if the resource cannot be accessed, parsed, or verified.
     fn list(&self, location: &str) -> Result<Vec<ResourceEntry>, HentaiError>;
+    /// Performs the requested operation.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error if the resource cannot be accessed, parsed, or verified.
     fn stat(&self, location: &str) -> Result<Option<ResourceStat>, HentaiError>;
+    /// Opens the stream.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error if the resource cannot be accessed, parsed, or verified.
     fn open_stream(&self, location: &str) -> Result<ResourceStream, HentaiError>;
 }
 

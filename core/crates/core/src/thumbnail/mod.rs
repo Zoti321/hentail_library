@@ -49,6 +49,11 @@ fn now_ms() -> i64 {
         .map_or(0, |d| crate::util::milliseconds_to_i64(d.as_millis()))
 }
 
+/// Finds the thumbnail by comic ID.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn find_thumbnail_by_comic_id(
     comic_id: &str,
 ) -> Result<Option<ComicThumbnailDto>, HentaiError> {
@@ -69,6 +74,9 @@ pub async fn find_thumbnail_by_comic_id(
 }
 
 /// 缩略图的封面来源字段（不读缩略图字节）；无缩略图行时为 `None`。
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn find_thumbnail_cover_meta(
     comic_id: &str,
 ) -> Result<Option<ThumbnailCoverMeta>, HentaiError> {
@@ -93,6 +101,9 @@ pub async fn find_thumbnail_cover_meta(
 }
 
 /// 将漫画指定页（0-based）编码为缩略图并标记为用户设置封面。
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn set_comic_thumbnail_from_page(
     comic_id: &str,
     path: &str,
@@ -141,6 +152,9 @@ pub async fn set_comic_thumbnail_from_page(
 }
 
 /// 将指定页设为系列自定义封面（每系列仅保留一张）。
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn set_series_thumbnail_from_page(
     series_id: &str,
     comic_id: &str,
@@ -182,6 +196,11 @@ pub async fn set_series_thumbnail_from_page(
     Ok(())
 }
 
+/// Finds the series thumbnail by series ID.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn find_series_thumbnail_by_series_id(
     series_id: &str,
 ) -> Result<Option<SeriesThumbnailDto>, HentaiError> {
@@ -203,6 +222,9 @@ pub async fn find_series_thumbnail_by_series_id(
 
 /// 系列封面解析：自定义系列缩略图优先，否则回退到 `sort_order` 最大的**可见**成员漫画
 ///（跳过 Comic trash，ADR-0023）。
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn resolve_series_cover(series_id: &str) -> Result<SeriesCoverSource, HentaiError> {
     use crate::comic::visibility::visible_comic_id_sql;
     use crate::db::{connection, map_db_err};
@@ -234,6 +256,11 @@ pub async fn resolve_series_cover(series_id: &str) -> Result<SeriesCoverSource, 
     })
 }
 
+/// Deletes the thumbnails by comic IDs.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn delete_thumbnails_by_comic_ids(comic_ids: Vec<String>) -> Result<(), HentaiError> {
     use crate::db::{connection, map_db_err};
     use crate::entity::comic_thumbnails;
@@ -250,6 +277,11 @@ pub async fn delete_thumbnails_by_comic_ids(comic_ids: Vec<String>) -> Result<()
     Ok(())
 }
 
+/// Generates the thumbnails.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn generate_thumbnails(
     db: &DatabaseConnection,
     targets: &[ComicDto],
@@ -277,6 +309,9 @@ pub async fn generate_thumbnails(
 }
 
 /// Generate an ephemeral preview without creating a catalog or thumbnail row.
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn preview_sync_cover(
     library_id: &str,
     comic_id: &str,

@@ -9,6 +9,11 @@ use super::manager::ReaderSessionRead;
 use super::writeback::writeback_after_open;
 
 #[tracing::instrument(err, skip(read), fields(comic_id = read.comic_id, resource_type = read.resource_type, path = read.path))]
+/// Loads the page list.
+///
+/// # Errors
+///
+/// Returns an error if the resource cannot be opened, decoded, or read.
 pub fn load_page_list(read: &ReaderSessionRead) -> Result<ReaderPageListDto, HentaiError> {
     let comic_id = &read.comic_id;
     let resource_type = &read.resource_type;
@@ -62,6 +67,11 @@ pub fn load_page_list(read: &ReaderSessionRead) -> Result<ReaderPageListDto, Hen
 }
 
 #[tracing::instrument(err, skip(read), fields(comic_id = read.comic_id, resource_type = read.resource_type))]
+/// Loads the page bytes.
+///
+/// # Errors
+///
+/// Returns an error if the resource cannot be opened, decoded, or read.
 pub fn load_page_bytes(read: &ReaderSessionRead, page_index: i32) -> Result<Vec<u8>, HentaiError> {
     let page_index = usize::try_from(page_index)
         .map_err(|_| HentaiError::reader_invalid_content(format!("页索引无效: {page_index}")))?;

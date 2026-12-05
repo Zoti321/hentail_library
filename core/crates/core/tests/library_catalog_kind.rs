@@ -265,12 +265,12 @@ fn delete_image_set_library_fails_fast_while_write_lock_busy() {
                     .await
                     .expect("create");
 
-            let _guard = try_acquire_library_write_lock().expect("hold lock");
+            let guard = try_acquire_library_write_lock().expect("hold lock");
             let err = delete_library(&library.library_id)
                 .await
                 .expect_err("busy delete");
             assert!(err.message.contains("库写入操作进行中"), "{}", err.message);
-            drop(_guard);
+            drop(guard);
 
             delete_library(&library.library_id)
                 .await

@@ -5,10 +5,20 @@ use crate::error::HentaiError;
 use super::access::{local_access, ResourceAccess, ResourceKind};
 use super::media::{extension_lower, is_comic_image_extension};
 
+/// Reads the resource size.
+///
+/// # Errors
+///
+/// Returns an error if the resource cannot be accessed, parsed, or verified.
 pub fn read_resource_size(path: &Path, resource_type: &str) -> Result<Option<i64>, HentaiError> {
     read_resource_size_with(local_access(), &path.to_string_lossy(), resource_type)
 }
 
+/// Reads the resource size with.
+///
+/// # Errors
+///
+/// Returns an error if the resource cannot be accessed, parsed, or verified.
 pub fn read_resource_size_with(
     access: &dyn ResourceAccess,
     location: &str,
@@ -50,6 +60,11 @@ fn compute_dir_image_files_size(
     Ok(Some(total))
 }
 
+/// Reads the source stat.
+///
+/// # Errors
+///
+/// Returns an error if the resource cannot be accessed, parsed, or verified.
 pub fn read_source_stat(
     path: &Path,
     resource_type: &str,
@@ -57,6 +72,11 @@ pub fn read_source_stat(
     read_source_stat_with(local_access(), &path.to_string_lossy(), resource_type)
 }
 
+/// Reads the source stat with.
+///
+/// # Errors
+///
+/// Returns an error if the resource cannot be accessed, parsed, or verified.
 pub fn read_source_stat_with(
     access: &dyn ResourceAccess,
     location: &str,

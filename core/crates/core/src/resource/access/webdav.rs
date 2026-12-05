@@ -27,6 +27,11 @@ pub struct WebDavResourceAccess {
 }
 
 impl WebDavResourceAccess {
+    /// Connects the requested operation.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error if the resource cannot be accessed, parsed, or verified.
     pub fn connect(root_url: &str, username: &str, password: &str) -> Result<Self, HentaiError> {
         let root_url = root_url.trim().trim_end_matches('/').to_string();
         if root_url.is_empty() {

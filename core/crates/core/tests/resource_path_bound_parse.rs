@@ -1,5 +1,6 @@
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
+use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
 use hentai_core::resource::{
@@ -27,16 +28,18 @@ fn pdf_bytes(metadata: &str, pages: i32) -> Vec<u8> {
     let mut offsets = Vec::new();
     for (index, object) in objects.iter().enumerate() {
         offsets.push(pdf.len());
-        pdf.push_str(&format!("{} 0 obj\n{object}\nendobj\n", index + 1));
+        writeln!(pdf, "{} 0 obj\n{object}\nendobj", index + 1).unwrap();
     }
     let xref = pdf.len();
     pdf.push_str("xref\n0 5\n0000000000 65535 f \n");
     for offset in offsets {
-        pdf.push_str(&format!("{offset:010} 00000 n \n"));
+        writeln!(pdf, "{offset:010} 00000 n ").unwrap();
     }
-    pdf.push_str(&format!(
+    write!(
+        pdf,
         "trailer\n<< /Size 5 /Root 1 0 R /Info 4 0 R >>\nstartxref\n{xref}\n%%EOF\n"
-    ));
+    )
+    .unwrap();
     pdf.into_bytes()
 }
 

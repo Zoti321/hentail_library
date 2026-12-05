@@ -25,7 +25,7 @@ fn sync_cover_preview_does_not_import_or_persist_thumbnail() {
                 .await
                 .unwrap()
                 .unwrap();
-            assert!(!bytes.is_empty());
+            assert_ne!(bytes, [] as [u8; 0]);
             assert!(find_thumbnail_by_comic_id(&id).await.unwrap().is_none());
             let plan = preview_library_sync_plan(&library.library_id)
                 .await

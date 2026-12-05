@@ -17,7 +17,7 @@ use sea_orm::{ConnectionTrait, DatabaseBackend, Statement};
 use tempfile::TempDir;
 
 struct Fixture {
-    _temp: TempDir,
+    temp: TempDir,
     runtime: tokio::runtime::Runtime,
     root: PathBuf,
     library_id: String,
@@ -39,7 +39,7 @@ impl Fixture {
                 .library_id
         });
         Self {
-            _temp: temp,
+            temp,
             runtime,
             root,
             library_id,
@@ -219,7 +219,7 @@ fn page_read_rejects_an_image_from_another_library_before_reading_a_same_named_f
         write_file(&fixture.root.join("album/loose.jpg"), b"selected-library");
         fixture.sync();
         let session = fixture.open(&fixture.set_id("album"), 0).expect("session");
-        let other_root = fixture._temp.path().join("other-pics");
+        let other_root = fixture.temp.path().join("other-pics");
         write_file(&other_root.join("album/loose.jpg"), b"wrong-library");
         let other = fixture.runtime.block_on(async {
             create_image_set_local_library(&other_root.to_string_lossy(), Some("Other"))
@@ -254,7 +254,7 @@ fn page_read_rejects_a_comic_library_even_when_the_carrier_exists() {
             .expect("session")
             .pages
             .remove(0);
-        let comic_root = fixture._temp.path().join("comics");
+        let comic_root = fixture.temp.path().join("comics");
         write_file(&comic_root.join("loose.jpg"), b"comic-library");
         let comic = fixture.runtime.block_on(async {
             create_local_library(&comic_root.to_string_lossy(), Some("Comics"))

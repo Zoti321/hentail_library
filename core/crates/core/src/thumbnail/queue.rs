@@ -151,20 +151,17 @@ impl ThumbnailQueue {
         let (ready_bytes, progress) = {
             let mut inner = self.inner.lock().await;
             inner.in_flight.remove(comic_id);
-            match outcome {
-                Ok(Some(bytes)) => {
-                    inner.negative_cache.remove(comic_id);
-                    inner.stats.done += 1;
-                    (Some(bytes), true)
-                }
-                Ok(None) | Err(_) => {
-                    inner
-                        .negative_cache
-                        .insert(comic_id.to_string(), Instant::now());
-                    inner.stats.failed += 1;
-                    inner.stats.done += 1;
-                    (None, true)
-                }
+            if let Ok(Some(bytes)) = outcome {
+                inner.negative_cache.remove(comic_id);
+                inner.stats.done += 1;
+                (Some(bytes), true)
+            } else {
+                inner
+                    .negative_cache
+                    .insert(comic_id.to_string(), Instant::now());
+                inner.stats.failed += 1;
+                inner.stats.done += 1;
+                (None, true)
             }
         };
         if progress {
@@ -287,6 +284,11 @@ pub fn thumbnail_queue() -> Arc<ThumbnailQueue> {
     Arc::clone(queue)
 }
 
+/// Ensures the thumbnail.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn ensure_thumbnail(
     comic_id: &str,
     priority: ThumbnailPriority,
@@ -331,6 +333,11 @@ pub async fn ensure_thumbnail(
     find_thumbnail_by_comic_id(comic_id).await
 }
 
+/// Enqueues the thumbnails low.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn enqueue_thumbnails_low(comic_ids: Vec<String>) -> Result<(), HentaiError> {
     if comic_ids.is_empty() {
         return Ok(());
@@ -339,6 +346,11 @@ pub async fn enqueue_thumbnails_low(comic_ids: Vec<String>) -> Result<(), Hentai
     Ok(())
 }
 
+/// Watches for changes to thumbnail events.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn watch_thumbnail_events(
     mut emit: impl FnMut(ThumbnailEvent) -> Result<(), HentaiError>,
 ) -> Result<(), HentaiError> {

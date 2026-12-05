@@ -19,6 +19,11 @@ use super::dto::CarrierKind;
 use super::mutation::{require_mutation_library, resolve_deletable_file, unlink_committed_files};
 use super::set_access::require_set;
 
+/// Performs the artworks.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn trash_artworks(library_id: &str, artwork_ids: &[String]) -> Result<(), HentaiError> {
     if artwork_ids.is_empty() {
         return Ok(());
@@ -50,6 +55,11 @@ pub async fn trash_artworks(library_id: &str, artwork_ids: &[String]) -> Result<
     .await
 }
 
+/// Restores the artworks.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn restore_artworks(library_id: &str, artwork_ids: &[String]) -> Result<(), HentaiError> {
     if artwork_ids.is_empty() {
         return Ok(());
@@ -81,6 +91,9 @@ pub async fn restore_artworks(library_id: &str, artwork_ids: &[String]) -> Resul
 }
 
 /// Permanent remove of already-trashed Artworks (and their pages). Disk delete requires mutation.
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn purge_artworks(library_id: &str, artwork_ids: &[String]) -> Result<(), HentaiError> {
     if artwork_ids.is_empty() {
         return Ok(());
@@ -110,6 +123,11 @@ pub async fn purge_artworks(library_id: &str, artwork_ids: &[String]) -> Result<
     .await
 }
 
+/// Performs the artwork pages.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn trash_artwork_pages(
     library_id: &str,
     artwork_id: &str,
@@ -157,6 +175,11 @@ pub async fn trash_artwork_pages(
     .await
 }
 
+/// Restores the artwork pages.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn restore_artwork_pages(
     library_id: &str,
     artwork_id: &str,
@@ -203,6 +226,9 @@ pub async fn restore_artwork_pages(
 }
 
 /// Purge already page-trashed pages. Last page removes the Artwork. Requires mutation for disk.
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn purge_artwork_pages(
     library_id: &str,
     artwork_id: &str,

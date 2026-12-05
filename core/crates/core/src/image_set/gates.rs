@@ -12,6 +12,11 @@ pub struct ImageSetLibraryGatesDto {
     pub resource_mutation: bool,
 }
 
+/// Gets the image set library gates.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn get_image_set_library_gates(
     library_id: &str,
 ) -> Result<ImageSetLibraryGatesDto, HentaiError> {
@@ -21,6 +26,11 @@ pub async fn get_image_set_library_gates(
     })
 }
 
+/// Sets the image set resource mutation.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn set_image_set_resource_mutation(
     library_id: &str,
     enabled: bool,

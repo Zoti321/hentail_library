@@ -26,6 +26,9 @@ struct Recovery {
 
 /// Automatic lifecycle tick, never a user-facing manual-write command.
 /// At most one Resource is processed, with the same fail-fast lock as sync/refresh.
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn process_next() -> Result<bool, HentaiError> {
     with_library_write(|| process_next_locked(now_ms())).await
 }

@@ -26,6 +26,9 @@ use crate::series_id::series_id_from_folder_path;
 
 /// Change a Local library's Library root while keeping `library_id` and name.
 /// Rejects empty roots and Local roots that equal or nest under another Local library.
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn update_local_library_root(
     library_id: &str,
     root_path: &str,

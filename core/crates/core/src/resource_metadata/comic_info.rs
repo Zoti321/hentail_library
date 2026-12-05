@@ -220,6 +220,11 @@ fn names(raw: &str) -> Vec<String> {
     )
 }
 
+/// Reads the comic info.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub fn read_comic_info(xml: &str) -> Result<MetadataSnapshot, HentaiError> {
     let document = parse(xml)?;
     let values: BTreeMap<_, _> = document
@@ -290,6 +295,11 @@ pub fn read_comic_info(xml: &str) -> Result<MetadataSnapshot, HentaiError> {
     })
 }
 
+/// Updates the comic info.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub fn update_comic_info(
     existing: Option<&str>,
     intent: &MetadataWriteIntent,

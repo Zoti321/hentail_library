@@ -494,8 +494,7 @@ mod tests {
                 .expect("table_info");
             let has_comic_id = cols.iter().any(|col| {
                 col.try_get_by_index::<String>(1)
-                    .map(|col_name| col_name == "comic_id")
-                    .unwrap_or(false)
+                    .is_ok_and(|col_name| col_name == "comic_id")
             });
             if has_comic_id {
                 with_comic_id.push(name);
@@ -551,8 +550,7 @@ mod tests {
                 .expect("table_info");
             let has = cols.iter().any(|col| {
                 col.try_get_by_index::<String>(1)
-                    .map(|col_name| col_name == "image_set_id")
-                    .unwrap_or(false)
+                    .is_ok_and(|col_name| col_name == "image_set_id")
             });
             if has {
                 with_image_set_id.push(name);

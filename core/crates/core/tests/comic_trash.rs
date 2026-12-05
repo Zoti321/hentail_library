@@ -3,6 +3,7 @@
 mod common;
 
 use std::path::{Path, PathBuf};
+use std::io::Write as _;
 
 use hentai_core::ComicGrouping;
 use hentai_core::SeriesGrouping;
@@ -30,7 +31,6 @@ fn write_cbz(path: &Path, pages: usize) {
     let mut zip = zip::ZipWriter::new(file);
     let options =
         zip::write::SimpleFileOptions::default().compression_method(zip::CompressionMethod::Stored);
-    use std::io::Write as _;
     for page in 0..pages {
         zip.start_file(format!("{page:03}.jpg"), options)
             .expect("start");
@@ -41,7 +41,7 @@ fn write_cbz(path: &Path, pages: usize) {
 
 /// `root/Series/a.cbz`, `root/Series/b.cbz`, `root/solo.cbz`（页数各不相同，避免 Path migration 误配）。
 struct Fixture {
-    _temp: TempDir,
+    temp: TempDir,
     root: PathBuf,
     series_a: PathBuf,
     series_b: PathBuf,
@@ -59,7 +59,7 @@ impl Fixture {
         write_cbz(&series_b, 2);
         write_cbz(&solo, 3);
         Self {
-            _temp: temp,
+            temp,
             root,
             series_a,
             series_b,
@@ -68,7 +68,7 @@ impl Fixture {
     }
 
     fn db_path(&self) -> PathBuf {
-        self._temp.path().join("trash.sqlite")
+        self.temp.path().join("trash.sqlite")
     }
 }
 
@@ -528,7 +528,7 @@ fn purge_rejects_comics_not_in_trash() {
 fn purge_batch_continues_after_failure_and_keeps_failed_in_trash() {
     run(|fixture, runtime| {
         let solo = id_of(&fixture.solo);
-        let outside = fixture._temp.path().join("outside.cbz");
+        let outside = fixture.temp.path().join("outside.cbz");
         write_cbz(&outside, 4);
         let outside_id = id_of(&outside);
         runtime.block_on(async {

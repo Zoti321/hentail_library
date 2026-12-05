@@ -22,6 +22,11 @@ fn scan_item_location_key(library: &LibraryDto, item: &ScanItem) -> String {
     }
 }
 
+/// Loads the snapshot map.
+///
+/// # Errors
+///
+/// Returns an error if the library or resource cannot be accessed.
 pub async fn load_snapshot_map(
     db: &DatabaseConnection,
     library_id: &str,
@@ -42,6 +47,11 @@ pub async fn load_snapshot_map(
         .collect())
 }
 
+/// Rebuilds the snapshot from scan items.
+///
+/// # Errors
+///
+/// Returns an error if the library or resource cannot be accessed.
 pub async fn rebuild_snapshot_from_scan_items(
     db: &DatabaseConnection,
     library_id: &str,
@@ -109,6 +119,11 @@ pub(crate) async fn replace_snapshot_in(
     Ok(())
 }
 
+/// Deletes the snapshots for library.
+///
+/// # Errors
+///
+/// Returns an error if the library or resource cannot be accessed.
 pub async fn delete_snapshots_for_library<C: ConnectionTrait>(
     db: &C,
     library_id: &str,
@@ -121,6 +136,11 @@ pub async fn delete_snapshots_for_library<C: ConnectionTrait>(
     Ok(())
 }
 
+/// Creates the row count.
+///
+/// # Errors
+///
+/// Returns an error if the library or resource cannot be accessed.
 pub async fn snapshot_row_count(
     db: &DatabaseConnection,
     library_id: &str,

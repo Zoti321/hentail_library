@@ -209,7 +209,7 @@ fn sync_removes_trashed_set_when_folder_gone() {
 
         fixture
             .runtime
-            .block_on(trash_image_sets(vec![album_id.clone()]))
+            .block_on(trash_image_sets(vec![album_id]))
             .expect("trash");
         fs::remove_dir_all(fixture.root.join("album")).expect("rm album");
         fixture.sync();
@@ -237,7 +237,7 @@ fn purge_removes_local_directory_and_record() {
             .expect("trash");
         let result = fixture
             .runtime
-            .block_on(purge_image_sets(vec![album_id.clone()]))
+            .block_on(purge_image_sets(vec![album_id]))
             .expect("purge");
         assert_eq!(result.succeeded, 1);
         assert_eq!(result.failed, 0);

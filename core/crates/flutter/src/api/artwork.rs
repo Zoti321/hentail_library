@@ -81,6 +81,9 @@ impl From<UpdateArtworkFacetsDto> for CoreUpdateFacets {
     }
 }
 
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 pub async fn list_artworks_frb(
     library_id: String,
     image_set_id: String,
@@ -110,6 +113,9 @@ impl From<CoreTrashedEntry> for TrashedArtworkEntryDto {
     }
 }
 
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 pub async fn list_trashed_artwork_entries_frb(
     library_id: String,
     image_set_id: String,
@@ -120,6 +126,9 @@ pub async fn list_trashed_artwork_entries_frb(
         .map_err(HentaiErrorDto::from)
 }
 
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 pub async fn count_trashed_artworks_frb(
     library_id: String,
     image_set_id: String,
@@ -129,6 +138,9 @@ pub async fn count_trashed_artworks_frb(
         .map_err(HentaiErrorDto::from)
 }
 
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 pub async fn create_artwork_frb(
     library_id: String,
     image_set_id: String,
@@ -146,6 +158,9 @@ pub async fn create_artwork_frb(
     .map_err(HentaiErrorDto::from)
 }
 
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 pub async fn update_artwork_title_frb(
     library_id: String,
     artwork_id: String,
@@ -156,6 +171,9 @@ pub async fn update_artwork_title_frb(
         .map_err(HentaiErrorDto::from)
 }
 
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 pub async fn update_artwork_links_frb(
     library_id: String,
     artwork_id: String,
@@ -166,6 +184,9 @@ pub async fn update_artwork_links_frb(
         .map_err(HentaiErrorDto::from)
 }
 
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 pub async fn reorder_artworks_frb(
     library_id: String,
     image_set_id: String,
@@ -176,6 +197,9 @@ pub async fn reorder_artworks_frb(
         .map_err(HentaiErrorDto::from)
 }
 
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 pub async fn reorder_artwork_pages_frb(
     library_id: String,
     artwork_id: String,
@@ -186,6 +210,9 @@ pub async fn reorder_artwork_pages_frb(
         .map_err(HentaiErrorDto::from)
 }
 
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 pub async fn merge_artworks_frb(
     library_id: String,
     target_artwork_id: String,
@@ -197,6 +224,9 @@ pub async fn merge_artworks_frb(
         .map_err(HentaiErrorDto::from)
 }
 
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 pub async fn split_artwork_frb(
     library_id: String,
     artwork_id: String,
@@ -209,6 +239,9 @@ pub async fn split_artwork_frb(
         .map_err(HentaiErrorDto::from)
 }
 
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 pub async fn move_artwork_pages_frb(
     library_id: String,
     from_artwork_id: String,
@@ -225,6 +258,9 @@ pub async fn move_artwork_pages_frb(
     .map_err(HentaiErrorDto::from)
 }
 
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 pub async fn trash_artworks_frb(
     library_id: String,
     artwork_ids: Vec<String>,
@@ -234,6 +270,9 @@ pub async fn trash_artworks_frb(
         .map_err(HentaiErrorDto::from)
 }
 
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 pub async fn restore_artworks_frb(
     library_id: String,
     artwork_ids: Vec<String>,
@@ -243,6 +282,9 @@ pub async fn restore_artworks_frb(
         .map_err(HentaiErrorDto::from)
 }
 
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 pub async fn purge_artworks_frb(
     library_id: String,
     artwork_ids: Vec<String>,
@@ -252,6 +294,9 @@ pub async fn purge_artworks_frb(
         .map_err(HentaiErrorDto::from)
 }
 
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 pub async fn trash_artwork_pages_frb(
     library_id: String,
     artwork_id: String,
@@ -262,6 +307,9 @@ pub async fn trash_artwork_pages_frb(
         .map_err(HentaiErrorDto::from)
 }
 
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 pub async fn restore_artwork_pages_frb(
     library_id: String,
     artwork_id: String,
@@ -272,6 +320,9 @@ pub async fn restore_artwork_pages_frb(
         .map_err(HentaiErrorDto::from)
 }
 
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 pub async fn purge_artwork_pages_frb(
     library_id: String,
     artwork_id: String,
@@ -282,6 +333,9 @@ pub async fn purge_artwork_pages_frb(
         .map_err(HentaiErrorDto::from)
 }
 
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 pub async fn get_artwork_facets_frb(
     library_id: String,
     artwork_id: String,
@@ -292,6 +346,9 @@ pub async fn get_artwork_facets_frb(
         .map_err(HentaiErrorDto::from)
 }
 
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 pub async fn update_artwork_facets_frb(
     library_id: String,
     artwork_id: String,
@@ -302,6 +359,9 @@ pub async fn update_artwork_facets_frb(
         .map_err(HentaiErrorDto::from)
 }
 
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 pub async fn build_artwork_read_pages_frb(
     library_id: String,
     artwork_id: String,
@@ -312,6 +372,9 @@ pub async fn build_artwork_read_pages_frb(
         .map_err(HentaiErrorDto::from)
 }
 
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 pub async fn build_image_set_read_pages_frb(
     library_id: String,
     image_set_id: String,
@@ -322,6 +385,9 @@ pub async fn build_image_set_read_pages_frb(
         .map_err(HentaiErrorDto::from)
 }
 
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 pub async fn open_artwork_reader_frb(
     library_id: String,
     artwork_id: String,

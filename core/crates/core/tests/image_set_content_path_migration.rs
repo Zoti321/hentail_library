@@ -242,7 +242,7 @@ fn path_migration_preserves_trash_on_disk() {
         fx.sync();
         let old_id = fx.id_for_rel("album");
         fx.runtime
-            .block_on(trash_image_sets(vec![old_id.clone()]))
+            .block_on(trash_image_sets(vec![old_id]))
             .expect("trash");
         fs::rename(fx.root.join("album"), fx.root.join("renamed")).expect("rename");
         fx.sync();

@@ -17,6 +17,9 @@ pub struct MediaOverview {
 }
 
 /// Aggregate visible Local Resources without loading Comic metadata or job payloads.
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn query_media_overview(show_r18: bool) -> Result<MediaOverview, HentaiError> {
     let db = connection()?;
     let row = db

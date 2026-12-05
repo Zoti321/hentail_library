@@ -12,7 +12,9 @@ impl From<hentai_core::resource_analysis::MediaObservationAccessibility>
     for MediaObservationAccessibilityDto
 {
     fn from(value: hentai_core::resource_analysis::MediaObservationAccessibility) -> Self {
-        use hentai_core::resource_analysis::MediaObservationAccessibility::*;
+        use hentai_core::resource_analysis::MediaObservationAccessibility::{
+            Accessible, LibraryRootUnreachable, PathMissing, PermissionDenied,
+        };
         match value {
             Accessible => Self::Accessible,
             PathMissing => Self::PathMissing,
@@ -62,6 +64,9 @@ fn map_observation(
     }
 }
 
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 pub async fn query_media_observations_frb(
     show_r18: bool,
     library_id: Option<String>,
@@ -72,6 +77,9 @@ pub async fn query_media_observations_frb(
     Ok(rows.into_iter().map(map_observation).collect())
 }
 
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 pub async fn check_library_resources_frb(
     library_id: String,
 ) -> Result<MediaCheckSummaryDto, HentaiErrorDto> {
@@ -133,6 +141,9 @@ fn map_inventory_row(row: hentai_core::resource_analysis::InventoryRowDto) -> In
     }
 }
 
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 pub async fn query_storage_accounting_frb(
     show_r18: bool,
     library_id: Option<String>,
@@ -143,6 +154,9 @@ pub async fn query_storage_accounting_frb(
     Ok(map_storage_summary(summary))
 }
 
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 pub async fn query_inventory_frb(
     show_r18: bool,
     library_id: Option<String>,
@@ -164,7 +178,9 @@ impl From<hentai_core::resource_analysis::ReconciliationFindingKind>
     for ReconciliationFindingKindDto
 {
     fn from(value: hentai_core::resource_analysis::ReconciliationFindingKind) -> Self {
-        use hentai_core::resource_analysis::ReconciliationFindingKind::*;
+        use hentai_core::resource_analysis::ReconciliationFindingKind::{
+            Inaccessible, MissingResource, ObservationChanged, Unchecked,
+        };
         match value {
             Unchecked => Self::Unchecked,
             MissingResource => Self::MissingResource,
@@ -205,6 +221,9 @@ fn map_finding(
     }
 }
 
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 pub async fn query_reconciliation_findings_frb(
     show_r18: bool,
     library_id: Option<String>,
@@ -235,6 +254,9 @@ fn map_needs_metadata_row(
 }
 
 /// Read-only Needs metadata work queue; does not write catalog metadata.
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 pub async fn query_needs_metadata_frb(
     show_r18: bool,
     library_id: Option<String>,

@@ -143,20 +143,17 @@ impl CoverQueue {
         let (ready_bytes, progress) = {
             let mut inner = self.inner.lock().await;
             inner.in_flight.remove(&key);
-            match outcome {
-                Ok(Some(bytes)) => {
-                    inner.negative_cache.remove(&key.image_set_id);
-                    inner.stats.done += 1;
-                    (Some(bytes), true)
-                }
-                Ok(None) | Err(_) => {
-                    inner
-                        .negative_cache
-                        .insert(key.image_set_id.clone(), Instant::now());
-                    inner.stats.failed += 1;
-                    inner.stats.done += 1;
-                    (None, true)
-                }
+            if let Ok(Some(bytes)) = outcome {
+                inner.negative_cache.remove(&key.image_set_id);
+                inner.stats.done += 1;
+                (Some(bytes), true)
+            } else {
+                inner
+                    .negative_cache
+                    .insert(key.image_set_id.clone(), Instant::now());
+                inner.stats.failed += 1;
+                inner.stats.done += 1;
+                (None, true)
             }
         };
         if progress {
@@ -287,6 +284,11 @@ fn cover_queue() -> Arc<CoverQueue> {
     Arc::clone(queue)
 }
 
+/// Ensures the image set cover.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn ensure_image_set_cover(
     library_id: &str,
     image_set_id: &str,
@@ -334,6 +336,11 @@ pub async fn ensure_image_set_cover(
     find_image_set_cover(image_set_id).await
 }
 
+/// Enqueues the image set covers low.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn enqueue_image_set_covers_low(jobs: Vec<(String, String)>) -> Result<(), HentaiError> {
     if jobs.is_empty() {
         return Ok(());
@@ -342,6 +349,11 @@ pub async fn enqueue_image_set_covers_low(jobs: Vec<(String, String)>) -> Result
     Ok(())
 }
 
+/// Watches for changes to image set cover events.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn watch_image_set_cover_events(
     mut emit: impl FnMut(ImageSetCoverEvent) -> Result<(), HentaiError>,
 ) -> Result<(), HentaiError> {

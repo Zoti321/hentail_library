@@ -119,7 +119,11 @@ fn observation_stats(
         total_size = total_size.saturating_add(crate::util::u64_to_i64(stat.size));
         max_modified_ms = max_modified_ms.max(stat.modified_ms);
     }
-    Ok((set.loose.len() as i32, total_size, max_modified_ms))
+    Ok((
+        crate::util::usize_to_i32(set.loose.len()),
+        total_size,
+        max_modified_ms,
+    ))
 }
 
 fn join_root(root: &str, relative: &str) -> String {

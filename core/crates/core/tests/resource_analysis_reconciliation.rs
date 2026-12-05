@@ -156,7 +156,7 @@ fn reconciliation_is_read_only_without_library_write_lock() {
                 let findings = query_reconciliation_findings(Some(&library.library_id), true)
                     .await
                     .expect("reconcile must not need library write lock");
-                assert!(!findings.is_empty());
+                assert_ne!(findings, [] as [hentai_core::ReconciliationFindingDto; 0]);
                 drop(_guard);
 
                 let count_after: i64 = db

@@ -58,6 +58,11 @@ pub struct ImageCache {
 }
 
 impl ImageCache {
+    /// Performs the requested operation.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error if image data cannot be read, decoded, or stored.
     pub fn app() -> Result<Self, HentaiError> {
         let config = db::db_config()?;
         let parent = config
@@ -89,6 +94,9 @@ impl ImageCache {
     }
 
     /// Atomic write (temp + rename); drops older versions for the same Comic.
+    /// # Errors
+    ///
+    /// Returns an error if image data cannot be read, decoded, or stored.
     pub fn write_comic_cover(
         &self,
         key: &ComicCoverKey<'_>,
@@ -136,6 +144,11 @@ impl ImageCache {
         Some(bytes)
     }
 
+    /// Writes the author image.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error if image data cannot be read, decoded, or stored.
     pub fn write_author_image(
         &self,
         key: &AuthorImageKey<'_>,
@@ -164,6 +177,11 @@ impl ImageCache {
         Ok(())
     }
 
+    /// Invalidates the author image.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error if image data cannot be read, decoded, or stored.
     pub fn invalidate_author_image(&self, author_id: i64, slot: &str) -> Result<(), HentaiError> {
         let path = self.author_image_path(&AuthorImageKey { author_id, slot });
         if path.is_file() {
@@ -178,6 +196,11 @@ impl ImageCache {
         Ok(())
     }
 
+    /// Invalidates the author.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error if image data cannot be read, decoded, or stored.
     pub fn invalidate_author(&self, author_id: i64) -> Result<(), HentaiError> {
         let dir = self.root.join(AUTHOR_IMAGE_DIR).join(author_id.to_string());
         if dir.is_dir() {
@@ -186,7 +209,10 @@ impl ImageCache {
         Ok(())
     }
 
-    /// Drop legacy platform_image partition left by ADR-0025 installs.
+    /// Drop legacy `platform_image` partition left by ADR-0025 installs.
+    /// # Errors
+    ///
+    /// Returns an error if image data cannot be read, decoded, or stored.
     pub fn wipe_legacy_platform_images(&self) -> Result<(), HentaiError> {
         let dir = self.root.join(LEGACY_PLATFORM_IMAGE_DIR);
         if dir.is_dir() {
@@ -196,6 +222,9 @@ impl ImageCache {
     }
 
     /// Evict least-recently-used files until total size is ~80% of the limit.
+    /// # Errors
+    ///
+    /// Returns an error if image data cannot be read, decoded, or stored.
     pub fn enforce_limit(&self) -> Result<(), HentaiError> {
         if !self.root.is_dir() {
             return Ok(());
@@ -233,7 +262,10 @@ impl ImageCache {
         Ok(())
     }
 
-    /// Drop Comic HD covers whose comic_id is no longer in the library.
+    /// Drop Comic HD covers whose `comic_id` is no longer in the library.
+    /// # Errors
+    ///
+    /// Returns an error if image data cannot be read, decoded, or stored.
     pub fn prune_comic_covers(&self, keep_comic_ids: &HashSet<String>) -> Result<(), HentaiError> {
         let dir = self.root.join(COMIC_COVER_DIR);
         if !dir.is_dir() {

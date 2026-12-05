@@ -8,10 +8,20 @@ pub fn distinct_characters_sql() -> String {
     JunctionNamedFacet::Character.distinct_attached_sql()
 }
 
+/// Lists all characters.
+///
+/// # Errors
+///
+/// Returns an error if the input is invalid or the requested operation cannot be completed.
 pub async fn list_all_characters() -> Result<Vec<String>, HentaiError> {
     list_all_named_facet_names(JunctionNamedFacet::Character).await
 }
 
+/// Lists distinct characters.
+///
+/// # Errors
+///
+/// Returns an error if the input is invalid or the requested operation cannot be completed.
 pub async fn list_distinct_characters(
     library_id: Option<String>,
 ) -> Result<Vec<String>, HentaiError> {

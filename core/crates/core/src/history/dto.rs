@@ -33,6 +33,7 @@ pub struct ReadingHistoryTimeSectionCountsDto {
 }
 
 impl ReadingHistoryTimeSectionCountsDto {
+    #[must_use]
     pub fn total(self) -> i64 {
         self.today + self.yesterday + self.this_week + self.this_month + self.earlier
     }

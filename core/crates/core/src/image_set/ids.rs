@@ -7,10 +7,12 @@ fn sha1_hex(input: &str) -> String {
 }
 
 /// `relative_path` is the `/`-separated set folder under the Library root; empty for the root set.
+#[must_use]
 pub fn image_set_id(library_id: &str, relative_path: &str) -> String {
     sha1_hex(&format!("image_set:{library_id}:{relative_path}"))
 }
 
+#[must_use]
 pub fn image_set_image_id(
     library_id: &str,
     carrier_relative_path: &str,
@@ -22,6 +24,7 @@ pub fn image_set_image_id(
 }
 
 /// Opaque ingest session id (one per Unclassified archive path).
+#[must_use]
 pub fn ingest_session_id(library_id: &str, source_relative_path: &str, millis: i64) -> String {
     sha1_hex(&format!(
         "image_set_ingest:{library_id}:{source_relative_path}:{millis}"
@@ -29,6 +32,7 @@ pub fn ingest_session_id(library_id: &str, source_relative_path: &str, millis: i
 }
 
 /// Opaque Artwork id (title may change; millis avoids collide on recreate).
+#[must_use]
 pub fn artwork_id(library_id: &str, image_set_id: &str, seed: &str, millis: i64) -> String {
     sha1_hex(&format!(
         "artwork:{library_id}:{image_set_id}:{millis}:{seed}"

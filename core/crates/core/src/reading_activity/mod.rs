@@ -13,6 +13,11 @@ pub struct ReadingActivityStatsDto {
     pub total_duration_ms: i64,
 }
 
+/// Loads the reading activity stats.
+///
+/// # Errors
+///
+/// Returns an error if the input is invalid or the requested operation cannot be completed.
 pub async fn load_reading_activity_stats(
     db: &DatabaseConnection,
 ) -> Result<ReadingActivityStatsDto, HentaiError> {
@@ -40,6 +45,11 @@ pub async fn load_reading_activity_stats(
     })
 }
 
+/// Watches for changes to reading activity stats.
+///
+/// # Errors
+///
+/// Returns an error if the input is invalid or the requested operation cannot be completed.
 pub async fn watch_reading_activity_stats(
     mut emit: impl FnMut(ReadingActivityStatsDto) -> Result<(), HentaiError>,
 ) -> Result<(), HentaiError> {
@@ -53,6 +63,9 @@ pub async fn watch_reading_activity_stats(
 }
 
 /// Idempotent Finished comic mark（粘性：已存在则保留原 `finished_at`）。
+/// # Errors
+///
+/// Returns an error if the input is invalid or the requested operation cannot be completed.
 pub async fn upsert_finished_comic_mark(
     comic_id: &str,
     finished_at_ms: i64,
@@ -78,6 +91,9 @@ async fn upsert_finished_comic_mark_on<C: ConnectionTrait>(
 }
 
 /// 累加终身 Reading duration（只增不减）。
+/// # Errors
+///
+/// Returns an error if the input is invalid or the requested operation cannot be completed.
 pub async fn add_reading_duration_ms(delta_ms: i64) -> Result<(), HentaiError> {
     if delta_ms <= 0 {
         return Ok(());
@@ -107,6 +123,9 @@ async fn add_reading_duration_ms_on<C: ConnectionTrait>(
 }
 
 /// 由 Dart 领域规则算好后一次性写入（可只写时长、只写 mark，或两者）。
+/// # Errors
+///
+/// Returns an error if the input is invalid or the requested operation cannot be completed.
 pub async fn record_reading_activity(
     comic_id: &str,
     add_duration_ms: Option<i64>,
@@ -128,11 +147,19 @@ pub async fn record_reading_activity(
 /// 从已达末页的 Reading history 幂等回填 Finished comic mark；不碰时长。
 ///
 /// 返回尝试写入的候选行数（含已存在而被 `OR IGNORE` 跳过的）。
+/// # Errors
+///
+/// Returns an error if the input is invalid or the requested operation cannot be completed.
 pub async fn backfill_finished_comics_from_history() -> Result<i32, HentaiError> {
     let db = connection()?;
     backfill_finished_comics_from_history_on(&db).await
 }
 
+/// Backfills the finished comics from history on.
+///
+/// # Errors
+///
+/// Returns an error if the input is invalid or the requested operation cannot be completed.
 pub async fn backfill_finished_comics_from_history_on(
     db: &DatabaseConnection,
 ) -> Result<i32, HentaiError> {

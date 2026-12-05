@@ -247,7 +247,7 @@ fn archive_member_owned_by_trashed_page_is_blocked_without_restore() {
         fx.block(trash_artwork_pages(
             &fx.library_id,
             &artwork_id,
-            &[page.image_set_image_id.clone()],
+            std::slice::from_ref(&page.image_set_image_id),
         ))
         .expect("trash page");
 
@@ -284,10 +284,11 @@ fn ingest_runs_auto_catalog_and_sync_never_expands_archives() {
             ],
         );
         fx.sync();
-        assert!(fx
-            .block(list_image_set_images(&fx.library_id, &fx.set_id("Target")))
-            .expect("images")
-            .is_empty());
+        assert_eq!(
+            fx.block(list_image_set_images(&fx.library_id, &fx.set_id("Target")))
+                .expect("images"),
+            [] as [hentai_core::ImageSetImageDto; 0]
+        );
         fx.enable_mutation();
         let set = fx.set_id("Target");
         let session = fx
@@ -441,7 +442,7 @@ fn page_trash_and_purge_do_not_block_or_reopen_session_while_set_trash_pauses_ru
         fx.block(trash_artwork_pages(
             &fx.library_id,
             &artwork_id,
-            &[page.image_set_image_id.clone()],
+            std::slice::from_ref(&page.image_set_image_id),
         ))
         .expect("trash page");
 
@@ -453,7 +454,7 @@ fn page_trash_and_purge_do_not_block_or_reopen_session_while_set_trash_pauses_ru
         fx.block(purge_artwork_pages(
             &fx.library_id,
             &artwork_id,
-            &[page.image_set_image_id.clone()],
+            std::slice::from_ref(&page.image_set_image_id),
         ))
         .expect("purge page");
         let after_purge = fx
@@ -495,8 +496,7 @@ fn trashed_target_set_pauses_archive_run() {
                 Some(&set),
             ))
             .expect("start");
-        fx.block(trash_image_sets(vec![set.clone()]))
-            .expect("trash set");
+        fx.block(trash_image_sets(vec![set])).expect("trash set");
         assert!(fx
             .block(run_image_set_ingest(&fx.library_id, &session.session_id))
             .is_err());
@@ -575,10 +575,10 @@ fn sevenz_archive_members_are_extracted_matching_reader_pages() {
             .filter(|l| l.outcome == "extracted")
             .map(|l| &l.name)
             .collect();
-        assert!(!extracted.is_empty());
+        assert_ne!(extracted, [] as [&std::string::String; 0]);
         for name in extracted {
             let body = fs::read(fx.root.join("Target").join(name.as_str())).expect("read");
-            assert!(!body.is_empty());
+            assert_ne!(body, [] as [u8; 0]);
         }
     });
 }
@@ -677,7 +677,7 @@ fn list_sessions_filters_by_state_and_is_empty_without_sessions() {
                 "in_progress",
             ))
             .expect("list empty");
-        assert!(empty.is_empty());
+        assert_eq!(empty, [] as [hentai_core::ImageSetIngestSessionDto; 0]);
 
         let a = fx
             .block(start_image_set_ingest(&fx.library_id, "a.zip", Some(&set)))
@@ -726,7 +726,7 @@ fn cancel_stops_at_member_boundary_and_rerun_reports_already_present() {
                 Some(&set),
             ))
             .expect("start");
-        let sid = session.session_id.clone();
+        let sid = session.session_id;
 
         assert!(
             fx.block(cancel_image_set_ingest(&fx.library_id, &sid))

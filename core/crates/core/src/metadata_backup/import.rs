@@ -107,6 +107,11 @@ struct ComicMatchIndex {
     by_library_relative: HashMap<(String, String), Vec<String>>,
 }
 
+/// Performs the metadata backup manifest.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub fn peek_metadata_backup_manifest(bytes: &[u8]) -> Result<MetadataBackupManifest, HentaiError> {
     let payload = parse_payload(bytes)?;
     Ok(MetadataBackupManifest {
@@ -119,10 +124,20 @@ pub fn peek_metadata_backup_manifest(bytes: &[u8]) -> Result<MetadataBackupManif
     })
 }
 
+/// Previews the import comic metadata.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn preview_import_comic_metadata(bytes: &[u8]) -> Result<ImportPlan, HentaiError> {
     plan_comic_metadata_import(bytes).await
 }
 
+/// Imports the comic metadata.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn import_comic_metadata(bytes: &[u8]) -> Result<ImportComicMetadataResult, HentaiError> {
     with_library_write(|| import_comic_metadata_locked(bytes)).await
 }
@@ -492,7 +507,7 @@ mod tests {
                 published_at: None,
                 content_rating: "unknown".to_string(),
                 languages: vec![],
-                locks: Default::default(),
+                locks: crate::ComicMetaLocks::default(),
             },
             authors: vec![],
             tags: vec![],

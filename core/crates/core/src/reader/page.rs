@@ -15,6 +15,11 @@ pub struct ReaderPageRead {
 }
 
 impl ReaderPageRead {
+    /// Captures the requested operation.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error if the resource cannot be opened, decoded, or read.
     pub fn capture(comic_id: &str) -> Result<Self, HentaiError> {
         let session = ReaderSessionRead::capture(comic_id)?;
         let cache = ReaderPageCacheRead::capture(comic_id);
@@ -22,6 +27,11 @@ impl ReaderPageRead {
     }
 }
 
+/// Loads the reader page.
+///
+/// # Errors
+///
+/// Returns an error if the resource cannot be opened, decoded, or read.
 pub fn load_reader_page(
     read: &ReaderPageRead,
     page_index: i32,

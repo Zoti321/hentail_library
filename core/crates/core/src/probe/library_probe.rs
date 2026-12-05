@@ -36,6 +36,11 @@ pub struct LibraryProbeResultDto {
     pub baseline_missing: bool,
 }
 
+/// Probes the library.
+///
+/// # Errors
+///
+/// Returns an error if the library or resource cannot be accessed.
 pub async fn probe_library(
     library_id: &str,
     password: Option<&str>,
@@ -102,6 +107,11 @@ fn empty_probe_result(library_id: &str, baseline_missing: bool) -> LibraryProbeR
     }
 }
 
+/// Rebuilds the snapshot after sync.
+///
+/// # Errors
+///
+/// Returns an error if the library or resource cannot be accessed.
 pub async fn rebuild_snapshot_after_sync(
     db: &DatabaseConnection,
     library: &LibraryDto,
@@ -128,13 +138,12 @@ fn diff_enumerated(
         seen.insert(item.location_key.clone(), (item.modified_ms, item.size));
         match snapshot.get(&item.location_key) {
             None if !known_catalog_locations.contains(&item.location_key) => added += 1,
-            None => {}
             Some((modified_ms, size, _))
                 if *modified_ms != item.modified_ms || *size != item.size =>
             {
-                changed += 1
+                changed += 1;
             }
-            Some(_) => {}
+            None | Some(_) => {}
         }
     }
     let mut removed = 0i32;
@@ -307,6 +316,15 @@ fn enumerate_remote_resources(
     Ok(out)
 }
 
+#[allow(dead_code)]
+pub(crate) fn scan_item_location_key(library: &LibraryDto, item: &ScanItem) -> String {
+    if library.kind == "remote" {
+        normalize_remote_location_key(&item.path)
+    } else {
+        normalize_path_for_key(&item.path)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -334,14 +352,5 @@ mod tests {
         assert_eq!(diff.added, 1);
         assert_eq!(diff.changed, 0);
         assert_eq!(diff.removed, 0);
-    }
-}
-
-#[allow(dead_code)]
-pub(crate) fn scan_item_location_key(library: &LibraryDto, item: &ScanItem) -> String {
-    if library.kind == "remote" {
-        normalize_remote_location_key(&item.path)
-    } else {
-        normalize_path_for_key(&item.path)
     }
 }

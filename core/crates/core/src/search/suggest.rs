@@ -24,31 +24,62 @@ pub struct SearchRelaxSuggestionDto {
     pub replacement_query: Option<String>,
 }
 
+#[derive(Clone, Copy)]
+struct RelaxationScope<'a> {
+    has_active_facets: bool,
+    comic: bool,
+    library_id: Option<&'a str>,
+}
+
 /// Suggestions when comic browse returns zero hits for `query`.
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn suggest_comic_browse_relaxations(
     db: &impl ConnectionTrait,
     query: &str,
     has_active_facets: bool,
     library_id: Option<&str>,
 ) -> Result<Vec<SearchRelaxSuggestionDto>, HentaiError> {
-    suggest_relaxations(db, query, has_active_facets, true, library_id).await
+    suggest_relaxations(
+        db,
+        query,
+        RelaxationScope {
+            has_active_facets,
+            comic: true,
+            library_id,
+        },
+    )
+    .await
 }
 
+/// Performs the series browse relaxations.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn suggest_series_browse_relaxations(
     db: &impl ConnectionTrait,
     query: &str,
     has_active_facets: bool,
     library_id: Option<&str>,
 ) -> Result<Vec<SearchRelaxSuggestionDto>, HentaiError> {
-    suggest_relaxations(db, query, has_active_facets, false, library_id).await
+    suggest_relaxations(
+        db,
+        query,
+        RelaxationScope {
+            has_active_facets,
+            comic: false,
+            library_id,
+        },
+    )
+    .await
 }
 
 async fn suggest_relaxations(
     db: &impl ConnectionTrait,
     query: &str,
-    has_active_facets: bool,
-    comic: bool,
-    library_id: Option<&str>,
+    scope: RelaxationScope<'_>,
 ) -> Result<Vec<SearchRelaxSuggestionDto>, HentaiError> {
     let normalized = query.trim().to_lowercase();
     if normalized.is_empty() {
@@ -60,7 +91,7 @@ async fn suggest_relaxations(
         .map(str::to_string)
         .collect();
 
-    if has_active_facets {
+    if scope.has_active_facets {
         out.push(SearchRelaxSuggestionDto {
             kind: "clear_facets".to_string(),
             label: "清除筛选后再试".to_string(),
@@ -75,20 +106,19 @@ async fn suggest_relaxations(
             label: format!("仅搜索「{first}」"),
             replacement_query: Some(first),
         });
-        let without_last: Vec<&str> = tokens[..tokens.len() - 1]
-            .iter()
-            .map(String::as_str)
-            .collect();
-        let joined = without_last.join("+");
-        out.push(SearchRelaxSuggestionDto {
-            kind: "replace_query".to_string(),
-            label: format!("去掉「{}」", tokens.last().expect("len>1")),
-            replacement_query: Some(joined),
-        });
+        if let Some((last, preceding)) = tokens.split_last() {
+            let without_last: Vec<&str> = preceding.iter().map(String::as_str).collect();
+            let joined = without_last.join("+");
+            out.push(SearchRelaxSuggestionDto {
+                kind: "replace_query".to_string(),
+                label: format!("去掉「{last}」"),
+                replacement_query: Some(joined),
+            });
+        }
     }
 
     if tokens.len() == 1 {
-        if let Some(corrected) = dictionary_correction(db, &tokens[0], comic).await? {
+        if let Some(corrected) = dictionary_correction(db, &tokens[0], scope.comic).await? {
             out.push(SearchRelaxSuggestionDto {
                 kind: "replace_query".to_string(),
                 label: format!("试试「{corrected}」"),
@@ -118,11 +148,14 @@ async fn suggest_relaxations(
             .iter()
             .filter_map(|s| s.replacement_query.as_deref())
             .collect();
-        let hits = browse_which_queries_hit(db, &queries, comic, library_id).await?;
-        for s in to_verify {
-            let rq = s.replacement_query.as_deref().expect("replace_query");
-            if hits.contains(rq) {
-                kept.push(s);
+        let hits = browse_which_queries_hit(db, &queries, scope.comic, scope.library_id).await?;
+        for suggestion in to_verify {
+            if suggestion
+                .replacement_query
+                .as_deref()
+                .is_some_and(|query| hits.contains(query))
+            {
+                kept.push(suggestion);
             }
         }
     }

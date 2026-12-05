@@ -383,7 +383,7 @@ mod tests {
             .await
             .unwrap()
             .unwrap();
-        assert_eq!(duration.try_get::<i64>("", "total_ms").unwrap(), 120000);
+        assert_eq!(duration.try_get::<i64>("", "total_ms").unwrap(), 120_000);
         assert_eq!(duration.try_get::<i64>("", "updated_at_ms").unwrap(), 1);
     }
 
@@ -454,7 +454,7 @@ mod tests {
             restored.try_get::<String>("", "series_id").unwrap(),
             "series"
         );
-        assert_eq!(restored.try_get::<i64>("", "total_ms").unwrap(), 120000);
+        assert_eq!(restored.try_get::<i64>("", "total_ms").unwrap(), 120_000);
         assert_eq!(restored.try_get::<i64>("", "updated_at_ms").unwrap(), 1);
     }
 }

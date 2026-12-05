@@ -13,6 +13,9 @@ const SNAPSHOT_DIR_NAME: &str = "internal_db_snapshots";
 const MAX_SNAPSHOT_FILES: usize = 2;
 
 /// 在 `SeaORM` migration 前创建 SQLite Online Backup 快照（失败仅记录日志，不阻塞 migration）。
+/// # Errors
+///
+/// Returns an error if the input is invalid or the requested operation cannot be completed.
 pub async fn maybe_snapshot_before_migration(db_file_path: &Path) -> Result<(), HentaiError> {
     if !should_create_snapshot(db_file_path).await? {
         return Ok(());

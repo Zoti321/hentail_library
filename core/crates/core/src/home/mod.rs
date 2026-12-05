@@ -180,6 +180,11 @@ fn library_stats_sql(exclude_r18: bool) -> String {
     )
 }
 
+/// Watches for changes to library home stats.
+///
+/// # Errors
+///
+/// Returns an error if the input is invalid or the requested operation cannot be completed.
 pub async fn watch_library_home_stats(
     exclude_r18: bool,
     mut emit: impl FnMut(Vec<LibraryHomeStatDto>) -> Result<(), HentaiError>,
@@ -193,6 +198,11 @@ pub async fn watch_library_home_stats(
     Ok(())
 }
 
+/// Watches for changes to home page counts.
+///
+/// # Errors
+///
+/// Returns an error if the input is invalid or the requested operation cannot be completed.
 pub async fn watch_home_page_counts(
     exclude_r18: bool,
     mut emit: impl FnMut(HomePageCountsDto) -> Result<(), HentaiError>,
@@ -206,6 +216,11 @@ pub async fn watch_home_page_counts(
     Ok(())
 }
 
+/// Watches for changes to continue reading top5.
+///
+/// # Errors
+///
+/// Returns an error if the input is invalid or the requested operation cannot be completed.
 pub async fn watch_continue_reading_top5(
     exclude_r18: bool,
     mut emit: impl FnMut(Vec<HomeContinueReadingDto>) -> Result<(), HentaiError>,
@@ -219,6 +234,11 @@ pub async fn watch_continue_reading_top5(
     Ok(())
 }
 
+/// Watches for changes to recently added on home.
+///
+/// # Errors
+///
+/// Returns an error if the input is invalid or the requested operation cannot be completed.
 pub async fn watch_recently_added_on_home(
     exclude_r18: bool,
     mut emit: impl FnMut(Vec<HomeRecentlyAddedDto>) -> Result<(), HentaiError>,
@@ -232,6 +252,11 @@ pub async fn watch_recently_added_on_home(
     Ok(())
 }
 
+/// Watches for changes to home library alerts.
+///
+/// # Errors
+///
+/// Returns an error if the input is invalid or the requested operation cannot be completed.
 pub async fn watch_home_library_alerts(
     mut emit: impl FnMut(Vec<HomeLibraryAlertDto>) -> Result<(), HentaiError>,
 ) -> Result<(), HentaiError> {

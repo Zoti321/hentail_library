@@ -13,6 +13,9 @@ use crate::util::compute_sort_key;
 
 /// Rebuild Folder series from comics.
 /// When `library_id` is `Some`, only that library's comics/series are considered.
+/// # Errors
+///
+/// Returns an error if validation, remote access, or local persistence fails.
 pub async fn rebuild_series_from_comics<C: ConnectionTrait>(
     db: &C,
     library_id: Option<&str>,

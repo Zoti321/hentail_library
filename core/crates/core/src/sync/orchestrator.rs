@@ -44,6 +44,11 @@ fn log_sync_phase(phase: SyncLibraryPhaseDto, route: SyncLibraryRouteDto) {
 }
 
 #[tracing::instrument(skip(emit, handle, credentials), err)]
+/// Synchronizes the library.
+///
+/// # Errors
+///
+/// Returns an error if validation, remote access, or local persistence fails.
 pub async fn sync_library(
     handle: SyncHandle,
     scan_mode: SyncScanMode,

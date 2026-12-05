@@ -69,6 +69,9 @@ impl From<CoreReport> for ImageSetIngestReportDto {
     }
 }
 
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 pub async fn start_image_set_ingest_frb(
     library_id: String,
     source_relative_path: String,
@@ -84,6 +87,9 @@ pub async fn start_image_set_ingest_frb(
     .map_err(HentaiErrorDto::from)
 }
 
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 pub async fn run_image_set_ingest_frb(
     library_id: String,
     session_id: String,
@@ -94,6 +100,9 @@ pub async fn run_image_set_ingest_frb(
         .map_err(HentaiErrorDto::from)
 }
 
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 pub async fn complete_image_set_ingest_frb(
     library_id: String,
     session_id: String,
@@ -104,6 +113,9 @@ pub async fn complete_image_set_ingest_frb(
         .map_err(HentaiErrorDto::from)
 }
 
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 pub async fn reopen_image_set_ingest_frb(
     library_id: String,
     session_id: String,
@@ -114,6 +126,9 @@ pub async fn reopen_image_set_ingest_frb(
         .map_err(HentaiErrorDto::from)
 }
 
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 pub async fn list_image_set_ingest_sessions_frb(
     library_id: String,
     state: String,
@@ -128,6 +143,9 @@ pub async fn list_image_set_ingest_sessions_frb(
         .map_err(HentaiErrorDto::from)
 }
 
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 pub async fn cancel_image_set_ingest_frb(
     library_id: String,
     session_id: String,
@@ -138,6 +156,9 @@ pub async fn cancel_image_set_ingest_frb(
         .map_err(HentaiErrorDto::from)
 }
 
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 pub async fn retire_image_set_ingest_source_frb(
     library_id: String,
     session_id: String,

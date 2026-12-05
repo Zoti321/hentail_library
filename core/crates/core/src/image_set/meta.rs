@@ -18,6 +18,9 @@ pub struct SetImageSetMetaLocksDto {
 }
 
 /// User Image set metadata write; a written name is trimmed and auto-locked.
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn update_image_set_user_meta(
     image_set_id: &str,
     meta: UpdateImageSetUserMetaDto,
@@ -42,6 +45,9 @@ pub async fn update_image_set_user_meta(
 }
 
 /// Sets Metadata field locks only; unlocking does not rescan (the next sync merges).
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn set_image_set_meta_locks(
     image_set_id: &str,
     locks: SetImageSetMetaLocksDto,
@@ -79,6 +85,11 @@ pub struct UpdateImageSetFacetsDto {
     pub characters: Option<Vec<String>>,
 }
 
+/// Gets the image set facets.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn get_image_set_facets(image_set_id: &str) -> Result<ImageSetFacetsDto, HentaiError> {
     let db = connection()?;
     find_image_set(&db, image_set_id).await?;
@@ -91,6 +102,11 @@ pub async fn get_image_set_facets(image_set_id: &str) -> Result<ImageSetFacetsDt
     })
 }
 
+/// Updates the image set facets.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn update_image_set_facets(
     image_set_id: &str,
     patch: UpdateImageSetFacetsDto,

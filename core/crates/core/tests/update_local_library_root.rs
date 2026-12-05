@@ -46,7 +46,7 @@ async fn seed_comic(
         format!(
             "INSERT INTO comic_meta (comic_id, title, content_rating, page_count, title_locked, tags_locked) \
              VALUES ('{comic_id}', '{title}', 'unknown', 1, {}, 1)",
-            if title_locked { 1 } else { 0 }
+            i32::from(title_locked)
         ),
     ))
     .await

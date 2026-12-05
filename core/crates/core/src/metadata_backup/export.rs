@@ -19,6 +19,11 @@ pub struct ExportComicMetadataOptions {
     pub include_orphan_facets: bool,
 }
 
+/// Exports the comic metadata.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn export_comic_metadata(
     options: ExportComicMetadataOptions,
 ) -> Result<Vec<u8>, HentaiError> {

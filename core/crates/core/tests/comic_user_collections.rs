@@ -51,7 +51,7 @@ fn collection_crud_and_ordered_membership_within_one_library() {
                 .await
                 .unwrap();
             assert_eq!(created.name, "Favorites");
-            assert!(created.member_comic_ids.is_empty());
+            assert_eq!(created.member_comic_ids, [] as [std::string::String; 0]);
 
             add_comic_collection_members(
                 &library.library_id,
@@ -86,7 +86,7 @@ fn collection_crud_and_ordered_membership_within_one_library() {
             remove_comic_collection_members(
                 &library.library_id,
                 &created.collection_id,
-                &[two_id.clone()],
+                std::slice::from_ref(&two_id),
             )
             .await
             .unwrap();
@@ -102,10 +102,10 @@ fn collection_crud_and_ordered_membership_within_one_library() {
             delete_comic_collection(&library.library_id, &created.collection_id)
                 .await
                 .unwrap();
-            assert!(list_comic_collections(&library.library_id)
-                .await
-                .unwrap()
-                .is_empty());
+            assert_eq!(
+                list_comic_collections(&library.library_id).await.unwrap(),
+                [] as [hentai_core::ComicCollectionDto; 0]
+            );
             assert!(find_comic_by_id(&one_id).await.unwrap().is_some());
         });
     });
@@ -144,7 +144,7 @@ fn sync_folder_layout_change_keeps_membership_when_comic_identity_stable() {
             add_comic_collection_members(
                 &library.library_id,
                 &collection.collection_id,
-                &[comic_id.clone()],
+                std::slice::from_ref(&comic_id),
             )
             .await
             .unwrap();
@@ -221,7 +221,7 @@ fn purge_comic_cascades_collection_membership() {
             add_comic_collection_members(
                 &library.library_id,
                 &collection.collection_id,
-                &[comic_id.clone()],
+                std::slice::from_ref(&comic_id),
             )
             .await
             .unwrap();

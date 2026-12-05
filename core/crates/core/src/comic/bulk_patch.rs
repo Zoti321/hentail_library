@@ -167,6 +167,9 @@ async fn apply_patch_to_one(
 /// Apply sparse metadata patch to many Comics in one Library.
 ///
 /// Acquires library write lock for the whole batch; each Comic uses its own transaction.
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn apply_comic_metadata_bulk_patch(
     comic_ids: Vec<String>,
     patch: ComicMetadataBulkPatch,

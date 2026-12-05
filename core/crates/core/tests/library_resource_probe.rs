@@ -56,7 +56,7 @@ fn probe_diff_counts_added_changed_removed_with_fake_access() {
             Some((modified_ms, size, _))
                 if *modified_ms != item.modified_ms || *size != item.size =>
             {
-                changed += 1
+                changed += 1;
             }
             Some(_) => {}
         }

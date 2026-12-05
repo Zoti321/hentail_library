@@ -96,6 +96,11 @@ fn apply_comic_lock(active: &mut comic_meta::ActiveModel, field: ComicMetaField,
     }
 }
 
+/// Performs the comic.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn touch_comic<C: ConnectionTrait>(db: &C, comic_id: &str) -> Result<(), HentaiError> {
     let active = comics::ActiveModel {
         comic_id: Set(comic_id.to_string()),
@@ -106,6 +111,11 @@ pub async fn touch_comic<C: ConnectionTrait>(db: &C, comic_id: &str) -> Result<(
     Ok(())
 }
 
+/// Updates the comic user meta.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn update_comic_user_meta(
     comic_id: &str,
     meta: UpdateComicUserMetaDto,
@@ -198,6 +208,11 @@ pub(crate) async fn update_comic_user_meta_in<C: ConnectionTrait>(
     Ok(())
 }
 
+/// Sets the comic meta locks.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn set_comic_meta_locks(
     comic_id: &str,
     locks: SetComicMetaLocksDto,

@@ -132,7 +132,10 @@ fn write_file(path: &Path) {
 }
 
 fn names(values: &[&str]) -> Vec<String> {
-    values.iter().map(|v| v.to_string()).collect()
+    values
+        .iter()
+        .map(std::string::ToString::to_string)
+        .collect()
 }
 
 #[test]
@@ -207,9 +210,12 @@ fn artwork_facets_write_through_set_cache_and_attachment_count() {
 
         fixture
             .runtime
-            .block_on(trash_artworks(&fixture.library_id, &[artwork_id.clone()]))
+            .block_on(trash_artworks(
+                &fixture.library_id,
+                std::slice::from_ref(&artwork_id),
+            ))
             .expect("trash");
-        assert!(fixture.facets(&id).tags.is_empty());
+        assert_eq!(fixture.facets(&id).tags, [] as [std::string::String; 0]);
         let form = fixture
             .runtime
             .block_on(list_named_facet_for_form(JunctionNamedFacet::Tag))

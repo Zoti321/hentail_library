@@ -45,6 +45,9 @@ pub struct RefreshLibraryResultDto {
 }
 
 /// 重解析单本 Comic 的 Resource 元数据，按字段锁 merge 后写回（不动缩略图）。
+/// # Errors
+///
+/// Returns an error if validation, remote access, or local persistence fails.
 pub async fn refresh_comic_metadata(comic_id: &str) -> Result<(), HentaiError> {
     with_library_write(|| refresh_comic_metadata_locked(comic_id)).await
 }
@@ -63,6 +66,9 @@ pub(crate) async fn refresh_comic_metadata_locked(comic_id: &str) -> Result<(), 
 ///
 /// File I/O (stat + parse) happens before the transaction opens, per ADR-0026:
 /// the transaction covers exactly one Comic's write set, one Comic at a time.
+/// # Errors
+///
+/// Returns an error if validation, remote access, or local persistence fails.
 pub async fn refresh_comic_metadata_with(
     access: &dyn ResourceAccess,
     comic_id: &str,
@@ -129,6 +135,9 @@ async fn refresh_comic_metadata_snapshot(
 
 /// 刷新 Series：逐成员 Comic 元数据 refresh；未锁定 name 用文件夹名覆盖。
 /// 不改 status/totalCount/成员排序/缩略图；部分失败继续并汇总；可取消。
+/// # Errors
+///
+/// Returns an error if validation, remote access, or local persistence fails.
 pub async fn refresh_series_metadata(
     series_id: &str,
     handle: &SyncHandle,
@@ -225,6 +234,9 @@ async fn refresh_series_metadata_locked(
 
 /// 刷新指定 Library：全部 Comic + 未锁 Series name。
 /// Remote 根不可达则跳过；可取消；部分失败继续并汇总。
+/// # Errors
+///
+/// Returns an error if validation, remote access, or local persistence fails.
 pub async fn refresh_library_metadata(
     library_id: &str,
     handle: &SyncHandle,

@@ -24,6 +24,9 @@ impl LocalResourceAccess {
     ///
     /// Missing and permission-denied roots both error so callers can skip
     /// write-back instead of treating the tree as empty.
+    /// # Errors
+    ///
+    /// Returns an error if the resource cannot be accessed, parsed, or verified.
     pub fn probe_root(&self, location: &str) -> Result<(), HentaiError> {
         match self.stat(location)? {
             None => Err(HentaiError::validation(format!(

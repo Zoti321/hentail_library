@@ -416,7 +416,7 @@ fn preview_reports_ambiguous_candidates() {
                     library_id: None,
                     include_orphan_facets: false,
                 },
-                orphan_facets: Default::default(),
+                orphan_facets: hentai_core::OrphanFacetsRecord::default(),
                 author_links: vec![],
                 comics: vec![hentai_core::ComicExportRecord {
                     comic_id: "backup-id".to_string(),
@@ -429,7 +429,7 @@ fn preview_reports_ambiguous_candidates() {
                         published_at: None,
                         content_rating: "unknown".to_string(),
                         languages: vec![],
-                        locks: Default::default(),
+                        locks: hentai_core::ComicMetaLocks::default(),
                     },
                     authors: vec![],
                     tags: vec![],

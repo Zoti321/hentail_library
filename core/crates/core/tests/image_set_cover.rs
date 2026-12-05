@@ -89,7 +89,7 @@ fn store_cover_from_first_image_in_user_order() {
             .block_on(store_image_set_cover(&fixture.library_id, &set_id))
             .expect("store")
             .expect("jpeg");
-        assert!(!jpeg.is_empty());
+        assert_ne!(jpeg, [] as [u8; 0]);
         assert_eq!(jpeg[0..2], [0xFF, 0xD8], "JPEG SOI");
 
         let found = fixture

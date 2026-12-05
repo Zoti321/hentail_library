@@ -82,6 +82,11 @@ fn read_xmp(raw: &str) -> Result<MetadataSnapshot, HentaiError> {
     Ok(snapshot)
 }
 
+/// Reads the PDF metadata.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub fn read_pdf_metadata(source: &Path) -> Result<Option<MetadataSnapshot>, HentaiError> {
     let document = Document::load(source).map_err(io_error)?;
     xmp(&document)?.map(|raw| read_xmp(&raw)).transpose()

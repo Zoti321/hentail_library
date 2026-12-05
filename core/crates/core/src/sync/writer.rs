@@ -15,6 +15,11 @@ use crate::path_migration::{apply_comic_rekeys, apply_series_rekeys, ComicMigrat
 use super::plan::ComicScanReplacePlan;
 use super::series_rebuild::rebuild_series_from_comics;
 
+/// Applies the scan replace plan.
+///
+/// # Errors
+///
+/// Returns an error if validation, remote access, or local persistence fails.
 pub async fn apply_scan_replace_plan(
     db: &DatabaseConnection,
     plan: &ComicScanReplacePlan,
@@ -115,6 +120,11 @@ pub(crate) async fn apply_scan_replace_plan_in(
     Ok(())
 }
 
+/// Clears all comics.
+///
+/// # Errors
+///
+/// Returns an error if validation, remote access, or local persistence fails.
 pub async fn clear_all_comics(db: &DatabaseConnection) -> Result<i32, HentaiError> {
     let count = crate::util::i64_to_i32(count_comics(db).await?);
     if count == 0 {
@@ -134,6 +144,11 @@ pub async fn clear_all_comics(db: &DatabaseConnection) -> Result<i32, HentaiErro
     Ok(count)
 }
 
+/// Clears the comics for library.
+///
+/// # Errors
+///
+/// Returns an error if validation, remote access, or local persistence fails.
 pub async fn clear_comics_for_library(
     db: &DatabaseConnection,
     library_id: &str,

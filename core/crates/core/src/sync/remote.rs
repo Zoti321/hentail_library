@@ -44,6 +44,9 @@ pub fn normalize_remote_location_key(location: &str) -> String {
 }
 
 /// Probe Remote root via [`ResourceAccess`]; on transport/auth failure skip without scanning.
+/// # Errors
+///
+/// Returns an error if validation, remote access, or local persistence fails.
 pub fn scan_remote_lightweight(
     access: &dyn ResourceAccess,
     root: &str,

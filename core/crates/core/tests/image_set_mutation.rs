@@ -19,7 +19,7 @@ use zip::write::SimpleFileOptions;
 use zip::CompressionMethod;
 
 struct Fixture {
-    _temp: TempDir,
+    temp: TempDir,
     runtime: tokio::runtime::Runtime,
     root: std::path::PathBuf,
     library_id: String,
@@ -41,7 +41,7 @@ impl Fixture {
                 .library_id
         });
         Self {
-            _temp: temp,
+            temp,
             runtime,
             root,
             library_id,
@@ -110,7 +110,7 @@ fn copy_in_and_delete_require_mutation_gate() {
             .expect("gates");
         assert!(!gates.resource_mutation);
 
-        let source = fixture._temp.path().join("outside.jpg");
+        let source = fixture.temp.path().join("outside.jpg");
         write_jpg(&source, b"out");
         let err = fixture
             .runtime
@@ -147,7 +147,7 @@ fn copy_in_appends_catalog_and_delete_removes_file() {
         let set_id = fixture.set_id("album");
         fixture.enable_mutation();
 
-        let source = fixture._temp.path().join("import.jpg");
+        let source = fixture.temp.path().join("import.jpg");
         write_jpg(&source, b"import");
         let added = fixture
             .runtime

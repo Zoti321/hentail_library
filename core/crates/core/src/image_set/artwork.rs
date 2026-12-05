@@ -15,7 +15,7 @@ use crate::db::{connection, map_db_err};
 use crate::entity::{artwork_links, artwork_pages, artworks, image_set_images};
 use crate::error::HentaiError;
 use crate::library_write::with_library_write;
-use crate::util::millis_now;
+use crate::util::{millis_now, usize_to_i64};
 
 use super::artwork_facets::{
     delete_artworks_refreshing_cache, merge_artwork_facet_bindings, refresh_image_set_facet_cache,
@@ -34,9 +34,10 @@ struct PnMatch {
     title: String,
 }
 
-fn pn_regex() -> &'static Regex {
-    static RE: OnceLock<Regex> = OnceLock::new();
-    RE.get_or_init(|| Regex::new(r"^(?<id>\d+)_p(?<page>\d+)-(?<title>.+)$").expect("pn regex"))
+fn pn_regex() -> Option<&'static Regex> {
+    static RE: OnceLock<Option<Regex>> = OnceLock::new();
+    RE.get_or_init(|| Regex::new(r"^(?<id>\d+)_p(?<page>\d+)-(?<title>.+)$").ok())
+        .as_ref()
 }
 
 fn stem_without_extension(basename: &str) -> &str {
@@ -48,7 +49,7 @@ fn stem_without_extension(basename: &str) -> &str {
 
 fn parse_pn(basename: &str) -> Option<PnMatch> {
     let stem = stem_without_extension(basename);
-    let caps = pn_regex().captures(stem)?;
+    let caps = pn_regex()?.captures(stem)?;
     let group_id = caps.name("id")?.as_str().to_string();
     let page: u64 = caps.name("page")?.as_str().parse().ok()?;
     let title = caps.name("title")?.as_str().to_string();
@@ -80,6 +81,9 @@ pub struct ArtworkDto {
 }
 
 /// Default Artwork listing: non–Artwork-trashed; hide when every page is page-trashed.
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn list_artworks(
     library_id: &str,
     image_set_id: &str,
@@ -117,6 +121,9 @@ pub async fn list_artworks(
 
 /// Artworks of the set that the default listing hides (Artwork-trashed, or every page page-trashed).
 /// Derived from [`list_artworks`] so the count and the grid never disagree.
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn count_trashed_artworks(
     library_id: &str,
     image_set_id: &str,
@@ -145,6 +152,9 @@ pub struct TrashedArtworkEntry {
 }
 
 /// Trash area listing for one Image set, in Artwork order; Artworks with nothing trashed are omitted.
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn list_trashed_artwork_entries(
     library_id: &str,
     image_set_id: &str,
@@ -184,6 +194,9 @@ pub async fn list_trashed_artwork_entries(
 
 /// Create Artwork from selected pages (must be non-empty). Pages move from their current Artworks;
 /// empty source Artworks are deleted.
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn create_artwork(
     library_id: &str,
     image_set_id: &str,
@@ -239,6 +252,11 @@ pub async fn create_artwork(
     list_one_artwork(library_id, &id).await
 }
 
+/// Updates the artwork title.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn update_artwork_title(
     library_id: &str,
     artwork_id: &str,
@@ -264,6 +282,9 @@ pub async fn update_artwork_title(
 }
 
 /// Replace-all external links (≤50). URL-format validation only.
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn update_artwork_links(
     library_id: &str,
     artwork_id: &str,
@@ -290,7 +311,7 @@ pub async fn update_artwork_links(
         for (sort_order, url) in validated.iter().enumerate() {
             let row = artwork_links::ActiveModel {
                 artwork_id: Set(artwork_id.to_string()),
-                sort_order: Set(sort_order as i64),
+                sort_order: Set(usize_to_i64(sort_order)),
                 url: Set(url.clone()),
             };
             row.insert(&txn).await.map_err(|e| map_db_err(&e))?;
@@ -303,6 +324,9 @@ pub async fn update_artwork_links(
 }
 
 /// Authoritative full-set Artwork reorder.
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn reorder_artworks(
     library_id: &str,
     image_set_id: &str,
@@ -342,7 +366,7 @@ pub async fn reorder_artworks(
         for (sort_order, id) in ordered_artwork_ids.iter().enumerate() {
             let row = by_id.get(id.as_str()).ok_or_else(|| missing_member(id))?;
             let mut active: artworks::ActiveModel = (*row).clone().into();
-            active.sort_order = Set(sort_order as i64);
+            active.sort_order = Set(usize_to_i64(sort_order));
             active.update(&txn).await.map_err(|e| map_db_err(&e))?;
         }
         txn.commit().await.map_err(|e| map_db_err(&e))?;
@@ -353,6 +377,9 @@ pub async fn reorder_artworks(
 }
 
 /// Authoritative full membership page reorder.
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn reorder_artwork_pages(
     library_id: &str,
     artwork_id: &str,
@@ -390,7 +417,7 @@ pub async fn reorder_artwork_pages(
         for (sort_order, id) in ordered_page_ids.iter().enumerate() {
             let row = by_id.get(id.as_str()).ok_or_else(|| missing_member(id))?;
             let mut active: artwork_pages::ActiveModel = (*row).clone().into();
-            active.sort_order = Set(sort_order as i64);
+            active.sort_order = Set(usize_to_i64(sort_order));
             active.update(&txn).await.map_err(|e| map_db_err(&e))?;
         }
         txn.commit().await.map_err(|e| map_db_err(&e))?;
@@ -401,6 +428,9 @@ pub async fn reorder_artwork_pages(
 }
 
 /// Append pages from `source_artwork_ids` onto `target_artwork_id`; delete emptied sources.
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn merge_artworks(
     library_id: &str,
     target_artwork_id: &str,
@@ -423,8 +453,7 @@ pub async fn merge_artworks(
             .into_iter()
             .map(|p| p.sort_order)
             .max()
-            .map(|m| m.saturating_add(1))
-            .unwrap_or(0);
+            .map_or(0, |m| m.saturating_add(1));
         for source_id in source_artwork_ids {
             let source = require_artwork(&txn, library_id, source_id).await?;
             if source.image_set_id != target.image_set_id {
@@ -454,6 +483,9 @@ pub async fn merge_artworks(
 }
 
 /// Move selected pages out of `artwork_id` into a new Artwork. Source must retain ≥1 page.
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn split_artwork(
     library_id: &str,
     artwork_id: &str,
@@ -523,6 +555,9 @@ pub async fn split_artwork(
 
 /// Move pages to `to_artwork_id`. If the source empties, delete it. Pages cannot be removed
 /// without a target; use [`split_artwork`] to detach pages into a new Artwork.
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn move_artwork_pages(
     library_id: &str,
     from_artwork_id: &str,
@@ -563,8 +598,7 @@ pub async fn move_artwork_pages(
             .into_iter()
             .map(|p| p.sort_order)
             .max()
-            .map(|m| m.saturating_add(1))
-            .unwrap_or(0);
+            .map_or(0, |m| m.saturating_add(1));
         for id in page_image_ids {
             rebind_page(&txn, from_artwork_id, to_artwork_id, id, next).await?;
             next = next.saturating_add(1);
@@ -635,8 +669,7 @@ fn resolve_create_title(title: Option<&str>, page_ids: &[String], now: i64) -> S
     title
         .map(str::trim)
         .filter(|t| !t.is_empty())
-        .map(str::to_string)
-        .unwrap_or_else(|| format!("作品-{now}-{}", page_ids.len()))
+        .map_or_else(|| format!("作品-{now}-{}", page_ids.len()), str::to_string)
 }
 
 pub(super) async fn require_artwork<C: ConnectionTrait>(
@@ -850,7 +883,7 @@ async fn renumber_pages(txn: &DatabaseTransaction, artwork_id: &str) -> Result<(
     let pages = load_pages(txn, artwork_id).await?;
     for (sort_order, page) in pages.into_iter().enumerate() {
         let mut active: artwork_pages::ActiveModel = page.into();
-        active.sort_order = Set(sort_order as i64);
+        active.sort_order = Set(usize_to_i64(sort_order));
         active.update(txn).await.map_err(|e| map_db_err(&e))?;
     }
     Ok(())
@@ -965,8 +998,7 @@ async fn next_artwork_sort_order<C: ConnectionTrait>(
         .one(db)
         .await
         .map_err(|e| map_db_err(&e))?
-        .map(|row| row.sort_order.saturating_add(1))
-        .unwrap_or(0))
+        .map_or(0, |row| row.sort_order.saturating_add(1)))
 }
 
 async fn insert_artwork_with_pages(
@@ -978,7 +1010,7 @@ async fn insert_artwork_with_pages(
     sort_order: i64,
     page_ids: &[&str],
 ) -> Result<(), HentaiError> {
-    debug_assert!(!page_ids.is_empty());
+    debug_assert_ne!(page_ids, &[] as &[&str]);
     let row = artworks::ActiveModel {
         artwork_id: Set(artwork_id.to_string()),
         library_id: Set(library_id.to_string()),
@@ -993,7 +1025,7 @@ async fn insert_artwork_with_pages(
         let page = artwork_pages::ActiveModel {
             artwork_id: Set(artwork_id.to_string()),
             image_set_image_id: Set((*page_id).to_string()),
-            sort_order: Set(page_order as i64),
+            sort_order: Set(usize_to_i64(page_order)),
             trashed: Set(false),
             trashed_at: Set(None),
         };
@@ -1003,6 +1035,9 @@ async fn insert_artwork_with_pages(
 }
 
 /// Public helper used by tests / future migration backfill entry points.
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn backfill_artworks_for_library(library_id: &str) -> Result<(), HentaiError> {
     let db = connection()?;
     let txn = db.begin().await.map_err(|e| map_db_err(&e))?;

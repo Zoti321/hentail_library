@@ -34,6 +34,9 @@ const PATREON_RESERVED: &[&str] = &[
 ];
 
 /// Absolute http(s)+host; Creative hosts must match a profile URL shape.
+/// # Errors
+///
+/// Returns an error if the URL is invalid for the selected platform.
 pub fn validate_author_link_url(url: &str) -> Result<String, HentaiError> {
     let trimmed = url.trim().to_string();
     if trimmed.is_empty() {
@@ -111,8 +114,7 @@ fn domain_matches(host: &str, domain: &str) -> bool {
 
 fn path_segments(uri: &Url) -> Vec<&str> {
     uri.path_segments()
-        .map(|segments| segments.filter(|part| !part.is_empty()).collect())
-        .unwrap_or_default()
+        .map_or_default(|segments| segments.filter(|part| !part.is_empty()).collect())
 }
 
 fn digits_only(value: &str) -> bool {

@@ -22,6 +22,11 @@ enum TagDictionaryPayload {
     Flat(Vec<String>),
 }
 
+/// Imports the tag dictionary.
+///
+/// # Errors
+///
+/// Returns an error if the input is invalid or the requested operation cannot be completed.
 pub async fn import_tag_dictionary(
     json_bytes: &[u8],
 ) -> Result<TagDictionaryImportResult, HentaiError> {

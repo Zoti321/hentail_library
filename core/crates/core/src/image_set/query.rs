@@ -26,6 +26,9 @@ const AUTHOR_BOUND_SQL: &str =
     "EXISTS (SELECT 1 FROM image_set_authors ja WHERE ja.image_set_id = s.image_set_id)";
 
 /// One page of the Image set catalog. Out-of-range pages clamp to the last page.
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn fetch_image_sets_page(
     request: PageRequestDto,
     filter: ImageSetFilterDto,

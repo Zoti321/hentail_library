@@ -55,6 +55,8 @@ pub struct SeriesDto {
 }
 
 #[derive(Debug, Clone)]
+// These independent browse options are intentionally exposed as separate wire flags.
+#[allow(clippy::struct_excessive_bools)]
 pub struct SeriesFilterDto {
     pub show_r18: bool,
     pub r18_only: bool,

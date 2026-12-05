@@ -45,6 +45,11 @@ pub fn container_package_path(container: &str) -> Option<String> {
     (paths.len() == 1).then(|| paths[0].clone())
 }
 
+/// Reads the opf.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub fn read_opf(opf: &str) -> Result<MetadataSnapshot, HentaiError> {
     let nodes = xml::nodes(opf)?;
     let mut snapshot = MetadataSnapshot {

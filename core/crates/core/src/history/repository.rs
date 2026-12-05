@@ -18,6 +18,11 @@ use super::retention::reading_history_retention_cutoff_ms;
 use super::retention::reading_history_within_retention;
 use super::section_bounds::reading_history_section_bounds;
 
+/// Records the reading.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn record_reading(dto: &ReadingHistoryDto) -> Result<(), HentaiError> {
     let db = connection()?;
     let txn = db.begin().await.map_err(|e| map_db_err(&e))?;
@@ -46,6 +51,11 @@ pub async fn record_reading(dto: &ReadingHistoryDto) -> Result<(), HentaiError> 
     Ok(())
 }
 
+/// Purges the expired reading histories.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn purge_expired_reading_histories<C: ConnectionTrait>(
     db: &C,
 ) -> Result<u64, HentaiError> {
@@ -64,6 +74,9 @@ fn within_retention_expr(now: i64) -> sea_orm::sea_query::SimpleExpr {
 }
 
 /// Library sync 时幂等清洗历史标题快照中的 HTML 实体。
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn normalize_reading_history_titles<C: ConnectionTrait>(
     db: &C,
 ) -> Result<usize, HentaiError> {
@@ -85,6 +98,11 @@ pub async fn normalize_reading_history_titles<C: ConnectionTrait>(
     Ok(updated)
 }
 
+/// Gets the reading by comic ID.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn get_reading_by_comic_id(
     comic_id: &str,
 ) -> Result<Option<ReadingHistoryDto>, HentaiError> {
@@ -105,6 +123,9 @@ pub async fn get_reading_by_comic_id(
 }
 
 /// 库浏览封面进度条：仅 `comic_id` + `page_index，不含标题` enrich。
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn list_read_page_indexes() -> Result<Vec<super::dto::ReadPageIndexDto>, HentaiError> {
     let db = connection()?;
     let rows = ComicReadingHistories::find()
@@ -126,6 +147,11 @@ pub async fn list_read_page_indexes() -> Result<Vec<super::dto::ReadPageIndexDto
         .collect())
 }
 
+/// Lists all reading.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn list_all_reading() -> Result<Vec<ReadingHistoryDto>, HentaiError> {
     let db = connection()?;
     let rows = ComicReadingHistories::find()
@@ -214,6 +240,11 @@ pub async fn fetch_reading_history_section_counts(
     })
 }
 
+/// Fetches a page of reading.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn fetch_reading_page(
     request: crate::comic::PageRequestDto,
     keyword: Option<String>,
@@ -227,36 +258,10 @@ pub async fn fetch_reading_page(
         .as_deref()
         .map(str::trim)
         .filter(|value| !value.is_empty())
-        .map(|value| value.to_lowercase());
+        .map(str::to_lowercase);
 
-    let mut count_sql = format!(
-        "SELECT COUNT(*) AS c FROM comic_reading_histories h \
-         WHERE h.last_read_time >= ? AND ({not_trashed})"
-    );
-    let mut count_values: Vec<sea_orm::Value> = vec![cutoff.into()];
-    if let Some(ref keyword) = normalized {
-        count_sql.push_str(" AND LOWER(h.title) LIKE ?");
-        count_values.push(format!("%{keyword}%").into());
-    }
-    let count_row = db
-        .query_one(Statement::from_sql_and_values(
-            sea_orm::DatabaseBackend::Sqlite,
-            count_sql,
-            count_values,
-        ))
-        .await
-        .map_err(|e| map_db_err(&e))?;
-    let total_count = count_row
-        .map(|row| {
-            row.try_get_by_index::<i64>(0)
-                .or_else(|_| {
-                    row.try_get_by_index::<Option<i64>>(0)
-                        .map(|v| v.unwrap_or(0))
-                })
-                .map_err(|e| HentaiError::db_query_failed(e.to_string(), None))
-        })
-        .transpose()?
-        .unwrap_or(0);
+    let total_count =
+        count_reading_histories(&db, cutoff, &not_trashed, normalized.as_deref()).await?;
 
     let window = paginate(&request, total_count).clamped();
     if total_count <= 0 {
@@ -328,10 +333,51 @@ pub async fn fetch_reading_page(
     })
 }
 
+async fn count_reading_histories(
+    db: &impl ConnectionTrait,
+    cutoff: i64,
+    not_trashed: &str,
+    keyword: Option<&str>,
+) -> Result<i64, HentaiError> {
+    let mut sql = format!(
+        "SELECT COUNT(*) AS c FROM comic_reading_histories h \
+         WHERE h.last_read_time >= ? AND ({not_trashed})"
+    );
+    let mut values: Vec<sea_orm::Value> = vec![cutoff.into()];
+    if let Some(keyword) = keyword {
+        sql.push_str(" AND LOWER(h.title) LIKE ?");
+        values.push(format!("%{keyword}%").into());
+    }
+    let count_row = db
+        .query_one(Statement::from_sql_and_values(
+            sea_orm::DatabaseBackend::Sqlite,
+            sql,
+            values,
+        ))
+        .await
+        .map_err(|e| map_db_err(&e))?;
+    count_row
+        .map(|row| {
+            row.try_get_by_index::<i64>(0)
+                .or_else(|_| {
+                    row.try_get_by_index::<Option<i64>>(0)
+                        .map(|value| value.unwrap_or(0))
+                })
+                .map_err(|e| HentaiError::db_query_failed(e.to_string(), None))
+        })
+        .transpose()
+        .map(|count| count.unwrap_or(0))
+}
+
 fn not_trashed_history_expr() -> sea_orm::sea_query::SimpleExpr {
     Expr::cust(comic_id_not_trashed_sql("comic_reading_histories.comic_id"))
 }
 
+/// Deletes the reading by comic ID.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn delete_reading_by_comic_id(comic_id: &str) -> Result<i32, HentaiError> {
     let db = connection()?;
     let res = ComicReadingHistories::delete_by_id(comic_id)
@@ -342,6 +388,11 @@ pub async fn delete_reading_by_comic_id(comic_id: &str) -> Result<i32, HentaiErr
     Ok(crate::util::u64_to_i32(res.rows_affected))
 }
 
+/// Deletes the reading by comic IDs.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn delete_reading_by_comic_ids(comic_ids: &[String]) -> Result<i32, HentaiError> {
     if comic_ids.is_empty() {
         return Ok(0);
@@ -356,6 +407,11 @@ pub async fn delete_reading_by_comic_ids(comic_ids: &[String]) -> Result<i32, He
     Ok(crate::util::u64_to_i32(res.rows_affected))
 }
 
+/// Clears all reading.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn clear_all_reading() -> Result<i32, HentaiError> {
     with_library_write(clear_all_reading_locked).await
 }
@@ -372,6 +428,9 @@ async fn clear_all_reading_locked() -> Result<i32, HentaiError> {
 }
 
 /// 库 revision 变更通知；不拉全表（Dart 侧自行分页或轻量 list）。
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn watch_reading_history_changes(
     mut emit: impl FnMut(()) -> Result<(), HentaiError>,
 ) -> Result<(), HentaiError> {

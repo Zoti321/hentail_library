@@ -55,6 +55,11 @@ impl AuthorLinkPlatform {
         }
     }
 
+    /// Parses an author platform name.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error if the platform name is unsupported.
     pub fn parse(raw: &str) -> Result<Self, HentaiError> {
         match raw.trim() {
             "pixiv" => Ok(Self::Pixiv),
@@ -116,6 +121,11 @@ pub struct AuthorImageRef {
     pub background_source: AuthorImageSource,
 }
 
+/// Lists all authors.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn list_all_authors() -> Result<Vec<AuthorIdentity>, HentaiError> {
     let db = connection()?;
     list_all_authors_on(&db).await
@@ -140,6 +150,11 @@ async fn list_all_authors_on<C: ConnectionTrait>(
         .collect())
 }
 
+/// Counts all authors.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn count_all_authors() -> Result<i64, HentaiError> {
     let db = connection()?;
     Authors::find()
@@ -149,6 +164,11 @@ pub async fn count_all_authors() -> Result<i64, HentaiError> {
         .map(u64::cast_signed)
 }
 
+/// Fetches a page of authors.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn fetch_authors_page(
     limit: i32,
     offset: i32,
@@ -181,6 +201,11 @@ pub struct PagedAuthorIdentitiesDto {
     pub page_size: i32,
 }
 
+/// Fetches the authors page result.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn fetch_authors_page_result(
     request: crate::comic::PageRequestDto,
 ) -> Result<PagedAuthorIdentitiesDto, HentaiError> {
@@ -215,6 +240,11 @@ pub struct PagedAuthorNamesDto {
     pub page_size: i32,
 }
 
+/// Fetches the author names page result.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn fetch_author_names_page_result(
     request: crate::comic::PageRequestDto,
 ) -> Result<PagedAuthorNamesDto, HentaiError> {
@@ -240,6 +270,11 @@ pub async fn fetch_author_names_page_result(
     })
 }
 
+/// Adds the author.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn add_author(name: &str) -> Result<AuthorIdentity, HentaiError> {
     let trimmed = validate_author_name(name)?;
     let db = connection()?;
@@ -252,6 +287,11 @@ pub async fn add_author(name: &str) -> Result<AuthorIdentity, HentaiError> {
     })
 }
 
+/// Deletes the authors by names.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn delete_authors_by_names(names: Vec<String>) -> Result<(), HentaiError> {
     if names.is_empty() {
         return Ok(());
@@ -271,6 +311,11 @@ pub(crate) async fn delete_authors_by_names_locked(names: Vec<String>) -> Result
     Ok(())
 }
 
+/// Deletes the authors by IDs.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn delete_authors_by_ids<C: ConnectionTrait>(
     db: &C,
     ids: &[i64],
@@ -334,11 +379,19 @@ pub async fn delete_authors_by_ids<C: ConnectionTrait>(
     Ok(())
 }
 
+/// Renames the author.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn rename_author(old_name: &str, new_name: &str) -> Result<(), HentaiError> {
     with_library_write(|| rename_author_locked(old_name, new_name)).await
 }
 
 /// Rename the selected Author by stable identity, preserving links and Comic attachments.
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn rename_author_identity(author_id: i64, new_name: &str) -> Result<(), HentaiError> {
     with_library_write(|| async {
         let db = connection()?;
@@ -371,6 +424,11 @@ pub(crate) async fn rename_author_locked(
     result
 }
 
+/// Renames the author by ID.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn rename_author_by_id<C: ConnectionTrait>(
     db: &C,
     author_id: i64,
@@ -409,6 +467,11 @@ pub async fn rename_author_by_id<C: ConnectionTrait>(
     Ok(())
 }
 
+/// Watches for author changes.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn watch_authors(
     mut emit: impl FnMut(Vec<AuthorIdentity>) -> Result<(), HentaiError>,
 ) -> Result<(), HentaiError> {
@@ -420,6 +483,11 @@ pub async fn watch_authors(
     Ok(())
 }
 
+/// Replaces the comic authors.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn replace_comic_authors<C: ConnectionTrait>(
     db: &C,
     comic_id: &str,
@@ -429,6 +497,9 @@ pub async fn replace_comic_authors<C: ConnectionTrait>(
 }
 
 /// Replace-all Author bindings of one Image set on the global `authors` dictionary.
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn replace_image_set_authors<C: ConnectionTrait>(
     db: &C,
     image_set_id: &str,
@@ -473,6 +544,9 @@ async fn replace_owner_authors<C: ConnectionTrait>(
 }
 
 /// Author display names bound to one Image set (name ASC).
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn load_image_set_author_names<C: ConnectionTrait>(
     db: &C,
     image_set_id: &str,
@@ -490,6 +564,11 @@ pub async fn load_image_set_author_names<C: ConnectionTrait>(
     rows.into_iter().map(|row| string_column(&row, 0)).collect()
 }
 
+/// Loads the author names for comics.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn load_author_names_for_comics<C: ConnectionTrait>(
     db: &C,
     comic_ids: &[String],
@@ -509,6 +588,9 @@ pub async fn load_author_names_for_comics<C: ConnectionTrait>(
 /// 读路径专用：Comic 附着的 Author 引用投影（`id` + 显示名，ADR-0024）。
 ///
 /// 写路径仍用 [`load_author_names_for_comics`]（用户输入的是名字，需 upsert 成 id）。
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn load_comic_authors_for_comics<C: ConnectionTrait>(
     db: &C,
     comic_ids: &[String],
@@ -548,6 +630,11 @@ pub async fn load_comic_authors_for_comics<C: ConnectionTrait>(
     Ok(map)
 }
 
+/// Lists the author links.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn list_author_links(author_id: i64) -> Result<Vec<AuthorLinkDto>, HentaiError> {
     let db = connection()?;
     list_author_links_on(&db, author_id).await
@@ -576,6 +663,11 @@ async fn list_author_links_on<C: ConnectionTrait>(
         .collect()
 }
 
+/// Adds the author link.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn add_author_link(
     author_id: i64,
     platform: AuthorLinkPlatform,
@@ -616,6 +708,11 @@ async fn add_author_link_on<C: ConnectionTrait>(
     })
 }
 
+/// Updates the author link.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn update_author_link(
     link_id: i64,
     platform: AuthorLinkPlatform,
@@ -645,6 +742,11 @@ pub async fn update_author_link(
     Ok(())
 }
 
+/// Deletes the author link.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn delete_author_link(author_id: i64, link_id: i64) -> Result<(), HentaiError> {
     let db = connection()?;
     delete_author_link_on(&db, author_id, link_id).await?;
@@ -672,6 +774,9 @@ async fn delete_author_link_on<C: ConnectionTrait>(
 /// Apply Author display-name rename and link add/delete in one library write + one DB transaction.
 ///
 /// On success notifies once. Mid-command failures roll back without notification.
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn apply_author_detail_edit(
     author_id: i64,
     new_name: Option<&str>,
@@ -698,6 +803,11 @@ pub async fn apply_author_detail_edit(
     .await
 }
 
+/// Performs the author links by name.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn merge_author_links_by_name(
     db: &impl ConnectionTrait,
     author_name: &str,
@@ -732,6 +842,11 @@ pub async fn merge_author_links_by_name(
     Ok(())
 }
 
+/// Lists all author links for export.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn list_all_author_links_for_export(
     db: &impl ConnectionTrait,
 ) -> Result<Vec<(String, AuthorLinkDto)>, HentaiError> {
@@ -770,6 +885,11 @@ pub async fn list_all_author_links_for_export(
     Ok(out)
 }
 
+/// Gets the author detail.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn get_author_detail(
     author_id: i64,
     show_r18: bool,
@@ -815,6 +935,11 @@ pub async fn get_author_detail(
     Ok(Some(detail))
 }
 
+/// Ensures the author ID.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn ensure_author_id<C: ConnectionTrait>(db: &C, name: &str) -> Result<i64, HentaiError> {
     let name = validate_author_name(name)?;
     db.execute(Statement::from_sql_and_values(
@@ -829,6 +954,11 @@ pub async fn ensure_author_id<C: ConnectionTrait>(db: &C, name: &str) -> Result<
         .ok_or_else(|| HentaiError::db_query_failed("author id missing after upsert", None))
 }
 
+/// Finds the author ID by name.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn find_author_id_by_name<C: ConnectionTrait>(
     db: &C,
     name: &str,
@@ -1035,6 +1165,9 @@ pub fn author_attachment_count_sql() -> String {
 }
 
 /// Author 显示名列表（name ASC）；与名字字典类 facet 的管理列表口径一致。
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn list_all_author_names() -> Result<Vec<String>, HentaiError> {
     let db = connection()?;
     let rows = db
@@ -1047,6 +1180,11 @@ pub async fn list_all_author_names() -> Result<Vec<String>, HentaiError> {
     rows.into_iter().map(|row| string_column(&row, 0)).collect()
 }
 
+/// Fetches a page of author name.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn fetch_author_name_page(limit: i32, offset: i32) -> Result<Vec<String>, HentaiError> {
     let db = connection()?;
     let rows = db
@@ -1061,6 +1199,9 @@ pub async fn fetch_author_name_page(limit: i32, offset: i32) -> Result<Vec<Strin
 }
 
 /// 当前 Library 内已附着的 Author 显示名（去重，name ASC）。
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn list_distinct_author_names(
     library_id: Option<String>,
 ) -> Result<Vec<String>, HentaiError> {
@@ -1084,6 +1225,9 @@ pub async fn list_distinct_author_names(
 }
 
 /// Comic metadata form 候选：显示名 + 全库可见附着计数（count DESC, name ASC）。
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn list_author_names_for_form() -> Result<Vec<NamedFacetFormEntry>, HentaiError> {
     let db = connection()?;
     let visible = visible_comic_id_sql("j.comic_id");
@@ -1112,6 +1256,9 @@ pub async fn list_author_names_for_form() -> Result<Vec<NamedFacetFormEntry>, He
 }
 
 /// 按显示名统计 Author 的全库可见附着数（稳定 id 计数）。
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn count_author_attachments(name: &str) -> Result<i64, HentaiError> {
     let db = connection()?;
     let rows = db
@@ -1138,6 +1285,9 @@ pub fn author_merge_unsupported_error() -> HentaiError {
 }
 
 /// Author 合并入口：与名字字典合并相同，先取库写锁（忙则返回忙错误），再返回不支持错误。
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn reject_author_merge() -> Result<(), HentaiError> {
     with_library_write(|| async { Err(author_merge_unsupported_error()) }).await
 }
@@ -1149,6 +1299,9 @@ fn string_column(row: &QueryResult, index: usize) -> Result<String, HentaiError>
 }
 
 /// 数据备份导出：未被任何 Comic 附着的 Author 显示名（name COLLATE NOCASE ASC）。
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn list_orphan_author_names<C: ConnectionTrait>(
     db: &C,
 ) -> Result<Vec<String>, HentaiError> {
@@ -1164,6 +1317,9 @@ pub async fn list_orphan_author_names<C: ConnectionTrait>(
 }
 
 /// 数据备份导入：统计会新增的 Author 显示名数量（与写路径相同的名字规则）。
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn count_new_author_names<C: ConnectionTrait>(
     db: &C,
     names: &[String],
@@ -1192,6 +1348,9 @@ pub async fn count_new_author_names<C: ConnectionTrait>(
 }
 
 /// 数据备份导入：按显示名 upsert Author（跳过空白名）。
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn upsert_author_names<C: ConnectionTrait>(
     db: &C,
     names: &[String],

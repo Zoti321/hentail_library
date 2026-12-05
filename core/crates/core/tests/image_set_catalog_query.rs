@@ -161,7 +161,10 @@ fn write_file(path: &Path) {
 }
 
 fn names(values: &[&str]) -> Vec<String> {
-    values.iter().map(|v| v.to_string()).collect()
+    values
+        .iter()
+        .map(std::string::ToString::to_string)
+        .collect()
 }
 
 fn relative_paths(items: &[ImageSetCatalogItemDto]) -> Vec<String> {
@@ -326,19 +329,22 @@ fn facet_filters_match_any_name_or_unassigned_and_combine_with_and() {
             ..fixture.filter()
         };
         assert_eq!(
-            fixture.paths(tags(&[" color "], false), Default::default()),
+            fixture.paths(tags(&[" color "], false), ImageSetSortOptionDto::default()),
             ["a2"]
         );
         assert_eq!(
-            fixture.paths(tags(&["color", "MONO"], false), Default::default()),
+            fixture.paths(
+                tags(&["color", "MONO"], false),
+                ImageSetSortOptionDto::default()
+            ),
             ["a2", "b"]
         );
         assert_eq!(
-            fixture.paths(tags(&[], true), Default::default()),
+            fixture.paths(tags(&[], true), ImageSetSortOptionDto::default()),
             ["a10", "pack"]
         );
         assert_eq!(
-            fixture.paths(tags(&["mono"], true), Default::default()),
+            fixture.paths(tags(&["mono"], true), ImageSetSortOptionDto::default()),
             ["a10", "b", "pack"]
         );
 
@@ -347,7 +353,10 @@ fn facet_filters_match_any_name_or_unassigned_and_combine_with_and() {
             characters: facet(&[], true),
             ..fixture.filter()
         };
-        assert_eq!(fixture.paths(combined, Default::default()), ["b"]);
+        assert_eq!(
+            fixture.paths(combined, ImageSetSortOptionDto::default()),
+            ["b"]
+        );
     });
 }
 
@@ -374,11 +383,11 @@ fn author_filter_matches_any_bound_author_or_unassigned() {
             ..fixture.filter()
         };
         assert_eq!(
-            fixture.paths(authors(&["bob"], false), Default::default()),
+            fixture.paths(authors(&["bob"], false), ImageSetSortOptionDto::default()),
             ["a2", "b"]
         );
         assert_eq!(
-            fixture.paths(authors(&["alice"], true), Default::default()),
+            fixture.paths(authors(&["alice"], true), ImageSetSortOptionDto::default()),
             ["a2", "a10", "pack"]
         );
     });
@@ -439,7 +448,7 @@ fn group_by_author_repeats_multi_author_sets_once_per_group_and_puts_unassigned_
                 authors: facet(&["bob"], false),
                 ..fixture.filter()
             },
-            Default::default(),
+            ImageSetSortOptionDto::default(),
             ImageSetGroupingDto::ByAuthor,
             1,
             100,
@@ -460,7 +469,7 @@ fn pages_are_windowed_and_clamped_to_the_last_page() {
         let fixture = Fixture::new("query_pages.sqlite");
         let second = fixture.page(
             fixture.filter(),
-            Default::default(),
+            ImageSetSortOptionDto::default(),
             ImageSetGroupingDto::None,
             2,
             3,
@@ -473,7 +482,7 @@ fn pages_are_windowed_and_clamped_to_the_last_page() {
 
         let beyond = fixture.page(
             fixture.filter(),
-            Default::default(),
+            ImageSetSortOptionDto::default(),
             ImageSetGroupingDto::None,
             9,
             3,
@@ -501,7 +510,7 @@ fn require_images_drops_empty_sets_and_library_scope_isolates_catalogs() {
         });
 
         assert!(fixture
-            .paths(fixture.filter(), Default::default())
+            .paths(fixture.filter(), ImageSetSortOptionDto::default())
             .contains(&"empty".to_string()));
         assert_eq!(
             fixture.paths(
@@ -509,7 +518,7 @@ fn require_images_drops_empty_sets_and_library_scope_isolates_catalogs() {
                     require_images: true,
                     ..fixture.filter()
                 },
-                Default::default()
+                ImageSetSortOptionDto::default()
             ),
             ["a2", "a10", "b", "pack"]
         );
@@ -519,7 +528,7 @@ fn require_images_drops_empty_sets_and_library_scope_isolates_catalogs() {
                     library_id: "other-library".to_string(),
                     ..Default::default()
                 },
-                Default::default()
+                ImageSetSortOptionDto::default()
             ),
             Vec::<String>::new()
         );
