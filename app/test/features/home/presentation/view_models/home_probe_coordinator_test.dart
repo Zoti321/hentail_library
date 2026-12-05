@@ -17,16 +17,6 @@ import 'package:hentai_library/features/home/presentation/providers/home_probe_p
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  setUp(() {
-    HomeProbeCoordinator.idleDelayForTests = Duration.zero;
-    HomeProbeCoordinator.probeDebounceForTests = Duration.zero;
-  });
-
-  tearDown(() {
-    HomeProbeCoordinator.idleDelayForTests = null;
-    HomeProbeCoordinator.probeDebounceForTests = const Duration(minutes: 15);
-  });
-
   testWidgets('default preference enables probe on visible Home', (
     tester,
   ) async {

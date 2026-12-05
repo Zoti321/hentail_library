@@ -28,10 +28,8 @@ SyncLibraryProgress _scanningProgress() => (
 
 class _RunningScanController extends ScanLibraryController {
   @override
-  ScanLibraryState build() => ScanLibraryState(
-    running: true,
-    progress: _scanningProgress(),
-  );
+  ScanLibraryState build() =>
+      ScanLibraryState(running: true, progress: _scanningProgress());
 }
 
 void main() {
@@ -48,14 +46,13 @@ void main() {
           () => cancelled = true,
         ),
       ],
-      home: const SizedBox(
-        width: 400,
-        child: LibraryScanShellProgress(),
-      ),
+      home: const SizedBox(width: 400, child: LibraryScanShellProgress()),
     );
     await tester.pump();
 
-    final BuildContext context = tester.element(find.byType(LibraryScanShellProgress));
+    final BuildContext context = tester.element(
+      find.byType(LibraryScanShellProgress),
+    );
     final AppLocalizations l10n = AppLocalizations.of(context);
     expect(
       find.text(l10n.scanDialogRunningPhaseLabel(_scanningProgress())),
@@ -73,7 +70,9 @@ void main() {
       tester,
       wrapProviderScope: true,
       overrides: <Override>[
-        scanLibraryControllerProvider.overrideWith(IdleScanLibraryController.new),
+        scanLibraryControllerProvider.overrideWith(
+          _IdleScanLibraryController.new,
+        ),
       ],
       home: const LibraryScanShellProgress(),
     );
@@ -83,7 +82,7 @@ void main() {
   });
 }
 
-class IdleScanLibraryController extends ScanLibraryController {
+class _IdleScanLibraryController extends ScanLibraryController {
   @override
   ScanLibraryState build() => const ScanLibraryState();
 }

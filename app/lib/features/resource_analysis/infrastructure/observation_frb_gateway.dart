@@ -1,10 +1,14 @@
 import 'package:hentai_library/features/resource_analysis/domain/observation_gateway.dart';
 import 'package:hentai_library/src/rust/api/resource_analysis.dart' as rust;
 
-MediaObservationAccessibility _mapAccessibility(rust.MediaObservationAccessibilityDto value) {
+MediaObservationAccessibility _mapAccessibility(
+  rust.MediaObservationAccessibilityDto value,
+) {
   return switch (value) {
-    rust.MediaObservationAccessibilityDto.accessible => MediaObservationAccessibility.accessible,
-    rust.MediaObservationAccessibilityDto.pathMissing => MediaObservationAccessibility.pathMissing,
+    rust.MediaObservationAccessibilityDto.accessible =>
+      MediaObservationAccessibility.accessible,
+    rust.MediaObservationAccessibilityDto.pathMissing =>
+      MediaObservationAccessibility.pathMissing,
     rust.MediaObservationAccessibilityDto.permissionDenied =>
       MediaObservationAccessibility.permissionDenied,
     rust.MediaObservationAccessibilityDto.libraryRootUnreachable =>
@@ -24,7 +28,10 @@ class ObservationFrbGateway implements ObservationGateway {
   }
 
   @override
-  Future<List<MediaObservation>> query({required bool showR18, String? libraryId}) async {
+  Future<List<MediaObservation>> query({
+    required bool showR18,
+    String? libraryId,
+  }) async {
     final rows = await rust.queryMediaObservationsFrb(
       showR18: showR18,
       libraryId: libraryId,
@@ -64,13 +71,20 @@ class ObservationFrbGateway implements ObservationGateway {
       fileCount: summary.fileCount.toInt(),
       imagePageCount: summary.imagePageCount.toInt(),
       resourceTotalSizeKnown: summary.resourceTotalSizeKnown.toInt(),
-      resourceTotalSizeUnknownCount: summary.resourceTotalSizeUnknownCount.toInt(),
+      resourceTotalSizeUnknownCount: summary.resourceTotalSizeUnknownCount
+          .toInt(),
     );
   }
 
   @override
-  Future<List<InventoryRow>> inventory({required bool showR18, String? libraryId}) async {
-    final rows = await rust.queryInventoryFrb(showR18: showR18, libraryId: libraryId);
+  Future<List<InventoryRow>> inventory({
+    required bool showR18,
+    String? libraryId,
+  }) async {
+    final rows = await rust.queryInventoryFrb(
+      showR18: showR18,
+      libraryId: libraryId,
+    );
     return rows
         .map(
           (row) => InventoryRow(
@@ -128,13 +142,17 @@ class ObservationFrbGateway implements ObservationGateway {
   }
 }
 
-ReconciliationFindingKind _mapFindingKind(rust.ReconciliationFindingKindDto value) {
+ReconciliationFindingKind _mapFindingKind(
+  rust.ReconciliationFindingKindDto value,
+) {
   return switch (value) {
-    rust.ReconciliationFindingKindDto.unchecked => ReconciliationFindingKind.unchecked,
+    rust.ReconciliationFindingKindDto.unchecked =>
+      ReconciliationFindingKind.unchecked,
     rust.ReconciliationFindingKindDto.missingResource =>
       ReconciliationFindingKind.missingResource,
     rust.ReconciliationFindingKindDto.observationChanged =>
       ReconciliationFindingKind.observationChanged,
-    rust.ReconciliationFindingKindDto.inaccessible => ReconciliationFindingKind.inaccessible,
+    rust.ReconciliationFindingKindDto.inaccessible =>
+      ReconciliationFindingKind.inaccessible,
   };
 }

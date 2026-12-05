@@ -31,28 +31,31 @@ void main() {
   });
 
   group('LibraryForm image set', () {
-    test('createImageSetLocal clears remote/formats but keeps scan settings', () {
-      final LibraryForm form = LibraryForm.createImageSetLocal().copyWith(
-        isRemote: true,
-        name: 'G',
-        rootPath: r'D:\images',
-        username: 'user',
-        password: 'secret',
-        allowHttp: true,
-        scanOnStartup: true,
-        scanInterval: ScanInterval.daily,
-        enabledResourceFormatCategories: ResourceFormatCategory.all,
-      );
-      final LibraryForm ready = form.normalized;
-      expect(ready.isImageSet, isTrue);
-      expect(ready.isRemote, isFalse);
-      expect(ready.username, isEmpty);
-      expect(ready.password, isEmpty);
-      expect(ready.allowHttp, isFalse);
-      expect(ready.enabledResourceFormatCategories, isEmpty);
-      expect(ready.scanOnStartup, isTrue);
-      expect(ready.scanInterval, ScanInterval.daily);
-    });
+    test(
+      'createImageSetLocal clears remote/formats but keeps scan settings',
+      () {
+        final LibraryForm form = LibraryForm.createImageSetLocal().copyWith(
+          isRemote: true,
+          name: 'G',
+          rootPath: r'D:\images',
+          username: 'user',
+          password: 'secret',
+          allowHttp: true,
+          scanOnStartup: true,
+          scanInterval: ScanInterval.daily,
+          enabledResourceFormatCategories: ResourceFormatCategory.all,
+        );
+        final LibraryForm ready = form.normalized;
+        expect(ready.isImageSet, isTrue);
+        expect(ready.isRemote, isFalse);
+        expect(ready.username, isEmpty);
+        expect(ready.password, isEmpty);
+        expect(ready.allowHttp, isFalse);
+        expect(ready.enabledResourceFormatCategories, isEmpty);
+        expect(ready.scanOnStartup, isTrue);
+        expect(ready.scanInterval, ScanInterval.daily);
+      },
+    );
 
     test('fromLibrary preserves Image set scan settings', () {
       final LocalLibrary library = (

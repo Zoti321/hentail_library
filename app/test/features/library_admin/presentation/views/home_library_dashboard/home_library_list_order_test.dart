@@ -37,24 +37,21 @@ void main() {
     expect(applyHomeLibraryListReorder(items, -1, 1), <String>['a', 'b']);
   });
 
-  test(
-    'applyHomeLibraryListReorderKeepingImageSets reorders comics and appends image sets',
-    () {
-      final List<LocalLibrary> full = <LocalLibrary>[
-        _lib('c1'),
-        _lib('img', catalogKind: 'image_set'),
-        _lib('c2'),
-      ];
-      // Visible order is [c1, c2]; move c1 after c2 (oldIndex 0 → newIndex 2).
-      final List<LocalLibrary> next = applyHomeLibraryListReorderKeepingImageSets(
-        full,
-        0,
-        2,
-      );
-      expect(
-        next.map((LocalLibrary library) => library.libraryId).toList(),
-        <String>['c2', 'c1', 'img'],
-      );
-    },
-  );
+  test('applyHomeLibraryListReorderKeepingImageSets reorders comics and appends image sets', () {
+    final List<LocalLibrary> full = <LocalLibrary>[
+      _lib('c1'),
+      _lib('img', catalogKind: 'image_set'),
+      _lib('c2'),
+    ];
+    // Visible order is [c1, c2]; move c1 after c2 (oldIndex 0 → newIndex 2).
+    final List<LocalLibrary> next = applyHomeLibraryListReorderKeepingImageSets(
+      full,
+      0,
+      2,
+    );
+    expect(
+      next.map((LocalLibrary library) => library.libraryId).toList(),
+      <String>['c2', 'c1', 'img'],
+    );
+  });
 }

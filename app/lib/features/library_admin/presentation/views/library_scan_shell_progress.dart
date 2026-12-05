@@ -125,21 +125,47 @@ class _StageDots extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       mainAxisSize: MainAxisSize.min,
-      children: List<Widget>.generate(stageCount, (int index) {
-        final bool current = index == currentIndex;
-        final bool past = index < currentIndex;
-        return Padding(
-          padding: EdgeInsets.only(right: index == stageCount - 1 ? 0 : 3),
-          child: Container(
-            width: current ? 10 : 6,
-            height: 4,
-            decoration: BoxDecoration(
-              color: current || past ? activeColor : inactiveColor,
-              borderRadius: BorderRadius.circular(2),
-            ),
+      children: <Widget>[
+        for (int index = 0; index < stageCount; index++)
+          _StageDot(
+            index: index,
+            stageCount: stageCount,
+            currentIndex: currentIndex,
+            activeColor: activeColor,
+            inactiveColor: inactiveColor,
           ),
-        );
-      }),
+      ],
+    );
+  }
+}
+
+class _StageDot extends StatelessWidget {
+  const _StageDot({
+    required this.index,
+    required this.stageCount,
+    required this.currentIndex,
+    required this.activeColor,
+    required this.inactiveColor,
+  });
+
+  final int index;
+  final int stageCount;
+  final int currentIndex;
+  final Color activeColor;
+  final Color inactiveColor;
+
+  @override
+  Widget build(BuildContext context) {
+    final bool current = index == currentIndex;
+    final bool past = index < currentIndex;
+    return Container(
+      margin: EdgeInsets.only(right: index == stageCount - 1 ? 0 : 3),
+      width: current ? 10 : 6,
+      height: 4,
+      decoration: BoxDecoration(
+        color: current || past ? activeColor : inactiveColor,
+        borderRadius: BorderRadius.circular(2),
+      ),
     );
   }
 }

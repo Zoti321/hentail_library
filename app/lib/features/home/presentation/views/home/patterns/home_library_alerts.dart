@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:hentai_library/design-system/design_system.dart';
 import 'package:hentai_library/features/home/domain/home_page_read_models.dart';
@@ -171,10 +173,7 @@ class _HomeLibraryAlertCard extends ConsumerWidget {
                       label: Text(l10n.homeAlertDismissLater),
                     ),
                     M3EButton(
-                      onPressed: () {
-                        // ignore: discarded_futures
-                        _syncLibrary(context, ref);
-                      },
+                      onPressed: () => unawaited(_syncLibrary(context, ref)),
                       // Tonal: recommended action without filled-button interrupt.
                       style: M3EButtonStyle.tonal,
                       size: M3EButtonSize.sm,

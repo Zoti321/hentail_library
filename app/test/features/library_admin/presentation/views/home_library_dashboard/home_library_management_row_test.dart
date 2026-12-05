@@ -43,9 +43,7 @@ Future<void> _pumpSection(
   );
   return pumpApp(
     tester,
-    overrides: <Override>[
-      librarySyncStateProvider.overrideWithValue(idleSync),
-    ],
+    overrides: <Override>[librarySyncStateProvider.overrideWithValue(idleSync)],
     home: Scaffold(
       body: SingleChildScrollView(
         child: HomeLibraryManagementSection(

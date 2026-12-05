@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/scheduler.dart';
-import 'package:flutter/widgets.dart';
 import 'package:hentai_library/features/home/domain/home_probe_library.dart';
 import 'package:hentai_library/features/home/domain/home_page_read_models.dart';
 import 'package:hentai_library/features/home/domain/home_page_repository.dart';
@@ -22,12 +21,6 @@ class HomeProbeCoordinator extends _$HomeProbeCoordinator {
   final Map<String, DateTime> _lastProbedAt = <String, DateTime>{};
   Timer? _idleTimer;
   int _runToken = 0;
-
-  @visibleForTesting
-  static Duration? idleDelayForTests;
-
-  @visibleForTesting
-  static Duration probeDebounceForTests = _kProbeDebounce;
 
   @override
   bool build() {
@@ -93,7 +86,7 @@ class HomeProbeCoordinator extends _$HomeProbeCoordinator {
     _idleTimer?.cancel();
     final Duration delay = immediate
         ? Duration.zero
-        : (idleDelayForTests ?? const Duration(seconds: 2));
+        : const Duration(seconds: 2);
     _idleTimer = Timer(delay, () {
       unawaited(
         SchedulerBinding.instance.scheduleTask<void>(
@@ -114,7 +107,7 @@ class HomeProbeCoordinator extends _$HomeProbeCoordinator {
     final int token = ++_runToken;
     final HomePageRepository repository = ref.read(homePageRepoProvider);
     final DateTime now = DateTime.now();
-    final Duration debounce = probeDebounceForTests;
+    const Duration debounce = _kProbeDebounce;
     for (final HomeProbeLibrary library in libraries) {
       if (!library.comicCatalog) {
         continue;

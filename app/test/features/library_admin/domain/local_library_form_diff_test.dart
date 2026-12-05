@@ -54,13 +54,11 @@ void main() {
 
     test('local root and settings changes are flagged separately', () {
       final LocalLibrary original = _lib(root: '/old', name: 'A');
-      final LibraryFormDraftChanges diff =
-          original.formDiffAgainst(
-                LibraryForm.fromLibrary(original)
-                    .copyWith(rootPath: '/new', name: 'B', scanOnStartup: true)
-                    .normalizedForEdit(original),
-              )
-              as LibraryFormDraftChanges;
+      final LibraryFormDraftChanges diff = original.formDiffAgainst(
+        LibraryForm.fromLibrary(original)
+            .copyWith(rootPath: '/new', name: 'B', scanOnStartup: true)
+            .normalizedForEdit(original),
+      ) as LibraryFormDraftChanges;
       expect(diff.rootChanged, isTrue);
       expect(diff.settingsChanged, isTrue);
       expect(diff.remoteConnectionChanged, isFalse);
@@ -73,13 +71,11 @@ void main() {
         name: 'Nas',
         username: 'u',
       );
-      final LibraryFormDraftChanges diff =
-          original.formDiffAgainst(
-                LibraryForm.fromLibrary(
-                  original,
-                ).copyWith(password: 'secret').normalizedForEdit(original),
-              )
-              as LibraryFormDraftChanges;
+      final LibraryFormDraftChanges diff = original.formDiffAgainst(
+        LibraryForm.fromLibrary(original)
+            .copyWith(password: 'secret')
+            .normalizedForEdit(original),
+      ) as LibraryFormDraftChanges;
       expect(diff.remoteConnectionChanged, isTrue);
       expect(diff.settingsChanged, isFalse);
       expect(diff.rootChanged, isFalse);

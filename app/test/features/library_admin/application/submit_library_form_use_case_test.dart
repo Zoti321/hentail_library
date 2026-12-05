@@ -254,41 +254,38 @@ void main() {
       expect(repo.lastName, 'Beta');
     });
 
-    test(
-      'image set edit keeps Local-only and allows scan settings',
-      () async {
-        final original = _lib(
-          kind: 'local',
-          catalogKind: 'image_set',
-          root: r'D:\images',
-          name: 'Alpha',
-          groups: const <ResourceFormatCategory>[],
-        );
-        final repo = _RecordingLibraryRepository();
-        final events = _Events();
-        final result = await SubmitLibraryFormUseCase(repo, events)(
-          LibraryForm.fromLibrary(original).copyWith(
-            isRemote: true,
-            username: 'user',
-            password: 'secret',
-            name: 'Beta',
-            scanOnStartup: true,
-            scanInterval: ScanInterval.daily,
-            enabledResourceFormatCategories: ResourceFormatCategory.all,
-          ),
-          original: original,
-        );
+    test('image set edit keeps Local-only and allows scan settings', () async {
+      final original = _lib(
+        kind: 'local',
+        catalogKind: 'image_set',
+        root: r'D:\images',
+        name: 'Alpha',
+        groups: const <ResourceFormatCategory>[],
+      );
+      final repo = _RecordingLibraryRepository();
+      final events = _Events();
+      final result = await SubmitLibraryFormUseCase(repo, events)(
+        LibraryForm.fromLibrary(original).copyWith(
+          isRemote: true,
+          username: 'user',
+          password: 'secret',
+          name: 'Beta',
+          scanOnStartup: true,
+          scanInterval: ScanInterval.daily,
+          enabledResourceFormatCategories: ResourceFormatCategory.all,
+        ),
+        original: original,
+      );
 
-        expect(result, isA<LibraryFormApplySucceeded>());
-        expect((result as LibraryFormApplySucceeded).rootChanged, isFalse);
-        expect(repo.calls, ['updateSettings']);
-        expect(repo.lastName, 'Beta');
-        expect(repo.lastGroups, isEmpty);
-        expect(repo.lastScanOnStartup, isTrue);
-        expect(repo.lastScanInterval, ScanInterval.daily);
-        expect(events.events, [isA<LibraryCatalogChanged>()]);
-      },
-    );
+      expect(result, isA<LibraryFormApplySucceeded>());
+      expect((result as LibraryFormApplySucceeded).rootChanged, isFalse);
+      expect(repo.calls, ['updateSettings']);
+      expect(repo.lastName, 'Beta');
+      expect(repo.lastGroups, isEmpty);
+      expect(repo.lastScanOnStartup, isTrue);
+      expect(repo.lastScanInterval, ScanInterval.daily);
+      expect(events.events, [isA<LibraryCatalogChanged>()]);
+    });
 
     test(
       'comic edit retains root migration despite an image set draft',

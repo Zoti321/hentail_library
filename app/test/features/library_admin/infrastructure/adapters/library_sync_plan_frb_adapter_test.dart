@@ -5,51 +5,52 @@ import 'package:hentai_library/src/rust/api/sync.dart' as rust;
 
 void main() {
   test('mapLibrarySyncCandidatePlan maps ambiguous pair status strings', () {
-    const rust.LibrarySyncCandidatePlanDto dto = rust.LibrarySyncCandidatePlanDto(
-      libraryId: 'lib-map-1',
-      adds: <rust.SyncPlanComicRefDto>[
-        rust.SyncPlanComicRefDto(comicId: 'add-1', path: '/add'),
-      ],
-      removes: <rust.SyncPlanComicRefDto>[],
-      eligibleMigrations: <rust.SyncPlanMigrationDto>[],
-      confirmedMigrations: <rust.SyncPlanMigrationDto>[],
-      ambiguousMigrations: <rust.SyncPlanAmbiguousDto>[
-        rust.SyncPlanAmbiguousDto(
-          resourceType: 'zip',
-          digest: 'digest-wire',
-          pairs: <rust.SyncPlanAmbiguousPairDto>[
-            rust.SyncPlanAmbiguousPairDto(
-              fromComicId: 'cf',
-              toComicId: 'ct',
-              fromPath: '/from-c',
-              toPath: '/to-c',
-              status: 'confirmed',
-            ),
-            rust.SyncPlanAmbiguousPairDto(
-              fromComicId: 'rf',
-              toComicId: 'rt',
-              fromPath: '/from-r',
-              toPath: '/to-r',
-              status: 'rejected',
-            ),
-            rust.SyncPlanAmbiguousPairDto(
-              fromComicId: 'pf',
-              toComicId: 'pt',
-              fromPath: '/from-p',
-              toPath: '/to-p',
-              status: 'pending',
-            ),
-            rust.SyncPlanAmbiguousPairDto(
-              fromComicId: 'uf',
-              toComicId: 'ut',
-              fromPath: '/from-u',
-              toPath: '/to-u',
-              status: 'unexpected',
+    const rust.LibrarySyncCandidatePlanDto dto =
+        rust.LibrarySyncCandidatePlanDto(
+          libraryId: 'lib-map-1',
+          adds: <rust.SyncPlanComicRefDto>[
+            rust.SyncPlanComicRefDto(comicId: 'add-1', path: '/add'),
+          ],
+          removes: <rust.SyncPlanComicRefDto>[],
+          eligibleMigrations: <rust.SyncPlanMigrationDto>[],
+          confirmedMigrations: <rust.SyncPlanMigrationDto>[],
+          ambiguousMigrations: <rust.SyncPlanAmbiguousDto>[
+            rust.SyncPlanAmbiguousDto(
+              resourceType: 'zip',
+              digest: 'digest-wire',
+              pairs: <rust.SyncPlanAmbiguousPairDto>[
+                rust.SyncPlanAmbiguousPairDto(
+                  fromComicId: 'cf',
+                  toComicId: 'ct',
+                  fromPath: '/from-c',
+                  toPath: '/to-c',
+                  status: 'confirmed',
+                ),
+                rust.SyncPlanAmbiguousPairDto(
+                  fromComicId: 'rf',
+                  toComicId: 'rt',
+                  fromPath: '/from-r',
+                  toPath: '/to-r',
+                  status: 'rejected',
+                ),
+                rust.SyncPlanAmbiguousPairDto(
+                  fromComicId: 'pf',
+                  toComicId: 'pt',
+                  fromPath: '/from-p',
+                  toPath: '/to-p',
+                  status: 'pending',
+                ),
+                rust.SyncPlanAmbiguousPairDto(
+                  fromComicId: 'uf',
+                  toComicId: 'ut',
+                  fromPath: '/from-u',
+                  toPath: '/to-u',
+                  status: 'unexpected',
+                ),
+              ],
             ),
           ],
-        ),
-      ],
-    );
+        );
 
     final LibrarySyncCandidatePlan plan = mapLibrarySyncCandidatePlan(dto);
 

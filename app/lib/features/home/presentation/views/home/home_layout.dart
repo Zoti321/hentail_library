@@ -93,11 +93,10 @@ class HomeLayout extends StatelessWidget {
                     onOpenCharacters: onOpenCharacters,
                     onOpenTags: onOpenTags,
                   ),
-                  if (onOpenMedia != null || onOpenCollections != null) ...<Widget>[
+                  if (onOpenMedia != null ||
+                      onOpenCollections != null) ...<Widget>[
                     SizedBox(
-                      height: HomePageMetrics.sectionVerticalSpacing(
-                        sizeClass,
-                      ),
+                      height: HomePageMetrics.sectionVerticalSpacing(sizeClass),
                     ),
                     if (onOpenMedia != null)
                       HomeBentoStatCard(

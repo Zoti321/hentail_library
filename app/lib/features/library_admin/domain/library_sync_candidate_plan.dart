@@ -125,20 +125,19 @@ class LibrarySyncCandidatePlan {
     required String toComicId,
     required PathMigrationPairStatus status,
   }) {
-    final List<SyncPlanAmbiguousBucket> next = ambiguousMigrations
-        .map((SyncPlanAmbiguousBucket bucket) {
-          final List<SyncPlanAmbiguousPair> pairs = bucket.pairs.map((
-            SyncPlanAmbiguousPair pair,
-          ) {
-            if (pair.fromComicId == fromComicId &&
-                pair.toComicId == toComicId) {
-              return pair.copyWith(status: status);
-            }
-            return pair;
-          }).toList();
-          return bucket.copyWith(pairs: pairs);
-        })
-        .toList();
+    final List<SyncPlanAmbiguousBucket> next = ambiguousMigrations.map((
+      SyncPlanAmbiguousBucket bucket,
+    ) {
+      final List<SyncPlanAmbiguousPair> pairs = bucket.pairs.map((
+        SyncPlanAmbiguousPair pair,
+      ) {
+        if (pair.fromComicId == fromComicId && pair.toComicId == toComicId) {
+          return pair.copyWith(status: status);
+        }
+        return pair;
+      }).toList();
+      return bucket.copyWith(pairs: pairs);
+    }).toList();
     return LibrarySyncCandidatePlan(
       libraryId: libraryId,
       adds: adds,

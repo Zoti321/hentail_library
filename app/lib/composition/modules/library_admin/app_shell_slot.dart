@@ -53,15 +53,16 @@ AppShellNavigationSlot buildLibraryAdminAppShellNavigationSlot(
   final String? metadataRefreshLibraryId = ref.watch(
     libraryMetadataRefreshTargetLibraryIdStateProvider,
   );
-  final List<HomeLibraryDashboardRow> libraryRows = buildHomeLibraryDashboardRows(
-    libraries: libraries,
-    stats: stats,
-    now: DateTime.now(),
-    scanRunning: sync.running,
-    scanTargetLibraryId: sync.targetLibraryId,
-    metadataRefreshLibraryId: metadataRefreshLibraryId,
-    includeImageSet: kImageSetLibraryUiEnabled,
-  );
+  final List<HomeLibraryDashboardRow> libraryRows =
+      buildHomeLibraryDashboardRows(
+        libraries: libraries,
+        stats: stats,
+        now: DateTime.now(),
+        scanRunning: sync.running,
+        scanTargetLibraryId: sync.targetLibraryId,
+        metadataRefreshLibraryId: metadataRefreshLibraryId,
+        includeImageSet: kImageSetLibraryUiEnabled,
+      );
   final M3EColorScheme scheme = M3ETheme.of(context).colorScheme;
 
   return (

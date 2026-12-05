@@ -63,22 +63,41 @@ class _SyncPlanReviewDialogState extends State<SyncPlanReviewDialog> {
 
   Future<Uint8List?> _cover(String comicId, String path) {
     return _covers.putIfAbsent('$comicId:$path', () {
-      final future = _coverQueue.then((_) async {
-        if (!mounted) return null;
-        try {
-          return await widget.previewCover?.call(
-            libraryId: _plan.libraryId,
-            comicId: comicId,
-            path: path,
-          );
-        } on Object {
-          // A missing/unreadable preview must not block plan review.
-          return null;
-        }
-      });
-      _coverQueue = future.then<void>((_) {});
+      final Future<Uint8List?> future = _loadCoverAfterQueue(comicId, path);
+      _coverQueue = _ignoreCoverResult(future);
       return future;
     });
+  }
+
+  Future<Uint8List?> _loadCoverAfterQueue(String comicId, String path) async {
+    await _coverQueue;
+    if (!mounted) return null;
+    try {
+      return await widget.previewCover?.call(
+        libraryId: _plan.libraryId,
+        comicId: comicId,
+        path: path,
+      );
+    } on Object {
+      // A missing/unreadable preview must not block plan review.
+      return null;
+    }
+  }
+
+  Future<void> _ignoreCoverResult(Future<Uint8List?> future) async {
+    await future;
+  }
+
+  void _cancelReview() {
+    if (!_busy) {
+      Navigator.of(context).pop(false);
+    }
+  }
+
+  void _confirmReview(bool canSync) {
+    if (canSync) {
+      Navigator.of(context).pop(true);
+    }
   }
 
   @override
@@ -226,16 +245,8 @@ class _SyncPlanReviewDialogState extends State<SyncPlanReviewDialog> {
       bottomDivider: false,
       actions: <Widget>[
         DialogActionBar(
-          onCancel: () {
-            if (!_busy) {
-              Navigator.of(context).pop(false);
-            }
-          },
-          onConfirm: () {
-            if (canSync) {
-              Navigator.of(context).pop(true);
-            }
-          },
+          onCancel: _cancelReview,
+          onConfirm: () => _confirmReview(canSync),
           cancelLabel: l10n.commonCancel,
           confirmEnabled: canSync,
           saving: _busy,

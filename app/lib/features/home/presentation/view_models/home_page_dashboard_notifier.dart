@@ -83,7 +83,7 @@ List<HomeLibraryAlert> _mergeProbeAlerts(
   if (probeResults.isEmpty) {
     return base;
   }
-  final List<HomeLibraryAlert> merged = List<HomeLibraryAlert>.from(base);
+  final List<HomeLibraryAlert> merged = List<HomeLibraryAlert>.of(base);
   for (final HomeProbeResultEntry entry in probeResults.values) {
     final LibraryProbeResult result = entry.result;
     if (result.unreachable) {

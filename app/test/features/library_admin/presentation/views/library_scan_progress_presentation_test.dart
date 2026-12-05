@@ -35,11 +35,15 @@ void main() {
       0,
     );
     expect(
-      libraryScanWithRootsStageIndex(_progress(phase: SyncLibraryPhase.scanning)),
+      libraryScanWithRootsStageIndex(
+        _progress(phase: SyncLibraryPhase.scanning),
+      ),
       1,
     );
     expect(
-      libraryScanWithRootsStageIndex(_progress(phase: SyncLibraryPhase.writingDb)),
+      libraryScanWithRootsStageIndex(
+        _progress(phase: SyncLibraryPhase.writingDb),
+      ),
       2,
     );
     expect(

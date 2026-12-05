@@ -19,18 +19,17 @@ void main() {
             (context, libraryId) async {},
           ),
           homeLibraryAlertsStreamProvider.overrideWith(
-            (ref) => Stream<List<HomeLibraryAlert>>.value(
-              const <HomeLibraryAlert>[
-                HomeLibraryAlert(
-                  libraryId: 'lib-a',
-                  displayName: 'Library A',
-                  kind: HomeLibraryAlertKind.pendingResourcesDetected,
-                  pendingResourceCount: 3,
-                  pendingAddedCount: 2,
-                  pendingChangedCount: 1,
-                ),
-              ],
-            ),
+            (ref) =>
+                Stream<List<HomeLibraryAlert>>.value(const <HomeLibraryAlert>[
+                  HomeLibraryAlert(
+                    libraryId: 'lib-a',
+                    displayName: 'Library A',
+                    kind: HomeLibraryAlertKind.pendingResourcesDetected,
+                    pendingResourceCount: 3,
+                    pendingAddedCount: 2,
+                    pendingChangedCount: 1,
+                  ),
+                ]),
           ),
         ],
         child: M3ETheme(
@@ -61,16 +60,15 @@ void main() {
             (context, libraryId) async {},
           ),
           homeLibraryAlertsStreamProvider.overrideWith(
-            (ref) => Stream<List<HomeLibraryAlert>>.value(
-              const <HomeLibraryAlert>[
-                HomeLibraryAlert(
-                  libraryId: 'lib-a',
-                  displayName: '本子',
-                  kind: HomeLibraryAlertKind.staleSync,
-                  staleDays: 9,
-                ),
-              ],
-            ),
+            (ref) =>
+                Stream<List<HomeLibraryAlert>>.value(const <HomeLibraryAlert>[
+                  HomeLibraryAlert(
+                    libraryId: 'lib-a',
+                    displayName: '本子',
+                    kind: HomeLibraryAlertKind.staleSync,
+                    staleDays: 9,
+                  ),
+                ]),
           ),
         ],
         child: M3ETheme(

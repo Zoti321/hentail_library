@@ -136,10 +136,19 @@ class ReconciliationFinding {
 }
 
 abstract interface class ObservationGateway {
-  Future<List<MediaObservation>> query({required bool showR18, String? libraryId});
+  Future<List<MediaObservation>> query({
+    required bool showR18,
+    String? libraryId,
+  });
   Future<MediaCheckSummary> checkLibrary(String libraryId);
-  Future<StorageAccountingSummary> storageAccounting({required bool showR18, String? libraryId});
-  Future<List<InventoryRow>> inventory({required bool showR18, String? libraryId});
+  Future<StorageAccountingSummary> storageAccounting({
+    required bool showR18,
+    String? libraryId,
+  });
+  Future<List<InventoryRow>> inventory({
+    required bool showR18,
+    String? libraryId,
+  });
   Future<List<ReconciliationFinding>> reconciliationFindings({
     required bool showR18,
     String? libraryId,

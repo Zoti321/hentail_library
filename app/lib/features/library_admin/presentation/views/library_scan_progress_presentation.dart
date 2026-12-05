@@ -42,7 +42,8 @@ String? libraryScanProgressCountLine(
     }
     return null;
   }
-  if (progress.phase == SyncLibraryPhase.scanning && progress.acceptedTotal > 0) {
+  if (progress.phase == SyncLibraryPhase.scanning &&
+      progress.acceptedTotal > 0) {
     return l10n.scanAcceptedFilesCount(progress.acceptedTotal);
   }
   return null;

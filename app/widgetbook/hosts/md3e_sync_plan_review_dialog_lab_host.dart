@@ -16,16 +16,14 @@ class SyncPlanReviewDialogLabHost extends StatelessWidget {
       child: SyncPlanReviewDialog(
         initialPlan:
             initialPlan ?? SyncPlanReviewPreviewData.ambiguousPendingPlan(),
-        onConfirmPair:
-            ({
-              required String fromComicId,
-              required String toComicId,
-            }) async {},
-        onRejectPair:
-            ({
-              required String fromComicId,
-              required String toComicId,
-            }) async {},
+        onConfirmPair: ({
+          required String fromComicId,
+          required String toComicId,
+        }) async {},
+        onRejectPair: ({
+          required String fromComicId,
+          required String toComicId,
+        }) async {},
       ),
     );
   }

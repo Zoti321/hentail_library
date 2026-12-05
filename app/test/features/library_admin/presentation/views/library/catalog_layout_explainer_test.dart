@@ -37,7 +37,9 @@ void main() {
       ),
     );
 
-    final double imageSetY = tester.getTopLeft(find.text('Image set library')).dy;
+    final double imageSetY = tester
+        .getTopLeft(find.text('Image set library'))
+        .dy;
     final double comicY = tester.getTopLeft(find.text('Comic library')).dy;
     expect(imageSetY < comicY, isTrue);
     expect(find.text('本次创建'), findsOneWidget);
