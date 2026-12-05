@@ -96,9 +96,7 @@ class _AuthorDetailPageState extends State<AuthorDetailLayout> {
                         constraints: const BoxConstraints(
                           maxWidth: kAuthorDetailContentMaxWidth,
                         ),
-                        child: AuthorDetailComicsSection(
-                          detail: widget.detail,
-                        ),
+                        child: AuthorDetailComicsSection(detail: widget.detail),
                       ),
                     ),
                   ),

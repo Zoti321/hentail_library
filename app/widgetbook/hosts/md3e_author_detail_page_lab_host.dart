@@ -48,10 +48,7 @@ class AuthorDetailPageLabHost extends StatelessWidget {
         ),
         openAuthorLinkCommandProvider.overrideWithValue((_) async {}),
       ],
-      child: AuthorDetailLayout(
-        detail: resolved,
-        onBack: onBack ?? () {},
-      ),
+      child: AuthorDetailLayout(detail: resolved, onBack: onBack ?? () {}),
     );
   }
 }

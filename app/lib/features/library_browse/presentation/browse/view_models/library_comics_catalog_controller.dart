@@ -33,7 +33,9 @@ class LibraryComicsCatalogController extends _$LibraryComicsCatalogController {
   /// 分页查询键 =（装配后的 list filter，分组/排序，每页数量）；任一变化即回到第 1 页。
   /// list filter 已含 keyword / facets / libraryId（与 series 侧整份 filter 入 key 对齐）。
   void _syncPaginationWithQueryKey() {
-    final LibraryComicFilter filter = ref.watch(libraryComicFilterQueryProvider);
+    final LibraryComicFilter filter = ref.watch(
+      libraryComicFilterQueryProvider,
+    );
     final LibraryComicBrowsePreferences prefs =
         ref.watch(libraryComicFiltersProvider).value ??
         LibraryComicBrowsePreferences.defaults;

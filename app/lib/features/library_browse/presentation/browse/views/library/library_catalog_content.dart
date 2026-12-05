@@ -123,11 +123,9 @@ class LibraryCatalogContent extends ConsumerWidget {
                 page: pagination.page,
                 totalPages: pagination.totalPages,
                 totalItems: pagination.totalCount,
-                onPageChanged: (int page) {
-                  ref
-                      .read(libraryPageFacadeProvider.notifier)
-                      .setPage(target, page);
-                },
+                onPageChanged: (int page) => ref
+                    .read(libraryPageFacadeProvider.notifier)
+                    .setPage(target, page),
               ),
             ),
           )
@@ -165,7 +163,7 @@ class LibraryCatalogContent extends ConsumerWidget {
       case LibraryDisplayTarget.comics:
         if (comicsCatalog == null) {
           return <Widget>[
-            _pendingCatalogSliver(
+            _PendingCatalogSliver<LibraryComicsCatalogState>(
               l10n: l10n,
               keyword: keyword,
               catalogAsync: comicsAsync,
@@ -227,9 +225,9 @@ class LibraryCatalogContent extends ConsumerWidget {
             itemBuilder:
                 (BuildContext context, int index, CatalogGridLayout _) {
                   final ComicBrowseViewObject comic = comics[index];
-                  final TextStyle subStyle = Theme.of(
-                    context,
-                  ).textTheme.bodySmall!;
+                  final TextStyle subStyle = Theme.of(context)
+                      .textTheme
+                      .bodySmall!;
                   final InlineSpan? snippetSpan = searchSnippetSpans(
                     comic.searchSnippet,
                     baseStyle: subStyle,
@@ -271,7 +269,7 @@ class LibraryCatalogContent extends ConsumerWidget {
       case LibraryDisplayTarget.series:
         if (seriesCatalog == null) {
           return <Widget>[
-            _pendingCatalogSliver(
+            _PendingCatalogSliver<LibrarySeriesCatalogState>(
               l10n: l10n,
               keyword: keyword,
               catalogAsync: seriesAsync,
@@ -326,9 +324,9 @@ class LibraryCatalogContent extends ConsumerWidget {
             itemBuilder:
                 (BuildContext context, int index, CatalogGridLayout _) {
                   final SeriesBrowseViewObject s = series[index];
-                  final TextStyle subStyle = Theme.of(
-                    context,
-                  ).textTheme.bodySmall!;
+                  final TextStyle subStyle = Theme.of(context)
+                      .textTheme
+                      .bodySmall!;
                   final InlineSpan? snippetSpan = searchSnippetSpans(
                     s.searchSnippet,
                     baseStyle: subStyle,
@@ -363,18 +361,27 @@ class LibraryCatalogContent extends ConsumerWidget {
 }
 
 /// 无可用快照时：仍在加载 → 居中进度；已结算（含 error）且有关键词 → 无匹配空态。
-Widget _pendingCatalogSliver<T>({
-  required AppLocalizations l10n,
-  required String keyword,
-  required AsyncValue<T> catalogAsync,
-}) {
-  if (catalogAsyncIsPending(catalogAsync)) {
+class _PendingCatalogSliver<T> extends StatelessWidget {
+  const _PendingCatalogSliver({
+    required this.l10n,
+    required this.keyword,
+    required this.catalogAsync,
+  });
+
+  final AppLocalizations l10n;
+  final String keyword;
+  final AsyncValue<T> catalogAsync;
+
+  @override
+  Widget build(BuildContext context) {
+    if (catalogAsyncIsPending(catalogAsync)) {
+      return const _LibraryLoadingSliver();
+    }
+    if (keyword.isNotEmpty) {
+      return _LibraryEmptySliver(title: l10n.libraryNoMatchTitle);
+    }
     return const _LibraryLoadingSliver();
   }
-  if (keyword.isNotEmpty) {
-    return _LibraryEmptySliver(title: l10n.libraryNoMatchTitle);
-  }
-  return const _LibraryLoadingSliver();
 }
 
 class _LibraryLoadingSliver extends StatelessWidget {
@@ -406,6 +413,21 @@ class _LibraryEmptySliver extends ConsumerWidget {
   final String title;
   final List<BrowseSearchSuggestion> suggestions;
 
+  void _applySuggestion(WidgetRef ref, BrowseSearchSuggestion suggestion) {
+    if (suggestion.kind == 'clear_facets') {
+      unawaited(
+        ref
+            .read(libraryPageFacadeProvider.notifier)
+            .resetFilters(clearKeyword: false),
+      );
+      return;
+    }
+    final String? next = suggestion.replacementQuery;
+    if (next != null) {
+      ref.read(libraryPageFacadeProvider.notifier).commitKeyword(next);
+    }
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final ColorScheme scheme = Theme.of(context).colorScheme;
@@ -429,22 +451,7 @@ class _LibraryEmptySliver extends ConsumerWidget {
                   for (final BrowseSearchSuggestion s in suggestions)
                     ActionChip(
                       label: Text(s.label),
-                      onPressed: () {
-                        if (s.kind == 'clear_facets') {
-                          unawaited(
-                            ref
-                                .read(libraryPageFacadeProvider.notifier)
-                                .resetFilters(clearKeyword: false),
-                          );
-                          return;
-                        }
-                        final String? next = s.replacementQuery;
-                        if (next != null) {
-                          ref
-                              .read(libraryPageFacadeProvider.notifier)
-                              .commitKeyword(next);
-                        }
-                      },
+                      onPressed: () => _applySuggestion(ref, s),
                     ),
                 ],
               ),

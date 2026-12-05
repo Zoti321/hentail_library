@@ -130,6 +130,18 @@ class AuthorEditFormState extends ConsumerState<AuthorEditForm> {
     });
   }
 
+  void _handleNameChanged(String _) {
+    if (_nameError != null) {
+      setState(() => _nameError = null);
+    }
+  }
+
+  void _handleUrlChanged(String _) {
+    if (_urlError != null) {
+      setState(() => _urlError = null);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
@@ -145,11 +157,7 @@ class AuthorEditFormState extends ConsumerState<AuthorEditForm> {
           errorText: _nameError,
           enabled: !_saving,
           textInputAction: TextInputAction.next,
-          onChanged: (_) {
-            if (_nameError != null) {
-              setState(() => _nameError = null);
-            }
-          },
+          onChanged: _handleNameChanged,
         ),
         SizedBox(height: spacing.xl),
         Text(
@@ -191,11 +199,7 @@ class AuthorEditFormState extends ConsumerState<AuthorEditForm> {
                 keyboardType: TextInputType.url,
                 textInputAction: TextInputAction.done,
                 onSubmitted: (_) => _tryAddLink(),
-                onChanged: (_) {
-                  if (_urlError != null) {
-                    setState(() => _urlError = null);
-                  }
-                },
+                onChanged: _handleUrlChanged,
               ),
             ),
             SizedBox(width: spacing.sm),

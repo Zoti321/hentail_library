@@ -46,10 +46,7 @@ Future<void> _pump(
       body: SizedBox(
         width: 400,
         height: 140,
-        child: AuthorImageView(
-          authorId: 1,
-          slot: AuthorImageSlot.background,
-        ),
+        child: AuthorImageView(authorId: 1, slot: AuthorImageSlot.background),
       ),
     ),
   );
@@ -158,7 +155,8 @@ void main() {
     expect(find.byKey(AuthorImageView.hdImageKey), findsOneWidget);
 
     final BuildContext context = tester.element(find.byType(AuthorImageView));
-    ProviderScope.containerOf(context).invalidate(authorImageProvider(_request));
+    ProviderScope.containerOf(context)
+        .invalidate(authorImageProvider(_request));
     await tester.pump();
     await tester.pump();
 

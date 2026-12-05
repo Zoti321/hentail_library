@@ -11,7 +11,8 @@ Future<void> showAuthorEditDialog({
   required BuildContext context,
   required AuthorDetail detail,
 }) {
-  final GlobalKey<AuthorEditFormState> formKey = GlobalKey<AuthorEditFormState>();
+  final GlobalKey<AuthorEditFormState> formKey =
+      GlobalKey<AuthorEditFormState>();
   final l10n = context.l10n;
 
   return showAdaptiveFormDialog<void>(

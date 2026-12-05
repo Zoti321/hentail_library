@@ -46,10 +46,7 @@ void main() {
       stableCatalogSnapshot(AsyncData<LibraryComicsCatalogState>(loaded)),
       loaded,
     );
-    expect(
-      stableCatalogSnapshot(_loadingWithPrevious(loaded)),
-      loaded,
-    );
+    expect(stableCatalogSnapshot(_loadingWithPrevious(loaded)), loaded);
     expect(
       stableCatalogSnapshot(const AsyncLoading<LibraryComicsCatalogState>()),
       isNull,
@@ -129,10 +126,7 @@ void main() {
       catalogAsyncIsPending(AsyncData<LibraryComicsCatalogState>(loaded)),
       isFalse,
     );
-    expect(
-      catalogAsyncIsPending(_loadingWithPrevious(loaded)),
-      isTrue,
-    );
+    expect(catalogAsyncIsPending(_loadingWithPrevious(loaded)), isTrue);
     expect(
       catalogAsyncIsPending(
         AsyncError<LibraryComicsCatalogState>(
@@ -144,40 +138,43 @@ void main() {
     );
   });
 
-  test('shouldSkipTableCountAll only for keyword loads with known emptiness', () {
-    expect(
-      shouldSkipTableCountAll(
-        filterQuery: null,
-        filteredTotalCount: 0,
-        previousIsTableEmpty: false,
-      ),
-      isFalse,
-    );
-    expect(
-      shouldSkipTableCountAll(
-        filterQuery: 'foo',
-        filteredTotalCount: 3,
-        previousIsTableEmpty: null,
-      ),
-      isTrue,
-    );
-    expect(
-      shouldSkipTableCountAll(
-        filterQuery: 'foo',
-        filteredTotalCount: 0,
-        previousIsTableEmpty: false,
-      ),
-      isTrue,
-    );
-    expect(
-      shouldSkipTableCountAll(
-        filterQuery: 'foo',
-        filteredTotalCount: 0,
-        previousIsTableEmpty: null,
-      ),
-      isFalse,
-    );
-  });
+  test(
+    'shouldSkipTableCountAll only for keyword loads with known emptiness',
+    () {
+      expect(
+        shouldSkipTableCountAll(
+          filterQuery: null,
+          filteredTotalCount: 0,
+          previousIsTableEmpty: false,
+        ),
+        isFalse,
+      );
+      expect(
+        shouldSkipTableCountAll(
+          filterQuery: 'foo',
+          filteredTotalCount: 3,
+          previousIsTableEmpty: null,
+        ),
+        isTrue,
+      );
+      expect(
+        shouldSkipTableCountAll(
+          filterQuery: 'foo',
+          filteredTotalCount: 0,
+          previousIsTableEmpty: false,
+        ),
+        isTrue,
+      );
+      expect(
+        shouldSkipTableCountAll(
+          filterQuery: 'foo',
+          filteredTotalCount: 0,
+          previousIsTableEmpty: null,
+        ),
+        isFalse,
+      );
+    },
+  );
 
   test('resolveIsTableEmpty preserves previous when countAll skipped', () {
     expect(

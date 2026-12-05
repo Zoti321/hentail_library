@@ -28,9 +28,6 @@ void main() {
   });
 
   test('searchSnippetSpans returns null for empty', () {
-    expect(
-      searchSnippetSpans(null, baseStyle: base, markStyle: mark),
-      isNull,
-    );
+    expect(searchSnippetSpans(null, baseStyle: base, markStyle: mark), isNull);
   });
 }

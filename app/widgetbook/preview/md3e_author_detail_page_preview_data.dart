@@ -60,12 +60,8 @@ abstract final class Md3eAuthorDetailPagePreviewData {
         sortKey: 5,
       ),
     ],
-    tags: <AuthorFacetCount>[
-      (name: '原创', attachmentCount: 3),
-    ],
-    parodies: <AuthorFacetCount>[
-      (name: '示例作品', attachmentCount: 2),
-    ],
+    tags: <AuthorFacetCount>[(name: '原创', attachmentCount: 3)],
+    parodies: <AuthorFacetCount>[(name: '示例作品', attachmentCount: 2)],
     characters: <AuthorFacetCount>[],
     topComics: <AuthorTopComic>[
       (comicId: '1', title: '示例漫画 A'),

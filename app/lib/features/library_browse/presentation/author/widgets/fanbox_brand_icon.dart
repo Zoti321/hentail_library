@@ -11,16 +11,15 @@ class FanboxBrandIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color resolved = color ??
+    final Color resolved =
+        color ??
         IconTheme.of(context).color ??
         DefaultTextStyle.of(context).style.color ??
         Colors.black;
     return SizedBox(
       width: size,
       height: size,
-      child: CustomPaint(
-        painter: _FanboxBrandPainter(color: resolved),
-      ),
+      child: CustomPaint(painter: _FanboxBrandPainter(color: resolved)),
     );
   }
 }

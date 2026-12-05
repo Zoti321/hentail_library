@@ -230,7 +230,7 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
   }
 }
 
-class _LibraryTabScrollView extends ConsumerWidget {
+class _LibraryTabScrollView extends ConsumerStatefulWidget {
   const _LibraryTabScrollView({
     required this.scrollController,
     required this.target,
@@ -248,19 +248,35 @@ class _LibraryTabScrollView extends ConsumerWidget {
   final ValueChanged<CatalogViewMode> onViewModeChanged;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_LibraryTabScrollView> createState() =>
+      _LibraryTabScrollViewState();
+}
+
+class _LibraryTabScrollViewState extends ConsumerState<_LibraryTabScrollView> {
+  void _handleSearchChanged(String value) {
+    if (value.isEmpty) {
+      ref.read(libraryPageFacadeProvider.notifier).clearActiveKeyword();
+    }
+  }
+
+  void _handleSearchSubmitted(String value) {
+    ref.read(libraryPageFacadeProvider.notifier).commitKeyword(value);
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final PageLayoutSpec layout = PageLayoutSpec.of(context);
     final WindowSizeClass sizeClass = layout.sizeClass;
     final double horizontal = layout.horizontalInset;
     final String keyword = ref.watch(
       libraryQueryIntentProvider.select(
-        (LibraryQueryIntent intent) => switch (target) {
+        (LibraryQueryIntent intent) => switch (widget.target) {
           LibraryDisplayTarget.comics => intent.comicKeyword,
           LibraryDisplayTarget.series => intent.seriesKeyword,
         },
       ),
     );
-    final int? settledResultCount = switch (target) {
+    final int? settledResultCount = switch (widget.target) {
       LibraryDisplayTarget.comics => ref.watch(
         libraryDisplayedComicCountProvider,
       ),
@@ -268,7 +284,7 @@ class _LibraryTabScrollView extends ConsumerWidget {
         libraryDisplayedSeriesCountProvider,
       ),
     };
-    final bool catalogPending = switch (target) {
+    final bool catalogPending = switch (widget.target) {
       LibraryDisplayTarget.comics => catalogAsyncIsPending(
         ref.watch(libraryComicsCatalogControllerProvider),
       ),
@@ -287,7 +303,7 @@ class _LibraryTabScrollView extends ConsumerWidget {
         : context.l10n.filterResultCount(0);
 
     return CustomScrollView(
-      controller: scrollController,
+      controller: widget.scrollController,
       physics: const AlwaysScrollableScrollPhysics(),
       slivers: <Widget>[
         SliverPersistentHeader(
@@ -305,7 +321,9 @@ class _LibraryTabScrollView extends ConsumerWidget {
             0,
           ),
           sliver: SliverToBoxAdapter(
-            child: _LibraryCatalogToolbarSlot(warmPeerCounts: warmPeerCounts),
+            child: _LibraryCatalogToolbarSlot(
+              warmPeerCounts: widget.warmPeerCounts,
+            ),
           ),
         ),
         SliverPadding(
@@ -320,37 +338,26 @@ class _LibraryTabScrollView extends ConsumerWidget {
               children: <Widget>[
                 Expanded(
                   child: AppDenseSearchBar(
-                    controller: searchController,
+                    controller: widget.searchController,
                     hintText: context.l10n.librarySearchHint,
                     notifyOnChange: false,
                     matchCountLabel: matchCountLabel,
-                    onChanged: (String value) {
-                      // 仅清空时同步（清除钮 / 删空）；逐字输入不触发查询。
-                      if (value.isEmpty) {
-                        ref
-                            .read(libraryPageFacadeProvider.notifier)
-                            .clearActiveKeyword();
-                      }
-                    },
-                    onSubmitted: (String value) {
-                      ref
-                          .read(libraryPageFacadeProvider.notifier)
-                          .commitKeyword(value);
-                    },
+                    onChanged: _handleSearchChanged,
+                    onSubmitted: _handleSearchSubmitted,
                   ),
                 ),
                 const SizedBox(width: 12),
                 CatalogViewModeButtonGroup(
-                  mode: viewMode,
-                  onModeChanged: onViewModeChanged,
+                  mode: widget.viewMode,
+                  onModeChanged: widget.onViewModeChanged,
                 ),
               ],
             ),
           ),
         ),
         LibraryCatalogContent(
-          target: target,
-          viewMode: viewMode,
+          target: widget.target,
+          viewMode: widget.viewMode,
           horizontal: horizontal,
           headerToBodyGap: layout.headerToBodyGap,
           bottomInset: LibraryBrowsePageMetrics.scrollBottomInset(sizeClass),

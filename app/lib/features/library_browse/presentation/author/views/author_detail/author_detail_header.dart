@@ -60,7 +60,8 @@ class AuthorDetailHeader extends ConsumerWidget {
         if (bannerTopInset > 0) SizedBox(height: bannerTopInset),
         LayoutBuilder(
           builder: (BuildContext context, BoxConstraints constraints) {
-            final WindowSizeClass sizeClass = PageLayoutSpec.of(context).sizeClass;
+            final WindowSizeClass sizeClass = PageLayoutSpec.of(context)
+                .sizeClass;
             final double bannerHeight = authorDetailBannerHeight(
               width: constraints.maxWidth,
               sizeClass: sizeClass,
@@ -163,8 +164,9 @@ class _AuthorImageSlotState extends ConsumerState<_AuthorImageSlot> {
   @override
   Widget build(BuildContext context) {
     final M3EColorScheme cs = M3ETheme.of(context).colorScheme;
-    final ShapeBorder? customBorder =
-        widget.clipOval ? const CircleBorder() : null;
+    final ShapeBorder? customBorder = widget.clipOval
+        ? const CircleBorder()
+        : null;
     final String? statusLabel = switch (_phase) {
       _AuthorImageSlotPhase.idle => null,
       _AuthorImageSlotPhase.openingPicker =>
@@ -282,11 +284,7 @@ class _AuthorImageSlotState extends ConsumerState<_AuthorImageSlot> {
     try {
       await ref
           .read(authorDetailCommandsProvider)
-          .setImage(
-            authorId: widget.authorId,
-            slot: widget.slot,
-            bytes: bytes,
-          );
+          .setImage(authorId: widget.authorId, slot: widget.slot, bytes: bytes);
     } catch (error) {
       if (mounted) {
         showErrorSnackbar(context, error);

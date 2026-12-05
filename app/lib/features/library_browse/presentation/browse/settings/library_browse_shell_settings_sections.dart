@@ -102,8 +102,9 @@ class _HealthyModeTile extends ConsumerWidget {
       title: Text(l10n.settingsHealthyModeLabel),
       description: Text(l10n.settingsHealthyModeDescription),
       value: enabled,
-      onChanged: (bool value) =>
-          ref.read(ageBrowsingPreferencesProvider.notifier).setHealthyMode(value),
+      onChanged: (bool value) => ref
+          .read(ageBrowsingPreferencesProvider.notifier)
+          .setHealthyMode(value),
     );
   }
 }
