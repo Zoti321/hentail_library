@@ -93,14 +93,16 @@ pub async fn load_reader_page_frb(
 ) -> Result<ReaderPageDto, HentaiErrorDto> {
     let read = tokio::task::block_in_place(|| ReaderPageRead::capture(&comic_id))
         .map_err(HentaiErrorDto::from)?;
-    tokio::task::spawn_blocking(move || load_reader_page(&read, page_index).map(ReaderPageDto::from))
-        .await
-        .map_err(|error| {
-            HentaiErrorDto::from(hentai_core::HentaiError::reader_invalid_content(
-                error.to_string(),
-            ))
-        })?
-        .map_err(HentaiErrorDto::from)
+    tokio::task::spawn_blocking(move || {
+        load_reader_page(&read, page_index).map(ReaderPageDto::from)
+    })
+    .await
+    .map_err(|error| {
+        HentaiErrorDto::from(hentai_core::HentaiError::reader_invalid_content(
+            error.to_string(),
+        ))
+    })?
+    .map_err(HentaiErrorDto::from)
 }
 
 /// 会话已 open：仅传 comic_id + 页码列表。

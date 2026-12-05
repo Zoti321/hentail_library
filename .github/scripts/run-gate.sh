@@ -47,7 +47,7 @@ run_codegen_drift() {
   echo "==> gate-codegen-drift"
   (
     cd "$APP_DIR"
-    flutter_rust_bridge_codegen generate
+    RUSTC_BOOTSTRAP=1 flutter_rust_bridge_codegen generate
     dart run build_runner build --delete-conflicting-outputs
     dart run tool/frb_codegen_compat.dart
     # FRB 生成末尾的 `dart format` 是 warn_only（失败只 warning），失败时

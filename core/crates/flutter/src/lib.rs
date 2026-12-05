@@ -1,7 +1,4 @@
-#![cfg_attr(
-    test,
-    allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)
-)]
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 
 mod api;
 // FRB codegen output — keep pedantic/restriction quiet without editing the generated file.

@@ -1,13 +1,11 @@
 //! FRB surface for Comic user collections (ADR-0076 / #675).
 
 use hentai_core::{
-    add_comic_collection_members as core_add_members,
-    create_comic_collection as core_create, delete_comic_collection as core_delete,
-    get_comic_collection as core_get, list_comic_collections as core_list,
-    remove_comic_collection_members as core_remove_members,
+    add_comic_collection_members as core_add_members, create_comic_collection as core_create,
+    delete_comic_collection as core_delete, get_comic_collection as core_get,
+    list_comic_collections as core_list, remove_comic_collection_members as core_remove_members,
     rename_comic_collection as core_rename,
-    reorder_comic_collection_members as core_reorder_members,
-    ComicCollectionDto as CoreCollection,
+    reorder_comic_collection_members as core_reorder_members, ComicCollectionDto as CoreCollection,
 };
 
 use super::init::HentaiErrorDto;

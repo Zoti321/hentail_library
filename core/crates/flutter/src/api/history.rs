@@ -5,8 +5,7 @@ use hentai_core::{
     fetch_reading_page as core_fetch_reading_page, get_reading_by_comic_id as core_get_reading,
     list_read_page_indexes as core_list_read_page_indexes, record_reading as core_record_reading,
     PagedReadingHistoryDto as CorePagedReading, ReadPageIndexDto as CoreReadPageIndex,
-    ReadingHistoryDto as CoreReading,
-    ReadingHistoryTimeSectionCountsDto as CoreSectionCounts,
+    ReadingHistoryDto as CoreReading, ReadingHistoryTimeSectionCountsDto as CoreSectionCounts,
 };
 
 use super::comic::PageRequestDto;

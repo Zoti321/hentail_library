@@ -3,13 +3,10 @@ use hentai_core::{
     delete_image_set_images_on_disk as core_delete_images_on_disk,
     ensure_image_set_cover as core_ensure_cover,
     ensure_image_set_image_thumb as core_ensure_image_thumb,
-    fetch_image_sets_page as core_fetch_page,
-    find_image_set_cover as core_find_cover,
-    find_image_set_image_thumb as core_find_image_thumb,
-    get_image_set_facets as core_get_facets,
+    fetch_image_sets_page as core_fetch_page, find_image_set_cover as core_find_cover,
+    find_image_set_image_thumb as core_find_image_thumb, get_image_set_facets as core_get_facets,
     get_image_set_library_gates as core_get_gates, list_image_set_images as core_list_images,
-    list_image_sets as core_list_sets,
-    list_unclassified_resources as core_list_unclassified,
+    list_image_sets as core_list_sets, list_unclassified_resources as core_list_unclassified,
     load_image_set_page_bytes as core_load_image_set_page_bytes,
     open_image_set_reader as core_open_image_set_reader,
     set_image_set_meta_locks as core_set_meta_locks,
@@ -18,13 +15,11 @@ use hentai_core::{
     update_image_set_facets as core_update_facets, update_image_set_user_meta as core_update_meta,
     watch_image_set_cover_events as core_watch_cover_events,
     watch_image_set_image_thumb_events as core_watch_image_thumb_events,
-    ImageSetCoverDto as CoreCover,
-    ImageSetCoverEvent as CoreCoverEvent, ImageSetDto as CoreImageSet,
-    ImageSetImageThumbDto as CoreImageThumb,
-    ImageSetImageThumbEvent as CoreImageThumbEvent,
-    ImageSetFacetsDto as CoreFacets, ImageSetImageDto as CoreImageSetImage,
-    ImageSetLibraryGatesDto as CoreGates, ImageSetReaderSessionDto as CoreImageSetReaderSession,
-    ImageSetSortFieldDto as CoreSortField,
+    ImageSetCoverDto as CoreCover, ImageSetCoverEvent as CoreCoverEvent,
+    ImageSetDto as CoreImageSet, ImageSetFacetsDto as CoreFacets,
+    ImageSetImageDto as CoreImageSetImage, ImageSetImageThumbDto as CoreImageThumb,
+    ImageSetImageThumbEvent as CoreImageThumbEvent, ImageSetLibraryGatesDto as CoreGates,
+    ImageSetReaderSessionDto as CoreImageSetReaderSession, ImageSetSortFieldDto as CoreSortField,
     SetImageSetMetaLocksDto as CoreSetMetaLocks, ThumbnailPriority as CorePriority,
     UnclassifiedResourceDto as CoreUnclassified,
     UnclassifiedResourceSummaryDto as CoreUnclassifiedSummary,
@@ -156,7 +151,11 @@ pub async fn list_unclassified_resources_frb(
 ) -> Result<Vec<UnclassifiedResourceDto>, HentaiErrorDto> {
     core_list_unclassified(&library_id)
         .await
-        .map(|rows| rows.into_iter().map(UnclassifiedResourceDto::from).collect())
+        .map(|rows| {
+            rows.into_iter()
+                .map(UnclassifiedResourceDto::from)
+                .collect()
+        })
         .map_err(HentaiErrorDto::from)
 }
 
@@ -603,10 +602,8 @@ pub async fn watch_image_set_image_thumb_events_frb(
     sink: crate::frb_generated::StreamSink<ImageSetImageThumbEventDto>,
 ) -> Result<(), HentaiErrorDto> {
     normalize_watch_result(
-        core_watch_image_thumb_events(|event| {
-            emit_or_closed(&sink, map_image_thumb_event(event))
-        })
-        .await,
+        core_watch_image_thumb_events(|event| emit_or_closed(&sink, map_image_thumb_event(event)))
+            .await,
     )
 }
 
@@ -663,4 +660,3 @@ pub async fn delete_image_set_images_on_disk_frb(
         .await
         .map_err(HentaiErrorDto::from)
 }
-

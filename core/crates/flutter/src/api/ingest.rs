@@ -60,7 +60,11 @@ impl From<CoreReport> for ImageSetIngestReportDto {
     fn from(value: CoreReport) -> Self {
         Self {
             session_id: value.session_id,
-            lines: value.lines.into_iter().map(ImageSetIngestReportLineDto::from).collect(),
+            lines: value
+                .lines
+                .into_iter()
+                .map(ImageSetIngestReportLineDto::from)
+                .collect(),
         }
     }
 }
@@ -70,10 +74,14 @@ pub async fn start_image_set_ingest_frb(
     source_relative_path: String,
     target_image_set_id: Option<String>,
 ) -> Result<ImageSetIngestSessionDto, HentaiErrorDto> {
-    core_start(&library_id, &source_relative_path, target_image_set_id.as_deref())
-        .await
-        .map(ImageSetIngestSessionDto::from)
-        .map_err(HentaiErrorDto::from)
+    core_start(
+        &library_id,
+        &source_relative_path,
+        target_image_set_id.as_deref(),
+    )
+    .await
+    .map(ImageSetIngestSessionDto::from)
+    .map_err(HentaiErrorDto::from)
 }
 
 pub async fn run_image_set_ingest_frb(
@@ -112,7 +120,11 @@ pub async fn list_image_set_ingest_sessions_frb(
 ) -> Result<Vec<ImageSetIngestSessionDto>, HentaiErrorDto> {
     core_list(&library_id, &state)
         .await
-        .map(|rows| rows.into_iter().map(ImageSetIngestSessionDto::from).collect())
+        .map(|rows| {
+            rows.into_iter()
+                .map(ImageSetIngestSessionDto::from)
+                .collect()
+        })
         .map_err(HentaiErrorDto::from)
 }
 

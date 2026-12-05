@@ -56,10 +56,11 @@ jobs:
           disable-animations: true
           working-directory: app
           script: |
-            flutter build apk --debug --target-platform android-x64
-            flutter test ${{ env.INTEGRATION_TEST }} -d emulator-5554 \
-              --use-application-binary=build/app/outputs/flutter-apk/app-debug.apk \
-              --timeout 10m
+            flutter drive \
+              --driver=test_driver/integration_test.dart \
+              --target=${{ env.INTEGRATION_TEST }} \
+              -d emulator-5554 \
+              --timeout 600
 
   watch-platform-ios-pdf:
     name: watch · ios pdf smoke

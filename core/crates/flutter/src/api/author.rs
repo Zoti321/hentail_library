@@ -326,14 +326,9 @@ pub async fn apply_author_detail_edit_frb(
         .into_iter()
         .map(|link| (link.platform.into(), link.url))
         .collect();
-    core_apply_detail_edit(
-        author_id,
-        new_name.as_deref(),
-        &delete_link_ids,
-        &links,
-    )
-    .await
-    .map_err(HentaiErrorDto::from)
+    core_apply_detail_edit(author_id, new_name.as_deref(), &delete_link_ids, &links)
+        .await
+        .map_err(HentaiErrorDto::from)
 }
 
 #[flutter_rust_bridge::frb]

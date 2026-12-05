@@ -1,19 +1,20 @@
 //! Artwork catalog FRB contracts (ADR-0079 / #681).
 
 use hentai_core::{
-    build_artwork_read_pages as core_build_artwork_pages, count_trashed_artworks as core_count_trashed,
-    build_image_set_read_pages as core_build_set_pages, create_artwork as core_create,
+    build_artwork_read_pages as core_build_artwork_pages,
+    build_image_set_read_pages as core_build_set_pages,
+    count_trashed_artworks as core_count_trashed, create_artwork as core_create,
     get_artwork_facets as core_get_facets, list_artworks as core_list,
     list_trashed_artwork_entries as core_list_trashed, merge_artworks as core_merge,
-    move_artwork_pages as core_move_pages, TrashedArtworkEntry as CoreTrashedEntry,
-    open_artwork_reader as core_open_artwork_reader, purge_artwork_pages as core_purge_pages,
-    purge_artworks as core_purge, reorder_artwork_pages as core_reorder_pages,
-    reorder_artworks as core_reorder, restore_artwork_pages as core_restore_pages,
-    restore_artworks as core_restore, split_artwork as core_split,
-    trash_artwork_pages as core_trash_pages, trash_artworks as core_trash,
-    update_artwork_facets as core_update_facets, update_artwork_links as core_update_links,
-    update_artwork_title as core_update_title, ArtworkDto as CoreArtwork,
-    ArtworkFacetsDto as CoreFacets, UpdateArtworkFacetsDto as CoreUpdateFacets,
+    move_artwork_pages as core_move_pages, open_artwork_reader as core_open_artwork_reader,
+    purge_artwork_pages as core_purge_pages, purge_artworks as core_purge,
+    reorder_artwork_pages as core_reorder_pages, reorder_artworks as core_reorder,
+    restore_artwork_pages as core_restore_pages, restore_artworks as core_restore,
+    split_artwork as core_split, trash_artwork_pages as core_trash_pages,
+    trash_artworks as core_trash, update_artwork_facets as core_update_facets,
+    update_artwork_links as core_update_links, update_artwork_title as core_update_title,
+    ArtworkDto as CoreArtwork, ArtworkFacetsDto as CoreFacets,
+    TrashedArtworkEntry as CoreTrashedEntry, UpdateArtworkFacetsDto as CoreUpdateFacets,
 };
 
 use super::image_set::{ImageSetImageDto, ImageSetReaderSessionDto};
@@ -202,15 +203,10 @@ pub async fn split_artwork_frb(
     page_image_ids: Vec<String>,
     title: Option<String>,
 ) -> Result<ArtworkDto, HentaiErrorDto> {
-    core_split(
-        &library_id,
-        &artwork_id,
-        &page_image_ids,
-        title.as_deref(),
-    )
-    .await
-    .map(ArtworkDto::from)
-    .map_err(HentaiErrorDto::from)
+    core_split(&library_id, &artwork_id, &page_image_ids, title.as_deref())
+        .await
+        .map(ArtworkDto::from)
+        .map_err(HentaiErrorDto::from)
 }
 
 pub async fn move_artwork_pages_frb(

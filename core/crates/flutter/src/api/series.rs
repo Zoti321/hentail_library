@@ -5,8 +5,8 @@ use hentai_core::{
     fetch_series_page as core_fetch_page, find_series_by_id as core_find,
     find_series_item_by_comic_id as core_find_series_item,
     get_series_reading_context_by_comic_id as core_get_reading_context,
-    list_series_ordered_comic_ids as core_list_ordered_comic_ids,
-    load_home_series_comic_order_map, search_series_by_keyword, search_series_by_tag_expression,
+    list_series_ordered_comic_ids as core_list_ordered_comic_ids, load_home_series_comic_order_map,
+    search_series_by_keyword, search_series_by_tag_expression,
     set_series_item_sort_order_locked as core_set_item_sort_locked,
     set_series_items_order as core_set_series_items_order,
     set_series_meta_locks as core_set_meta_locks,
@@ -485,11 +485,8 @@ pub fn set_series_items_order_frb(
     series_id: String,
     ordered_comic_ids: Vec<String>,
 ) -> Result<(), HentaiErrorDto> {
-    hentai_core::runtime::block_on(core_set_series_items_order(
-        &series_id,
-        ordered_comic_ids,
-    ))
-    .map_err(HentaiErrorDto::from)
+    hentai_core::runtime::block_on(core_set_series_items_order(&series_id, ordered_comic_ids))
+        .map_err(HentaiErrorDto::from)
 }
 
 /// 系列成员 comicId 完整有序列表（页内拖拽 splice 用）。

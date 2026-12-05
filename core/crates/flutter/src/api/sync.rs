@@ -222,7 +222,11 @@ fn map_candidate_plan(plan: CoreCandidatePlan) -> LibrarySyncCandidatePlanDto {
         library_id: plan.library_id,
         adds: plan.adds.into_iter().map(map_comic_ref).collect(),
         removes: plan.removes.into_iter().map(map_comic_ref).collect(),
-        eligible_migrations: plan.eligible_migrations.into_iter().map(map_migration).collect(),
+        eligible_migrations: plan
+            .eligible_migrations
+            .into_iter()
+            .map(map_migration)
+            .collect(),
         ambiguous_migrations: plan
             .ambiguous_migrations
             .into_iter()

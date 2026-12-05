@@ -44,7 +44,9 @@ pub struct MediaCheckSummaryDto {
     pub last_checked_at: i64,
 }
 
-fn map_observation(row: hentai_core::resource_analysis::MediaObservationDto) -> MediaObservationDto {
+fn map_observation(
+    row: hentai_core::resource_analysis::MediaObservationDto,
+) -> MediaObservationDto {
     MediaObservationDto {
         resource_key: row.resource_key,
         library_id: row.library_id,
@@ -135,11 +137,9 @@ pub async fn query_storage_accounting_frb(
     show_r18: bool,
     library_id: Option<String>,
 ) -> Result<StorageAccountingSummaryDto, HentaiErrorDto> {
-    let summary = hentai_core::resource_analysis::query_storage_accounting(
-        library_id.as_deref(),
-        show_r18,
-    )
-    .await?;
+    let summary =
+        hentai_core::resource_analysis::query_storage_accounting(library_id.as_deref(), show_r18)
+            .await?;
     Ok(map_storage_summary(summary))
 }
 

@@ -73,7 +73,8 @@ runs:
       if: inputs.run-frb-codegen == 'true'
       shell: bash
       working-directory: ${{ inputs.working-directory }}
-      run: flutter_rust_bridge_codegen generate
+      # FRB's cargo-expand uses rustc's nightly-only -Zunpretty flag.
+      run: RUSTC_BOOTSTRAP=1 flutter_rust_bridge_codegen generate
 
     - name: build_runner codegen
       if: inputs.run-build-runner == 'true'
