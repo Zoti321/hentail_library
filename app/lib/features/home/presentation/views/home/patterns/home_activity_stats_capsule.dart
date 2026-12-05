@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:hentai_library/design-system/design_system.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
-/// 阅读活动统计胶囊：顶栏标题 + 左右指标 + 中间星芒分隔（对齐 Kazumi「观看统计」）。
+/// 首页阅读统计面板：并列展示累计读完漫画数和阅读时长。
 class HomeActivityStatsCapsule extends StatelessWidget {
   const HomeActivityStatsCapsule({
     super.key,
@@ -11,9 +11,6 @@ class HomeActivityStatsCapsule extends StatelessWidget {
     required this.leftLabel,
     required this.rightValue,
     required this.rightLabel,
-    this.backgroundColor,
-    this.foregroundColor,
-    this.mutedForegroundColor,
   });
 
   final String title;
@@ -21,32 +18,11 @@ class HomeActivityStatsCapsule extends StatelessWidget {
   final String leftLabel;
   final String rightValue;
   final String rightLabel;
-  final Color? backgroundColor;
-  final Color? foregroundColor;
-  final Color? mutedForegroundColor;
-
-  /// 浅灰绿底，贴近参考「观看统计」胶囊。
-  static const Color lightBackground = Color(0xFFE9EDEC);
-
-  /// 星芒点缀色（深青绿）。
-  static const Color sparkleColor = Color(0xFF1B4D3E);
 
   @override
   Widget build(BuildContext context) {
     final M3EThemeData theme = M3ETheme.of(context);
     final M3EColorScheme scheme = theme.colorScheme;
-    final M3ETypeScale type = theme.typeScale;
-    final Brightness brightness = Theme.of(context).brightness;
-
-    final Color bg =
-        backgroundColor ??
-        (brightness == Brightness.dark
-            ? scheme.surfaceContainerHigh
-            : lightBackground);
-    final Color fg = foregroundColor ?? scheme.onSurface;
-    final Color muted =
-        mutedForegroundColor ?? scheme.onSurfaceVariant.withValues(alpha: 0.78);
-
     final String semanticsLabel =
         '$title, $leftLabel $leftValue, $rightLabel $rightValue';
 
@@ -54,56 +30,79 @@ class HomeActivityStatsCapsule extends StatelessWidget {
       container: true,
       label: semanticsLabel,
       excludeSemantics: true,
-      child: Material(
-        color: bg,
-        borderRadius: const BorderRadius.all(Radius.circular(999)),
-        clipBehavior: Clip.antiAlias,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 18),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              Text(
-                title,
-                textAlign: TextAlign.center,
-                style: type.labelLarge.copyWith(
-                  color: muted,
-                  fontWeight: FontWeight.w500,
+      child: TonalSurface(
+        padding: EdgeInsets.all(theme.spacing.lg),
+        child: LayoutBuilder(
+          builder: (BuildContext context, BoxConstraints constraints) {
+            final bool stacked =
+                constraints.maxWidth < 480 ||
+                MediaQuery.textScalerOf(context).scale(1) > 1.5;
+            final Widget firstMetric = _MetricColumn(
+              value: leftValue,
+              label: leftLabel,
+              alignment: stacked
+                  ? CrossAxisAlignment.start
+                  : CrossAxisAlignment.center,
+            );
+            final Widget secondMetric = _MetricColumn(
+              value: rightValue,
+              label: rightLabel,
+              alignment: stacked
+                  ? CrossAxisAlignment.start
+                  : CrossAxisAlignment.center,
+            );
+
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                Text(
+                  title,
+                  style: theme.typeScale.titleMedium.copyWith(
+                    color: scheme.onSurface,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 10),
-              Row(
-                children: <Widget>[
-                  Expanded(
-                    child: _MetricColumn(
-                      value: leftValue,
-                      label: leftLabel,
-                      foreground: fg,
-                      muted: muted,
-                      type: type,
-                    ),
+                SizedBox(height: theme.spacing.md),
+                if (stacked)
+                  Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: <Widget>[
+                      firstMetric,
+                      Padding(
+                        padding: EdgeInsets.symmetric(
+                          vertical: theme.spacing.md,
+                        ),
+                        child: Divider(height: 1, color: scheme.outlineVariant),
+                      ),
+                      secondMetric,
+                    ],
+                  )
+                else
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: <Widget>[
+                      Expanded(child: firstMetric),
+                      Padding(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: theme.spacing.lg,
+                        ),
+                        child: SizedBox(
+                          height: 52,
+                          child: VerticalDivider(
+                            width: 1,
+                            thickness: 1,
+                            color: scheme.outlineVariant,
+                          ),
+                        ),
+                      ),
+                      Expanded(child: secondMetric),
+                    ],
                   ),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
-                    child: _SparkleCluster(
-                      color: brightness == Brightness.dark
-                          ? scheme.primary
-                          : sparkleColor,
-                    ),
-                  ),
-                  Expanded(
-                    child: _MetricColumn(
-                      value: rightValue,
-                      label: rightLabel,
-                      foreground: fg,
-                      muted: muted,
-                      type: type,
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
+              ],
+            );
+          },
         ),
       ),
     );
@@ -114,78 +113,43 @@ class _MetricColumn extends StatelessWidget {
   const _MetricColumn({
     required this.value,
     required this.label,
-    required this.foreground,
-    required this.muted,
-    required this.type,
+    required this.alignment,
   });
 
   final String value;
   final String label;
-  final Color foreground;
-  final Color muted;
-  final M3ETypeScale type;
+  final CrossAxisAlignment alignment;
 
   @override
   Widget build(BuildContext context) {
+    final M3EThemeData theme = M3ETheme.of(context);
+    final M3EColorScheme scheme = theme.colorScheme;
+    final TextAlign textAlign = alignment == CrossAxisAlignment.center
+        ? TextAlign.center
+        : TextAlign.start;
+
     return Column(
-      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: alignment,
       children: <Widget>[
         Text(
-          value,
-          textAlign: TextAlign.center,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: type.headlineLarge.copyWith(
-            fontSize: 32,
-            height: 1.05,
-            fontWeight: FontWeight.w700,
-            color: foreground,
-            letterSpacing: -0.5,
+          label,
+          textAlign: textAlign,
+          style: theme.typeScale.bodySmall.copyWith(
+            color: scheme.onSurfaceVariant,
           ),
         ),
-        const SizedBox(height: 4),
+        SizedBox(height: theme.spacing.xs),
         Text(
-          label,
-          textAlign: TextAlign.center,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: type.bodySmall.copyWith(color: muted),
+          value,
+          textAlign: textAlign,
+          softWrap: true,
+          style: theme.typeScale.headlineMedium.copyWith(
+            color: scheme.onSurface,
+            fontWeight: FontWeight.w600,
+            fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
+          ),
         ),
       ],
-    );
-  }
-}
-
-class _SparkleCluster extends StatelessWidget {
-  const _SparkleCluster({required this.color});
-
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: 36,
-      height: 36,
-      child: Stack(
-        alignment: Alignment.center,
-        children: <Widget>[
-          Positioned(
-            left: 2,
-            top: 10,
-            child: Icon(Symbols.auto_awesome, size: 14, color: color),
-          ),
-          Positioned(
-            right: 0,
-            top: 4,
-            child: Icon(Symbols.auto_awesome, size: 18, color: color),
-          ),
-          Positioned(
-            right: 8,
-            bottom: 2,
-            child: Icon(Symbols.auto_awesome, size: 11, color: color),
-          ),
-        ],
-      ),
     );
   }
 }

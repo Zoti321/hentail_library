@@ -2,7 +2,5 @@
 abstract final class HomePageCopy {
   static const String aggregateStatsSectionTitle = '个人中心';
 
-  static const String activityStatsTitle = '阅读统计';
-
   static const String comicsStatLabel = '漫画';
 }

@@ -207,7 +207,7 @@ class _ActivityCapsule extends StatelessWidget {
     final AppLocalizations l10n = scope.l10n;
     final ReadingActivityStats stats = scope.activityStats;
     return HomeActivityStatsCapsule(
-      title: HomePageCopy.activityStatsTitle,
+      title: l10n.homeActivityStatsTitle,
       leftValue: scope.formatCount(stats.finishedCount),
       leftLabel: l10n.homeStatFinishedComics,
       rightValue: formatReadingDurationForDisplay(stats.totalDuration, l10n),
