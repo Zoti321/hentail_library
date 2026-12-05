@@ -19,7 +19,6 @@ class ComicTrashMediaSummary extends ConsumerWidget {
     final summary = ref.watch(comicTrashMediaSummaryProvider);
     return SettingsSection(
       margin: EdgeInsets.zero,
-      title: Text(l10n.navTrash),
       tiles: <Widget>[
         summary.when(
           skipLoadingOnReload: true,
