@@ -739,7 +739,9 @@ void main() {
       );
 
       final OpenedReadSession snapshot = await service.open(comicId: 'c1');
-      final List<ReadSessionPage> pages = await service.loadPagesByComicId('c1');
+      final List<ReadSessionPage> pages = await service.loadPagesByComicId(
+        'c1',
+      );
 
       expect(snapshot.pages, pages);
       expect(pageSource.loadPagesCallCount, 1);
@@ -790,7 +792,8 @@ void main() {
       );
 
       expect(
-        () => service.loadReaderPage(sessionKey: 'missing', archivePageIndex: 0),
+        () =>
+            service.loadReaderPage(sessionKey: 'missing', archivePageIndex: 0),
         throwsA(isA<ReadSessionPageLoadException>()),
       );
     });

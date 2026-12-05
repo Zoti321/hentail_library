@@ -71,7 +71,7 @@ Future<List<ReaderPageImageData>> comicImages(
   Ref ref, {
   required String comicId,
   String? chapterId,
-}) async {
+}) {
   final service = ref.read(openReadSessionUseCaseProvider);
   final ReadSessionSource source =
       service.openedSource(comicId) ?? ComicReadSessionSource(comicId);

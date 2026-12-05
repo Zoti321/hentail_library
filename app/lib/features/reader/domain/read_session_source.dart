@@ -60,8 +60,13 @@ final class ImageSetReadSessionSource extends ReadSessionSource {
       other.artworkId == artworkId;
 
   @override
-  int get hashCode =>
-      Object.hash(libraryId, imageSetId, startIndex, imageSetImageId, artworkId);
+  int get hashCode => Object.hash(
+    libraryId,
+    imageSetId,
+    startIndex,
+    imageSetImageId,
+    artworkId,
+  );
 }
 
 String imageSetReadSessionKey(

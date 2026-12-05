@@ -28,9 +28,8 @@ void main() {
   });
 
   test('obtainKey is path identity without probing dimensions', () async {
-    const ReaderPageDecodeImageProvider provider = ReaderPageDecodeImageProvider(
-      filePath: '/virtual/page.png',
-    );
+    const ReaderPageDecodeImageProvider provider =
+        ReaderPageDecodeImageProvider(filePath: '/virtual/page.png');
 
     final ReaderPageDecodeImageKey key = await provider.obtainKey(
       ImageConfiguration.empty,
@@ -43,9 +42,8 @@ void main() {
 
   test('obtainKey uses identical memory bytes as identity', () async {
     final Uint8List bytes = Uint8List.fromList(<int>[1, 2, 3]);
-    final ReaderPageDecodeImageProvider provider = ReaderPageDecodeImageProvider(
-      memoryBytes: bytes,
-    );
+    final ReaderPageDecodeImageProvider provider =
+        ReaderPageDecodeImageProvider(memoryBytes: bytes);
 
     final ReaderPageDecodeImageKey key = await provider.obtainKey(
       ImageConfiguration.empty,
@@ -55,16 +53,19 @@ void main() {
     expect(identical(key.memoryBytes, bytes), isTrue);
   });
 
-  test('buildReaderImageProvider returns a max-edge provider for page bytes', () {
-    final ImageProvider<Object>? provider = buildReaderImageProvider(
-      memoryBytes: Uint8List.fromList(<int>[1, 2, 3]),
-    );
+  test(
+    'buildReaderImageProvider returns a max-edge provider for page bytes',
+    () {
+      final ImageProvider<Object>? provider = buildReaderImageProvider(
+        memoryBytes: Uint8List.fromList(<int>[1, 2, 3]),
+      );
 
-    expect(provider, isA<ReaderPageDecodeImageProvider>());
-    final ReaderPageDecodeImageProvider typed =
-        provider! as ReaderPageDecodeImageProvider;
-    expect(typed.maxEdge, kReaderPageDecodeMaxEdge);
-  });
+      expect(provider, isA<ReaderPageDecodeImageProvider>());
+      final ReaderPageDecodeImageProvider typed =
+          provider! as ReaderPageDecodeImageProvider;
+      expect(typed.maxEdge, kReaderPageDecodeMaxEdge);
+    },
+  );
 
   test(
     'loadImage caps decode when maxEdge is below source long edge',
@@ -88,27 +89,24 @@ void main() {
     },
   );
 
-  test(
-    'loadImage keeps source resolution when within maxEdge',
-    () async {
-      final Uint8List bytes = await _pngBytes(width: 40, height: 20);
-      final ReaderPageDecodeImageProvider provider =
-          ReaderPageDecodeImageProvider(memoryBytes: bytes);
+  test('loadImage keeps source resolution when within maxEdge', () async {
+    final Uint8List bytes = await _pngBytes(width: 40, height: 20);
+    final ReaderPageDecodeImageProvider provider =
+        ReaderPageDecodeImageProvider(memoryBytes: bytes);
 
-      final ReaderPageDecodeImageKey key = await provider.obtainKey(
-        ImageConfiguration.empty,
-      );
-      final ImageStreamCompleter completer = provider.loadImage(
-        key,
-        PaintingBinding.instance.instantiateImageCodecWithSize,
-      );
+    final ReaderPageDecodeImageKey key = await provider.obtainKey(
+      ImageConfiguration.empty,
+    );
+    final ImageStreamCompleter completer = provider.loadImage(
+      key,
+      PaintingBinding.instance.instantiateImageCodecWithSize,
+    );
 
-      final ImageInfo info = await completer.completed;
-      expect(info.image.width, 40);
-      expect(info.image.height, 20);
-      info.dispose();
-    },
-  );
+    final ImageInfo info = await completer.completed;
+    expect(info.image.width, 40);
+    expect(info.image.height, 20);
+    info.dispose();
+  });
 }
 
 extension on ImageStreamCompleter {

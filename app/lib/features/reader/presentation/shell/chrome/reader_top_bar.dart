@@ -118,10 +118,7 @@ class ReaderTopBar extends StatelessWidget {
               onPressed: onBack,
             ),
             middle: _ReaderAppBarTitleBlock(title: title, subtitle: subtitle),
-            trailing: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: actions,
-            ),
+            trailing: Row(mainAxisSize: MainAxisSize.min, children: actions),
           ),
         ),
       ),

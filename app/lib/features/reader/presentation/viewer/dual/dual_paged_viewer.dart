@@ -93,18 +93,16 @@ class DualPagedViewer extends HookConsumerWidget {
       initialPage: initialPage,
       initialItemIndex: initialSpread,
       itemCount: spreadCount,
-      itemIndexForPage: (int pageOneBased) =>
-          SpreadTable.spreadIndexForPage(
-            mode: activeMode,
-            totalPages: safeTotalPages,
-            pageIndex: pageOneBased,
-          ),
-      pageForItemIndex: (int itemIndex) =>
-          SpreadTable.primaryPageForSpread(
-            mode: activeMode,
-            totalPages: safeTotalPages,
-            spreadIndex: itemIndex,
-          ),
+      itemIndexForPage: (int pageOneBased) => SpreadTable.spreadIndexForPage(
+        mode: activeMode,
+        totalPages: safeTotalPages,
+        pageIndex: pageOneBased,
+      ),
+      pageForItemIndex: (int itemIndex) => SpreadTable.primaryPageForSpread(
+        mode: activeMode,
+        totalPages: safeTotalPages,
+        spreadIndex: itemIndex,
+      ),
       slotLogicalWidth: slotLogicalWidth,
       reverse: rtl,
       viewerController: viewerController,
@@ -167,8 +165,11 @@ class _DualSpreadPage extends StatelessWidget {
       if (imageData == null) {
         return const SizedBox.expand();
       }
-      final Widget page = _zoomPage(
+      final Widget page = _ReaderZoomPage(
+        sessionKey: sessionKey,
+        zoomMode: zoomMode,
         imageData: imageData,
+        slotLogicalWidth: slotLogicalWidth,
         alignment: rtl ? Alignment.centerLeft : Alignment.centerRight,
         enableCrossfade: enableCrossfade,
       );
@@ -189,36 +190,59 @@ class _DualSpreadPage extends StatelessWidget {
     // LTR: first on left; RTL: first on right.
     final Widget firstSlot = firstImage == null
         ? const SizedBox.shrink()
-        : _zoomPage(
+        : _ReaderZoomPage(
+            sessionKey: sessionKey,
+            zoomMode: zoomMode,
             imageData: firstImage,
+            slotLogicalWidth: slotLogicalWidth,
             alignment: rtl ? Alignment.centerLeft : Alignment.centerRight,
             enableCrossfade: enableCrossfade,
           );
     final Widget secondSlot = secondImage == null
         ? const SizedBox.shrink()
-        : _zoomPage(
+        : _ReaderZoomPage(
+            sessionKey: sessionKey,
+            zoomMode: zoomMode,
             imageData: secondImage,
+            slotLogicalWidth: slotLogicalWidth,
             alignment: rtl ? Alignment.centerRight : Alignment.centerLeft,
             enableCrossfade: enableCrossfade,
           );
     return Row(
       children: rtl
-          ? <Widget>[
-              Expanded(child: secondSlot),
-              Expanded(child: firstSlot),
-            ]
-          : <Widget>[
-              Expanded(child: firstSlot),
-              Expanded(child: secondSlot),
-            ],
+          ? <Widget>[Expanded(child: secondSlot), Expanded(child: firstSlot)]
+          : <Widget>[Expanded(child: firstSlot), Expanded(child: secondSlot)],
     );
   }
 
-  Widget _zoomPage({
-    required ReaderPageImageData imageData,
-    required Alignment alignment,
-    required bool enableCrossfade,
-  }) {
+  ReaderPageImageData? _imageAt(int oneBasedPageIndex) {
+    final int index = oneBasedPageIndex - 1;
+    if (index < 0 || index >= imageList.length) {
+      return null;
+    }
+    return imageList[index];
+  }
+}
+
+class _ReaderZoomPage extends StatelessWidget {
+  const _ReaderZoomPage({
+    required this.sessionKey,
+    required this.zoomMode,
+    required this.imageData,
+    required this.slotLogicalWidth,
+    required this.alignment,
+    required this.enableCrossfade,
+  });
+
+  final String sessionKey;
+  final ReaderZoomMode zoomMode;
+  final ReaderPageImageData imageData;
+  final double slotLogicalWidth;
+  final Alignment alignment;
+  final bool enableCrossfade;
+
+  @override
+  Widget build(BuildContext context) {
     return ReaderZoomPageSlot(
       mode: zoomMode,
       child: ReaderPageTile(
@@ -230,13 +254,5 @@ class _DualSpreadPage extends StatelessWidget {
         enableCrossfade: enableCrossfade,
       ),
     );
-  }
-
-  ReaderPageImageData? _imageAt(int oneBasedPageIndex) {
-    final int index = oneBasedPageIndex - 1;
-    if (index < 0 || index >= imageList.length) {
-      return null;
-    }
-    return imageList[index];
   }
 }

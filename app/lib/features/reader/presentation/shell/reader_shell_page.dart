@@ -239,18 +239,12 @@ class ReaderPage extends HookConsumerWidget {
             backgroundColor: theme.reader.readerBackground,
             body: shellAsync.when(
               loading: () => _ReaderOpeningShell(
-                chromeVisible: openingChromeVisible.value,
-                onToggleChrome: () {
-                  openingChromeVisible.value = !openingChromeVisible.value;
-                },
+                chromeVisibility: openingChromeVisible,
                 onBack: () => unawaited(exitReader()),
                 viewportStatus: ReaderViewportStatus.loading,
               ),
               error: (Object e, StackTrace st) => _ReaderOpeningShell(
-                chromeVisible: openingChromeVisible.value,
-                onToggleChrome: () {
-                  openingChromeVisible.value = !openingChromeVisible.value;
-                },
+                chromeVisibility: openingChromeVisible,
                 onBack: () => unawaited(exitReader()),
                 contentBuilder: (FocusNode _) => ReaderOpenErrorPanel(
                   error: e,
@@ -305,18 +299,26 @@ class ReaderPage extends HookConsumerWidget {
 /// 打开中 / 打开失败：仍挂 [ReaderLayout] 顶底栏，保证桌面端可退出。
 class _ReaderOpeningShell extends StatelessWidget {
   const _ReaderOpeningShell({
-    required this.chromeVisible,
-    required this.onToggleChrome,
+    required this.chromeVisibility,
     required this.onBack,
     this.viewportStatus = ReaderViewportStatus.ready,
     this.contentBuilder,
   });
 
-  final bool chromeVisible;
-  final VoidCallback onToggleChrome;
+  final ValueNotifier<bool> chromeVisibility;
   final VoidCallback onBack;
   final ReaderViewportStatus viewportStatus;
   final Widget Function(FocusNode focusNode)? contentBuilder;
+
+  void _toggleChrome() {
+    chromeVisibility.value = !chromeVisibility.value;
+  }
+
+  void _handleTapZone(ReaderViewportTapZone zone) {
+    if (zone == ReaderViewportTapZone.center) {
+      _toggleChrome();
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -324,15 +326,11 @@ class _ReaderOpeningShell extends StatelessWidget {
       title: '',
       currentPage: 1,
       totalPages: 1,
-      chromeVisible: chromeVisible,
+      chromeVisible: chromeVisibility.value,
       viewportStatus: viewportStatus,
       onBack: onBack,
-      onToggleChromeFromKeyboard: onToggleChrome,
-      onTapZone: (ReaderViewportTapZone zone) {
-        if (zone == ReaderViewportTapZone.center) {
-          onToggleChrome();
-        }
-      },
+      onToggleChromeFromKeyboard: _toggleChrome,
+      onTapZone: _handleTapZone,
       contentBuilder: contentBuilder,
     );
   }
@@ -419,18 +417,15 @@ class _ReaderReadyBody extends HookConsumerWidget {
       return null;
     }, <Object?>[sessionComicId, pendingJump]);
     final bool seriesNavigation = shell.capabilities.seriesNavigation;
-    final ReaderNavContextData? seriesNavContext = seriesNavigation &&
-            shell.sessionContext.hasSeriesContext
+    final ReaderNavContextData? seriesNavContext =
+        seriesNavigation && shell.sessionContext.hasSeriesContext
         ? shell.sessionContext.navContext
         : null;
     final OpenReaderArgs? comicSession = routeContext.sessionOrNull;
 
     Future<void> requestNextPage() async {
       final ReaderReplaceReaderRouteIntent? intent = await viewModel
-          .requestNextPage(
-            navContext: seriesNavContext,
-            session: comicSession,
-          );
+          .requestNextPage(navContext: seriesNavContext, session: comicSession);
       if (!context.mounted) {
         return;
       }
@@ -439,10 +434,7 @@ class _ReaderReadyBody extends HookConsumerWidget {
 
     Future<void> requestPrevPage() async {
       final ReaderReplaceReaderRouteIntent? intent = await viewModel
-          .requestPrevPage(
-            navContext: seriesNavContext,
-            session: comicSession,
-          );
+          .requestPrevPage(navContext: seriesNavContext, session: comicSession);
       if (!context.mounted) {
         return;
       }
@@ -518,10 +510,7 @@ class _ReaderReadyBody extends HookConsumerWidget {
             seriesNavContext: seriesNavContext,
           ),
         ),
-        ReaderPrefetchListener(
-          viewKey: viewKey,
-          comicId: routeContext.comicId,
-        ),
+        ReaderPrefetchListener(viewKey: viewKey, comicId: routeContext.comicId),
         ReaderAutoPlayBinder(
           viewKey: viewKey,
           routeContext: routeContext,
@@ -568,13 +557,8 @@ class _ReaderPageContent extends ConsumerWidget {
 
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
-      onTapUp: (TapUpDetails details) => _handleTapUp(
-        context,
-        details,
-        viewModel,
-        readingMode,
-        pageDirection,
-      ),
+      onTapUp: (TapUpDetails details) =>
+          _handleTapUp(context, details, viewModel, readingMode, pageDirection),
       child: ReaderContent(
         key: ValueKey<String>(routeContext.comicId),
         viewKey: viewKey,

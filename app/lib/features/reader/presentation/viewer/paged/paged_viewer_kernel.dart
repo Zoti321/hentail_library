@@ -88,11 +88,7 @@ class PagedViewerKernel extends HookConsumerWidget {
     const int wheelThrottleMs = 200;
 
     int readCurrentIndex() =>
-        ref
-            .read(readerViewModelProvider(viewKey))
-            .asData
-            ?.value
-            .currentIndex ??
+        ref.read(readerViewModelProvider(viewKey)).asData?.value.currentIndex ??
         (initialPage + 1);
 
     // Session currentIndex is the only page truth — never re-apply session
@@ -157,8 +153,9 @@ class PagedViewerKernel extends HookConsumerWidget {
       );
     }
 
-    final ObjectRef<void Function(int)> alignRef =
-        useRef<void Function(int)>(alignToIndex);
+    final ObjectRef<void Function(int)> alignRef = useRef<void Function(int)>(
+      alignToIndex,
+    );
     alignRef.value = alignToIndex;
     useEffect(() {
       final ReaderViewerController? c = viewerController;

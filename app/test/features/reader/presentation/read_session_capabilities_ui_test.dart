@@ -20,7 +20,10 @@ void main() {
     final ReaderRouteContext route = ReaderRouteContext.normalize(
       comicId: 'c1',
     );
-    expect(route.capabilities.exitPolicy, ReadSessionExitPolicy.goToComicDetail);
+    expect(
+      route.capabilities.exitPolicy,
+      ReadSessionExitPolicy.goToComicDetail,
+    );
     expect(route.capabilities.persistProgress, isTrue);
     expect(route.sessionOrNull?.comicId, 'c1');
   });

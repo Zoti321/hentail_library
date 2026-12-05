@@ -297,7 +297,9 @@ void main() {
           pageCount: 5,
         ),
         source: ComicReadSessionSource(otherKey.comicId),
-        capabilities: ReadSessionCapabilities.from(ComicReadSessionSource(otherKey.comicId)),
+        capabilities: ReadSessionCapabilities.from(
+          ComicReadSessionSource(otherKey.comicId),
+        ),
         comic: ReaderComicRef(
           comicId: otherKey.comicId,
           path: '/tmp/${otherKey.comicId}.cbz',
@@ -379,7 +381,9 @@ void main() {
           pageCount: 5,
         ),
         source: ComicReadSessionSource(otherKey.comicId),
-        capabilities: ReadSessionCapabilities.from(ComicReadSessionSource(otherKey.comicId)),
+        capabilities: ReadSessionCapabilities.from(
+          ComicReadSessionSource(otherKey.comicId),
+        ),
         comic: ReaderComicRef(
           comicId: otherKey.comicId,
           path: '/tmp/${otherKey.comicId}.cbz',

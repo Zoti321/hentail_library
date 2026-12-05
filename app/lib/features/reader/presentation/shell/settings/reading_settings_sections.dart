@@ -378,6 +378,24 @@ class _WebtoonSideMarginTileState
   double? _dragValue;
   int? _lastSyncedPercent;
 
+  void _handleChanged(double value) {
+    setState(() => _dragValue = value);
+  }
+
+  void _handleChangeEnd(double value) {
+    final double resolved = _dragValue ?? value;
+    setState(() => _dragValue = null);
+    unawaited(
+      ref
+          .read(readingPreferencesControllerProvider)
+          .setWebtoonSideMarginPercent(
+            ReadingPreferenceSchema.clampWebtoonSideMarginPercent(
+              resolved.round(),
+            ),
+          ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
@@ -390,9 +408,10 @@ class _WebtoonSideMarginTileState
       _lastSyncedPercent = percent;
       _dragValue = null;
     }
-    final int display = (_dragValue ?? percent.toDouble())
-        .round()
-        .clamp(0, ReadingPreferenceSchema.maxWebtoonSideMarginPercent);
+    final int display = (_dragValue ?? percent.toDouble()).round().clamp(
+      0,
+      ReadingPreferenceSchema.maxWebtoonSideMarginPercent,
+    );
     return SettingsNavigationTile(
       leading: Symbols.space_dashboard,
       title: Text(l10n.readerSettingsSideMargin),
@@ -403,32 +422,32 @@ class _WebtoonSideMarginTileState
         max: ReadingPreferenceSchema.maxWebtoonSideMarginPercent.toDouble(),
         divisions: ReadingPreferenceSchema.maxWebtoonSideMarginPercent,
         haptic: M3EHapticFeedback.light,
-        onChanged: (double value) {
-          setState(() => _dragValue = value);
-        },
-        onChangeEnd: (double value) {
-          final double resolved = _dragValue ?? value;
-          setState(() => _dragValue = null);
-          unawaited(
-            ref
-                .read(readingPreferencesControllerProvider)
-                .setWebtoonSideMarginPercent(
-                  ReadingPreferenceSchema.clampWebtoonSideMarginPercent(
-                    resolved.round(),
-                  ),
-                ),
-          );
-        },
+        onChanged: _handleChanged,
+        onChangeEnd: _handleChangeEnd,
       ),
     );
   }
 }
 
-class _WebtoonPageGapTile extends ConsumerWidget {
+class _WebtoonPageGapTile extends ConsumerStatefulWidget {
   const _WebtoonPageGapTile();
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_WebtoonPageGapTile> createState() =>
+      _WebtoonPageGapTileState();
+}
+
+class _WebtoonPageGapTileState extends ConsumerState<_WebtoonPageGapTile> {
+  void _setPageGapEnabled(bool value) {
+    unawaited(
+      ref
+          .read(readingPreferencesControllerProvider)
+          .setWebtoonPageGapEnabled(value),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
     final bool enabled = ref.watch(
       readingPreferencesProvider.select(
@@ -439,13 +458,7 @@ class _WebtoonPageGapTile extends ConsumerWidget {
       leading: Symbols.view_agenda,
       title: Text(l10n.readerSettingsPageGap),
       value: enabled,
-      onChanged: (bool value) {
-        unawaited(
-          ref
-              .read(readingPreferencesControllerProvider)
-              .setWebtoonPageGapEnabled(value),
-        );
-      },
+      onChanged: _setPageGapEnabled,
     );
   }
 }

@@ -27,23 +27,24 @@ class ReaderPrefetchListener extends HookConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final ({int currentIndex, int totalPages, ReadingMode readingMode}) slice =
         ref.watch(
-          readerViewModelProvider(viewKey).select(
-            (AsyncValue<ReaderUiState> value) {
-              final ReaderUiState? state = value.asData?.value;
-              return (
-                currentIndex: state?.currentIndex ?? 1,
-                totalPages: state?.totalPages ?? 0,
-                readingMode: state?.readingMode ?? ReadingMode.paged,
-              );
-            },
-          ),
+          readerViewModelProvider(viewKey)
+              .select((AsyncValue<ReaderUiState> value) {
+                final ReaderUiState? state = value.asData?.value;
+                return (
+                  currentIndex: state?.currentIndex ?? 1,
+                  totalPages: state?.totalPages ?? 0,
+                  readingMode: state?.readingMode ?? ReadingMode.paged,
+                );
+              }),
         );
     final ReaderViewportPages resolvedPages = resolveReaderViewportPages(
       ref.watch(comicImagesProvider(comicId: comicId)),
     );
     final List<ReaderPageImageData> imageList = switch (resolvedPages) {
       ReaderViewportPagesReady(:final List<ReaderPageImageData> pages) => pages,
-      _ => const <ReaderPageImageData>[],
+      ReaderViewportPagesLoading() ||
+      ReaderViewportPagesError() ||
+      ReaderViewportPagesEmpty() => const <ReaderPageImageData>[],
     };
     final double viewportWidth = MediaQuery.sizeOf(context).width;
     final double slotLogicalWidth = slice.readingMode.isDualPageMode

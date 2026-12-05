@@ -102,9 +102,7 @@ class OpenReadSessionUseCase {
       ComicReadSessionSource() => _readResumePage(sessionKey),
     };
     final _OpenedPages opened = await pagesFuture;
-    final int? storedResume = resumeFuture == null
-        ? null
-        : await resumeFuture;
+    final int? storedResume = resumeFuture == null ? null : await resumeFuture;
     final ReadSessionCapabilities capabilities = ReadSessionCapabilities.from(
       source,
       incognito: incognito,

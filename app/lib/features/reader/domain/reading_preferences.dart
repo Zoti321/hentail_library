@@ -51,8 +51,7 @@ class ReadingPreferences {
     return ReadingPreferences(
       readingMode: readingMode ?? this.readingMode,
       zoomMode: zoomMode ?? this.zoomMode,
-      pageReadingDirection:
-          pageReadingDirection ?? this.pageReadingDirection,
+      pageReadingDirection: pageReadingDirection ?? this.pageReadingDirection,
       autoPlayMode: autoPlayMode ?? this.autoPlayMode,
       autoPlayIntervalSeconds:
           autoPlayIntervalSeconds ?? this.autoPlayIntervalSeconds,

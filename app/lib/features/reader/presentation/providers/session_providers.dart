@@ -17,13 +17,11 @@ final Provider<OpenReadSessionUseCase> openReadSessionUseCaseProvider =
       );
     });
 
-final Provider<ManageReadSessionUseCase>
-manageReadSessionUseCaseProvider = Provider<ManageReadSessionUseCase>(
-  (Ref ref) {
-    return ManageReadSessionUseCase(
-      openReadSession: ref.read(openReadSessionUseCaseProvider),
-      recordProgress: ref.read(recordReadingProgressCommandProvider),
-      recordActivity: ref.read(recordReadSessionActivityCommandProvider),
-    );
-  },
-);
+final Provider<ManageReadSessionUseCase> manageReadSessionUseCaseProvider =
+    Provider<ManageReadSessionUseCase>((Ref ref) {
+      return ManageReadSessionUseCase(
+        openReadSession: ref.read(openReadSessionUseCaseProvider),
+        recordProgress: ref.read(recordReadingProgressCommandProvider),
+        recordActivity: ref.read(recordReadSessionActivityCommandProvider),
+      );
+    });

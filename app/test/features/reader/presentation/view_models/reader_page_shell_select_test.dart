@@ -142,7 +142,10 @@ void main() {
         ),
         totalPages: 10,
       )),
-      AsyncError<ReadSessionContextData>(StateError('series'), StackTrace.empty),
+      AsyncError<ReadSessionContextData>(
+        StateError('series'),
+        StackTrace.empty,
+      ),
       sessionKey: _comicId,
     );
     expect(shellAsync.hasValue, isTrue);
@@ -162,10 +165,7 @@ void main() {
             if (state == null) {
               return null;
             }
-            return (
-              sessionKey: state.sessionKey,
-              totalPages: state.totalPages,
-            );
+            return (sessionKey: state.sessionKey, totalPages: state.totalPages);
           }),
       (previous, next) {
         notifications++;

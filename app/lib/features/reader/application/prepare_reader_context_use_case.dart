@@ -5,6 +5,7 @@ typedef PreparedReaderItem = ({String comicId, String title, int order});
 typedef PreparedReaderContext = ({
   String? seriesId,
   List<PreparedReaderItem> items,
+
   /// One-shot post-open jump (1-based). Not a history mirror — open uses
   /// `OpenedReadSession.resumePageIndex`.
   int? pendingJumpPageOneBased,

@@ -9,10 +9,7 @@ import 'package:hentai_library/features/reader/presentation/viewer/widgets/reade
 void main() {
   group('resolveReaderTapZone', () {
     test('LTR keeps left=prev side mapping', () {
-      expect(
-        resolveReaderTapZone(globalX: 10, width: 100),
-        ReaderTapZone.left,
-      );
+      expect(resolveReaderTapZone(globalX: 10, width: 100), ReaderTapZone.left);
       expect(
         resolveReaderTapZone(globalX: 90, width: 100),
         ReaderTapZone.right,

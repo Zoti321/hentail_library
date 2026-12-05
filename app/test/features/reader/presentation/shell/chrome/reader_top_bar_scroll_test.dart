@@ -27,10 +27,7 @@ void main() {
                 itemScrollController: itemScrollController,
                 itemPositionsListener: itemPositionsListener,
                 itemBuilder: (BuildContext context, int index) {
-                  return SizedBox(
-                    height: 120,
-                    child: Text('page-$index'),
-                  );
+                  return SizedBox(height: 120, child: Text('page-$index'));
                 },
               ),
               const ReaderChromeOverlay(

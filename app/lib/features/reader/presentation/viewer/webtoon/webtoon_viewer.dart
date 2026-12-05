@@ -127,11 +127,12 @@ class WebtoonViewer extends HookConsumerWidget {
       WidgetsBinding.instance.addPostFrameCallback((_) => attempt());
     }
 
-    final ObjectRef<void Function(int)> moveRef =
-        useRef<void Function(int)>((int page) {
-          final int generation = ++scrollGeneration.value;
-          scheduleScrollToIndex(page, generation);
-        });
+    final ObjectRef<void Function(int)> moveRef = useRef<void Function(int)>((
+      int page,
+    ) {
+      final int generation = ++scrollGeneration.value;
+      scheduleScrollToIndex(page, generation);
+    });
     moveRef.value = (int page) {
       final int generation = ++scrollGeneration.value;
       scheduleScrollToIndex(page, generation);

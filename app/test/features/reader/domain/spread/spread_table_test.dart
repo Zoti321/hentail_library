@@ -13,17 +13,11 @@ void main() {
 
     test('dualPage pairs all pages', () {
       expect(
-        SpreadTable.totalSpreads(
-          mode: ReadingMode.dualPage,
-          totalPages: 3,
-        ),
+        SpreadTable.totalSpreads(mode: ReadingMode.dualPage, totalPages: 3),
         2,
       );
       expect(
-        SpreadTable.totalSpreads(
-          mode: ReadingMode.dualPage,
-          totalPages: 4,
-        ),
+        SpreadTable.totalSpreads(mode: ReadingMode.dualPage, totalPages: 4),
         2,
       );
     });

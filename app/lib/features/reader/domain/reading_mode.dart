@@ -18,13 +18,7 @@ enum ReaderModeCategory { paged, webtoon }
 enum PagedLayout { single, dual }
 
 /// 翻页 / 条漫共用缩放模式。
-enum ReaderZoomMode {
-  fitScreen,
-  fitWidth,
-  fitHeight,
-  smartFill,
-  originalSize,
-}
+enum ReaderZoomMode { fitScreen, fitWidth, fitHeight, smartFill, originalSize }
 
 const ReaderZoomMode kDefaultReaderZoomMode = ReaderZoomMode.fitScreen;
 

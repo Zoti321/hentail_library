@@ -7,8 +7,10 @@ mixin _ReaderViewModelNavigation on _$ReaderViewModel {
     final ReaderViewModelKey key = ref.$arg as ReaderViewModelKey;
     final bool persist =
         current?.capabilities.persistProgress ??
-        ReadSessionCapabilities.from(key.source, incognito: key.incognito)
-            .persistProgress;
+        ReadSessionCapabilities.from(
+          key.source,
+          incognito: key.incognito,
+        ).persistProgress;
     if (key.incognito || !persist) {
       return;
     }

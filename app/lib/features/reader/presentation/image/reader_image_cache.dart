@@ -186,9 +186,7 @@ class ReaderPageDecodeImageProvider
   String? get imageCacheName => kReaderImageCacheName;
 
   @override
-  Future<ReaderPageDecodeImageKey> obtainKey(
-    ImageConfiguration configuration,
-  ) {
+  Future<ReaderPageDecodeImageKey> obtainKey(ImageConfiguration configuration) {
     ensureReaderImageCacheConfigured();
     final String? path = filePath?.trim();
     if (path != null && path.isNotEmpty) {

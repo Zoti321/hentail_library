@@ -44,8 +44,7 @@ class PagedViewer extends HookConsumerWidget {
     );
     final String? sessionKey = ref.watch(
       readerViewModelProvider(viewKey).select(
-        (AsyncValue<ReaderUiState> value) =>
-            value.asData?.value.sessionKey,
+        (AsyncValue<ReaderUiState> value) => value.asData?.value.sessionKey,
       ),
     );
     if (sessionKey == null) {

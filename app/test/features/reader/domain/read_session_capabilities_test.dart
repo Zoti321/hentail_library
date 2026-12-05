@@ -4,19 +4,22 @@ import 'package:test/test.dart';
 
 void main() {
   group('ReadSessionCapabilities.from', () {
-    test('Comic enables progress, Series, cover, native IO and go-router exit', () {
-      final caps = ReadSessionCapabilities.from(
-        const ComicReadSessionSource('c1'),
-      );
-      expect(caps.persistProgress, isTrue);
-      expect(caps.seriesNavigation, isTrue);
-      expect(caps.imageSetNavigation, isFalse);
-      expect(caps.coverActions, isTrue);
-      expect(caps.nativeSession, isTrue);
-      expect(caps.nativePrefetch, isTrue);
-      expect(caps.seriesAutoPlayModes, isTrue);
-      expect(caps.exitPolicy, ReadSessionExitPolicy.goToComicDetail);
-    });
+    test(
+      'Comic enables progress, Series, cover, native IO and go-router exit',
+      () {
+        final caps = ReadSessionCapabilities.from(
+          const ComicReadSessionSource('c1'),
+        );
+        expect(caps.persistProgress, isTrue);
+        expect(caps.seriesNavigation, isTrue);
+        expect(caps.imageSetNavigation, isFalse);
+        expect(caps.coverActions, isTrue);
+        expect(caps.nativeSession, isTrue);
+        expect(caps.nativePrefetch, isTrue);
+        expect(caps.seriesAutoPlayModes, isTrue);
+        expect(caps.exitPolicy, ReadSessionExitPolicy.goToComicDetail);
+      },
+    );
 
     test('Comic incognito disables progress only', () {
       final caps = ReadSessionCapabilities.from(

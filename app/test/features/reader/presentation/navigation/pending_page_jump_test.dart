@@ -5,17 +5,11 @@ void main() {
   group('takePendingPageJump', () {
     test('returns token once then null after consume flag', () {
       expect(
-        takePendingPageJump(
-          pendingJumpPageOneBased: 7,
-          alreadyConsumed: false,
-        ),
+        takePendingPageJump(pendingJumpPageOneBased: 7, alreadyConsumed: false),
         7,
       );
       expect(
-        takePendingPageJump(
-          pendingJumpPageOneBased: 7,
-          alreadyConsumed: true,
-        ),
+        takePendingPageJump(pendingJumpPageOneBased: 7, alreadyConsumed: true),
         isNull,
       );
     });

@@ -38,21 +38,113 @@ abstract final class ReaderSettingsSheet {
   }
 }
 
-class _ReaderSettingsBody extends ConsumerWidget {
+class _ReaderSettingsBody extends ConsumerStatefulWidget {
   const _ReaderSettingsBody({this.seriesAutoPlayModes = true});
 
   final bool seriesAutoPlayModes;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_ReaderSettingsBody> createState() =>
+      _ReaderSettingsBodyState();
+}
+
+class _ReaderSettingsBodyState extends ConsumerState<_ReaderSettingsBody> {
+  void _selectReadingCategory(ReaderModeCategory value) {
+    final ReadingMode mode = ref.read(readingPreferencesProvider).readingMode;
+    final PagedLayout layout = mode.pagedLayout ?? PagedLayout.single;
+    _applyReadingMode(switch (value) {
+      ReaderModeCategory.paged => layout.toReadingMode(),
+      ReaderModeCategory.webtoon => ReadingMode.webtoon,
+    });
+  }
+
+  void _applyReadingMode(ReadingMode value) {
+    final ReadingPreferences prefs = ref.read(readingPreferencesProvider);
+    unawaited(
+      ref
+          .read(readingPreferencesControllerProvider)
+          .setReadingModeId(
+            ReadingPreferencesAcl.encode(prefs.copyWith(readingMode: value))
+                .readingModeId,
+          ),
+    );
+  }
+
+  void _selectZoomMode(ReaderZoomMode value) {
+    final ReadingPreferences prefs = ref.read(readingPreferencesProvider);
+    unawaited(
+      ref
+          .read(readingPreferencesControllerProvider)
+          .setZoomModeId(
+            ReadingPreferencesAcl.encode(prefs.copyWith(zoomMode: value))
+                .zoomModeId,
+          ),
+    );
+  }
+
+  void _selectAutoPlayMode(AutoPlayMode value) {
+    final ReadingPreferences prefs = ref.read(readingPreferencesProvider);
+    unawaited(
+      ref
+          .read(readingPreferencesControllerProvider)
+          .setAutoPlayModeId(
+            ReadingPreferencesAcl.encode(prefs.copyWith(autoPlayMode: value))
+                .autoPlayModeId,
+          ),
+    );
+  }
+
+  void _selectPagedLayout(PagedLayout value) {
+    _applyReadingMode(value.toReadingMode());
+  }
+
+  void _selectPageReadingDirection(PageReadingDirection value) {
+    final ReadingPreferences prefs = ref.read(readingPreferencesProvider);
+    unawaited(
+      ref
+          .read(readingPreferencesControllerProvider)
+          .setPageReadingDirectionId(
+            ReadingPreferencesAcl.encode(
+              prefs.copyWith(pageReadingDirection: value),
+            ).pageReadingDirectionId,
+          ),
+    );
+  }
+
+  Future<void> _setWebtoonSideMarginPercent(int value) => ref
+      .read(readingPreferencesControllerProvider)
+      .setWebtoonSideMarginPercent(value);
+
+  Future<void> _setWebtoonPageGapEnabled(bool value) => ref
+      .read(readingPreferencesControllerProvider)
+      .setWebtoonPageGapEnabled(value);
+
+  void _decrementAutoPlayInterval() {
+    _adjustAutoPlayInterval(-1);
+  }
+
+  void _incrementAutoPlayInterval() {
+    _adjustAutoPlayInterval(1);
+  }
+
+  void _adjustAutoPlayInterval(int delta) {
+    final int interval = ref
+        .read(readingPreferencesProvider)
+        .autoPlayIntervalSeconds;
+    unawaited(
+      ref
+          .read(readingPreferencesControllerProvider)
+          .setAutoPlayIntervalSeconds(interval + delta),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
     final M3EThemeData m3e = M3ETheme.of(context);
     final M3ESpacing spacing = m3e.spacing;
     final ReadingPreferences prefs = ref.watch(readingPreferencesProvider);
-    final ReadingPreferencesController controller = ref.read(
-      readingPreferencesControllerProvider,
-    );
-    final List<AutoPlayMode> autoPlayOptions = seriesAutoPlayModes
+    final List<AutoPlayMode> autoPlayOptions = widget.seriesAutoPlayModes
         ? AutoPlayMode.values
         : const <AutoPlayMode>[AutoPlayMode.comicOnce, AutoPlayMode.comicLoop];
 
@@ -66,15 +158,6 @@ class _ReaderSettingsBody extends ConsumerWidget {
         autoPlayOptions.contains(prefs.autoPlayMode)
         ? prefs.autoPlayMode
         : AutoPlayMode.comicOnce;
-
-    void applyReadingMode(ReadingMode value) {
-      unawaited(
-        controller.setReadingModeId(
-          ReadingPreferencesAcl.encode(prefs.copyWith(readingMode: value))
-              .readingModeId,
-        ),
-      );
-    }
 
     return ListView(
       padding: EdgeInsets.fromLTRB(
@@ -90,12 +173,7 @@ class _ReaderSettingsBody extends ConsumerWidget {
             options: ReaderModeCategory.values,
             selected: category,
             labelOf: l10n.readerModeCategoryLabel,
-            onSelected: (ReaderModeCategory value) {
-              applyReadingMode(switch (value) {
-                ReaderModeCategory.paged => pagedLayout.toReadingMode(),
-                ReaderModeCategory.webtoon => ReadingMode.webtoon,
-              });
-            },
+            onSelected: _selectReadingCategory,
           ),
         ),
         SizedBox(height: spacing.lg),
@@ -105,15 +183,7 @@ class _ReaderSettingsBody extends ConsumerWidget {
             options: ReaderZoomMode.values,
             selected: prefs.zoomMode,
             labelOf: l10n.readerZoomModeLabel,
-            onSelected: (ReaderZoomMode value) {
-              unawaited(
-                controller.setZoomModeId(
-                  ReadingPreferencesAcl.encode(
-                    prefs.copyWith(zoomMode: value),
-                  ).zoomModeId,
-                ),
-              );
-            },
+            onSelected: _selectZoomMode,
           ),
         ),
         if (showWebtoonOptions) ...<Widget>[
@@ -125,12 +195,12 @@ class _ReaderSettingsBody extends ConsumerWidget {
               children: <Widget>[
                 _WebtoonSideMarginSlider(
                   percent: prefs.webtoonSideMarginPercent,
-                  onCommit: controller.setWebtoonSideMarginPercent,
+                  onCommit: _setWebtoonSideMarginPercent,
                 ),
                 SizedBox(height: spacing.md),
                 _WebtoonPageGapRow(
                   enabled: prefs.webtoonPageGapEnabled,
-                  onChanged: controller.setWebtoonPageGapEnabled,
+                  onChanged: _setWebtoonPageGapEnabled,
                 ),
               ],
             ),
@@ -147,15 +217,7 @@ class _ReaderSettingsBody extends ConsumerWidget {
                   options: autoPlayOptions,
                   selected: selectedAutoPlay,
                   labelOf: l10n.autoPlayModeLabel,
-                  onSelected: (AutoPlayMode value) {
-                    unawaited(
-                      controller.setAutoPlayModeId(
-                        ReadingPreferencesAcl.encode(
-                          prefs.copyWith(autoPlayMode: value),
-                        ).autoPlayModeId,
-                      ),
-                    );
-                  },
+                  onSelected: _selectAutoPlayMode,
                 ),
                 SizedBox(height: spacing.md),
                 _AutoPlayIntervalRow(
@@ -164,14 +226,10 @@ class _ReaderSettingsBody extends ConsumerWidget {
                   secondsSuffix: l10n.readerSettingsSecondsSuffix,
                   onDecrement: interval <= kReaderAutoPlayIntervalMin
                       ? null
-                      : () => unawaited(
-                          controller.setAutoPlayIntervalSeconds(interval - 1),
-                        ),
+                      : _decrementAutoPlayInterval,
                   onIncrement: interval >= kReaderAutoPlayIntervalMax
                       ? null
-                      : () => unawaited(
-                          controller.setAutoPlayIntervalSeconds(interval + 1),
-                        ),
+                      : _incrementAutoPlayInterval,
                 ),
               ],
             ),
@@ -188,9 +246,7 @@ class _ReaderSettingsBody extends ConsumerWidget {
                   options: PagedLayout.values,
                   selected: pagedLayout,
                   labelOf: l10n.pagedLayoutLabel,
-                  onSelected: (PagedLayout value) {
-                    applyReadingMode(value.toReadingMode());
-                  },
+                  onSelected: _selectPagedLayout,
                 ),
                 SizedBox(height: spacing.md),
                 _ReaderSettingSubheader(
@@ -201,15 +257,7 @@ class _ReaderSettingsBody extends ConsumerWidget {
                   options: PageReadingDirection.values,
                   selected: prefs.pageReadingDirection,
                   labelOf: l10n.pageReadingDirectionLabel,
-                  onSelected: (PageReadingDirection value) {
-                    unawaited(
-                      controller.setPageReadingDirectionId(
-                        ReadingPreferencesAcl.encode(
-                          prefs.copyWith(pageReadingDirection: value),
-                        ).pageReadingDirectionId,
-                      ),
-                    );
-                  },
+                  onSelected: _selectPageReadingDirection,
                 ),
               ],
             ),
@@ -359,6 +407,20 @@ class _WebtoonSideMarginSlider extends StatefulWidget {
 class _WebtoonSideMarginSliderState extends State<_WebtoonSideMarginSlider> {
   double? _dragValue;
 
+  void _handleChanged(double value) {
+    setState(() => _dragValue = value);
+  }
+
+  void _handleChangeEnd(double value) {
+    final double resolved = _dragValue ?? value;
+    setState(() => _dragValue = null);
+    unawaited(
+      widget.onCommit(
+        ReadingPreferenceSchema.clampWebtoonSideMarginPercent(resolved.round()),
+      ),
+    );
+  }
+
   @override
   void didUpdateWidget(covariant _WebtoonSideMarginSlider oldWidget) {
     super.didUpdateWidget(oldWidget);
@@ -371,9 +433,10 @@ class _WebtoonSideMarginSliderState extends State<_WebtoonSideMarginSlider> {
   Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
     final M3EThemeData m3e = M3ETheme.of(context);
-    final int display = (_dragValue ?? widget.percent.toDouble())
-        .round()
-        .clamp(0, ReadingPreferenceSchema.maxWebtoonSideMarginPercent);
+    final int display = (_dragValue ?? widget.percent.toDouble()).round().clamp(
+      0,
+      ReadingPreferenceSchema.maxWebtoonSideMarginPercent,
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
@@ -402,20 +465,8 @@ class _WebtoonSideMarginSliderState extends State<_WebtoonSideMarginSlider> {
           max: ReadingPreferenceSchema.maxWebtoonSideMarginPercent.toDouble(),
           divisions: ReadingPreferenceSchema.maxWebtoonSideMarginPercent,
           haptic: M3EHapticFeedback.light,
-          onChanged: (double value) {
-            setState(() => _dragValue = value);
-          },
-          onChangeEnd: (double value) {
-            final double resolved = _dragValue ?? value;
-            setState(() => _dragValue = null);
-            unawaited(
-              widget.onCommit(
-                ReadingPreferenceSchema.clampWebtoonSideMarginPercent(
-                  resolved.round(),
-                ),
-              ),
-            );
-          },
+          onChanged: _handleChanged,
+          onChangeEnd: _handleChangeEnd,
         ),
       ],
     );
@@ -423,10 +474,7 @@ class _WebtoonSideMarginSliderState extends State<_WebtoonSideMarginSlider> {
 }
 
 class _WebtoonPageGapRow extends StatelessWidget {
-  const _WebtoonPageGapRow({
-    required this.enabled,
-    required this.onChanged,
-  });
+  const _WebtoonPageGapRow({required this.enabled, required this.onChanged});
 
   final bool enabled;
   final Future<void> Function(bool value) onChanged;

@@ -32,8 +32,7 @@ class ReaderSeriesNavigation extends _$ReaderSeriesNavigation {
     // One-shot read of an active UI provider; do not retain its snapshot or extend its lifetime.
     // ignore: riverpod_lint/only_use_keep_alive_inside_keep_alive
     final readerVm = ref.read(readerViewModelProvider(viewKey));
-    final bool carryAutoPlay =
-        readerVm.asData?.value.autoPlayEnabled ?? false;
+    final bool carryAutoPlay = readerVm.asData?.value.autoPlayEnabled ?? false;
     ref.read(readerAutoPlayCarryProvider.notifier).arm(carryAutoPlay);
 
     final ManageReadSessionUseCase sessions = ref.read(
