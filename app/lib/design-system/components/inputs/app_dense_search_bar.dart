@@ -276,9 +276,8 @@ class _AppDenseSearchBarState extends State<AppDenseSearchBar> {
                                 M3EIcons.close,
                                 size: AppDenseSearchBar.clearIconSize,
                               ),
-                              tooltip: MaterialLocalizations.of(
-                                context,
-                              ).clearButtonTooltip,
+                              tooltip: MaterialLocalizations.of(context)
+                                  .clearButtonTooltip,
                               onPressed: _clear,
                             ),
                           ]

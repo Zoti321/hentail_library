@@ -12,6 +12,9 @@ import '../../layout/catalog_grid.dart';
 import '../../layout/catalog_grid_metrics.dart';
 import '../lists/reorder_exclude.dart';
 
+export 'reorderable_catalog_drag_proxy_scope.dart';
+import 'reorderable_catalog_drag_proxy_scope.dart';
+
 SpringDescription _spring(double stiffness, double ratio) {
   return SpringDescription.withDampingRatio(
     mass: 1,
@@ -26,34 +29,6 @@ final SpringDescription _shiftSpring = _spring(380, 0.8);
 const double _kLiftOffset = 12;
 const double _kAutoScrollEdge = 56;
 const double _kAutoScrollMaxStep = 18;
-
-/// Marks the overlay proxy build of [ReorderableCatalogGridSliver.itemBuilder].
-///
-/// Item builders that render [ComicCard] / [M3ECard] should set `dragged: true`
-/// (e.g. [ComicCardVisualState.dragged]) when [active] is true.
-class ReorderableCatalogDragProxyScope extends InheritedWidget {
-  const ReorderableCatalogDragProxyScope({
-    super.key,
-    required this.active,
-    required super.child,
-  });
-
-  final bool active;
-
-  static bool maybeOf(BuildContext context) {
-    return context
-            .dependOnInheritedWidgetOfExactType<
-              ReorderableCatalogDragProxyScope
-            >()
-            ?.active ??
-        false;
-  }
-
-  @override
-  bool updateShouldNotify(ReorderableCatalogDragProxyScope oldWidget) {
-    return active != oldWidget.active;
-  }
-}
 
 /// 页内可拖拽排序的书库网格（[CatalogGridSliver] 几何 + 自研长按拖拽）。
 ///
@@ -158,6 +133,15 @@ class _ReorderableCatalogGridSliverState
   }
 
   Object _idOf(int index) => widget.itemKeyOf?.call(index) ?? index;
+
+  int? _findChildIndex(Key key) {
+    if (key is! ValueKey) return null;
+    final Object? id = key.value;
+    for (int i = 0; i < widget.itemCount; i++) {
+      if (_idOf(i) == id) return i;
+    }
+    return null;
+  }
 
   GlobalKey _cellKey(Object id) => _cellKeys.putIfAbsent(id, GlobalKey.new);
 
@@ -703,18 +687,7 @@ class _ReorderableCatalogGridSliverState
                 );
               },
               childCount: widget.itemCount,
-              findChildIndexCallback: (Key key) {
-                if (key is! ValueKey) {
-                  return null;
-                }
-                final Object? id = key.value;
-                for (int i = 0; i < widget.itemCount; i++) {
-                  if (_idOf(i) == id) {
-                    return i;
-                  }
-                }
-                return null;
-              },
+              findChildIndexCallback: _findChildIndex,
               addAutomaticKeepAlives: true,
             ),
           ),

@@ -252,7 +252,11 @@ class ComicListItem extends StatelessWidget {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: <Widget>[
-                        for (int i = 0; i < visibleTags.length; i++) ...<Widget>[
+                        for (
+                          int i = 0;
+                          i < visibleTags.length;
+                          i++
+                        ) ...<Widget>[
                           if (i > 0)
                             const SizedBox(width: kComicListItemTagChipGap),
                           M3EChip(
@@ -289,24 +293,25 @@ class ComicListItem extends StatelessWidget {
                 ? LayoutBuilder(
                     builder:
                         (BuildContext context, BoxConstraints constraints) {
-                      final double progressWidth = infoProgressWidthFor(
-                        constraints.maxWidth,
-                      );
-                      return Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: SizedBox(
-                          width: progressWidth,
-                          height: kCoverReadProgressHeight,
-                          child: CoverReadProgressStrip(
-                            key: kComicListItemInfoProgressKey,
-                            progress: readProgress!,
-                            activeColor: scheme.primary,
-                            trackColor:
-                                scheme.onSurface.withValues(alpha: 0.24),
-                          ),
-                        ),
-                      );
-                    },
+                          final double progressWidth = infoProgressWidthFor(
+                            constraints.maxWidth,
+                          );
+                          return Align(
+                            alignment: AlignmentDirectional.centerStart,
+                            child: SizedBox(
+                              width: progressWidth,
+                              height: kCoverReadProgressHeight,
+                              child: CoverReadProgressStrip(
+                                key: kComicListItemInfoProgressKey,
+                                progress: readProgress!,
+                                activeColor: scheme.primary,
+                                trackColor: scheme.onSurface.withValues(
+                                  alpha: 0.24,
+                                ),
+                              ),
+                            ),
+                          );
+                        },
                   )
                 : null,
           ),

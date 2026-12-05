@@ -7,13 +7,11 @@ import 'package:material_symbols_icons/symbols.dart';
 
 import '../../../support/pump_design_system_app.dart';
 
-Finder _selectedCheckbox() => find.byWidgetPredicate(
-  (Widget w) => w is M3ECheckbox && w.value == true,
-);
+Finder _selectedCheckbox() =>
+    find.byWidgetPredicate((Widget w) => w is M3ECheckbox && w.value == true);
 
-Finder _uncheckedCheckbox() => find.byWidgetPredicate(
-  (Widget w) => w is M3ECheckbox && w.value == false,
-);
+Finder _uncheckedCheckbox() =>
+    find.byWidgetPredicate((Widget w) => w is M3ECheckbox && w.value == false);
 
 typedef _Candidate = ({String name, int attachmentCount, bool smartMatched});
 
@@ -89,9 +87,7 @@ void main() {
     expect(
       find.byWidgetPredicate(
         (Widget w) =>
-            w is Semantics &&
-            w.properties.checked == true &&
-            !w.container,
+            w is Semantics && w.properties.checked == true && !w.container,
       ),
       findsOneWidget,
     );
@@ -292,8 +288,7 @@ void main() {
         .map((DecoratedBox box) => (box.decoration as BoxDecoration).color);
     expect(
       rowFills.any(
-        (Color? c) =>
-            c != null && (c.a - M3EStateOpacity.hover).abs() < 0.001,
+        (Color? c) => c != null && (c.a - M3EStateOpacity.hover).abs() < 0.001,
       ),
       isTrue,
       reason: 'highlighted candidate should paint M3E hover opacity',

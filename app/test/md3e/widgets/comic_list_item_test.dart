@@ -56,20 +56,21 @@ void main() {
     expect(tapped, isTrue);
   });
 
-  testWidgets('ComicListItem reserves progress slot without strip when unread', (
-    WidgetTester tester,
-  ) async {
-    await pumpDesignSystemApp(
-      tester,
-      home: ComicListItem(
-        title: '未读',
-        readProgress: 0,
-        cover: const ColoredBox(color: Color(0xFFE0E0E0)),
-      ),
-    );
-    expect(find.byKey(kComicListItemInfoProgressSlotKey), findsOneWidget);
-    expect(find.byKey(kComicListItemInfoProgressKey), findsNothing);
-  });
+  testWidgets(
+    'ComicListItem reserves progress slot without strip when unread',
+    (WidgetTester tester) async {
+      await pumpDesignSystemApp(
+        tester,
+        home: ComicListItem(
+          title: '未读',
+          readProgress: 0,
+          cover: const ColoredBox(color: Color(0xFFE0E0E0)),
+        ),
+      );
+      expect(find.byKey(kComicListItemInfoProgressSlotKey), findsOneWidget);
+      expect(find.byKey(kComicListItemInfoProgressKey), findsNothing);
+    },
+  );
 
   testWidgets('ComicListItem shows info progress when readProgress > 0', (
     WidgetTester tester,

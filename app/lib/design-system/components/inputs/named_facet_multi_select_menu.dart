@@ -356,6 +356,10 @@ class _NamedFacetMenuRow extends StatelessWidget {
   final bool smartMatched;
   final String? smartMatchedTooltip;
 
+  void _handleInteractionStateChanged(M3EInteractionState state) {
+    if (state.hovered) onHover();
+  }
+
   @override
   Widget build(BuildContext context) {
     final M3EThemeData theme = M3ETheme.of(context);
@@ -400,11 +404,7 @@ class _NamedFacetMenuRow extends StatelessWidget {
         onTap: onSelect,
         focusable: false,
         excludeSemantics: true,
-        onStateChanged: (M3EInteractionState state) {
-          if (state.hovered) {
-            onHover();
-          }
-        },
+        onStateChanged: _handleInteractionStateChanged,
         builder: (BuildContext context, M3EInteractionState state) {
           // Keyboard highlight uses hover-strength M3E state layer (not a
           // custom primary@0.12 wash). Pointer hover/press use state.opacity.

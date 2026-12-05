@@ -120,13 +120,17 @@ class _DesktopHoverLabelState extends State<DesktopHoverLabel> {
 
     if (left + labelSize.width > overlaySize.width - margin) {
       left =
-          pointerLocal.dx - kOverflowTitleHoverCursorOffset.dx - labelSize.width;
+          pointerLocal.dx -
+          kOverflowTitleHoverCursorOffset.dx -
+          labelSize.width;
     }
     left = left.clamp(margin, maxLeft);
 
     if (top + labelSize.height > overlaySize.height - margin) {
       top =
-          pointerLocal.dy - kOverflowTitleHoverCursorOffset.dy - labelSize.height;
+          pointerLocal.dy -
+          kOverflowTitleHoverCursorOffset.dy -
+          labelSize.height;
     }
     top = top.clamp(margin, maxTop);
 

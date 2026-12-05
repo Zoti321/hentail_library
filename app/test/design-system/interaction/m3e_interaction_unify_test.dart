@@ -57,6 +57,7 @@ void main() {
       of: segmentB,
       matching: find.byType(M3ETappable),
     );
+    expect(tappable, findsOneWidget);
     _expectAlpha(
       _firstBoxDecoration(tester, tappable).color,
       M3EStateOpacity.hover,
@@ -173,14 +174,12 @@ void main() {
     await pumpDesignSystemApp(
       tester,
       home: const Scaffold(
-        body: SettingsTileShell(
-          onTap: _noop,
-          child: Text('tile'),
-        ),
+        body: SettingsTileShell(onTap: _noop, child: Text('tile')),
       ),
     );
 
     final InkWell ink = tester.widget<InkWell>(find.byType(InkWell));
+    expect(ink.overlayColor, isNotNull);
     _expectAlpha(
       ink.overlayColor?.resolve(<WidgetState>{WidgetState.hovered}),
       M3EStateOpacity.hover,

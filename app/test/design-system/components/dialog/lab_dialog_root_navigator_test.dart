@@ -39,9 +39,7 @@ void main() {
               return Scaffold(
                 body: TextButton(
                   onPressed: () {
-                    unawaited(
-                      Navigator.of(context).pushNamed('/inner'),
-                    );
+                    unawaited(Navigator.of(context).pushNamed('/inner'));
                   },
                   child: const Text('GO'),
                 ),
@@ -59,10 +57,7 @@ void main() {
     expect(find.text('dialog-body'), findsOneWidget);
 
     // Pop the nested /inner route; dialog on root must remain.
-    Navigator.of(
-      tester.element(find.text('OPEN')),
-      rootNavigator: false,
-    ).pop();
+    Navigator.of(tester.element(find.text('OPEN')), rootNavigator: false).pop();
     await tester.pumpAndSettle();
 
     expect(find.text('dialog-body'), findsOneWidget);
@@ -101,9 +96,7 @@ void main() {
               return Scaffold(
                 body: TextButton(
                   onPressed: () {
-                    unawaited(
-                      Navigator.of(context).pushNamed('/inner'),
-                    );
+                    unawaited(Navigator.of(context).pushNamed('/inner'));
                   },
                   child: const Text('GO'),
                 ),
@@ -121,10 +114,7 @@ void main() {
     expect(find.text('local-body'), findsOneWidget);
 
     // One pop closes the local dialog.
-    Navigator.of(
-      tester.element(find.text('OPEN')),
-      rootNavigator: false,
-    ).pop();
+    Navigator.of(tester.element(find.text('OPEN')), rootNavigator: false).pop();
     await tester.pumpAndSettle();
     expect(find.text('local-body'), findsNothing);
     expect(find.text('OPEN'), findsOneWidget);

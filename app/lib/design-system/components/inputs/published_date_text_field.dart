@@ -139,9 +139,8 @@ class _PublishedDateTextFieldState extends State<PublishedDateTextField> {
         onChanged: _handleTextChanged,
         errorText: widget.errorText,
         showClearButton: true,
-        clearButtonSemanticsLabel: MaterialLocalizations.of(
-          context,
-        ).clearButtonTooltip,
+        clearButtonSemanticsLabel: MaterialLocalizations.of(context)
+            .clearButtonTooltip,
         trailing: M3ETextFieldAffordance(
           icon: _pickerOpen ? Symbols.calendar_month : Symbols.calendar_today,
           color: _pickerOpen

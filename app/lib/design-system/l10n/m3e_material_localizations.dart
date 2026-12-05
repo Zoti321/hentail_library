@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:material_ui/material_ui.dart' as material_ui
+import 'package:material_ui/material_ui.dart'
+    as material_ui
     show
         DefaultMaterialLocalizations,
         GlobalMaterialLocalizations,
@@ -31,7 +32,9 @@ List<LocalizationsDelegate<dynamic>> get materialLocalizationsDelegates =>
 
 /// material_ui [MaterialLocalizations.of]；调用方须在 [MaterialUiLocalizationsScope] 或
 /// 已注册 material_ui MaterialLocalizations delegate 的子树内。
-material_ui.MaterialLocalizations materialLocalizationsOf(BuildContext context) {
+material_ui.MaterialLocalizations materialLocalizationsOf(
+  BuildContext context,
+) {
   return material_ui.MaterialLocalizations.of(context);
 }
 

@@ -23,10 +23,12 @@ class ExpressiveSuggestionChipSurface extends StatefulWidget {
   final bool staticChrome;
 
   @override
-  State<ExpressiveSuggestionChipSurface> createState() => _ExpressiveSuggestionChipSurfaceState();
+  State<ExpressiveSuggestionChipSurface> createState() =>
+      _ExpressiveSuggestionChipSurfaceState();
 }
 
-class _ExpressiveSuggestionChipSurfaceState extends State<ExpressiveSuggestionChipSurface> {
+class _ExpressiveSuggestionChipSurfaceState
+    extends State<ExpressiveSuggestionChipSurface> {
   static const M3EChipType _chipType = M3EChipType.suggestion;
   bool _hovered = false;
 
