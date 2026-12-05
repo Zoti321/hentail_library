@@ -73,8 +73,7 @@ void main() {
             required String libraryId,
             required PageRequest request,
             required ImageSetBrowsePreferences preferences,
-          }) async =>
-              const PagedImageSetCatalog(
+          }) async => const PagedImageSetCatalog(
             items: <ImageSetCatalogItem>[],
             totalCount: 0,
             page: 1,

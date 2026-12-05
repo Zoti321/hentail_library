@@ -68,12 +68,11 @@ abstract final class AppRoutes {
     required String libraryId,
     required String imageSetId,
     required Map<String, String> queryParameters,
-  }) =>
-      Uri(
-        path:
-            '${library(libraryId)}/$imageSetSegment/${Uri.encodeComponent(imageSetId)}/$imageSetReaderSegment',
-        queryParameters: queryParameters,
-      ).toString();
+  }) => Uri(
+    path:
+        '${library(libraryId)}/$imageSetSegment/${Uri.encodeComponent(imageSetId)}/$imageSetReaderSegment',
+    queryParameters: queryParameters,
+  ).toString();
 
   static String comic(String comicId) =>
       '/$comicSegment/${Uri.encodeComponent(comicId)}';
@@ -110,7 +109,7 @@ abstract final class AppRoutes {
     final List<String> segments = rest.split('/');
     return segments.length >= 2 &&
         segments[1] == imageSetSegment &&
-        segments[0] != legacyAllSegment;
+        segments.first != legacyAllSegment;
   }
 
   static bool isImageSetDetailPath(String path) {

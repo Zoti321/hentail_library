@@ -69,54 +69,51 @@ class _AppearanceEnumNavTile extends ConsumerWidget {
     final AppLocalizations l10n = context.l10n;
     final SettingsNotifier notifier = ref.read(settingsProvider.notifier);
     return switch (kind) {
-      AppearanceEnumPreferenceKind.theme => SettingsEnumNavigationTile<
-        AppThemePreference
-      >(
-        leading: AppearancePreferenceSchema.leading(kind),
-        title: Text(AppearancePreferenceSchema.titleOf(kind, l10n)),
-        preference: ref.watch(
-          settingsProvider.select(
-            (AsyncValue<AppSetting> async) =>
-                async.asData?.value.themePreference ??
-                AppSettingDefaults.themePreference,
+      AppearanceEnumPreferenceKind.theme =>
+        SettingsEnumNavigationTile<AppThemePreference>(
+          leading: AppearancePreferenceSchema.leading(kind),
+          title: Text(AppearancePreferenceSchema.titleOf(kind, l10n)),
+          preference: ref.watch(
+            settingsProvider.select(
+              (AsyncValue<AppSetting> async) =>
+                  async.asData?.value.themePreference ??
+                  AppSettingDefaults.themePreference,
+            ),
           ),
+          options: AppThemePreference.values,
+          labelOf: l10n.themePreferenceLabel,
+          onSelected: notifier.setThemePreference,
         ),
-        options: AppThemePreference.values,
-        labelOf: l10n.themePreferenceLabel,
-        onSelected: notifier.setThemePreference,
-      ),
-      AppearanceEnumPreferenceKind.font => SettingsEnumNavigationTile<
-        AppFontPreference
-      >(
-        leading: AppearancePreferenceSchema.leading(kind),
-        title: Text(AppearancePreferenceSchema.titleOf(kind, l10n)),
-        preference: ref.watch(
-          settingsProvider.select(
-            (AsyncValue<AppSetting> async) =>
-                async.asData?.value.fontPreference ??
-                AppSettingDefaults.fontPreference,
+      AppearanceEnumPreferenceKind.font =>
+        SettingsEnumNavigationTile<AppFontPreference>(
+          leading: AppearancePreferenceSchema.leading(kind),
+          title: Text(AppearancePreferenceSchema.titleOf(kind, l10n)),
+          preference: ref.watch(
+            settingsProvider.select(
+              (AsyncValue<AppSetting> async) =>
+                  async.asData?.value.fontPreference ??
+                  AppSettingDefaults.fontPreference,
+            ),
           ),
+          options: AppFontPreference.values,
+          labelOf: l10n.fontPreferenceLabel,
+          onSelected: notifier.setFontPreference,
         ),
-        options: AppFontPreference.values,
-        labelOf: l10n.fontPreferenceLabel,
-        onSelected: notifier.setFontPreference,
-      ),
-      AppearanceEnumPreferenceKind.locale => SettingsEnumNavigationTile<
-        AppLocalePreference
-      >(
-        leading: AppearancePreferenceSchema.leading(kind),
-        title: Text(AppearancePreferenceSchema.titleOf(kind, l10n)),
-        preference: ref.watch(
-          settingsProvider.select(
-            (AsyncValue<AppSetting> async) =>
-                async.asData?.value.localePreference ??
-                AppSettingDefaults.localePreference,
+      AppearanceEnumPreferenceKind.locale =>
+        SettingsEnumNavigationTile<AppLocalePreference>(
+          leading: AppearancePreferenceSchema.leading(kind),
+          title: Text(AppearancePreferenceSchema.titleOf(kind, l10n)),
+          preference: ref.watch(
+            settingsProvider.select(
+              (AsyncValue<AppSetting> async) =>
+                  async.asData?.value.localePreference ??
+                  AppSettingDefaults.localePreference,
+            ),
           ),
+          options: AppLocalePreference.values,
+          labelOf: l10n.localePreferenceLabel,
+          onSelected: notifier.setLocalePreference,
         ),
-        options: AppLocalePreference.values,
-        labelOf: l10n.localePreferenceLabel,
-        onSelected: notifier.setLocalePreference,
-      ),
     };
   }
 }
@@ -200,7 +197,8 @@ class _ColorSchemeTile extends ConsumerWidget {
                   setting?.colorSchemePreference ??
                   AppSettingDefaults.colorSchemePreference,
               useDynamicColor:
-                  setting?.useDynamicColor ?? AppSettingDefaults.useDynamicColor,
+                  setting?.useDynamicColor ??
+                  AppSettingDefaults.useDynamicColor,
             );
           }),
         );

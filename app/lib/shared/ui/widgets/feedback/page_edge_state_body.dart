@@ -54,9 +54,8 @@ class PageEdgeStateBody extends StatelessWidget {
                   color: scheme.onSurface,
                 ),
               ),
-              if (description != null && description!.trim().isNotEmpty) ...<
-                Widget
-              >[
+              if (description != null &&
+                  description!.trim().isNotEmpty) ...<Widget>[
                 SizedBox(height: theme.spacing.xs),
                 Text(
                   description!,

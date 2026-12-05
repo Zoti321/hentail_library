@@ -110,4 +110,3 @@ abstract class AppSetting with _$AppSetting {
     return dismissedUpdateVersion != version;
   }
 }
-

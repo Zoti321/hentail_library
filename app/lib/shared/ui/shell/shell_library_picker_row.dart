@@ -46,7 +46,9 @@ class ShellLibraryPickerRow extends StatelessWidget {
             final double alpha = state.opacity;
             return DecoratedBox(
               decoration: BoxDecoration(
-                color: selected ? scheme.secondaryContainer : Colors.transparent,
+                color: selected
+                    ? scheme.secondaryContainer
+                    : Colors.transparent,
                 borderRadius: _capsuleRadius,
               ),
               child: ClipRRect(

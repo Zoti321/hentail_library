@@ -58,8 +58,7 @@ abstract final class ReadingPreferenceSchema {
   // ---- 翻页方向 ----
   static const String pageReadingDirectionLtrId = 'ltr';
   static const String pageReadingDirectionRtlId = 'rtl';
-  static const String defaultPageReadingDirectionId =
-      pageReadingDirectionLtrId;
+  static const String defaultPageReadingDirectionId = pageReadingDirectionLtrId;
   static const Set<String> pageReadingDirectionIds = <String>{
     pageReadingDirectionLtrId,
     pageReadingDirectionRtlId,

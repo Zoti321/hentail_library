@@ -15,6 +15,7 @@ List<Override> labSettingsProviderOverrides({
       _LabMemoryAppSettingRepository(initial: initial);
   return <Override>[
     appSettingRepositoryProvider.overrideWithValue(repository),
+    // The lab root supplies the provider dependencies for this preview.
     // ignore: riverpod_lint/scoped_providers_should_specify_dependencies
     settingsProvider.overrideWith(SettingsNotifier.new),
     installedAppVersionQueryProvider.overrideWithValue(() async => version),

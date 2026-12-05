@@ -12,25 +12,37 @@ abstract final class AppSettingJsonStorage {
     SharedPreferences prefs,
     Future<void> Function(Map<String, dynamic> aggregate) edit,
   ) {
-    final Future<void> result = _tail.then((_) async {
-      final String? raw = prefs.getString(kAppSettingAggregateJsonStorageKey);
-      final Object? decoded = raw == null || raw.isEmpty
-          ? null
-          : jsonDecode(raw);
-      final Map<String, dynamic> aggregate = decoded is Map<String, dynamic>
-          ? Map<String, dynamic>.of(decoded)
-          : <String, dynamic>{};
-      final String before = jsonEncode(aggregate);
-      await edit(aggregate);
-      final String after = jsonEncode(aggregate);
-      if (after != before) {
-        if (!await prefs.setString(kAppSettingAggregateJsonStorageKey, after)) {
-          throw StateError('Failed to persist app settings JSON');
-        }
-      }
-    });
+    final Future<void> result = _updateAfter(_tail, prefs, edit);
     // A failed edit must not block subsequent saves or migration retries.
-    _tail = result.then<void>((_) {}, onError: (Object _, StackTrace _) {});
+    _tail = _ignoreFailure(result);
     return result;
+  }
+
+  static Future<void> _updateAfter(
+    Future<void> previousUpdate,
+    SharedPreferences prefs,
+    Future<void> Function(Map<String, dynamic> aggregate) edit,
+  ) async {
+    await previousUpdate;
+    final String? raw = prefs.getString(kAppSettingAggregateJsonStorageKey);
+    final Object? decoded = raw == null || raw.isEmpty ? null : jsonDecode(raw);
+    final Map<String, dynamic> aggregate = decoded is Map<String, dynamic>
+        ? Map<String, dynamic>.of(decoded)
+        : <String, dynamic>{};
+    final String before = jsonEncode(aggregate);
+    await edit(aggregate);
+    final String after = jsonEncode(aggregate);
+    if (after != before &&
+        !await prefs.setString(kAppSettingAggregateJsonStorageKey, after)) {
+      throw StateError('Failed to persist app settings JSON');
+    }
+  }
+
+  static Future<void> _ignoreFailure(Future<void> future) async {
+    try {
+      await future;
+    } on Object {
+      // Failed edits must not block subsequent saves or migration retries.
+    }
   }
 }

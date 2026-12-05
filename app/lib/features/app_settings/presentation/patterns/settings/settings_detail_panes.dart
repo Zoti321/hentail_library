@@ -7,8 +7,10 @@ import 'package:hentai_library/features/app_settings/presentation/patterns/setti
 import 'package:material_symbols_icons/symbols.dart';
 
 /// 生产或 Lab 注入某分类的 section 列表（每项为 [SettingsSection] 等组件）。
-typedef SettingsSectionsBuilder =
-    List<Widget> Function(BuildContext context, SettingsCategory category);
+typedef SettingsSectionsBuilder = List<Widget> Function(
+  BuildContext context,
+  SettingsCategory category,
+);
 
 /// Detail pane for one [SettingsCategory].
 ///
@@ -203,11 +205,12 @@ List<Widget> labMockSectionsForCategory(
               leading: Symbols.space_dashboard,
               title: Text(l10n.readerSettingsSideMargin),
               value: Text(
-                l10n.readerSettingsMarginPercent(labState.webtoonSideMarginPercent),
+                l10n.readerSettingsMarginPercent(
+                  labState.webtoonSideMarginPercent,
+                ),
               ),
               onTap: () {
-                final int next =
-                    labState.webtoonSideMarginPercent >= 25
+                final int next = labState.webtoonSideMarginPercent >= 25
                     ? 0
                     : labState.webtoonSideMarginPercent + 1;
                 onChanged(labState.copyWith(webtoonSideMarginPercent: next));

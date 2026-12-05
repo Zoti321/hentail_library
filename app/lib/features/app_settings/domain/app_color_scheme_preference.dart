@@ -37,4 +37,3 @@ const List<AppColorSchemePreference> kColorSchemePickerOrder =
       AppColorSchemePreference.pink,
       AppColorSchemePreference.sakura,
     ];
-

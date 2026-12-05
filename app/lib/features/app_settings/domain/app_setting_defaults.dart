@@ -11,7 +11,8 @@ abstract final class AppSettingDefaults {
   static const AppColorSchemePreference colorSchemePreference =
       AppColorSchemePreference.brand;
   static const bool useDynamicColor = false;
-  static const AppLocalePreference localePreference = AppLocalePreference.system;
+  static const AppLocalePreference localePreference =
+      AppLocalePreference.system;
   static const AppFontPreference fontPreference = AppFontPreference.notoSans;
   static const String fontPreferenceJsonId = 'notoSans';
   static const String colorSchemePreferenceJsonId = 'brand';

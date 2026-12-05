@@ -275,13 +275,7 @@ class LibraryBrowsePage extends HookConsumerWidget {
       if (!imageSetUiBlocked) {
         return null;
       }
-      unawaited(
-        Future<void>.microtask(() {
-          if (context.mounted) {
-            appNavigatorOf(context).goHome();
-          }
-        }),
-      );
+      _goHomeIfMounted(context);
       return null;
     }, <Object?>[imageSetUiBlocked]);
 
@@ -296,6 +290,10 @@ class LibraryBrowsePage extends HookConsumerWidget {
     }
     return const LibraryPage();
   }
+}
+
+void _goHomeIfMounted(BuildContext context) {
+  if (context.mounted) appNavigatorOf(context).goHome();
 }
 
 /// 单库浏览页的 claim/release 生命周期；claim/release 都离开 build 执行。

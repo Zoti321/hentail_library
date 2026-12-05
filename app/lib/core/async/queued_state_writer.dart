@@ -24,16 +24,37 @@ final class QueuedStateWriter<T> {
     required Future<void> Function() persist,
   }) {
     final int generation = _generation;
-    final Future<T> next = _value.then(update);
+    final Future<T> next = _applyUpdate(_value, update);
     _value = next;
-    final Future<void> published = next.then((value) {
-      if (generation == _generation) {
-        _onChanged(value);
-      }
-    });
-    final Future<void> saved = Future.wait<void>([_saveTail, published])
-        .then((_) => persist());
-    _saveTail = saved.then<void>((_) {}, onError: (Object _, StackTrace _) {});
+    final Future<void> published = _publish(next, generation);
+    final Future<void> saved = _persistAfter(_saveTail, published, persist);
+    _saveTail = _ignoreFailure(saved);
     return saved;
+  }
+
+  Future<T> _applyUpdate(Future<T> value, T Function(T value) update) async {
+    return update(await value);
+  }
+
+  Future<void> _publish(Future<T> next, int generation) async {
+    final T value = await next;
+    if (generation == _generation) _onChanged(value);
+  }
+
+  Future<void> _persistAfter(
+    Future<void> previousSave,
+    Future<void> published,
+    Future<void> Function() persist,
+  ) async {
+    await Future.wait<void>([previousSave, published]);
+    await persist();
+  }
+
+  Future<void> _ignoreFailure(Future<void> future) async {
+    try {
+      await future;
+    } on Object {
+      // A failed save must not block later accepted writes.
+    }
   }
 }

@@ -31,9 +31,7 @@ void main() {
       expect(AppRoutes.libraryIdFromPath('/libraries/lib-a'), 'lib-a');
       expect(AppRoutes.libraryIdFromPath(AppRoutes.legacyAll), isNull);
       expect(
-        AppRoutes.libraryIdFromPath(
-          AppRoutes.imageSetDetail('a', 'set-1'),
-        ),
+        AppRoutes.libraryIdFromPath(AppRoutes.imageSetDetail('a', 'set-1')),
         'a',
       );
       expect(AppRoutes.libraryIdFromPath('/home'), isNull);

@@ -83,9 +83,10 @@ class AppSettingRepositoryImpl implements AppSettingRepository {
   Future<void> save(AppSetting setting) async {
     try {
       final SharedPreferences prefs = await _prefs();
-      await AppSettingJsonStorage.update(prefs, (aggregate) async {
+      await AppSettingJsonStorage.update(prefs, (aggregate) {
         // Owner migrations may not have consumed their legacy fields yet.
         aggregate.addAll(setting.toJson());
+        return Future<void>.value();
       });
     } catch (e, st) {
       logError(AppLog.dataRepo('app_setting'), '保存设置失败', e, st);
@@ -167,8 +168,9 @@ class AppSettingRepositoryImpl implements AppSettingRepository {
     );
 
     final AppSetting setting = AppSetting.fromJson(raw);
-    await AppSettingJsonStorage.update(prefs, (aggregate) async {
+    await AppSettingJsonStorage.update(prefs, (aggregate) {
       aggregate.addAll(<String, dynamic>{...raw, ...setting.toJson()});
+      return Future<void>.value();
     });
     await legacyFile.delete();
   }

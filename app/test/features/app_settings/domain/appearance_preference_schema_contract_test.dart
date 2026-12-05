@@ -33,11 +33,11 @@ void main() {
       final Map<String, dynamic> migrated = migrateAppSettingJson(
         <String, dynamic>{'version': 3},
       );
-      expect(migrated['fontPreference'], AppSettingDefaults.fontPreferenceJsonId);
       expect(
-        migrated['version'],
-        AppSettingDefaults.schemaVersion,
+        migrated['fontPreference'],
+        AppSettingDefaults.fontPreferenceJsonId,
       );
+      expect(migrated['version'], AppSettingDefaults.schemaVersion);
     });
 
     test('defaults match fresh AppSetting aggregate', () {

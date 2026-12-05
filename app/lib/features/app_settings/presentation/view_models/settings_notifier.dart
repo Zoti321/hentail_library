@@ -123,9 +123,7 @@ class SettingsNotifier extends _$SettingsNotifier {
   Future<void> setPageReadingDirectionId(String id) async {
     final AppSetting? current = state.asData?.value;
     if (current == null) return;
-    final AppSetting newSetting = current.copyWith(
-      pageReadingDirectionId: id,
-    );
+    final AppSetting newSetting = current.copyWith(pageReadingDirectionId: id);
     await _saveSettings(newSetting, rollbackOnError: false);
   }
 

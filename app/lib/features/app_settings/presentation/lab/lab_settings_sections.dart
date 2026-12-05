@@ -14,15 +14,15 @@ List<Widget> labSettingsSectionsFor(
   bool showUnwiredTiles = true,
 }) {
   return switch (category) {
-    SettingsCategory.reading || SettingsCategory.metadataBackup =>
-      labMockSectionsForCategory(
-        context,
-        category,
-        labState: labState,
-        onLabStateChanged: onLabStateChanged,
-        optionLabels: optionLabels,
-        showUnwiredTiles: showUnwiredTiles,
-      ),
+    SettingsCategory.reading ||
+    SettingsCategory.metadataBackup => labMockSectionsForCategory(
+      context,
+      category,
+      labState: labState,
+      onLabStateChanged: onLabStateChanged,
+      optionLabels: optionLabels,
+      showUnwiredTiles: showUnwiredTiles,
+    ),
     _ => settingsSectionsFor(category, context),
   };
 }
