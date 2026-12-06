@@ -35,6 +35,15 @@ fn bind_pdfium() -> Result<Pdfium, HentaiError> {
         }
         #[cfg(not(any(target_os = "android", target_os = "ios")))]
         {
+            #[cfg(target_os = "macos")]
+            if let Ok(exe) = std::env::current_exe() {
+                if let Some(dir) = exe.parent().filter(|dir| dir.ends_with("Contents/MacOS")) {
+                    let lib_path = dir.join("../Frameworks/libpdfium.dylib");
+                    let bindings = Pdfium::bind_to_library(lib_path)
+                        .map_err(|e| map_archive_err("pdfium 绑定失败", e))?;
+                    return Ok(Pdfium::new(bindings));
+                }
+            }
             // build.rs sets this; option_env keeps `cargo miri` / skipped build scripts from
             // failing at compile time when the not(miri) arm is still type-checked.
             let lib_dir = option_env!("HENTAI_PDFIUM_LIB_DIR").ok_or_else(|| {

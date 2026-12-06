@@ -4,6 +4,15 @@
 
 Use `gh` inside the clone so the repository is inferred from its remote. The canonical tracker workflow is [issue-tracker.md](../agents/issue-tracker.md); state/category rules live in [triage-labels.md](../agents/triage-labels.md). Keep task history and individual verification results in issues/PRs rather than engineering guides.
 
+## macOS PDF runtime
+
+Runner's embed phase invokes `app/rust_builder/macos/embed_pdfium.sh` after Flutter
+framework embedding. It combines the requested `ARCHS` from the pinned macOS
+vendor slices into `Contents/Frameworks/libpdfium.dylib` and signs the embedded
+library before Runner signing. Packaged macOS apps load that bundle path; native
+Rust test executables retain the build-time vendor path. Keep App Sandbox enabled.
+The Watch PDF smoke test exercises the sandboxed application path.
+
 ## Diagnostics and support
 
 Follow ADR-0004 and ADR-0010 for diagnostics and data-profile isolation.

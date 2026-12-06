@@ -6,9 +6,9 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use hentai_core::{
-    create_image_set_local_library, create_sync_handle, find_image_set_cover, init_db_at_path,
-    invalidate_image_set_cover, list_image_set_images, list_image_sets, store_image_set_cover,
-    sync_library, SyncScanMode,
+    create_image_set_local_library, create_sync_handle, ensure_image_set_cover,
+    find_image_set_cover, init_db_at_path, invalidate_image_set_cover, list_image_set_images,
+    list_image_sets, store_image_set_cover, sync_library, SyncScanMode, ThumbnailPriority,
 };
 use image::{ImageBuffer, Rgb};
 use tempfile::TempDir;
@@ -117,10 +117,15 @@ fn invalidate_drops_cached_row() {
         write_solid_jpeg(&fixture.root.join("album/a.jpg"), 1, 2, 3);
         fixture.sync();
         let set_id = fixture.set_id("album");
+        // Join the post-sync cover job before invalidating; a direct store races that writer.
         fixture
             .runtime
-            .block_on(store_image_set_cover(&fixture.library_id, &set_id))
-            .expect("store")
+            .block_on(ensure_image_set_cover(
+                &fixture.library_id,
+                &set_id,
+                ThumbnailPriority::Critical,
+            ))
+            .expect("ensure")
             .expect("jpeg");
         fixture
             .runtime

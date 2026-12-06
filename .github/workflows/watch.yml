@@ -55,12 +55,12 @@ jobs:
           target: google_apis
           disable-animations: true
           working-directory: app
-          script: |
-            flutter drive \
-              --driver=test_driver/integration_test.dart \
-              --target=${{ env.INTEGRATION_TEST }} \
-              -d emulator-5554 \
-              --timeout 600
+          script: >-
+            flutter drive
+            --driver=test_driver/integration_test.dart
+            --target=${{ env.INTEGRATION_TEST }}
+            -d emulator-5554
+            --timeout 600
 
   watch-platform-ios-pdf:
     name: watch · ios pdf smoke
