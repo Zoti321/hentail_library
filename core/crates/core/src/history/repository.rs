@@ -176,7 +176,9 @@ pub async fn fetch_reading_history_section_counts(
 ) -> Result<ReadingHistoryTimeSectionCountsDto, HentaiError> {
     let db = connection()?;
     let now = now_ms();
-    let bounds = reading_history_section_bounds(now, client_timezone_offset_minutes);
+    let mut bounds = reading_history_section_bounds(now, client_timezone_offset_minutes);
+    bounds.week_start_ms = bounds.week_start_ms.min(bounds.yesterday_start_ms);
+    bounds.month_start_ms = bounds.month_start_ms.min(bounds.week_start_ms);
     let cutoff = reading_history_retention_cutoff_ms(now);
     let not_trashed = comic_id_not_trashed_sql("comic_reading_histories.comic_id");
 

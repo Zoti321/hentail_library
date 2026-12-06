@@ -69,7 +69,7 @@ void main() {
       expect((await browse.loadAgeBrowsingPreferences()).healthyMode, isTrue);
 
       await comic.saveEnabled(true);
-      await home.saveHintsEnabled(false);
+      await home.saveHintsEnabled(HomeProbePreferences.defaultHintsEnabled);
       await browse.saveDefaultLibraryDisplayTarget(LibraryDisplayTarget.comics);
       await browse.saveHealthyMode(false);
 
@@ -92,7 +92,7 @@ void main() {
       });
 
       await comic.saveEnabled(true);
-      await home.saveHintsEnabled(false);
+      await home.saveHintsEnabled(HomeProbePreferences.defaultHintsEnabled);
       await browse.savePreferLibraryRootSeries(true);
       await browse.saveDefaultLibraryDisplayTarget(LibraryDisplayTarget.comics);
       await browse.saveHealthyMode(false);

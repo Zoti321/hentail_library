@@ -54,7 +54,10 @@ async fn seed_relative_to_now(offset_minutes: i32) {
         (
             "earlier",
             "Epsilon",
-            bounds.month_start_ms.saturating_sub(MS_PER_HOUR),
+            bounds
+                .month_start_ms
+                .min(bounds.week_start_ms)
+                .saturating_sub(MS_PER_HOUR),
         ),
     ];
     for (comic_id, title, last_read_time_ms) in samples {

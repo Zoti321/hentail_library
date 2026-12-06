@@ -170,7 +170,9 @@ export 'components/lists/path_compare_block.dart' show PathCompareBlock;
 export 'components/lists/reorder_exclude.dart'
     show ReorderExclude, isPointerInReorderExclude;
 export 'components/catalog/reorderable_catalog_grid_sliver.dart'
-    show ReorderableCatalogDragProxyScope, ReorderableCatalogGridSliver;
+    show ReorderableCatalogGridSliver;
+export 'components/catalog/reorderable_catalog_drag_proxy_scope.dart'
+    show ReorderableCatalogDragProxyScope;
 export 'components/lists/reorderable_split_list_group.dart'
     show ReorderableSplitListGroup;
 export 'components/lists/split_drag_scope.dart'
@@ -265,8 +267,9 @@ export 'components/settings/settings_section.dart' show SettingsSection;
 export 'components/settings/settings_section_header.dart'
     show SettingsSectionHeader;
 export 'components/settings/settings_switch_tile.dart' show SettingsSwitchTile;
-export 'components/settings/settings_tile.dart'
-    show SettingsActionTile, SettingsNavigationTile;
+export 'components/settings/settings_action_tile.dart' show SettingsActionTile;
+export 'components/settings/settings_navigation_tile.dart'
+    show SettingsNavigationTile;
 export 'components/settings/settings_tile_label.dart'
     show SettingsTileLabel, settingsTileDisabledOn, settingsTileSecondaryColor;
 export 'components/settings/settings_tile_shell.dart' show SettingsTileShell;

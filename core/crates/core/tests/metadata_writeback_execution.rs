@@ -9,6 +9,8 @@ use hentai_core::{connection, find_comic_by_id, update_comic_user_meta, UpdateCo
 use sea_orm::{ConnectionTrait, Statement};
 
 #[test]
+// Keep the lifecycle assertions together in their shared fixture.
+#[allow(clippy::too_many_lines)]
 fn sevenz_and_epub_native_containers_roundtrip_without_changing_original_members() {
     common::with_global_db(|| {
         let temp = tempfile::TempDir::new().unwrap().keep();

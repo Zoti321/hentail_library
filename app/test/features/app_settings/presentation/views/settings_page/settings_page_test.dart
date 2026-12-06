@@ -101,10 +101,17 @@ void main() {
       await tester.pumpAndSettle();
       expect(notifier.colorSchemeCalls, isEmpty);
       expect(find.byType(GridView), findsOneWidget);
-      expect(find.byType(Card), findsWidgets);
+      expect(find.byType(ColorSchemePaletteOption), findsWidgets);
       expect(find.byIcon(Icons.check_rounded), findsOneWidget);
 
-      await tester.tap(find.text(l10n.colorSchemePreferenceTeal));
+      final palette = find.byWidgetPredicate(
+        (widget) =>
+            widget is ColorSchemePaletteOption &&
+            widget.label == l10n.colorSchemePreferenceTeal,
+      );
+      await tester.tapAt(
+        tester.getRect(palette).topCenter + const Offset(0, 20),
+      );
       await tester.pumpAndSettle();
 
       expect(notifier.colorSchemeCalls, <AppColorSchemePreference>[

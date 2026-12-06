@@ -14,6 +14,9 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
 // These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `clone`, `clone`, `clone`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`
 
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 Future<List<ArtworkDto>> listArtworksFrb({
   required String libraryId,
   required String imageSetId,
@@ -22,6 +25,9 @@ Future<List<ArtworkDto>> listArtworksFrb({
   imageSetId: imageSetId,
 );
 
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 Future<List<TrashedArtworkEntryDto>> listTrashedArtworkEntriesFrb({
   required String libraryId,
   required String imageSetId,
@@ -30,6 +36,9 @@ Future<List<TrashedArtworkEntryDto>> listTrashedArtworkEntriesFrb({
   imageSetId: imageSetId,
 );
 
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 Future<PlatformInt64> countTrashedArtworksFrb({
   required String libraryId,
   required String imageSetId,
@@ -38,6 +47,9 @@ Future<PlatformInt64> countTrashedArtworksFrb({
   imageSetId: imageSetId,
 );
 
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 Future<ArtworkDto> createArtworkFrb({
   required String libraryId,
   required String imageSetId,
@@ -50,6 +62,9 @@ Future<ArtworkDto> createArtworkFrb({
   title: title,
 );
 
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 Future<void> updateArtworkTitleFrb({
   required String libraryId,
   required String artworkId,
@@ -60,6 +75,9 @@ Future<void> updateArtworkTitleFrb({
   title: title,
 );
 
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 Future<void> updateArtworkLinksFrb({
   required String libraryId,
   required String artworkId,
@@ -70,6 +88,9 @@ Future<void> updateArtworkLinksFrb({
   urls: urls,
 );
 
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 Future<void> reorderArtworksFrb({
   required String libraryId,
   required String imageSetId,
@@ -80,6 +101,9 @@ Future<void> reorderArtworksFrb({
   orderedArtworkIds: orderedArtworkIds,
 );
 
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 Future<void> reorderArtworkPagesFrb({
   required String libraryId,
   required String artworkId,
@@ -90,6 +114,9 @@ Future<void> reorderArtworkPagesFrb({
   orderedPageIds: orderedPageIds,
 );
 
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 Future<ArtworkDto> mergeArtworksFrb({
   required String libraryId,
   required String targetArtworkId,
@@ -100,6 +127,9 @@ Future<ArtworkDto> mergeArtworksFrb({
   sourceArtworkIds: sourceArtworkIds,
 );
 
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 Future<ArtworkDto> splitArtworkFrb({
   required String libraryId,
   required String artworkId,
@@ -112,6 +142,9 @@ Future<ArtworkDto> splitArtworkFrb({
   title: title,
 );
 
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 Future<void> moveArtworkPagesFrb({
   required String libraryId,
   required String fromArtworkId,
@@ -124,6 +157,9 @@ Future<void> moveArtworkPagesFrb({
   pageImageIds: pageImageIds,
 );
 
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 Future<void> trashArtworksFrb({
   required String libraryId,
   required List<String> artworkIds,
@@ -132,6 +168,9 @@ Future<void> trashArtworksFrb({
   artworkIds: artworkIds,
 );
 
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 Future<void> restoreArtworksFrb({
   required String libraryId,
   required List<String> artworkIds,
@@ -140,6 +179,9 @@ Future<void> restoreArtworksFrb({
   artworkIds: artworkIds,
 );
 
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 Future<void> purgeArtworksFrb({
   required String libraryId,
   required List<String> artworkIds,
@@ -148,6 +190,9 @@ Future<void> purgeArtworksFrb({
   artworkIds: artworkIds,
 );
 
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 Future<void> trashArtworkPagesFrb({
   required String libraryId,
   required String artworkId,
@@ -158,6 +203,9 @@ Future<void> trashArtworkPagesFrb({
   pageImageIds: pageImageIds,
 );
 
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 Future<void> restoreArtworkPagesFrb({
   required String libraryId,
   required String artworkId,
@@ -168,6 +216,9 @@ Future<void> restoreArtworkPagesFrb({
   pageImageIds: pageImageIds,
 );
 
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 Future<void> purgeArtworkPagesFrb({
   required String libraryId,
   required String artworkId,
@@ -178,6 +229,9 @@ Future<void> purgeArtworkPagesFrb({
   pageImageIds: pageImageIds,
 );
 
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 Future<ArtworkFacetsDto> getArtworkFacetsFrb({
   required String libraryId,
   required String artworkId,
@@ -186,6 +240,9 @@ Future<ArtworkFacetsDto> getArtworkFacetsFrb({
   artworkId: artworkId,
 );
 
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 Future<void> updateArtworkFacetsFrb({
   required String libraryId,
   required String artworkId,
@@ -196,6 +253,9 @@ Future<void> updateArtworkFacetsFrb({
   patch: patch,
 );
 
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 Future<List<ImageSetImageDto>> buildArtworkReadPagesFrb({
   required String libraryId,
   required String artworkId,
@@ -204,6 +264,9 @@ Future<List<ImageSetImageDto>> buildArtworkReadPagesFrb({
   artworkId: artworkId,
 );
 
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 Future<List<ImageSetImageDto>> buildImageSetReadPagesFrb({
   required String libraryId,
   required String imageSetId,
@@ -212,6 +275,9 @@ Future<List<ImageSetImageDto>> buildImageSetReadPagesFrb({
   imageSetId: imageSetId,
 );
 
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 Future<ImageSetReaderSessionDto> openArtworkReaderFrb({
   required String libraryId,
   required String artworkId,

@@ -119,6 +119,8 @@ fn sync_cancellation_preserves_baseline_and_commit_revokes_reader() {
 }
 
 #[test]
+// Keep the lifecycle assertions together in their shared fixture.
+#[allow(clippy::too_many_lines)]
 fn committed_sync_rejects_decode_already_running_without_waiting_for_codec() {
     use hentai_core::resource::{
         local_access, ResourceAccess, ResourceEntry, ResourceStat, ResourceStream,

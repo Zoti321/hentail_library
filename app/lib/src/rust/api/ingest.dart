@@ -13,6 +13,9 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
 // These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `clone`, `clone`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`
 
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 Future<ImageSetIngestSessionDto> startImageSetIngestFrb({
   required String libraryId,
   required String sourceRelativePath,
@@ -23,6 +26,9 @@ Future<ImageSetIngestSessionDto> startImageSetIngestFrb({
   targetImageSetId: targetImageSetId,
 );
 
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 Future<ImageSetIngestReportDto> runImageSetIngestFrb({
   required String libraryId,
   required String sessionId,
@@ -31,6 +37,9 @@ Future<ImageSetIngestReportDto> runImageSetIngestFrb({
   sessionId: sessionId,
 );
 
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 Future<ImageSetIngestSessionDto> completeImageSetIngestFrb({
   required String libraryId,
   required String sessionId,
@@ -39,6 +48,9 @@ Future<ImageSetIngestSessionDto> completeImageSetIngestFrb({
   sessionId: sessionId,
 );
 
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 Future<ImageSetIngestSessionDto> reopenImageSetIngestFrb({
   required String libraryId,
   required String sessionId,
@@ -47,6 +59,9 @@ Future<ImageSetIngestSessionDto> reopenImageSetIngestFrb({
   sessionId: sessionId,
 );
 
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 Future<List<ImageSetIngestSessionDto>> listImageSetIngestSessionsFrb({
   required String libraryId,
   required String state,
@@ -55,6 +70,9 @@ Future<List<ImageSetIngestSessionDto>> listImageSetIngestSessionsFrb({
   state: state,
 );
 
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 Future<ImageSetIngestSessionDto> cancelImageSetIngestFrb({
   required String libraryId,
   required String sessionId,
@@ -63,6 +81,9 @@ Future<ImageSetIngestSessionDto> cancelImageSetIngestFrb({
   sessionId: sessionId,
 );
 
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 Future<ImageSetIngestSessionDto> retireImageSetIngestSourceFrb({
   required String libraryId,
   required String sessionId,

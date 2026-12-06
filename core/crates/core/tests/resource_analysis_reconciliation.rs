@@ -152,12 +152,12 @@ fn reconciliation_is_read_only_without_library_write_lock() {
                     .try_get("", "c")
                     .unwrap();
 
-                let _guard = try_acquire_library_write_lock().expect("hold write lock");
+                let guard = try_acquire_library_write_lock().expect("hold write lock");
                 let findings = query_reconciliation_findings(Some(&library.library_id), true)
                     .await
                     .expect("reconcile must not need library write lock");
                 assert_ne!(findings, [] as [hentai_core::ReconciliationFindingDto; 0]);
-                drop(_guard);
+                drop(guard);
 
                 let count_after: i64 = db
                     .query_one(Statement::from_string(

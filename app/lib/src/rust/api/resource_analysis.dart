@@ -14,6 +14,9 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 // These functions are ignored because they are not marked as `pub`: `map_finding`, `map_inventory_row`, `map_needs_metadata_row`, `map_observation`, `map_storage_summary`
 // These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`
 
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 Future<List<MediaObservationDto>> queryMediaObservationsFrb({
   required bool showR18,
   String? libraryId,
@@ -22,12 +25,18 @@ Future<List<MediaObservationDto>> queryMediaObservationsFrb({
   libraryId: libraryId,
 );
 
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 Future<MediaCheckSummaryDto> checkLibraryResourcesFrb({
   required String libraryId,
 }) => RustLib.instance.api.crateApiResourceAnalysisCheckLibraryResourcesFrb(
   libraryId: libraryId,
 );
 
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 Future<StorageAccountingSummaryDto> queryStorageAccountingFrb({
   required bool showR18,
   String? libraryId,
@@ -36,6 +45,9 @@ Future<StorageAccountingSummaryDto> queryStorageAccountingFrb({
   libraryId: libraryId,
 );
 
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 Future<List<InventoryRowDto>> queryInventoryFrb({
   required bool showR18,
   String? libraryId,
@@ -44,6 +56,9 @@ Future<List<InventoryRowDto>> queryInventoryFrb({
   libraryId: libraryId,
 );
 
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 Future<List<ReconciliationFindingDto>> queryReconciliationFindingsFrb({
   required bool showR18,
   String? libraryId,
@@ -54,6 +69,9 @@ Future<List<ReconciliationFindingDto>> queryReconciliationFindingsFrb({
     );
 
 /// Read-only Needs metadata work queue; does not write catalog metadata.
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 Future<List<NeedsMetadataRowDto>> queryNeedsMetadataFrb({
   required bool showR18,
   String? libraryId,

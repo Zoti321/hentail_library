@@ -168,6 +168,8 @@ fn sync_auto_catalogs_pn_group_and_one_to_one() {
 }
 
 #[test]
+// Keep the complete curation lifecycle in one shared database fixture.
+#[allow(clippy::too_many_lines)]
 fn forbid_empty_create_and_curate_title_links_reorder_merge_split_move() {
     common::with_global_db(|| {
         let fixture = Fixture::new("artwork_curate.sqlite");
@@ -349,6 +351,8 @@ fn forbid_empty_create_and_curate_title_links_reorder_merge_split_move() {
 }
 
 #[test]
+// Keep the complete curation lifecycle in one shared database fixture.
+#[allow(clippy::too_many_lines)]
 fn artwork_and_page_trash_restore_purge_respect_mutation_gate() {
     common::with_global_db(|| {
         let fixture = Fixture::new("artwork_trash.sqlite");

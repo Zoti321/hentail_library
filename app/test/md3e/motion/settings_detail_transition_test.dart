@@ -1,4 +1,5 @@
 import 'package:animations/animations.dart';
+import 'package:hentai_library/design-system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hentai_library/features/app_settings/presentation/patterns/settings/settings_catalog.dart';
@@ -41,7 +42,7 @@ Future<void> _tapFirstMasterItem(WidgetTester tester) async {
     find
         .descendant(
           of: find.byKey(const Key('_settings_master')),
-          matching: find.byType(InkWell),
+          matching: find.byType(SettingsCategoryTile),
         )
         .first,
   );
@@ -116,7 +117,7 @@ void main() {
         find
             .descendant(
               of: find.byKey(const Key('_settings_master')),
-              matching: find.byType(InkWell),
+              matching: find.byType(SettingsRailDestination),
             )
             .at(1),
       );

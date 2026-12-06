@@ -1,5 +1,8 @@
 import 'dart:async';
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:hentai_library/features/library_admin/presentation/providers/library_admin_state_providers.dart';
+
 import 'package:flutter/material.dart';
 import 'package:hentai_library/features/home/presentation/views/home/home_layout.dart';
 import 'package:hentai_library/features/library_admin/presentation/views/library/library_edit_page.dart';
@@ -212,25 +215,38 @@ class _Md3eHomePageLabHostState extends State<HomePageLabHost> {
 
   @override
   Widget build(BuildContext context) {
-    return HomeLayout(
-      aggregateCounts: HomePagePreviewData.sampleAggregateCounts(),
-      activityStats: const ReadingActivityStats(
-        finishedCount: 12,
-        totalDuration: Duration(hours: 3, minutes: 20),
-      ),
-      onOpenNavigation: widget.onOpenNavigation,
-      onOpenAuthors: () => _openManagement(ManagedNamedFacetKind.author),
-      onOpenParodies: () => _openManagement(ManagedNamedFacetKind.parody),
-      onOpenCharacters: () => _openManagement(ManagedNamedFacetKind.character),
-      onOpenTags: () => _openManagement(ManagedNamedFacetKind.tag),
-      libraryManagementSection: HomeLibraryManagementSection(
-        libraries: _libraries,
-        onLibraryOpen: widget.onLibraryOpen,
-        onLibraryAction: _handleLibraryAction,
-        onAddLocalLibrary: widget.onAddLocalLibrary ?? _defaultAddLocalLibrary,
-        onAddRemoteLibrary:
-            widget.onAddRemoteLibrary ?? _defaultAddRemoteLibrary,
-        onLibrariesReorder: widget.enableReorder ? _handleReorder : null,
+    return ProviderScope(
+      overrides: [
+        librarySyncStateProvider.overrideWithValue((
+          running: false,
+          cancelled: false,
+          targetLibraryId: null,
+          error: null,
+          progress: null,
+        )),
+      ],
+      child: HomeLayout(
+        aggregateCounts: HomePagePreviewData.sampleAggregateCounts(),
+        activityStats: const ReadingActivityStats(
+          finishedCount: 12,
+          totalDuration: Duration(hours: 3, minutes: 20),
+        ),
+        onOpenNavigation: widget.onOpenNavigation,
+        onOpenAuthors: () => _openManagement(ManagedNamedFacetKind.author),
+        onOpenParodies: () => _openManagement(ManagedNamedFacetKind.parody),
+        onOpenCharacters: () =>
+            _openManagement(ManagedNamedFacetKind.character),
+        onOpenTags: () => _openManagement(ManagedNamedFacetKind.tag),
+        libraryManagementSection: HomeLibraryManagementSection(
+          libraries: _libraries,
+          onLibraryOpen: widget.onLibraryOpen,
+          onLibraryAction: _handleLibraryAction,
+          onAddLocalLibrary:
+              widget.onAddLocalLibrary ?? _defaultAddLocalLibrary,
+          onAddRemoteLibrary:
+              widget.onAddRemoteLibrary ?? _defaultAddRemoteLibrary,
+          onLibrariesReorder: widget.enableReorder ? _handleReorder : null,
+        ),
       ),
     );
   }

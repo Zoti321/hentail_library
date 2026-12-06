@@ -1,5 +1,6 @@
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
+use std::fmt::Write as _;
 use std::fs::File;
 use std::io::Write;
 use std::path::Path;
@@ -49,10 +50,10 @@ fn create_epub_with_metadata(
     .expect("write container");
 
     zip.start_file("OEBPS/content.opf", options).expect("opf");
-    let creators_xml: String = creators
-        .iter()
-        .map(|c| format!("    <dc:creator>{c}</dc:creator>\n"))
-        .collect();
+    let mut creators_xml = String::new();
+    for creator in creators {
+        writeln!(creators_xml, "    <dc:creator>{creator}</dc:creator>").unwrap();
+    }
     let opf = format!(
         r#"<?xml version="1.0"?>
 <package xmlns="http://www.idpf.org/2007/opf" version="2.0">
@@ -95,20 +96,22 @@ fn write_minimal_pdf_with_metadata(
     let mut offsets: Vec<usize> = vec![0];
     for (i, obj) in objects.iter().enumerate() {
         offsets.push(pdf.len());
-        pdf.push_str(&format!("{} 0 obj\n{}\nendobj\n", i + 1, obj));
+        write!(pdf, "{} 0 obj\n{}\nendobj\n", i + 1, obj).unwrap();
     }
     let xref_offset = pdf.len();
     pdf.push_str("xref\n");
-    pdf.push_str(&format!("0 {}\n", objects.len() + 1));
+    writeln!(pdf, "0 {}", objects.len() + 1).unwrap();
     pdf.push_str("0000000000 65535 f \n");
     for offset in offsets.iter().skip(1) {
-        pdf.push_str(&format!("{offset:010} 00000 n \n"));
+        writeln!(pdf, "{offset:010} 00000 n ").unwrap();
     }
-    pdf.push_str(&format!(
+    write!(
+        pdf,
         "trailer\n<< /Size {} /Root 1 0 R /Info 4 0 R >>\nstartxref\n{}\n%%EOF\n",
         objects.len() + 1,
         xref_offset
-    ));
+    )
+    .unwrap();
     std::fs::write(path, pdf).expect("write pdf");
 }
 
@@ -116,7 +119,7 @@ fn write_minimal_pdf_with_metadata(
 fn pdf_utf16_hex_string(s: &str) -> String {
     let mut hex = String::from("FEFF");
     for unit in s.encode_utf16() {
-        hex.push_str(&format!("{unit:04X}"));
+        write!(hex, "{unit:04X}").unwrap();
     }
     format!("<{hex}>")
 }
@@ -150,13 +153,12 @@ fn days_from_civil(year: i32, month: u32, day: u32) -> Option<u32> {
     let yoe = y - era * 400;
     let doy = (153 * (if month > 2 { month - 3 } else { month + 9 }) + 2) / 5 + day - 1;
     let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
-    Some(era * 146097 + doe - 719468)
+    Some(era * 146_097 + doe - 719_468)
 }
 
 fn pdfium_available() -> bool {
-    let temp = match TempDir::new() {
-        Ok(temp) => temp,
-        Err(_) => return false,
+    let Ok(temp) = TempDir::new() else {
+        return false;
     };
     let probe = temp.path().join("probe.pdf");
     write_minimal_pdf_with_metadata(&probe, "probe", "probe", "probe", "D:20240101000000");
@@ -396,20 +398,22 @@ fn write_minimal_pdf_with_page_count(path: &Path, page_count: u32) {
     let mut offsets: Vec<usize> = vec![0];
     for (i, obj) in objects.iter().enumerate() {
         offsets.push(pdf.len());
-        pdf.push_str(&format!("{} 0 obj\n{}\nendobj\n", i + 1, obj));
+        write!(pdf, "{} 0 obj\n{}\nendobj\n", i + 1, obj).unwrap();
     }
     let xref_offset = pdf.len();
     pdf.push_str("xref\n");
-    pdf.push_str(&format!("0 {}\n", objects.len() + 1));
+    writeln!(pdf, "0 {}", objects.len() + 1).unwrap();
     pdf.push_str("0000000000 65535 f \n");
     for offset in offsets.iter().skip(1) {
-        pdf.push_str(&format!("{offset:010} 00000 n \n"));
+        writeln!(pdf, "{offset:010} 00000 n ").unwrap();
     }
-    pdf.push_str(&format!(
+    write!(
+        pdf,
         "trailer\n<< /Size {} /Root 1 0 R >>\nstartxref\n{}\n%%EOF\n",
         objects.len() + 1,
         xref_offset
-    ));
+    )
+    .unwrap();
     std::fs::write(path, pdf).expect("write pdf");
 }
 

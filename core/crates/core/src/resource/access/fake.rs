@@ -103,6 +103,18 @@ impl FakeResourceAccess {
     }
 
     fn ensure_ancestors(&mut self, location: &str) {
+        if let Some((scheme, rest)) = location.split_once("://") {
+            let mut acc = format!("{scheme}://");
+            let parts: Vec<&str> = rest.split('/').collect();
+            for (index, part) in parts[..parts.len().saturating_sub(1)].iter().enumerate() {
+                if index > 0 {
+                    acc.push('/');
+                }
+                acc.push_str(part);
+                self.nodes.entry(acc.clone()).or_insert(FakeNode::Dir);
+            }
+            return;
+        }
         let parts: Vec<&str> = location.split('/').filter(|p| !p.is_empty()).collect();
         if parts.len() <= 1 {
             return;

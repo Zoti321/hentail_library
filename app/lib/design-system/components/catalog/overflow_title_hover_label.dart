@@ -3,15 +3,6 @@ import 'package:flutter/material.dart';
 import '../../platform/platform_desktop.dart';
 import 'desktop_hover_label.dart';
 
-export 'desktop_hover_label.dart'
-    show
-        DesktopHoverLabel,
-        kOverflowTitleHoverCursorOffset,
-        kOverflowTitleHoverEdgeMargin,
-        kOverflowTitleHoverLabelStyle,
-        kOverflowTitleHoverMaxWidth,
-        kOverflowTitleHoverWait;
-
 /// Plain rectangular hover label for truncated catalog titles.
 ///
 /// Placement matches other design-system overlays (see `anchored_menu.dart`):

@@ -1,6 +1,8 @@
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
 use hentai_core::ReaderSessionRead;
+use std::fmt::Write as _;
+
 mod common;
 
 use std::fs;
@@ -206,20 +208,22 @@ fn write_minimal_one_page_pdf(path: &std::path::Path) {
     let mut offsets: Vec<usize> = vec![0];
     for (i, obj) in objects.iter().enumerate() {
         offsets.push(pdf.len());
-        pdf.push_str(&format!("{} 0 obj\n{}\nendobj\n", i + 1, obj));
+        write!(pdf, "{} 0 obj\n{}\nendobj\n", i + 1, obj).unwrap();
     }
     let xref_offset = pdf.len();
     pdf.push_str("xref\n");
-    pdf.push_str(&format!("0 {}\n", objects.len() + 1));
+    writeln!(pdf, "0 {}", objects.len() + 1).unwrap();
     pdf.push_str("0000000000 65535 f \n");
     for offset in offsets.iter().skip(1) {
-        pdf.push_str(&format!("{offset:010} 00000 n \n"));
+        writeln!(pdf, "{offset:010} 00000 n ").unwrap();
     }
-    pdf.push_str(&format!(
+    write!(
+        pdf,
         "trailer\n<< /Size {} /Root 1 0 R >>\nstartxref\n{}\n%%EOF\n",
         objects.len() + 1,
         xref_offset
-    ));
+    )
+    .unwrap();
     fs::write(path, pdf).expect("write pdf");
 }
 

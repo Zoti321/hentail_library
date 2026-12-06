@@ -1,2 +1,2 @@
-export 'settings_action_tile.dart';
-export 'settings_navigation_tile.dart';
+/// Settings tiles are exported individually by design_system.dart.
+library;

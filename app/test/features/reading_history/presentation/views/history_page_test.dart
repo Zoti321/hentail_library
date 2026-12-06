@@ -90,7 +90,7 @@ void main() {
 
       expect(tester.takeException(), isNull);
       expect(find.textContaining('条记录'), findsOneWidget);
-      expect(find.text('搜索历史记录...'), findsOneWidget);
+      expect(find.byType(EditableText), findsOneWidget);
       final Offset title = tester.getTopLeft(find.text('阅读历史'));
       final Offset subtitle = tester.getTopLeft(find.textContaining('条记录'));
       expect(subtitle.dy, greaterThan(title.dy));

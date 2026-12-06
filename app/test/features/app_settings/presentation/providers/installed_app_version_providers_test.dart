@@ -88,11 +88,11 @@ void main() {
     await pumpLocalizedApp(tester, home: _sections(container));
     final l10n = AppLocalizations.of(tester.element(find.byType(Scaffold)));
     final checkTile = find.widgetWithText(
-      SettingsNavigationTile,
+      SettingsActionTile,
       l10n.settingsCheckForUpdatesLabel,
     );
     expect(find.text(l10n.settingsCurrentVersionLoading), findsNWidgets(2));
-    expect(tester.widget<SettingsNavigationTile>(checkTile).onTap, isNull);
+    expect(tester.widget<SettingsActionTile>(checkTile).onTap, isNull);
     expect(calls, 1);
 
     response.complete('V1.2.3+42');
@@ -101,7 +101,7 @@ void main() {
       find.text(l10n.settingsCurrentVersion('V1.2.3+42')),
       findsNWidgets(2),
     );
-    expect(tester.widget<SettingsNavigationTile>(checkTile).onTap, isNotNull);
+    expect(tester.widget<SettingsActionTile>(checkTile).onTap, isNotNull);
     expect(calls, 1);
   });
 
@@ -116,10 +116,10 @@ void main() {
       final l10n = AppLocalizations.of(tester.element(find.byType(Scaffold)));
       expect(find.text(l10n.settingsCurrentVersionLoading), findsNWidgets(2));
       final checkTile = find.widgetWithText(
-        SettingsNavigationTile,
+        SettingsActionTile,
         l10n.settingsCheckForUpdatesLabel,
       );
-      expect(tester.widget<SettingsNavigationTile>(checkTile).onTap, isNotNull);
+      expect(tester.widget<SettingsActionTile>(checkTile).onTap, isNotNull);
     },
   );
 }

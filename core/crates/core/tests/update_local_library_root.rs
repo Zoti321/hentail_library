@@ -2,6 +2,7 @@
 
 mod common;
 
+use std::io::Write;
 use std::path::Path;
 
 use hentai_core::{
@@ -19,7 +20,6 @@ fn write_cbz(path: &Path) {
     let mut zip = zip::ZipWriter::new(file);
     zip.start_file("01.jpg", zip::write::SimpleFileOptions::default())
         .expect("start page");
-    use std::io::Write;
     zip.write_all(b"fake-page").expect("write page");
     zip.finish().expect("finish cbz");
 }
@@ -121,6 +121,8 @@ fn update_local_library_root_keeps_library_id_and_rejects_nesting() {
 }
 
 #[test]
+// Keep the lifecycle assertions together in their shared fixture.
+#[allow(clippy::too_many_lines)]
 fn update_local_library_root_remaps_comics_series_and_user_state_when_readable() {
     common::with_global_db(|| {
         let temp = TempDir::new().expect("tempdir").keep();

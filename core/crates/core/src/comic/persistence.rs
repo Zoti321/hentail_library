@@ -273,6 +273,9 @@ mod tests {
         let db = Database::connect("sqlite::memory:")
             .await
             .expect("memory db");
+        db.execute_unprepared("CREATE TABLE comic_search_doc (comic_id TEXT PRIMARY KEY)")
+            .await
+            .unwrap();
         db.execute_unprepared(
             "CREATE TABLE comics (
                 comic_id TEXT PRIMARY KEY,

@@ -12,7 +12,6 @@ import '../../layout/catalog_grid.dart';
 import '../../layout/catalog_grid_metrics.dart';
 import '../lists/reorder_exclude.dart';
 
-export 'reorderable_catalog_drag_proxy_scope.dart';
 import 'reorderable_catalog_drag_proxy_scope.dart';
 
 SpringDescription _spring(double stiffness, double ratio) {

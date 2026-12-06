@@ -170,6 +170,11 @@ impl ResourceAccess for MappedAccess {
     }
 
     fn open_stream(&self, location: &str) -> Result<ResourceStream, HentaiError> {
+        if self.physical.is_some() {
+            return Err(HentaiError::validation(
+                "local capability must not open a stream",
+            ));
+        }
         self.stream.open_stream(location)
     }
 }
@@ -188,7 +193,7 @@ fn path_bound_parse_uses_adapter_local_paths_and_source_stats() {
         stream.insert_file(&location, fixture.bytes);
         let mut stat = stream.stat(&location).unwrap().unwrap();
         stat.size += 7;
-        stream.set_unreachable("local capability must not open a stream");
+
         let access = MappedAccess {
             stream,
             physical: Some(physical),

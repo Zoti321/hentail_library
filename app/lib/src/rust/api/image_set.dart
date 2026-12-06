@@ -19,9 +19,15 @@ part 'image_set.freezed.dart';
 // These functions are ignored because they are not marked as `pub`: `map_cover_event`, `map_cover_priority`, `map_image_thumb_event`
 // These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`
 
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 Future<List<ImageSetDto>> listImageSetsFrb({required String libraryId}) =>
     RustLib.instance.api.crateApiImageSetListImageSetsFrb(libraryId: libraryId);
 
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 Future<List<ImageSetImageDto>> listImageSetImagesFrb({
   required String libraryId,
   required String imageSetId,
@@ -30,12 +36,18 @@ Future<List<ImageSetImageDto>> listImageSetImagesFrb({
   imageSetId: imageSetId,
 );
 
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 Future<List<UnclassifiedResourceDto>> listUnclassifiedResourcesFrb({
   required String libraryId,
 }) => RustLib.instance.api.crateApiImageSetListUnclassifiedResourcesFrb(
   libraryId: libraryId,
 );
 
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 Future<UnclassifiedResourceSummaryDto> summarizeUnclassifiedResourcesFrb({
   required String libraryId,
 }) => RustLib.instance.api.crateApiImageSetSummarizeUnclassifiedResourcesFrb(
@@ -43,6 +55,9 @@ Future<UnclassifiedResourceSummaryDto> summarizeUnclassifiedResourcesFrb({
 );
 
 /// One clamped page of the Image set catalog (filter / sort / Author grouping).
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 Future<PagedImageSetCatalogDto> fetchImageSetsPageFrb({
   required PageRequestDto request,
   required ImageSetFilterDto filter,
@@ -56,6 +71,9 @@ Future<PagedImageSetCatalogDto> fetchImageSetsPageFrb({
 );
 
 /// Writes the user name; a written name is auto-locked.
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 Future<void> updateImageSetNameFrb({
   required String imageSetId,
   required String name,
@@ -65,6 +83,9 @@ Future<void> updateImageSetNameFrb({
 );
 
 /// Sets the name Metadata field lock only; unlocking does not rescan.
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 Future<void> setImageSetNameLockedFrb({
   required String imageSetId,
   required bool locked,
@@ -73,11 +94,17 @@ Future<void> setImageSetNameLockedFrb({
   locked: locked,
 );
 
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 Future<ImageSetFacetsDto> getImageSetFacetsFrb({required String imageSetId}) =>
     RustLib.instance.api.crateApiImageSetGetImageSetFacetsFrb(
       imageSetId: imageSetId,
     );
 
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 Future<void> updateImageSetFacetsFrb({
   required String imageSetId,
   required UpdateImageSetFacetsDto patch,
@@ -87,6 +114,9 @@ Future<void> updateImageSetFacetsFrb({
 );
 
 /// Opens an Image set Read session in catalog order; `start_index` is 0-based.
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 Future<ImageSetReaderSessionDto> openImageSetReaderFrb({
   required String libraryId,
   required String imageSetId,
@@ -98,6 +128,9 @@ Future<ImageSetReaderSessionDto> openImageSetReaderFrb({
 );
 
 /// Raw bytes of one page; `image` is a page from the opened session.
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 Future<Uint8List> loadImageSetPageBytesFrb({
   required String libraryId,
   required ImageSetImageDto image,
@@ -107,11 +140,17 @@ Future<Uint8List> loadImageSetPageBytesFrb({
 );
 
 /// Catalog cover JPEG (≤512); `None` when missing / still queued (non-critical).
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 Future<ImageSetCoverDto?> findImageSetCoverFrb({required String imageSetId}) =>
     RustLib.instance.api.crateApiImageSetFindImageSetCoverFrb(
       imageSetId: imageSetId,
     );
 
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 Future<ImageSetCoverDto?> ensureImageSetCoverFrb({
   required String libraryId,
   required String imageSetId,
@@ -122,16 +161,25 @@ Future<ImageSetCoverDto?> ensureImageSetCoverFrb({
   priority: priority,
 );
 
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 Stream<ImageSetCoverEventDto> watchImageSetCoverEventsFrb() =>
     RustLib.instance.api.crateApiImageSetWatchImageSetCoverEventsFrb();
 
 /// Detail-grid preview JPEG (≤512); `None` when missing / still queued (non-critical).
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 Future<ImageSetImageThumbDto?> findImageSetImageThumbFrb({
   required String imageSetImageId,
 }) => RustLib.instance.api.crateApiImageSetFindImageSetImageThumbFrb(
   imageSetImageId: imageSetImageId,
 );
 
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 Future<ImageSetImageThumbDto?> ensureImageSetImageThumbFrb({
   required String libraryId,
   required String imageSetImageId,
@@ -142,15 +190,24 @@ Future<ImageSetImageThumbDto?> ensureImageSetImageThumbFrb({
   priority: priority,
 );
 
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 Stream<ImageSetImageThumbEventDto> watchImageSetImageThumbEventsFrb() =>
     RustLib.instance.api.crateApiImageSetWatchImageSetImageThumbEventsFrb();
 
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 Future<ImageSetLibraryGatesDto> getImageSetLibraryGatesFrb({
   required String libraryId,
 }) => RustLib.instance.api.crateApiImageSetGetImageSetLibraryGatesFrb(
   libraryId: libraryId,
 );
 
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 Future<void> setImageSetResourceMutationFrb({
   required String libraryId,
   required bool enabled,
@@ -160,6 +217,9 @@ Future<void> setImageSetResourceMutationFrb({
 );
 
 /// Copy local image files into a directory Image set (requires resource mutation).
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 Future<List<ImageSetImageDto>> copyImagesIntoImageSetFrb({
   required String libraryId,
   required String imageSetId,
@@ -171,6 +231,9 @@ Future<List<ImageSetImageDto>> copyImagesIntoImageSetFrb({
 );
 
 /// Delete loose Image set image files on disk and catalog rows (requires resource mutation).
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 Future<void> deleteImageSetImagesOnDiskFrb({
   required String libraryId,
   required String imageSetId,

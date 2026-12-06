@@ -426,20 +426,20 @@ List<SeriesDetailComicItem> _mergeMetadata(
         for (final SeriesDetailComicItem item in incoming)
           if (item.comic != null) item.comic!.comicId: item,
       };
-  return <SeriesDetailComicItem>[
-    for (final SeriesDetailComicItem item in current)
-      if (item.comic != null && byId.containsKey(item.comic!.comicId))
-        SeriesDetailComicItem(
-          title: byId[item.comic!.comicId]!.title,
-          pageCount: byId[item.comic!.comicId]!.pageCount,
-          readProgress: byId[item.comic!.comicId]!.readProgress,
-          comic: byId[item.comic!.comicId]!.comic,
-          // Covers are built live in the grid; keep null to avoid stale widgets.
-          cover: null,
-        )
-      else
-        item,
-  ];
+  return current.map((SeriesDetailComicItem item) {
+    final String? comicId = item.comic?.comicId;
+    final SeriesDetailComicItem? updated = byId[comicId];
+    if (updated == null) {
+      return item;
+    }
+    return SeriesDetailComicItem(
+      title: updated.title,
+      pageCount: updated.pageCount,
+      readProgress: updated.readProgress,
+      comic: updated.comic,
+      cover: null,
+    );
+  }).toList();
 }
 
 bool _listEq(List<SeriesDetailComicItem> a, List<SeriesDetailComicItem> b) {

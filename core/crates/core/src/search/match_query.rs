@@ -83,12 +83,12 @@ mod tests {
     #[test]
     fn plus_and_comma_or() {
         assert_eq!(
-            build_fts_match_query("a+b").as_deref(),
-            Some("\"a\" OR \"b\"")
+            build_fts_match_query("alpha+beta").as_deref(),
+            Some("\"alpha\" OR \"beta\"")
         );
         assert_eq!(
-            build_fts_match_query("a,b").as_deref(),
-            Some("\"a\" OR \"b\"")
+            build_fts_match_query("alpha,beta").as_deref(),
+            Some("\"alpha\" OR \"beta\"")
         );
     }
 

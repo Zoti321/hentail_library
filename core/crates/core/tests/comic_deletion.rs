@@ -2,8 +2,8 @@
 
 mod common;
 
-use std::path::Path;
 use std::io::Write as _;
+use std::path::Path;
 
 use hentai_core::{
     comic_id_from_path, create_local_library, create_remote_library, create_sync_handle,

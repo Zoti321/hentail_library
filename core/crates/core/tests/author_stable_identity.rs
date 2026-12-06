@@ -319,6 +319,8 @@ fn rename_keeps_links_delete_cascades_and_filter_uses_id() {
 }
 
 #[test]
+// Keep the lifecycle assertions together in their shared fixture.
+#[allow(clippy::too_many_lines)]
 fn detail_aggregation_excludes_trash_and_healthy_hidden() {
     common::with_global_db(|| {
         let temp = TempDir::new().expect("tempdir");

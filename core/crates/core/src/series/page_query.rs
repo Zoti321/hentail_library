@@ -258,7 +258,7 @@ mod tests {
 
     #[test]
     fn query_splits_plus_and_comma_as_or_tokens() {
-        for raw in ["a+b", "a,b"] {
+        for raw in ["alpha+beta", "alpha,beta"] {
             let query = build_ids_page_query(
                 &SeriesFilterDto {
                     query: Some(raw.to_string()),
@@ -273,7 +273,7 @@ mod tests {
             assert!(query.sql.contains("series_search_fts MATCH ?"));
             assert_eq!(query.values.len(), 3, "bindings for {raw}");
             match &query.values[0] {
-                Value::String(Some(s)) => assert_eq!(s.as_str(), "\"a\" OR \"b\""),
+                Value::String(Some(s)) => assert_eq!(s.as_str(), "\"alpha\" OR \"beta\""),
                 other => panic!("expected OR MATCH for {raw}, got {other:?}"),
             }
         }

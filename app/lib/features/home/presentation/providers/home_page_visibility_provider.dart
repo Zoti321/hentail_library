@@ -8,7 +8,7 @@ class HomePageVisible extends _$HomePageVisible {
   bool build() => false;
 
   void setVisible(bool visible) {
-    if (state == visible) {
+    if (!ref.mounted || state == visible) {
       return;
     }
     state = visible;

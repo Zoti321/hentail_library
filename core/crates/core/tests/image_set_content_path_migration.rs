@@ -84,20 +84,13 @@ fn rename_folder_preserves_user_meta_facets_and_artworks() {
                 &old_id,
                 UpdateImageSetUserMetaDto {
                     name: Some("My album".into()),
-                    ..Default::default()
                 },
             )
             .await
             .expect("meta");
-            set_image_set_meta_locks(
-                &old_id,
-                SetImageSetMetaLocksDto {
-                    name: Some(true),
-                    ..Default::default()
-                },
-            )
-            .await
-            .expect("lock");
+            set_image_set_meta_locks(&old_id, SetImageSetMetaLocksDto { name: Some(true) })
+                .await
+                .expect("lock");
             let artwork_id = list_artworks(&fx.library_id, &old_id)
                 .await
                 .expect("artworks")
@@ -166,7 +159,6 @@ fn identical_copies_are_ambiguous_without_rekey() {
                 &old_id,
                 UpdateImageSetUserMetaDto {
                     name: Some("Secret".into()),
-                    ..Default::default()
                 },
             )
             .await
@@ -206,7 +198,6 @@ fn no_prior_fingerprint_skips_retroactive_rekey() {
                 &old_id,
                 UpdateImageSetUserMetaDto {
                     name: Some("Secret".into()),
-                    ..Default::default()
                 },
             )
             .await

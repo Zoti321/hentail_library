@@ -847,7 +847,8 @@ fn refresh_series_metadata_stops_on_cancel_and_keeps_partial_writes() {
     });
 }
 
-fn series_name_edit_during_refresh(initial_locked: bool, lock_during_refresh: bool) {
+fn series_name_edit_during_refresh(locks: (bool, bool)) {
+    let (initial_locked, lock_during_refresh) = locks;
     common::with_global_db(|| {
         let root = tempfile::tempdir().unwrap().keep();
         let db_path = common::create_fixture_db(&root);
@@ -892,12 +893,12 @@ fn series_name_edit_during_refresh(initial_locked: bool, lock_during_refresh: bo
 
 #[test]
 fn refresh_series_name_preserves_a_name_locked_after_member_refresh() {
-    series_name_edit_during_refresh(false, true);
+    series_name_edit_during_refresh((false, true));
 }
 
 #[test]
 fn refresh_series_name_uses_a_lock_released_after_member_refresh() {
-    series_name_edit_during_refresh(true, false);
+    series_name_edit_during_refresh((true, false));
 }
 
 #[test]
