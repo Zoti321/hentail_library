@@ -1,16 +1,13 @@
 import 'package:hentai_library/composition/modules/library_browse/library_browse_preferences_overrides.dart';
 import 'package:flutter/widgets.dart';
-import 'package:hentai_library/features/comic/domain/value_objects/library_comic_grouping.dart';
+import 'package:hentai_library/features/comic/public/contracts.dart';
 import 'package:hentai_library/composition/composition_overrides.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hentai_library/composition/feature_state_overrides.dart';
 import 'package:hentai_library/features/library_browse/domain/browse/library_age_restriction_filter.dart';
-import 'package:hentai_library/features/comic/domain/value_objects/library_comic_filter.dart';
-import 'package:hentai_library/features/comic/domain/value_objects/library_comic_sort_option.dart';
 import 'package:hentai_library/features/series/domain/library_series_grouping.dart';
 import 'package:hentai_library/features/series/domain/library_series_filter.dart';
 import 'package:hentai_library/features/series/domain/library_series_sort_option.dart';
-import 'package:hentai_library/features/comic/public/comic.dart';
 import 'package:hentai_library/features/series/domain/series.dart';
 import 'package:hentai_library/shared/domain/models/enums.dart';
 import 'package:hentai_library/shared/domain/models/value_objects/page_jump.dart';
@@ -25,6 +22,7 @@ import 'package:hentai_library/features/library_browse/presentation/browse/view_
 import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_catalog_state.dart';
 import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_comics_catalog_controller.dart';
 import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_page_facade_notifier.dart';
+import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_query_intent_notifier.dart';
 import 'package:hentai_library/shared/ui/catalog/pagination/library_pagination.dart';
 import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_series_catalog_controller.dart';
 import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_tab_page_size_notifier.dart';
@@ -63,17 +61,26 @@ class _FakeComicRepo implements ComicCatalogRepository {
   }
 
   @override
-  Future<PagedResult<ComicBrowseViewObject>> fetchComicsBrowsePage({
+  Future<
+    ({
+      PagedResult<ComicBrowseViewObject> page,
+      List<BrowseSearchSuggestion> suggestions,
+    })
+  >
+  fetchComicsBrowsePage({
     required PageRequest request,
     required LibraryComicFilter filter,
     required LibraryComicGrouping grouping,
     required LibraryComicSortOption sortOption,
   }) async {
-    return PagedResult<ComicBrowseViewObject>(
-      items: const <ComicBrowseViewObject>[],
-      page: request.page,
-      pageSize: request.pageSize,
-      totalCount: 250,
+    return (
+      page: PagedResult<ComicBrowseViewObject>(
+        items: const <ComicBrowseViewObject>[],
+        page: request.page,
+        pageSize: request.pageSize,
+        totalCount: 250,
+      ),
+      suggestions: const <BrowseSearchSuggestion>[],
     );
   }
 
@@ -101,17 +108,27 @@ class _FakeSeriesRepo implements SeriesRepository {
   }
 
   @override
-  Future<PagedResult<SeriesBrowseViewObject>> fetchBrowsePage({
+  Future<
+    ({
+      PagedResult<SeriesBrowseViewObject> page,
+      List<({String kind, String label, String? replacementQuery})> suggestions,
+    })
+  >
+  fetchBrowsePage({
     required PageRequest request,
     required LibrarySeriesFilter filter,
     required LibrarySeriesGrouping grouping,
     required LibrarySeriesSortOption sortOption,
   }) async {
-    return PagedResult<SeriesBrowseViewObject>(
-      items: const <SeriesBrowseViewObject>[],
-      page: request.page,
-      pageSize: request.pageSize,
-      totalCount: 250,
+    return (
+      page: PagedResult<SeriesBrowseViewObject>(
+        items: const <SeriesBrowseViewObject>[],
+        page: request.page,
+        pageSize: request.pageSize,
+        totalCount: 250,
+      ),
+      suggestions:
+          const <({String kind, String label, String? replacementQuery})>[],
     );
   }
 
@@ -220,7 +237,58 @@ void main() {
     expect(container.read(libraryPageFacadeProvider).keyword, '');
 
     await tester.pump(const Duration(milliseconds: 300));
-    expect(container.read(libraryPageFacadeProvider).keyword, '  second ');
+    expect(container.read(libraryPageFacadeProvider).keyword, 'second');
+  });
+
+  test('comic and series keywords stay independent across tabs', () {
+    final ProviderContainer container = createContainer();
+    final LibraryPageFacadeNotifier facade = container.read(
+      libraryPageFacadeProvider.notifier,
+    );
+
+    facade.commitKeyword('comic-kw');
+    expect(container.read(libraryPageFacadeProvider).keyword, 'comic-kw');
+    expect(container.read(libraryQueryIntentProvider).comicKeyword, 'comic-kw');
+    expect(container.read(libraryQueryIntentProvider).seriesKeyword, isEmpty);
+
+    facade.selectDisplayTarget(LibraryDisplayTarget.series);
+    expect(container.read(libraryPageFacadeProvider).keyword, isEmpty);
+
+    facade.commitKeyword('series-kw');
+    expect(container.read(libraryPageFacadeProvider).keyword, 'series-kw');
+    expect(container.read(libraryQueryIntentProvider).comicKeyword, 'comic-kw');
+    expect(
+      container.read(libraryQueryIntentProvider).seriesKeyword,
+      'series-kw',
+    );
+
+    facade.selectDisplayTarget(LibraryDisplayTarget.comics);
+    expect(container.read(libraryPageFacadeProvider).keyword, 'comic-kw');
+
+    facade.clearActiveKeyword();
+    expect(container.read(libraryPageFacadeProvider).keyword, isEmpty);
+    expect(container.read(libraryQueryIntentProvider).comicKeyword, isEmpty);
+    expect(
+      container.read(libraryQueryIntentProvider).seriesKeyword,
+      'series-kw',
+    );
+  });
+
+  test('commitKeyword trims and applies immediately', () {
+    final ProviderContainer container = createContainer();
+    final LibraryPageFacadeNotifier facade = container.read(
+      libraryPageFacadeProvider.notifier,
+    );
+
+    facade.commitKeyword('  alpha  ');
+    expect(container.read(libraryPageFacadeProvider).keyword, 'alpha');
+
+    facade.commitKeyword('   ');
+    expect(container.read(libraryPageFacadeProvider).keyword, isEmpty);
+
+    facade.commitKeyword('beta');
+    facade.clearActiveKeyword();
+    expect(container.read(libraryPageFacadeProvider).keyword, isEmpty);
   });
 
   testWidgets(
@@ -391,12 +459,13 @@ void main() {
       );
     });
 
-    test('keyword or filter customization alone does not scroll', () {
+    test('keyword change scrolls', () {
+      expect(libraryPageShouldScrollToTop(base, copy(keyword: 'x')), true);
+    });
+
+    test('filter customization alone does not scroll', () {
       expect(
-        libraryPageShouldScrollToTop(
-          base,
-          copy(keyword: 'x', isFilterSortCustomized: true),
-        ),
+        libraryPageShouldScrollToTop(base, copy(isFilterSortCustomized: true)),
         false,
       );
     });

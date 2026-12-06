@@ -1,9 +1,11 @@
 import 'package:hentai_library/features/reader/domain/reader_page_payload.dart';
+import 'package:hentai_library/features/reader/presentation/image/page_decode_size_policy.dart';
 
 import 'dart:io';
-import 'dart:typed_data';
+import 'dart:ui' as ui;
 
 import 'package:extended_image/extended_image.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:hentai_library/shared/ui/image/image_cache_config.dart';
 import 'package:hentai_library/features/reader/domain/page_prefetch_window.dart'
@@ -13,7 +15,7 @@ import 'package:hentai_library/features/reader/domain/page_prefetch_window.dart'
 const String kReaderImageCacheName = 'reader';
 
 /// 短生命周期：预热读入的磁盘页字节，供显示侧复用同一 [Uint8List] 对象，
-/// 使 Memory provider 与 [precacheImage] 命中同一 [ImageCache] 钥匙。
+/// 避免 precache 后再读盘（与 [ImageCache] 中的解码位图正交）。
 final Map<String, Uint8List> _readerPathBytes = <String, Uint8List>{};
 
 void putReaderPathBytes(String path, Uint8List bytes) {
@@ -50,10 +52,9 @@ Future<void> forgetReaderCachedFile(String path) async {
   }
   removeReaderPathBytes(trimmed);
   ensureReaderImageCacheConfigured();
-  await ExtendedFileImageProvider(
-    File(trimmed),
-    imageCacheName: kReaderImageCacheName,
-  ).evict();
+  imageCaches[kReaderImageCacheName]?.evict(
+    ReaderPageDecodeImageKey(path: trimmed, maxEdge: kReaderPageDecodeMaxEdge),
+  );
 }
 
 void clearReaderPathBytes() {
@@ -77,46 +78,20 @@ void clearReaderImageCache() {
 ImageProvider<Object>? buildReaderImageProvider({
   String? filePath,
   Uint8List? memoryBytes,
-  int? cacheWidth,
-  int? cacheHeight,
 }) {
   ensureReaderImageCacheConfigured();
   final Uint8List? bytes = memoryBytes;
   if (bytes != null && bytes.isNotEmpty) {
-    return ResizeImage.resizeIfNeeded(
-      cacheWidth,
-      cacheHeight,
-      ExtendedMemoryImageProvider(bytes, imageCacheName: kReaderImageCacheName),
-    );
+    return ReaderPageDecodeImageProvider(memoryBytes: bytes);
   }
   final String? resolvedPath = filePath?.trim();
   if (resolvedPath == null || resolvedPath.isEmpty) {
     return null;
   }
-  // Prefer precache-owned bytes so display shares the same ImageCache key.
-  final Uint8List? pathBytes = peekReaderPathBytes(resolvedPath);
-  if (pathBytes != null && pathBytes.isNotEmpty) {
-    return ResizeImage.resizeIfNeeded(
-      cacheWidth,
-      cacheHeight,
-      ExtendedMemoryImageProvider(
-        pathBytes,
-        imageCacheName: kReaderImageCacheName,
-      ),
-    );
-  }
-  // 不在此处 existsSync：缺失文件由 ImageProvider 加载失败路径处理，避免 build 同步 IO。
-  return ResizeImage.resizeIfNeeded(
-    cacheWidth,
-    cacheHeight,
-    ExtendedFileImageProvider(
-      File(resolvedPath),
-      imageCacheName: kReaderImageCacheName,
-    ),
-  );
+  return ReaderPageDecodeImageProvider(filePath: resolvedPath);
 }
 
-/// 磁盘页缓存是否可交给 [ExtendedFileImageProvider]（存在且非空）。
+/// 磁盘页缓存是否可交给文件路径解码（存在且非空）。
 bool isUsableReaderCacheFile(String path) {
   final String trimmed = path.trim();
   if (trimmed.isEmpty) {
@@ -137,12 +112,10 @@ Future<void> precacheReaderImage({
   return precacheImage(provider, context);
 }
 
-/// 磁盘页预热：读入内存、登记 path→bytes，再 precache，使显示侧命中同一 provider。
+/// 磁盘页预热：读入内存、登记 path→bytes，再 precache，使显示侧免再读盘。
 Future<void> precacheReaderFilePath({
   required BuildContext context,
   required String filePath,
-  int? cacheWidth,
-  int? cacheHeight,
 }) async {
   final String trimmed = filePath.trim();
   if (!isUsableReaderCacheFile(trimmed)) {
@@ -156,8 +129,6 @@ Future<void> precacheReaderFilePath({
     putReaderPathBytes(trimmed, bytes);
     final ImageProvider<Object>? provider = buildReaderImageProvider(
       filePath: trimmed,
-      cacheWidth: cacheWidth,
-      cacheHeight: cacheHeight,
     );
     if (provider == null || !context.mounted) {
       return;
@@ -171,26 +142,185 @@ Future<void> precacheReaderFilePath({
 Future<void> precacheReaderPayload({
   required BuildContext context,
   required ReaderPagePayload page,
-  int? cacheWidth,
 }) async {
   if (!context.mounted) return;
   switch (page) {
     case ReaderPageFilePath(:final path):
-      await precacheReaderFilePath(
-        context: context,
-        filePath: path,
-        cacheWidth: cacheWidth,
-      );
+      await precacheReaderFilePath(context: context, filePath: path);
     case ReaderPageBytes(:final data):
-      final provider = buildReaderImageProvider(
-        memoryBytes: data,
-        cacheWidth: cacheWidth,
-      );
+      final provider = buildReaderImageProvider(memoryBytes: data);
       if (provider == null) return;
       try {
         await precacheReaderImage(context: context, provider: provider);
       } on Object {
         // A failed speculative decode must not stop the remaining warm window.
       }
+  }
+}
+
+/// Read session page [ImageProvider] with max-edge decode safety.
+///
+/// [obtainKey] is cheap (path or bytes identity + [maxEdge] only). On cache
+/// miss, [loadImage] reads bytes once and decodes in a single pass via
+/// [ImageDecoderCallback] + [getTargetSize] applying [pageDecodeSizeForSource].
+@immutable
+class ReaderPageDecodeImageProvider
+    extends ImageProvider<ReaderPageDecodeImageKey>
+    with ExtendedImageProvider<ReaderPageDecodeImageKey> {
+  const ReaderPageDecodeImageProvider({
+    this.filePath,
+    this.memoryBytes,
+    this.maxEdge = kReaderPageDecodeMaxEdge,
+  });
+
+  final String? filePath;
+  final Uint8List? memoryBytes;
+
+  /// Production default is [kReaderPageDecodeMaxEdge]; tests may lower it.
+  final int maxEdge;
+
+  @override
+  bool get cacheRawData => false;
+
+  @override
+  String? get imageCacheName => kReaderImageCacheName;
+
+  @override
+  Future<ReaderPageDecodeImageKey> obtainKey(ImageConfiguration configuration) {
+    ensureReaderImageCacheConfigured();
+    final String? path = filePath?.trim();
+    if (path != null && path.isNotEmpty) {
+      return SynchronousFuture<ReaderPageDecodeImageKey>(
+        ReaderPageDecodeImageKey(path: path, maxEdge: maxEdge),
+      );
+    }
+    final Uint8List? bytes = memoryBytes;
+    if (bytes == null || bytes.isEmpty) {
+      return Future<ReaderPageDecodeImageKey>.error(
+        StateError('ReaderPageDecodeImageProvider requires bytes or path'),
+      );
+    }
+    return SynchronousFuture<ReaderPageDecodeImageKey>(
+      ReaderPageDecodeImageKey(memoryBytes: bytes, maxEdge: maxEdge),
+    );
+  }
+
+  @override
+  ImageStreamCompleter loadImage(
+    ReaderPageDecodeImageKey key,
+    ImageDecoderCallback decode,
+  ) {
+    return MultiFrameImageStreamCompleter(
+      codec: _instantiateCodec(key, decode),
+      scale: 1,
+      debugLabel: key.path ?? 'reader-page-bytes',
+      informationCollector: () => <DiagnosticsNode>[
+        ErrorDescription('Path: ${key.path ?? '(memory)'}'),
+      ],
+    );
+  }
+
+  /// Single decode pass: [decode]'s [getTargetSize] sees intrinsic size, then
+  /// [pageDecodeSizeForSource] chooses full resolution or max-edge targets.
+  Future<ui.Codec> _instantiateCodec(
+    ReaderPageDecodeImageKey key,
+    ImageDecoderCallback decode,
+  ) async {
+    final Uint8List bytes = await _resolveBytes(key);
+    final ui.ImmutableBuffer buffer = await ui.ImmutableBuffer.fromUint8List(
+      bytes,
+    );
+    return decode(
+      buffer,
+      getTargetSize: (int intrinsicWidth, int intrinsicHeight) {
+        final PageDecodeSize size = pageDecodeSizeForSource(
+          sourceWidth: intrinsicWidth,
+          sourceHeight: intrinsicHeight,
+          maxEdge: key.maxEdge,
+        );
+        if (!size.capped) {
+          return ui.TargetImageSize(
+            width: intrinsicWidth,
+            height: intrinsicHeight,
+          );
+        }
+        return ui.TargetImageSize(
+          width: size.cacheWidth,
+          height: size.cacheHeight,
+        );
+      },
+    );
+  }
+
+  Future<Uint8List> _resolveBytes(ReaderPageDecodeImageKey key) async {
+    final Uint8List? memory = key.memoryBytes ?? memoryBytes;
+    if (memory != null && memory.isNotEmpty) {
+      return memory;
+    }
+    final String? path = key.path ?? filePath?.trim();
+    if (path == null || path.isEmpty) {
+      throw StateError('ReaderPageDecodeImageProvider requires bytes or path');
+    }
+    final Uint8List? peeked = peekReaderPathBytes(path);
+    if (peeked != null && peeked.isNotEmpty) {
+      return peeked;
+    }
+    final Uint8List loaded = await File(path).readAsBytes();
+    if (loaded.isEmpty) {
+      throw StateError('Reader page file is empty: $path');
+    }
+    putReaderPathBytes(path, loaded);
+    return loaded;
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is ReaderPageDecodeImageProvider &&
+        filePath == other.filePath &&
+        identical(memoryBytes, other.memoryBytes) &&
+        maxEdge == other.maxEdge;
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(filePath, identityHashCode(memoryBytes), maxEdge);
+}
+
+/// Cheap cache identity for Read session page images.
+@immutable
+class ReaderPageDecodeImageKey {
+  const ReaderPageDecodeImageKey({
+    this.path,
+    this.memoryBytes,
+    required this.maxEdge,
+  });
+
+  final String? path;
+  final Uint8List? memoryBytes;
+  final int maxEdge;
+
+  @override
+  bool operator ==(Object other) {
+    if (other is! ReaderPageDecodeImageKey || maxEdge != other.maxEdge) {
+      return false;
+    }
+    final String? selfPath = path;
+    final String? otherPath = other.path;
+    if (selfPath != null &&
+        selfPath.isNotEmpty &&
+        otherPath != null &&
+        otherPath == selfPath) {
+      return true;
+    }
+    return identical(memoryBytes, other.memoryBytes);
+  }
+
+  @override
+  int get hashCode {
+    final String? selfPath = path;
+    if (selfPath != null && selfPath.isNotEmpty) {
+      return Object.hash(selfPath, maxEdge);
+    }
+    return Object.hash(identityHashCode(memoryBytes), maxEdge);
   }
 }

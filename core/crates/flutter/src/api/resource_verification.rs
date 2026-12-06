@@ -25,6 +25,9 @@ pub struct ResourceVerificationResultDto {
     pub observed_size: Option<i64>,
 }
 
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 pub async fn verify_comic_resource_frb(
     comic_id: String,
     mode: ResourceVerificationModeDto,

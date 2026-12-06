@@ -1,4 +1,4 @@
-import 'package:hentai_library/features/reader/presentation/widgets/viewport/resume_visible_sync_gate.dart';
+import 'package:hentai_library/features/reader/presentation/viewer/widgets/resume_visible_sync_gate.dart';
 import 'package:test/test.dart';
 
 void main() {
@@ -26,7 +26,7 @@ void main() {
       expect(gate.onVisibleIndex(38), 38);
     });
 
-    test('timeout unsuppress still refuses first mismatch then accepts', () {
+    test('timeout lifts suppress without committing mismatched visible', () {
       final ResumeVisibleSyncGate gate = ResumeVisibleSyncGate(
         alignTimeout: const Duration(milliseconds: 50),
       );
@@ -36,8 +36,11 @@ void main() {
       );
       expect(
         gate.onVisibleIndex(38, now: DateTime.utc(2026, 1, 1, 0, 0, 0, 60)),
-        38,
+        isNull,
       );
+      expect(gate.isSuppressed, isFalse);
+      // Subsequent user-driven visibles apply normally.
+      expect(gate.onVisibleIndex(39), 39);
     });
   });
 }

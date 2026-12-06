@@ -13,6 +13,9 @@ import 'package:hentai_library/features/library_browse/presentation/browse/view_
 import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_page_facade_notifier.dart';
 import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_series_catalog_controller.dart';
 import 'package:hentai_library/features/library_browse/presentation/browse/views/library/library_page.dart';
+import 'package:hentai_library/features/library_browse/presentation/browse/views/library/library_overflow_entries.dart';
+import 'package:hentai_library/shared/presentation/providers/browse_library_scope_providers.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:hentai_library/shared/ui/catalog/selection/library_selection_header.dart';
 import 'package:hentai_library/features/library_browse/presentation/browse/patterns/library/library_page_header.dart';
 import 'package:hentai_library/design-system/design_system.dart';
@@ -47,7 +50,7 @@ ComicBrowseViewObject _comicViewObject(String id, String title) {
 }
 
 SeriesBrowseViewObject _seriesViewObject(String id, String name) {
-  return (id: id, name: name, volumeCount: 0);
+  return (id: id, name: name, volumeCount: 0, searchSnippet: null);
 }
 
 const LibraryPagination _onePage = LibraryPagination(
@@ -92,6 +95,7 @@ class _FixedSeriesCatalog extends LibrarySeriesCatalogController {
 const LocalLibrary _libraryA = (
   libraryId: 'lib-a',
   kind: 'local',
+  catalogKind: 'comic',
   rootPath: '/a',
   name: 'Library A',
   enabledResourceFormatCategories: <ResourceFormatCategory>[],
@@ -177,6 +181,7 @@ Future<void> _pumpLibraryPage(
       libraryScanActivityStateProvider.overrideWithValue((
         running: false,
         scanMode: ScanMode.incremental,
+        targetLibraryId: null,
       )),
       if (selection != null)
         catalogSelectionProvider.overrideWith(
@@ -191,6 +196,34 @@ Future<void> _pumpLibraryPage(
 
 void main() {
   final AppLocalizationsZh l10n = AppLocalizationsZh();
+
+  testWidgets('comic library menu hides collections and keeps scan actions', (
+    tester,
+  ) async {
+    await pumpLocalizedApp(
+      tester,
+      overrides: <Override>[
+        browseLibraryIdProvider.overrideWithValue('lib-a'),
+        librariesStateProvider.overrideWithValue(_currentLibrary),
+      ],
+      home: Consumer(
+        builder: (context, ref, child) => Column(
+          children: [
+            for (final entry in buildLibraryOverflowEntries(
+              context: context,
+              ref: ref,
+              scanning: false,
+              showSelectionEntry: true,
+            ).whereType<M3EMenuEntry>())
+              Text(entry.label),
+          ],
+        ),
+      ),
+    );
+    expect(find.text(l10n.comicCollectionOverflowEntry), findsNothing);
+    expect(find.text(l10n.libraryScan), findsOneWidget);
+    expect(find.text(l10n.catalogSelectionEnter), findsOneWidget);
+  });
 
   testWidgets('comics tab renders MD3E comic cards from the real catalog', (
     WidgetTester tester,
@@ -247,6 +280,32 @@ void main() {
     }
   });
 
+  testWidgets('right-clicking a series card opens the series action menu', (
+    WidgetTester tester,
+  ) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+    try {
+      await _pumpLibraryPage(
+        tester,
+        target: LibraryDisplayTarget.series,
+        comics: const <ComicBrowseViewObject>[],
+        series: <SeriesBrowseViewObject>[
+          _seriesViewObject('s1', 'Series Alpha'),
+        ],
+      );
+
+      await tester.tap(find.byType(ComicCard), buttons: kSecondaryButton);
+      await tester.pumpAndSettle();
+
+      expect(find.text(l10n.comicDetailShowInExplorer), findsOneWidget);
+      expect(find.text(l10n.comicDetailEditMetadata), findsOneWidget);
+      expect(find.text(l10n.comicDetailRead), findsNothing);
+      expect(find.text(l10n.comicDetailDelete), findsNothing);
+    } finally {
+      debugDefaultTargetPlatformOverride = null;
+    }
+  });
+
   testWidgets('empty comics catalog shows the empty-library title', (
     WidgetTester tester,
   ) async {
@@ -277,6 +336,7 @@ void main() {
     );
 
     expect(find.byType(LibrarySelectionHeader), findsOneWidget);
+    expect(find.byTooltip(l10n.comicCollectionAddToCollection), findsNothing);
     expect(find.byType(LibraryPageHeader), findsNothing);
     expect(find.text(l10n.catalogSelectionSelectedCount(1)), findsOneWidget);
     expect(find.byType(ComicCard), findsNWidgets(2));

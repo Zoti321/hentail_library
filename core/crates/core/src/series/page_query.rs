@@ -86,6 +86,21 @@ fn user_sort_order_by(sort: &SeriesSortOptionDto) -> String {
     }
 }
 
+fn push_series_browse_query_predicate(
+    parts: &mut Vec<String>,
+    values: &mut Vec<Value>,
+    query: &str,
+    library_id: Option<&str>,
+) {
+    crate::search::push_browse_query_predicate(
+        parts,
+        values,
+        query,
+        crate::search::SERIES_BROWSE_SEARCH_TABLES,
+        library_id,
+    );
+}
+
 fn build_where_clause(filter: &SeriesFilterDto, values: &mut Vec<Value>) -> String {
     let mut parts = vec![series_browsable_sql("s.series_id")];
     if let Some(library_id) = &filter.library_id {
@@ -110,9 +125,7 @@ fn build_where_clause(filter: &SeriesFilterDto, values: &mut Vec<Value>) -> Stri
         parts.push(format!("NOT {visible_r18_member}"));
     }
     if let Some(query) = &filter.query {
-        parts.push("(lower(s.name) LIKE ? OR lower(s.folder_path) LIKE ?)".to_string());
-        push_sqlite_text(values, format!("%{query}%"));
-        push_sqlite_text(values, format!("%{query}%"));
+        push_series_browse_query_predicate(&mut parts, values, query, filter.library_id.as_deref());
     }
     if let Some(status) = &filter.serialization_status {
         parts.push("s.serialization_status = ?".to_string());
@@ -218,5 +231,96 @@ mod tests {
         );
         assert!(query.sql.contains("s.serialization_status"));
         assert!(query.sql.contains("'ongoing'"));
+    }
+
+    #[test]
+    fn query_uses_series_search_fts_match() {
+        let query = build_ids_page_query(
+            &SeriesFilterDto {
+                query: Some("alpha".to_string()),
+                ..Default::default()
+            },
+            &SeriesSortOptionDto::default(),
+            SeriesGrouping::None,
+            None,
+            10,
+            0,
+        );
+        assert!(query.sql.contains("series_search_fts MATCH ?"));
+        assert!(query.sql.contains("series_search_doc"));
+        assert!(!query.sql.contains("lower(s.name) LIKE"));
+        assert_eq!(query.values.len(), 3);
+        match &query.values[0] {
+            Value::String(Some(s)) => assert_eq!(s.as_str(), "\"alpha\""),
+            other => panic!("expected MATCH binding, got {other:?}"),
+        }
+    }
+
+    #[test]
+    fn query_splits_plus_and_comma_as_or_tokens() {
+        for raw in ["alpha+beta", "alpha,beta"] {
+            let query = build_ids_page_query(
+                &SeriesFilterDto {
+                    query: Some(raw.to_string()),
+                    ..Default::default()
+                },
+                &SeriesSortOptionDto::default(),
+                SeriesGrouping::None,
+                None,
+                10,
+                0,
+            );
+            assert!(query.sql.contains("series_search_fts MATCH ?"));
+            assert_eq!(query.values.len(), 3, "bindings for {raw}");
+            match &query.values[0] {
+                Value::String(Some(s)) => assert_eq!(s.as_str(), "\"alpha\" OR \"beta\""),
+                other => panic!("expected OR MATCH for {raw}, got {other:?}"),
+            }
+        }
+    }
+
+    #[test]
+    fn delimiter_only_query_fail_closes() {
+        let query = build_ids_page_query(
+            &SeriesFilterDto {
+                query: Some("++,".to_string()),
+                ..Default::default()
+            },
+            &SeriesSortOptionDto::default(),
+            SeriesGrouping::None,
+            None,
+            10,
+            0,
+        );
+        assert!(query.sql.contains("1=0"), "sql={}", query.sql);
+        assert!(!query.sql.contains("series_search_fts MATCH"));
+        // LIMIT/OFFSET only
+        assert_eq!(query.values.len(), 2);
+    }
+
+    #[test]
+    fn short_cjk_tag_uses_instr_not_fts() {
+        let query = build_ids_page_query(
+            &SeriesFilterDto {
+                query: Some("群交".to_string()),
+                ..Default::default()
+            },
+            &SeriesSortOptionDto::default(),
+            SeriesGrouping::None,
+            None,
+            10,
+            0,
+        );
+        assert!(query.sql.contains("instr(lower("), "sql={}", query.sql);
+        assert!(
+            !query.sql.contains("series_search_fts MATCH"),
+            "sql={}",
+            query.sql
+        );
+        assert_eq!(query.values.len(), 3);
+        match &query.values[0] {
+            Value::String(Some(s)) => assert_eq!(s.as_str(), "群交"),
+            other => panic!("expected substring binding, got {other:?}"),
+        }
     }
 }

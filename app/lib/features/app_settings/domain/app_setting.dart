@@ -1,49 +1,44 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:hentai_library/features/app_settings/domain/app_preferences.dart';
+import 'package:hentai_library/features/app_settings/domain/app_setting_defaults.dart';
 import 'package:hentai_library/features/app_settings/domain/app_setting_migration.dart';
 import 'package:hentai_library/features/app_settings/domain/reading_preferences_schema.dart';
-import 'package:hentai_library/shared/domain/models/enums.dart';
+
+export 'package:hentai_library/features/app_settings/domain/app_preferences.dart';
 
 part 'app_setting.freezed.dart';
 part 'app_setting.g.dart';
 
-LibraryDisplayTarget defaultLibraryDisplayTargetFromJson(Object? raw) {
-  return switch (raw) {
-    'series' => LibraryDisplayTarget.series,
-    _ => LibraryDisplayTarget.comics,
-  };
-}
-
-String defaultLibraryDisplayTargetToJson(LibraryDisplayTarget value) {
-  return switch (value) {
-    LibraryDisplayTarget.comics => 'comics',
-    LibraryDisplayTarget.series => 'series',
-  };
-}
-
 @freezed
 abstract class AppSetting with _$AppSetting {
   factory AppSetting({
-    @Default(6) int version,
-    @Default(AppThemePreference.system) AppThemePreference themePreference,
-    @Default(AppColorSchemePreference.brand)
+    @Default(AppSettingDefaults.schemaVersion) int version,
+    @Default(AppSettingDefaults.themePreference)
+    AppThemePreference themePreference,
+    @Default(AppSettingDefaults.colorSchemePreference)
     AppColorSchemePreference colorSchemePreference,
 
     /// 系统动态配色：开启后以平台强调色为 seed（ADR-0037）。
-    @Default(false) bool useDynamicColor,
-    @Default(AppLocalePreference.system) AppLocalePreference localePreference,
-    @Default(AppFontPreference.miSans) AppFontPreference fontPreference,
+    @Default(AppSettingDefaults.useDynamicColor) bool useDynamicColor,
+    @Default(AppSettingDefaults.localePreference)
+    AppLocalePreference localePreference,
+    @Default(AppSettingDefaults.fontPreference)
+    AppFontPreference fontPreference,
 
     /// 阅读模式持久化 id（`reader` 的 `ReadingMode` 值域，见 [ReadingPreferenceSchema]）。
     @JsonKey(name: 'readingMode')
     @Default(ReadingPreferenceSchema.defaultReadingModeId)
     String readingModeId,
-    @Default(ReadingPreferenceSchema.defaultWebtoonMarginPercent)
-    int webtoonMarginPercent,
 
-    /// Webtoon 缩放持久化 id（`reader` 的 `WebtoonZoomMode` 值域）。
-    @JsonKey(name: 'webtoonZoomMode')
-    @Default(ReadingPreferenceSchema.defaultWebtoonZoomModeId)
-    String webtoonZoomModeId,
+    /// 缩放模式持久化 id（`reader` 的 `ReaderZoomMode` 值域）。
+    @JsonKey(name: 'zoomMode')
+    @Default(ReadingPreferenceSchema.defaultZoomModeId)
+    String zoomModeId,
+
+    /// 翻页方向持久化 id（`reader` 的 `PageReadingDirection` 值域）。
+    @JsonKey(name: 'pageReadingDirection')
+    @Default(ReadingPreferenceSchema.defaultPageReadingDirectionId)
+    String pageReadingDirectionId,
     @Default(ReadingPreferenceSchema.defaultAutoPlayIntervalSeconds)
     int readerAutoPlayIntervalSeconds,
 
@@ -51,6 +46,14 @@ abstract class AppSetting with _$AppSetting {
     @Default(ReadingPreferenceSchema.defaultAutoPlayModeId)
     @JsonKey(name: 'autoPlayMode')
     String autoPlayModeId,
+
+    /// 条漫侧边留白（两侧合计占视口宽百分比）。
+    @Default(ReadingPreferenceSchema.defaultWebtoonSideMarginPercent)
+    int webtoonSideMarginPercent,
+
+    /// 条漫页间空隙。
+    @Default(ReadingPreferenceSchema.defaultWebtoonPageGapEnabled)
+    bool webtoonPageGapEnabled,
     @Default(true) bool desktopSidebarExpanded,
 
     /// 启动时是否自动检查应用更新。
@@ -58,25 +61,6 @@ abstract class AppSetting with _$AppSetting {
 
     /// 用户选择「稍后提醒」所忽略的远程版本号；空字符串表示未忽略。
     @Default('') String dismissedUpdateVersion,
-
-    /// 智能匹配：Comic 元数据表单是否按历史共现排序候选（默认开启）。
-    @Default(true) bool smartFacetMatchEnabled,
-
-    /// Healthy mode：库、搜索与历史中隐藏 R18 Comic（不修改分级）。
-    @Default(false) bool healthyMode,
-
-    /// Series 浏览：Library root series 固定排在列表最前（Library browse preference）。
-    @Default(true) bool preferLibraryRootSeries,
-
-    /// Default library display target：进入库浏览时默认 Comics / Series。
-    @Default(LibraryDisplayTarget.comics)
-    // fromJson/toJson 需落在 factory 参数上，非 target 注解位置。
-    // ignore: invalid_annotation_target
-    @JsonKey(
-      fromJson: defaultLibraryDisplayTargetFromJson,
-      toJson: defaultLibraryDisplayTargetToJson,
-    )
-    LibraryDisplayTarget defaultLibraryDisplayTarget,
   }) = _AppSetting;
 
   const AppSetting._();
@@ -85,24 +69,17 @@ abstract class AppSetting with _$AppSetting {
       _$AppSettingFromJson(migrateAppSettingJson(json))
           .withNormalizedReaderPreferences();
 
-  /// 阅读器相关数值字段归一化（边距步进、自动播放间隔 clamp）。
+  /// 阅读器相关数值字段归一化（自动播放间隔 / 条漫留白 clamp）。
   AppSetting withNormalizedReaderPreferences() {
     return copyWith(
-      webtoonMarginPercent:
-          ReadingPreferenceSchema.normalizeWebtoonMarginPercent(
-            webtoonMarginPercent,
-          ),
       readerAutoPlayIntervalSeconds:
           ReadingPreferenceSchema.clampAutoPlayIntervalSeconds(
             readerAutoPlayIntervalSeconds,
           ),
-    );
-  }
-
-  AppSetting withWebtoonMarginPercent(int value) {
-    return copyWith(
-      webtoonMarginPercent:
-          ReadingPreferenceSchema.normalizeWebtoonMarginPercent(value),
+      webtoonSideMarginPercent:
+          ReadingPreferenceSchema.clampWebtoonSideMarginPercent(
+            webtoonSideMarginPercent,
+          ),
     );
   }
 
@@ -110,6 +87,13 @@ abstract class AppSetting with _$AppSetting {
     return copyWith(
       readerAutoPlayIntervalSeconds:
           ReadingPreferenceSchema.clampAutoPlayIntervalSeconds(value),
+    );
+  }
+
+  AppSetting withWebtoonSideMarginPercent(int value) {
+    return copyWith(
+      webtoonSideMarginPercent:
+          ReadingPreferenceSchema.clampWebtoonSideMarginPercent(value),
     );
   }
 
@@ -125,69 +109,4 @@ abstract class AppSetting with _$AppSetting {
     }
     return dismissedUpdateVersion != version;
   }
-}
-
-/// 应用外观：浅色 / 深色 / 跟随系统。
-@JsonEnum(alwaysCreate: true)
-enum AppThemePreference {
-  @JsonValue('system')
-  system,
-  @JsonValue('light')
-  light,
-  @JsonValue('dark')
-  dark,
-}
-
-/// 固定配色方案 id（非 Material Dynamic Color 运行时）；与 [AppThemePreference] 正交。
-///
-/// Seed 色映射见 `shared/ui/theme` 的 [colorSchemeSeedForId]；`brand` 为产品默认
-///（定稿紫罗兰 / 与 `violet` 同 seed）。展示名用植物 / 矿物色名（如青瓷色）。
-@JsonEnum(alwaysCreate: true)
-enum AppColorSchemePreference {
-  @JsonValue('brand')
-  brand,
-  @JsonValue('teal')
-  teal,
-  @JsonValue('cyan')
-  cyan,
-  @JsonValue('blue')
-  blue,
-  @JsonValue('indigo')
-  indigo,
-  @JsonValue('deepPurple')
-  deepPurple,
-  @JsonValue('violet')
-  violet,
-  @JsonValue('pink')
-  pink,
-  @JsonValue('sakura')
-  sakura,
-  @JsonValue('yellow')
-  yellow,
-  @JsonValue('orange')
-  orange,
-  @JsonValue('deepOrange')
-  deepOrange,
-  @JsonValue('green')
-  green,
-}
-
-/// 应用语言：中文 / English / 跟随系统。
-@JsonEnum(alwaysCreate: true)
-enum AppLocalePreference {
-  @JsonValue('system')
-  system,
-  @JsonValue('zh_CN')
-  zhCn,
-  @JsonValue('en')
-  en,
-}
-
-/// UI 字体族：小米字体 / Noto Sans（SC/JP 仅作 i18n fallback，不进设置项）。
-@JsonEnum(alwaysCreate: true)
-enum AppFontPreference {
-  @JsonValue('miSans')
-  miSans,
-  @JsonValue('notoSans')
-  notoSans,
 }

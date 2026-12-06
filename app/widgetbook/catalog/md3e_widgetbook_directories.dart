@@ -6,22 +6,37 @@ import 'package:flutter/material.dart';
 import '../preview/md3e_comic_detail_page_preview_data.dart';
 import '../preview/md3e_series_detail_page_preview_data.dart';
 
-import 'package:hentai_library/features/reader/presentation/patterns/reader/reader_viewport_status.dart';
+import 'package:hentai_library/features/reader/presentation/shell/chrome/reader_viewport_status.dart';
 import 'package:hentai_library/features/reading_history/presentation/patterns/history/reading_history_list_layout.dart';
 import 'package:hentai_library/features/reading_history/presentation/widgets/reading_history_list_item.dart';
 import 'package:hentai_library/features/comic/presentation/patterns/comic_detail/comic_detail_metadata_tags_section.dart';
 import 'package:hentai_library/shared/ui/shell/desktop_shell.dart';
 
+import '../hosts/md3e_author_detail_page_lab_host.dart';
 import '../hosts/md3e_home_page_lab_host.dart';
 import '../hosts/resource_metadata_media_preview.dart';
+import '../preview/md3e_author_detail_page_preview_data.dart';
 
+import 'package:hentai_library/features/comic_trash/domain/comic_purge_strategy.dart';
 import 'package:hentai_library/features/comic_trash/presentation/views/trash/trash_purge_dialog.dart';
 
 import '../hosts/md3e_history_browse_page_lab_host.dart';
 import '../preview/md3e_history_browse_page_preview_data.dart';
+import '../hosts/md3e_image_set_artwork_actions_lab_host.dart';
+import '../hosts/md3e_image_set_artwork_detail_lab_host.dart';
+import '../hosts/md3e_image_set_detail_page_lab_host.dart';
+import '../hosts/md3e_image_set_library_page_lab_host.dart';
+import '../hosts/md3e_image_set_ingest_sheet_lab_host.dart';
+import '../hosts/md3e_image_set_trash_section_lab_host.dart';
+import '../hosts/md3e_comic_collection_lab_host.dart';
+import '../preview/md3e_image_set_browse_preview_data.dart';
 import '../lab/pages/library_browse_page.dart';
 import '../hosts/md3e_management_browse_page_lab_host.dart';
 import '../hosts/md3e_settings_page_lab_host.dart';
+
+import 'package:hentai_library/features/image_set_library/domain/image_set_artwork.dart';
+import 'package:hentai_library/features/image_set_library/domain/image_set_facets.dart';
+import 'package:hentai_library/features/image_set_library/domain/image_set_image.dart';
 
 import 'package:hentai_library/features/comic/presentation/views/comic_detail/comic_detail_page.dart';
 
@@ -33,7 +48,11 @@ import '../hosts/md3e_comic_metadata_edit_page_lab_host.dart';
 
 import 'package:hentai_library/features/library_admin/presentation/views/library/library_edit_page.dart';
 
+import '../hosts/md3e_library_create_layout_wizard_lab_host.dart';
 import '../hosts/md3e_library_edit_page_lab_host.dart';
+import '../hosts/md3e_sync_plan_review_dialog_lab_host.dart';
+
+import 'package:hentai_library/features/library_admin/presentation/views/library/catalog_layout_explainer.dart';
 
 import 'package:hentai_library/features/series/presentation/views/series_detail/series_detail_page_lab_host.dart';
 import 'package:hentai_library/features/comic/public/ui/comic_metadata_edit_draft.dart';
@@ -51,6 +70,7 @@ import 'package:hentai_library/shared/ui/l10n/app_localizations_x.dart';
 
 import '../preview/md3e_named_facet_multi_select_preview.dart';
 import '../preview/md3e_date_picker_preview.dart';
+import '../preview/md3e_snackbar_preview.dart';
 
 import 'package:hentai_library/shared/domain/models/enums.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
@@ -71,14 +91,25 @@ List<WidgetbookNode> buildMd3eWidgetbookDirectories() {
           name: 'widgets',
           children: <WidgetbookNode>[
             WidgetbookComponent(
-              name: 'Media metadata',
+              name: 'Snackbar',
               useCases: [
                 WidgetbookUseCase(
-                  name: 'Resource writing states',
-                  builder: (_) => const Md3eWidgetbookScope(
-                    child: ResourceMetadataMediaPreview(),
-                  ),
+                  name: 'Adaptive shell placement',
+                  builder: (_) =>
+                      const Md3eWidgetbookScope(child: Md3eSnackbarPreview()),
                 ),
+              ],
+            ),
+            WidgetbookComponent(
+              name: 'Media overview',
+              useCases: [
+                for (final state in MediaPreviewState.values)
+                  WidgetbookUseCase(
+                    name: state.name,
+                    builder: (_) => Md3eWidgetbookScope(
+                      child: ResourceMetadataMediaPreview(state: state),
+                    ),
+                  ),
               ],
             ),
             WidgetbookComponent(
@@ -120,12 +151,12 @@ List<WidgetbookNode> buildMd3eWidgetbookDirectories() {
               ],
             ),
             WidgetbookComponent(
-              name: 'SegmentedCapsuleBar',
+              name: 'ExpressiveSegmentedBar',
               useCases: <WidgetbookUseCase>[
                 WidgetbookUseCase(
                   name: 'Management facets',
                   builder: (BuildContext context) => const Md3eWidgetbookScope(
-                    child: Center(child: _Md3eSegmentedCapsuleBarPreview()),
+                    child: Center(child: _Md3eExpressiveSegmentedBarPreview()),
                   ),
                 ),
               ],
@@ -385,7 +416,17 @@ List<WidgetbookNode> buildMd3eWidgetbookDirectories() {
                     child: Center(
                       child: TrashPurgeConfirmDialog(
                         title: '只有神知道的世界',
-                        counts: (local: 1, remote: 0),
+                        impact: PurgeImpactPreview(
+                          counts: (local: 1, remote: 0),
+                          localBytesKnown: 12 * 1024 * 1024,
+                          localUnknownSizeCount: 0,
+                          samplePaths: <String>[
+                            r'E:\Library\comic\kami_nomi_zo_shiru_sekai.cbz',
+                          ],
+                          affectedTotal: 1,
+                          pathsTruncated: false,
+                          sizeFromPartialLoad: false,
+                        ),
                       ),
                     ),
                   ),
@@ -395,7 +436,21 @@ List<WidgetbookNode> buildMd3eWidgetbookDirectories() {
                   builder: (BuildContext context) => const Md3eWidgetbookScope(
                     child: Center(
                       child: TrashPurgeConfirmDialog(
-                        counts: (local: 2, remote: 3),
+                        impact: PurgeImpactPreview(
+                          counts: (local: 2, remote: 3),
+                          localBytesKnown: 48 * 1024 * 1024,
+                          localUnknownSizeCount: 1,
+                          samplePaths: <String>[
+                            r'E:\Library\local\a.cbz',
+                            r'E:\Library\local\b',
+                            r'https://remote.example/c',
+                            r'https://remote.example/d',
+                            r'https://remote.example/e',
+                          ],
+                          affectedTotal: 5,
+                          pathsTruncated: false,
+                          sizeFromPartialLoad: false,
+                        ),
                       ),
                     ),
                   ),
@@ -475,6 +530,248 @@ List<WidgetbookNode> buildMd3eWidgetbookDirectories() {
               ],
             ),
             WidgetbookComponent(
+              name: 'ComicCollection',
+              useCases: <WidgetbookUseCase>[
+                WidgetbookUseCase(
+                  name: 'Virtual shelf · populated',
+                  builder: (BuildContext context) => const Md3eWidgetbookScope(
+                    child: ComicCollectionVirtualShelfLabHost(),
+                  ),
+                ),
+                WidgetbookUseCase(
+                  name: 'Virtual shelf · empty',
+                  builder: (BuildContext context) => const Md3eWidgetbookScope(
+                    child: ComicCollectionVirtualShelfLabHost(
+                      scenario: ComicCollectionLabScenario.empty,
+                    ),
+                  ),
+                ),
+                WidgetbookUseCase(
+                  name: 'Library collections · populated',
+                  builder: (BuildContext context) => const Md3eWidgetbookScope(
+                    child: LibraryCollectionsPageLabHost(),
+                  ),
+                ),
+                WidgetbookUseCase(
+                  name: 'Library collections · empty',
+                  builder: (BuildContext context) => const Md3eWidgetbookScope(
+                    child: LibraryCollectionsPageLabHost(
+                      scenario: ComicCollectionLabScenario.empty,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            WidgetbookComponent(
+              name: 'ImageSetLibraryPage',
+              useCases: <WidgetbookUseCase>[
+                WidgetbookUseCase(
+                  name: 'Populated grid',
+                  builder: (BuildContext context) => const Md3eWidgetbookScope(
+                    child: ImageSetLibraryPageLabHost(),
+                  ),
+                ),
+                WidgetbookUseCase(
+                  name: 'Populated list',
+                  builder: (BuildContext context) => const Md3eWidgetbookScope(
+                    child: ImageSetLibraryPageLabHost(
+                      initialViewMode: CatalogViewMode.list,
+                    ),
+                  ),
+                ),
+                WidgetbookUseCase(
+                  name: 'Loading',
+                  builder: (BuildContext context) => const Md3eWidgetbookScope(
+                    child: ImageSetLibraryPageLabHost(
+                      scenario: ImageSetLibraryLabScenario.loading,
+                    ),
+                  ),
+                ),
+                WidgetbookUseCase(
+                  name: 'Empty',
+                  builder: (BuildContext context) => const Md3eWidgetbookScope(
+                    child: ImageSetLibraryPageLabHost(
+                      scenario: ImageSetLibraryLabScenario.empty,
+                    ),
+                  ),
+                ),
+                WidgetbookUseCase(
+                  name: 'Filter sheet · sample filters',
+                  builder: (BuildContext context) => const Md3eWidgetbookScope(
+                    child: ImageSetLibraryPageLabHost(
+                      initialPreferences:
+                          Md3eImageSetBrowsePreviewData.activeFilters,
+                      openFilterSheet: true,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            WidgetbookComponent(
+              name: 'ImageSetDetailPage',
+              useCases: <WidgetbookUseCase>[
+                WidgetbookUseCase(
+                  name: 'With facets',
+                  builder: (BuildContext context) => const Md3eWidgetbookScope(
+                    child: ImageSetDetailPageLabHost(),
+                  ),
+                ),
+                WidgetbookUseCase(
+                  name: 'Without facets',
+                  builder: (BuildContext context) => const Md3eWidgetbookScope(
+                    child: ImageSetDetailPageLabHost(
+                      facets: ImageSetFacets.empty,
+                    ),
+                  ),
+                ),
+                WidgetbookUseCase(
+                  name: 'Artwork grid all trashed',
+                  builder: (BuildContext context) => const Md3eWidgetbookScope(
+                    child: ImageSetDetailPageLabHost(
+                      artworks: <ImageSetArtwork>[],
+                      hiddenArtworks: 3,
+                    ),
+                  ),
+                ),
+                WidgetbookUseCase(
+                  name: 'Loading',
+                  builder: (BuildContext context) => const Md3eWidgetbookScope(
+                    child: ImageSetDetailPageLabHost(loading: true),
+                  ),
+                ),
+                WidgetbookUseCase(
+                  name: 'Empty',
+                  builder: (BuildContext context) => const Md3eWidgetbookScope(
+                    child: ImageSetDetailPageLabHost(
+                      images: <ImageSetImage>[],
+                      artworks: <ImageSetArtwork>[],
+                    ),
+                  ),
+                ),
+                WidgetbookUseCase(
+                  name: 'Cover · page chip',
+                  builder: (BuildContext context) => const Md3eWidgetbookScope(
+                    child: ImageSetDetailPageLabHost(
+                      artworks: <ImageSetArtwork>[
+                        ImageSetArtwork(
+                          artworkId: 'lab-multi',
+                          title: 'Multi page',
+                          pageImageIds: <String>['a1', 'a2'],
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                WidgetbookUseCase(
+                  name: 'Cover · no chip',
+                  builder: (BuildContext context) => const Md3eWidgetbookScope(
+                    child: ImageSetDetailPageLabHost(
+                      artworks: <ImageSetArtwork>[
+                        ImageSetArtwork(
+                          artworkId: 'a1',
+                          title: '1.png',
+                          pageImageIds: <String>['a1'],
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            WidgetbookComponent(
+              name: 'ImageSetTrashSection',
+              useCases: <WidgetbookUseCase>[
+                WidgetbookUseCase(
+                  name: 'Expanded · whole and partial trash',
+                  builder: (BuildContext context) => const Md3eWidgetbookScope(
+                    child: ImageSetTrashSectionLabHost(),
+                  ),
+                ),
+                WidgetbookUseCase(
+                  name: 'Expanded · purge enabled',
+                  builder: (BuildContext context) => const Md3eWidgetbookScope(
+                    child: ImageSetTrashSectionLabHost(canPurge: true),
+                  ),
+                ),
+                WidgetbookUseCase(
+                  name: 'Expanded · empty',
+                  builder: (BuildContext context) => const Md3eWidgetbookScope(
+                    child: ImageSetTrashSectionLabHost(
+                      entries: <TrashedArtworkEntry>[],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            WidgetbookComponent(
+              name: 'ImageSetIngestSheet',
+              useCases: <WidgetbookUseCase>[
+                WidgetbookUseCase(
+                  name: 'in_progress',
+                  builder: (BuildContext context) => const Md3eWidgetbookScope(
+                    child: ImageSetIngestSheetLabHost(),
+                  ),
+                ),
+                WidgetbookUseCase(
+                  name: 'completed',
+                  builder: (BuildContext context) => const Md3eWidgetbookScope(
+                    child: ImageSetIngestSheetLabHost(
+                      scenario: ImageSetIngestLabScenario.completed,
+                    ),
+                  ),
+                ),
+                WidgetbookUseCase(
+                  name: 'blocked_by_trash',
+                  builder: (BuildContext context) => const Md3eWidgetbookScope(
+                    child: ImageSetIngestSheetLabHost(
+                      scenario: ImageSetIngestLabScenario.blockedByTrash,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            WidgetbookComponent(
+              name: 'ImageSetArtworkActions',
+              useCases: <WidgetbookUseCase>[
+                WidgetbookUseCase(
+                  name: 'Action panel',
+                  builder: (BuildContext context) => const Md3eWidgetbookScope(
+                    child: ImageSetArtworkActionsLabHost(),
+                  ),
+                ),
+              ],
+            ),
+            WidgetbookComponent(
+              name: 'ImageSetArtworkDetailPage',
+              useCases: <WidgetbookUseCase>[
+                WidgetbookUseCase(
+                  name: 'Two pages with links and facets',
+                  builder: (BuildContext context) => const Md3eWidgetbookScope(
+                    child: ImageSetArtworkDetailPageLabHost(
+                      facets: ImageSetArtworkFacets(
+                        tags: <String>['tag-a'],
+                        parodies: <String>['Series X'],
+                        characters: <String>['Char'],
+                      ),
+                    ),
+                  ),
+                ),
+                WidgetbookUseCase(
+                  name: 'Single page, no links',
+                  builder: (BuildContext context) => const Md3eWidgetbookScope(
+                    child: ImageSetArtworkDetailPageLabHost(
+                      artwork: ImageSetArtwork(
+                        artworkId: 'lab-single',
+                        title: 'Single page artwork',
+                        pageImageIds: <String>['a1'],
+                      ),
+                      images: Md3eImageSetBrowsePreviewData.alphaImages,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            WidgetbookComponent(
               name: 'SeriesDetailLayout',
               useCases: <WidgetbookUseCase>[
                 WidgetbookUseCase(
@@ -482,6 +779,45 @@ List<WidgetbookNode> buildMd3eWidgetbookDirectories() {
                   builder: (BuildContext context) => Md3eWidgetbookScope(
                     child: _md3eSeriesDetailPageKnobsPreview(context),
                   ),
+                ),
+              ],
+            ),
+            WidgetbookComponent(
+              name: 'AuthorDetailLayout',
+              useCases: <WidgetbookUseCase>[
+                WidgetbookUseCase(
+                  name: 'Empty header',
+                  builder: (BuildContext context) => Md3eWidgetbookScope(
+                    child: AuthorDetailPageLabHost(
+                      detail: Md3eAuthorDetailPagePreviewData.emptyHeader(),
+                    ),
+                  ),
+                ),
+                WidgetbookUseCase(
+                  name: 'Brand chips · verified · viewport addon',
+                  builder: (BuildContext context) => const Md3eWidgetbookScope(
+                    child: AuthorDetailPageLabHost(),
+                  ),
+                ),
+                WidgetbookUseCase(
+                  name: 'Header with images',
+                  builder: (BuildContext context) => Md3eWidgetbookScope(
+                    child: AuthorDetailPageLabHost(
+                      detail:
+                          Md3eAuthorDetailPagePreviewData.populatedWithImages(),
+                      imageBytes: authorDetailLabImageBytes(),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            WidgetbookComponent(
+              name: 'AuthorEditForm',
+              useCases: <WidgetbookUseCase>[
+                WidgetbookUseCase(
+                  name: 'Adaptive edit · viewport addon',
+                  builder: (BuildContext context) =>
+                      const Md3eWidgetbookScope(child: AuthorEditFormLabHost()),
                 ),
               ],
             ),
@@ -528,6 +864,38 @@ List<WidgetbookNode> buildMd3eWidgetbookDirectories() {
                     child: LibraryEditPageLabHost(
                       intent: LibraryEditPageIntent.editRemote,
                     ),
+                  ),
+                ),
+              ],
+            ),
+            WidgetbookComponent(
+              name: 'LibraryCreateLayoutWizard',
+              useCases: <WidgetbookUseCase>[
+                WidgetbookUseCase(
+                  name: 'Comic library focus',
+                  builder: (BuildContext context) => const Md3eWidgetbookScope(
+                    child: LibraryCreateLayoutWizardLabHost(
+                      focus: CatalogLayoutFocus.comic,
+                    ),
+                  ),
+                ),
+                WidgetbookUseCase(
+                  name: 'Image set library focus',
+                  builder: (BuildContext context) => const Md3eWidgetbookScope(
+                    child: LibraryCreateLayoutWizardLabHost(
+                      focus: CatalogLayoutFocus.imageSet,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            WidgetbookComponent(
+              name: 'SyncPlanReviewDialog',
+              useCases: <WidgetbookUseCase>[
+                WidgetbookUseCase(
+                  name: 'Ambiguous pending',
+                  builder: (BuildContext context) => const Md3eWidgetbookScope(
+                    child: SyncPlanReviewDialogLabHost(),
                   ),
                 ),
               ],
@@ -877,16 +1245,16 @@ class _Md3eLibraryBrowsePagePreviewState
   }
 }
 
-class _Md3eSegmentedCapsuleBarPreview extends StatefulWidget {
-  const _Md3eSegmentedCapsuleBarPreview();
+class _Md3eExpressiveSegmentedBarPreview extends StatefulWidget {
+  const _Md3eExpressiveSegmentedBarPreview();
 
   @override
-  State<_Md3eSegmentedCapsuleBarPreview> createState() =>
-      _Md3eSegmentedCapsuleBarPreviewState();
+  State<_Md3eExpressiveSegmentedBarPreview> createState() =>
+      _Md3eExpressiveSegmentedBarPreviewState();
 }
 
-class _Md3eSegmentedCapsuleBarPreviewState
-    extends State<_Md3eSegmentedCapsuleBarPreview> {
+class _Md3eExpressiveSegmentedBarPreviewState
+    extends State<_Md3eExpressiveSegmentedBarPreview> {
   ManagedNamedFacetKind _facet = ManagedNamedFacetKind.author;
 
   @override
@@ -894,7 +1262,7 @@ class _Md3eSegmentedCapsuleBarPreviewState
     final AppLocalizations l10n = context.l10n;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 24),
-      child: SegmentedCapsuleBar(
+      child: ExpressiveSegmentedBar(
         segments: ManagedNamedFacetUi.capsuleSegments(l10n),
         selectedIndex: ManagedNamedFacetUi.indexOf(_facet),
         onSelected: (int index) {

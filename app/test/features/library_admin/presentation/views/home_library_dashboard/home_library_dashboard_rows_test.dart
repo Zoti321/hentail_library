@@ -11,6 +11,7 @@ final DateTime _now = DateTime(2026, 11, 12, 12);
 LocalLibrary _library({
   required String id,
   String kind = 'local',
+  String catalogKind = 'comic',
   String name = '',
   String rootPath = '/lib/a',
   ScanInterval scanInterval = ScanInterval.disabled,
@@ -18,6 +19,7 @@ LocalLibrary _library({
   return (
     libraryId: id,
     kind: kind,
+    catalogKind: catalogKind,
     rootPath: rootPath,
     name: name,
     enabledResourceFormatCategories: const <ResourceFormatCategory>[],
@@ -62,6 +64,43 @@ void main() {
     expect(rows[1].seriesCount, 3);
   });
 
+  test('图集库不展示漫画聚合且不产生健康提示', () {
+    final List<HomeLibraryDashboardRow> rows = buildHomeLibraryDashboardRows(
+      libraries: <LocalLibrary>[
+        _library(
+          id: 'img',
+          catalogKind: 'image_set',
+          scanInterval: ScanInterval.daily,
+        ),
+      ],
+      stats: const <HomeLibraryStat>[
+        HomeLibraryStat(libraryId: 'img', comicCount: 9, seriesCount: 2),
+      ],
+      now: _now,
+    );
+
+    expect(rows.single.catalogKind, HomeLibraryCatalogKind.imageSet);
+    expect(rows.single.comicCount, 0);
+    expect(rows.single.seriesCount, 0);
+    expect(rows.single.hint, HomeLibraryRowHint.none);
+  });
+
+  test('includeImageSet=false 时过滤图集库行', () {
+    final List<HomeLibraryDashboardRow> rows = buildHomeLibraryDashboardRows(
+      libraries: <LocalLibrary>[
+        _library(id: 'comic', name: '漫画'),
+        _library(id: 'img', catalogKind: 'image_set', name: '图集'),
+      ],
+      stats: const <HomeLibraryStat>[],
+      now: _now,
+      includeImageSet: false,
+    );
+
+    expect(rows, hasLength(1));
+    expect(rows.single.libraryId, 'comic');
+    expect(rows.single.catalogKind, HomeLibraryCatalogKind.comic);
+  });
+
   test('远程库标记为 remote', () {
     final List<HomeLibraryDashboardRow> rows = buildHomeLibraryDashboardRows(
       libraries: <LocalLibrary>[_library(id: 'r', kind: 'remote')],
@@ -98,11 +137,13 @@ void main() {
       ],
       stats: const <HomeLibraryStat>[],
       now: _now,
-      scanInProgress: true,
+      scanRunning: true,
+      scanTargetLibraryId: 'a',
       metadataRefreshLibraryId: 'b',
     );
 
     expect(rows[0].scanInProgress, isTrue);
+    expect(rows[1].scanInProgress, isFalse);
     expect(rows[0].metadataRefreshInProgress, isFalse);
     expect(rows[1].metadataRefreshInProgress, isTrue);
     expect(rows[1].busy, isTrue);

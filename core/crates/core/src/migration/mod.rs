@@ -30,6 +30,26 @@ mod m20261109_000027_backfill_finished_from_history;
 mod m20261114_000028_comic_content_fingerprints;
 mod m20261114_000029_single_comic_language;
 mod m20261114_000030_resource_metadata;
+mod m20261116_000031_library_catalog_kind;
+mod m20261116_000032_image_set_catalog;
+mod m20261118_000033_image_set_name_lock;
+mod m20261118_000034_image_set_facets;
+mod m20261118_000035_image_set_created_at;
+mod m20261120_000036_image_set_workspace;
+mod m20261120_000037_image_set_image_dimensions;
+mod m20261120_000038_image_set_thumbnails;
+mod m20261122_000039_catalog_search_fts;
+mod m20261123_000040_author_user_image;
+mod m20261124_000041_media_observations;
+mod m20261128_000042_unclassified_resources;
+mod m20261128_000043_image_set_trash;
+mod m20261128_000044_path_migration_candidates;
+mod m20261128_000045_image_set_content_fingerprints;
+mod m20261128_000046_comic_user_collections;
+mod m20261129_000047_artworks;
+mod m20261130_000048_image_set_ingest;
+mod m20261130_000049_drop_image_set_submissions;
+mod m20261201_000050_image_set_image_thumbnails;
 
 pub struct Migrator;
 
@@ -66,6 +86,26 @@ impl MigratorTrait for Migrator {
             Box::new(m20261114_000028_comic_content_fingerprints::Migration),
             Box::new(m20261114_000029_single_comic_language::Migration),
             Box::new(m20261114_000030_resource_metadata::Migration),
+            Box::new(m20261116_000031_library_catalog_kind::Migration),
+            Box::new(m20261116_000032_image_set_catalog::Migration),
+            Box::new(m20261118_000033_image_set_name_lock::Migration),
+            Box::new(m20261118_000034_image_set_facets::Migration),
+            Box::new(m20261118_000035_image_set_created_at::Migration),
+            Box::new(m20261120_000036_image_set_workspace::Migration),
+            Box::new(m20261120_000037_image_set_image_dimensions::Migration),
+            Box::new(m20261120_000038_image_set_thumbnails::Migration),
+            Box::new(m20261122_000039_catalog_search_fts::Migration),
+            Box::new(m20261123_000040_author_user_image::Migration),
+            Box::new(m20261124_000041_media_observations::Migration),
+            Box::new(m20261128_000042_unclassified_resources::Migration),
+            Box::new(m20261128_000043_image_set_trash::Migration),
+            Box::new(m20261128_000044_path_migration_candidates::Migration),
+            Box::new(m20261128_000045_image_set_content_fingerprints::Migration),
+            Box::new(m20261128_000046_comic_user_collections::Migration),
+            Box::new(m20261129_000047_artworks::Migration),
+            Box::new(m20261130_000048_image_set_ingest::Migration),
+            Box::new(m20261130_000049_drop_image_set_submissions::Migration),
+            Box::new(m20261201_000050_image_set_image_thumbnails::Migration),
         ]
     }
 }

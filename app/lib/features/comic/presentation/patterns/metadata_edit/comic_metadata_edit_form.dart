@@ -141,7 +141,6 @@ class _GeneralFields extends StatelessWidget {
         OutlinedTextField(
           label: l10n.formComicTitleLabel,
           initialValue: draft.title,
-          hintText: l10n.formComicTitleHint,
           errorText: titleError,
           onChanged: onTitleChanged,
         ),
@@ -149,7 +148,6 @@ class _GeneralFields extends StatelessWidget {
         OutlinedTextField(
           label: l10n.formComicDescriptionLabel,
           initialValue: draft.description,
-          hintText: l10n.formComicDescriptionHint,
           maxLines: 4,
           onChanged: onDescriptionChanged,
         ),
@@ -178,14 +176,6 @@ class _GeneralFields extends StatelessWidget {
         ComicLanguageQuickPick(
           selected: draft.languages,
           onCanonicalToggled: _handleCanonicalToggled,
-        ),
-        SizedBox(height: M3ETheme.of(context).spacing.sm),
-        TagInputField(
-          label: l10n.metadataAdd,
-          tags: draft.languages,
-          onTagCommitted: onLanguageAdded,
-          onTagRemoved: onLanguageRemoved,
-          maxWidth: double.infinity,
         ),
         if (draft.seriesSortOrderText != null) ...<Widget>[
           SizedBox(height: gap),

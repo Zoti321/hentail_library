@@ -1,4 +1,4 @@
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 
 /// Slot-based chrome and a pane that fills the remaining height.
 class ShellContentLayout extends StatelessWidget {
@@ -16,13 +16,20 @@ class ShellContentLayout extends StatelessWidget {
   final Widget? bottomNavigation;
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: <Widget>[
-      ?titleBar,
-      ...feedback,
-      Expanded(child: pane),
-      ?bottomNavigation,
-    ],
+  Widget build(BuildContext context) => ScaffoldMessenger(
+    // The local Scaffold excludes the rail and owns bottom-navigation avoidance.
+    child: Scaffold(
+      backgroundColor: Colors.transparent,
+      resizeToAvoidBottomInset: false,
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          ?titleBar,
+          ...feedback,
+          Expanded(child: pane),
+        ],
+      ),
+      bottomNavigationBar: bottomNavigation,
+    ),
   );
 }

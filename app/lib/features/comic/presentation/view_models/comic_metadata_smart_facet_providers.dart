@@ -2,9 +2,9 @@ import 'package:hentai_library/features/comic/application/load_comic_smart_facet
 import 'package:hentai_library/features/comic/domain/smart_facet_match.dart';
 import 'package:hentai_library/features/comic/domain/repositories/comic_lookup_repository.dart';
 import 'package:hentai_library/features/comic/presentation/providers/comic_repository_providers.dart';
+import 'package:hentai_library/features/comic/presentation/view_models/comic_smart_facet_preferences_notifier.dart';
 import 'package:hentai_library/features/comic_metadata/public/providers.dart';
 import 'package:hentai_library/features/comic_metadata/public/comic_metadata_form.dart';
-import 'package:hentai_library/features/app_settings/public/providers/app_settings_providers.dart';
 import 'package:hentai_library/features/library_admin/public.dart';
 import 'package:hentai_library/shared/presentation/providers/series_reading_context_providers.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -71,7 +71,7 @@ Future<List<SmartFacetMatchCandidate>> _rankFacet({
   final useCase = LoadComicSmartFacetCandidatesUseCase(
     listing: ref.read(namedFacetFormListingProvider),
     isEnabled: () async =>
-        (await ref.watch(appSettingsProvider.future)).smartFacetMatchEnabled,
+        (await ref.watch(comicSmartFacetPreferencesProvider.future)).enabled,
     libraryRoots: () =>
         ref
             .watch(librariesStateProvider)

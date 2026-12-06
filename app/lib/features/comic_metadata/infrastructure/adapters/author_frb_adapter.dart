@@ -1,6 +1,7 @@
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 import 'package:hentai_library/infrastructure/frb/frb_call_guard.dart';
 import 'package:hentai_library/features/comic_metadata/domain/author_detail.dart';
+import 'package:hentai_library/features/comic_metadata/infrastructure/mappers/author_frb_mapper.dart';
 import 'package:hentai_library/src/rust/api/author.dart' as rust_author;
 
 /// Author FRB 薄封装（owner：`src/rust/api/author.dart`）。
@@ -36,42 +37,66 @@ class AuthorFrbAdapter {
 
   Future<rust_author.AuthorImageRefFrbDto> resolveImage({
     required int authorId,
-    required bool showR18,
   }) => guardFrb(
-    () => rust_author.resolveAuthorImageFrb(
-      authorId: _toI64(authorId),
-      showR18: showR18,
-    ),
-    fallbackMessage: '读取作者形象失败',
+    () => rust_author.resolveAuthorImageFrb(authorId: _toI64(authorId)),
+    fallbackMessage: '读取作者图片失败',
   );
 
   Future<Uint8List?> loadImage({
     required int authorId,
     required AuthorImageSlot slot,
-    required bool showR18,
   }) => guardFrb(
     () => rust_author.loadAuthorImageFrb(
       authorId: _toI64(authorId),
-      slot: switch (slot) {
-        AuthorImageSlot.avatar => rust_author.AuthorImageSlotFrb.avatar,
-        AuthorImageSlot.background => rust_author.AuthorImageSlotFrb.background,
-      },
-      showR18: showR18,
+      slot: mapAuthorImageSlotToFrb(slot),
     ),
-    fallbackMessage: '读取作者形象高清图失败',
+    fallbackMessage: '读取作者图片高清图失败',
+  );
+
+  Future<Uint8List?> loadImageThumbnail({
+    required int authorId,
+    required AuthorImageSlot slot,
+  }) => guardFrb(
+    () => rust_author.loadAuthorImageThumbnailFrb(
+      authorId: _toI64(authorId),
+      slot: mapAuthorImageSlotToFrb(slot),
+    ),
+    fallbackMessage: '读取作者图片缩略图失败',
+  );
+
+  Future<void> setImage({
+    required int authorId,
+    required AuthorImageSlot slot,
+    required Uint8List bytes,
+  }) => guardFrb(
+    () => rust_author.setAuthorImageFrb(
+      authorId: _toI64(authorId),
+      slot: mapAuthorImageSlotToFrb(slot),
+      bytes: bytes,
+    ),
+    fallbackMessage: '设置作者图片失败',
+  );
+
+  Future<void> clearImage({
+    required int authorId,
+    required AuthorImageSlot slot,
+  }) => guardFrb(
+    () => rust_author.clearAuthorImageFrb(
+      authorId: _toI64(authorId),
+      slot: mapAuthorImageSlotToFrb(slot),
+    ),
+    fallbackMessage: '清除作者图片失败',
   );
 
   Future<rust_author.AuthorLinkFrbDto> addLink({
     required int authorId,
     required rust_author.AuthorLinkPlatformFrb platform,
     required String url,
-    String? platformDisplayName,
   }) => guardFrb(
     () => rust_author.addAuthorLinkFrb(
       authorId: _toI64(authorId),
       platform: platform,
       url: url,
-      platformDisplayName: platformDisplayName,
     ),
     fallbackMessage: '添加作者链接失败',
   );
@@ -80,13 +105,11 @@ class AuthorFrbAdapter {
     required int linkId,
     required rust_author.AuthorLinkPlatformFrb platform,
     required String url,
-    String? platformDisplayName,
   }) => guardFrb(
     () => rust_author.updateAuthorLinkFrb(
       linkId: _toI64(linkId),
       platform: platform,
       url: url,
-      platformDisplayName: platformDisplayName,
     ),
     fallbackMessage: '更新作者链接失败',
   );
@@ -99,6 +122,27 @@ class AuthorFrbAdapter {
         ),
         fallbackMessage: '删除作者链接失败',
       );
+
+  Future<void> applyDetailEdit({
+    required int authorId,
+    String? newName,
+    required List<int> deleteLinkIds,
+    required List<({AuthorLinkPlatform platform, String url})> newLinks,
+  }) => guardFrb(
+    () => rust_author.applyAuthorDetailEditFrb(
+      authorId: _toI64(authorId),
+      newName: newName,
+      deleteLinkIds: Int64List.fromList(deleteLinkIds),
+      newLinks: <rust_author.AuthorLinkInputFrbDto>[
+        for (final ({AuthorLinkPlatform platform, String url}) link in newLinks)
+          rust_author.AuthorLinkInputFrbDto(
+            platform: mapAuthorLinkPlatformToFrb(link.platform),
+            url: link.url,
+          ),
+      ],
+    ),
+    fallbackMessage: '保存作者编辑失败',
+  );
 }
 
 PlatformInt64 _toI64(int value) => PlatformInt64.parse(value.toString());

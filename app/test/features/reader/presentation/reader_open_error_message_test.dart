@@ -1,6 +1,6 @@
 import 'package:hentai_library/l10n/app_localizations_en.dart';
 import 'package:hentai_library/features/reader/application/read_session_page_load_exception.dart';
-import 'package:hentai_library/features/reader/presentation/widgets/reader_open_error_message.dart';
+import 'package:hentai_library/features/reader/presentation/shell/reader_open_error_message.dart';
 import 'package:test/test.dart';
 
 void main() {

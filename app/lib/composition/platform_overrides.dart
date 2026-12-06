@@ -29,6 +29,7 @@ import 'package:hentai_library/features/app_settings/presentation/providers/inst
 import 'package:hentai_library/features/comic_metadata/infrastructure/services/tag_dictionary/dio_tag_dictionary_download_gateway.dart';
 import 'package:hentai_library/features/comic_metadata/presentation/providers/download_providers.dart';
 import 'package:hentai_library/features/library_admin/infrastructure/adapters/sync_library_frb_adapter.dart';
+import 'package:hentai_library/features/library_admin/infrastructure/adapters/library_sync_plan_frb_adapter.dart';
 import 'package:hentai_library/features/library_admin/infrastructure/adapters/metadata_refresh_frb_adapter.dart';
 import 'package:hentai_library/features/library_admin/infrastructure/adapters/comic_metadata_bulk_patch_frb_adapter.dart';
 import 'package:hentai_library/features/library_admin/infrastructure/local_library_root_access.dart';
@@ -104,6 +105,10 @@ List<Override> platformOverrides() => <Override>[
     (ref) =>
         SyncLibraryFrbAdapter(libraryRepository: ref.read(libraryRepoProvider)),
   ),
+  librarySyncPlanPortProvider.overrideWithValue(
+    const LibrarySyncPlanFrbAdapter(),
+  ),
+  syncPlanCoverPreviewProvider.overrideWithValue(previewSyncPlanCover),
   localFilesystemAccessProvider.overrideWithValue(ensureLocalFilesystemAccess),
   localLibraryRootReadableProvider.overrideWithValue(
     isLocalLibraryRootReadable,

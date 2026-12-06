@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hentai_library/features/reader/domain/auto_play_interval.dart';
-import 'package:hentai_library/features/reader/presentation/patterns/reader/reader_page_progress.dart';
+import 'package:hentai_library/features/reader/presentation/shell/chrome/reader_page_progress.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 
 import '../../../../../support/pump_app.dart';
@@ -99,6 +99,7 @@ void main() {
 
       final M3ESlider slider = tester.widget(find.byType(M3ESlider));
       expect(slider.wavy, isFalse);
+      expect(slider.divisions, 19);
     });
 
     testWidgets('uses wavy slider with interval wavelength when autoplay on', (
@@ -121,6 +122,25 @@ void main() {
       expect(slider.wavy, isTrue);
       expect(slider.wavelength, readerAutoPlaySliderWavelength(8));
       expect(slider.amplitude, 1);
+      expect(slider.divisions, 19);
+    });
+
+    testWidgets('divisions is null when totalPages <= 1', (
+      WidgetTester tester,
+    ) async {
+      await pumpApp(
+        tester,
+        home: Scaffold(
+          body: ReaderPageProgress(
+            currentPage: 1,
+            totalPages: 1,
+            onPageChanged: (_) {},
+          ),
+        ),
+      );
+
+      final M3ESlider slider = tester.widget(find.byType(M3ESlider));
+      expect(slider.divisions, isNull);
     });
   });
 }

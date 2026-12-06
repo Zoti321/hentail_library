@@ -50,6 +50,10 @@ abstract final class AppNavigation {
         return navIdHistory;
       case AppRoutes.trash:
         return navIdTrash;
+      case AppRoutes.media:
+      case AppRoutes.collections:
+        // Media / 跨库合集不在 Rail/Bar 目的地中；保持无选中。
+        return '';
       case AppRoutes.settings:
         return navIdSettings;
       default:

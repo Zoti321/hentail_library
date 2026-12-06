@@ -3,11 +3,18 @@ part of 'reader_view_model.dart';
 /// 系列边界提示与翻页命令（#307）：由 [ReaderViewModel] 以 mixin 组合。（自动播放见 reader_view_model_auto_play.dart）
 mixin _ReaderViewModelNavigation on _$ReaderViewModel {
   void _notifyPageChanged(int pageIndex) {
+    final ReaderUiState? current = state.asData?.value;
     final ReaderViewModelKey key = ref.$arg as ReaderViewModelKey;
-    if (key.incognito) {
+    final bool persist =
+        current?.capabilities.persistProgress ??
+        ReadSessionCapabilities.from(
+          key.source,
+          incognito: key.incognito,
+        ).persistProgress;
+    if (key.incognito || !persist) {
       return;
     }
-    ref.read(readSessionApplicationServiceProvider).updatePage(pageIndex);
+    ref.read(manageReadSessionUseCaseProvider).updatePage(pageIndex);
   }
 
   void _updateDataState(ReaderUiState Function(ReaderUiState) updater) {
@@ -29,7 +36,7 @@ mixin _ReaderViewModelNavigation on _$ReaderViewModel {
       case SeriesBoundaryPrompt.none:
         return next;
       case SeriesBoundaryPrompt.advance:
-        if (SpreadNavigation.isOnLastSpread(
+        if (SpreadTable.isOnLastSpread(
           mode: next.readingMode,
           totalPages: next.totalPages,
           currentPageIndex: next.currentIndex,
@@ -38,7 +45,7 @@ mixin _ReaderViewModelNavigation on _$ReaderViewModel {
         }
         return next.copyWith(seriesBoundaryPrompt: SeriesBoundaryPrompt.none);
       case SeriesBoundaryPrompt.retreat:
-        if (SpreadNavigation.isOnFirstSpread(
+        if (SpreadTable.isOnFirstSpread(
           mode: next.readingMode,
           totalPages: next.totalPages,
           currentPageIndex: next.currentIndex,
@@ -51,7 +58,7 @@ mixin _ReaderViewModelNavigation on _$ReaderViewModel {
 
   void nextPage() {
     _updateDataState((s) {
-      final int? next = SpreadNavigation.nextPrimaryPage(
+      final int? next = SpreadTable.nextPrimaryPage(
         mode: s.readingMode,
         totalPages: s.totalPages,
         currentPageIndex: s.currentIndex,
@@ -72,7 +79,7 @@ mixin _ReaderViewModelNavigation on _$ReaderViewModel {
       return null;
     }
     return _requestSeriesBoundaryPage(
-      onBoundary: SpreadNavigation.isOnLastSpread(
+      onBoundary: SpreadTable.isOnLastSpread(
         mode: current.readingMode,
         totalPages: current.totalPages,
         currentPageIndex: current.currentIndex,
@@ -86,7 +93,7 @@ mixin _ReaderViewModelNavigation on _$ReaderViewModel {
 
   void prevPage() {
     _updateDataState((s) {
-      final int? prev = SpreadNavigation.previousPrimaryPage(
+      final int? prev = SpreadTable.previousPrimaryPage(
         mode: s.readingMode,
         totalPages: s.totalPages,
         currentPageIndex: s.currentIndex,
@@ -107,7 +114,7 @@ mixin _ReaderViewModelNavigation on _$ReaderViewModel {
       return null;
     }
     return _requestSeriesBoundaryPage(
-      onBoundary: SpreadNavigation.isOnFirstSpread(
+      onBoundary: SpreadTable.isOnFirstSpread(
         mode: current.readingMode,
         totalPages: current.totalPages,
         currentPageIndex: current.currentIndex,

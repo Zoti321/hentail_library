@@ -170,8 +170,8 @@ fn push_facet_exclude_in_author_ids(
 
 /// **Needs metadata**: nothing but the title. Locks and physical fields are ignored;
 /// blank description / Language entries count as empty because the scan write
-/// path does not normalize them.
-const NEEDS_METADATA_SQL: &str = "(\
+/// path does not normalize them. Shared by catalog browse and Resource analysis.
+pub(crate) const NEEDS_METADATA_SQL: &str = "(\
      NOT EXISTS (SELECT 1 FROM comic_tags ct WHERE ct.comic_id = c.comic_id) \
      AND NOT EXISTS (SELECT 1 FROM comic_authors ca WHERE ca.comic_id = c.comic_id) \
      AND NOT EXISTS (SELECT 1 FROM comic_parodies cp WHERE cp.comic_id = c.comic_id) \
@@ -181,6 +181,21 @@ const NEEDS_METADATA_SQL: &str = "(\
      AND (m.description IS NULL OR trim(m.description) = '') \
      AND m.published_at IS NULL \
      AND m.content_rating = 'unknown')";
+
+fn push_comic_browse_query_predicate(
+    parts: &mut Vec<String>,
+    values: &mut Vec<Value>,
+    query: &str,
+    library_id: Option<&str>,
+) {
+    crate::search::push_browse_query_predicate(
+        parts,
+        values,
+        query,
+        crate::search::COMIC_BROWSE_SEARCH_TABLES,
+        library_id,
+    );
+}
 
 /// Catalog page / count WHERE (AND-combined predicates).
 pub(super) fn build_catalog_where_clause(
@@ -196,22 +211,7 @@ pub(super) fn build_catalog_where_clause(
         parts.push("m.content_rating != 'r18'".to_string());
     }
     if let Some(query) = &filter.query {
-        let pattern = format!("%{query}%");
-        parts.push(
-            "(lower(m.title) LIKE ? OR EXISTS (\
-             SELECT 1 FROM comic_authors ca \
-             INNER JOIN authors au ON au.id = ca.author_id \
-             WHERE ca.comic_id = c.comic_id AND lower(au.name) LIKE ?) OR EXISTS (\
-             SELECT 1 FROM comic_parodies cp \
-             WHERE cp.comic_id = c.comic_id AND lower(cp.parody_name) LIKE ?) OR EXISTS (\
-             SELECT 1 FROM comic_characters cc \
-             WHERE cc.comic_id = c.comic_id AND lower(cc.character_name) LIKE ?))"
-                .to_string(),
-        );
-        push_sqlite_text(values, pattern.clone());
-        push_sqlite_text(values, pattern.clone());
-        push_sqlite_text(values, pattern.clone());
-        push_sqlite_text(values, pattern);
+        push_comic_browse_query_predicate(&mut parts, values, query, filter.library_id.as_deref());
     }
     if !filter.resource_types.is_empty() {
         let ph = placeholders(filter.resource_types.len());
@@ -358,6 +358,77 @@ fn build_metadata_expression_predicate_sql(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn catalog_where_query_uses_fts_match() {
+        let mut values = Vec::new();
+        let sql = build_catalog_where_clause(
+            &ComicFilterDto {
+                query: Some("naruto".to_string()),
+                ..Default::default()
+            },
+            &mut values,
+        );
+        assert!(sql.contains("comic_search_fts MATCH ?"));
+        assert!(sql.contains("comic_search_doc"));
+        assert!(!sql.to_lowercase().contains(" like "));
+        assert_eq!(values.len(), 1);
+        match &values[0] {
+            Value::String(Some(s)) => assert_eq!(s.as_str(), "\"naruto\""),
+            other => panic!("expected MATCH binding, got {other:?}"),
+        }
+    }
+
+    #[test]
+    fn catalog_where_query_with_library_scopes_search_doc() {
+        let mut values = Vec::new();
+        let sql = build_catalog_where_clause(
+            &ComicFilterDto {
+                library_id: Some("lib-a".to_string()),
+                query: Some("naruto".to_string()),
+                ..Default::default()
+            },
+            &mut values,
+        );
+        assert!(sql.contains("c.library_id = ?"));
+        assert!(sql.contains("d.library_id = ?"), "sql={sql}");
+        // outer library + MATCH + doc library
+        assert_eq!(values.len(), 3);
+    }
+
+    #[test]
+    fn catalog_where_delimiter_only_query_fail_closes() {
+        let mut values = Vec::new();
+        let sql = build_catalog_where_clause(
+            &ComicFilterDto {
+                query: Some("++,".to_string()),
+                ..Default::default()
+            },
+            &mut values,
+        );
+        assert!(sql.contains("1=0"), "sql={sql}");
+        assert!(!sql.contains("comic_search_fts MATCH"));
+        assert!(values.is_empty());
+    }
+
+    #[test]
+    fn catalog_where_short_cjk_tag_uses_instr_not_fts() {
+        let mut values = Vec::new();
+        let sql = build_catalog_where_clause(
+            &ComicFilterDto {
+                query: Some("群交".to_string()),
+                ..Default::default()
+            },
+            &mut values,
+        );
+        assert!(sql.contains("instr(lower("), "sql={sql}");
+        assert!(!sql.contains("comic_search_fts MATCH"), "sql={sql}");
+        assert_eq!(values.len(), 1);
+        match &values[0] {
+            Value::String(Some(s)) => assert_eq!(s.as_str(), "群交"),
+            other => panic!("expected substring binding, got {other:?}"),
+        }
+    }
 
     #[test]
     fn catalog_where_tags_all_any_exclude() {

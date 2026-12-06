@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:hentai_library/l10n/app_localizations.dart';
 import 'package:hentai_library/shared/ui/l10n/app_localizations_x.dart';
 import 'package:hentai_library/features/library_admin/domain/sync_library_types.dart';
-import 'package:material_3_expressive/material_3_expressive.dart';
+import 'package:hentai_library/design-system/design_system.dart';
 import 'package:hentai_library/features/library_admin/presentation/l10n/library_admin_l10n.dart';
 
 /// Finished silent Library sync outcome for shell-global snackbar copy.
@@ -12,6 +12,7 @@ typedef LibraryScanCompletion = ({
   ScanMode scanMode,
   SyncLibraryProgress? progress,
   bool fromStartup,
+  bool imageSetCatalog,
 });
 
 enum _LibraryScanToastKind { cancelled, error, warning, success }
@@ -47,6 +48,9 @@ String libraryScanCompletionMessage(
   AppLocalizations l10n,
   LibraryScanCompletion completion,
 ) {
+  if (completion.imageSetCatalog) {
+    return _imageSetScanCompletionMessage(l10n, completion);
+  }
   return switch (_kindFor(completion)) {
     _LibraryScanToastKind.cancelled => l10n.libraryScanCancelledToast,
     _LibraryScanToastKind.error => completion.error!,
@@ -59,12 +63,31 @@ String libraryScanCompletionMessage(
   };
 }
 
+String _imageSetScanCompletionMessage(
+  AppLocalizations l10n,
+  LibraryScanCompletion completion,
+) {
+  return switch (_kindFor(completion)) {
+    _LibraryScanToastKind.cancelled => l10n.imageSetLibrarySyncCancelled,
+    _LibraryScanToastKind.error => l10n.imageSetLibrarySyncFailed(
+      completion.error!,
+    ),
+    _LibraryScanToastKind.warning => l10n.imageSetLibrarySyncWarning(
+      completion.progress!.errorMessage!,
+    ),
+    _LibraryScanToastKind.success => l10n.imageSetLibrarySyncSuccess(
+      completion.progress?.addedCount ?? 0,
+      completion.progress?.removedCount ?? 0,
+    ),
+  };
+}
+
 void showLibraryScanCompletionToast(
   BuildContext context,
   LibraryScanCompletion completion,
 ) {
   final String message = libraryScanCompletionMessage(context.l10n, completion);
-  M3ESnackbar.show(
+  showAppSnackbar(
     context,
     message: message,
     duration: const Duration(milliseconds: 4000),

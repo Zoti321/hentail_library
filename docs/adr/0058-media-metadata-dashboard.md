@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted. Supersedes the Media page inspection/filtering scope in ADR-0057; Resource metadata embedding policies remain unchanged.
+Accepted for historical Media metadata-dashboard scope. **Media page composition superseded by ADR-0070** (overview assembly + Resource status and storage analysis module). Resource metadata embedding policies remain ADR-0057.
 
 ## Context
 
@@ -19,5 +19,6 @@ Use the existing application page scaffold, theme and Settings components with M
 ## References
 
 - ADR-0053, ADR-0057.
+- ADR-0070 (current Media page composition and Resource status and storage analysis).
 - [Material cards](https://m3.material.io/components/cards/overview), [expressive lists](https://m3.material.io/components/lists/overview).
 - [Google Reply adaptive design sample](https://github.com/android/compose-samples/tree/main/Reply).

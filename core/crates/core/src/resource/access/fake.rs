@@ -1,4 +1,4 @@
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::io::Cursor;
 
 use crate::error::HentaiError;
@@ -14,14 +14,16 @@ enum FakeNode {
     File { bytes: Vec<u8>, modified_ms: i64 },
 }
 
-/// In-memory [ResourceAccess] for sync / open-stream tests without a real FS or WebDAV.
+/// In-memory [`ResourceAccess`] for sync / open-stream tests without a real FS or `WebDAV`.
 #[derive(Debug, Default, Clone)]
 pub struct FakeResourceAccess {
     nodes: BTreeMap<String, FakeNode>,
     unreachable_message: Option<String>,
+    denied_locations: BTreeSet<String>,
 }
 
 impl FakeResourceAccess {
+    #[must_use]
     pub fn new() -> Self {
         Self::default()
     }
@@ -33,6 +35,12 @@ impl FakeResourceAccess {
 
     pub fn clear_unreachable(&mut self) {
         self.unreachable_message = None;
+    }
+
+    /// Mark [location] as permission-denied for stat/list/open.
+    pub fn deny_location(&mut self, location: impl Into<String>) {
+        let location = normalize_fake_location(&location.into());
+        self.denied_locations.insert(location);
     }
 
     fn ensure_reachable(&self) -> Result<(), HentaiError> {
@@ -54,14 +62,26 @@ impl FakeResourceAccess {
         Ok(())
     }
 
+    fn ensure_allowed(&self, location: &str) -> Result<(), HentaiError> {
+        let location = normalize_fake_location(location);
+        if self.denied_locations.contains(&location) {
+            return Err(HentaiError::permission_denied(format!(
+                "permission denied: {location}"
+            )));
+        }
+        Ok(())
+    }
+
     pub fn insert_dir(&mut self, location: impl Into<String>) {
-        let location = normalize_fake_location(location.into());
+        let raw = location.into();
+        let location = normalize_fake_location(&raw);
         self.ensure_ancestors(&location);
         self.nodes.insert(location, FakeNode::Dir);
     }
 
     pub fn insert_file(&mut self, location: impl Into<String>, bytes: impl Into<Vec<u8>>) {
-        let location = normalize_fake_location(location.into());
+        let raw = location.into();
+        let location = normalize_fake_location(&raw);
         self.ensure_ancestors(&location);
         self.nodes.insert(
             location,
@@ -73,7 +93,7 @@ impl FakeResourceAccess {
     }
 
     pub fn set_modified_ms(&mut self, location: &str, modified_ms: i64) {
-        let location = normalize_fake_location(location.to_string());
+        let location = normalize_fake_location(location);
         if let Some(FakeNode::File {
             modified_ms: slot, ..
         }) = self.nodes.get_mut(&location)
@@ -83,6 +103,18 @@ impl FakeResourceAccess {
     }
 
     fn ensure_ancestors(&mut self, location: &str) {
+        if let Some((scheme, rest)) = location.split_once("://") {
+            let mut acc = format!("{scheme}://");
+            let parts: Vec<&str> = rest.split('/').collect();
+            for (index, part) in parts[..parts.len().saturating_sub(1)].iter().enumerate() {
+                if index > 0 {
+                    acc.push('/');
+                }
+                acc.push_str(part);
+                self.nodes.entry(acc.clone()).or_insert(FakeNode::Dir);
+            }
+            return;
+        }
         let parts: Vec<&str> = location.split('/').filter(|p| !p.is_empty()).collect();
         if parts.len() <= 1 {
             return;
@@ -106,7 +138,8 @@ impl FakeResourceAccess {
 impl ResourceAccess for FakeResourceAccess {
     fn list(&self, location: &str) -> Result<Vec<ResourceEntry>, HentaiError> {
         self.ensure_reachable()?;
-        let location = normalize_fake_location(location.to_string());
+        self.ensure_allowed(location)?;
+        let location = normalize_fake_location(location);
         match self.nodes.get(&location) {
             Some(FakeNode::Dir) => {}
             Some(FakeNode::File { .. }) => {
@@ -121,7 +154,7 @@ impl ResourceAccess for FakeResourceAccess {
             }
         }
         let prefix = if location.ends_with('/') {
-            location.clone()
+            location
         } else {
             format!("{location}/")
         };
@@ -150,7 +183,8 @@ impl ResourceAccess for FakeResourceAccess {
 
     fn stat(&self, location: &str) -> Result<Option<ResourceStat>, HentaiError> {
         self.ensure_reachable()?;
-        let location = normalize_fake_location(location.to_string());
+        self.ensure_allowed(location)?;
+        let location = normalize_fake_location(location);
         Ok(match self.nodes.get(&location) {
             Some(FakeNode::Dir) => Some(ResourceStat {
                 kind: ResourceKind::Dir,
@@ -159,7 +193,7 @@ impl ResourceAccess for FakeResourceAccess {
             }),
             Some(FakeNode::File { bytes, modified_ms }) => Some(ResourceStat {
                 kind: ResourceKind::File,
-                size: bytes.len() as u64,
+                size: crate::util::usize_to_u64(bytes.len()),
                 modified_ms: *modified_ms,
             }),
             None => None,
@@ -168,7 +202,8 @@ impl ResourceAccess for FakeResourceAccess {
 
     fn open_stream(&self, location: &str) -> Result<ResourceStream, HentaiError> {
         self.ensure_reachable()?;
-        let location = normalize_fake_location(location.to_string());
+        self.ensure_allowed(location)?;
+        let location = normalize_fake_location(location);
         match self.nodes.get(&location) {
             Some(FakeNode::File { bytes, .. }) => Ok(Box::new(Cursor::new(bytes.clone()))),
             Some(FakeNode::Dir) => Err(HentaiError::validation(format!(
@@ -181,7 +216,7 @@ impl ResourceAccess for FakeResourceAccess {
     }
 }
 
-fn normalize_fake_location(raw: String) -> String {
+fn normalize_fake_location(raw: &str) -> String {
     let mut s = raw.replace('\\', "/");
     while s.ends_with('/') && s.len() > 1 {
         s.pop();

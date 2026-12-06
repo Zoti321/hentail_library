@@ -12,12 +12,14 @@ pub enum HentaiErrorCode {
     ReaderSessionNotOpen,
     /// Remote library transport / DNS / connect failure.
     RemoteUnreachable,
-    /// WebDAV Basic auth rejected.
+    /// `WebDAV` Basic auth rejected.
     RemoteAuthFailed,
     /// TLS / certificate problems talking to Remote library.
     RemoteTlsFailed,
     /// Resource access or reader open exceeded its deadline.
     TimedOut,
+    /// Local filesystem permission denied for a Resource path.
+    PermissionDenied,
     /// Comic is in trash and cannot be opened for reading.
     ComicTrashed,
 }
@@ -127,6 +129,14 @@ impl HentaiError {
         }
     }
 
+    pub fn permission_denied(message: impl Into<String>) -> Self {
+        Self {
+            code: HentaiErrorCode::PermissionDenied,
+            message: message.into(),
+            context: None,
+        }
+    }
+
     pub fn comic_trashed(comic_id: impl Into<String>) -> Self {
         Self {
             code: HentaiErrorCode::ComicTrashed,
@@ -135,6 +145,7 @@ impl HentaiError {
         }
     }
 
+    #[must_use]
     pub fn is_remote_access_failure(&self) -> bool {
         matches!(
             self.code,

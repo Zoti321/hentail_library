@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:hentai_library/features/comic/presentation/draft/bulk_metadata_edit_session.dart';
+import 'package:hentai_library/features/comic/domain/bulk_metadata_edit_session.dart';
 import 'package:hentai_library/features/library_admin/public.dart';
 import 'package:hentai_library/features/comic/presentation/providers/comic_detail_providers.dart';
 import 'package:hentai_library/features/comic/domain/comic.dart';
@@ -39,9 +39,9 @@ class BulkMetadataEditSessionNotifier
     extends _$BulkMetadataEditSessionNotifier {
   final BulkMetadataEditSession _session = BulkMetadataEditSession();
 
-  /// 当前草稿（仅 Notifier / 同 feature 命令路径读取）。
   // The edit session mutates only through commands; revision state triggers consumers.
   // ignore: riverpod_lint/avoid_public_notifier_properties
+  /// 当前草稿（仅 Notifier / 同 feature 命令路径读取）。
   BulkMetadataEditSession get session => _session;
 
   // The edit session mutates only through commands; revision state triggers consumers.
@@ -83,6 +83,9 @@ class BulkMetadataEditSessionNotifier
       showValidationErrors: true,
       revision: state.revision + 1,
     );
-    return _session.buildPatch();
+    return switch (_session.validate()) {
+      BulkMetadataEditReady(:final patch) => patch,
+      BulkMetadataEditInvalid() || BulkMetadataEditEmpty() => null,
+    };
   }
 }

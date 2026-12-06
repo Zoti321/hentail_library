@@ -5,13 +5,11 @@ import 'package:hentai_library/l10n/app_localizations.dart';
 import 'package:hentai_library/features/app_settings/presentation/view_models/settings_notifier.dart';
 import 'package:hentai_library/features/app_settings/presentation/views/settings_page/settings_page.dart';
 import 'package:hentai_library/features/app_settings/domain/app_setting.dart';
-import 'package:hentai_library/shared/domain/models/enums.dart';
 import 'package:hentai_library/design-system/design_system.dart';
 
 import '../../../../../support/pump_localized_app.dart';
 
 import 'package:hentai_library/features/app_settings/public/ui/l10n/app_settings_l10n.dart';
-import 'package:hentai_library/shared/ui/l10n/library_display_target_l10n.dart';
 
 class _RecordingSettingsNotifier extends SettingsNotifier {
   _RecordingSettingsNotifier({AppSetting? initial})
@@ -22,9 +20,6 @@ class _RecordingSettingsNotifier extends SettingsNotifier {
   final List<AppColorSchemePreference> colorSchemeCalls =
       <AppColorSchemePreference>[];
   final List<bool> dynamicColorCalls = <bool>[];
-  final List<bool> healthyCalls = <bool>[];
-  final List<LibraryDisplayTarget> defaultLibraryDisplayTargetCalls =
-      <LibraryDisplayTarget>[];
 
   @override
   Future<AppSetting> build() async => _initial;
@@ -43,18 +38,6 @@ class _RecordingSettingsNotifier extends SettingsNotifier {
   Future<void> setUseDynamicColor(bool value) async {
     dynamicColorCalls.add(value);
     state = AsyncData<AppSetting>(_initial.copyWith(useDynamicColor: value));
-  }
-
-  @override
-  Future<void> setHealthyMode(bool value) async {
-    healthyCalls.add(value);
-  }
-
-  @override
-  Future<void> setDefaultLibraryDisplayTarget(
-    LibraryDisplayTarget value,
-  ) async {
-    defaultLibraryDisplayTargetCalls.add(value);
   }
 }
 
@@ -118,10 +101,17 @@ void main() {
       await tester.pumpAndSettle();
       expect(notifier.colorSchemeCalls, isEmpty);
       expect(find.byType(GridView), findsOneWidget);
-      expect(find.byType(Card), findsWidgets);
+      expect(find.byType(ColorSchemePaletteOption), findsWidgets);
       expect(find.byIcon(Icons.check_rounded), findsOneWidget);
 
-      await tester.tap(find.text(l10n.colorSchemePreferenceTeal));
+      final palette = find.byWidgetPredicate(
+        (widget) =>
+            widget is ColorSchemePaletteOption &&
+            widget.label == l10n.colorSchemePreferenceTeal,
+      );
+      await tester.tapAt(
+        tester.getRect(palette).topCenter + const Offset(0, 20),
+      );
       await tester.pumpAndSettle();
 
       expect(notifier.colorSchemeCalls, <AppColorSchemePreference>[
@@ -170,24 +160,10 @@ void main() {
     expect(colorTile.enabled, isFalse);
   });
 
-  testWidgets('toggling healthy mode persists through SettingsNotifier', (
-    WidgetTester tester,
-  ) async {
-    final _RecordingSettingsNotifier notifier = await _pumpPage(tester);
-    final AppLocalizations l10n = lookupAppLocalizations(const Locale('zh'));
-
-    await tester.tap(find.text(l10n.settingsGroupLibraryBrowse));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text(l10n.settingsHealthyModeLabel));
-    await tester.pumpAndSettle();
-
-    expect(notifier.healthyCalls, <bool>[true]);
-  });
-
   testWidgets(
-    'appearance hosts font and language; interface hosts Default library display target',
+    'appearance hosts font and language; libraryBrowse owner tiles need composition',
     (WidgetTester tester) async {
-      final _RecordingSettingsNotifier notifier = await _pumpPage(tester);
+      await _pumpPage(tester);
       final AppLocalizations l10n = lookupAppLocalizations(const Locale('zh'));
 
       expect(find.text(l10n.settingsFontLabel), findsOneWidget);
@@ -201,27 +177,23 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text(l10n.settingsFontLabel), findsNothing);
+      // Without sectionsBuilder, Default library display target is owner-provided
+      // (ADR-0081) and absent from bare SettingsPage.
       expect(
         find.text(l10n.settingsDefaultLibraryDisplayTargetLabel),
-        findsOneWidget,
+        findsNothing,
       );
 
-      await tester.tap(
-        find.text(l10n.settingsDefaultLibraryDisplayTargetLabel),
-      );
+      await tester.tap(find.text(l10n.settingsGroupLibraryBrowse));
       await tester.pumpAndSettle();
-      await tester.tap(
-        find
-            .text(
-              l10n.libraryDisplayTargetTabLabel(LibraryDisplayTarget.series),
-            )
-            .last,
+      // ADR-0082 owner tiles (Healthy mode / Smart facet / probe hints) require
+      // bootstrap sectionsBuilder; bare SettingsPage stays empty.
+      expect(find.text(l10n.settingsHealthyModeLabel), findsNothing);
+      expect(find.text(l10n.smartFacetMatchToggleLabel), findsNothing);
+      expect(
+        find.text(l10n.settingsLibraryResourceProbeHintsLabel),
+        findsNothing,
       );
-      await tester.pumpAndSettle();
-
-      expect(notifier.defaultLibraryDisplayTargetCalls, <LibraryDisplayTarget>[
-        LibraryDisplayTarget.series,
-      ]);
     },
   );
 }

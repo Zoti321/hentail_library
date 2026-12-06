@@ -1,10 +1,12 @@
 import 'dart:async';
+import 'dart:typed_data';
 
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:hentai_library/shared/ui/l10n/app_localizations_x.dart';
 import 'package:hentai_library/features/library_browse/presentation/author/view_models/author_detail_notifier.dart';
+import 'package:hentai_library/features/library_browse/presentation/author/patterns/author_detail/author_detail_page_metrics.dart';
 import 'package:hentai_library/features/library_browse/presentation/author/views/author_detail/author_detail_links.dart';
 import 'package:hentai_library/features/library_browse/presentation/author/views/author_detail/author_image_view.dart';
 import 'package:hentai_library/features/comic_metadata/public/comic_metadata_entities.dart';
@@ -14,101 +16,296 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
-const double _bannerHeight = 152;
 const double _avatarSize = 96;
-const double _avatarRingWidth = 4;
+const double _avatarRingWidth = 8;
 
-/// 横幅从竖版封面裁横条时偏上保留（人物面部多在上半部）。
+/// 横幅裁切偏上（人物面部多在上半部）。
 const Alignment _bannerAlignment = Alignment(0, -0.4);
 
-/// 作者详情头部：tonal 英雄卡（横幅 + 重叠头像、名称与链接）。
-class AuthorDetailHeader extends StatelessWidget {
-  const AuthorDetailHeader({super.key, required this.detail});
+const List<String> _kAuthorImageExtensions = <String>[
+  'jpg',
+  'jpeg',
+  'png',
+  'webp',
+];
+
+enum _AuthorImageSlotPhase { idle, openingPicker, uploading }
+
+/// 作者详情头部：全宽横幅 + 左对齐重叠头像、名称与链接；slot 点按上传、长按清除。
+class AuthorDetailHeader extends ConsumerWidget {
+  const AuthorDetailHeader({
+    super.key,
+    required this.detail,
+    required this.contentMaxWidth,
+    required this.horizontalInset,
+    this.bannerTopInset = 0,
+  });
 
   final AuthorDetail detail;
+  final double contentMaxWidth;
+  final double horizontalInset;
+  final double bannerTopInset;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final M3EThemeData theme = M3ETheme.of(context);
+    final M3EColorScheme cs = theme.colorScheme;
+    final Color canvas = labBrowseCanvasColor(cs);
+    final AuthorImageRef image = detail.image;
+    final double avatarOverlap = _avatarSize / 2;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        if (bannerTopInset > 0) SizedBox(height: bannerTopInset),
+        LayoutBuilder(
+          builder: (BuildContext context, BoxConstraints constraints) {
+            final WindowSizeClass sizeClass = PageLayoutSpec.of(context)
+                .sizeClass;
+            final double bannerHeight = authorDetailBannerHeight(
+              width: constraints.maxWidth,
+              sizeClass: sizeClass,
+            );
+            return Stack(
+              clipBehavior: Clip.none,
+              children: <Widget>[
+                SizedBox(
+                  height: bannerHeight,
+                  width: double.infinity,
+                  child: _AuthorImageSlot(
+                    authorId: detail.id,
+                    slot: AuthorImageSlot.background,
+                    hasImage: image.hasUserImage(AuthorImageSlot.background),
+                    alignment: _bannerAlignment,
+                    empty: ColoredBox(color: cs.surfaceContainerHighest),
+                  ),
+                ),
+                Positioned(
+                  left: horizontalInset,
+                  bottom: -avatarOverlap,
+                  child: _AuthorAvatarRing(
+                    ringColor: canvas,
+                    child: SizedBox(
+                      width: _avatarSize,
+                      height: _avatarSize,
+                      child: _AuthorImageSlot(
+                        authorId: detail.id,
+                        slot: AuthorImageSlot.avatar,
+                        hasImage: image.hasUserImage(AuthorImageSlot.avatar),
+                        clipOval: true,
+                        empty: ColoredBox(
+                          color: cs.surfaceContainerHighest,
+                          child: Icon(
+                            Symbols.person,
+                            size: 40,
+                            color: cs.onSurfaceVariant,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
+        SizedBox(height: avatarOverlap + theme.spacing.md),
+        Padding(
+          padding: EdgeInsets.fromLTRB(
+            horizontalInset,
+            0,
+            horizontalInset,
+            theme.spacing.xl,
+          ),
+          child: Align(
+            alignment: Alignment.topLeft,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: contentMaxWidth),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  _AuthorIdentityBlock(detail: detail),
+                  SizedBox(height: theme.spacing.md),
+                  AuthorDetailLinks(detail: detail),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _AuthorImageSlot extends ConsumerStatefulWidget {
+  const _AuthorImageSlot({
+    required this.authorId,
+    required this.slot,
+    required this.hasImage,
+    required this.empty,
+    this.alignment = Alignment.center,
+    this.clipOval = false,
+  });
+
+  final int authorId;
+  final AuthorImageSlot slot;
+  final bool hasImage;
+  final Widget empty;
+  final AlignmentGeometry alignment;
+  final bool clipOval;
+
+  @override
+  ConsumerState<_AuthorImageSlot> createState() => _AuthorImageSlotState();
+}
+
+class _AuthorImageSlotState extends ConsumerState<_AuthorImageSlot> {
+  _AuthorImageSlotPhase _phase = _AuthorImageSlotPhase.idle;
 
   @override
   Widget build(BuildContext context) {
-    final M3EThemeData theme = M3ETheme.of(context);
-    final M3EColorScheme cs = theme.colorScheme;
-    final AuthorImageRef image = detail.image;
-    final String? backgroundComicId =
-        image.backgroundComicId ?? image.avatarComicId;
-    final double avatarOverlap = _avatarSize / 2;
+    final M3EColorScheme cs = M3ETheme.of(context).colorScheme;
+    final ShapeBorder? customBorder = widget.clipOval
+        ? const CircleBorder()
+        : null;
+    final String? statusLabel = switch (_phase) {
+      _AuthorImageSlotPhase.idle => null,
+      _AuthorImageSlotPhase.openingPicker =>
+        context.l10n.authorDetailOpeningFilePicker,
+      _AuthorImageSlotPhase.uploading =>
+        context.l10n.authorDetailUploadingImage,
+    };
 
-    return TonalSurface(
-      padding: EdgeInsets.zero,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          Stack(
-            clipBehavior: Clip.none,
-            children: <Widget>[
-              SizedBox(
-                height: _bannerHeight,
-                width: double.infinity,
-                child: image.showsAuthorImageView(AuthorImageSlot.background)
-                    ? AuthorImageView(
-                        authorId: detail.id,
-                        slot: AuthorImageSlot.background,
-                        comicId: backgroundComicId,
-                        platformImageUrl: image.platformImageUrlFor(
-                          AuthorImageSlot.background,
-                        ),
-                        alignment: _bannerAlignment,
-                      )
-                    : ColoredBox(color: cs.surfaceContainerHighest),
-              ),
-              Positioned(
-                left: theme.spacing.xl,
-                bottom: -avatarOverlap,
-                child: _AuthorAvatarRing(
-                  ringColor: cs.surfaceContainerLow,
-                  child: SizedBox(
-                    width: _avatarSize,
-                    height: _avatarSize,
-                    child: image.showsAuthorImageView(AuthorImageSlot.avatar)
-                        ? AuthorImageView(
-                            authorId: detail.id,
-                            slot: AuthorImageSlot.avatar,
-                            comicId: image.avatarComicId,
-                            platformImageUrl: image.platformImageUrlFor(
-                              AuthorImageSlot.avatar,
-                            ),
-                          )
-                        : ColoredBox(
-                            color: cs.surfaceContainerHighest,
-                            child: Icon(
-                              Symbols.person,
-                              size: 40,
-                              color: cs.onSurfaceVariant,
-                            ),
-                          ),
-                  ),
+    Widget content = Stack(
+      fit: StackFit.expand,
+      children: <Widget>[
+        widget.empty,
+        if (widget.hasImage)
+          AuthorImageView(
+            authorId: widget.authorId,
+            slot: widget.slot,
+            alignment: widget.alignment,
+          ),
+        if (statusLabel != null)
+          ColoredBox(
+            color: cs.scrim.withValues(alpha: 0.45),
+            child: Center(
+              child: Semantics(
+                liveRegion: true,
+                label: statusLabel,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    SizedBox(
+                      width: 28,
+                      height: 28,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2.5,
+                        color: cs.onInverseSurface,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      child: Text(
+                        statusLabel,
+                        textAlign: TextAlign.center,
+                        style: M3ETheme.of(context).typeScale.labelMedium
+                            .copyWith(color: cs.onInverseSurface),
+                      ),
+                    ),
+                  ],
                 ),
               ),
-            ],
-          ),
-          SizedBox(height: avatarOverlap + theme.spacing.md),
-          Padding(
-            padding: EdgeInsets.fromLTRB(
-              theme.spacing.xl,
-              0,
-              theme.spacing.xl,
-              theme.spacing.xl,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: <Widget>[
-                _AuthorNameRow(detail: detail),
-                SizedBox(height: theme.spacing.sm),
-                AuthorDetailLinks(detail: detail),
-              ],
             ),
           ),
-        ],
+      ],
+    );
+
+    if (widget.clipOval) {
+      content = ClipOval(child: content);
+    }
+
+    return Material(
+      type: MaterialType.transparency,
+      child: InkWell(
+        onTap: _phase == _AuthorImageSlotPhase.idle
+            ? () => unawaited(_pickAndSet())
+            : null,
+        onLongPress: widget.hasImage && _phase == _AuthorImageSlotPhase.idle
+            ? () => unawaited(_clear())
+            : null,
+        customBorder: customBorder,
+        overlayColor: m3eStateLayerOverlay(cs.onSurface),
+        child: content,
       ),
     );
+  }
+
+  Future<void> _pickAndSet() async {
+    setState(() => _phase = _AuthorImageSlotPhase.openingPicker);
+    await SchedulerBinding.instance.endOfFrame;
+    if (!mounted) {
+      return;
+    }
+
+    FilePickerResult? picked;
+    try {
+      picked = await FilePicker.pickFiles(
+        type: FileType.custom,
+        allowedExtensions: _kAuthorImageExtensions,
+        withData: true,
+      );
+    } catch (error) {
+      if (!mounted) {
+        return;
+      }
+      setState(() => _phase = _AuthorImageSlotPhase.idle);
+      showErrorSnackbar(context, error);
+      return;
+    }
+
+    if (!mounted) {
+      return;
+    }
+    if (picked == null || picked.files.isEmpty) {
+      setState(() => _phase = _AuthorImageSlotPhase.idle);
+      return;
+    }
+
+    final PlatformFile file = picked.files.single;
+    final Uint8List? bytes = file.bytes;
+    if (bytes == null || bytes.isEmpty) {
+      setState(() => _phase = _AuthorImageSlotPhase.idle);
+      showErrorSnackbar(context, context.l10n.authorDetailImageReadFailed);
+      return;
+    }
+
+    setState(() => _phase = _AuthorImageSlotPhase.uploading);
+    try {
+      await ref
+          .read(authorDetailCommandsProvider)
+          .setImage(authorId: widget.authorId, slot: widget.slot, bytes: bytes);
+    } catch (error) {
+      if (mounted) {
+        showErrorSnackbar(context, error);
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _phase = _AuthorImageSlotPhase.idle);
+      }
+    }
+  }
+
+  Future<void> _clear() async {
+    try {
+      await ref
+          .read(authorDetailCommandsProvider)
+          .clearImage(authorId: widget.authorId, slot: widget.slot);
+    } catch (error) {
+      if (mounted) {
+        showErrorSnackbar(context, error);
+      }
+    }
   }
 }
 
@@ -130,140 +327,46 @@ class _AuthorAvatarRing extends StatelessWidget {
   }
 }
 
-/// 作者名 + 铅笔按钮；点击后原位变为输入框（Enter / 失焦提交，Esc 取消）。
-class _AuthorNameRow extends HookConsumerWidget {
-  const _AuthorNameRow({required this.detail});
+/// 显示名 + Verified badge；无 Author alias。编辑入口在页头。
+class _AuthorIdentityBlock extends StatelessWidget {
+  const _AuthorIdentityBlock({required this.detail});
 
   final AuthorDetail detail;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final l10n = context.l10n;
     final M3EThemeData theme = M3ETheme.of(context);
     final M3EColorScheme cs = theme.colorScheme;
-    final M3ETypeScale type = theme.typeScale;
-    final ValueNotifier<bool> editing = useState(false);
-    final ObjectRef<bool> busy = useRef(false);
-    final TextEditingController controller = useTextEditingController();
-    final FocusNode focusNode = useFocusNode();
-    final TextStyle nameStyle = type.headlineSmall.copyWith(
+    final TextStyle nameStyle = theme.typeScale.headlineSmall.copyWith(
       fontWeight: FontWeight.w700,
       color: cs.onSurface,
     );
 
-    Future<void> submit() async {
-      if (!editing.value || busy.value) {
-        return;
-      }
-      final String value = controller.text.trim();
-      if (value.isEmpty || value == detail.name) {
-        editing.value = false;
-        return;
-      }
-      busy.value = true;
-      try {
-        await ref
-            .read(authorDetailCommandsProvider)
-            .rename(authorId: detail.id, newName: value);
-        if (context.mounted) {
-          editing.value = false;
-        }
-      } catch (error) {
-        if (context.mounted) {
-          showErrorSnackbar(context, error);
-          editing.value = false;
-        }
-      } finally {
-        busy.value = false;
-      }
-    }
-
-    useEffect(() {
-      void onFocusChange() {
-        if (!focusNode.hasFocus) {
-          unawaited(submit());
-        }
-      }
-
-      focusNode.addListener(onFocusChange);
-      return () => focusNode.removeListener(onFocusChange);
-    }, <Object?>[focusNode, detail.name]);
-
-    if (editing.value) {
-      return CallbackShortcuts(
-        bindings: <ShortcutActivator, VoidCallback>{
-          const SingleActivator(LogicalKeyboardKey.escape): () =>
-              editing.value = false,
-        },
-        child: TextField(
-          controller: controller,
-          focusNode: focusNode,
-          autofocus: true,
-          style: nameStyle,
-          decoration: InputDecoration(
-            isDense: true,
-            hintText: l10n.metadataRenameAuthorHint,
-          ),
-          onSubmitted: (_) => submit(),
-        ),
-      );
-    }
-
-    final List<String> aliases = authorAliases(
-      authorName: detail.name,
-      links: detail.links,
-    );
     return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: <Widget>[
         if (detail.verified) ...<Widget>[
           Tooltip(
             message: l10n.authorDetailVerified,
-            child: Icon(Symbols.verified, size: 22, color: cs.primary),
+            child: Icon(
+              Symbols.verified,
+              size: 22,
+              color: cs.primary,
+              semanticLabel: l10n.authorDetailVerified,
+            ),
           ),
           SizedBox(width: theme.spacing.xs),
         ],
         Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Text(
-                detail.name,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: nameStyle,
-              ),
-              if (aliases.isNotEmpty)
-                Text(
-                  l10n.authorDetailAliases(aliases.join(', ')),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: type.bodySmall.copyWith(color: cs.onSurfaceVariant),
-                ),
-            ],
+          child: Text(
+            detail.name,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: nameStyle,
           ),
-        ),
-        M3EIconButton(
-          icon: Icon(Symbols.edit, size: 18, color: cs.onSurfaceVariant),
-          variant: M3EIconButtonVariant.standard,
-          size: M3EIconButtonSize.sm,
-          tooltip: l10n.authorDetailRename,
-          semanticLabel: l10n.authorDetailRename,
-          onPressed: () => _startEditing(controller, editing),
         ),
       ],
     );
-  }
-
-  void _startEditing(
-    TextEditingController controller,
-    ValueNotifier<bool> editing,
-  ) {
-    controller.text = detail.name;
-    controller.selection = TextSelection(
-      baseOffset: 0,
-      extentOffset: detail.name.length,
-    );
-    editing.value = true;
   }
 }

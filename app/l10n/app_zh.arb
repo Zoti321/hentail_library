@@ -3,6 +3,169 @@
   "libraryTitle": "漫画库",
   "sidebarAddLibraryTooltip": "新建漫画库",
   "sidebarAddLocalLibrary": "添加本地库",
+  "sidebarAddImageSetLibrary": "添加图集库",
+  "dialogCreateImageSetLibraryTitle": "添加图集库",
+  "libraryImageSetAddedToast": "已添加图集库",
+  "imageSetLibraryKindLabel": "图集库",
+  "imageSetLibrarySync": "同步图集",
+  "imageSetLibrarySyncing": "正在同步图集…",
+  "imageSetLibrarySyncSuccess": "同步完成：新增 {added}，移除 {removed}",
+  "@imageSetLibrarySyncSuccess": {
+    "placeholders": {
+      "added": {
+        "type": "int"
+      },
+      "removed": {
+        "type": "int"
+      }
+    }
+  },
+  "imageSetLibrarySyncWarning": "同步完成，但有内容需要关注：{message}",
+  "@imageSetLibrarySyncWarning": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "imageSetLibrarySyncFailed": "图集同步失败：{message}",
+  "@imageSetLibrarySyncFailed": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "imageSetLibrarySyncCancelled": "已取消图集同步",
+  "imageSetListEmpty": "暂无图集。同步后将显示库中发现的图集。",
+  "imageSetListLoadFailed": "读取图集失败：{message}",
+  "@imageSetListLoadFailed": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "imageSetRootName": "未分类",
+  "imageSetDetailEmpty": "该图集没有图片",
+  "imageSetDetailMetaEmpty": "暂无",
+  "imageSetDetailImageCount": "{count} 张",
+  "@imageSetDetailImageCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "imageSetDetailManageEnter": "管理工作区",
+  "imageSetDetailManageExit": "完成",
+  "imageSetDetailManageSelectAll": "全选",
+  "imageSetDetailManageClearSelection": "清除",
+  "imageSetDetailManageSelectedCount": "已选 {count} 张",
+  "@imageSetDetailManageSelectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "imageSetDetailContextSelect": "选择",
+  "imageSetMetadataEditEnter": "编辑元数据",
+  "imageSetMetadataEditTitle": "编辑图集元数据",
+  "imageSetMetadataEditNameLabel": "显示名称",
+  "imageSetMetadataEditNameLockLabel": "锁定显示名称",
+  "imageSetMetadataEditNameLockHint": "锁定后，同步将保留此名称，而不会使用文件夹或压缩包文件名。",
+  "comicCollectionLibraryTitle": "合集",
+  "comicCollectionVirtualShelfTitle": "跨库合集书架",
+  "comicCollectionVirtualShelfReadOnlyBanner": "跨漫画库只读汇总。要在某库内编辑，请从该库溢出菜单进入「合集」。",
+  "comicCollectionVirtualShelfEmpty": "尚无合集。请在漫画库的溢出菜单中创建。",
+  "comicCollectionCreateTitle": "新建合集",
+  "comicCollectionCreateAction": "创建",
+  "comicCollectionRenameTitle": "重命名合集",
+  "comicCollectionNameLabel": "名称",
+  "comicCollectionDeleteTitle": "删除合集",
+  "comicCollectionDeleteBody": "确定删除合集「{name}」？仅移除目录中的成员关联。",
+  "@comicCollectionDeleteBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "comicCollectionLibraryEmpty": "本库尚无合集。",
+  "comicCollectionMembersEmpty": "此合集尚无漫画。",
+  "comicCollectionMemberCount": "{count, plural, other{{count} 本漫画}}",
+  "@comicCollectionMemberCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "comicCollectionPickTitle": "加入合集",
+  "comicCollectionRemoveMember": "移出合集",
+  "comicCollectionAddToCollection": "加入合集",
+  "comicCollectionOverflowEntry": "合集",
+  "comicCollectionHomeEntryTitle": "跨库合集书架",
+  "comicCollectionHomeEntryCaption": "只读浏览各库合集",
+  "comicCollectionReadOnlyHint": "只读",
+  "imageSetFilterSortTitle": "图集筛选与排序",
+  "imageSetFilterApply": "应用",
+  "imageSetFilterReset": "重置",
+  "imageSetFilterRequireImages": "仅显示有图片的图集",
+  "imageSetFilterCarrierShape": "载体形态",
+  "imageSetFilterCarrierAny": "全部",
+  "imageSetFilterCarrierDirectory": "目录图集",
+  "imageSetFilterCarrierArchive": "根压缩包",
+  "imageSetLibraryGateResourceMutationTitle": "允许资源变更",
+  "imageSetLibraryGateResourceMutationHint": "开启后，可在图集详情中复制图片入库，并从磁盘删除文件。",
+  "imageSetLibraryGateManagedLayoutTitle": "托管布局",
+  "imageSetLibraryGateManagedLayoutHint": "与资源变更同时开启时，可执行不可逆的接管，按工作区顺序将嵌套载体展平到图集文件夹。",
+  "imageSetLibraryGatesLoadFailed": "无法加载图集库选项。",
+  "imageSetLibraryGatesSaveFailed": "无法保存图集库选项。",
+  "imageSetMutationRootArchiveUnsupported": "根目录压缩包图集不支持资源变更。",
+  "imageSetMutationCopyImages": "复制图片入库",
+  "imageSetMutationCopyPickTitle": "选择要复制到本图集的图片",
+  "imageSetMutationDeleteOnDiskAction": "从磁盘删除",
+  "imageSetMutationDeleteOnDiskTitle": "从磁盘删除图片？",
+  "imageSetMutationDeleteOnDiskBody": "从磁盘永久删除 {count} 张图片并更新目录？此操作会永久删除文件。",
+  "@imageSetMutationDeleteOnDiskBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "imageSetMutationDeleteOnDiskConfirm": "删除",
+  "imageSetMutationTakeoverAction": "接管托管布局",
+  "imageSetMutationTakeoverTitle": "接管托管布局？",
+  "imageSetMutationTakeoverBody": "按工作区顺序将嵌套载体展平到本文件夹，可能重命名磁盘文件。此操作不可撤销。",
+  "imageSetMutationTakeoverConfirm": "接管",
+  "imageSetFilterSortField": "排序",
+  "imageSetFilterSortName": "显示名称",
+  "imageSetFilterSortImageCount": "图片数",
+  "imageSetFilterSortCreatedAt": "入库时间",
+  "imageSetFilterSortRelativePath": "相对路径",
+  "imageSetFilterSortDescending": "降序",
+  "imageSetFilterGroupByAuthor": "按作者分组",
+  "imageSetFilterAuthors": "作者（逗号分隔）",
+  "imageSetFilterTags": "标签（逗号分隔）",
+  "imageSetFilterParodies": "原作（逗号分隔）",
+  "imageSetFilterCharacters": "角色（逗号分隔）",
+  "imageSetFilterUnassigned": "未绑定",
+  "imageSetFilterAuthorsUnassigned": "未绑定作者",
+  "imageSetFilterTagsUnassigned": "未绑定标签",
+  "imageSetFilterParodiesUnassigned": "未绑定原作",
+  "imageSetFilterCharactersUnassigned": "未绑定角色",
+  "imageSetGroupAuthorLabel": "作者：{name}",
+  "@imageSetGroupAuthorLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "imageSetGroupUnassignedAuthor": "未绑定作者",
   "sidebarAddRemoteLibrary": "添加远程库",
   "sidebarReorderLibraries": "重新排序",
   "sidebarExitReorder": "退出排序",
@@ -32,6 +195,23 @@
   "sidebarEditLibraryConnection": "编辑连接",
   "sidebarDeleteLibrary": "删除",
   "dialogCreateLocalLibraryTitle": "添加本地库",
+  "libraryCreateLayoutWizardTitle": "建库布局说明",
+  "libraryCreateLayoutWizardIntro": "创建时选定 Catalog kind，之后不可更改。先确认磁盘目录规则，再填写库名称与 Library root。",
+  "libraryCreateLayoutWizardContinue": "继续填写",
+  "libraryCreateLayoutWizardSelectedBadge": "本次创建",
+  "libraryCreateLayoutWizardComicTitle": "Comic library",
+  "libraryCreateLayoutWizardComicBulletCatalog": "目录条目是 Comic 与 Folder series。",
+  "libraryCreateLayoutWizardComicBulletFormats": "按已启用的 Resource format category（文件夹、压缩包、PDF、EPUB 等）发现 Resource。",
+  "libraryCreateLayoutWizardComicBulletSeries": "Folder series 取自 Comic 的直接父目录（含 Library root）。",
+  "libraryCreateLayoutWizardComicExample": "Library root/\n  SeriesA/\n    vol01.cbz\n  standalone.pdf",
+  "libraryCreateLayoutWizardImageSetTitle": "Image set library",
+  "libraryCreateLayoutWizardImageSetBulletSets": "Library root 下每个一级子目录都是一个 Image set（含空目录）。",
+  "libraryCreateLayoutWizardImageSetBulletImages": "只有该目录根下的散装图片会计入 Image set image。",
+  "libraryCreateLayoutWizardImageSetBulletUnclassified": "库根散装图与图片压缩包登记为 Unclassified resource，不进入目录。",
+  "libraryCreateLayoutWizardImageSetBulletNested": "Image set 内的嵌套目录图片，以及压缩包成员，都不是 Image set image。",
+  "libraryCreateLayoutWizardImageSetExample": "Library root/\n  SetA/\n    a.jpg\n    nested/b.jpg   ← Unclassified\n  loose.jpg         ← Unclassified\n  pack.zip          ← Unclassified",
+  "libraryCreateLayoutWizardExampleLabel": "示例",
+  "libraryCreateLayoutWizardImmutableHint": "Unclassified resource 不是第二种 Catalog kind（管理界面后续提供）。Comic library 与 Image set library 的 Library root 不可互相嵌套。",
   "dialogCreateRemoteLibraryTitle": "添加远程库",
   "dialogEditLibraryTitle": "编辑库",
   "dialogEditLibraryTabGeneral": "常规",
@@ -74,7 +254,7 @@
   "localePreferenceZhCn": "中文",
   "localePreferenceEn": "English",
   "settingsFontLabel": "字体",
-  "fontPreferenceMiSans": "小米字体",
+  "fontPreferenceMiSans": "MI_Sans_Regular",
   "fontPreferenceNotoSans": "Noto Sans",
   "settingsThemeLabel": "主题",
   "themePreferenceSystem": "跟随系统",
@@ -105,7 +285,6 @@
   "pageTitleReader": "阅读",
   "pageTitleComicDetail": "漫画详情",
   "pageTitleSeriesDetail": "系列详情",
-  "pageTitleSearchResults": "搜索结果",
   "pageTitleNotFound": "页面不存在",
   "shellOpenNavMenu": "打开导航菜单",
   "shellLoadFailed": "加载失败",
@@ -118,7 +297,7 @@
   "homeTitle": "首页",
   "homeShortcutsSectionTitle": "快捷入口",
   "homeHistoryCardCaption": "查看阅读记录",
-  "homeTrashCardCaption": "可恢复删除",
+  "homeTrashCardCaption": "可恢复或永久删除",
   "homeScanLibrary": "扫描漫画库",
   "homeGreetingLateNight": "凌晨好",
   "homeGreetingEarlyMorning": "早上好",
@@ -153,6 +332,15 @@
     }
   },
   "homeAlertStaleSync": "{libraryName} 距上次同步已 {days} 天，建议同步",
+  "homeAlertPendingResources": "{libraryName}：发现 {count} 个待扫描资源（新增 {added} 个、变更 {changed} 个）。扫描此库可更新目录。",
+  "@homeAlertPendingResources": {
+    "placeholders": {
+      "libraryName": { "type": "String" },
+      "count": { "type": "int" },
+      "added": { "type": "int" },
+      "changed": { "type": "int" }
+    }
+  },
   "@homeAlertStaleSync": {
     "placeholders": {
       "libraryName": { "type": "String" },
@@ -162,7 +350,8 @@
   "homeStatSeries": "系列",
   "homeStatTags": "标签",
   "homeStatAuthors": "作者",
-  "homeStatFinishedComics": "读完",
+  "homeActivityStatsTitle": "阅读统计",
+  "homeStatFinishedComics": "读完漫画",
   "homeFinishedComicCount": "{count, plural, other{{count} 本}}",
   "@homeFinishedComicCount": {
     "placeholders": {
@@ -438,6 +627,37 @@
   "libraryRefresh": "刷新",
   "libraryScan": "扫描",
   "libraryDeepScan": "深度扫描",
+  "syncPlanReviewTitle": "确认同步内容",
+  "syncPlanReviewIntro": "同步会更新漫画库。位置变更的漫画会保留阅读记录和元数据；移除仅影响库内记录，不会删除原文件。",
+  "syncPlanReviewLoading": "正在生成同步计划…",
+  "syncPlanReviewAdds": "将新增",
+  "syncPlanReviewRemoves": "将移除",
+  "syncPlanReviewEligibleMigrations": "已匹配位置变更",
+  "syncPlanReviewConfirmedMigrations": "已确认位置变更",
+  "syncPlanReviewPendingAmbiguous": "待确认配对",
+  "syncPlanReviewAmbiguousGateHint": "请确认每组待确认的漫画配对，再开始同步。",
+  "syncPlanReviewAmbiguousSection": "请确认这些漫画是否为同一部",
+  "syncPlanReviewAmbiguousDigest": "相同内容（{digest}）",
+  "@syncPlanReviewAmbiguousDigest": {
+    "placeholders": {
+      "digest": {
+        "type": "String"
+      }
+    }
+  },
+  "syncPlanReviewFromPath": "原位置",
+  "syncPlanReviewToPath": "新位置",
+  "syncPlanReviewStatusPending": "待确认",
+  "syncPlanReviewStatusConfirmed": "已确认",
+  "syncPlanReviewStatusRejected": "已拒绝",
+  "syncPlanReviewConfirmAction": "是同一部，保留记录",
+  "syncPlanReviewRejectAction": "不是，分别处理",
+  "syncPlanReviewRejectTitle": "按两部不同的漫画处理？",
+  "syncPlanReviewRejectBody": "同步后，原位置的漫画会被移除，新位置的漫画会作为新漫画加入；阅读记录和元数据不会转移。",
+  "syncPlanReviewRejectConfirm": "分别处理",
+  "syncPlanReviewDetailsTitle": "查看变更明细",
+  "syncPlanReviewConfirmSync": "确认同步",
+  "syncPlanReviewConfirmSyncDisabled": "请先确认待处理配对",
   "libraryScrollToTop": "回到顶部",
   "libraryFilterSection": "筛选",
   "libraryGroupSection": "分组",
@@ -472,6 +692,8 @@
   "libraryGroupBySerializationStatus": "按连载状态分组",
   "settingsPreferLibraryRootSeriesLabel": "置顶库根系列",
   "settingsPreferLibraryRootSeriesDescription": "在系列列表中，将库根系列固定显示在最前",
+  "settingsLibraryResourceProbeHintsLabel": "库资源探测提示",
+  "settingsLibraryResourceProbeHintsDescription": "开启后会在首页空闲时检查库目录中的新增或变更资源，并显示资源数量；不会自动扫描入库。",
   "libraryGroupNone": "不分组",
   "libraryGroupBySerializationStatus": "按连载状态分组",
   "librarySeriesSortName": "名称",
@@ -546,15 +768,6 @@
       }
     }
   },
-  "searchResultsTitle": "搜索结果",
-  "searchResultsForQuery": "\"{query}\"的搜索结果",
-  "@searchResultsForQuery": {
-    "placeholders": {
-      "query": {
-        "type": "String"
-      }
-    }
-  },
   "searchEnterKeyword": "请输入关键词后按回车搜索",
   "searchLoadFailed": "加载失败：{error}",
   "@searchLoadFailed": {
@@ -587,13 +800,13 @@
   "comicDetailUpdatedAt": "更新时间",
   "comicDetailRead": "阅读",
   "comicDetailReadIncognito": "无痕阅读",
-  "comicDetailEditMetadata": "编辑元数据",
+  "comicDetailEditMetadata": "编辑",
   "refreshMetadata": "刷新元数据",
   "refreshMetadataComicSuccess": "已刷新元数据",
   "refreshMetadataComicFailed": "刷新元数据失败",
   "refreshMetadataBusy": "库同步或元数据刷新进行中",
-  "comicDetailShowInExplorer": "在资源管理器中显示",
-  "comicDetailShowInExplorerFailed": "无法在文件资源管理器中显示该项目",
+  "comicDetailShowInExplorer": "在资源管理器中打开",
+  "comicDetailShowInExplorerFailed": "无法在文件资源管理器中打开该项目",
   "comicDetailDelete": "删除",
   "comicDetailDeleteTitle": "删除漫画？",
   "comicDetailDeleteLocalConfirm": "将从库中移除「{title}」，并永久删除其在磁盘上的资源（文件或图片文件夹）。此操作不可撤销。",
@@ -627,6 +840,7 @@
   "formSeriesItemSortOrderHint": "例如 1 或 1.5",
   "formSeriesItemSortOrderInvalid": "请输入有效数字",
   "seriesDetailNoComics": "系列内暂无漫画",
+  "seriesReorderPersistFailed": "保存漫画顺序失败",
   "seriesDetailComicsLoadFailed": "漫画列表加载失败",
   "seriesDetailLoadFailed": "加载失败：{error}",
   "@seriesDetailLoadFailed": {
@@ -694,10 +908,13 @@
   "autoPlayModeComicLoop": "本话循环",
   "autoPlayModeSeriesOnce": "系列一次",
   "autoPlayModeSeriesLoop": "系列循环",
-  "readerSettingsWebtoonMode": "Webtoon 模式",
   "readerSettingsPagedOptions": "翻页模式",
-  "readerSettingsHorizontalMargin": "左右边距",
-  "readerSettingsMarginNone": "无（0%）",
+  "readerSettingsWebtoonOptions": "条漫模式",
+  "readerSettingsZoomMode": "缩放模式",
+  "readerSettingsPageLayout": "页面布局",
+  "readerSettingsPageDirection": "翻页方向",
+  "readerSettingsSideMargin": "侧边留白",
+  "readerSettingsPageGap": "页间空隙",
   "readerSettingsMarginPercent": "{percent}%",
   "@readerSettingsMarginPercent": {
     "placeholders": {
@@ -706,17 +923,20 @@
       }
     }
   },
-  "readerSettingsZoomMode": "显示比例",
-  "readerSettingsPageLayout": "页面布局",
   "readingModeCategoryPaged": "翻页",
-  "readingModeCategoryWebtoon": "Webtoon",
+  "readingModeCategoryWebtoon": "条漫",
   "readingModePaged": "翻页",
-  "readingModeWebtoon": "Webtoon",
+  "readingModeWebtoon": "条漫",
   "readingModeDualPage": "双页",
   "readingModePagedSingle": "单页",
   "readingModePagedDual": "双页",
-  "readingModeWebtoonFitWidth": "适应宽度",
-  "readingModeWebtoonOriginalSize": "原始尺寸",
+  "readerZoomFitScreen": "适应屏幕",
+  "readerZoomFitWidth": "适应宽度",
+  "readerZoomFitHeight": "适应高度",
+  "readerZoomSmartFill": "智能填充",
+  "readerZoomOriginalSize": "原始大小",
+  "pageReadingDirectionLtr": "从左到右",
+  "pageReadingDirectionRtl": "从右到左",
   "readerSetComicCover": "将当前页设为漫画封面",
   "readerSetSeriesCover": "将当前页设为系列封面",
   "readerCopyPageImage": "复制图片",
@@ -774,7 +994,6 @@
   "metadataAddParody": "添加原作",
   "metadataAddCharacter": "添加角色",
   "metadataAdd": "添加",
-  "metadataSearchNameHint": "搜索名称…",
   "metadataRename": "重命名",
   "metadataMerge": "合并",
   "metadataMergeConfirmTitle": "确认合并",
@@ -900,6 +1119,7 @@
   "commonSave": "保存",
   "commonSaveChanges": "保存更改",
   "commonClose": "关闭",
+  "commonRefresh": "刷新",
   "commonConfirm": "确认",
   "commonDelete": "删除",
   "commonRemove": "移除",
@@ -981,6 +1201,12 @@
   "scanWritingDb": "正在写入数据库…",
   "scanClearingLibrary": "正在清空漫画库…",
   "scanScanningFiles": "正在扫描文件…",
+  "scanAcceptedFilesCount": "{count, plural, other{已接受 {count} 个文件}}",
+  "@scanAcceptedFilesCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
   "scanComplete": "同步完成",
   "scanFailed": "同步失败",
   "scanCancelled": "已取消扫描",
@@ -1125,7 +1351,7 @@
     }
   },
   "historyGoToComicDetail": "跳转到详情页",
-  "historyDeleteRecord": "删除记录",
+  "historyDeleteRecord": "删除",
   "bootstrapStartupFailed": "启动失败：{error}",
   "@bootstrapStartupFailed": {
     "placeholders": {
@@ -1205,9 +1431,9 @@
   },
   "bulkEditMetadataFieldSummaryReplace": "替换",
   "bulkEditMetadataFieldSummaryClear": "清除",
-  "navTrash": "垃圾桶",
+  "navTrash": "回收站",
   "readerOpenComicTrashed": "该漫画已删除，恢复后才能阅读。",
-  "comicTrashConfirmContent": "「{title}」将移入「已删除」，可随时在那里恢复。",
+  "comicTrashConfirmContent": "「{title}」将移入「回收站」，可随时在那里恢复。",
   "@comicTrashConfirmContent": {
     "placeholders": {
       "title": {
@@ -1215,7 +1441,7 @@
       }
     }
   },
-  "comicTrashedToast": "已移入「已删除」",
+  "comicTrashedToast": "已移入「回收站」",
   "trashPageSummary": "{count, plural, other{共 {count} 本 • 可恢复或永久删除}}",
   "@trashPageSummary": {
     "placeholders": {
@@ -1224,8 +1450,8 @@
       }
     }
   },
-  "trashEmptyTitle": "没有已删除的漫画",
-  "trashEmptyDescription": "删除的漫画会先放在这里，可恢复或永久删除。",
+  "trashEmptyTitle": "回收站是空的",
+  "trashEmptyDescription": "删除的漫画会先放进回收站，可恢复或永久删除。",
   "trashRestore": "恢复",
   "trashPurge": "永久删除",
   "trashPurgeAll": "全部删除",
@@ -1266,7 +1492,7 @@
       }
     }
   },
-  "trashPurgePartialToast": "已永久删除 {succeeded} 本，{failed} 本失败（仍保留在「已删除」中）",
+  "trashPurgePartialToast": "已永久删除 {succeeded} 本，{failed} 本失败（仍保留在「回收站」中）",
   "@trashPurgePartialToast": {
     "placeholders": {
       "succeeded": {
@@ -1277,7 +1503,7 @@
       }
     }
   },
-  "trashPurgeFailedToast": "{count, plural, other{{count} 本永久删除失败，仍保留在「已删除」中}}",
+  "trashPurgeFailedToast": "{count, plural, other{{count} 本永久删除失败，仍保留在「回收站」中}}",
   "@trashPurgeFailedToast": {
     "placeholders": {
       "count": {
@@ -1314,10 +1540,55 @@
     }
   },
   "comicPurgeRemoteAcknowledge": "我了解将从库中永久移除，此操作不可撤销",
+  "comicPurgeImpactSection": "影响预览",
+  "comicPurgeImpactLocalCount": "本地漫画",
+  "comicPurgeImpactRemoteCount": "远程漫画",
+  "comicPurgeImpactDiskSize": "磁盘资源总量",
+  "comicPurgeImpactDiskSizeWithUnknown": "{size}（{unknownCount} 个大小未知）",
+  "@comicPurgeImpactDiskSizeWithUnknown": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      },
+      "unknownCount": {
+        "type": "int"
+      }
+    }
+  },
+  "comicPurgeImpactDiskSizePartial": "{size}（仅基于已加载项）",
+  "@comicPurgeImpactDiskSizePartial": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "comicPurgeImpactDiskSizePartialWithUnknown": "{size}（仅基于已加载项；{unknownCount} 个大小未知）",
+  "@comicPurgeImpactDiskSizePartialWithUnknown": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      },
+      "unknownCount": {
+        "type": "int"
+      }
+    }
+  },
+  "comicPurgeImpactPaths": "受影响路径",
+  "comicPurgeImpactPathsMore": "另有 {count} 项未列出",
+  "@comicPurgeImpactPathsMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "authorDetailTitle": "作者",
   "authorDetailVerified": "认证作者",
   "authorDetailAddLink": "添加链接",
-  "authorDetailLinkPasteHint": "粘贴主页链接",
+  "authorDetailLinkPasteHint": "链接",
+  "authorDetailOpeningFilePicker": "正在打开文件选择器…",
+  "authorDetailUploadingImage": "正在上传图片…",
   "authorDetailPlatformPixiv": "Pixiv",
   "authorDetailPlatformX": "X",
   "authorDetailPlatformPatreon": "Patreon",
@@ -1350,12 +1621,144 @@
   "authorDetailComicsEmpty": "暂无漫画",
   "authorDetailViewInSearch": "在搜索中查看",
   "authorDetailRename": "重命名",
-  "authorDetailAliases": "别名：{aliases}",
-  "@authorDetailAliases": { "placeholders": { "aliases": { "type": "String" } } },
-  "authorDetailInvalidUrl": "请输入以 http:// 或 https:// 开头的链接",
+  "authorDetailEditTitle": "编辑作者",
+  "authorDetailDisplayNameLabel": "名称",
+  "authorDetailNameEmpty": "显示名不能为空",
+  "authorDetailNameDuplicate": "该显示名已被其他作者使用",
+  "authorDetailLinksSection": "链接",
+  "authorDetailImageReadFailed": "无法读取所选图片",
+  "authorDetailInvalidUrl": "请输入以 http:// 或 https:// 开头且含主机名的链接",
+  "authorDetailInvalidProfileUrl": "创作平台链接须为主页资料页地址",
   "authorDetailOpenLinkFailed": "无法打开链接",
   "mediaTitle": "媒体",
-  "mediaSubtitle": "查看本地漫画资源的元数据写入概况。",
+  "mediaSubtitle": "查看存储空间与维护状态。",
+  "mediaCountHelp": "统计口径",
+  "mediaCountExplainer": "馆藏条目为可见的漫画或图集；资源按唯一身份去重。文件数不展开压缩包，图像页数包含资源中的图像页。统计不含漫画回收站，并遵循健康模式。资源大小仅合计已知值，未知大小不按零计算，也不代表精确磁盘占用。",
+  "mediaCheckHelp": "关于资源检查",
+  "mediaAnalysisRefreshFailed": "资源概况更新失败，当前显示上次获取的统计。",
+  "mediaAnalysisSection": "资源概览",
+  "mediaCatalogEntryCount": "馆藏条目",
+  "mediaObservationExplainer": "只有点击“检查”才会更新资源检查结果。漫画库同步不会刷新此结果；检查只记录资源状态，不会修改馆藏或删除文件。",
+  "mediaUnclassifiedSection": "Unclassified resource",
+  "mediaUnclassifiedTitle": "未分类资源",
+  "mediaUnclassifiedCaption": "库根 {rootCount} · Image set 下 {underSetCount}（不计入 Catalog entry count）",
+  "@mediaUnclassifiedCaption": {
+    "placeholders": {
+      "rootCount": {
+        "type": "String"
+      },
+      "underSetCount": {
+        "type": "String"
+      }
+    }
+  },
+  "mediaUnclassifiedNoImageSetLibraries": "当前没有 Local Image set library。",
+  "mediaImageSetTrashSection": "Image set trash",
+  "mediaImageSetTrashTitle": "图集回收站",
+  "mediaImageSetTrashCaption": "已 trash 的 Image set 数量；清理/purge 不由 Media 执行。",
+  "mediaResourceCount": "资源",
+  "mediaFileCount": "文件",
+  "mediaImagePageCount": "图像页",
+  "mediaResourceTotalSize": "已知资源总大小",
+  "mediaStorageUnavailable": "卷容量未获取",
+  "mediaStorageUnavailableCaption": "无法读取以下库所在卷的容量，已有资源统计仍可查看。",
+  "mediaStorageCapacityUnavailable": "卷容量暂不可用，已有资源统计仍可查看。",
+  "mediaStorageRetry": "重试读取卷容量",
+  "mediaStorageRemoteLibraries": "远程库",
+  "mediaStorageRemoteCaption": "仅显示资源统计，不包含远程磁盘容量。",
+  "mediaStorageLibrarySizes": "各库资源已知大小",
+  "mediaStorageTotal": "总容量 {size}",
+  "@mediaStorageTotal": {"placeholders": {"size": {"type": "String"}}},
+  "mediaStorageUsed": "已用 {size}",
+  "@mediaStorageUsed": {"placeholders": {"size": {"type": "String"}}},
+  "mediaStorageAvailable": "可用 {size}",
+  "@mediaStorageAvailable": {"placeholders": {"size": {"type": "String"}}},
+  "mediaStorageKnownSize": "已知 {size}",
+  "@mediaStorageKnownSize": {"placeholders": {"size": {"type": "String"}}},
+  "mediaStorageSection": "存储空间",
+  "mediaStorageCaption": "资源大小按已知值统计，并非精确磁盘占用；卷空间来自系统容量查询。",
+  "mediaStorageEmpty": "暂无媒体库可展示存储信息。",
+  "mediaStorageVolumeSummary": "{used} / {total}",
+  "@mediaStorageVolumeSummary": {
+    "placeholders": {
+      "used": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "mediaStorageLibraryTooltip": "{name}：{size}（{percent}%）",
+  "@mediaStorageLibraryTooltip": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "size": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "mediaStorageOtherTooltip": "卷上其它占用：{size}（{percent}%）",
+  "@mediaStorageOtherTooltip": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "mediaStorageFreeTooltip": "可用：{size}（{percent}%）",
+  "@mediaStorageFreeTooltip": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "mediaRemoteResourceSize": "远程库资源大小：{size}",
+  "@mediaRemoteResourceSize": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "mediaResourceSizeUnknown": "{count} 个大小未知",
+  "@mediaResourceSizeUnknown": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mediaLastChecked": "上次检查：{time}",
+  "@mediaLastChecked": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "mediaLastCheckedNever": "尚未检查",
+  "mediaObservationCached": "显示上次检查结果，非实时扫描。",
+  "mediaCheckAction": "检查",
+  "mediaReconciliationSection": "资源检查",
+  "mediaFindingUnchecked": "未检查",
+  "mediaFindingMissing": "资源缺失",
+  "mediaFindingChanged": "资源有变化",
+  "mediaFindingInaccessible": "不可访问",
+  "mediaChecking": "正在检查…",
+  "mediaCheckFailed": "检查失败，请重试。",
   "writebackTitle": "自动将元数据写入原文件",
   "writebackDescription": "将应用内元数据写入原始漫画资源。开启后自动处理已有漫画；压缩包可能重写，其他软件可以读取这些信息。失败会自动重试。",
   "writebackConfirmTitle": "允许修改原始资源？",
@@ -1373,15 +1776,29 @@
   "mediaWrittenCaption": "当前元数据已保存到原始资源",
   "mediaNotEnabled": "未开启自动写入",
   "mediaNotEnabledCaption": "所属库尚未开启自动写入的资源",
-  "mediaWritingOverview": "自动写入概况",
+  "mediaWritingOverview": "原文件元数据写入",
+  "mediaWritingIntro": "这里汇总自动写入状态，不会实时逐字段比较原文件内容。",
+  "mediaWritingScopeDescription": "下方列出可参与自动写入的本地库。",
+  "mediaWritingCompletedPercentLabel": "可写入资源已完成",
+  "mediaWritingCompletedOf": "{completed} / {writable}",
+  "mediaWritingRemaining": "还有 {count} 个资源待完成",
+  "mediaWritingNoWritableResources": "当前没有可写入资源",
+  "mediaWritingNoLocalLibraries": "当前没有本地库可汇总写入状态。",
+  "mediaWritingNoResources": "当前本地库中没有需要写入的资源。",
+  "mediaWritingAllDisabled": "所有本地库都未开启自动写入。",
+  "mediaWritingAllUnsupported": "已开启写入的资源都不支持自动写入。",
+  "mediaWritingProcessing": "处理中",
+  "mediaWritingProcessingCaption": "等待或正在写入",
+  "mediaWritingNeedsAttention": "需要关注",
+  "mediaWritingCompletedCaption": "最近一次自动写入已成功",
   "mediaEnabledScope": "已在 {enabled} / {total} 个本地库开启",
   "mediaPendingCaption": "等待自动写入",
   "mediaProcessingCaption": "正在将元数据写入原始资源",
   "mediaFailedCaption": "应用运行期间会自动重试",
   "mediaUnsupportedCaption": "当前版本无法写入的资源",
-  "mediaLibrarySettings": "各库写入设置",
-  "mediaAutomaticInfo": "默认关闭。开启后也会将已有元数据写入原始资源；写入与失败重试在应用运行期间自动进行。",
-  "mediaNoLocalLibraries": "添加本地库后，可开启文件元数据自动写入。",
+  "mediaLibrarySettings": "选择本地库",
+  "mediaAutomaticInfo": "自动写入默认关闭；开启后，应用内元数据会写入本地漫画原文件。任务和失败重试在应用运行期间自动执行。",
+  "mediaNoLocalLibraries": "添加本地库后，可在这里启用自动写入。",
   "mediaRefreshFailed": "概况更新失败，当前显示上次获取的统计。",
   "@mediaLocalScope": {
     "placeholders": {
@@ -1399,5 +1816,185 @@
         "type": "int"
       }
     }
-  }
+  },
+  "@mediaWritingCompletedOf": {
+    "placeholders": {
+      "completed": {
+        "type": "String"
+      },
+      "writable": {
+        "type": "String"
+      }
+    }
+  },
+  "@mediaWritingRemaining": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "ingestTitle": "导入压缩包",
+  "ingestPickArchive": "压缩包",
+  "ingestPickTarget": "目标图集",
+  "ingestNoArchives": "没有可导入的压缩包",
+  "artworkPageCount": "{count} 页",
+  "@artworkPageCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "artworkEmptyAllTrashed": "此图集的作品都在回收站中",
+  "artworkEmptyAllTrashedHint": "请在图集的回收站区域恢复",
+  "artworkEmptyNoArtworks": "图片尚未整理为作品",
+  "artworkEmptyNoArtworksHint": "运行库同步以整理作品",
+  "imageSetFacetMore": "更多（{count}）",
+  "@imageSetFacetMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "imageSetFacetLess": "收起",
+  "imageSetReadAll": "阅读全部",
+  "artworkReadThis": "阅读此作品",
+  "artworkTrash": "移入回收站",
+  "artworkTrashConfirmContent": "「{title}」将移入回收站，可在本图集的回收站区域恢复。",
+  "@artworkTrashConfirmContent": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "artworkTrashedToast": "作品已移入回收站",
+  "artworkEdit": "编辑作品",
+  "artworkSelectEnter": "多选",
+  "artworkSelectExit": "退出多选",
+  "artworkSelectedCount": "已选 {count} 个",
+  "@artworkSelectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "artworkSelectTrashConfirmContent": "将 {count} 个作品移入回收站？可在本图集的回收站区域恢复。",
+  "@artworkSelectTrashConfirmContent": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "artworkSelectTrashedToast": "已将 {count} 个作品移入回收站",
+  "@artworkSelectTrashedToast": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "artworkMerge": "合并",
+  "artworkMergeNeedTwo": "至少选择 2 个作品才能合并",
+  "artworkMergeConfirmTitle": "合并作品？",
+  "artworkMergeConfirmContent": "将 {count} 个作品合并为第一个选中的作品：其余作品的页面与标签并入该作品，其余作品将被移除。",
+  "@artworkMergeConfirmContent": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "artworkMergedToast": "作品已合并",
+  "imageSetTrashSectionTitle": "回收站",
+  "imageSetTrashArtworkTrashed": "作品在回收站中",
+  "imageSetTrashPagesCount": "回收站中 {count} 页",
+  "@imageSetTrashPagesCount": {"placeholders": {"count": {"type": "int"}}},
+  "imageSetTrashRestore": "恢复",
+  "imageSetTrashPurge": "彻底删除",
+  "imageSetTrashPurgeConfirmTitle": "彻底删除？",
+  "imageSetTrashPurgeConfirmContent": "将永久删除 {count} 页及其磁盘文件，此操作不可撤销。",
+  "@imageSetTrashPurgeConfirmContent": {"placeholders": {"count": {"type": "int"}}},
+  "imageSetTrashPurgeDisabled": "资源变更已关闭，无法彻底删除（会删除磁盘文件）。请在库设置中开启「允许资源变更」。",
+  "imageSetTrashRestoredToast": "已恢复",
+  "imageSetTrashPurgedToast": "已永久删除",
+  "imageSetTrashEmpty": "回收站是空的",
+  "artworkSplitToNew": "拆分为新作品",
+  "artworkMoveToArtwork": "移到其他作品",
+  "artworkSplitNeedKeepPage": "至少保留一页在本作品中",
+  "artworkSplitTitle": "拆分为新作品？",
+  "artworkSplitHint": "将 {count} 页拆分为新作品。新作品会复制本作品的 Tag / Parody / Character，之后两边可独立修改。",
+  "@artworkSplitHint": {"placeholders": {"count": {"type": "int"}}},
+  "artworkSplitConfirm": "拆分",
+  "artworkSplitDone": "已拆分为新作品",
+  "artworkMoveTitle": "移到其他作品",
+  "artworkMoveNoTargets": "图集内没有其他作品",
+  "artworkMoveConfirmTitle": "移动页面？",
+  "artworkMoveConfirmContent": "将 {count} 页移到「{title}」。",
+  "@artworkMoveConfirmContent": {"placeholders": {"count": {"type": "int"}, "title": {"type": "String"}}},
+  "artworkMoveEmptiesSource": "本作品将没有页面并被移除，其 Tag / Parody / Character 会并入目标作品。",
+  "artworkMoveConfirm": "移动",
+  "artworkMoveDone": "页面已移动",
+  "artworkDetailTitleLabel": "作品标题",
+  "artworkDetailTitleEmpty": "标题不能为空",
+  "artworkDetailLinksTitle": "外链",
+  "artworkDetailLinksEmpty": "暂无外链",
+  "artworkDetailLinkHint": "https://…",
+  "artworkDetailLinkInvalid": "链接格式无效，需以 http:// 或 https:// 开头",
+  "artworkDetailLinkLimit": "外链最多 50 条",
+  "artworkDetailMoveUp": "上移",
+  "artworkDetailMoveDown": "下移",
+  "artworkDetailRemoveLink": "移除",
+  "artworkDetailPagesTitle": "页面",
+  "artworkDetailImageSet": "所属图集",
+  "artworkDetailFacetsTitle": "标签与分类",
+  "artworkDetailNotFound": "作品不存在或已移入回收站",
+  "artworkDetailSaved": "已保存",
+  "artworkDetailSave": "保存",
+  "artworkDetailEditMetadata": "编辑元数据",
+  "artworkMetadataEditTitle": "编辑作品元数据",
+  "artworkDetailManagePages": "管理页面",
+  "artworkManagePagesTitle": "管理页面",
+  "ingestOpenSessionsTitle": "未完成的导入",
+  "ingestOpenSessionsEmpty": "没有未完成的导入",
+  "ingestResume": "恢复",
+  "ingestCancel": "取消导入",
+  "ingestCancelling": "正在取消…将在当前文件完成后停止",
+  "ingestCancelledNotice": "已取消，已导入 {count} 个，会话仍为进行中",
+  "@ingestCancelledNotice": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ingestOutcomeCancelled": "未导入，已取消",
+  "ingestMutationRequired": "请先在库设置中开启「允许资源变更」再导入压缩包",
+  "ingestTargetTrashed": "目标图集已在回收站中，请先恢复后再导入（进行中的会话会暂停）",
+  "ingestStart": "开始导入",
+  "ingestRun": "运行",
+  "ingestRunning": "正在导入…",
+  "ingestComplete": "标记完成",
+  "ingestRetireSource": "删除源压缩包",
+  "ingestRetireConfirmTitle": "删除源压缩包？",
+  "ingestRetireConfirmBody": "将从磁盘删除 {path}。此操作不可恢复。",
+  "@ingestRetireConfirmBody": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "ingestCompletedBadge": "已标记完成",
+  "ingestRetiredBadge": "源压缩包已删除",
+  "ingestReportEmpty": "运行结果会显示在这里",
+  "ingestOutcomeExtracted": "已导入",
+  "ingestOutcomeAlreadyPresent": "已存在",
+  "ingestOutcomeSkippedCollision": "同名冲突，已跳过",
+  "ingestOutcomeSkippedNonImage": "非图片，已跳过",
+  "ingestOutcomeBlockedByTrash": "被回收站页面占用"
 }

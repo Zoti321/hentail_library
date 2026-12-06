@@ -1,3 +1,5 @@
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
+
 mod common;
 use hentai_core::*;
 use sea_orm::{ConnectionTrait, Statement};
@@ -207,8 +209,8 @@ fn remote_hash_is_cached_and_renamed_content_is_verified_before_rekey() {
                     opens: AtomicUsize::new(0),
                 };
                 let context = ScanContext {
-                    existing_by_id: Default::default(),
-                    thumbnail_stats: Default::default(),
+                    existing_by_id: std::collections::HashMap::default(),
+                    thumbnail_stats: std::collections::HashMap::default(),
                 };
                 let RemoteScanOutcome::Scanned(mut items) = scan_remote_lightweight(
                     &access,

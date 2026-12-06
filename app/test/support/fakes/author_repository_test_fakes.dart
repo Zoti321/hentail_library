@@ -47,23 +47,34 @@ class EmptyAuthorRepository implements AuthorRepository {
   Future<Uint8List?> loadImage({
     required int authorId,
     required AuthorImageSlot slot,
-    required bool showR18,
   }) async => null;
+
+  @override
+  Future<Uint8List?> loadImageThumbnail({
+    required int authorId,
+    required AuthorImageSlot slot,
+  }) async => null;
+
+  @override
+  Future<void> setImage({
+    required int authorId,
+    required AuthorImageSlot slot,
+    required Uint8List bytes,
+  }) async {}
+
+  @override
+  Future<void> clearImage({
+    required int authorId,
+    required AuthorImageSlot slot,
+  }) async {}
 
   @override
   Future<AuthorLink> addLink({
     required int authorId,
     required AuthorLinkPlatform platform,
     required String url,
-    String? platformDisplayName,
   }) async {
-    return (
-      id: 1,
-      platform: platform,
-      url: url,
-      platformDisplayName: platformDisplayName,
-      sortKey: 0,
-    );
+    return (id: 1, platform: platform, url: url, sortKey: 0);
   }
 
   @override
@@ -71,9 +82,16 @@ class EmptyAuthorRepository implements AuthorRepository {
     required int linkId,
     required AuthorLinkPlatform platform,
     required String url,
-    String? platformDisplayName,
   }) async {}
 
   @override
   Future<void> deleteLink({required int authorId, required int linkId}) async {}
+
+  @override
+  Future<void> applyDetailEdit({
+    required int authorId,
+    String? newName,
+    required List<int> deleteLinkIds,
+    required List<({AuthorLinkPlatform platform, String url})> newLinks,
+  }) async {}
 }

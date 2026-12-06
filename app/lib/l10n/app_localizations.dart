@@ -116,6 +116,546 @@ abstract class AppLocalizations {
   /// **'添加本地库'**
   String get sidebarAddLocalLibrary;
 
+  /// No description provided for @sidebarAddImageSetLibrary.
+  ///
+  /// In zh, this message translates to:
+  /// **'添加图集库'**
+  String get sidebarAddImageSetLibrary;
+
+  /// No description provided for @dialogCreateImageSetLibraryTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'添加图集库'**
+  String get dialogCreateImageSetLibraryTitle;
+
+  /// No description provided for @libraryImageSetAddedToast.
+  ///
+  /// In zh, this message translates to:
+  /// **'已添加图集库'**
+  String get libraryImageSetAddedToast;
+
+  /// No description provided for @imageSetLibraryKindLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'图集库'**
+  String get imageSetLibraryKindLabel;
+
+  /// No description provided for @imageSetLibrarySync.
+  ///
+  /// In zh, this message translates to:
+  /// **'同步图集'**
+  String get imageSetLibrarySync;
+
+  /// No description provided for @imageSetLibrarySyncing.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在同步图集…'**
+  String get imageSetLibrarySyncing;
+
+  /// No description provided for @imageSetLibrarySyncSuccess.
+  ///
+  /// In zh, this message translates to:
+  /// **'同步完成：新增 {added}，移除 {removed}'**
+  String imageSetLibrarySyncSuccess(int added, int removed);
+
+  /// No description provided for @imageSetLibrarySyncWarning.
+  ///
+  /// In zh, this message translates to:
+  /// **'同步完成，但有内容需要关注：{message}'**
+  String imageSetLibrarySyncWarning(String message);
+
+  /// No description provided for @imageSetLibrarySyncFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'图集同步失败：{message}'**
+  String imageSetLibrarySyncFailed(String message);
+
+  /// No description provided for @imageSetLibrarySyncCancelled.
+  ///
+  /// In zh, this message translates to:
+  /// **'已取消图集同步'**
+  String get imageSetLibrarySyncCancelled;
+
+  /// No description provided for @imageSetListEmpty.
+  ///
+  /// In zh, this message translates to:
+  /// **'暂无图集。同步后将显示库中发现的图集。'**
+  String get imageSetListEmpty;
+
+  /// No description provided for @imageSetListLoadFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'读取图集失败：{message}'**
+  String imageSetListLoadFailed(String message);
+
+  /// No description provided for @imageSetRootName.
+  ///
+  /// In zh, this message translates to:
+  /// **'未分类'**
+  String get imageSetRootName;
+
+  /// No description provided for @imageSetDetailEmpty.
+  ///
+  /// In zh, this message translates to:
+  /// **'该图集没有图片'**
+  String get imageSetDetailEmpty;
+
+  /// No description provided for @imageSetDetailMetaEmpty.
+  ///
+  /// In zh, this message translates to:
+  /// **'暂无'**
+  String get imageSetDetailMetaEmpty;
+
+  /// No description provided for @imageSetDetailImageCount.
+  ///
+  /// In zh, this message translates to:
+  /// **'{count} 张'**
+  String imageSetDetailImageCount(int count);
+
+  /// No description provided for @imageSetDetailManageEnter.
+  ///
+  /// In zh, this message translates to:
+  /// **'管理工作区'**
+  String get imageSetDetailManageEnter;
+
+  /// No description provided for @imageSetDetailManageExit.
+  ///
+  /// In zh, this message translates to:
+  /// **'完成'**
+  String get imageSetDetailManageExit;
+
+  /// No description provided for @imageSetDetailManageSelectAll.
+  ///
+  /// In zh, this message translates to:
+  /// **'全选'**
+  String get imageSetDetailManageSelectAll;
+
+  /// No description provided for @imageSetDetailManageClearSelection.
+  ///
+  /// In zh, this message translates to:
+  /// **'清除'**
+  String get imageSetDetailManageClearSelection;
+
+  /// No description provided for @imageSetDetailManageSelectedCount.
+  ///
+  /// In zh, this message translates to:
+  /// **'已选 {count} 张'**
+  String imageSetDetailManageSelectedCount(int count);
+
+  /// No description provided for @imageSetDetailContextSelect.
+  ///
+  /// In zh, this message translates to:
+  /// **'选择'**
+  String get imageSetDetailContextSelect;
+
+  /// No description provided for @imageSetMetadataEditEnter.
+  ///
+  /// In zh, this message translates to:
+  /// **'编辑元数据'**
+  String get imageSetMetadataEditEnter;
+
+  /// No description provided for @imageSetMetadataEditTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'编辑图集元数据'**
+  String get imageSetMetadataEditTitle;
+
+  /// No description provided for @imageSetMetadataEditNameLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'显示名称'**
+  String get imageSetMetadataEditNameLabel;
+
+  /// No description provided for @imageSetMetadataEditNameLockLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'锁定显示名称'**
+  String get imageSetMetadataEditNameLockLabel;
+
+  /// No description provided for @imageSetMetadataEditNameLockHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'锁定后，同步将保留此名称，而不会使用文件夹或压缩包文件名。'**
+  String get imageSetMetadataEditNameLockHint;
+
+  /// No description provided for @comicCollectionLibraryTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'合集'**
+  String get comicCollectionLibraryTitle;
+
+  /// No description provided for @comicCollectionVirtualShelfTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'跨库合集书架'**
+  String get comicCollectionVirtualShelfTitle;
+
+  /// No description provided for @comicCollectionVirtualShelfReadOnlyBanner.
+  ///
+  /// In zh, this message translates to:
+  /// **'跨漫画库只读汇总。要在某库内编辑，请从该库溢出菜单进入「合集」。'**
+  String get comicCollectionVirtualShelfReadOnlyBanner;
+
+  /// No description provided for @comicCollectionVirtualShelfEmpty.
+  ///
+  /// In zh, this message translates to:
+  /// **'尚无合集。请在漫画库的溢出菜单中创建。'**
+  String get comicCollectionVirtualShelfEmpty;
+
+  /// No description provided for @comicCollectionCreateTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'新建合集'**
+  String get comicCollectionCreateTitle;
+
+  /// No description provided for @comicCollectionCreateAction.
+  ///
+  /// In zh, this message translates to:
+  /// **'创建'**
+  String get comicCollectionCreateAction;
+
+  /// No description provided for @comicCollectionRenameTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'重命名合集'**
+  String get comicCollectionRenameTitle;
+
+  /// No description provided for @comicCollectionNameLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'名称'**
+  String get comicCollectionNameLabel;
+
+  /// No description provided for @comicCollectionDeleteTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'删除合集'**
+  String get comicCollectionDeleteTitle;
+
+  /// No description provided for @comicCollectionDeleteBody.
+  ///
+  /// In zh, this message translates to:
+  /// **'确定删除合集「{name}」？仅移除目录中的成员关联。'**
+  String comicCollectionDeleteBody(String name);
+
+  /// No description provided for @comicCollectionLibraryEmpty.
+  ///
+  /// In zh, this message translates to:
+  /// **'本库尚无合集。'**
+  String get comicCollectionLibraryEmpty;
+
+  /// No description provided for @comicCollectionMembersEmpty.
+  ///
+  /// In zh, this message translates to:
+  /// **'此合集尚无漫画。'**
+  String get comicCollectionMembersEmpty;
+
+  /// No description provided for @comicCollectionMemberCount.
+  ///
+  /// In zh, this message translates to:
+  /// **'{count, plural, other{{count} 本漫画}}'**
+  String comicCollectionMemberCount(int count);
+
+  /// No description provided for @comicCollectionPickTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'加入合集'**
+  String get comicCollectionPickTitle;
+
+  /// No description provided for @comicCollectionRemoveMember.
+  ///
+  /// In zh, this message translates to:
+  /// **'移出合集'**
+  String get comicCollectionRemoveMember;
+
+  /// No description provided for @comicCollectionAddToCollection.
+  ///
+  /// In zh, this message translates to:
+  /// **'加入合集'**
+  String get comicCollectionAddToCollection;
+
+  /// No description provided for @comicCollectionOverflowEntry.
+  ///
+  /// In zh, this message translates to:
+  /// **'合集'**
+  String get comicCollectionOverflowEntry;
+
+  /// No description provided for @comicCollectionHomeEntryTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'跨库合集书架'**
+  String get comicCollectionHomeEntryTitle;
+
+  /// No description provided for @comicCollectionHomeEntryCaption.
+  ///
+  /// In zh, this message translates to:
+  /// **'只读浏览各库合集'**
+  String get comicCollectionHomeEntryCaption;
+
+  /// No description provided for @comicCollectionReadOnlyHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'只读'**
+  String get comicCollectionReadOnlyHint;
+
+  /// No description provided for @imageSetFilterSortTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'图集筛选与排序'**
+  String get imageSetFilterSortTitle;
+
+  /// No description provided for @imageSetFilterApply.
+  ///
+  /// In zh, this message translates to:
+  /// **'应用'**
+  String get imageSetFilterApply;
+
+  /// No description provided for @imageSetFilterReset.
+  ///
+  /// In zh, this message translates to:
+  /// **'重置'**
+  String get imageSetFilterReset;
+
+  /// No description provided for @imageSetFilterRequireImages.
+  ///
+  /// In zh, this message translates to:
+  /// **'仅显示有图片的图集'**
+  String get imageSetFilterRequireImages;
+
+  /// No description provided for @imageSetFilterCarrierShape.
+  ///
+  /// In zh, this message translates to:
+  /// **'载体形态'**
+  String get imageSetFilterCarrierShape;
+
+  /// No description provided for @imageSetFilterCarrierAny.
+  ///
+  /// In zh, this message translates to:
+  /// **'全部'**
+  String get imageSetFilterCarrierAny;
+
+  /// No description provided for @imageSetFilterCarrierDirectory.
+  ///
+  /// In zh, this message translates to:
+  /// **'目录图集'**
+  String get imageSetFilterCarrierDirectory;
+
+  /// No description provided for @imageSetFilterCarrierArchive.
+  ///
+  /// In zh, this message translates to:
+  /// **'根压缩包'**
+  String get imageSetFilterCarrierArchive;
+
+  /// No description provided for @imageSetLibraryGateResourceMutationTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'允许资源变更'**
+  String get imageSetLibraryGateResourceMutationTitle;
+
+  /// No description provided for @imageSetLibraryGateResourceMutationHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'开启后，可在图集详情中复制图片入库，并从磁盘删除文件。'**
+  String get imageSetLibraryGateResourceMutationHint;
+
+  /// No description provided for @imageSetLibraryGateManagedLayoutTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'托管布局'**
+  String get imageSetLibraryGateManagedLayoutTitle;
+
+  /// No description provided for @imageSetLibraryGateManagedLayoutHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'与资源变更同时开启时，可执行不可逆的接管，按工作区顺序将嵌套载体展平到图集文件夹。'**
+  String get imageSetLibraryGateManagedLayoutHint;
+
+  /// No description provided for @imageSetLibraryGatesLoadFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'无法加载图集库选项。'**
+  String get imageSetLibraryGatesLoadFailed;
+
+  /// No description provided for @imageSetLibraryGatesSaveFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'无法保存图集库选项。'**
+  String get imageSetLibraryGatesSaveFailed;
+
+  /// No description provided for @imageSetMutationRootArchiveUnsupported.
+  ///
+  /// In zh, this message translates to:
+  /// **'根目录压缩包图集不支持资源变更。'**
+  String get imageSetMutationRootArchiveUnsupported;
+
+  /// No description provided for @imageSetMutationCopyImages.
+  ///
+  /// In zh, this message translates to:
+  /// **'复制图片入库'**
+  String get imageSetMutationCopyImages;
+
+  /// No description provided for @imageSetMutationCopyPickTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'选择要复制到本图集的图片'**
+  String get imageSetMutationCopyPickTitle;
+
+  /// No description provided for @imageSetMutationDeleteOnDiskAction.
+  ///
+  /// In zh, this message translates to:
+  /// **'从磁盘删除'**
+  String get imageSetMutationDeleteOnDiskAction;
+
+  /// No description provided for @imageSetMutationDeleteOnDiskTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'从磁盘删除图片？'**
+  String get imageSetMutationDeleteOnDiskTitle;
+
+  /// No description provided for @imageSetMutationDeleteOnDiskBody.
+  ///
+  /// In zh, this message translates to:
+  /// **'从磁盘永久删除 {count} 张图片并更新目录？此操作会永久删除文件。'**
+  String imageSetMutationDeleteOnDiskBody(int count);
+
+  /// No description provided for @imageSetMutationDeleteOnDiskConfirm.
+  ///
+  /// In zh, this message translates to:
+  /// **'删除'**
+  String get imageSetMutationDeleteOnDiskConfirm;
+
+  /// No description provided for @imageSetMutationTakeoverAction.
+  ///
+  /// In zh, this message translates to:
+  /// **'接管托管布局'**
+  String get imageSetMutationTakeoverAction;
+
+  /// No description provided for @imageSetMutationTakeoverTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'接管托管布局？'**
+  String get imageSetMutationTakeoverTitle;
+
+  /// No description provided for @imageSetMutationTakeoverBody.
+  ///
+  /// In zh, this message translates to:
+  /// **'按工作区顺序将嵌套载体展平到本文件夹，可能重命名磁盘文件。此操作不可撤销。'**
+  String get imageSetMutationTakeoverBody;
+
+  /// No description provided for @imageSetMutationTakeoverConfirm.
+  ///
+  /// In zh, this message translates to:
+  /// **'接管'**
+  String get imageSetMutationTakeoverConfirm;
+
+  /// No description provided for @imageSetFilterSortField.
+  ///
+  /// In zh, this message translates to:
+  /// **'排序'**
+  String get imageSetFilterSortField;
+
+  /// No description provided for @imageSetFilterSortName.
+  ///
+  /// In zh, this message translates to:
+  /// **'显示名称'**
+  String get imageSetFilterSortName;
+
+  /// No description provided for @imageSetFilterSortImageCount.
+  ///
+  /// In zh, this message translates to:
+  /// **'图片数'**
+  String get imageSetFilterSortImageCount;
+
+  /// No description provided for @imageSetFilterSortCreatedAt.
+  ///
+  /// In zh, this message translates to:
+  /// **'入库时间'**
+  String get imageSetFilterSortCreatedAt;
+
+  /// No description provided for @imageSetFilterSortRelativePath.
+  ///
+  /// In zh, this message translates to:
+  /// **'相对路径'**
+  String get imageSetFilterSortRelativePath;
+
+  /// No description provided for @imageSetFilterSortDescending.
+  ///
+  /// In zh, this message translates to:
+  /// **'降序'**
+  String get imageSetFilterSortDescending;
+
+  /// No description provided for @imageSetFilterGroupByAuthor.
+  ///
+  /// In zh, this message translates to:
+  /// **'按作者分组'**
+  String get imageSetFilterGroupByAuthor;
+
+  /// No description provided for @imageSetFilterAuthors.
+  ///
+  /// In zh, this message translates to:
+  /// **'作者（逗号分隔）'**
+  String get imageSetFilterAuthors;
+
+  /// No description provided for @imageSetFilterTags.
+  ///
+  /// In zh, this message translates to:
+  /// **'标签（逗号分隔）'**
+  String get imageSetFilterTags;
+
+  /// No description provided for @imageSetFilterParodies.
+  ///
+  /// In zh, this message translates to:
+  /// **'原作（逗号分隔）'**
+  String get imageSetFilterParodies;
+
+  /// No description provided for @imageSetFilterCharacters.
+  ///
+  /// In zh, this message translates to:
+  /// **'角色（逗号分隔）'**
+  String get imageSetFilterCharacters;
+
+  /// No description provided for @imageSetFilterUnassigned.
+  ///
+  /// In zh, this message translates to:
+  /// **'未绑定'**
+  String get imageSetFilterUnassigned;
+
+  /// No description provided for @imageSetFilterAuthorsUnassigned.
+  ///
+  /// In zh, this message translates to:
+  /// **'未绑定作者'**
+  String get imageSetFilterAuthorsUnassigned;
+
+  /// No description provided for @imageSetFilterTagsUnassigned.
+  ///
+  /// In zh, this message translates to:
+  /// **'未绑定标签'**
+  String get imageSetFilterTagsUnassigned;
+
+  /// No description provided for @imageSetFilterParodiesUnassigned.
+  ///
+  /// In zh, this message translates to:
+  /// **'未绑定原作'**
+  String get imageSetFilterParodiesUnassigned;
+
+  /// No description provided for @imageSetFilterCharactersUnassigned.
+  ///
+  /// In zh, this message translates to:
+  /// **'未绑定角色'**
+  String get imageSetFilterCharactersUnassigned;
+
+  /// No description provided for @imageSetGroupAuthorLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'作者：{name}'**
+  String imageSetGroupAuthorLabel(String name);
+
+  /// No description provided for @imageSetGroupUnassignedAuthor.
+  ///
+  /// In zh, this message translates to:
+  /// **'未绑定作者'**
+  String get imageSetGroupUnassignedAuthor;
+
   /// No description provided for @sidebarAddRemoteLibrary.
   ///
   /// In zh, this message translates to:
@@ -217,6 +757,108 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'添加本地库'**
   String get dialogCreateLocalLibraryTitle;
+
+  /// No description provided for @libraryCreateLayoutWizardTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'建库布局说明'**
+  String get libraryCreateLayoutWizardTitle;
+
+  /// No description provided for @libraryCreateLayoutWizardIntro.
+  ///
+  /// In zh, this message translates to:
+  /// **'创建时选定 Catalog kind，之后不可更改。先确认磁盘目录规则，再填写库名称与 Library root。'**
+  String get libraryCreateLayoutWizardIntro;
+
+  /// No description provided for @libraryCreateLayoutWizardContinue.
+  ///
+  /// In zh, this message translates to:
+  /// **'继续填写'**
+  String get libraryCreateLayoutWizardContinue;
+
+  /// No description provided for @libraryCreateLayoutWizardSelectedBadge.
+  ///
+  /// In zh, this message translates to:
+  /// **'本次创建'**
+  String get libraryCreateLayoutWizardSelectedBadge;
+
+  /// No description provided for @libraryCreateLayoutWizardComicTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'Comic library'**
+  String get libraryCreateLayoutWizardComicTitle;
+
+  /// No description provided for @libraryCreateLayoutWizardComicBulletCatalog.
+  ///
+  /// In zh, this message translates to:
+  /// **'目录条目是 Comic 与 Folder series。'**
+  String get libraryCreateLayoutWizardComicBulletCatalog;
+
+  /// No description provided for @libraryCreateLayoutWizardComicBulletFormats.
+  ///
+  /// In zh, this message translates to:
+  /// **'按已启用的 Resource format category（文件夹、压缩包、PDF、EPUB 等）发现 Resource。'**
+  String get libraryCreateLayoutWizardComicBulletFormats;
+
+  /// No description provided for @libraryCreateLayoutWizardComicBulletSeries.
+  ///
+  /// In zh, this message translates to:
+  /// **'Folder series 取自 Comic 的直接父目录（含 Library root）。'**
+  String get libraryCreateLayoutWizardComicBulletSeries;
+
+  /// No description provided for @libraryCreateLayoutWizardComicExample.
+  ///
+  /// In zh, this message translates to:
+  /// **'Library root/\n  SeriesA/\n    vol01.cbz\n  standalone.pdf'**
+  String get libraryCreateLayoutWizardComicExample;
+
+  /// No description provided for @libraryCreateLayoutWizardImageSetTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'Image set library'**
+  String get libraryCreateLayoutWizardImageSetTitle;
+
+  /// No description provided for @libraryCreateLayoutWizardImageSetBulletSets.
+  ///
+  /// In zh, this message translates to:
+  /// **'Library root 下每个一级子目录都是一个 Image set（含空目录）。'**
+  String get libraryCreateLayoutWizardImageSetBulletSets;
+
+  /// No description provided for @libraryCreateLayoutWizardImageSetBulletImages.
+  ///
+  /// In zh, this message translates to:
+  /// **'只有该目录根下的散装图片会计入 Image set image。'**
+  String get libraryCreateLayoutWizardImageSetBulletImages;
+
+  /// No description provided for @libraryCreateLayoutWizardImageSetBulletUnclassified.
+  ///
+  /// In zh, this message translates to:
+  /// **'库根散装图与图片压缩包登记为 Unclassified resource，不进入目录。'**
+  String get libraryCreateLayoutWizardImageSetBulletUnclassified;
+
+  /// No description provided for @libraryCreateLayoutWizardImageSetBulletNested.
+  ///
+  /// In zh, this message translates to:
+  /// **'Image set 内的嵌套目录图片，以及压缩包成员，都不是 Image set image。'**
+  String get libraryCreateLayoutWizardImageSetBulletNested;
+
+  /// No description provided for @libraryCreateLayoutWizardImageSetExample.
+  ///
+  /// In zh, this message translates to:
+  /// **'Library root/\n  SetA/\n    a.jpg\n    nested/b.jpg   ← Unclassified\n  loose.jpg         ← Unclassified\n  pack.zip          ← Unclassified'**
+  String get libraryCreateLayoutWizardImageSetExample;
+
+  /// No description provided for @libraryCreateLayoutWizardExampleLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'示例'**
+  String get libraryCreateLayoutWizardExampleLabel;
+
+  /// No description provided for @libraryCreateLayoutWizardImmutableHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'Unclassified resource 不是第二种 Catalog kind（管理界面后续提供）。Comic library 与 Image set library 的 Library root 不可互相嵌套。'**
+  String get libraryCreateLayoutWizardImmutableHint;
 
   /// No description provided for @dialogCreateRemoteLibraryTitle.
   ///
@@ -431,7 +1073,7 @@ abstract class AppLocalizations {
   /// No description provided for @fontPreferenceMiSans.
   ///
   /// In zh, this message translates to:
-  /// **'小米字体'**
+  /// **'MI_Sans_Regular'**
   String get fontPreferenceMiSans;
 
   /// No description provided for @fontPreferenceNotoSans.
@@ -614,12 +1256,6 @@ abstract class AppLocalizations {
   /// **'系列详情'**
   String get pageTitleSeriesDetail;
 
-  /// No description provided for @pageTitleSearchResults.
-  ///
-  /// In zh, this message translates to:
-  /// **'搜索结果'**
-  String get pageTitleSearchResults;
-
   /// No description provided for @pageTitleNotFound.
   ///
   /// In zh, this message translates to:
@@ -695,7 +1331,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeTrashCardCaption.
   ///
   /// In zh, this message translates to:
-  /// **'可恢复删除'**
+  /// **'可恢复或永久删除'**
   String get homeTrashCardCaption;
 
   /// No description provided for @homeScanLibrary.
@@ -800,6 +1436,17 @@ abstract class AppLocalizations {
   /// **'{libraryName} 距上次同步已 {days} 天，建议同步'**
   String homeAlertStaleSync(String libraryName, int days);
 
+  /// No description provided for @homeAlertPendingResources.
+  ///
+  /// In zh, this message translates to:
+  /// **'{libraryName}：发现 {count} 个待扫描资源（新增 {added} 个、变更 {changed} 个）。扫描此库可更新目录。'**
+  String homeAlertPendingResources(
+    String libraryName,
+    int count,
+    int added,
+    int changed,
+  );
+
   /// No description provided for @homeStatSeries.
   ///
   /// In zh, this message translates to:
@@ -818,10 +1465,16 @@ abstract class AppLocalizations {
   /// **'作者'**
   String get homeStatAuthors;
 
+  /// No description provided for @homeActivityStatsTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'阅读统计'**
+  String get homeActivityStatsTitle;
+
   /// No description provided for @homeStatFinishedComics.
   ///
   /// In zh, this message translates to:
-  /// **'读完'**
+  /// **'读完漫画'**
   String get homeStatFinishedComics;
 
   /// No description provided for @homeFinishedComicCount.
@@ -1820,6 +2473,150 @@ abstract class AppLocalizations {
   /// **'深度扫描'**
   String get libraryDeepScan;
 
+  /// No description provided for @syncPlanReviewTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'确认同步内容'**
+  String get syncPlanReviewTitle;
+
+  /// No description provided for @syncPlanReviewIntro.
+  ///
+  /// In zh, this message translates to:
+  /// **'同步会更新漫画库。位置变更的漫画会保留阅读记录和元数据；移除仅影响库内记录，不会删除原文件。'**
+  String get syncPlanReviewIntro;
+
+  /// No description provided for @syncPlanReviewLoading.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在生成同步计划…'**
+  String get syncPlanReviewLoading;
+
+  /// No description provided for @syncPlanReviewAdds.
+  ///
+  /// In zh, this message translates to:
+  /// **'将新增'**
+  String get syncPlanReviewAdds;
+
+  /// No description provided for @syncPlanReviewRemoves.
+  ///
+  /// In zh, this message translates to:
+  /// **'将移除'**
+  String get syncPlanReviewRemoves;
+
+  /// No description provided for @syncPlanReviewEligibleMigrations.
+  ///
+  /// In zh, this message translates to:
+  /// **'已匹配位置变更'**
+  String get syncPlanReviewEligibleMigrations;
+
+  /// No description provided for @syncPlanReviewConfirmedMigrations.
+  ///
+  /// In zh, this message translates to:
+  /// **'已确认位置变更'**
+  String get syncPlanReviewConfirmedMigrations;
+
+  /// No description provided for @syncPlanReviewPendingAmbiguous.
+  ///
+  /// In zh, this message translates to:
+  /// **'待确认配对'**
+  String get syncPlanReviewPendingAmbiguous;
+
+  /// No description provided for @syncPlanReviewAmbiguousGateHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'请确认每组待确认的漫画配对，再开始同步。'**
+  String get syncPlanReviewAmbiguousGateHint;
+
+  /// No description provided for @syncPlanReviewAmbiguousSection.
+  ///
+  /// In zh, this message translates to:
+  /// **'请确认这些漫画是否为同一部'**
+  String get syncPlanReviewAmbiguousSection;
+
+  /// No description provided for @syncPlanReviewAmbiguousDigest.
+  ///
+  /// In zh, this message translates to:
+  /// **'相同内容（{digest}）'**
+  String syncPlanReviewAmbiguousDigest(String digest);
+
+  /// No description provided for @syncPlanReviewFromPath.
+  ///
+  /// In zh, this message translates to:
+  /// **'原位置'**
+  String get syncPlanReviewFromPath;
+
+  /// No description provided for @syncPlanReviewToPath.
+  ///
+  /// In zh, this message translates to:
+  /// **'新位置'**
+  String get syncPlanReviewToPath;
+
+  /// No description provided for @syncPlanReviewStatusPending.
+  ///
+  /// In zh, this message translates to:
+  /// **'待确认'**
+  String get syncPlanReviewStatusPending;
+
+  /// No description provided for @syncPlanReviewStatusConfirmed.
+  ///
+  /// In zh, this message translates to:
+  /// **'已确认'**
+  String get syncPlanReviewStatusConfirmed;
+
+  /// No description provided for @syncPlanReviewStatusRejected.
+  ///
+  /// In zh, this message translates to:
+  /// **'已拒绝'**
+  String get syncPlanReviewStatusRejected;
+
+  /// No description provided for @syncPlanReviewConfirmAction.
+  ///
+  /// In zh, this message translates to:
+  /// **'是同一部，保留记录'**
+  String get syncPlanReviewConfirmAction;
+
+  /// No description provided for @syncPlanReviewRejectAction.
+  ///
+  /// In zh, this message translates to:
+  /// **'不是，分别处理'**
+  String get syncPlanReviewRejectAction;
+
+  /// No description provided for @syncPlanReviewRejectTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'按两部不同的漫画处理？'**
+  String get syncPlanReviewRejectTitle;
+
+  /// No description provided for @syncPlanReviewRejectBody.
+  ///
+  /// In zh, this message translates to:
+  /// **'同步后，原位置的漫画会被移除，新位置的漫画会作为新漫画加入；阅读记录和元数据不会转移。'**
+  String get syncPlanReviewRejectBody;
+
+  /// No description provided for @syncPlanReviewRejectConfirm.
+  ///
+  /// In zh, this message translates to:
+  /// **'分别处理'**
+  String get syncPlanReviewRejectConfirm;
+
+  /// No description provided for @syncPlanReviewDetailsTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'查看变更明细'**
+  String get syncPlanReviewDetailsTitle;
+
+  /// No description provided for @syncPlanReviewConfirmSync.
+  ///
+  /// In zh, this message translates to:
+  /// **'确认同步'**
+  String get syncPlanReviewConfirmSync;
+
+  /// No description provided for @syncPlanReviewConfirmSyncDisabled.
+  ///
+  /// In zh, this message translates to:
+  /// **'请先确认待处理配对'**
+  String get syncPlanReviewConfirmSyncDisabled;
+
   /// No description provided for @libraryScrollToTop.
   ///
   /// In zh, this message translates to:
@@ -2024,6 +2821,18 @@ abstract class AppLocalizations {
   /// **'在系列列表中，将库根系列固定显示在最前'**
   String get settingsPreferLibraryRootSeriesDescription;
 
+  /// No description provided for @settingsLibraryResourceProbeHintsLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'库资源探测提示'**
+  String get settingsLibraryResourceProbeHintsLabel;
+
+  /// No description provided for @settingsLibraryResourceProbeHintsDescription.
+  ///
+  /// In zh, this message translates to:
+  /// **'开启后会在首页空闲时检查库目录中的新增或变更资源，并显示资源数量；不会自动扫描入库。'**
+  String get settingsLibraryResourceProbeHintsDescription;
+
   /// No description provided for @librarySeriesSortName.
   ///
   /// In zh, this message translates to:
@@ -2138,18 +2947,6 @@ abstract class AppLocalizations {
   /// **'应用启动时扫描完成：新增 {added}，移除 {removed}，迁移 {migrated}'**
   String libraryStartupScanCompleteStats(int added, int removed, int migrated);
 
-  /// No description provided for @searchResultsTitle.
-  ///
-  /// In zh, this message translates to:
-  /// **'搜索结果'**
-  String get searchResultsTitle;
-
-  /// No description provided for @searchResultsForQuery.
-  ///
-  /// In zh, this message translates to:
-  /// **'\"{query}\"的搜索结果'**
-  String searchResultsForQuery(String query);
-
   /// No description provided for @searchEnterKeyword.
   ///
   /// In zh, this message translates to:
@@ -2261,7 +3058,7 @@ abstract class AppLocalizations {
   /// No description provided for @comicDetailEditMetadata.
   ///
   /// In zh, this message translates to:
-  /// **'编辑元数据'**
+  /// **'编辑'**
   String get comicDetailEditMetadata;
 
   /// No description provided for @refreshMetadata.
@@ -2291,13 +3088,13 @@ abstract class AppLocalizations {
   /// No description provided for @comicDetailShowInExplorer.
   ///
   /// In zh, this message translates to:
-  /// **'在资源管理器中显示'**
+  /// **'在资源管理器中打开'**
   String get comicDetailShowInExplorer;
 
   /// No description provided for @comicDetailShowInExplorerFailed.
   ///
   /// In zh, this message translates to:
-  /// **'无法在文件资源管理器中显示该项目'**
+  /// **'无法在文件资源管理器中打开该项目'**
   String get comicDetailShowInExplorerFailed;
 
   /// No description provided for @comicDetailDelete.
@@ -2413,6 +3210,12 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'系列内暂无漫画'**
   String get seriesDetailNoComics;
+
+  /// No description provided for @seriesReorderPersistFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'保存漫画顺序失败'**
+  String get seriesReorderPersistFailed;
 
   /// No description provided for @seriesDetailComicsLoadFailed.
   ///
@@ -2570,40 +3373,22 @@ abstract class AppLocalizations {
   /// **'系列循环'**
   String get autoPlayModeSeriesLoop;
 
-  /// No description provided for @readerSettingsWebtoonMode.
-  ///
-  /// In zh, this message translates to:
-  /// **'Webtoon 模式'**
-  String get readerSettingsWebtoonMode;
-
   /// No description provided for @readerSettingsPagedOptions.
   ///
   /// In zh, this message translates to:
   /// **'翻页模式'**
   String get readerSettingsPagedOptions;
 
-  /// No description provided for @readerSettingsHorizontalMargin.
+  /// No description provided for @readerSettingsWebtoonOptions.
   ///
   /// In zh, this message translates to:
-  /// **'左右边距'**
-  String get readerSettingsHorizontalMargin;
-
-  /// No description provided for @readerSettingsMarginNone.
-  ///
-  /// In zh, this message translates to:
-  /// **'无（0%）'**
-  String get readerSettingsMarginNone;
-
-  /// No description provided for @readerSettingsMarginPercent.
-  ///
-  /// In zh, this message translates to:
-  /// **'{percent}%'**
-  String readerSettingsMarginPercent(int percent);
+  /// **'条漫模式'**
+  String get readerSettingsWebtoonOptions;
 
   /// No description provided for @readerSettingsZoomMode.
   ///
   /// In zh, this message translates to:
-  /// **'显示比例'**
+  /// **'缩放模式'**
   String get readerSettingsZoomMode;
 
   /// No description provided for @readerSettingsPageLayout.
@@ -2611,6 +3396,30 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'页面布局'**
   String get readerSettingsPageLayout;
+
+  /// No description provided for @readerSettingsPageDirection.
+  ///
+  /// In zh, this message translates to:
+  /// **'翻页方向'**
+  String get readerSettingsPageDirection;
+
+  /// No description provided for @readerSettingsSideMargin.
+  ///
+  /// In zh, this message translates to:
+  /// **'侧边留白'**
+  String get readerSettingsSideMargin;
+
+  /// No description provided for @readerSettingsPageGap.
+  ///
+  /// In zh, this message translates to:
+  /// **'页间空隙'**
+  String get readerSettingsPageGap;
+
+  /// No description provided for @readerSettingsMarginPercent.
+  ///
+  /// In zh, this message translates to:
+  /// **'{percent}%'**
+  String readerSettingsMarginPercent(int percent);
 
   /// No description provided for @readingModeCategoryPaged.
   ///
@@ -2621,7 +3430,7 @@ abstract class AppLocalizations {
   /// No description provided for @readingModeCategoryWebtoon.
   ///
   /// In zh, this message translates to:
-  /// **'Webtoon'**
+  /// **'条漫'**
   String get readingModeCategoryWebtoon;
 
   /// No description provided for @readingModePaged.
@@ -2633,7 +3442,7 @@ abstract class AppLocalizations {
   /// No description provided for @readingModeWebtoon.
   ///
   /// In zh, this message translates to:
-  /// **'Webtoon'**
+  /// **'条漫'**
   String get readingModeWebtoon;
 
   /// No description provided for @readingModeDualPage.
@@ -2654,17 +3463,47 @@ abstract class AppLocalizations {
   /// **'双页'**
   String get readingModePagedDual;
 
-  /// No description provided for @readingModeWebtoonFitWidth.
+  /// No description provided for @readerZoomFitScreen.
+  ///
+  /// In zh, this message translates to:
+  /// **'适应屏幕'**
+  String get readerZoomFitScreen;
+
+  /// No description provided for @readerZoomFitWidth.
   ///
   /// In zh, this message translates to:
   /// **'适应宽度'**
-  String get readingModeWebtoonFitWidth;
+  String get readerZoomFitWidth;
 
-  /// No description provided for @readingModeWebtoonOriginalSize.
+  /// No description provided for @readerZoomFitHeight.
   ///
   /// In zh, this message translates to:
-  /// **'原始尺寸'**
-  String get readingModeWebtoonOriginalSize;
+  /// **'适应高度'**
+  String get readerZoomFitHeight;
+
+  /// No description provided for @readerZoomSmartFill.
+  ///
+  /// In zh, this message translates to:
+  /// **'智能填充'**
+  String get readerZoomSmartFill;
+
+  /// No description provided for @readerZoomOriginalSize.
+  ///
+  /// In zh, this message translates to:
+  /// **'原始大小'**
+  String get readerZoomOriginalSize;
+
+  /// No description provided for @pageReadingDirectionLtr.
+  ///
+  /// In zh, this message translates to:
+  /// **'从左到右'**
+  String get pageReadingDirectionLtr;
+
+  /// No description provided for @pageReadingDirectionRtl.
+  ///
+  /// In zh, this message translates to:
+  /// **'从右到左'**
+  String get pageReadingDirectionRtl;
 
   /// No description provided for @readerSetComicCover.
   ///
@@ -2923,12 +3762,6 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'添加'**
   String get metadataAdd;
-
-  /// No description provided for @metadataSearchNameHint.
-  ///
-  /// In zh, this message translates to:
-  /// **'搜索名称…'**
-  String get metadataSearchNameHint;
 
   /// No description provided for @metadataRename.
   ///
@@ -3360,6 +4193,12 @@ abstract class AppLocalizations {
   /// **'关闭'**
   String get commonClose;
 
+  /// No description provided for @commonRefresh.
+  ///
+  /// In zh, this message translates to:
+  /// **'刷新'**
+  String get commonRefresh;
+
   /// No description provided for @commonConfirm.
   ///
   /// In zh, this message translates to:
@@ -3768,6 +4607,12 @@ abstract class AppLocalizations {
   /// **'正在扫描文件…'**
   String get scanScanningFiles;
 
+  /// No description provided for @scanAcceptedFilesCount.
+  ///
+  /// In zh, this message translates to:
+  /// **'{count, plural, other{已接受 {count} 个文件}}'**
+  String scanAcceptedFilesCount(int count);
+
   /// No description provided for @scanComplete.
   ///
   /// In zh, this message translates to:
@@ -4083,7 +4928,7 @@ abstract class AppLocalizations {
   /// No description provided for @historyDeleteRecord.
   ///
   /// In zh, this message translates to:
-  /// **'删除记录'**
+  /// **'删除'**
   String get historyDeleteRecord;
 
   /// No description provided for @bootstrapStartupFailed.
@@ -4291,7 +5136,7 @@ abstract class AppLocalizations {
   /// No description provided for @navTrash.
   ///
   /// In zh, this message translates to:
-  /// **'垃圾桶'**
+  /// **'回收站'**
   String get navTrash;
 
   /// No description provided for @readerOpenComicTrashed.
@@ -4303,13 +5148,13 @@ abstract class AppLocalizations {
   /// No description provided for @comicTrashConfirmContent.
   ///
   /// In zh, this message translates to:
-  /// **'「{title}」将移入「已删除」，可随时在那里恢复。'**
+  /// **'「{title}」将移入「回收站」，可随时在那里恢复。'**
   String comicTrashConfirmContent(String title);
 
   /// No description provided for @comicTrashedToast.
   ///
   /// In zh, this message translates to:
-  /// **'已移入「已删除」'**
+  /// **'已移入「回收站」'**
   String get comicTrashedToast;
 
   /// No description provided for @trashPageSummary.
@@ -4321,13 +5166,13 @@ abstract class AppLocalizations {
   /// No description provided for @trashEmptyTitle.
   ///
   /// In zh, this message translates to:
-  /// **'没有已删除的漫画'**
+  /// **'回收站是空的'**
   String get trashEmptyTitle;
 
   /// No description provided for @trashEmptyDescription.
   ///
   /// In zh, this message translates to:
-  /// **'删除的漫画会先放在这里，可恢复或永久删除。'**
+  /// **'删除的漫画会先放进回收站，可恢复或永久删除。'**
   String get trashEmptyDescription;
 
   /// No description provided for @trashRestore.
@@ -4405,13 +5250,13 @@ abstract class AppLocalizations {
   /// No description provided for @trashPurgePartialToast.
   ///
   /// In zh, this message translates to:
-  /// **'已永久删除 {succeeded} 本，{failed} 本失败（仍保留在「已删除」中）'**
+  /// **'已永久删除 {succeeded} 本，{failed} 本失败（仍保留在「回收站」中）'**
   String trashPurgePartialToast(int succeeded, int failed);
 
   /// No description provided for @trashPurgeFailedToast.
   ///
   /// In zh, this message translates to:
-  /// **'{count, plural, other{{count} 本永久删除失败，仍保留在「已删除」中}}'**
+  /// **'{count, plural, other{{count} 本永久删除失败，仍保留在「回收站」中}}'**
   String trashPurgeFailedToast(int count);
 
   /// No description provided for @comicPurgeTitle.
@@ -4444,6 +5289,63 @@ abstract class AppLocalizations {
   /// **'我了解将从库中永久移除，此操作不可撤销'**
   String get comicPurgeRemoteAcknowledge;
 
+  /// No description provided for @comicPurgeImpactSection.
+  ///
+  /// In zh, this message translates to:
+  /// **'影响预览'**
+  String get comicPurgeImpactSection;
+
+  /// No description provided for @comicPurgeImpactLocalCount.
+  ///
+  /// In zh, this message translates to:
+  /// **'本地漫画'**
+  String get comicPurgeImpactLocalCount;
+
+  /// No description provided for @comicPurgeImpactRemoteCount.
+  ///
+  /// In zh, this message translates to:
+  /// **'远程漫画'**
+  String get comicPurgeImpactRemoteCount;
+
+  /// No description provided for @comicPurgeImpactDiskSize.
+  ///
+  /// In zh, this message translates to:
+  /// **'磁盘资源总量'**
+  String get comicPurgeImpactDiskSize;
+
+  /// No description provided for @comicPurgeImpactDiskSizeWithUnknown.
+  ///
+  /// In zh, this message translates to:
+  /// **'{size}（{unknownCount} 个大小未知）'**
+  String comicPurgeImpactDiskSizeWithUnknown(String size, int unknownCount);
+
+  /// No description provided for @comicPurgeImpactDiskSizePartial.
+  ///
+  /// In zh, this message translates to:
+  /// **'{size}（仅基于已加载项）'**
+  String comicPurgeImpactDiskSizePartial(String size);
+
+  /// No description provided for @comicPurgeImpactDiskSizePartialWithUnknown.
+  ///
+  /// In zh, this message translates to:
+  /// **'{size}（仅基于已加载项；{unknownCount} 个大小未知）'**
+  String comicPurgeImpactDiskSizePartialWithUnknown(
+    String size,
+    int unknownCount,
+  );
+
+  /// No description provided for @comicPurgeImpactPaths.
+  ///
+  /// In zh, this message translates to:
+  /// **'受影响路径'**
+  String get comicPurgeImpactPaths;
+
+  /// No description provided for @comicPurgeImpactPathsMore.
+  ///
+  /// In zh, this message translates to:
+  /// **'另有 {count} 项未列出'**
+  String comicPurgeImpactPathsMore(int count);
+
   /// No description provided for @authorDetailTitle.
   ///
   /// In zh, this message translates to:
@@ -4465,8 +5367,20 @@ abstract class AppLocalizations {
   /// No description provided for @authorDetailLinkPasteHint.
   ///
   /// In zh, this message translates to:
-  /// **'粘贴主页链接'**
+  /// **'链接'**
   String get authorDetailLinkPasteHint;
+
+  /// No description provided for @authorDetailOpeningFilePicker.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在打开文件选择器…'**
+  String get authorDetailOpeningFilePicker;
+
+  /// No description provided for @authorDetailUploadingImage.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在上传图片…'**
+  String get authorDetailUploadingImage;
 
   /// No description provided for @authorDetailPlatformPixiv.
   ///
@@ -4546,17 +5460,53 @@ abstract class AppLocalizations {
   /// **'重命名'**
   String get authorDetailRename;
 
-  /// No description provided for @authorDetailAliases.
+  /// No description provided for @authorDetailEditTitle.
   ///
   /// In zh, this message translates to:
-  /// **'别名：{aliases}'**
-  String authorDetailAliases(String aliases);
+  /// **'编辑作者'**
+  String get authorDetailEditTitle;
+
+  /// No description provided for @authorDetailDisplayNameLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'名称'**
+  String get authorDetailDisplayNameLabel;
+
+  /// No description provided for @authorDetailNameEmpty.
+  ///
+  /// In zh, this message translates to:
+  /// **'显示名不能为空'**
+  String get authorDetailNameEmpty;
+
+  /// No description provided for @authorDetailNameDuplicate.
+  ///
+  /// In zh, this message translates to:
+  /// **'该显示名已被其他作者使用'**
+  String get authorDetailNameDuplicate;
+
+  /// No description provided for @authorDetailLinksSection.
+  ///
+  /// In zh, this message translates to:
+  /// **'链接'**
+  String get authorDetailLinksSection;
+
+  /// No description provided for @authorDetailImageReadFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'无法读取所选图片'**
+  String get authorDetailImageReadFailed;
 
   /// No description provided for @authorDetailInvalidUrl.
   ///
   /// In zh, this message translates to:
-  /// **'请输入以 http:// 或 https:// 开头的链接'**
+  /// **'请输入以 http:// 或 https:// 开头且含主机名的链接'**
   String get authorDetailInvalidUrl;
+
+  /// No description provided for @authorDetailInvalidProfileUrl.
+  ///
+  /// In zh, this message translates to:
+  /// **'创作平台链接须为主页资料页地址'**
+  String get authorDetailInvalidProfileUrl;
 
   /// No description provided for @authorDetailOpenLinkFailed.
   ///
@@ -4573,8 +5523,302 @@ abstract class AppLocalizations {
   /// No description provided for @mediaSubtitle.
   ///
   /// In zh, this message translates to:
-  /// **'查看本地漫画资源的元数据写入概况。'**
+  /// **'查看存储空间与维护状态。'**
   String get mediaSubtitle;
+
+  /// No description provided for @mediaCountHelp.
+  ///
+  /// In zh, this message translates to:
+  /// **'统计口径'**
+  String get mediaCountHelp;
+
+  /// No description provided for @mediaCountExplainer.
+  ///
+  /// In zh, this message translates to:
+  /// **'馆藏条目为可见的漫画或图集；资源按唯一身份去重。文件数不展开压缩包，图像页数包含资源中的图像页。统计不含漫画回收站，并遵循健康模式。资源大小仅合计已知值，未知大小不按零计算，也不代表精确磁盘占用。'**
+  String get mediaCountExplainer;
+
+  /// No description provided for @mediaCheckHelp.
+  ///
+  /// In zh, this message translates to:
+  /// **'关于资源检查'**
+  String get mediaCheckHelp;
+
+  /// No description provided for @mediaAnalysisRefreshFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'资源概况更新失败，当前显示上次获取的统计。'**
+  String get mediaAnalysisRefreshFailed;
+
+  /// No description provided for @mediaAnalysisSection.
+  ///
+  /// In zh, this message translates to:
+  /// **'资源概览'**
+  String get mediaAnalysisSection;
+
+  /// No description provided for @mediaCatalogEntryCount.
+  ///
+  /// In zh, this message translates to:
+  /// **'馆藏条目'**
+  String get mediaCatalogEntryCount;
+
+  /// No description provided for @mediaObservationExplainer.
+  ///
+  /// In zh, this message translates to:
+  /// **'只有点击“检查”才会更新资源检查结果。漫画库同步不会刷新此结果；检查只记录资源状态，不会修改馆藏或删除文件。'**
+  String get mediaObservationExplainer;
+
+  /// No description provided for @mediaUnclassifiedSection.
+  ///
+  /// In zh, this message translates to:
+  /// **'Unclassified resource'**
+  String get mediaUnclassifiedSection;
+
+  /// No description provided for @mediaUnclassifiedTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'未分类资源'**
+  String get mediaUnclassifiedTitle;
+
+  /// No description provided for @mediaUnclassifiedCaption.
+  ///
+  /// In zh, this message translates to:
+  /// **'库根 {rootCount} · Image set 下 {underSetCount}（不计入 Catalog entry count）'**
+  String mediaUnclassifiedCaption(String rootCount, String underSetCount);
+
+  /// No description provided for @mediaUnclassifiedNoImageSetLibraries.
+  ///
+  /// In zh, this message translates to:
+  /// **'当前没有 Local Image set library。'**
+  String get mediaUnclassifiedNoImageSetLibraries;
+
+  /// No description provided for @mediaImageSetTrashSection.
+  ///
+  /// In zh, this message translates to:
+  /// **'Image set trash'**
+  String get mediaImageSetTrashSection;
+
+  /// No description provided for @mediaImageSetTrashTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'图集回收站'**
+  String get mediaImageSetTrashTitle;
+
+  /// No description provided for @mediaImageSetTrashCaption.
+  ///
+  /// In zh, this message translates to:
+  /// **'已 trash 的 Image set 数量；清理/purge 不由 Media 执行。'**
+  String get mediaImageSetTrashCaption;
+
+  /// No description provided for @mediaResourceCount.
+  ///
+  /// In zh, this message translates to:
+  /// **'资源'**
+  String get mediaResourceCount;
+
+  /// No description provided for @mediaFileCount.
+  ///
+  /// In zh, this message translates to:
+  /// **'文件'**
+  String get mediaFileCount;
+
+  /// No description provided for @mediaImagePageCount.
+  ///
+  /// In zh, this message translates to:
+  /// **'图像页'**
+  String get mediaImagePageCount;
+
+  /// No description provided for @mediaResourceTotalSize.
+  ///
+  /// In zh, this message translates to:
+  /// **'已知资源总大小'**
+  String get mediaResourceTotalSize;
+
+  /// No description provided for @mediaStorageUnavailable.
+  ///
+  /// In zh, this message translates to:
+  /// **'卷容量未获取'**
+  String get mediaStorageUnavailable;
+
+  /// No description provided for @mediaStorageUnavailableCaption.
+  ///
+  /// In zh, this message translates to:
+  /// **'无法读取以下库所在卷的容量，已有资源统计仍可查看。'**
+  String get mediaStorageUnavailableCaption;
+
+  /// No description provided for @mediaStorageCapacityUnavailable.
+  ///
+  /// In zh, this message translates to:
+  /// **'卷容量暂不可用，已有资源统计仍可查看。'**
+  String get mediaStorageCapacityUnavailable;
+
+  /// No description provided for @mediaStorageRetry.
+  ///
+  /// In zh, this message translates to:
+  /// **'重试读取卷容量'**
+  String get mediaStorageRetry;
+
+  /// No description provided for @mediaStorageRemoteLibraries.
+  ///
+  /// In zh, this message translates to:
+  /// **'远程库'**
+  String get mediaStorageRemoteLibraries;
+
+  /// No description provided for @mediaStorageRemoteCaption.
+  ///
+  /// In zh, this message translates to:
+  /// **'仅显示资源统计，不包含远程磁盘容量。'**
+  String get mediaStorageRemoteCaption;
+
+  /// No description provided for @mediaStorageLibrarySizes.
+  ///
+  /// In zh, this message translates to:
+  /// **'各库资源已知大小'**
+  String get mediaStorageLibrarySizes;
+
+  /// No description provided for @mediaStorageTotal.
+  ///
+  /// In zh, this message translates to:
+  /// **'总容量 {size}'**
+  String mediaStorageTotal(String size);
+
+  /// No description provided for @mediaStorageUsed.
+  ///
+  /// In zh, this message translates to:
+  /// **'已用 {size}'**
+  String mediaStorageUsed(String size);
+
+  /// No description provided for @mediaStorageAvailable.
+  ///
+  /// In zh, this message translates to:
+  /// **'可用 {size}'**
+  String mediaStorageAvailable(String size);
+
+  /// No description provided for @mediaStorageKnownSize.
+  ///
+  /// In zh, this message translates to:
+  /// **'已知 {size}'**
+  String mediaStorageKnownSize(String size);
+
+  /// No description provided for @mediaStorageSection.
+  ///
+  /// In zh, this message translates to:
+  /// **'存储空间'**
+  String get mediaStorageSection;
+
+  /// No description provided for @mediaStorageCaption.
+  ///
+  /// In zh, this message translates to:
+  /// **'资源大小按已知值统计，并非精确磁盘占用；卷空间来自系统容量查询。'**
+  String get mediaStorageCaption;
+
+  /// No description provided for @mediaStorageEmpty.
+  ///
+  /// In zh, this message translates to:
+  /// **'暂无媒体库可展示存储信息。'**
+  String get mediaStorageEmpty;
+
+  /// No description provided for @mediaStorageVolumeSummary.
+  ///
+  /// In zh, this message translates to:
+  /// **'{used} / {total}'**
+  String mediaStorageVolumeSummary(String used, String total);
+
+  /// No description provided for @mediaStorageLibraryTooltip.
+  ///
+  /// In zh, this message translates to:
+  /// **'{name}：{size}（{percent}%）'**
+  String mediaStorageLibraryTooltip(String name, String size, String percent);
+
+  /// No description provided for @mediaStorageOtherTooltip.
+  ///
+  /// In zh, this message translates to:
+  /// **'卷上其它占用：{size}（{percent}%）'**
+  String mediaStorageOtherTooltip(String size, String percent);
+
+  /// No description provided for @mediaStorageFreeTooltip.
+  ///
+  /// In zh, this message translates to:
+  /// **'可用：{size}（{percent}%）'**
+  String mediaStorageFreeTooltip(String size, String percent);
+
+  /// No description provided for @mediaRemoteResourceSize.
+  ///
+  /// In zh, this message translates to:
+  /// **'远程库资源大小：{size}'**
+  String mediaRemoteResourceSize(String size);
+
+  /// No description provided for @mediaResourceSizeUnknown.
+  ///
+  /// In zh, this message translates to:
+  /// **'{count} 个大小未知'**
+  String mediaResourceSizeUnknown(int count);
+
+  /// No description provided for @mediaLastChecked.
+  ///
+  /// In zh, this message translates to:
+  /// **'上次检查：{time}'**
+  String mediaLastChecked(String time);
+
+  /// No description provided for @mediaLastCheckedNever.
+  ///
+  /// In zh, this message translates to:
+  /// **'尚未检查'**
+  String get mediaLastCheckedNever;
+
+  /// No description provided for @mediaObservationCached.
+  ///
+  /// In zh, this message translates to:
+  /// **'显示上次检查结果，非实时扫描。'**
+  String get mediaObservationCached;
+
+  /// No description provided for @mediaCheckAction.
+  ///
+  /// In zh, this message translates to:
+  /// **'检查'**
+  String get mediaCheckAction;
+
+  /// No description provided for @mediaReconciliationSection.
+  ///
+  /// In zh, this message translates to:
+  /// **'资源检查'**
+  String get mediaReconciliationSection;
+
+  /// No description provided for @mediaFindingUnchecked.
+  ///
+  /// In zh, this message translates to:
+  /// **'未检查'**
+  String get mediaFindingUnchecked;
+
+  /// No description provided for @mediaFindingMissing.
+  ///
+  /// In zh, this message translates to:
+  /// **'资源缺失'**
+  String get mediaFindingMissing;
+
+  /// No description provided for @mediaFindingChanged.
+  ///
+  /// In zh, this message translates to:
+  /// **'资源有变化'**
+  String get mediaFindingChanged;
+
+  /// No description provided for @mediaFindingInaccessible.
+  ///
+  /// In zh, this message translates to:
+  /// **'不可访问'**
+  String get mediaFindingInaccessible;
+
+  /// No description provided for @mediaChecking.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在检查…'**
+  String get mediaChecking;
+
+  /// No description provided for @mediaCheckFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'检查失败，请重试。'**
+  String get mediaCheckFailed;
 
   /// No description provided for @writebackTitle.
   ///
@@ -4681,8 +5925,92 @@ abstract class AppLocalizations {
   /// No description provided for @mediaWritingOverview.
   ///
   /// In zh, this message translates to:
-  /// **'自动写入概况'**
+  /// **'原文件元数据写入'**
   String get mediaWritingOverview;
+
+  /// No description provided for @mediaWritingIntro.
+  ///
+  /// In zh, this message translates to:
+  /// **'这里汇总自动写入状态，不会实时逐字段比较原文件内容。'**
+  String get mediaWritingIntro;
+
+  /// No description provided for @mediaWritingScopeDescription.
+  ///
+  /// In zh, this message translates to:
+  /// **'下方列出可参与自动写入的本地库。'**
+  String get mediaWritingScopeDescription;
+
+  /// No description provided for @mediaWritingCompletedPercentLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'可写入资源已完成'**
+  String get mediaWritingCompletedPercentLabel;
+
+  /// No description provided for @mediaWritingCompletedOf.
+  ///
+  /// In zh, this message translates to:
+  /// **'{completed} / {writable}'**
+  String mediaWritingCompletedOf(String completed, String writable);
+
+  /// No description provided for @mediaWritingRemaining.
+  ///
+  /// In zh, this message translates to:
+  /// **'还有 {count} 个资源待完成'**
+  String mediaWritingRemaining(String count);
+
+  /// No description provided for @mediaWritingNoWritableResources.
+  ///
+  /// In zh, this message translates to:
+  /// **'当前没有可写入资源'**
+  String get mediaWritingNoWritableResources;
+
+  /// No description provided for @mediaWritingNoLocalLibraries.
+  ///
+  /// In zh, this message translates to:
+  /// **'当前没有本地库可汇总写入状态。'**
+  String get mediaWritingNoLocalLibraries;
+
+  /// No description provided for @mediaWritingNoResources.
+  ///
+  /// In zh, this message translates to:
+  /// **'当前本地库中没有需要写入的资源。'**
+  String get mediaWritingNoResources;
+
+  /// No description provided for @mediaWritingAllDisabled.
+  ///
+  /// In zh, this message translates to:
+  /// **'所有本地库都未开启自动写入。'**
+  String get mediaWritingAllDisabled;
+
+  /// No description provided for @mediaWritingAllUnsupported.
+  ///
+  /// In zh, this message translates to:
+  /// **'已开启写入的资源都不支持自动写入。'**
+  String get mediaWritingAllUnsupported;
+
+  /// No description provided for @mediaWritingProcessing.
+  ///
+  /// In zh, this message translates to:
+  /// **'处理中'**
+  String get mediaWritingProcessing;
+
+  /// No description provided for @mediaWritingProcessingCaption.
+  ///
+  /// In zh, this message translates to:
+  /// **'等待或正在写入'**
+  String get mediaWritingProcessingCaption;
+
+  /// No description provided for @mediaWritingNeedsAttention.
+  ///
+  /// In zh, this message translates to:
+  /// **'需要关注'**
+  String get mediaWritingNeedsAttention;
+
+  /// No description provided for @mediaWritingCompletedCaption.
+  ///
+  /// In zh, this message translates to:
+  /// **'最近一次自动写入已成功'**
+  String get mediaWritingCompletedCaption;
 
   /// No description provided for @mediaEnabledScope.
   ///
@@ -4717,19 +6045,19 @@ abstract class AppLocalizations {
   /// No description provided for @mediaLibrarySettings.
   ///
   /// In zh, this message translates to:
-  /// **'各库写入设置'**
+  /// **'选择本地库'**
   String get mediaLibrarySettings;
 
   /// No description provided for @mediaAutomaticInfo.
   ///
   /// In zh, this message translates to:
-  /// **'默认关闭。开启后也会将已有元数据写入原始资源；写入与失败重试在应用运行期间自动进行。'**
+  /// **'自动写入默认关闭；开启后，应用内元数据会写入本地漫画原文件。任务和失败重试在应用运行期间自动执行。'**
   String get mediaAutomaticInfo;
 
   /// No description provided for @mediaNoLocalLibraries.
   ///
   /// In zh, this message translates to:
-  /// **'添加本地库后，可开启文件元数据自动写入。'**
+  /// **'添加本地库后，可在这里启用自动写入。'**
   String get mediaNoLocalLibraries;
 
   /// No description provided for @mediaRefreshFailed.
@@ -4737,6 +6065,582 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'概况更新失败，当前显示上次获取的统计。'**
   String get mediaRefreshFailed;
+
+  /// No description provided for @ingestTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'导入压缩包'**
+  String get ingestTitle;
+
+  /// No description provided for @ingestPickArchive.
+  ///
+  /// In zh, this message translates to:
+  /// **'压缩包'**
+  String get ingestPickArchive;
+
+  /// No description provided for @ingestPickTarget.
+  ///
+  /// In zh, this message translates to:
+  /// **'目标图集'**
+  String get ingestPickTarget;
+
+  /// No description provided for @ingestNoArchives.
+  ///
+  /// In zh, this message translates to:
+  /// **'没有可导入的压缩包'**
+  String get ingestNoArchives;
+
+  /// No description provided for @artworkPageCount.
+  ///
+  /// In zh, this message translates to:
+  /// **'{count} 页'**
+  String artworkPageCount(int count);
+
+  /// No description provided for @artworkEmptyAllTrashed.
+  ///
+  /// In zh, this message translates to:
+  /// **'此图集的作品都在回收站中'**
+  String get artworkEmptyAllTrashed;
+
+  /// No description provided for @artworkEmptyAllTrashedHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'请在图集的回收站区域恢复'**
+  String get artworkEmptyAllTrashedHint;
+
+  /// No description provided for @artworkEmptyNoArtworks.
+  ///
+  /// In zh, this message translates to:
+  /// **'图片尚未整理为作品'**
+  String get artworkEmptyNoArtworks;
+
+  /// No description provided for @artworkEmptyNoArtworksHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'运行库同步以整理作品'**
+  String get artworkEmptyNoArtworksHint;
+
+  /// No description provided for @imageSetFacetMore.
+  ///
+  /// In zh, this message translates to:
+  /// **'更多（{count}）'**
+  String imageSetFacetMore(int count);
+
+  /// No description provided for @imageSetFacetLess.
+  ///
+  /// In zh, this message translates to:
+  /// **'收起'**
+  String get imageSetFacetLess;
+
+  /// No description provided for @imageSetReadAll.
+  ///
+  /// In zh, this message translates to:
+  /// **'阅读全部'**
+  String get imageSetReadAll;
+
+  /// No description provided for @artworkReadThis.
+  ///
+  /// In zh, this message translates to:
+  /// **'阅读此作品'**
+  String get artworkReadThis;
+
+  /// No description provided for @artworkTrash.
+  ///
+  /// In zh, this message translates to:
+  /// **'移入回收站'**
+  String get artworkTrash;
+
+  /// No description provided for @artworkTrashConfirmContent.
+  ///
+  /// In zh, this message translates to:
+  /// **'「{title}」将移入回收站，可在本图集的回收站区域恢复。'**
+  String artworkTrashConfirmContent(String title);
+
+  /// No description provided for @artworkTrashedToast.
+  ///
+  /// In zh, this message translates to:
+  /// **'作品已移入回收站'**
+  String get artworkTrashedToast;
+
+  /// No description provided for @artworkEdit.
+  ///
+  /// In zh, this message translates to:
+  /// **'编辑作品'**
+  String get artworkEdit;
+
+  /// No description provided for @artworkSelectEnter.
+  ///
+  /// In zh, this message translates to:
+  /// **'多选'**
+  String get artworkSelectEnter;
+
+  /// No description provided for @artworkSelectExit.
+  ///
+  /// In zh, this message translates to:
+  /// **'退出多选'**
+  String get artworkSelectExit;
+
+  /// No description provided for @artworkSelectedCount.
+  ///
+  /// In zh, this message translates to:
+  /// **'已选 {count} 个'**
+  String artworkSelectedCount(int count);
+
+  /// No description provided for @artworkSelectTrashConfirmContent.
+  ///
+  /// In zh, this message translates to:
+  /// **'将 {count} 个作品移入回收站？可在本图集的回收站区域恢复。'**
+  String artworkSelectTrashConfirmContent(int count);
+
+  /// No description provided for @artworkSelectTrashedToast.
+  ///
+  /// In zh, this message translates to:
+  /// **'已将 {count} 个作品移入回收站'**
+  String artworkSelectTrashedToast(int count);
+
+  /// No description provided for @artworkMerge.
+  ///
+  /// In zh, this message translates to:
+  /// **'合并'**
+  String get artworkMerge;
+
+  /// No description provided for @artworkMergeNeedTwo.
+  ///
+  /// In zh, this message translates to:
+  /// **'至少选择 2 个作品才能合并'**
+  String get artworkMergeNeedTwo;
+
+  /// No description provided for @artworkMergeConfirmTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'合并作品？'**
+  String get artworkMergeConfirmTitle;
+
+  /// No description provided for @artworkMergeConfirmContent.
+  ///
+  /// In zh, this message translates to:
+  /// **'将 {count} 个作品合并为第一个选中的作品：其余作品的页面与标签并入该作品，其余作品将被移除。'**
+  String artworkMergeConfirmContent(int count);
+
+  /// No description provided for @artworkMergedToast.
+  ///
+  /// In zh, this message translates to:
+  /// **'作品已合并'**
+  String get artworkMergedToast;
+
+  /// No description provided for @imageSetTrashSectionTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'回收站'**
+  String get imageSetTrashSectionTitle;
+
+  /// No description provided for @imageSetTrashArtworkTrashed.
+  ///
+  /// In zh, this message translates to:
+  /// **'作品在回收站中'**
+  String get imageSetTrashArtworkTrashed;
+
+  /// No description provided for @imageSetTrashPagesCount.
+  ///
+  /// In zh, this message translates to:
+  /// **'回收站中 {count} 页'**
+  String imageSetTrashPagesCount(int count);
+
+  /// No description provided for @imageSetTrashRestore.
+  ///
+  /// In zh, this message translates to:
+  /// **'恢复'**
+  String get imageSetTrashRestore;
+
+  /// No description provided for @imageSetTrashPurge.
+  ///
+  /// In zh, this message translates to:
+  /// **'彻底删除'**
+  String get imageSetTrashPurge;
+
+  /// No description provided for @imageSetTrashPurgeConfirmTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'彻底删除？'**
+  String get imageSetTrashPurgeConfirmTitle;
+
+  /// No description provided for @imageSetTrashPurgeConfirmContent.
+  ///
+  /// In zh, this message translates to:
+  /// **'将永久删除 {count} 页及其磁盘文件，此操作不可撤销。'**
+  String imageSetTrashPurgeConfirmContent(int count);
+
+  /// No description provided for @imageSetTrashPurgeDisabled.
+  ///
+  /// In zh, this message translates to:
+  /// **'资源变更已关闭，无法彻底删除（会删除磁盘文件）。请在库设置中开启「允许资源变更」。'**
+  String get imageSetTrashPurgeDisabled;
+
+  /// No description provided for @imageSetTrashRestoredToast.
+  ///
+  /// In zh, this message translates to:
+  /// **'已恢复'**
+  String get imageSetTrashRestoredToast;
+
+  /// No description provided for @imageSetTrashPurgedToast.
+  ///
+  /// In zh, this message translates to:
+  /// **'已永久删除'**
+  String get imageSetTrashPurgedToast;
+
+  /// No description provided for @imageSetTrashEmpty.
+  ///
+  /// In zh, this message translates to:
+  /// **'回收站是空的'**
+  String get imageSetTrashEmpty;
+
+  /// No description provided for @artworkSplitToNew.
+  ///
+  /// In zh, this message translates to:
+  /// **'拆分为新作品'**
+  String get artworkSplitToNew;
+
+  /// No description provided for @artworkMoveToArtwork.
+  ///
+  /// In zh, this message translates to:
+  /// **'移到其他作品'**
+  String get artworkMoveToArtwork;
+
+  /// No description provided for @artworkSplitNeedKeepPage.
+  ///
+  /// In zh, this message translates to:
+  /// **'至少保留一页在本作品中'**
+  String get artworkSplitNeedKeepPage;
+
+  /// No description provided for @artworkSplitTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'拆分为新作品？'**
+  String get artworkSplitTitle;
+
+  /// No description provided for @artworkSplitHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'将 {count} 页拆分为新作品。新作品会复制本作品的 Tag / Parody / Character，之后两边可独立修改。'**
+  String artworkSplitHint(int count);
+
+  /// No description provided for @artworkSplitConfirm.
+  ///
+  /// In zh, this message translates to:
+  /// **'拆分'**
+  String get artworkSplitConfirm;
+
+  /// No description provided for @artworkSplitDone.
+  ///
+  /// In zh, this message translates to:
+  /// **'已拆分为新作品'**
+  String get artworkSplitDone;
+
+  /// No description provided for @artworkMoveTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'移到其他作品'**
+  String get artworkMoveTitle;
+
+  /// No description provided for @artworkMoveNoTargets.
+  ///
+  /// In zh, this message translates to:
+  /// **'图集内没有其他作品'**
+  String get artworkMoveNoTargets;
+
+  /// No description provided for @artworkMoveConfirmTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'移动页面？'**
+  String get artworkMoveConfirmTitle;
+
+  /// No description provided for @artworkMoveConfirmContent.
+  ///
+  /// In zh, this message translates to:
+  /// **'将 {count} 页移到「{title}」。'**
+  String artworkMoveConfirmContent(int count, String title);
+
+  /// No description provided for @artworkMoveEmptiesSource.
+  ///
+  /// In zh, this message translates to:
+  /// **'本作品将没有页面并被移除，其 Tag / Parody / Character 会并入目标作品。'**
+  String get artworkMoveEmptiesSource;
+
+  /// No description provided for @artworkMoveConfirm.
+  ///
+  /// In zh, this message translates to:
+  /// **'移动'**
+  String get artworkMoveConfirm;
+
+  /// No description provided for @artworkMoveDone.
+  ///
+  /// In zh, this message translates to:
+  /// **'页面已移动'**
+  String get artworkMoveDone;
+
+  /// No description provided for @artworkDetailTitleLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'作品标题'**
+  String get artworkDetailTitleLabel;
+
+  /// No description provided for @artworkDetailTitleEmpty.
+  ///
+  /// In zh, this message translates to:
+  /// **'标题不能为空'**
+  String get artworkDetailTitleEmpty;
+
+  /// No description provided for @artworkDetailLinksTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'外链'**
+  String get artworkDetailLinksTitle;
+
+  /// No description provided for @artworkDetailLinksEmpty.
+  ///
+  /// In zh, this message translates to:
+  /// **'暂无外链'**
+  String get artworkDetailLinksEmpty;
+
+  /// No description provided for @artworkDetailLinkHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'https://…'**
+  String get artworkDetailLinkHint;
+
+  /// No description provided for @artworkDetailLinkInvalid.
+  ///
+  /// In zh, this message translates to:
+  /// **'链接格式无效，需以 http:// 或 https:// 开头'**
+  String get artworkDetailLinkInvalid;
+
+  /// No description provided for @artworkDetailLinkLimit.
+  ///
+  /// In zh, this message translates to:
+  /// **'外链最多 50 条'**
+  String get artworkDetailLinkLimit;
+
+  /// No description provided for @artworkDetailMoveUp.
+  ///
+  /// In zh, this message translates to:
+  /// **'上移'**
+  String get artworkDetailMoveUp;
+
+  /// No description provided for @artworkDetailMoveDown.
+  ///
+  /// In zh, this message translates to:
+  /// **'下移'**
+  String get artworkDetailMoveDown;
+
+  /// No description provided for @artworkDetailRemoveLink.
+  ///
+  /// In zh, this message translates to:
+  /// **'移除'**
+  String get artworkDetailRemoveLink;
+
+  /// No description provided for @artworkDetailPagesTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'页面'**
+  String get artworkDetailPagesTitle;
+
+  /// No description provided for @artworkDetailImageSet.
+  ///
+  /// In zh, this message translates to:
+  /// **'所属图集'**
+  String get artworkDetailImageSet;
+
+  /// No description provided for @artworkDetailFacetsTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'标签与分类'**
+  String get artworkDetailFacetsTitle;
+
+  /// No description provided for @artworkDetailNotFound.
+  ///
+  /// In zh, this message translates to:
+  /// **'作品不存在或已移入回收站'**
+  String get artworkDetailNotFound;
+
+  /// No description provided for @artworkDetailSaved.
+  ///
+  /// In zh, this message translates to:
+  /// **'已保存'**
+  String get artworkDetailSaved;
+
+  /// No description provided for @artworkDetailSave.
+  ///
+  /// In zh, this message translates to:
+  /// **'保存'**
+  String get artworkDetailSave;
+
+  /// No description provided for @artworkDetailEditMetadata.
+  ///
+  /// In zh, this message translates to:
+  /// **'编辑元数据'**
+  String get artworkDetailEditMetadata;
+
+  /// No description provided for @artworkMetadataEditTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'编辑作品元数据'**
+  String get artworkMetadataEditTitle;
+
+  /// No description provided for @artworkDetailManagePages.
+  ///
+  /// In zh, this message translates to:
+  /// **'管理页面'**
+  String get artworkDetailManagePages;
+
+  /// No description provided for @artworkManagePagesTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'管理页面'**
+  String get artworkManagePagesTitle;
+
+  /// No description provided for @ingestOpenSessionsTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'未完成的导入'**
+  String get ingestOpenSessionsTitle;
+
+  /// No description provided for @ingestOpenSessionsEmpty.
+  ///
+  /// In zh, this message translates to:
+  /// **'没有未完成的导入'**
+  String get ingestOpenSessionsEmpty;
+
+  /// No description provided for @ingestResume.
+  ///
+  /// In zh, this message translates to:
+  /// **'恢复'**
+  String get ingestResume;
+
+  /// No description provided for @ingestCancel.
+  ///
+  /// In zh, this message translates to:
+  /// **'取消导入'**
+  String get ingestCancel;
+
+  /// No description provided for @ingestCancelling.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在取消…将在当前文件完成后停止'**
+  String get ingestCancelling;
+
+  /// No description provided for @ingestCancelledNotice.
+  ///
+  /// In zh, this message translates to:
+  /// **'已取消，已导入 {count} 个，会话仍为进行中'**
+  String ingestCancelledNotice(int count);
+
+  /// No description provided for @ingestOutcomeCancelled.
+  ///
+  /// In zh, this message translates to:
+  /// **'未导入，已取消'**
+  String get ingestOutcomeCancelled;
+
+  /// No description provided for @ingestMutationRequired.
+  ///
+  /// In zh, this message translates to:
+  /// **'请先在库设置中开启「允许资源变更」再导入压缩包'**
+  String get ingestMutationRequired;
+
+  /// No description provided for @ingestTargetTrashed.
+  ///
+  /// In zh, this message translates to:
+  /// **'目标图集已在回收站中，请先恢复后再导入（进行中的会话会暂停）'**
+  String get ingestTargetTrashed;
+
+  /// No description provided for @ingestStart.
+  ///
+  /// In zh, this message translates to:
+  /// **'开始导入'**
+  String get ingestStart;
+
+  /// No description provided for @ingestRun.
+  ///
+  /// In zh, this message translates to:
+  /// **'运行'**
+  String get ingestRun;
+
+  /// No description provided for @ingestRunning.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在导入…'**
+  String get ingestRunning;
+
+  /// No description provided for @ingestComplete.
+  ///
+  /// In zh, this message translates to:
+  /// **'标记完成'**
+  String get ingestComplete;
+
+  /// No description provided for @ingestRetireSource.
+  ///
+  /// In zh, this message translates to:
+  /// **'删除源压缩包'**
+  String get ingestRetireSource;
+
+  /// No description provided for @ingestRetireConfirmTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'删除源压缩包？'**
+  String get ingestRetireConfirmTitle;
+
+  /// No description provided for @ingestRetireConfirmBody.
+  ///
+  /// In zh, this message translates to:
+  /// **'将从磁盘删除 {path}。此操作不可恢复。'**
+  String ingestRetireConfirmBody(String path);
+
+  /// No description provided for @ingestCompletedBadge.
+  ///
+  /// In zh, this message translates to:
+  /// **'已标记完成'**
+  String get ingestCompletedBadge;
+
+  /// No description provided for @ingestRetiredBadge.
+  ///
+  /// In zh, this message translates to:
+  /// **'源压缩包已删除'**
+  String get ingestRetiredBadge;
+
+  /// No description provided for @ingestReportEmpty.
+  ///
+  /// In zh, this message translates to:
+  /// **'运行结果会显示在这里'**
+  String get ingestReportEmpty;
+
+  /// No description provided for @ingestOutcomeExtracted.
+  ///
+  /// In zh, this message translates to:
+  /// **'已导入'**
+  String get ingestOutcomeExtracted;
+
+  /// No description provided for @ingestOutcomeAlreadyPresent.
+  ///
+  /// In zh, this message translates to:
+  /// **'已存在'**
+  String get ingestOutcomeAlreadyPresent;
+
+  /// No description provided for @ingestOutcomeSkippedCollision.
+  ///
+  /// In zh, this message translates to:
+  /// **'同名冲突，已跳过'**
+  String get ingestOutcomeSkippedCollision;
+
+  /// No description provided for @ingestOutcomeSkippedNonImage.
+  ///
+  /// In zh, this message translates to:
+  /// **'非图片，已跳过'**
+  String get ingestOutcomeSkippedNonImage;
+
+  /// No description provided for @ingestOutcomeBlockedByTrash.
+  ///
+  /// In zh, this message translates to:
+  /// **'被回收站页面占用'**
+  String get ingestOutcomeBlockedByTrash;
 }
 
 class _AppLocalizationsDelegate

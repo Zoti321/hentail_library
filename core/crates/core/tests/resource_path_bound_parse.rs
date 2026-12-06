@@ -1,3 +1,6 @@
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
+
+use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
 use hentai_core::resource::{
@@ -25,16 +28,18 @@ fn pdf_bytes(metadata: &str, pages: i32) -> Vec<u8> {
     let mut offsets = Vec::new();
     for (index, object) in objects.iter().enumerate() {
         offsets.push(pdf.len());
-        pdf.push_str(&format!("{} 0 obj\n{object}\nendobj\n", index + 1));
+        writeln!(pdf, "{} 0 obj\n{object}\nendobj", index + 1).unwrap();
     }
     let xref = pdf.len();
     pdf.push_str("xref\n0 5\n0000000000 65535 f \n");
     for offset in offsets {
-        pdf.push_str(&format!("{offset:010} 00000 n \n"));
+        writeln!(pdf, "{offset:010} 00000 n ").unwrap();
     }
-    pdf.push_str(&format!(
+    write!(
+        pdf,
         "trailer\n<< /Size 5 /Root 1 0 R /Info 4 0 R >>\nstartxref\n{xref}\n%%EOF\n"
-    ));
+    )
+    .unwrap();
     pdf.into_bytes()
 }
 
@@ -88,7 +93,7 @@ fn formats() -> Vec<FormatFixture> {
 fn path_bound_parse_consumes_streams_at_locations_without_http_prefixes() {
     for fixture in formats() {
         let location = format!("/memory/Original title.{}", fixture.extension);
-        let size = fixture.bytes.len() as i64;
+        let size = hentai_core::util::usize_to_i64(fixture.bytes.len());
         let mut access = FakeResourceAccess::new();
         access.insert_file(&location, fixture.bytes);
         let parsed = parse_file_with(&access, &location).unwrap().unwrap();
@@ -137,7 +142,10 @@ fn path_bound_local_entry_points_preserve_source_metadata() {
             assert_eq!(parsed.title, "Original title");
             assert_eq!(parsed.page_count, fixture.pages);
             assert_eq!(parsed.resource_type, fixture.resource_type);
-            assert_eq!(parsed.resource_size, fixture.bytes.len() as i64);
+            assert_eq!(
+                parsed.resource_size,
+                hentai_core::util::usize_to_i64(fixture.bytes.len())
+            );
         }
     }
 }
@@ -162,6 +170,11 @@ impl ResourceAccess for MappedAccess {
     }
 
     fn open_stream(&self, location: &str) -> Result<ResourceStream, HentaiError> {
+        if self.physical.is_some() {
+            return Err(HentaiError::validation(
+                "local capability must not open a stream",
+            ));
+        }
         self.stream.open_stream(location)
     }
 }
@@ -180,7 +193,7 @@ fn path_bound_parse_uses_adapter_local_paths_and_source_stats() {
         stream.insert_file(&location, fixture.bytes);
         let mut stat = stream.stat(&location).unwrap().unwrap();
         stat.size += 7;
-        stream.set_unreachable("local capability must not open a stream");
+
         let access = MappedAccess {
             stream,
             physical: Some(physical),
@@ -190,7 +203,10 @@ fn path_bound_parse_uses_adapter_local_paths_and_source_stats() {
         assert_eq!(parsed.path, location);
         assert_eq!(parsed.title, "Original title");
         assert_eq!(parsed.page_count, fixture.pages);
-        assert_eq!(parsed.resource_size, stat.size as i64);
+        assert_eq!(
+            parsed.resource_size,
+            hentai_core::util::u64_to_i64(stat.size)
+        );
     }
 }
 

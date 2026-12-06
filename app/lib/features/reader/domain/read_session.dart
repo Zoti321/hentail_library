@@ -8,7 +8,7 @@ final class ReadSession {
   ReadSession({
     required this.comic,
     required int initialPageIndex,
-    required DateTime this._foregroundStartedAt,
+    required Duration this._foregroundStartedAt,
   }) : _pageIndex = ReadSessionPageIndex.tryParse(
          _clampInitialPage(initialPageIndex, comic.pageCount),
          totalPages: comic.pageCount > 0 ? comic.pageCount : 0,
@@ -23,33 +23,41 @@ final class ReadSession {
 
   final ReaderComicRef comic;
   ReadSessionPageIndex _pageIndex;
-  DateTime? _foregroundStartedAt;
+  // All interval readings share the application-supplied monotonic clock origin.
+  Duration? _foregroundStartedAt;
   Duration _accruedForeground = Duration.zero;
 
   String get comicId => comic.comicId;
 
   int get pageIndex => _pageIndex.value;
 
-  /// 更新当前页（只强制 1-based；总页上界由打开/UI 侧 clamp）。
+  /// 更新当前页；与构造同形用 [comic.pageCount] 做上界断言（`pageCount <= 0` 时仅验 1-based）。
   void updatePage(int pageIndex) {
-    _pageIndex = ReadSessionPageIndex.tryParse(pageIndex, totalPages: 0);
+    _pageIndex = ReadSessionPageIndex.tryParse(
+      pageIndex,
+      totalPages: comic.pageCount > 0 ? comic.pageCount : 0,
+    );
   }
 
-  void pauseForeground(DateTime now) {
-    final DateTime? started = _foregroundStartedAt;
+  void pauseForeground(Duration now) {
+    final Duration? started = _foregroundStartedAt;
     if (started == null) {
       return;
     }
-    _accruedForeground += now.difference(started);
+    final Duration elapsed = now - started;
+    // A malformed clock must not subtract previously accrued reading time.
+    if (!elapsed.isNegative) {
+      _accruedForeground += elapsed;
+    }
     _foregroundStartedAt = null;
   }
 
-  void resumeForeground(DateTime now) {
+  void resumeForeground(Duration now) {
     _foregroundStartedAt ??= now;
   }
 
   /// 取出并清零当前前台累计时长（含进行中的前台段）。
-  Duration takeForegroundElapsed(DateTime now) {
+  Duration takeForegroundElapsed(Duration now) {
     pauseForeground(now);
     final Duration elapsed = _accruedForeground;
     _accruedForeground = Duration.zero;

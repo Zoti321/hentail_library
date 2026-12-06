@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hentai_library/design-system/design_system.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hentai_library/shared/ui/l10n/app_localizations_x.dart';
 import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_catalog_selectors.dart';
@@ -94,8 +95,7 @@ class _SortRowShell extends StatelessWidget {
         : cs.onSurface.withValues(alpha: 0.38);
     return InkWell(
       onTap: enabled ? onTap : null,
-      hoverColor: enabled ? theme.hoverColor : null,
-      splashColor: enabled ? theme.splashColor : null,
+      overlayColor: enabled ? m3eStateLayerOverlay(cs.onSurface) : null,
       child: Padding(
         padding: const EdgeInsets.symmetric(
           horizontal: kLibrarySortSectionInset,

@@ -5,8 +5,10 @@ use hentai_core::{
     fetch_series_page as core_fetch_page, find_series_by_id as core_find,
     find_series_item_by_comic_id as core_find_series_item,
     get_series_reading_context_by_comic_id as core_get_reading_context,
-    load_home_series_comic_order_map, search_series_by_keyword, search_series_by_tag_expression,
+    list_series_ordered_comic_ids as core_list_ordered_comic_ids, load_home_series_comic_order_map,
+    search_series_by_keyword, search_series_by_tag_expression,
     set_series_item_sort_order_locked as core_set_item_sort_locked,
+    set_series_items_order as core_set_series_items_order,
     set_series_meta_locks as core_set_meta_locks,
     update_series_item_sort_order as core_update_item_sort_order,
     update_series_user_meta as core_update_meta, watch_home_series_comic_order_map,
@@ -53,6 +55,8 @@ pub struct SeriesDto {
 }
 
 #[derive(Debug, Clone)]
+// These independent browse options are intentionally exposed as separate wire flags.
+#[allow(clippy::struct_excessive_bools)]
 pub struct SeriesFilterDto {
     pub show_r18: bool,
     pub r18_only: bool,
@@ -317,6 +321,7 @@ pub struct SeriesBrowseItemDto {
     pub series_id: String,
     pub name: String,
     pub volume_count: i32,
+    pub search_snippet: Option<String>,
 }
 
 #[derive(Debug, Clone)]
@@ -325,6 +330,7 @@ pub struct PagedSeriesBrowseResultDto {
     pub total_count: i64,
     pub page: i32,
     pub page_size: i32,
+    pub suggestions: Vec<super::comic::SearchRelaxSuggestionDto>,
 }
 
 impl From<CoreSeriesBrowse> for SeriesBrowseItemDto {
@@ -333,6 +339,7 @@ impl From<CoreSeriesBrowse> for SeriesBrowseItemDto {
             series_id: value.series_id,
             name: value.name,
             volume_count: value.volume_count,
+            search_snippet: value.search_snippet,
         }
     }
 }
@@ -348,6 +355,11 @@ impl From<CorePagedSeriesBrowse> for PagedSeriesBrowseResultDto {
             total_count: value.total_count,
             page: value.page,
             page_size: value.page_size,
+            suggestions: value
+                .suggestions
+                .into_iter()
+                .map(super::comic::SearchRelaxSuggestionDto::from)
+                .collect(),
         }
     }
 }
@@ -466,6 +478,26 @@ pub fn set_series_item_sort_order_locked_frb(
     locked: bool,
 ) -> Result<(), HentaiErrorDto> {
     hentai_core::runtime::block_on(core_set_item_sort_locked(&series_id, &comic_id, locked))
+        .map_err(HentaiErrorDto::from)
+}
+
+/// 批量重排系列成员（完整新序；ADR-0006 / Series reorder mode）。
+#[flutter_rust_bridge::frb(sync)]
+pub fn set_series_items_order_frb(
+    series_id: String,
+    ordered_comic_ids: Vec<String>,
+) -> Result<(), HentaiErrorDto> {
+    hentai_core::runtime::block_on(core_set_series_items_order(&series_id, ordered_comic_ids))
+        .map_err(HentaiErrorDto::from)
+}
+
+/// 系列成员 comicId 完整有序列表（页内拖拽 splice 用）。
+#[flutter_rust_bridge::frb]
+pub async fn list_series_ordered_comic_ids_frb(
+    series_id: String,
+) -> Result<Vec<String>, HentaiErrorDto> {
+    core_list_ordered_comic_ids(&series_id)
+        .await
         .map_err(HentaiErrorDto::from)
 }
 

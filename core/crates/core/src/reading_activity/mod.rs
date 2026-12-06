@@ -13,6 +13,11 @@ pub struct ReadingActivityStatsDto {
     pub total_duration_ms: i64,
 }
 
+/// Loads the reading activity stats.
+///
+/// # Errors
+///
+/// Returns an error if the input is invalid or the requested operation cannot be completed.
 pub async fn load_reading_activity_stats(
     db: &DatabaseConnection,
 ) -> Result<ReadingActivityStatsDto, HentaiError> {
@@ -26,14 +31,13 @@ pub async fn load_reading_activity_stats(
     let row = db
         .query_one(Statement::from_string(db.get_database_backend(), sql))
         .await
-        .map_err(map_db_err)?;
-    let finished_count = row
-        .as_ref()
-        .map(|row| row.try_get::<i64>("", "finished_count").unwrap_or(0) as i32)
-        .unwrap_or(0);
-    let total_duration_ms = row
-        .map(|row| row.try_get::<i64>("", "total_duration_ms").unwrap_or(0))
-        .unwrap_or(0);
+        .map_err(|e| map_db_err(&e))?;
+    let finished_count = row.as_ref().map_or(0, |row| {
+        crate::util::i64_to_i32(row.try_get::<i64>("", "finished_count").unwrap_or(0))
+    });
+    let total_duration_ms = row.map_or(0, |row| {
+        row.try_get::<i64>("", "total_duration_ms").unwrap_or(0)
+    });
 
     Ok(ReadingActivityStatsDto {
         finished_count,
@@ -41,6 +45,11 @@ pub async fn load_reading_activity_stats(
     })
 }
 
+/// Watches for changes to reading activity stats.
+///
+/// # Errors
+///
+/// Returns an error if the input is invalid or the requested operation cannot be completed.
 pub async fn watch_reading_activity_stats(
     mut emit: impl FnMut(ReadingActivityStatsDto) -> Result<(), HentaiError>,
 ) -> Result<(), HentaiError> {
@@ -53,7 +62,10 @@ pub async fn watch_reading_activity_stats(
     Ok(())
 }
 
-/// Idempotent Finished comic mark（粘性：已存在则保留原 finished_at）。
+/// Idempotent Finished comic mark（粘性：已存在则保留原 `finished_at`）。
+/// # Errors
+///
+/// Returns an error if the input is invalid or the requested operation cannot be completed.
 pub async fn upsert_finished_comic_mark(
     comic_id: &str,
     finished_at_ms: i64,
@@ -74,11 +86,14 @@ async fn upsert_finished_comic_mark_on<C: ConnectionTrait>(
         [comic_id.into(), finished_at_ms.into()],
     ))
     .await
-    .map_err(map_db_err)?;
+    .map_err(|e| map_db_err(&e))?;
     Ok(())
 }
 
 /// 累加终身 Reading duration（只增不减）。
+/// # Errors
+///
+/// Returns an error if the input is invalid or the requested operation cannot be completed.
 pub async fn add_reading_duration_ms(delta_ms: i64) -> Result<(), HentaiError> {
     if delta_ms <= 0 {
         return Ok(());
@@ -103,25 +118,28 @@ async fn add_reading_duration_ms_on<C: ConnectionTrait>(
         [delta_ms.into(), updated_at.into()],
     ))
     .await
-    .map_err(map_db_err)?;
+    .map_err(|e| map_db_err(&e))?;
     Ok(())
 }
 
 /// 由 Dart 领域规则算好后一次性写入（可只写时长、只写 mark，或两者）。
+/// # Errors
+///
+/// Returns an error if the input is invalid or the requested operation cannot be completed.
 pub async fn record_reading_activity(
     comic_id: &str,
     add_duration_ms: Option<i64>,
     mark_finished: bool,
 ) -> Result<(), HentaiError> {
     let db = connection()?;
-    let txn = db.begin().await.map_err(map_db_err)?;
+    let txn = db.begin().await.map_err(|e| map_db_err(&e))?;
     if let Some(delta) = add_duration_ms {
         add_reading_duration_ms_on(&txn, delta).await?;
     }
     if mark_finished {
         upsert_finished_comic_mark_on(&txn, comic_id, now_ms()).await?;
     }
-    txn.commit().await.map_err(map_db_err)?;
+    txn.commit().await.map_err(|e| map_db_err(&e))?;
     crate::revision::notify_committed();
     Ok(())
 }
@@ -129,11 +147,19 @@ pub async fn record_reading_activity(
 /// 从已达末页的 Reading history 幂等回填 Finished comic mark；不碰时长。
 ///
 /// 返回尝试写入的候选行数（含已存在而被 `OR IGNORE` 跳过的）。
+/// # Errors
+///
+/// Returns an error if the input is invalid or the requested operation cannot be completed.
 pub async fn backfill_finished_comics_from_history() -> Result<i32, HentaiError> {
     let db = connection()?;
     backfill_finished_comics_from_history_on(&db).await
 }
 
+/// Backfills the finished comics from history on.
+///
+/// # Errors
+///
+/// Returns an error if the input is invalid or the requested operation cannot be completed.
 pub async fn backfill_finished_comics_from_history_on(
     db: &DatabaseConnection,
 ) -> Result<i32, HentaiError> {
@@ -143,9 +169,9 @@ pub async fn backfill_finished_comics_from_history_on(
             BACKFILL_FINISHED_FROM_HISTORY_SQL.to_string(),
         ))
         .await
-        .map_err(map_db_err)?;
+        .map_err(|e| map_db_err(&e))?;
     crate::revision::notify_committed();
-    Ok(result.rows_affected() as i32)
+    Ok(crate::util::u64_to_i32(result.rows_affected()))
 }
 
 /// 与 migration / FRB 共用的回填 SQL（`INSERT OR IGNORE` 幂等）。
@@ -181,6 +207,7 @@ mod tests {
     }
 
     #[tokio::test]
+    #[cfg_attr(miri, ignore = "sqlite/FFI unavailable under miri")]
     async fn missing_duration_singleton_preserves_the_nonzero_finished_count() {
         let db = snapshot_fixture().await;
 
@@ -191,6 +218,7 @@ mod tests {
     }
 
     #[tokio::test]
+    #[cfg_attr(miri, ignore = "sqlite/FFI unavailable under miri")]
     async fn duration_snapshot_preserves_large_i64_values_exactly() {
         let db = snapshot_fixture().await;
         let duration_ms: i64 = 9_007_199_254_740_993;
@@ -209,6 +237,7 @@ mod tests {
     }
 
     #[tokio::test]
+    #[cfg_attr(miri, ignore = "sqlite/FFI unavailable under miri")]
     async fn missing_duration_table_propagates_a_query_error_instead_of_a_zero_snapshot() {
         let db = snapshot_fixture().await;
         db.execute_unprepared("ALTER TABLE reading_duration_total RENAME TO unavailable_duration")
@@ -227,6 +256,7 @@ mod tests {
     }
 
     #[tokio::test]
+    #[cfg_attr(miri, ignore = "sqlite/FFI unavailable under miri")]
     async fn empty_tables_yield_zero_snapshot() {
         let db = Database::connect("sqlite::memory:")
             .await
@@ -269,6 +299,7 @@ mod tests {
     }
 
     #[tokio::test]
+    #[cfg_attr(miri, ignore = "sqlite/FFI unavailable under miri")]
     async fn finished_count_excludes_trashed_and_missing_comics() {
         let db = Database::connect("sqlite::memory:")
             .await
@@ -321,6 +352,7 @@ mod tests {
     }
 
     #[tokio::test]
+    #[cfg_attr(miri, ignore = "sqlite/FFI unavailable under miri")]
     async fn backfill_marks_last_page_history_without_touching_duration() {
         let db = Database::connect("sqlite::memory:")
             .await
@@ -404,6 +436,7 @@ mod tests {
     }
 
     #[tokio::test]
+    #[cfg_attr(miri, ignore = "sqlite/FFI unavailable under miri")]
     async fn clearing_history_leaves_marks_and_duration() {
         let db = Database::connect("sqlite::memory:")
             .await

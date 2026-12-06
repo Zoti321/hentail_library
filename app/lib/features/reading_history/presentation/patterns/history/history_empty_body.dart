@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:hentai_library/shared/ui/l10n/app_localizations_x.dart';
-import 'package:material_3_expressive/material_3_expressive.dart';
+import 'package:hentai_library/shared/ui/widgets/feedback/page_edge_state_body.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 /// 阅读历史页无记录时的正文占位。
 class HistoryEmptyBody extends StatelessWidget {
@@ -10,17 +11,11 @@ class HistoryEmptyBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final M3EThemeData theme = M3ETheme.of(context);
-    return Padding(
-      padding: EdgeInsets.symmetric(vertical: theme.spacing.xl),
-      child: Center(
-        child: Text(
-          message ?? context.l10n.historyEmpty,
-          style: theme.typeScale.bodyMedium.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
-          ),
-        ),
-      ),
-    );
+    final String? custom = message?.trim();
+    final String title = (custom != null && custom.isNotEmpty)
+        ? custom
+        : context.l10n.historyEmpty;
+
+    return PageEdgeStateBody(icon: Symbols.history, title: title);
   }
 }

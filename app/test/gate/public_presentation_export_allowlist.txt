@@ -38,3 +38,4 @@ features/comic/public/providers/comic_detail_providers.dart
 features/comic/public/ui/bulk_edit_metadata_presenter.dart
 features/comic/public/ui/comic_catalog_selection_actions.dart
 features/reader/public/ui/reading_settings_sections.dart
+features/resource_analysis/public/widgets.dart

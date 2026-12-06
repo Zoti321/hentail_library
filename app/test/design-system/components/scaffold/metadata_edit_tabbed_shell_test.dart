@@ -52,8 +52,8 @@ void main() {
       onSelected: (int index) => selected = index,
     );
 
-    expect(find.byType(ListDetailNavItem), findsNWidgets(3));
-    expect(find.byType(SegmentedCapsuleBar), findsNothing);
+    expect(find.byType(ExpressiveNavDestination), findsNWidgets(3));
+    expect(find.byType(ExpressiveSegmentedBar), findsNothing);
     expect(find.text('body-general'), findsOneWidget);
 
     await tester.tap(find.text('作者与标签'));
@@ -71,8 +71,8 @@ void main() {
       onSelected: (int index) => selected = index,
     );
 
-    expect(find.byType(SegmentedCapsuleBar), findsOneWidget);
-    expect(find.byType(ListDetailNavItem), findsNothing);
+    expect(find.byType(ExpressiveSegmentedBar), findsOneWidget);
+    expect(find.byType(ExpressiveNavDestination), findsNothing);
 
     await tester.tap(find.text('字段锁'));
     await tester.pumpAndSettle();

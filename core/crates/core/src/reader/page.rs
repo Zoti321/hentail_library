@@ -15,6 +15,11 @@ pub struct ReaderPageRead {
 }
 
 impl ReaderPageRead {
+    /// Captures the requested operation.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error if the resource cannot be opened, decoded, or read.
     pub fn capture(comic_id: &str) -> Result<Self, HentaiError> {
         let session = ReaderSessionRead::capture(comic_id)?;
         let cache = ReaderPageCacheRead::capture(comic_id);
@@ -22,8 +27,13 @@ impl ReaderPageRead {
     }
 }
 
+/// Loads the reader page.
+///
+/// # Errors
+///
+/// Returns an error if the resource cannot be opened, decoded, or read.
 pub fn load_reader_page(
-    read: ReaderPageRead,
+    read: &ReaderPageRead,
     page_index: i32,
 ) -> Result<ReaderPageDto, HentaiError> {
     let session = &read.session;
@@ -554,7 +564,7 @@ mod tests {
     #[test]
     fn missing_session_remains_a_hard_error() {
         let error = ReaderPageRead::capture("foreground_missing_session")
-            .and_then(|read| load_reader_page(read, 0))
+            .and_then(|read| load_reader_page(&read, 0))
             .unwrap_err();
         assert_eq!(
             error.code,

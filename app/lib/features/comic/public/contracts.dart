@@ -1,6 +1,7 @@
 /// comic: contracts.
 library;
 
+export 'package:hentai_library/features/comic/domain/value_objects/browse_search_suggestion.dart';
 export 'package:hentai_library/features/comic/public/comic.dart';
 export 'package:hentai_library/features/comic/public/comic_display_title.dart';
 export 'package:hentai_library/features/comic/public/comic_lookup_repository.dart';

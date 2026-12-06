@@ -1,10 +1,14 @@
 import 'package:hentai_library/features/series/domain/value_objects/serialization_status.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:hentai_library/features/series/domain/series.dart';
+import 'package:hentai_library/features/series/domain/series_planned_count_specification.dart';
 
 part 'series_metadata_form.freezed.dart';
 
 /// Series 用户元数据编辑草稿（名称、连载状态、计划总卷数原始文本）。
+///
+/// 语义迁移（应用到实体、与实体求差异）在 [Series] 上；
+/// 本类型只保留草稿编辑操作、字段级 [validate] 与 [normalized]。
 @freezed
 abstract class SeriesMetadataForm with _$SeriesMetadataForm {
   factory SeriesMetadataForm({
@@ -37,24 +41,18 @@ abstract class SeriesMetadataFormValidation
 }
 
 extension SeriesMetadataFormOps on SeriesMetadataForm {
+  /// trim 名称与计划卷数文本。
+  SeriesMetadataForm get normalized =>
+      copyWith(name: name.trim(), totalCountText: totalCountText.trim());
+
   /// 一次算出全部字段错误（可同时亮 name + totalCount）。
   SeriesMetadataFormValidation validate() {
-    final String? nameError = name.trim().isEmpty ? '系列名称不能为空' : null;
-
-    String? totalCountError;
-    final String rawTotal = totalCountText.trim();
-    if (rawTotal.isNotEmpty) {
-      final int? parsed = int.tryParse(rawTotal);
-      if (parsed == null || parsed <= 0) {
-        totalCountError = '漫画总数须为正整数，留空表示不设置';
-      } else if (parsed > maxSeriesTotalCount) {
-        totalCountError = '漫画总数不能超过 $maxSeriesTotalCount';
-      }
-    }
-
+    final SeriesMetadataForm ready = normalized;
     return SeriesMetadataFormValidation(
-      nameError: nameError,
-      totalCountError: totalCountError,
+      nameError: ready.name.isEmpty ? '系列名称不能为空' : null,
+      totalCountError: SeriesPlannedCountSpecification.errorMessage(
+        SeriesPlannedCountSpecification.parse(ready.totalCountText),
+      ),
     );
   }
 }
@@ -83,34 +81,4 @@ final class SeriesMetadataDraftChanges extends SeriesMetadataDraftDiff {
   final SerializationStatus? serializationStatus;
   final int? totalCount;
   final bool clearTotalCount;
-}
-
-extension SeriesMetadataFormDiff on SeriesMetadataForm {
-  SeriesMetadataDraftDiff diffAgainst(Series original) {
-    final validation = validate();
-    if (!validation.isValid) {
-      return SeriesMetadataDraftInvalid(validation);
-    }
-    final trimmedName = name.trim();
-    final namePatch = trimmedName != original.name ? trimmedName : null;
-    final statusPatch = serializationStatus != original.serializationStatus
-        ? serializationStatus
-        : null;
-    final rawTotal = totalCountText.trim();
-    final parsedTotal = rawTotal.isEmpty ? null : int.parse(rawTotal);
-    final totalCount = parsedTotal != original.totalCount ? parsedTotal : null;
-    final clearTotalCount = parsedTotal == null && original.totalCount != null;
-    if (namePatch == null &&
-        statusPatch == null &&
-        totalCount == null &&
-        !clearTotalCount) {
-      return const SeriesMetadataDraftUnchanged();
-    }
-    return SeriesMetadataDraftChanges(
-      name: namePatch,
-      serializationStatus: statusPatch,
-      totalCount: totalCount,
-      clearTotalCount: clearTotalCount,
-    );
-  }
 }

@@ -1,3 +1,5 @@
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
+
 mod common;
 
 use std::io::{Cursor, Write};
@@ -85,6 +87,8 @@ fn with_catalog_change(sql: &str, verify: impl FnOnce(Option<ComicDto>, bool, u6
     with_change(LOCATION, sql, false, false, verify);
 }
 
+// Independent fixture switches model stat timing and source mutation.
+#[allow(clippy::fn_params_excessive_bools)]
 fn with_change(
     location: &str,
     sql: &str,

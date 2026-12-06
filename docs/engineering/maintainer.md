@@ -15,6 +15,23 @@ Follow ADR-0004 and ADR-0010 for diagnostics and data-profile isolation.
 
 Redaction shortens paths and hashes Comic IDs. Request full logs only when the path is necessary and the reporter chooses that export mode with the privacy confirmation.
 
+## SQLite contention evidence gate (browse vs sync)
+
+Baseline (do not redesign without evidence):
+
+- Connection pool: `max_connections(5)`, `min_connections(1)` in `core/crates/core/src/db.rs` (`open_connection`).
+- Journal mode: default SQLite (not WAL). No `busy_timeout` policy change in this package.
+- ADR-0026 fail-fast library write lock and ADR-0068 same-transaction search-doc maintenance stay in force unless a superseding ADR lands after evidence.
+
+Repro checklist (gather logs; do not commit absolute DB paths):
+
+1. Large library: start a long sync / Metadata refresh write window.
+2. During the write window, submit a nonsense keyword on Library browse (zero-hit path).
+3. Optionally leave a thumbnail BLOB backlog (post-sync cover workers).
+4. Export diagnostics; search `rust_log.txt` for `sqlite_contention=locked_or_busy` or messages containing `database is locked` / `SQLITE_BUSY`.
+
+Evidence gate: **no** WAL, read/write pool split, `busy_timeout` redesign, thumbnail-into-library-write-lock, or sync/FTS transaction surgery without captured busy/p95 evidence and a superseding ADR. Absence of locked/busy in logs means leave the pool alone.
+
 ## Tag dictionary import
 
 ADR-0011 defines an idempotent import into the global Tag dictionary:

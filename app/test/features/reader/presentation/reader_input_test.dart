@@ -1,63 +1,69 @@
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hentai_library/features/reader/presentation/input/reader_tap_zone.dart';
-import 'package:hentai_library/features/reader/presentation/reader_input.dart';
+import 'package:hentai_library/features/reader/domain/reading_mode.dart';
+import 'package:hentai_library/features/reader/presentation/shell/input/reader_tap_zone.dart';
+import 'package:hentai_library/features/reader/presentation/shell/input/reader_input.dart';
+import 'package:hentai_library/features/reader/presentation/viewer/widgets/reader_zoom_layout.dart';
 
 void main() {
   group('resolveReaderTapZone', () {
-    test('maps left and right thirds', () {
+    test('LTR keeps left=prev side mapping', () {
+      expect(resolveReaderTapZone(globalX: 10, width: 100), ReaderTapZone.left);
       expect(
-        resolveReaderTapZone(globalX: 100, width: 1000),
-        ReaderTapZone.left,
-      );
-      expect(
-        resolveReaderTapZone(globalX: 500, width: 1000),
-        ReaderTapZone.center,
-      );
-      expect(
-        resolveReaderTapZone(globalX: 800, width: 1000),
+        resolveReaderTapZone(globalX: 90, width: 100),
         ReaderTapZone.right,
+      );
+    });
+
+    test('RTL swaps left/right zones', () {
+      expect(
+        resolveReaderTapZone(
+          globalX: 10,
+          width: 100,
+          direction: PageReadingDirection.rightToLeft,
+        ),
+        ReaderTapZone.right,
+      );
+      expect(
+        resolveReaderTapZone(
+          globalX: 90,
+          width: 100,
+          direction: PageReadingDirection.rightToLeft,
+        ),
+        ReaderTapZone.left,
       );
     });
   });
 
   group('readerKeyboardCommandFor', () {
-    test('arrows turn pages and space toggles auto-play', () {
+    test('RTL swaps arrow keys', () {
       expect(
         readerKeyboardCommandFor(
           LogicalKeyboardKey.arrowLeft,
-          showControls: false,
-        ),
-        ReaderKeyboardCommand.prevPage,
-      );
-      expect(
-        readerKeyboardCommandFor(
-          LogicalKeyboardKey.arrowRight,
-          showControls: false,
+          showControls: true,
+          direction: PageReadingDirection.rightToLeft,
         ),
         ReaderKeyboardCommand.nextPage,
       );
       expect(
-        readerKeyboardCommandFor(LogicalKeyboardKey.space, showControls: false),
-        ReaderKeyboardCommand.toggleAutoPlay,
-      );
-    });
-
-    test('escape hides controls when they are visible', () {
-      expect(
-        readerKeyboardCommandFor(LogicalKeyboardKey.escape, showControls: true),
-        ReaderKeyboardCommand.hideControls,
-      );
-    });
-
-    test('escape exits when controls are hidden', () {
-      expect(
         readerKeyboardCommandFor(
-          LogicalKeyboardKey.escape,
-          showControls: false,
+          LogicalKeyboardKey.arrowRight,
+          showControls: true,
+          direction: PageReadingDirection.rightToLeft,
         ),
-        ReaderKeyboardCommand.exit,
+        ReaderKeyboardCommand.prevPage,
       );
+    });
+  });
+
+  group('readerZoomBoxFit', () {
+    test('maps each mode', () {
+      expect(readerZoomBoxFit(ReaderZoomMode.fitScreen), BoxFit.contain);
+      expect(readerZoomBoxFit(ReaderZoomMode.fitWidth), BoxFit.fitWidth);
+      expect(readerZoomBoxFit(ReaderZoomMode.fitHeight), BoxFit.fitHeight);
+      expect(readerZoomBoxFit(ReaderZoomMode.smartFill), BoxFit.cover);
+      expect(readerZoomBoxFit(ReaderZoomMode.originalSize), BoxFit.none);
     });
   });
 }

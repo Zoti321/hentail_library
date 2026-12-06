@@ -10,13 +10,103 @@ _Avoid_: development Library, release Library, database environment.
 **Application layer**: Optional pure Dart use-case orchestration in `features/*/application/`. It is unrelated to on-disk application data. ADR-0033/0051.
 _Avoid_: application data directory, presentation/FRB logic in application.
 
+**Domain Vision Statement**: The short product purpose that names what this software must get right: a trustworthy multi-Library catalog of Comics and Image sets, and reading those works with Page image fidelity in a unified Read session. Full wording and map: [domain-distillation.md](docs/engineering/domain-distillation.md).
+_Avoid_: treating README feature lists or package trees as the vision statement.
+
+**Core Domain**: The distinctive model worth deep investment. This product has two co-equal cores — **Catalog Core** (Library catalog truth: identity, sync, Path migration, trash→purge, membership) and **Read Core** (Read session and Page image fidelity). Neither outranks the other. Map: [domain-distillation.md](docs/engineering/domain-distillation.md).
+_Avoid_: calling Rust `core/`, Dart `app/lib/core/`, or the Catalog Shared Kernel “the Core Domain”.
+
+**Supporting subdomain**: Product capability that enables Catalog or Read but is not itself the distinctive model (for example browse shell, Home assembly, facet dictionaries, history/stats, metadata backup or writeback analysis).
+_Avoid_: elevating Supporting work above Core invariants.
+
+**Generic subdomain**: Commodity capability with no product-distinctive rules (for example app settings host wiring, bootstrap routing, pure-Dart utilities under `app/lib/core/`, design-system UI kit). Prefer thin wraps over inventing domain language.
+_Avoid_: growing product invariants inside Generic packages; calling Generic packages Core Domain because the path contains `core`.
+
+**Distillation**: Separating Core Domain from Supporting and Generic subdomains so investment and review follow product distinctiveness. Distillation tier is not module ownership or Shared Kernel membership. Guide: [domain-distillation.md](docs/engineering/domain-distillation.md).
+_Avoid_: using Distillation as a reason to mass-move packages; conflating Distillation with Clean Architecture layers.
+
 **Feature public API**: Exported contracts, observable state and UI capabilities consumed by other modules, with concrete dependencies bound by the host. ADR-0034/0051.
 _Avoid_: cross-feature deep imports, shared code importing feature public APIs.
 
 ## Libraries and resources
 
-**Library**: A user's collection associated with one Library root, containing imported Comics and Folder series. Each has its own display name and sync configuration. Multiple Libraries coexist, with global status on Home and browsing scoped to a Library.
+**Library**: A user's collection associated with one Library root. A Comic library holds imported Comics and Folder series; an Image set library holds Image sets. Each Library has its own display name and sync configuration. Multiple Libraries coexist, with global status on Home and browsing scoped to a Library.
 _Avoid_: bookshelf as a domain term, merged Library, global catalog browsing.
+
+**Catalog kind**: Whether a Library's catalog is a Comic library or an Image set library. Chosen at creation, orthogonal to local/remote access, and immutable afterwards.
+_Avoid_: overloading `libraries.kind` local/remote to mean Comic vs Image set.
+
+**Comic library**: A catalog kind whose catalog is Comics and Folder series. May be Local or Remote.
+_Avoid_: calling every Library a Comic library when Image set libraries exist.
+
+**Image set library**: A catalog kind whose catalog is Image sets rather than Comics or Folder series. Local-only in the current product; sync settings (manual, on startup, or interval) belong to the Library like other Local libraries.
+_Avoid_: album library, treating Image sets as Comics or Series, WebDAV Image set library.
+
+**Image set**: A physical collection boundary in an Image set library: every first-level subdirectory of the Library root (including empty trees). Only loose images directly under that subdirectory are catalogued as Image set images. Nested files and Library-root loose images or image archives are not Image sets. Browse and Read order are Artwork order × in-Artwork page order. Catalog cards and detail headers use a persisted cover JPEG (long edge ≤512) derived from the set’s default first visible page; Artwork tiles and Artwork page grids use a persisted preview JPEG per Image set image (long edge ≤512); Read still uses page bytes. ADR-0071/0079/0067/0080.
+_Avoid_: album, Series, Comic, Library root image set, root-archive Image set, virtual Image set as a second catalog kind, treating nested archives as Image sets or as carriers of Image set images, treating page-bytes as the catalog cover or detail-grid preview cache.
+
+**Image set image**: One catalogued loose image file directly under an Image set directory (set root). Byte-identical copies at different locations are distinct Image set images until a later content-identity decision says otherwise. Every Image set image belongs to exactly one Artwork. Detail-grid previews persist a per-image JPEG thumbnail (long edge ≤512) keyed by `image_set_image_id`; Read loads page bytes. ADR-0080.
+_Avoid_: Set image as content-hash identity, Comic page as the Image set catalog entity, cataloguing nested-directory images, archive members, or Library-root loose images as Image set images, treating page-bytes as the detail-grid preview.
+
+**Artwork**: The catalog-only manage-and-browse unit inside one Image set (Chinese UI: **作品**). Holds ordered pages (Image set images), optional title and external links, and Tag/Parody/Character facets. Replaces Image set submission. Created by auto-catalog or from selected pages; empty create is forbidden. Never renames disk files. ADR-0079.
+_Avoid_: Image set submission, 投稿 as an English domain term, second Image set, cross–Image set playlist, Artwork Author.
+
+**Unclassified resource**: A persisted, library-scoped observation of a loose image or an image archive file (zip/rar/7z and cbz/cbr/cb7) that Image set sync registers but does not catalogue as an Image set or Image set image. Archives are whole-file rows; members are not expanded at sync. Epub and PDF are ignored. Paths under an Image set directory may record that set’s id without becoming catalog membership. Public list/summary APIs and Home/Media inventory composition are available; management UI is deferred. Unclassified has no Content rating, so Healthy mode does not filter it. ADR-0071.
+_Avoid_: Library root image set, pending resource as Comic probe vocabulary, treating Unclassified as a second catalog kind.
+
+**Image set archive ingest**: Explicit user action that extracts image members from an Unclassified image archive into a target Image set directory root (keep basenames), then auto-catalogs new files as Artworks. Session lifecycle `in_progress` → complete → optional source retire; reopen while the archive remains. Sync must not expand archives. Requires Image set resource mutation; blocked while the target Image set is trashed. ADR-0079.
+_Avoid_: sync auto-expand, virtual in-archive Artwork, automatic source deletion.
+
+**Image set image dimensions**: The pixel width and height of one Image set image as catalog facts observed at sync or copy-in. They may be absent when probing fails or for rows catalogued before dimensions were stored. They are not a Reader decode cache.
+_Avoid_: layout page height, thumbnail size, Resource file size, Dart-only aspect peek as the catalog source of truth.
+
+**Image set workspace** (historical): Former logical management projection (user order, exclude/include, submissions) under ADR-0064. Withdrawn as a product concept by ADR-0079 in favour of Artwork order and trash → purge.
+_Avoid_: treating workspace as a current domain term, Workspace row/ID, virtual Image set.
+
+**Image set image exclude** (historical): Former hide-from-default-view flag under ADR-0064. Withdrawn by ADR-0079; visibility is Artwork / page trash only. No legacy exclude migration.
+_Avoid_: exclude as a current product concept, soft delete as disk deletion.
+
+**Image set trash**: Hide an entire Image set (directory set) from browse, search, cover targets, resource-analysis targets and Read while retaining catalog rows (including Artworks and their trash state), metadata, and the on-disk folder for restore. Distinct from Artwork trash and Artwork page trash. Sync that still observes the folder does not clear trash. While trashed, archive ingest is forbidden. ADR-0072/0079.
+_Avoid_: operating-system recycle bin, conflating set trash with Artwork / page trash.
+
+**Image set restore**: Restore browse/search/read visibility of a trashed Image set together with its retained Artworks, metadata and facet junctions. Artwork / page trash state is unchanged. ADR-0072/0079.
+_Avoid_: restoring deleted files, clearing Artwork trash as a side effect of set restore.
+
+**Image set purge**: Explicit permanent removal of an already-trashed Image set. Local purge validates paths, deletes the set directory on disk, then clears catalog rows; missing directories count as success; disk deletion failure leaves the set trashed. Remote purge removes records only. Never automatic. ADR-0072.
+_Avoid_: automatic cleanup, conflating purge with Artwork page purge or mutation-off silent disk delete.
+
+**Artwork trash**: Hide an Artwork from default listings and Read construction while retaining its row, facets, links and pages for restore. Distinct from Image set trash and from Artwork page trash. ADR-0079.
+_Avoid_: Image set image exclude, auto-trashing an Artwork merely because all pages are page-trashed.
+
+**Artwork page trash**: Hide one page (Image set image) from default Artwork visibility and Read while retaining the catalog row for restore. When every page is page-trashed, the Artwork is hidden from default listings without auto Artwork-trash. ADR-0079.
+_Avoid_: exclude, soft delete as disk deletion.
+
+**Artwork restore**: Clear Artwork trash or Artwork page trash and restore default visibility. ADR-0079.
+_Avoid_: restoring purged disk files.
+
+**Artwork purge**: Explicit permanent removal of an already-trashed Artwork or page. Deletes disk files only when Image set resource mutation allows; purging the last page removes the Artwork; purging an Artwork purges its pages. Never automatic. ADR-0079.
+_Avoid_: automatic cleanup, purge without prior trash, mutation-off silent disk delete.
+
+**Image set submission** (historical): Former optional ordered membership subset inside one Image set (ADR-0064). Replaced by Artwork (ADR-0079).
+_Avoid_: submission as a current domain term, 投稿 as English.
+
+**Comic user collection**: Catalog-only ordered membership of Comics inside one Library. Not a Catalog kind, Folder series, or disk folder. Membership follows `comic_id` (Path migration rekeys; unverified sync delete+insert drops the old id). ADR-0076.
+_Avoid_: 投稿 as an English domain term, second Image set, cross–Image set playlist, treating collections as Artworks.
+
+**Image set resource mutation**: Per Local Image set library opt-in (default off) that allows the app to copy image files into an Image set directory root or delete Image set image files on disk (including Artwork purge and archive ingest extract). When off, operations that require disk write fail the gate. Distinct from Resource metadata embedding. ADR-0064/0071/0079.
+_Avoid_: global app_settings-only gate, Comic writeback as the Image set file gate, mutating archives in place, managed layout takeover, reinterpretation as exclude/include.
+
+**Image set metadata**: An Image set's user-facing name and Author facet bindings, plus Tag / Parody / Character as a write-through aggregate cache of non–Artwork-trashed Artworks, together with Metadata field locks where a sync scan source exists. The name's scan source is the first-level folder basename; facet dictionaries are the shared global Author and Named metadata facet tables. Set T/P/C user writes are read-only; Author remains manually set-scoped. ADR-0079.
+_Avoid_: Comic metadata pipeline for Image sets, Library display name as the Image set name, archive basename as Image set name scan source, dual-editing set T/P/C beside Artworks.
+
+**Image set facet rollup**: Write-through persistence of `image_set_{tags,parodies,characters}` as the union of Tag/Parody/Character bindings on Artworks that are not Artwork-trashed, refreshed in the same transaction as Artwork facet writes. Dictionary attachment_count counts Artwork bindings per work. ADR-0079.
+_Avoid_: async eventual rollup as the source of truth, counting only set-cache rows for attachment_count.
+
+**Image set sync**: Reconciliation of an Image set library with its Library root (manual, startup, or scheduled): discover Image sets, Image set images, and Unclassified resources, then remove catalog or Unclassified records only where a complete observation confirms absence. An inaccessible root, cancelled sync or failed write preserves all records. A directory tree that cannot be fully listed preserves its prior Image set images and Unclassified rows under that tree and may warn without counting as deletion evidence. Successful commits are library-scoped and atomic. Newly discovered Image set images are auto-catalogued into Artworks (strategy A). Sync does not expand archives and does not clear Artwork / page trash. ADR-0071/0079.
+_Avoid_: listing archive members to catalogue Image set images, treating an unreadable root as an empty library, inventing a Library root image set, regrouping images already in an Artwork.
+
+**Image set catalog query**: The Image set library's own filter/sort/group page query. Sorts by display name, image count, catalog insertion time (when sync first catalogued the set) or relative path; filters by Author / Tag / Parody / Character (any bound name, or unassigned); Author grouping repeats a multi-author set once per matching Author group, with unassigned sets last. Its default order (display name, natural) is the Image set catalog order among Image sets. Inside a set, default browse order is Artwork order (natural by title else id) with pages in page order.
+_Avoid_: assembling Image set browse through Comic/Series browse facades, progress/rating/content-hash query dimensions for Image sets, carrier-shape filters for root-archive sets.
 
 **Home page**: Default `/home` route with continue-reading, Recently added on Home, Home page counts, Reading activity stats and dismissible Home library alerts. Presentation belongs to home; counts/activity belong to reading_stats. It has no permanent global sync action. ADR-0020.
 _Avoid_: current-Library dashboard, Home scan, Home dashboard.
@@ -54,7 +144,7 @@ _Avoid_: item/work as an ambiguous replacement, Dart transaction aggregate.
 **Comic identity**: Identity anchored to a normalized local path or WebDAV resource URL, not content hashes. Moving/renaming changes `comicId`; Path migration preserves continuity when eligible. ADR-0001/0013.
 _Avoid_: content ID, file fingerprint identity.
 
-**Path migration**: Rekeying an existing Comic/Series after a verified location change while preserving its user state; explicit readable Local root changes retain eligible relative-path continuity. Unique matches of previously recorded full-content fingerprints also permit automatic continuity; weak fingerprints and ambiguous copies do not, and records without prior content evidence cannot be matched retroactively (ADR-0001/0013/0054/0055).
+**Path migration**: Rekeying an existing Comic/Series/Image set after a verified location change while preserving its user state; explicit readable Local root changes retain eligible relative-path continuity (including Image set Metadata field locks and facet bindings). Unique matches of previously recorded full-content fingerprints also permit automatic continuity for Comic/Series and **Image set directory sets** (root-loose digest; ADR-0074); weak fingerprints and ambiguous copies do not, and records without prior content evidence cannot be matched retroactively. Ambiguous duplicate-digest removed∩added groups in **Comic** libraries require an explicit **path migration candidate** confirmation (`confirmed` / `rejected`) before rekey (ADR-0073). Image set ambiguous digest groups stay ordinary delete plus insert with no confirmation gate.
 _Avoid_: content-hash identity, unconditional rename preservation, Metadata refresh.
 
 **Comic deletion**: Historical umbrella for the user-driven trash-then-purge lifecycle. Use the specific stage in new text. Sync orphan cleanup and Library removal delete records, not Resources. ADR-0012/0023.
@@ -89,6 +179,12 @@ _Avoid_: physical file information when directories or WebDAV Resources are incl
 
 **Comic metadata**: Descriptive catalog information about a Comic, including its title, description, publication date, content rating and descriptive facets, together with their field locks. It may originate from Resource parsing or user edits; provenance does not make it Resource information.
 _Avoid_: digital-world metadata, user-only metadata.
+
+**In-app metadata**: The current Comic metadata held in the application catalog. It may include parsed values and later user edits, so it can differ from metadata currently stored in the original Resource until embedding succeeds.
+_Avoid_: user-only metadata, treating a successful past embedding as proof that current Resource values still match.
+
+**Original Resource metadata**: Comic descriptive metadata represented in a Local Resource. Metadata refresh reads supported values into the catalog; Resource metadata embedding writes catalog values back to the Resource. The two representations can differ between those operations.
+_Avoid_: treating it as the Resource's location, format, size or page-count information.
 
 **Scan**: Root traversal and Resource discovery/registration/parsing. User-triggered Scan and Library sync refer to the same operation; domain documentation prefers Library sync.
 _Avoid_: import/index when reconciliation semantics matter.
@@ -131,8 +227,8 @@ _Avoid_: title inference, automatic title grouping.
 **Series folder information**: The folder location anchoring a Folder series. It does not describe a readable Comic Resource or the Series membership and order.
 _Avoid_: Series file, Series Resource.
 
-**Series metadata**: A Series' descriptive name, serialization status and planned volume count, together with their field locks. Membership and member order are separate facts.
-_Avoid_: Series contents, actual volume count as a synonym for planned volume count.
+**Series metadata**: A Series' descriptive name, serialization status and planned volume count, together with their field locks. Membership and member order are separate facts. Only the name has a Library scan source (folder basename); status and planned volumes are user editorial and are never filled from sidecar or member ComicInfo (ADR-0078).
+_Avoid_: Series contents, actual volume count as a synonym for planned volume count, Series sidecar as a Comic Metadata Provider envelope.
 
 **Library root series**: Folder series whose folder path equals its Library root.
 _Avoid_: pinned Series, separate isRoot entity.
@@ -149,7 +245,7 @@ _Avoid_: expand by Series, Series mode list.
 **Default library display target**: Application preference selecting Comics (default) or Series on entering Library browsing, distinct from a temporary tab change.
 _Avoid_: homepage tab, default interface.
 
-**App preference**: Application-wide preferences persisted by Dart SharedPreferences, including theme/locale, reading options, updates, Healthy mode, root-Series preference, Smart facet match and default browse target. app_settings owns storage schema/defaults/clamps; Reader owns reading enums/semantics. They communicate through primitive ReadingPreferencesRecord with total decode fallback/reporting and exhaustive encode, with one readingPreferencesControllerProvider write entry. ADR-0016/0046.
+**App preference**: Application-wide preferences persisted by Dart SharedPreferences. Generic `app_settings` owns appearance/update schema and ReadingPreferences ACL primitives; Reader owns reading enums/semantics (ADR-0016/0046). Browse shell prefs and Healthy mode live under `library_browse`; Smart facet match under `comic`; Home probe hints under `home` (ADR-0081/0082). Do not re-absorb owner toggles into `AppSetting`.
 _Avoid_: Library property, settings.json, AppSetting DTO as a domain term.
 
 **Library browse preference**: Shared-across-Libraries browse state: filters, sort/group settings and page size, persisted in SharedPreferences. Author filters store stable IDs; name facets store names. Usually edited in browse, with the root-Series preference exposed in Settings.
@@ -173,17 +269,14 @@ _Avoid_: name-only string identity, separate Circle entity, Author profile as th
 **Verified author**: Author with at least one Creative platform link. Indicates in-app information completeness, not external official verification.
 _Avoid_: verified platform account, official badge.
 
-**Author alias**: Platform display name differing from the Author's current display name; comparison/deduplication is case-sensitive. Derived from platform profiles, ordered by Creative platform priority and comma-joined; equal names are omitted.
-_Avoid_: manually maintained nickname dictionary.
+**Creative platform**: Closed priority order Pixiv, X, Patreon, FANBOX, Discord used only for Verified author. Other links are excluded from verification. ADR-0024; image role removed by ADR-0069.
+_Avoid_: any social platform, Other contributing to verification, Author alias, platform image resolution.
 
-**Creative platform**: Closed priority order Pixiv, X, Patreon, FANBOX, Discord for author verification, aliases and image resolution. Other links are excluded.
-_Avoid_: any social platform, Other contributing to verification.
+**Author link**: User-entered external URL, with platform inferred from its hostname. Multiple links are allowed; Creative platform links contribute to verification, Other links are navigation only. Known Creative hosts must match a profile URL shape to be accepted; other hosts need only a valid absolute http(s) URL. ADR-0024 / ADR-0069.
+_Avoid_: OAuth binding, platform login, manually chosen platform, platform-scraped display names.
 
-**Author link**: User-entered external URL, with platform inferred from its hostname. Multiple links are allowed; recognized creative links contribute to verification/images, Other links are navigation only.
-_Avoid_: OAuth binding, platform login, manually chosen platform.
-
-**Author image**: Independently resolved avatar/background: use platform profile images by Creative platform priority, then the natural-order first visible Comic's cover across Libraries (respecting its selected cover page), otherwise empty. Details use high-resolution bitmaps; thumbnails are interim only. Show an image-loading indication after a URL is known, not while profile discovery is still pending. ADR-0025.
-_Avoid_: cover preview, Author thumbnail.
+**Author image**: User-chosen avatar and background for an Author, stored as an app-generated persisted thumbnail plus a detail HD bitmap; each slot is independent and may be cleared. When unset, the slot is empty (placeholder), never a Comic cover and never a remotely fetched platform profile image. ADR-0069.
+_Avoid_: Author profile, cover preview, Author thumbnail as a product synonym, platform profile image, Comic cover as Author image.
 
 **Parody**: Original work/IP referenced by a Comic, allowing multiple values or a literal original-work value. Unrelated to Folder series.
 _Avoid_: Series, legacy work kind.
@@ -203,7 +296,9 @@ _Avoid_: fuzzy/full-text search engine, pinyin catalog index.
 **Smart facet match**: Default-enabled application preference improving metadata-form candidate order, never auto-selecting or inventing names. Author signals use whole dictionary names as case-insensitive substrings in title, filename without extension and relative parent path segments; independent matching sources raise rank, identical title/filename count once, and brackets are not specially parsed. Other name facets use attachments of sibling Comics in the same non-root Folder series. Signal matches precede attachment count and show their source; the toggle lives in Settings only.
 _Avoid_: automatic tagging, suggested values written without selection.
 
-**Comic catalog query**: Shared Library/search query: Dart assembles filter intent; core owns SQL predicates and typed facet helpers.
+**Comic catalog query**: Shared Library/search query: Dart assembles filter intent; core owns SQL predicates and typed facet helpers. Browse keyword uses FTS5 search documents (ADR-0068), not title-only `LIKE`.
+
+**Search document**: Per-Comic / per-Series SQLite row feeding an FTS5 trigram index (title/name, authors, tags, characters, parodies, description or folder text). Maintained on Library sync and metadata writes; browse keyword MATCH filters candidates before facet AND and user sort (ADR-0068).
 _Avoid_: duplicate Flutter WHERE implementation, in-memory matches.
 
 **Language**: A single Comic text-language value, canonically Chinese, Japanese, English, Korean, Spanish or Other; absence means unknown. Localize known names for display and preserve unrecognized imported values; unrelated to interface locale. ADR-0057.
@@ -218,10 +313,12 @@ _Avoid_: metadata DTO, generic Comic form.
 **Comic aggregate write set**: Comic row, metadata/field locks and facet junctions committed in one Rust transaction. Core owns partial updates, merging and atomicity; Dart only projects values and computes draft diffs. ADR-0002/0026/0041.
 _Avoid_: ComicAggregate class in Dart, frontend transaction.
 
-**Needs metadata**: No user metadata other than title: no facet attachments, languages, summary or release date, and rating unknown. Derived from current values regardless of provenance or field locks, not editing history.
+**Needs metadata**: No user metadata other than title: no facet attachments, languages, summary or release date, and rating unknown. Derived from current values regardless of provenance or field locks, not editing history. Resource status and storage analysis exposes a read-only work queue of matching Comics (Healthy mode + Comic trash exclusion); the queue does not auto-write metadata.
 _Avoid_: untagged, unedited, unstaged.
 
 **Catalog selection mode**: Temporary cross-page Comics-tab multi-selection supplying IDs for bulk patch; excludes Library/Series reorder modes. Clears on Library/filter/sort/route changes and is absent from search.
+
+**Series reorder mode**: Transient series-detail UI for long-press drag reorder of comics **within the current page** only; mutually exclusive with catalog selection. Drop persists via full-series `setSeriesItemsOrder` after splicing the page slice (ADR-0006).
 _Avoid_: bulk patch itself, generic batch mode.
 
 **Comic metadata bulk patch**: Sparse update of selected fields for Comics in one Library. Multi-value fields add/remove/replace; scalars replace/clear. Core merges per Comic and locks written fields; existing locks do not block user writes. Enter from Library selection or Series member shortcuts. ADR-0022.
@@ -242,8 +339,35 @@ _Avoid_: UI catalog reload, Library sync, rescan.
 **Resource metadata embedding**: Persisting in-app Comic metadata into its original Local Resource for use outside the application. Distinct from Metadata refresh, which reads Resource metadata into the catalog, and Metadata backup, which creates a separate restore snapshot.
 _Avoid_: Metadata refresh, Library sync, metadata backup as synonyms for source modification.
 
-**Media page**: A Home-linked dashboard summarizing Local Comic Resources and automatic Resource metadata embedding, with per-Library opt-in settings. Individual Comic metadata inspection, Library management and Comic trash are deferred. ADR-0058.
-_Avoid_: global Library manager, metadata dictionary management, manual export queue.
+**Metadata Provider**: Anti-corruption port that supplies portable Comic metadata snapshots from embedded Resource adapters, sidecar files, or user-import envelopes. Sync/refresh overlay a valid sidecar on embedded scan values; malformed/unsupported envelopes fail closed without changing catalog locks. Merge uses Metadata field locks and nonempty scan-merge. No network scraper SPI. ADR-0075.
+_Avoid_: EhTag/network scrape hooks, Metadata backup import (force-lock restore), treating unsupported writeback as success.
+
+**Metadata sidecar**: Sibling file beside a non-directory Comic Resource that carries ComicInfo metadata for the Provider port (`{stem}.ComicInfo.xml`). Distinct from ComicInfo embedded inside an archive or directory root.
+_Avoid_: Metadata backup snapshot, in-archive ComicInfo as “sidecar”.
+
+**Media page**: User-facing overview route that composes resource-status/storage summaries, Resource metadata embedding status and settings entry, and a Comic trash summary with trash-page entry. It owns layout and navigation into other modules’ public surfaces, not writeback execution, Comic purge rules, or Library management. ADR-0070 (supersedes ADR-0058 Media page scope).
+_Avoid_: global Library manager, metadata dictionary management, embedding executor ownership, Comic trash lifecycle ownership.
+
+**Resource status and storage analysis**: Feature module behind the Media page (`resource_analysis`): owns Inventory, Probing, Storage Accounting and Reconciliation as a query-side read model, and assembles the Media page from those capabilities plus other features’ public APIs. The product label remains Media. ADR-0070.
+_Avoid_: second catalog, Media as writeback/trash domain owner, exact disk-usage claims.
+
+**Catalog entry count**: Visible catalog holdings in analysis scope: non-trash Comics for Comic libraries; Image sets (not Image set images) for Image set libraries. Unclassified resources are inventory rows but not catalog entries. Healthy mode applies to Comics; Unclassified is unaffected.
+_Avoid_: single mixed “item count”, counting trash Comics, counting Image set images as entries, counting Unclassified as catalog entries.
+
+**Resource count**: Distinct Resources in analysis scope, deduplicated by Resource identity.
+_Avoid_: counting each catalog link as a separate Resource.
+
+**File count**: Enumerable files under Resources without expanding archive internals.
+_Avoid_: treating archive members as separate files for this count.
+
+**Image page count**: Reading-unit scale: Comic pages or Image set images in analysis scope.
+_Avoid_: equating with File count or Resource count.
+
+**Resource total size**: Deduplicated sum of known observed Resource byte sizes in a stated scope; unknown sizes are excluded from the sum and surfaced separately. Not exact disk usage when hard links, sparse files or allocation blocks are unaccounted for.
+_Avoid_: disk usage, allocated blocks, treating unknown size as zero.
+
+**Media observation**: Cached Probing result for a Resource (accessibility class, observed size/mtime, last checked time), distinct from a Library resource snapshot written on Comic sync commit. Opening the Media page reads observations; an explicit check refreshes them. ADR-0070.
+_Avoid_: treating sync success as a Media check, live scan on every Media open.
 
 **Metadata backup**: JSON snapshot of Comic user metadata, locks and orphan dictionary entries (`.hlmeta.json` / `.hlmeta.json.gz`), manually or automatically exported for external storage/restoration.
 _Avoid_: database backup, Resource snapshot.
@@ -254,8 +378,8 @@ _Avoid_: implicit restore, dry-run as user-facing terminology.
 **Metadata backup import preview**: Read-only use of the same matching plan to report restore/missing/ambiguous counts and examples before confirmation. Writes nothing, including orphan dictionary entries.
 _Avoid_: committing import, dry-run in user copy.
 
-**Healthy mode**: Application-wide browse filter hiding r18 Comics from Library/search/history without altering stored Content rating.
-_Avoid_: youth/safety mode, rating mutation.
+**Healthy mode**: Application-wide browse filter hiding r18 Comics without altering stored Content rating. Owned by `library_browse` as `AgeBrowsingPreferences` (key `library_healthy_mode`; ADR-0082). Orthogonal to Tab `LibraryAgeRestrictionFilter`.
+_Avoid_: youth/safety mode, rating mutation, folding into browse shell prefs.
 
 ## Design and UI
 
@@ -306,11 +430,14 @@ _Avoid_: View as the display-shell suffix, Page without a production route.
 
 ## Reading
 
-**Reader**: Product module `features/reader/`: page IO, viewport/chrome, settings, Series volume navigation and Read session orchestration. ADR-0038; names in [reader-ddd-lexicon.md](docs/engineering/reader-ddd-lexicon.md).
+**Reader**: Product module `features/reader/`: page IO, viewport/chrome, settings, Series volume navigation and Read session orchestration. ADR-0038; names in [domain-naming.md](docs/engineering/domain-naming.md).
 _Avoid_: read_session module, Reading module ambiguous with history/stats.
 
-**Read session**: Lifecycle opened by comicId (plus options such as incognito), with no separate standalone/Series modes or seriesId input. Progress belongs only to Reading history. Exit returns to the Comic detail page. Remote Resources stream without whole-book disk caching. Entity/orchestration belong to Reader. ADR-0005/0038.
-_Avoid_: Standalone read, Series read, Comic read, Read session as the module name.
+**Read session**: Lifecycle opened from a Read session source (Comic by comicId, or Image set by library/image-set identity and start index or Image set image identity, including API helpers that construct a single-Artwork or whole-set Artwork×page flatten), with options such as incognito. There are no standalone/Series session modes or seriesId input. Reading history and reading activity apply only to non-incognito Comic sessions; Image set / Artwork sessions do not persist progress. Comic exit returns to the Comic detail page; Image set exit pops the stacked reader route. Image set sessions may move to the previous/next non-empty Image set of the same library in Image set catalog order (no wrap) or to an existing set by id; each move opens a new Read session source. Remote Comic Resources stream without whole-book disk caching. Entity/orchestration belong to Reader. ADR-0005/0038/0061/0079.
+_Avoid_: Standalone read, Series read, Comic read, Read session as the module name, treating Image set as a Comic.
+
+**Read session capabilities**: Domain flags derived from the Read session source (and incognito) that enable shared Reader shell features versus Comic-only ones (progress/stats, Series navigation, cover actions, native archive session/prefetch, go_router exit). Presentation and application consume the flags; they do not branch on catalog kind. ADR-0061.
+_Avoid_: isImageSet UI gates, `image_set:` string protocol as business logic.
 
 **Series reading context**: Optional core-derived seriesId/name/ordered Comic IDs/current index for volume navigation. Not a session mode or progress record. Absent when no Series applies; Flutter formats member titles using the existing indexed Comic title convention.
 _Avoid_: Series session, Series reading mode.
@@ -336,8 +463,8 @@ _Avoid_: Webtoon as a work classification or ambiguous mode name.
 **Paged layout**: Reader layout advancing through discrete pages rather than continuous scrolling.
 _Avoid_: single-page-only mode.
 
-**Page image fidelity**: Preserve source bitmap appearance in a Read session. Keep GPU sampling fixed at `FilterQuality.medium` for stable downsampling; do not change quality for scrolling/idle state, sharpen/beautify, or switch to high at rest (moire risk in screened artwork). Viewport/memory-constrained decoding such as cacheWidth is allowed. This rule overrides Reader performance-tuning advice and excludes catalog covers/thumbnails.
-_Avoid_: scroll quality reduction, idle quality boost, FilterQuality.high for page images, enhanced/sharpened reading.
+**Page image fidelity**: Preserve source bitmap appearance in a Read session. Decode page images at source resolution (no viewport `cacheWidth` downdecode) and keep GPU sampling fixed at `FilterQuality.high`; do not change quality for scrolling/idle state, sharpen/beautify, or switch quality at rest. When a source page’s longest edge exceeds the documented max-edge decode cap, proportionally scale the decoded bitmap so its longest edge equals that cap; ordinary pages stay at source resolution. Catalog covers/thumbnails are outside this rule: they use pre-scaled JPEG (long edge ≤512) with `FilterQuality.medium` and no viewport `cacheWidth`. The max-edge exception is not a license to soft-decode normal pages or to reintroduce viewport downdecode. This rule overrides Reader performance-tuning advice. See ADR-0060 and ADR-0065.
+_Avoid_: scroll quality reduction, idle quality boost, page-image viewport `cacheWidth` downdecode, enhanced/sharpened reading.
 
 **Page image copy**: Copy a page bitmap from a Read session to the system clipboard, distinct from Comic covers/thumbnails or saving/exporting files.
 _Avoid_: share image, export page, save image.

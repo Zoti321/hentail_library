@@ -6,11 +6,16 @@
 
 // ignore_for_file: unused_import, unused_element, unnecessary_import, duplicate_ignore, invalid_use_of_internal_member, annotate_overrides, non_constant_identifier_names, curly_braces_in_flow_control_structures, prefer_const_literals_to_create_immutables, unused_field
 
+import 'api/artwork.dart';
 import 'api/author.dart';
 import 'api/comic.dart';
+import 'api/comic_collection.dart';
 import 'api/comic_trash.dart';
 import 'api/history.dart';
 import 'api/home.dart';
+import 'api/image_set.dart';
+import 'api/image_set_trash.dart';
+import 'api/ingest.dart';
 import 'api/init.dart';
 import 'api/library.dart';
 import 'api/logging.dart';
@@ -19,8 +24,10 @@ import 'api/named_facet/form.dart';
 import 'api/named_facet/management.dart';
 import 'api/named_facet/types.dart';
 import 'api/named_facet_dictionary.dart';
+import 'api/probe.dart';
 import 'api/reader.dart';
 import 'api/reading_activity.dart';
+import 'api/resource_analysis.dart';
 import 'api/resource_metadata.dart';
 import 'api/resource_verification.dart';
 import 'api/series.dart';
@@ -93,7 +100,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => -249903069;
+  int get rustContentHash => -1456433172;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -113,12 +120,24 @@ abstract class RustLibApi extends BaseApi {
     required PlatformInt64 authorId,
     required AuthorLinkPlatformFrb platform,
     required String url,
-    String? platformDisplayName,
+  });
+
+  Future<void> crateApiComicCollectionAddComicCollectionMembersFrb({
+    required String libraryId,
+    required String collectionId,
+    required List<String> comicIds,
   });
 
   void crateApiNamedFacetManagementAddNamedFacetNameFrb({
     required JunctionNamedFacetFrb facet,
     required String name,
+  });
+
+  Future<void> crateApiAuthorApplyAuthorDetailEditFrb({
+    required PlatformInt64 authorId,
+    String? newName,
+    required Int64List deleteLinkIds,
+    required List<AuthorLinkInputFrbDto> newLinks,
   });
 
   Future<BulkPatchResultFrbDto> crateApiComicApplyComicMetadataBulkPatchFrb({
@@ -127,13 +146,38 @@ abstract class RustLibApi extends BaseApi {
     required SyncHandleDto handle,
   });
 
+  Future<ArtworkFacetsDto> crateApiArtworkArtworkFacetsDtoDefault();
+
   Future<int> crateApiReadingActivityBackfillFinishedComicsFromHistoryFrb();
+
+  Future<List<ImageSetImageDto>> crateApiArtworkBuildArtworkReadPagesFrb({
+    required String libraryId,
+    required String artworkId,
+  });
+
+  Future<List<ImageSetImageDto>> crateApiArtworkBuildImageSetReadPagesFrb({
+    required String libraryId,
+    required String imageSetId,
+  });
 
   Future<BulkPatchResultFrbDto> crateApiComicBulkPatchResultFrbDtoDefault();
 
+  Future<ImageSetIngestSessionDto> crateApiIngestCancelImageSetIngestFrb({
+    required String libraryId,
+    required String sessionId,
+  });
+
   void crateApiSyncCancelSyncFrb({required SyncHandleDto handle});
 
+  Future<MediaCheckSummaryDto>
+  crateApiResourceAnalysisCheckLibraryResourcesFrb({required String libraryId});
+
   int crateApiHistoryClearAllReadingFrb();
+
+  Future<void> crateApiAuthorClearAuthorImageFrb({
+    required PlatformInt64 authorId,
+    required AuthorImageSlotFrb slot,
+  });
 
   Future<void> crateApiReaderClearReaderPageCacheFrb({required String comicId});
 
@@ -148,7 +192,24 @@ abstract class RustLibApi extends BaseApi {
 
   Future<ComicSortFieldDto> crateApiComicComicSortFieldDtoDefault();
 
+  Future<ImageSetIngestSessionDto> crateApiIngestCompleteImageSetIngestFrb({
+    required String libraryId,
+    required String sessionId,
+  });
+
   void crateApiLoggingConfigureRustLogFrb({required String appDataDir});
+
+  Future<void> crateApiSyncConfirmPathMigrationFrb({
+    required String libraryId,
+    required String fromComicId,
+    required String toComicId,
+  });
+
+  Future<List<ImageSetImageDto>> crateApiImageSetCopyImagesIntoImageSetFrb({
+    required String libraryId,
+    required String imageSetId,
+    required List<String> sourcePaths,
+  });
 
   Future<PlatformInt64> crateApiComicCountAllComicsFrb();
 
@@ -166,7 +227,33 @@ abstract class RustLibApi extends BaseApi {
     required String name,
   });
 
+  Future<PlatformInt64> crateApiArtworkCountTrashedArtworksFrb({
+    required String libraryId,
+    required String imageSetId,
+  });
+
   Future<TrashedComicCountsFrbDto> crateApiComicTrashCountTrashedComicsFrb();
+
+  Future<TrashedImageSetCountsFrbDto>
+  crateApiImageSetTrashCountTrashedImageSetsFrb();
+
+  Future<ArtworkDto> crateApiArtworkCreateArtworkFrb({
+    required String libraryId,
+    required String imageSetId,
+    required List<String> pageImageIds,
+    String? title,
+  });
+
+  Future<ComicCollectionFrbDto>
+  crateApiComicCollectionCreateComicCollectionFrb({
+    required String libraryId,
+    required String name,
+  });
+
+  LibraryDto crateApiLibraryCreateImageSetLocalLibraryFrb({
+    required String rootPath,
+    String? name,
+  });
 
   LibraryDto crateApiLibraryCreateLocalLibraryFrb({
     required String rootPath,
@@ -191,6 +278,17 @@ abstract class RustLibApi extends BaseApi {
     required List<String> names,
   });
 
+  Future<void> crateApiComicCollectionDeleteComicCollectionFrb({
+    required String libraryId,
+    required String collectionId,
+  });
+
+  Future<void> crateApiImageSetDeleteImageSetImagesOnDiskFrb({
+    required String libraryId,
+    required String imageSetId,
+    required List<String> imageIds,
+  });
+
   void crateApiLibraryDeleteLibraryFrb({required String libraryId});
 
   void crateApiNamedFacetManagementDeleteNamedFacetByNamesFrb({
@@ -206,6 +304,18 @@ abstract class RustLibApi extends BaseApi {
 
   void crateApiThumbnailDeleteThumbnailsByComicIdsFrb({
     required List<String> comicIds,
+  });
+
+  Future<ImageSetCoverDto?> crateApiImageSetEnsureImageSetCoverFrb({
+    required String libraryId,
+    required String imageSetId,
+    required ThumbnailPriorityDto priority,
+  });
+
+  Future<ImageSetImageThumbDto?> crateApiImageSetEnsureImageSetImageThumbFrb({
+    required String libraryId,
+    required String imageSetImageId,
+    required ThumbnailPriorityDto priority,
   });
 
   Future<ComicThumbnailDto?> crateApiThumbnailEnsureThumbnailByComicIdFrb({
@@ -235,10 +345,23 @@ abstract class RustLibApi extends BaseApi {
     required ComicSortOptionDto sort,
   });
 
+  Future<PagedImageSetCatalogDto> crateApiImageSetFetchImageSetsPageFrb({
+    required PageRequestDto request,
+    required ImageSetFilterDto filter,
+    required ImageSetSortOptionDto sort,
+    required ImageSetGroupingDto grouping,
+  });
+
   Future<NamedFacetPagedNamesDto>
   crateApiNamedFacetManagementFetchNamedFacetPageFrb({
     required JunctionNamedFacetFrb facet,
     required PageRequestDto request,
+  });
+
+  Future<ReadingHistoryTimeSectionCountsDto>
+  crateApiHistoryFetchReadingHistorySectionCountsFrb({
+    String? keyword,
+    required int clientTimezoneOffsetMinutes,
   });
 
   Future<PagedReadingHistoryDto> crateApiHistoryFetchReadingPageFrb({
@@ -274,10 +397,23 @@ abstract class RustLibApi extends BaseApi {
     required PageRequestDto request,
   });
 
+  Future<PagedTrashedImageSetResultFrbDto>
+  crateApiImageSetTrashFetchTrashedImageSetsPageFrb({
+    required PageRequestDto request,
+  });
+
   Future<ComicDto?> crateApiComicFindComicByIdFrb({required String comicId});
 
   Future<List<ComicDto>> crateApiComicFindComicsByIdsFrb({
     required List<String> comicIds,
+  });
+
+  Future<ImageSetCoverDto?> crateApiImageSetFindImageSetCoverFrb({
+    required String imageSetId,
+  });
+
+  Future<ImageSetImageThumbDto?> crateApiImageSetFindImageSetImageThumbFrb({
+    required String imageSetImageId,
   });
 
   Future<SeriesDto?> crateApiSeriesFindSeriesByIdFrb({
@@ -295,9 +431,27 @@ abstract class RustLibApi extends BaseApi {
     required String comicId,
   });
 
+  Future<ArtworkFacetsDto> crateApiArtworkGetArtworkFacetsFrb({
+    required String libraryId,
+    required String artworkId,
+  });
+
   Future<AuthorDetailFrbDto?> crateApiAuthorGetAuthorDetailFrb({
     required PlatformInt64 authorId,
     required bool showR18,
+  });
+
+  Future<ComicCollectionFrbDto> crateApiComicCollectionGetComicCollectionFrb({
+    required String libraryId,
+    required String collectionId,
+  });
+
+  Future<ImageSetFacetsDto> crateApiImageSetGetImageSetFacetsFrb({
+    required String imageSetId,
+  });
+
+  Future<ImageSetLibraryGatesDto> crateApiImageSetGetImageSetLibraryGatesFrb({
+    required String libraryId,
   });
 
   Future<ReadingHistoryDto?> crateApiHistoryGetReadingByComicIdFrb({
@@ -310,6 +464,11 @@ abstract class RustLibApi extends BaseApi {
 
   Future<SeriesReadingContextDto?>
   crateApiSeriesGetSeriesReadingContextByComicIdFrb({required String comicId});
+
+  Future<ImageSetFacetFilterDto>
+  crateApiImageSetImageSetFacetFilterDtoDefault();
+
+  Future<ImageSetSortFieldDto> crateApiImageSetImageSetSortFieldDtoDefault();
 
   ImportComicMetadataResultDto crateApiMetadataBackupImportComicMetadataFrb({
     required List<int> bytes,
@@ -338,9 +497,17 @@ abstract class RustLibApi extends BaseApi {
 
   Future<List<String>> crateApiNamedFacetDictionaryListAllParodiesFrb();
 
+  Future<List<ArtworkDto>> crateApiArtworkListArtworksFrb({
+    required String libraryId,
+    required String imageSetId,
+  });
+
   Future<List<AuthorLinkFrbDto>> crateApiAuthorListAuthorLinksFrb({
     required PlatformInt64 authorId,
   });
+
+  Future<List<ComicCollectionFrbDto>>
+  crateApiComicCollectionListComicCollectionsFrb({required String libraryId});
 
   Future<List<String>> crateApiNamedFacetDictionaryListDistinctCharactersFrb({
     String? libraryId,
@@ -348,6 +515,21 @@ abstract class RustLibApi extends BaseApi {
 
   Future<List<String>> crateApiNamedFacetDictionaryListDistinctParodiesFrb({
     String? libraryId,
+  });
+
+  Future<List<ImageSetImageDto>> crateApiImageSetListImageSetImagesFrb({
+    required String libraryId,
+    required String imageSetId,
+  });
+
+  Future<List<ImageSetIngestSessionDto>>
+  crateApiIngestListImageSetIngestSessionsFrb({
+    required String libraryId,
+    required String state,
+  });
+
+  Future<List<ImageSetDto>> crateApiImageSetListImageSetsFrb({
+    required String libraryId,
   });
 
   Future<List<LibraryDto>> crateApiLibraryListLibrariesFrb();
@@ -359,15 +541,37 @@ abstract class RustLibApi extends BaseApi {
 
   Future<List<ReadPageIndexDto>> crateApiHistoryListReadPageIndexesFrb();
 
+  Future<List<String>> crateApiSeriesListSeriesOrderedComicIdsFrb({
+    required String seriesId,
+  });
+
+  Future<List<TrashedArtworkEntryDto>>
+  crateApiArtworkListTrashedArtworkEntriesFrb({
+    required String libraryId,
+    required String imageSetId,
+  });
+
   Future<List<String>> crateApiComicTrashListTrashedComicIdsFrb();
+
+  Future<List<UnclassifiedResourceDto>>
+  crateApiImageSetListUnclassifiedResourcesFrb({required String libraryId});
 
   Future<Uint8List?> crateApiAuthorLoadAuthorImageFrb({
     required PlatformInt64 authorId,
     required AuthorImageSlotFrb slot,
-    required bool showR18,
+  });
+
+  Future<Uint8List?> crateApiAuthorLoadAuthorImageThumbnailFrb({
+    required PlatformInt64 authorId,
+    required AuthorImageSlotFrb slot,
   });
 
   List<SeriesComicOrderEntryDto> crateApiSeriesLoadHomeSeriesComicOrderMapFrb();
+
+  Future<Uint8List> crateApiImageSetLoadImageSetPageBytesFrb({
+    required String libraryId,
+    required ImageSetImageDto image,
+  });
 
   Future<Uint8List> crateApiReaderLoadPageBytesFrb({
     required String comicId,
@@ -383,10 +587,35 @@ abstract class RustLibApi extends BaseApi {
     required int pageIndex,
   });
 
+  Future<ArtworkDto> crateApiArtworkMergeArtworksFrb({
+    required String libraryId,
+    required String targetArtworkId,
+    required List<String> sourceArtworkIds,
+  });
+
   void crateApiNamedFacetManagementMergeNamedFacetNameFrb({
     required JunctionNamedFacetFrb facet,
     required String sourceName,
     required String targetName,
+  });
+
+  Future<void> crateApiArtworkMoveArtworkPagesFrb({
+    required String libraryId,
+    required String fromArtworkId,
+    required String toArtworkId,
+    required List<String> pageImageIds,
+  });
+
+  Future<ImageSetReaderSessionDto> crateApiArtworkOpenArtworkReaderFrb({
+    required String libraryId,
+    required String artworkId,
+    required int startIndex,
+  });
+
+  Future<ImageSetReaderSessionDto> crateApiImageSetOpenImageSetReaderFrb({
+    required String libraryId,
+    required String imageSetId,
+    required int startIndex,
   });
 
   Future<void> crateApiReaderOpenReaderFrb({
@@ -411,14 +640,77 @@ abstract class RustLibApi extends BaseApi {
     required List<int> bytes,
   });
 
+  Future<LibrarySyncCandidatePlanDto> crateApiSyncPreviewLibrarySyncPlanFrb({
+    required String libraryId,
+  });
+
+  Future<Uint8List?> crateApiThumbnailPreviewSyncCoverFrb({
+    required String libraryId,
+    required String comicId,
+    required String path,
+  });
+
+  Future<LibraryProbeResultDto> crateApiProbeProbeLibraryFrb({
+    required String libraryId,
+    String? password,
+  });
+
   Future<bool> crateApiResourceMetadataProcessResourceMetadataTick();
+
+  Future<void> crateApiArtworkPurgeArtworkPagesFrb({
+    required String libraryId,
+    required String artworkId,
+    required List<String> pageImageIds,
+  });
+
+  Future<void> crateApiArtworkPurgeArtworksFrb({
+    required String libraryId,
+    required List<String> artworkIds,
+  });
 
   Future<ComicPurgeResultFrbDto> crateApiComicTrashPurgeComicsFrb({
     required List<String> comicIds,
   });
 
+  Future<ImageSetPurgeResultFrbDto> crateApiImageSetTrashPurgeImageSetsFrb({
+    required List<String> imageSetIds,
+  });
+
+  Future<List<InventoryRowDto>> crateApiResourceAnalysisQueryInventoryFrb({
+    required bool showR18,
+    String? libraryId,
+  });
+
+  Future<List<MediaObservationDto>>
+  crateApiResourceAnalysisQueryMediaObservationsFrb({
+    required bool showR18,
+    String? libraryId,
+  });
+
   Future<MediaOverviewDto> crateApiResourceMetadataQueryMediaOverview({
     required bool showR18,
+  });
+
+  Future<List<NeedsMetadataRowDto>>
+  crateApiResourceAnalysisQueryNeedsMetadataFrb({
+    required bool showR18,
+    String? libraryId,
+  });
+
+  Future<List<ReconciliationFindingDto>>
+  crateApiResourceAnalysisQueryReconciliationFindingsFrb({
+    required bool showR18,
+    String? libraryId,
+  });
+
+  Future<StorageAccountingSummaryDto>
+  crateApiResourceAnalysisQueryStorageAccountingFrb({
+    required bool showR18,
+    String? libraryId,
+  });
+
+  VolumeSpaceDto crateApiResourceAnalysisQueryVolumeSpaceFrb({
+    required String path,
   });
 
   Future<void> crateApiReadingActivityRecordReadingActivityFrb({
@@ -443,6 +735,18 @@ abstract class RustLibApi extends BaseApi {
     required SyncHandleDto handle,
   });
 
+  Future<void> crateApiSyncRejectPathMigrationFrb({
+    required String libraryId,
+    required String fromComicId,
+    required String toComicId,
+  });
+
+  Future<void> crateApiComicCollectionRemoveComicCollectionMembersFrb({
+    required String libraryId,
+    required String collectionId,
+    required List<String> comicIds,
+  });
+
   Future<void> crateApiAuthorRenameAuthorByIdFrb({
     required PlatformInt64 authorId,
     required String newName,
@@ -453,23 +757,77 @@ abstract class RustLibApi extends BaseApi {
     required String newName,
   });
 
+  Future<void> crateApiComicCollectionRenameComicCollectionFrb({
+    required String libraryId,
+    required String collectionId,
+    required String name,
+  });
+
   void crateApiNamedFacetManagementRenameNamedFacetNameFrb({
     required JunctionNamedFacetFrb facet,
     required String oldName,
     required String newName,
   });
 
+  Future<ImageSetIngestSessionDto> crateApiIngestReopenImageSetIngestFrb({
+    required String libraryId,
+    required String sessionId,
+  });
+
+  Future<void> crateApiArtworkReorderArtworkPagesFrb({
+    required String libraryId,
+    required String artworkId,
+    required List<String> orderedPageIds,
+  });
+
+  Future<void> crateApiArtworkReorderArtworksFrb({
+    required String libraryId,
+    required String imageSetId,
+    required List<String> orderedArtworkIds,
+  });
+
+  Future<void> crateApiComicCollectionReorderComicCollectionMembersFrb({
+    required String libraryId,
+    required String collectionId,
+    required List<String> orderedIds,
+  });
+
   Future<AuthorImageRefFrbDto> crateApiAuthorResolveAuthorImageFrb({
     required PlatformInt64 authorId,
-    required bool showR18,
   });
 
   Future<SeriesCoverSourceDto> crateApiThumbnailResolveSeriesCoverFrb({
     required String seriesId,
   });
 
+  Future<void> crateApiArtworkRestoreArtworkPagesFrb({
+    required String libraryId,
+    required String artworkId,
+    required List<String> pageImageIds,
+  });
+
+  Future<void> crateApiArtworkRestoreArtworksFrb({
+    required String libraryId,
+    required List<String> artworkIds,
+  });
+
   Future<void> crateApiComicTrashRestoreComicsFrb({
     required List<String> comicIds,
+  });
+
+  Future<void> crateApiImageSetTrashRestoreImageSetsFrb({
+    required List<String> imageSetIds,
+  });
+
+  Future<ImageSetIngestSessionDto> crateApiIngestRetireImageSetIngestSourceFrb({
+    required String libraryId,
+    required String sessionId,
+    required bool confirm,
+  });
+
+  Future<ImageSetIngestReportDto> crateApiIngestRunImageSetIngestFrb({
+    required String libraryId,
+    required String sessionId,
   });
 
   Future<List<ComicDto>> crateApiComicSearchByKeywordFrb({
@@ -521,6 +879,12 @@ abstract class RustLibApi extends BaseApi {
 
   void crateApiLibrarySetAllLibrariesScanOnStartupFrb({required bool enabled});
 
+  Future<void> crateApiAuthorSetAuthorImageFrb({
+    required PlatformInt64 authorId,
+    required AuthorImageSlotFrb slot,
+    required List<int> bytes,
+  });
+
   void crateApiComicSetComicMetaLocksFrb({
     required String comicId,
     required SetComicMetaLocksFrbDto locks,
@@ -537,6 +901,16 @@ abstract class RustLibApi extends BaseApi {
 
   void crateApiLoggingSetDiagnosticLoggingFrb({required bool verbose});
 
+  Future<void> crateApiImageSetSetImageSetNameLockedFrb({
+    required String imageSetId,
+    required bool locked,
+  });
+
+  Future<void> crateApiImageSetSetImageSetResourceMutationFrb({
+    required String libraryId,
+    required bool enabled,
+  });
+
   void crateApiSyncSetRemoteLibraryCredentialsFrb({
     required List<RemoteLibraryCredentialDto> credentials,
   });
@@ -550,6 +924,11 @@ abstract class RustLibApi extends BaseApi {
     required String seriesId,
     required String comicId,
     required bool locked,
+  });
+
+  void crateApiSeriesSetSeriesItemsOrderFrb({
+    required String seriesId,
+    required List<String> orderedComicIds,
   });
 
   Future<SetSeriesMetaLocksDto> crateApiSeriesSetSeriesMetaLocksDtoDefault();
@@ -569,6 +948,24 @@ abstract class RustLibApi extends BaseApi {
 
   void crateApiShutdownShutdownAppDataFrb();
 
+  Future<ArtworkDto> crateApiArtworkSplitArtworkFrb({
+    required String libraryId,
+    required String artworkId,
+    required List<String> pageImageIds,
+    String? title,
+  });
+
+  Future<ImageSetIngestSessionDto> crateApiIngestStartImageSetIngestFrb({
+    required String libraryId,
+    required String sourceRelativePath,
+    String? targetImageSetId,
+  });
+
+  Future<UnclassifiedResourceSummaryDto>
+  crateApiImageSetSummarizeUnclassifiedResourcesFrb({
+    required String libraryId,
+  });
+
   Stream<SyncLibraryProgressDto> crateApiSyncSyncLibraryFrb({
     required SyncHandleDto handle,
     required SyncScanModeDto scanMode,
@@ -577,15 +974,49 @@ abstract class RustLibApi extends BaseApi {
     required List<RemoteLibraryCredentialDto> credentials,
   });
 
+  Future<void> crateApiArtworkTrashArtworkPagesFrb({
+    required String libraryId,
+    required String artworkId,
+    required List<String> pageImageIds,
+  });
+
+  Future<void> crateApiArtworkTrashArtworksFrb({
+    required String libraryId,
+    required List<String> artworkIds,
+  });
+
   Future<void> crateApiComicTrashTrashComicsFrb({
     required List<String> comicIds,
+  });
+
+  Future<void> crateApiImageSetTrashTrashImageSetsFrb({
+    required List<String> imageSetIds,
+  });
+
+  Future<UpdateArtworkFacetsDto> crateApiArtworkUpdateArtworkFacetsDtoDefault();
+
+  Future<void> crateApiArtworkUpdateArtworkFacetsFrb({
+    required String libraryId,
+    required String artworkId,
+    required UpdateArtworkFacetsDto patch,
+  });
+
+  Future<void> crateApiArtworkUpdateArtworkLinksFrb({
+    required String libraryId,
+    required String artworkId,
+    required List<String> urls,
+  });
+
+  Future<void> crateApiArtworkUpdateArtworkTitleFrb({
+    required String libraryId,
+    required String artworkId,
+    required String title,
   });
 
   Future<void> crateApiAuthorUpdateAuthorLinkFrb({
     required PlatformInt64 linkId,
     required AuthorLinkPlatformFrb platform,
     required String url,
-    String? platformDisplayName,
   });
 
   void crateApiComicUpdateComicUserMetaFrb({
@@ -595,6 +1026,19 @@ abstract class RustLibApi extends BaseApi {
 
   Future<UpdateComicUserMetaFrbDto>
   crateApiComicUpdateComicUserMetaFrbDtoDefault();
+
+  Future<UpdateImageSetFacetsDto>
+  crateApiImageSetUpdateImageSetFacetsDtoDefault();
+
+  Future<void> crateApiImageSetUpdateImageSetFacetsFrb({
+    required String imageSetId,
+    required UpdateImageSetFacetsDto patch,
+  });
+
+  Future<void> crateApiImageSetUpdateImageSetNameFrb({
+    required String imageSetId,
+    required String name,
+  });
 
   LibraryDto crateApiLibraryUpdateLibraryResourceFormatCategoriesFrb({
     required String libraryId,
@@ -661,6 +1105,11 @@ abstract class RustLibApi extends BaseApi {
 
   Stream<List<SeriesComicOrderEntryDto>>
   crateApiSeriesWatchHomeSeriesComicOrderMapFrb();
+
+  Stream<ImageSetCoverEventDto> crateApiImageSetWatchImageSetCoverEventsFrb();
+
+  Stream<ImageSetImageThumbEventDto>
+  crateApiImageSetWatchImageSetImageThumbEventsFrb();
 
   Stream<List<LibraryHomeStatDto>> crateApiHomeWatchLibraryHomeStatsFrb({
     required bool excludeR18,
@@ -730,7 +1179,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     required PlatformInt64 authorId,
     required AuthorLinkPlatformFrb platform,
     required String url,
-    String? platformDisplayName,
   }) {
     return handler.executeNormal(
       NormalTask(
@@ -739,7 +1187,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           sse_encode_i_64(authorId, serializer);
           sse_encode_author_link_platform_frb(platform, serializer);
           sse_encode_String(url, serializer);
-          sse_encode_opt_String(platformDisplayName, serializer);
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
@@ -752,7 +1199,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeErrorData: sse_decode_hentai_error_dto,
         ),
         constMeta: kCrateApiAuthorAddAuthorLinkFrbConstMeta,
-        argValues: [authorId, platform, url, platformDisplayName],
+        argValues: [authorId, platform, url],
         apiImpl: this,
       ),
     );
@@ -761,7 +1208,46 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   TaskConstMeta get kCrateApiAuthorAddAuthorLinkFrbConstMeta =>
       const TaskConstMeta(
         debugName: "add_author_link_frb",
-        argNames: ["authorId", "platform", "url", "platformDisplayName"],
+        argNames: ["authorId", "platform", "url"],
+      );
+
+  @override
+  Future<void> crateApiComicCollectionAddComicCollectionMembersFrb({
+    required String libraryId,
+    required String collectionId,
+    required List<String> comicIds,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(libraryId, serializer);
+          sse_encode_String(collectionId, serializer);
+          sse_encode_list_String(comicIds, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 3,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_hentai_error_dto,
+        ),
+        constMeta:
+            kCrateApiComicCollectionAddComicCollectionMembersFrbConstMeta,
+        argValues: [libraryId, collectionId, comicIds],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta
+  get kCrateApiComicCollectionAddComicCollectionMembersFrbConstMeta =>
+      const TaskConstMeta(
+        debugName: "add_comic_collection_members_frb",
+        argNames: ["libraryId", "collectionId", "comicIds"],
       );
 
   @override
@@ -775,7 +1261,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_junction_named_facet_frb(facet, serializer);
           sse_encode_String(name, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 3)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 4)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_unit,
@@ -793,6 +1279,45 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       const TaskConstMeta(
         debugName: "add_named_facet_name_frb",
         argNames: ["facet", "name"],
+      );
+
+  @override
+  Future<void> crateApiAuthorApplyAuthorDetailEditFrb({
+    required PlatformInt64 authorId,
+    String? newName,
+    required Int64List deleteLinkIds,
+    required List<AuthorLinkInputFrbDto> newLinks,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_i_64(authorId, serializer);
+          sse_encode_opt_String(newName, serializer);
+          sse_encode_list_prim_i_64_strict(deleteLinkIds, serializer);
+          sse_encode_list_author_link_input_frb_dto(newLinks, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 5,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_hentai_error_dto,
+        ),
+        constMeta: kCrateApiAuthorApplyAuthorDetailEditFrbConstMeta,
+        argValues: [authorId, newName, deleteLinkIds, newLinks],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiAuthorApplyAuthorDetailEditFrbConstMeta =>
+      const TaskConstMeta(
+        debugName: "apply_author_detail_edit_frb",
+        argNames: ["authorId", "newName", "deleteLinkIds", "newLinks"],
       );
 
   @override
@@ -817,7 +1342,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 4,
+            funcId: 6,
             port: port_,
           );
         },
@@ -839,6 +1364,36 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<ArtworkFacetsDto> crateApiArtworkArtworkFacetsDtoDefault() {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 7,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_artwork_facets_dto,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiArtworkArtworkFacetsDtoDefaultConstMeta,
+        argValues: [],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiArtworkArtworkFacetsDtoDefaultConstMeta =>
+      const TaskConstMeta(
+        debugName: "artwork_facets_dto_default",
+        argNames: [],
+      );
+
+  @override
   Future<int> crateApiReadingActivityBackfillFinishedComicsFromHistoryFrb() {
     return handler.executeNormal(
       NormalTask(
@@ -847,7 +1402,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 5,
+            funcId: 8,
             port: port_,
           );
         },
@@ -871,6 +1426,76 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<List<ImageSetImageDto>> crateApiArtworkBuildArtworkReadPagesFrb({
+    required String libraryId,
+    required String artworkId,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(libraryId, serializer);
+          sse_encode_String(artworkId, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 9,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_list_image_set_image_dto,
+          decodeErrorData: sse_decode_hentai_error_dto,
+        ),
+        constMeta: kCrateApiArtworkBuildArtworkReadPagesFrbConstMeta,
+        argValues: [libraryId, artworkId],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiArtworkBuildArtworkReadPagesFrbConstMeta =>
+      const TaskConstMeta(
+        debugName: "build_artwork_read_pages_frb",
+        argNames: ["libraryId", "artworkId"],
+      );
+
+  @override
+  Future<List<ImageSetImageDto>> crateApiArtworkBuildImageSetReadPagesFrb({
+    required String libraryId,
+    required String imageSetId,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(libraryId, serializer);
+          sse_encode_String(imageSetId, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 10,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_list_image_set_image_dto,
+          decodeErrorData: sse_decode_hentai_error_dto,
+        ),
+        constMeta: kCrateApiArtworkBuildImageSetReadPagesFrbConstMeta,
+        argValues: [libraryId, imageSetId],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiArtworkBuildImageSetReadPagesFrbConstMeta =>
+      const TaskConstMeta(
+        debugName: "build_image_set_read_pages_frb",
+        argNames: ["libraryId", "imageSetId"],
+      );
+
+  @override
   Future<BulkPatchResultFrbDto> crateApiComicBulkPatchResultFrbDtoDefault() {
     return handler.executeNormal(
       NormalTask(
@@ -879,7 +1504,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 6,
+            funcId: 11,
             port: port_,
           );
         },
@@ -901,6 +1526,41 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<ImageSetIngestSessionDto> crateApiIngestCancelImageSetIngestFrb({
+    required String libraryId,
+    required String sessionId,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(libraryId, serializer);
+          sse_encode_String(sessionId, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 12,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_image_set_ingest_session_dto,
+          decodeErrorData: sse_decode_hentai_error_dto,
+        ),
+        constMeta: kCrateApiIngestCancelImageSetIngestFrbConstMeta,
+        argValues: [libraryId, sessionId],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiIngestCancelImageSetIngestFrbConstMeta =>
+      const TaskConstMeta(
+        debugName: "cancel_image_set_ingest_frb",
+        argNames: ["libraryId", "sessionId"],
+      );
+
+  @override
   void crateApiSyncCancelSyncFrb({required SyncHandleDto handle}) {
     return handler.executeSync(
       SyncTask(
@@ -910,7 +1570,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             handle,
             serializer,
           );
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 7)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 13)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_unit,
@@ -927,12 +1587,47 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       const TaskConstMeta(debugName: "cancel_sync_frb", argNames: ["handle"]);
 
   @override
+  Future<MediaCheckSummaryDto>
+  crateApiResourceAnalysisCheckLibraryResourcesFrb({
+    required String libraryId,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(libraryId, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 14,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_media_check_summary_dto,
+          decodeErrorData: sse_decode_hentai_error_dto,
+        ),
+        constMeta: kCrateApiResourceAnalysisCheckLibraryResourcesFrbConstMeta,
+        argValues: [libraryId],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta
+  get kCrateApiResourceAnalysisCheckLibraryResourcesFrbConstMeta =>
+      const TaskConstMeta(
+        debugName: "check_library_resources_frb",
+        argNames: ["libraryId"],
+      );
+
+  @override
   int crateApiHistoryClearAllReadingFrb() {
     return handler.executeSync(
       SyncTask(
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 8)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 15)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_i_32,
@@ -949,6 +1644,41 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       const TaskConstMeta(debugName: "clear_all_reading_frb", argNames: []);
 
   @override
+  Future<void> crateApiAuthorClearAuthorImageFrb({
+    required PlatformInt64 authorId,
+    required AuthorImageSlotFrb slot,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_i_64(authorId, serializer);
+          sse_encode_author_image_slot_frb(slot, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 16,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_hentai_error_dto,
+        ),
+        constMeta: kCrateApiAuthorClearAuthorImageFrbConstMeta,
+        argValues: [authorId, slot],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiAuthorClearAuthorImageFrbConstMeta =>
+      const TaskConstMeta(
+        debugName: "clear_author_image_frb",
+        argNames: ["authorId", "slot"],
+      );
+
+  @override
   Future<void> crateApiReaderClearReaderPageCacheFrb({
     required String comicId,
   }) {
@@ -960,7 +1690,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 9,
+            funcId: 17,
             port: port_,
           );
         },
@@ -987,7 +1717,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       SyncTask(
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 10)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 18)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_unit,
@@ -1013,7 +1743,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 11,
+            funcId: 19,
             port: port_,
           );
         },
@@ -1038,7 +1768,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_String(rawPath, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 12)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 20)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_String,
@@ -1067,7 +1797,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 13,
+            funcId: 21,
             port: port_,
           );
         },
@@ -1098,7 +1828,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 14,
+            funcId: 22,
             port: port_,
           );
         },
@@ -1120,13 +1850,48 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<ImageSetIngestSessionDto> crateApiIngestCompleteImageSetIngestFrb({
+    required String libraryId,
+    required String sessionId,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(libraryId, serializer);
+          sse_encode_String(sessionId, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 23,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_image_set_ingest_session_dto,
+          decodeErrorData: sse_decode_hentai_error_dto,
+        ),
+        constMeta: kCrateApiIngestCompleteImageSetIngestFrbConstMeta,
+        argValues: [libraryId, sessionId],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiIngestCompleteImageSetIngestFrbConstMeta =>
+      const TaskConstMeta(
+        debugName: "complete_image_set_ingest_frb",
+        argNames: ["libraryId", "sessionId"],
+      );
+
+  @override
   void crateApiLoggingConfigureRustLogFrb({required String appDataDir}) {
     return handler.executeSync(
       SyncTask(
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_String(appDataDir, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 15)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 24)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_unit,
@@ -1146,6 +1911,80 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<void> crateApiSyncConfirmPathMigrationFrb({
+    required String libraryId,
+    required String fromComicId,
+    required String toComicId,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(libraryId, serializer);
+          sse_encode_String(fromComicId, serializer);
+          sse_encode_String(toComicId, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 25,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_hentai_error_dto,
+        ),
+        constMeta: kCrateApiSyncConfirmPathMigrationFrbConstMeta,
+        argValues: [libraryId, fromComicId, toComicId],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiSyncConfirmPathMigrationFrbConstMeta =>
+      const TaskConstMeta(
+        debugName: "confirm_path_migration_frb",
+        argNames: ["libraryId", "fromComicId", "toComicId"],
+      );
+
+  @override
+  Future<List<ImageSetImageDto>> crateApiImageSetCopyImagesIntoImageSetFrb({
+    required String libraryId,
+    required String imageSetId,
+    required List<String> sourcePaths,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(libraryId, serializer);
+          sse_encode_String(imageSetId, serializer);
+          sse_encode_list_String(sourcePaths, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 26,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_list_image_set_image_dto,
+          decodeErrorData: sse_decode_hentai_error_dto,
+        ),
+        constMeta: kCrateApiImageSetCopyImagesIntoImageSetFrbConstMeta,
+        argValues: [libraryId, imageSetId, sourcePaths],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiImageSetCopyImagesIntoImageSetFrbConstMeta =>
+      const TaskConstMeta(
+        debugName: "copy_images_into_image_set_frb",
+        argNames: ["libraryId", "imageSetId", "sourcePaths"],
+      );
+
+  @override
   Future<PlatformInt64> crateApiComicCountAllComicsFrb() {
     return handler.executeNormal(
       NormalTask(
@@ -1154,7 +1993,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 16,
+            funcId: 27,
             port: port_,
           );
         },
@@ -1181,7 +2020,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 17,
+            funcId: 28,
             port: port_,
           );
         },
@@ -1214,7 +2053,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 18,
+            funcId: 29,
             port: port_,
           );
         },
@@ -1252,7 +2091,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 19,
+            funcId: 30,
             port: port_,
           );
         },
@@ -1276,6 +2115,41 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<PlatformInt64> crateApiArtworkCountTrashedArtworksFrb({
+    required String libraryId,
+    required String imageSetId,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(libraryId, serializer);
+          sse_encode_String(imageSetId, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 31,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_i_64,
+          decodeErrorData: sse_decode_hentai_error_dto,
+        ),
+        constMeta: kCrateApiArtworkCountTrashedArtworksFrbConstMeta,
+        argValues: [libraryId, imageSetId],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiArtworkCountTrashedArtworksFrbConstMeta =>
+      const TaskConstMeta(
+        debugName: "count_trashed_artworks_frb",
+        argNames: ["libraryId", "imageSetId"],
+      );
+
+  @override
   Future<TrashedComicCountsFrbDto> crateApiComicTrashCountTrashedComicsFrb() {
     return handler.executeNormal(
       NormalTask(
@@ -1284,7 +2158,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 20,
+            funcId: 32,
             port: port_,
           );
         },
@@ -1303,6 +2177,142 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       const TaskConstMeta(debugName: "count_trashed_comics_frb", argNames: []);
 
   @override
+  Future<TrashedImageSetCountsFrbDto>
+  crateApiImageSetTrashCountTrashedImageSetsFrb() {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 33,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_trashed_image_set_counts_frb_dto,
+          decodeErrorData: sse_decode_hentai_error_dto,
+        ),
+        constMeta: kCrateApiImageSetTrashCountTrashedImageSetsFrbConstMeta,
+        argValues: [],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiImageSetTrashCountTrashedImageSetsFrbConstMeta =>
+      const TaskConstMeta(
+        debugName: "count_trashed_image_sets_frb",
+        argNames: [],
+      );
+
+  @override
+  Future<ArtworkDto> crateApiArtworkCreateArtworkFrb({
+    required String libraryId,
+    required String imageSetId,
+    required List<String> pageImageIds,
+    String? title,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(libraryId, serializer);
+          sse_encode_String(imageSetId, serializer);
+          sse_encode_list_String(pageImageIds, serializer);
+          sse_encode_opt_String(title, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 34,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_artwork_dto,
+          decodeErrorData: sse_decode_hentai_error_dto,
+        ),
+        constMeta: kCrateApiArtworkCreateArtworkFrbConstMeta,
+        argValues: [libraryId, imageSetId, pageImageIds, title],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiArtworkCreateArtworkFrbConstMeta =>
+      const TaskConstMeta(
+        debugName: "create_artwork_frb",
+        argNames: ["libraryId", "imageSetId", "pageImageIds", "title"],
+      );
+
+  @override
+  Future<ComicCollectionFrbDto>
+  crateApiComicCollectionCreateComicCollectionFrb({
+    required String libraryId,
+    required String name,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(libraryId, serializer);
+          sse_encode_String(name, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 35,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_comic_collection_frb_dto,
+          decodeErrorData: sse_decode_hentai_error_dto,
+        ),
+        constMeta: kCrateApiComicCollectionCreateComicCollectionFrbConstMeta,
+        argValues: [libraryId, name],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiComicCollectionCreateComicCollectionFrbConstMeta =>
+      const TaskConstMeta(
+        debugName: "create_comic_collection_frb",
+        argNames: ["libraryId", "name"],
+      );
+
+  @override
+  LibraryDto crateApiLibraryCreateImageSetLocalLibraryFrb({
+    required String rootPath,
+    String? name,
+  }) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(rootPath, serializer);
+          sse_encode_opt_String(name, serializer);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 36)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_library_dto,
+          decodeErrorData: sse_decode_hentai_error_dto,
+        ),
+        constMeta: kCrateApiLibraryCreateImageSetLocalLibraryFrbConstMeta,
+        argValues: [rootPath, name],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiLibraryCreateImageSetLocalLibraryFrbConstMeta =>
+      const TaskConstMeta(
+        debugName: "create_image_set_local_library_frb",
+        argNames: ["rootPath", "name"],
+      );
+
+  @override
   LibraryDto crateApiLibraryCreateLocalLibraryFrb({
     required String rootPath,
     String? name,
@@ -1313,7 +2323,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_String(rootPath, serializer);
           sse_encode_opt_String(name, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 21)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 37)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_library_dto,
@@ -1347,7 +2357,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           sse_encode_String(username, serializer);
           sse_encode_bool(allowHttp, serializer);
           sse_encode_opt_String(name, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 22)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 38)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_library_dto,
@@ -1372,7 +2382,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       SyncTask(
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 23)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 39)!;
         },
         codec: SseCodec(
           decodeSuccessData:
@@ -1403,7 +2413,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 24,
+            funcId: 40,
             port: port_,
           );
         },
@@ -1436,7 +2446,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 25,
+            funcId: 41,
             port: port_,
           );
         },
@@ -1458,13 +2468,85 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<void> crateApiComicCollectionDeleteComicCollectionFrb({
+    required String libraryId,
+    required String collectionId,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(libraryId, serializer);
+          sse_encode_String(collectionId, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 42,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_hentai_error_dto,
+        ),
+        constMeta: kCrateApiComicCollectionDeleteComicCollectionFrbConstMeta,
+        argValues: [libraryId, collectionId],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiComicCollectionDeleteComicCollectionFrbConstMeta =>
+      const TaskConstMeta(
+        debugName: "delete_comic_collection_frb",
+        argNames: ["libraryId", "collectionId"],
+      );
+
+  @override
+  Future<void> crateApiImageSetDeleteImageSetImagesOnDiskFrb({
+    required String libraryId,
+    required String imageSetId,
+    required List<String> imageIds,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(libraryId, serializer);
+          sse_encode_String(imageSetId, serializer);
+          sse_encode_list_String(imageIds, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 43,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_hentai_error_dto,
+        ),
+        constMeta: kCrateApiImageSetDeleteImageSetImagesOnDiskFrbConstMeta,
+        argValues: [libraryId, imageSetId, imageIds],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiImageSetDeleteImageSetImagesOnDiskFrbConstMeta =>
+      const TaskConstMeta(
+        debugName: "delete_image_set_images_on_disk_frb",
+        argNames: ["libraryId", "imageSetId", "imageIds"],
+      );
+
+  @override
   void crateApiLibraryDeleteLibraryFrb({required String libraryId}) {
     return handler.executeSync(
       SyncTask(
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_String(libraryId, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 26)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 44)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_unit,
@@ -1494,7 +2576,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_junction_named_facet_frb(facet, serializer);
           sse_encode_list_String(names, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 27)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 45)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_unit,
@@ -1522,7 +2604,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_String(comicId, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 28)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 46)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_i_32,
@@ -1550,7 +2632,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_list_String(comicIds, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 29)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 47)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_i_32,
@@ -1578,7 +2660,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_list_String(comicIds, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 30)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 48)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_unit,
@@ -1598,6 +2680,81 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<ImageSetCoverDto?> crateApiImageSetEnsureImageSetCoverFrb({
+    required String libraryId,
+    required String imageSetId,
+    required ThumbnailPriorityDto priority,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(libraryId, serializer);
+          sse_encode_String(imageSetId, serializer);
+          sse_encode_thumbnail_priority_dto(priority, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 49,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_opt_box_autoadd_image_set_cover_dto,
+          decodeErrorData: sse_decode_hentai_error_dto,
+        ),
+        constMeta: kCrateApiImageSetEnsureImageSetCoverFrbConstMeta,
+        argValues: [libraryId, imageSetId, priority],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiImageSetEnsureImageSetCoverFrbConstMeta =>
+      const TaskConstMeta(
+        debugName: "ensure_image_set_cover_frb",
+        argNames: ["libraryId", "imageSetId", "priority"],
+      );
+
+  @override
+  Future<ImageSetImageThumbDto?> crateApiImageSetEnsureImageSetImageThumbFrb({
+    required String libraryId,
+    required String imageSetImageId,
+    required ThumbnailPriorityDto priority,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(libraryId, serializer);
+          sse_encode_String(imageSetImageId, serializer);
+          sse_encode_thumbnail_priority_dto(priority, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 50,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData:
+              sse_decode_opt_box_autoadd_image_set_image_thumb_dto,
+          decodeErrorData: sse_decode_hentai_error_dto,
+        ),
+        constMeta: kCrateApiImageSetEnsureImageSetImageThumbFrbConstMeta,
+        argValues: [libraryId, imageSetImageId, priority],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiImageSetEnsureImageSetImageThumbFrbConstMeta =>
+      const TaskConstMeta(
+        debugName: "ensure_image_set_image_thumb_frb",
+        argNames: ["libraryId", "imageSetImageId", "priority"],
+      );
+
+  @override
   Future<ComicThumbnailDto?> crateApiThumbnailEnsureThumbnailByComicIdFrb({
     required String comicId,
     required ThumbnailPriorityDto priority,
@@ -1611,7 +2768,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 31,
+            funcId: 51,
             port: port_,
           );
         },
@@ -1644,7 +2801,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             options,
             serializer,
           );
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 32)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 52)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_prim_u_8_strict,
@@ -1675,7 +2832,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 33,
+            funcId: 53,
             port: port_,
           );
         },
@@ -1714,7 +2871,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 34,
+            funcId: 54,
             port: port_,
           );
         },
@@ -1753,7 +2910,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 35,
+            funcId: 55,
             port: port_,
           );
         },
@@ -1775,6 +2932,45 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<PagedImageSetCatalogDto> crateApiImageSetFetchImageSetsPageFrb({
+    required PageRequestDto request,
+    required ImageSetFilterDto filter,
+    required ImageSetSortOptionDto sort,
+    required ImageSetGroupingDto grouping,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_box_autoadd_page_request_dto(request, serializer);
+          sse_encode_box_autoadd_image_set_filter_dto(filter, serializer);
+          sse_encode_box_autoadd_image_set_sort_option_dto(sort, serializer);
+          sse_encode_image_set_grouping_dto(grouping, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 56,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_paged_image_set_catalog_dto,
+          decodeErrorData: sse_decode_hentai_error_dto,
+        ),
+        constMeta: kCrateApiImageSetFetchImageSetsPageFrbConstMeta,
+        argValues: [request, filter, sort, grouping],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiImageSetFetchImageSetsPageFrbConstMeta =>
+      const TaskConstMeta(
+        debugName: "fetch_image_sets_page_frb",
+        argNames: ["request", "filter", "sort", "grouping"],
+      );
+
+  @override
   Future<NamedFacetPagedNamesDto>
   crateApiNamedFacetManagementFetchNamedFacetPageFrb({
     required JunctionNamedFacetFrb facet,
@@ -1789,7 +2985,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 36,
+            funcId: 57,
             port: port_,
           );
         },
@@ -1812,6 +3008,43 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<ReadingHistoryTimeSectionCountsDto>
+  crateApiHistoryFetchReadingHistorySectionCountsFrb({
+    String? keyword,
+    required int clientTimezoneOffsetMinutes,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_opt_String(keyword, serializer);
+          sse_encode_i_32(clientTimezoneOffsetMinutes, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 58,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_reading_history_time_section_counts_dto,
+          decodeErrorData: sse_decode_hentai_error_dto,
+        ),
+        constMeta: kCrateApiHistoryFetchReadingHistorySectionCountsFrbConstMeta,
+        argValues: [keyword, clientTimezoneOffsetMinutes],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta
+  get kCrateApiHistoryFetchReadingHistorySectionCountsFrbConstMeta =>
+      const TaskConstMeta(
+        debugName: "fetch_reading_history_section_counts_frb",
+        argNames: ["keyword", "clientTimezoneOffsetMinutes"],
+      );
+
+  @override
   Future<PagedReadingHistoryDto> crateApiHistoryFetchReadingPageFrb({
     required PageRequestDto request,
     String? keyword,
@@ -1825,7 +3058,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 37,
+            funcId: 59,
             port: port_,
           );
         },
@@ -1864,7 +3097,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 38,
+            funcId: 60,
             port: port_,
           );
         },
@@ -1897,7 +3130,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 39,
+            funcId: 61,
             port: port_,
           );
         },
@@ -1932,7 +3165,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 40,
+            funcId: 62,
             port: port_,
           );
         },
@@ -1971,7 +3204,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 41,
+            funcId: 63,
             port: port_,
           );
         },
@@ -2005,7 +3238,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 42,
+            funcId: 64,
             port: port_,
           );
         },
@@ -2027,6 +3260,41 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<PagedTrashedImageSetResultFrbDto>
+  crateApiImageSetTrashFetchTrashedImageSetsPageFrb({
+    required PageRequestDto request,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_box_autoadd_page_request_dto(request, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 65,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_paged_trashed_image_set_result_frb_dto,
+          decodeErrorData: sse_decode_hentai_error_dto,
+        ),
+        constMeta: kCrateApiImageSetTrashFetchTrashedImageSetsPageFrbConstMeta,
+        argValues: [request],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta
+  get kCrateApiImageSetTrashFetchTrashedImageSetsPageFrbConstMeta =>
+      const TaskConstMeta(
+        debugName: "fetch_trashed_image_sets_page_frb",
+        argNames: ["request"],
+      );
+
+  @override
   Future<ComicDto?> crateApiComicFindComicByIdFrb({required String comicId}) {
     return handler.executeNormal(
       NormalTask(
@@ -2036,7 +3304,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 43,
+            funcId: 66,
             port: port_,
           );
         },
@@ -2069,7 +3337,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 44,
+            funcId: 67,
             port: port_,
           );
         },
@@ -2091,6 +3359,73 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<ImageSetCoverDto?> crateApiImageSetFindImageSetCoverFrb({
+    required String imageSetId,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(imageSetId, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 68,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_opt_box_autoadd_image_set_cover_dto,
+          decodeErrorData: sse_decode_hentai_error_dto,
+        ),
+        constMeta: kCrateApiImageSetFindImageSetCoverFrbConstMeta,
+        argValues: [imageSetId],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiImageSetFindImageSetCoverFrbConstMeta =>
+      const TaskConstMeta(
+        debugName: "find_image_set_cover_frb",
+        argNames: ["imageSetId"],
+      );
+
+  @override
+  Future<ImageSetImageThumbDto?> crateApiImageSetFindImageSetImageThumbFrb({
+    required String imageSetImageId,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(imageSetImageId, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 69,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData:
+              sse_decode_opt_box_autoadd_image_set_image_thumb_dto,
+          decodeErrorData: sse_decode_hentai_error_dto,
+        ),
+        constMeta: kCrateApiImageSetFindImageSetImageThumbFrbConstMeta,
+        argValues: [imageSetImageId],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiImageSetFindImageSetImageThumbFrbConstMeta =>
+      const TaskConstMeta(
+        debugName: "find_image_set_image_thumb_frb",
+        argNames: ["imageSetImageId"],
+      );
+
+  @override
   Future<SeriesDto?> crateApiSeriesFindSeriesByIdFrb({
     required String seriesId,
   }) {
@@ -2102,7 +3437,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 45,
+            funcId: 70,
             port: port_,
           );
         },
@@ -2135,7 +3470,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 46,
+            funcId: 71,
             port: port_,
           );
         },
@@ -2169,7 +3504,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 47,
+            funcId: 72,
             port: port_,
           );
         },
@@ -2203,7 +3538,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 48,
+            funcId: 73,
             port: port_,
           );
         },
@@ -2225,6 +3560,41 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<ArtworkFacetsDto> crateApiArtworkGetArtworkFacetsFrb({
+    required String libraryId,
+    required String artworkId,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(libraryId, serializer);
+          sse_encode_String(artworkId, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 74,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_artwork_facets_dto,
+          decodeErrorData: sse_decode_hentai_error_dto,
+        ),
+        constMeta: kCrateApiArtworkGetArtworkFacetsFrbConstMeta,
+        argValues: [libraryId, artworkId],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiArtworkGetArtworkFacetsFrbConstMeta =>
+      const TaskConstMeta(
+        debugName: "get_artwork_facets_frb",
+        argNames: ["libraryId", "artworkId"],
+      );
+
+  @override
   Future<AuthorDetailFrbDto?> crateApiAuthorGetAuthorDetailFrb({
     required PlatformInt64 authorId,
     required bool showR18,
@@ -2238,7 +3608,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 49,
+            funcId: 75,
             port: port_,
           );
         },
@@ -2260,6 +3630,107 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<ComicCollectionFrbDto> crateApiComicCollectionGetComicCollectionFrb({
+    required String libraryId,
+    required String collectionId,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(libraryId, serializer);
+          sse_encode_String(collectionId, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 76,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_comic_collection_frb_dto,
+          decodeErrorData: sse_decode_hentai_error_dto,
+        ),
+        constMeta: kCrateApiComicCollectionGetComicCollectionFrbConstMeta,
+        argValues: [libraryId, collectionId],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiComicCollectionGetComicCollectionFrbConstMeta =>
+      const TaskConstMeta(
+        debugName: "get_comic_collection_frb",
+        argNames: ["libraryId", "collectionId"],
+      );
+
+  @override
+  Future<ImageSetFacetsDto> crateApiImageSetGetImageSetFacetsFrb({
+    required String imageSetId,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(imageSetId, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 77,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_image_set_facets_dto,
+          decodeErrorData: sse_decode_hentai_error_dto,
+        ),
+        constMeta: kCrateApiImageSetGetImageSetFacetsFrbConstMeta,
+        argValues: [imageSetId],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiImageSetGetImageSetFacetsFrbConstMeta =>
+      const TaskConstMeta(
+        debugName: "get_image_set_facets_frb",
+        argNames: ["imageSetId"],
+      );
+
+  @override
+  Future<ImageSetLibraryGatesDto> crateApiImageSetGetImageSetLibraryGatesFrb({
+    required String libraryId,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(libraryId, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 78,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_image_set_library_gates_dto,
+          decodeErrorData: sse_decode_hentai_error_dto,
+        ),
+        constMeta: kCrateApiImageSetGetImageSetLibraryGatesFrbConstMeta,
+        argValues: [libraryId],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiImageSetGetImageSetLibraryGatesFrbConstMeta =>
+      const TaskConstMeta(
+        debugName: "get_image_set_library_gates_frb",
+        argNames: ["libraryId"],
+      );
+
+  @override
   Future<ReadingHistoryDto?> crateApiHistoryGetReadingByComicIdFrb({
     required String comicId,
   }) {
@@ -2271,7 +3742,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 50,
+            funcId: 79,
             port: port_,
           );
         },
@@ -2304,7 +3775,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 51,
+            funcId: 80,
             port: port_,
           );
         },
@@ -2337,7 +3808,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 52,
+            funcId: 81,
             port: port_,
           );
         },
@@ -2361,6 +3832,67 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<ImageSetFacetFilterDto>
+  crateApiImageSetImageSetFacetFilterDtoDefault() {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 82,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_image_set_facet_filter_dto,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiImageSetImageSetFacetFilterDtoDefaultConstMeta,
+        argValues: [],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiImageSetImageSetFacetFilterDtoDefaultConstMeta =>
+      const TaskConstMeta(
+        debugName: "image_set_facet_filter_dto_default",
+        argNames: [],
+      );
+
+  @override
+  Future<ImageSetSortFieldDto> crateApiImageSetImageSetSortFieldDtoDefault() {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 83,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_image_set_sort_field_dto,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiImageSetImageSetSortFieldDtoDefaultConstMeta,
+        argValues: [],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiImageSetImageSetSortFieldDtoDefaultConstMeta =>
+      const TaskConstMeta(
+        debugName: "image_set_sort_field_dto_default",
+        argNames: [],
+      );
+
+  @override
   ImportComicMetadataResultDto crateApiMetadataBackupImportComicMetadataFrb({
     required List<int> bytes,
   }) {
@@ -2369,7 +3901,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_list_prim_u_8_loose(bytes, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 53)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 84)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_import_comic_metadata_result_dto,
@@ -2397,7 +3929,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_list_prim_u_8_loose(jsonBytes, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 54)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 85)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_tag_dictionary_import_result_dto,
@@ -2425,7 +3957,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 55,
+            funcId: 86,
             port: port_,
           );
         },
@@ -2454,7 +3986,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_String(appDataDir, serializer);
           sse_encode_String(dbFileName, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 56)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 87)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_unit,
@@ -2481,7 +4013,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 57,
+            funcId: 88,
             port: port_,
           );
         },
@@ -2511,7 +4043,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 58,
+            funcId: 89,
             port: port_,
           );
         },
@@ -2538,7 +4070,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 59,
+            funcId: 90,
             port: port_,
           );
         },
@@ -2569,7 +4101,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 60,
+            funcId: 91,
             port: port_,
           );
         },
@@ -2601,7 +4133,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 61,
+            funcId: 92,
             port: port_,
           );
         },
@@ -2620,6 +4152,41 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       const TaskConstMeta(debugName: "list_all_parodies_frb", argNames: []);
 
   @override
+  Future<List<ArtworkDto>> crateApiArtworkListArtworksFrb({
+    required String libraryId,
+    required String imageSetId,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(libraryId, serializer);
+          sse_encode_String(imageSetId, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 93,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_list_artwork_dto,
+          decodeErrorData: sse_decode_hentai_error_dto,
+        ),
+        constMeta: kCrateApiArtworkListArtworksFrbConstMeta,
+        argValues: [libraryId, imageSetId],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiArtworkListArtworksFrbConstMeta =>
+      const TaskConstMeta(
+        debugName: "list_artworks_frb",
+        argNames: ["libraryId", "imageSetId"],
+      );
+
+  @override
   Future<List<AuthorLinkFrbDto>> crateApiAuthorListAuthorLinksFrb({
     required PlatformInt64 authorId,
   }) {
@@ -2631,7 +4198,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 62,
+            funcId: 94,
             port: port_,
           );
         },
@@ -2653,6 +4220,38 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<List<ComicCollectionFrbDto>>
+  crateApiComicCollectionListComicCollectionsFrb({required String libraryId}) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(libraryId, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 95,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_list_comic_collection_frb_dto,
+          decodeErrorData: sse_decode_hentai_error_dto,
+        ),
+        constMeta: kCrateApiComicCollectionListComicCollectionsFrbConstMeta,
+        argValues: [libraryId],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiComicCollectionListComicCollectionsFrbConstMeta =>
+      const TaskConstMeta(
+        debugName: "list_comic_collections_frb",
+        argNames: ["libraryId"],
+      );
+
+  @override
   Future<List<String>> crateApiNamedFacetDictionaryListDistinctCharactersFrb({
     String? libraryId,
   }) {
@@ -2664,7 +4263,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 63,
+            funcId: 96,
             port: port_,
           );
         },
@@ -2699,7 +4298,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 64,
+            funcId: 97,
             port: port_,
           );
         },
@@ -2723,6 +4322,110 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<List<ImageSetImageDto>> crateApiImageSetListImageSetImagesFrb({
+    required String libraryId,
+    required String imageSetId,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(libraryId, serializer);
+          sse_encode_String(imageSetId, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 98,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_list_image_set_image_dto,
+          decodeErrorData: sse_decode_hentai_error_dto,
+        ),
+        constMeta: kCrateApiImageSetListImageSetImagesFrbConstMeta,
+        argValues: [libraryId, imageSetId],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiImageSetListImageSetImagesFrbConstMeta =>
+      const TaskConstMeta(
+        debugName: "list_image_set_images_frb",
+        argNames: ["libraryId", "imageSetId"],
+      );
+
+  @override
+  Future<List<ImageSetIngestSessionDto>>
+  crateApiIngestListImageSetIngestSessionsFrb({
+    required String libraryId,
+    required String state,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(libraryId, serializer);
+          sse_encode_String(state, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 99,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_list_image_set_ingest_session_dto,
+          decodeErrorData: sse_decode_hentai_error_dto,
+        ),
+        constMeta: kCrateApiIngestListImageSetIngestSessionsFrbConstMeta,
+        argValues: [libraryId, state],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiIngestListImageSetIngestSessionsFrbConstMeta =>
+      const TaskConstMeta(
+        debugName: "list_image_set_ingest_sessions_frb",
+        argNames: ["libraryId", "state"],
+      );
+
+  @override
+  Future<List<ImageSetDto>> crateApiImageSetListImageSetsFrb({
+    required String libraryId,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(libraryId, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 100,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_list_image_set_dto,
+          decodeErrorData: sse_decode_hentai_error_dto,
+        ),
+        constMeta: kCrateApiImageSetListImageSetsFrbConstMeta,
+        argValues: [libraryId],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiImageSetListImageSetsFrbConstMeta =>
+      const TaskConstMeta(
+        debugName: "list_image_sets_frb",
+        argNames: ["libraryId"],
+      );
+
+  @override
   Future<List<LibraryDto>> crateApiLibraryListLibrariesFrb() {
     return handler.executeNormal(
       NormalTask(
@@ -2731,7 +4434,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 65,
+            funcId: 101,
             port: port_,
           );
         },
@@ -2762,7 +4465,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 66,
+            funcId: 102,
             port: port_,
           );
         },
@@ -2792,7 +4495,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 67,
+            funcId: 103,
             port: port_,
           );
         },
@@ -2814,6 +4517,75 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<List<String>> crateApiSeriesListSeriesOrderedComicIdsFrb({
+    required String seriesId,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(seriesId, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 104,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_list_String,
+          decodeErrorData: sse_decode_hentai_error_dto,
+        ),
+        constMeta: kCrateApiSeriesListSeriesOrderedComicIdsFrbConstMeta,
+        argValues: [seriesId],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiSeriesListSeriesOrderedComicIdsFrbConstMeta =>
+      const TaskConstMeta(
+        debugName: "list_series_ordered_comic_ids_frb",
+        argNames: ["seriesId"],
+      );
+
+  @override
+  Future<List<TrashedArtworkEntryDto>>
+  crateApiArtworkListTrashedArtworkEntriesFrb({
+    required String libraryId,
+    required String imageSetId,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(libraryId, serializer);
+          sse_encode_String(imageSetId, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 105,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_list_trashed_artwork_entry_dto,
+          decodeErrorData: sse_decode_hentai_error_dto,
+        ),
+        constMeta: kCrateApiArtworkListTrashedArtworkEntriesFrbConstMeta,
+        argValues: [libraryId, imageSetId],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiArtworkListTrashedArtworkEntriesFrbConstMeta =>
+      const TaskConstMeta(
+        debugName: "list_trashed_artwork_entries_frb",
+        argNames: ["libraryId", "imageSetId"],
+      );
+
+  @override
   Future<List<String>> crateApiComicTrashListTrashedComicIdsFrb() {
     return handler.executeNormal(
       NormalTask(
@@ -2822,7 +4594,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 68,
+            funcId: 106,
             port: port_,
           );
         },
@@ -2844,10 +4616,41 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<List<UnclassifiedResourceDto>>
+  crateApiImageSetListUnclassifiedResourcesFrb({required String libraryId}) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(libraryId, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 107,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_list_unclassified_resource_dto,
+          decodeErrorData: sse_decode_hentai_error_dto,
+        ),
+        constMeta: kCrateApiImageSetListUnclassifiedResourcesFrbConstMeta,
+        argValues: [libraryId],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiImageSetListUnclassifiedResourcesFrbConstMeta =>
+      const TaskConstMeta(
+        debugName: "list_unclassified_resources_frb",
+        argNames: ["libraryId"],
+      );
+
+  @override
   Future<Uint8List?> crateApiAuthorLoadAuthorImageFrb({
     required PlatformInt64 authorId,
     required AuthorImageSlotFrb slot,
-    required bool showR18,
   }) {
     return handler.executeNormal(
       NormalTask(
@@ -2855,11 +4658,10 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_i_64(authorId, serializer);
           sse_encode_author_image_slot_frb(slot, serializer);
-          sse_encode_bool(showR18, serializer);
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 69,
+            funcId: 108,
             port: port_,
           );
         },
@@ -2868,7 +4670,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeErrorData: sse_decode_hentai_error_dto,
         ),
         constMeta: kCrateApiAuthorLoadAuthorImageFrbConstMeta,
-        argValues: [authorId, slot, showR18],
+        argValues: [authorId, slot],
         apiImpl: this,
       ),
     );
@@ -2877,7 +4679,42 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   TaskConstMeta get kCrateApiAuthorLoadAuthorImageFrbConstMeta =>
       const TaskConstMeta(
         debugName: "load_author_image_frb",
-        argNames: ["authorId", "slot", "showR18"],
+        argNames: ["authorId", "slot"],
+      );
+
+  @override
+  Future<Uint8List?> crateApiAuthorLoadAuthorImageThumbnailFrb({
+    required PlatformInt64 authorId,
+    required AuthorImageSlotFrb slot,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_i_64(authorId, serializer);
+          sse_encode_author_image_slot_frb(slot, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 109,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_opt_list_prim_u_8_strict,
+          decodeErrorData: sse_decode_hentai_error_dto,
+        ),
+        constMeta: kCrateApiAuthorLoadAuthorImageThumbnailFrbConstMeta,
+        argValues: [authorId, slot],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiAuthorLoadAuthorImageThumbnailFrbConstMeta =>
+      const TaskConstMeta(
+        debugName: "load_author_image_thumbnail_frb",
+        argNames: ["authorId", "slot"],
       );
 
   @override
@@ -2887,7 +4724,11 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       SyncTask(
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 70)!;
+          return pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 110,
+          )!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_series_comic_order_entry_dto,
@@ -2907,6 +4748,41 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<Uint8List> crateApiImageSetLoadImageSetPageBytesFrb({
+    required String libraryId,
+    required ImageSetImageDto image,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(libraryId, serializer);
+          sse_encode_box_autoadd_image_set_image_dto(image, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 111,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_list_prim_u_8_strict,
+          decodeErrorData: sse_decode_hentai_error_dto,
+        ),
+        constMeta: kCrateApiImageSetLoadImageSetPageBytesFrbConstMeta,
+        argValues: [libraryId, image],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiImageSetLoadImageSetPageBytesFrbConstMeta =>
+      const TaskConstMeta(
+        debugName: "load_image_set_page_bytes_frb",
+        argNames: ["libraryId", "image"],
+      );
+
+  @override
   Future<Uint8List> crateApiReaderLoadPageBytesFrb({
     required String comicId,
     required int pageIndex,
@@ -2920,7 +4796,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 71,
+            funcId: 112,
             port: port_,
           );
         },
@@ -2953,7 +4829,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 72,
+            funcId: 113,
             port: port_,
           );
         },
@@ -2988,7 +4864,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 73,
+            funcId: 114,
             port: port_,
           );
         },
@@ -3010,6 +4886,43 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<ArtworkDto> crateApiArtworkMergeArtworksFrb({
+    required String libraryId,
+    required String targetArtworkId,
+    required List<String> sourceArtworkIds,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(libraryId, serializer);
+          sse_encode_String(targetArtworkId, serializer);
+          sse_encode_list_String(sourceArtworkIds, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 115,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_artwork_dto,
+          decodeErrorData: sse_decode_hentai_error_dto,
+        ),
+        constMeta: kCrateApiArtworkMergeArtworksFrbConstMeta,
+        argValues: [libraryId, targetArtworkId, sourceArtworkIds],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiArtworkMergeArtworksFrbConstMeta =>
+      const TaskConstMeta(
+        debugName: "merge_artworks_frb",
+        argNames: ["libraryId", "targetArtworkId", "sourceArtworkIds"],
+      );
+
+  @override
   void crateApiNamedFacetManagementMergeNamedFacetNameFrb({
     required JunctionNamedFacetFrb facet,
     required String sourceName,
@@ -3022,7 +4935,11 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           sse_encode_junction_named_facet_frb(facet, serializer);
           sse_encode_String(sourceName, serializer);
           sse_encode_String(targetName, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 74)!;
+          return pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 116,
+          )!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_unit,
@@ -3043,6 +4960,119 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<void> crateApiArtworkMoveArtworkPagesFrb({
+    required String libraryId,
+    required String fromArtworkId,
+    required String toArtworkId,
+    required List<String> pageImageIds,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(libraryId, serializer);
+          sse_encode_String(fromArtworkId, serializer);
+          sse_encode_String(toArtworkId, serializer);
+          sse_encode_list_String(pageImageIds, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 117,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_hentai_error_dto,
+        ),
+        constMeta: kCrateApiArtworkMoveArtworkPagesFrbConstMeta,
+        argValues: [libraryId, fromArtworkId, toArtworkId, pageImageIds],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiArtworkMoveArtworkPagesFrbConstMeta =>
+      const TaskConstMeta(
+        debugName: "move_artwork_pages_frb",
+        argNames: ["libraryId", "fromArtworkId", "toArtworkId", "pageImageIds"],
+      );
+
+  @override
+  Future<ImageSetReaderSessionDto> crateApiArtworkOpenArtworkReaderFrb({
+    required String libraryId,
+    required String artworkId,
+    required int startIndex,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(libraryId, serializer);
+          sse_encode_String(artworkId, serializer);
+          sse_encode_i_32(startIndex, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 118,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_image_set_reader_session_dto,
+          decodeErrorData: sse_decode_hentai_error_dto,
+        ),
+        constMeta: kCrateApiArtworkOpenArtworkReaderFrbConstMeta,
+        argValues: [libraryId, artworkId, startIndex],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiArtworkOpenArtworkReaderFrbConstMeta =>
+      const TaskConstMeta(
+        debugName: "open_artwork_reader_frb",
+        argNames: ["libraryId", "artworkId", "startIndex"],
+      );
+
+  @override
+  Future<ImageSetReaderSessionDto> crateApiImageSetOpenImageSetReaderFrb({
+    required String libraryId,
+    required String imageSetId,
+    required int startIndex,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(libraryId, serializer);
+          sse_encode_String(imageSetId, serializer);
+          sse_encode_i_32(startIndex, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 119,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_image_set_reader_session_dto,
+          decodeErrorData: sse_decode_hentai_error_dto,
+        ),
+        constMeta: kCrateApiImageSetOpenImageSetReaderFrbConstMeta,
+        argValues: [libraryId, imageSetId, startIndex],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiImageSetOpenImageSetReaderFrbConstMeta =>
+      const TaskConstMeta(
+        debugName: "open_image_set_reader_frb",
+        argNames: ["libraryId", "imageSetId", "startIndex"],
+      );
+
+  @override
   Future<void> crateApiReaderOpenReaderFrb({
     required String comicId,
     required String path,
@@ -3058,7 +5088,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 75,
+            funcId: 120,
             port: port_,
           );
         },
@@ -3089,7 +5119,11 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_list_prim_u_8_loose(bytes, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 76)!;
+          return pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 121,
+          )!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_metadata_backup_manifest_dto,
@@ -3126,7 +5160,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 77,
+            funcId: 122,
             port: port_,
           );
         },
@@ -3157,7 +5191,11 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_list_prim_u_8_loose(bytes, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 78)!;
+          return pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 123,
+          )!;
         },
         codec: SseCodec(
           decodeSuccessData:
@@ -3180,6 +5218,111 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<LibrarySyncCandidatePlanDto> crateApiSyncPreviewLibrarySyncPlanFrb({
+    required String libraryId,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(libraryId, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 124,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_library_sync_candidate_plan_dto,
+          decodeErrorData: sse_decode_hentai_error_dto,
+        ),
+        constMeta: kCrateApiSyncPreviewLibrarySyncPlanFrbConstMeta,
+        argValues: [libraryId],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiSyncPreviewLibrarySyncPlanFrbConstMeta =>
+      const TaskConstMeta(
+        debugName: "preview_library_sync_plan_frb",
+        argNames: ["libraryId"],
+      );
+
+  @override
+  Future<Uint8List?> crateApiThumbnailPreviewSyncCoverFrb({
+    required String libraryId,
+    required String comicId,
+    required String path,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(libraryId, serializer);
+          sse_encode_String(comicId, serializer);
+          sse_encode_String(path, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 125,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_opt_list_prim_u_8_strict,
+          decodeErrorData: sse_decode_hentai_error_dto,
+        ),
+        constMeta: kCrateApiThumbnailPreviewSyncCoverFrbConstMeta,
+        argValues: [libraryId, comicId, path],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiThumbnailPreviewSyncCoverFrbConstMeta =>
+      const TaskConstMeta(
+        debugName: "preview_sync_cover_frb",
+        argNames: ["libraryId", "comicId", "path"],
+      );
+
+  @override
+  Future<LibraryProbeResultDto> crateApiProbeProbeLibraryFrb({
+    required String libraryId,
+    String? password,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(libraryId, serializer);
+          sse_encode_opt_String(password, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 126,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_library_probe_result_dto,
+          decodeErrorData: sse_decode_hentai_error_dto,
+        ),
+        constMeta: kCrateApiProbeProbeLibraryFrbConstMeta,
+        argValues: [libraryId, password],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiProbeProbeLibraryFrbConstMeta =>
+      const TaskConstMeta(
+        debugName: "probe_library_frb",
+        argNames: ["libraryId", "password"],
+      );
+
+  @override
   Future<bool> crateApiResourceMetadataProcessResourceMetadataTick() {
     return handler.executeNormal(
       NormalTask(
@@ -3188,7 +5331,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 79,
+            funcId: 127,
             port: port_,
           );
         },
@@ -3212,6 +5355,78 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<void> crateApiArtworkPurgeArtworkPagesFrb({
+    required String libraryId,
+    required String artworkId,
+    required List<String> pageImageIds,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(libraryId, serializer);
+          sse_encode_String(artworkId, serializer);
+          sse_encode_list_String(pageImageIds, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 128,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_hentai_error_dto,
+        ),
+        constMeta: kCrateApiArtworkPurgeArtworkPagesFrbConstMeta,
+        argValues: [libraryId, artworkId, pageImageIds],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiArtworkPurgeArtworkPagesFrbConstMeta =>
+      const TaskConstMeta(
+        debugName: "purge_artwork_pages_frb",
+        argNames: ["libraryId", "artworkId", "pageImageIds"],
+      );
+
+  @override
+  Future<void> crateApiArtworkPurgeArtworksFrb({
+    required String libraryId,
+    required List<String> artworkIds,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(libraryId, serializer);
+          sse_encode_list_String(artworkIds, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 129,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_hentai_error_dto,
+        ),
+        constMeta: kCrateApiArtworkPurgeArtworksFrbConstMeta,
+        argValues: [libraryId, artworkIds],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiArtworkPurgeArtworksFrbConstMeta =>
+      const TaskConstMeta(
+        debugName: "purge_artworks_frb",
+        argNames: ["libraryId", "artworkIds"],
+      );
+
+  @override
   Future<ComicPurgeResultFrbDto> crateApiComicTrashPurgeComicsFrb({
     required List<String> comicIds,
   }) {
@@ -3223,7 +5438,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 80,
+            funcId: 130,
             port: port_,
           );
         },
@@ -3245,6 +5460,111 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<ImageSetPurgeResultFrbDto> crateApiImageSetTrashPurgeImageSetsFrb({
+    required List<String> imageSetIds,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_list_String(imageSetIds, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 131,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_image_set_purge_result_frb_dto,
+          decodeErrorData: sse_decode_hentai_error_dto,
+        ),
+        constMeta: kCrateApiImageSetTrashPurgeImageSetsFrbConstMeta,
+        argValues: [imageSetIds],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiImageSetTrashPurgeImageSetsFrbConstMeta =>
+      const TaskConstMeta(
+        debugName: "purge_image_sets_frb",
+        argNames: ["imageSetIds"],
+      );
+
+  @override
+  Future<List<InventoryRowDto>> crateApiResourceAnalysisQueryInventoryFrb({
+    required bool showR18,
+    String? libraryId,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_bool(showR18, serializer);
+          sse_encode_opt_String(libraryId, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 132,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_list_inventory_row_dto,
+          decodeErrorData: sse_decode_hentai_error_dto,
+        ),
+        constMeta: kCrateApiResourceAnalysisQueryInventoryFrbConstMeta,
+        argValues: [showR18, libraryId],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiResourceAnalysisQueryInventoryFrbConstMeta =>
+      const TaskConstMeta(
+        debugName: "query_inventory_frb",
+        argNames: ["showR18", "libraryId"],
+      );
+
+  @override
+  Future<List<MediaObservationDto>>
+  crateApiResourceAnalysisQueryMediaObservationsFrb({
+    required bool showR18,
+    String? libraryId,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_bool(showR18, serializer);
+          sse_encode_opt_String(libraryId, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 133,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_list_media_observation_dto,
+          decodeErrorData: sse_decode_hentai_error_dto,
+        ),
+        constMeta: kCrateApiResourceAnalysisQueryMediaObservationsFrbConstMeta,
+        argValues: [showR18, libraryId],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta
+  get kCrateApiResourceAnalysisQueryMediaObservationsFrbConstMeta =>
+      const TaskConstMeta(
+        debugName: "query_media_observations_frb",
+        argNames: ["showR18", "libraryId"],
+      );
+
+  @override
   Future<MediaOverviewDto> crateApiResourceMetadataQueryMediaOverview({
     required bool showR18,
   }) {
@@ -3256,7 +5576,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 81,
+            funcId: 134,
             port: port_,
           );
         },
@@ -3278,6 +5598,149 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<List<NeedsMetadataRowDto>>
+  crateApiResourceAnalysisQueryNeedsMetadataFrb({
+    required bool showR18,
+    String? libraryId,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_bool(showR18, serializer);
+          sse_encode_opt_String(libraryId, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 135,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_list_needs_metadata_row_dto,
+          decodeErrorData: sse_decode_hentai_error_dto,
+        ),
+        constMeta: kCrateApiResourceAnalysisQueryNeedsMetadataFrbConstMeta,
+        argValues: [showR18, libraryId],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiResourceAnalysisQueryNeedsMetadataFrbConstMeta =>
+      const TaskConstMeta(
+        debugName: "query_needs_metadata_frb",
+        argNames: ["showR18", "libraryId"],
+      );
+
+  @override
+  Future<List<ReconciliationFindingDto>>
+  crateApiResourceAnalysisQueryReconciliationFindingsFrb({
+    required bool showR18,
+    String? libraryId,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_bool(showR18, serializer);
+          sse_encode_opt_String(libraryId, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 136,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_list_reconciliation_finding_dto,
+          decodeErrorData: sse_decode_hentai_error_dto,
+        ),
+        constMeta:
+            kCrateApiResourceAnalysisQueryReconciliationFindingsFrbConstMeta,
+        argValues: [showR18, libraryId],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta
+  get kCrateApiResourceAnalysisQueryReconciliationFindingsFrbConstMeta =>
+      const TaskConstMeta(
+        debugName: "query_reconciliation_findings_frb",
+        argNames: ["showR18", "libraryId"],
+      );
+
+  @override
+  Future<StorageAccountingSummaryDto>
+  crateApiResourceAnalysisQueryStorageAccountingFrb({
+    required bool showR18,
+    String? libraryId,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_bool(showR18, serializer);
+          sse_encode_opt_String(libraryId, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 137,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_storage_accounting_summary_dto,
+          decodeErrorData: sse_decode_hentai_error_dto,
+        ),
+        constMeta: kCrateApiResourceAnalysisQueryStorageAccountingFrbConstMeta,
+        argValues: [showR18, libraryId],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta
+  get kCrateApiResourceAnalysisQueryStorageAccountingFrbConstMeta =>
+      const TaskConstMeta(
+        debugName: "query_storage_accounting_frb",
+        argNames: ["showR18", "libraryId"],
+      );
+
+  @override
+  VolumeSpaceDto crateApiResourceAnalysisQueryVolumeSpaceFrb({
+    required String path,
+  }) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(path, serializer);
+          return pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 138,
+          )!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_volume_space_dto,
+          decodeErrorData: sse_decode_hentai_error_dto,
+        ),
+        constMeta: kCrateApiResourceAnalysisQueryVolumeSpaceFrbConstMeta,
+        argValues: [path],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiResourceAnalysisQueryVolumeSpaceFrbConstMeta =>
+      const TaskConstMeta(
+        debugName: "query_volume_space_frb",
+        argNames: ["path"],
+      );
+
+  @override
   Future<void> crateApiReadingActivityRecordReadingActivityFrb({
     required String comicId,
     PlatformInt64? addDurationMs,
@@ -3293,7 +5756,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 82,
+            funcId: 139,
             port: port_,
           );
         },
@@ -3326,7 +5789,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 83,
+            funcId: 140,
             port: port_,
           );
         },
@@ -3357,7 +5820,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 84,
+            funcId: 141,
             port: port_,
           );
         },
@@ -3395,7 +5858,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 85,
+            funcId: 142,
             port: port_,
           );
         },
@@ -3433,7 +5896,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 86,
+            funcId: 143,
             port: port_,
           );
         },
@@ -3455,6 +5918,82 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<void> crateApiSyncRejectPathMigrationFrb({
+    required String libraryId,
+    required String fromComicId,
+    required String toComicId,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(libraryId, serializer);
+          sse_encode_String(fromComicId, serializer);
+          sse_encode_String(toComicId, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 144,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_hentai_error_dto,
+        ),
+        constMeta: kCrateApiSyncRejectPathMigrationFrbConstMeta,
+        argValues: [libraryId, fromComicId, toComicId],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiSyncRejectPathMigrationFrbConstMeta =>
+      const TaskConstMeta(
+        debugName: "reject_path_migration_frb",
+        argNames: ["libraryId", "fromComicId", "toComicId"],
+      );
+
+  @override
+  Future<void> crateApiComicCollectionRemoveComicCollectionMembersFrb({
+    required String libraryId,
+    required String collectionId,
+    required List<String> comicIds,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(libraryId, serializer);
+          sse_encode_String(collectionId, serializer);
+          sse_encode_list_String(comicIds, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 145,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_hentai_error_dto,
+        ),
+        constMeta:
+            kCrateApiComicCollectionRemoveComicCollectionMembersFrbConstMeta,
+        argValues: [libraryId, collectionId, comicIds],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta
+  get kCrateApiComicCollectionRemoveComicCollectionMembersFrbConstMeta =>
+      const TaskConstMeta(
+        debugName: "remove_comic_collection_members_frb",
+        argNames: ["libraryId", "collectionId", "comicIds"],
+      );
+
+  @override
   Future<void> crateApiAuthorRenameAuthorByIdFrb({
     required PlatformInt64 authorId,
     required String newName,
@@ -3468,7 +6007,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 87,
+            funcId: 146,
             port: port_,
           );
         },
@@ -3503,7 +6042,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 88,
+            funcId: 147,
             port: port_,
           );
         },
@@ -3525,6 +6064,43 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<void> crateApiComicCollectionRenameComicCollectionFrb({
+    required String libraryId,
+    required String collectionId,
+    required String name,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(libraryId, serializer);
+          sse_encode_String(collectionId, serializer);
+          sse_encode_String(name, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 148,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_hentai_error_dto,
+        ),
+        constMeta: kCrateApiComicCollectionRenameComicCollectionFrbConstMeta,
+        argValues: [libraryId, collectionId, name],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiComicCollectionRenameComicCollectionFrbConstMeta =>
+      const TaskConstMeta(
+        debugName: "rename_comic_collection_frb",
+        argNames: ["libraryId", "collectionId", "name"],
+      );
+
+  @override
   void crateApiNamedFacetManagementRenameNamedFacetNameFrb({
     required JunctionNamedFacetFrb facet,
     required String oldName,
@@ -3537,7 +6113,11 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           sse_encode_junction_named_facet_frb(facet, serializer);
           sse_encode_String(oldName, serializer);
           sse_encode_String(newName, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 89)!;
+          return pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 149,
+          )!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_unit,
@@ -3559,20 +6139,166 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<ImageSetIngestSessionDto> crateApiIngestReopenImageSetIngestFrb({
+    required String libraryId,
+    required String sessionId,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(libraryId, serializer);
+          sse_encode_String(sessionId, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 150,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_image_set_ingest_session_dto,
+          decodeErrorData: sse_decode_hentai_error_dto,
+        ),
+        constMeta: kCrateApiIngestReopenImageSetIngestFrbConstMeta,
+        argValues: [libraryId, sessionId],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiIngestReopenImageSetIngestFrbConstMeta =>
+      const TaskConstMeta(
+        debugName: "reopen_image_set_ingest_frb",
+        argNames: ["libraryId", "sessionId"],
+      );
+
+  @override
+  Future<void> crateApiArtworkReorderArtworkPagesFrb({
+    required String libraryId,
+    required String artworkId,
+    required List<String> orderedPageIds,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(libraryId, serializer);
+          sse_encode_String(artworkId, serializer);
+          sse_encode_list_String(orderedPageIds, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 151,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_hentai_error_dto,
+        ),
+        constMeta: kCrateApiArtworkReorderArtworkPagesFrbConstMeta,
+        argValues: [libraryId, artworkId, orderedPageIds],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiArtworkReorderArtworkPagesFrbConstMeta =>
+      const TaskConstMeta(
+        debugName: "reorder_artwork_pages_frb",
+        argNames: ["libraryId", "artworkId", "orderedPageIds"],
+      );
+
+  @override
+  Future<void> crateApiArtworkReorderArtworksFrb({
+    required String libraryId,
+    required String imageSetId,
+    required List<String> orderedArtworkIds,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(libraryId, serializer);
+          sse_encode_String(imageSetId, serializer);
+          sse_encode_list_String(orderedArtworkIds, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 152,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_hentai_error_dto,
+        ),
+        constMeta: kCrateApiArtworkReorderArtworksFrbConstMeta,
+        argValues: [libraryId, imageSetId, orderedArtworkIds],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiArtworkReorderArtworksFrbConstMeta =>
+      const TaskConstMeta(
+        debugName: "reorder_artworks_frb",
+        argNames: ["libraryId", "imageSetId", "orderedArtworkIds"],
+      );
+
+  @override
+  Future<void> crateApiComicCollectionReorderComicCollectionMembersFrb({
+    required String libraryId,
+    required String collectionId,
+    required List<String> orderedIds,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(libraryId, serializer);
+          sse_encode_String(collectionId, serializer);
+          sse_encode_list_String(orderedIds, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 153,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_hentai_error_dto,
+        ),
+        constMeta:
+            kCrateApiComicCollectionReorderComicCollectionMembersFrbConstMeta,
+        argValues: [libraryId, collectionId, orderedIds],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta
+  get kCrateApiComicCollectionReorderComicCollectionMembersFrbConstMeta =>
+      const TaskConstMeta(
+        debugName: "reorder_comic_collection_members_frb",
+        argNames: ["libraryId", "collectionId", "orderedIds"],
+      );
+
+  @override
   Future<AuthorImageRefFrbDto> crateApiAuthorResolveAuthorImageFrb({
     required PlatformInt64 authorId,
-    required bool showR18,
   }) {
     return handler.executeNormal(
       NormalTask(
         callFfi: (port_) {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_i_64(authorId, serializer);
-          sse_encode_bool(showR18, serializer);
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 90,
+            funcId: 154,
             port: port_,
           );
         },
@@ -3581,7 +6307,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeErrorData: sse_decode_hentai_error_dto,
         ),
         constMeta: kCrateApiAuthorResolveAuthorImageFrbConstMeta,
-        argValues: [authorId, showR18],
+        argValues: [authorId],
         apiImpl: this,
       ),
     );
@@ -3590,7 +6316,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   TaskConstMeta get kCrateApiAuthorResolveAuthorImageFrbConstMeta =>
       const TaskConstMeta(
         debugName: "resolve_author_image_frb",
-        argNames: ["authorId", "showR18"],
+        argNames: ["authorId"],
       );
 
   @override
@@ -3605,7 +6331,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 91,
+            funcId: 155,
             port: port_,
           );
         },
@@ -3627,6 +6353,78 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<void> crateApiArtworkRestoreArtworkPagesFrb({
+    required String libraryId,
+    required String artworkId,
+    required List<String> pageImageIds,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(libraryId, serializer);
+          sse_encode_String(artworkId, serializer);
+          sse_encode_list_String(pageImageIds, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 156,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_hentai_error_dto,
+        ),
+        constMeta: kCrateApiArtworkRestoreArtworkPagesFrbConstMeta,
+        argValues: [libraryId, artworkId, pageImageIds],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiArtworkRestoreArtworkPagesFrbConstMeta =>
+      const TaskConstMeta(
+        debugName: "restore_artwork_pages_frb",
+        argNames: ["libraryId", "artworkId", "pageImageIds"],
+      );
+
+  @override
+  Future<void> crateApiArtworkRestoreArtworksFrb({
+    required String libraryId,
+    required List<String> artworkIds,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(libraryId, serializer);
+          sse_encode_list_String(artworkIds, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 157,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_hentai_error_dto,
+        ),
+        constMeta: kCrateApiArtworkRestoreArtworksFrbConstMeta,
+        argValues: [libraryId, artworkIds],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiArtworkRestoreArtworksFrbConstMeta =>
+      const TaskConstMeta(
+        debugName: "restore_artworks_frb",
+        argNames: ["libraryId", "artworkIds"],
+      );
+
+  @override
   Future<void> crateApiComicTrashRestoreComicsFrb({
     required List<String> comicIds,
   }) {
@@ -3638,7 +6436,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 92,
+            funcId: 158,
             port: port_,
           );
         },
@@ -3660,6 +6458,111 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<void> crateApiImageSetTrashRestoreImageSetsFrb({
+    required List<String> imageSetIds,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_list_String(imageSetIds, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 159,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_hentai_error_dto,
+        ),
+        constMeta: kCrateApiImageSetTrashRestoreImageSetsFrbConstMeta,
+        argValues: [imageSetIds],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiImageSetTrashRestoreImageSetsFrbConstMeta =>
+      const TaskConstMeta(
+        debugName: "restore_image_sets_frb",
+        argNames: ["imageSetIds"],
+      );
+
+  @override
+  Future<ImageSetIngestSessionDto> crateApiIngestRetireImageSetIngestSourceFrb({
+    required String libraryId,
+    required String sessionId,
+    required bool confirm,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(libraryId, serializer);
+          sse_encode_String(sessionId, serializer);
+          sse_encode_bool(confirm, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 160,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_image_set_ingest_session_dto,
+          decodeErrorData: sse_decode_hentai_error_dto,
+        ),
+        constMeta: kCrateApiIngestRetireImageSetIngestSourceFrbConstMeta,
+        argValues: [libraryId, sessionId, confirm],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiIngestRetireImageSetIngestSourceFrbConstMeta =>
+      const TaskConstMeta(
+        debugName: "retire_image_set_ingest_source_frb",
+        argNames: ["libraryId", "sessionId", "confirm"],
+      );
+
+  @override
+  Future<ImageSetIngestReportDto> crateApiIngestRunImageSetIngestFrb({
+    required String libraryId,
+    required String sessionId,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(libraryId, serializer);
+          sse_encode_String(sessionId, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 161,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_image_set_ingest_report_dto,
+          decodeErrorData: sse_decode_hentai_error_dto,
+        ),
+        constMeta: kCrateApiIngestRunImageSetIngestFrbConstMeta,
+        argValues: [libraryId, sessionId],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiIngestRunImageSetIngestFrbConstMeta =>
+      const TaskConstMeta(
+        debugName: "run_image_set_ingest_frb",
+        argNames: ["libraryId", "sessionId"],
+      );
+
+  @override
   Future<List<ComicDto>> crateApiComicSearchByKeywordFrb({
     required String keyword,
     String? libraryId,
@@ -3673,7 +6576,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 93,
+            funcId: 162,
             port: port_,
           );
         },
@@ -3710,7 +6613,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 94,
+            funcId: 163,
             port: port_,
           );
         },
@@ -3749,7 +6652,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 95,
+            funcId: 164,
             port: port_,
           );
         },
@@ -3790,7 +6693,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 96,
+            funcId: 165,
             port: port_,
           );
         },
@@ -3831,7 +6734,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 97,
+            funcId: 166,
             port: port_,
           );
         },
@@ -3870,7 +6773,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 98,
+            funcId: 167,
             port: port_,
           );
         },
@@ -3901,7 +6804,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 99,
+            funcId: 168,
             port: port_,
           );
         },
@@ -3931,7 +6834,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 100,
+            funcId: 169,
             port: port_,
           );
         },
@@ -3961,7 +6864,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 101,
+            funcId: 170,
             port: port_,
           );
         },
@@ -3991,7 +6894,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 102,
+            funcId: 171,
             port: port_,
           );
         },
@@ -4022,7 +6925,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 103,
+            funcId: 172,
           )!;
         },
         codec: SseCodec(
@@ -4043,6 +6946,43 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<void> crateApiAuthorSetAuthorImageFrb({
+    required PlatformInt64 authorId,
+    required AuthorImageSlotFrb slot,
+    required List<int> bytes,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_i_64(authorId, serializer);
+          sse_encode_author_image_slot_frb(slot, serializer);
+          sse_encode_list_prim_u_8_loose(bytes, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 173,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_hentai_error_dto,
+        ),
+        constMeta: kCrateApiAuthorSetAuthorImageFrbConstMeta,
+        argValues: [authorId, slot, bytes],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiAuthorSetAuthorImageFrbConstMeta =>
+      const TaskConstMeta(
+        debugName: "set_author_image_frb",
+        argNames: ["authorId", "slot", "bytes"],
+      );
+
+  @override
   void crateApiComicSetComicMetaLocksFrb({
     required String comicId,
     required SetComicMetaLocksFrbDto locks,
@@ -4059,7 +6999,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 104,
+            funcId: 174,
           )!;
         },
         codec: SseCodec(
@@ -4089,7 +7029,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 105,
+            funcId: 175,
             port: port_,
           );
         },
@@ -4128,7 +7068,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 106,
+            funcId: 176,
           )!;
         },
         codec: SseCodec(
@@ -4158,7 +7098,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 107,
+            funcId: 177,
           )!;
         },
         codec: SseCodec(
@@ -4179,6 +7119,76 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<void> crateApiImageSetSetImageSetNameLockedFrb({
+    required String imageSetId,
+    required bool locked,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(imageSetId, serializer);
+          sse_encode_bool(locked, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 178,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_hentai_error_dto,
+        ),
+        constMeta: kCrateApiImageSetSetImageSetNameLockedFrbConstMeta,
+        argValues: [imageSetId, locked],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiImageSetSetImageSetNameLockedFrbConstMeta =>
+      const TaskConstMeta(
+        debugName: "set_image_set_name_locked_frb",
+        argNames: ["imageSetId", "locked"],
+      );
+
+  @override
+  Future<void> crateApiImageSetSetImageSetResourceMutationFrb({
+    required String libraryId,
+    required bool enabled,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(libraryId, serializer);
+          sse_encode_bool(enabled, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 179,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_hentai_error_dto,
+        ),
+        constMeta: kCrateApiImageSetSetImageSetResourceMutationFrbConstMeta,
+        argValues: [libraryId, enabled],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiImageSetSetImageSetResourceMutationFrbConstMeta =>
+      const TaskConstMeta(
+        debugName: "set_image_set_resource_mutation_frb",
+        argNames: ["libraryId", "enabled"],
+      );
+
+  @override
   void crateApiSyncSetRemoteLibraryCredentialsFrb({
     required List<RemoteLibraryCredentialDto> credentials,
   }) {
@@ -4193,7 +7203,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 108,
+            funcId: 180,
           )!;
         },
         codec: SseCodec(
@@ -4227,7 +7237,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 109,
+            funcId: 181,
             port: port_,
           );
         },
@@ -4265,7 +7275,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 110,
+            funcId: 182,
           )!;
         },
         codec: SseCodec(
@@ -4286,6 +7296,40 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  void crateApiSeriesSetSeriesItemsOrderFrb({
+    required String seriesId,
+    required List<String> orderedComicIds,
+  }) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(seriesId, serializer);
+          sse_encode_list_String(orderedComicIds, serializer);
+          return pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 183,
+          )!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_hentai_error_dto,
+        ),
+        constMeta: kCrateApiSeriesSetSeriesItemsOrderFrbConstMeta,
+        argValues: [seriesId, orderedComicIds],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiSeriesSetSeriesItemsOrderFrbConstMeta =>
+      const TaskConstMeta(
+        debugName: "set_series_items_order_frb",
+        argNames: ["seriesId", "orderedComicIds"],
+      );
+
+  @override
   Future<SetSeriesMetaLocksDto> crateApiSeriesSetSeriesMetaLocksDtoDefault() {
     return handler.executeNormal(
       NormalTask(
@@ -4294,7 +7338,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 111,
+            funcId: 184,
             port: port_,
           );
         },
@@ -4329,7 +7373,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 112,
+            funcId: 185,
           )!;
         },
         codec: SseCodec(
@@ -4369,7 +7413,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 113,
+            funcId: 186,
           )!;
         },
         codec: SseCodec(
@@ -4398,7 +7442,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 114,
+            funcId: 187,
           )!;
         },
         codec: SseCodec(
@@ -4414,6 +7458,117 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   TaskConstMeta get kCrateApiShutdownShutdownAppDataFrbConstMeta =>
       const TaskConstMeta(debugName: "shutdown_app_data_frb", argNames: []);
+
+  @override
+  Future<ArtworkDto> crateApiArtworkSplitArtworkFrb({
+    required String libraryId,
+    required String artworkId,
+    required List<String> pageImageIds,
+    String? title,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(libraryId, serializer);
+          sse_encode_String(artworkId, serializer);
+          sse_encode_list_String(pageImageIds, serializer);
+          sse_encode_opt_String(title, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 188,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_artwork_dto,
+          decodeErrorData: sse_decode_hentai_error_dto,
+        ),
+        constMeta: kCrateApiArtworkSplitArtworkFrbConstMeta,
+        argValues: [libraryId, artworkId, pageImageIds, title],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiArtworkSplitArtworkFrbConstMeta =>
+      const TaskConstMeta(
+        debugName: "split_artwork_frb",
+        argNames: ["libraryId", "artworkId", "pageImageIds", "title"],
+      );
+
+  @override
+  Future<ImageSetIngestSessionDto> crateApiIngestStartImageSetIngestFrb({
+    required String libraryId,
+    required String sourceRelativePath,
+    String? targetImageSetId,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(libraryId, serializer);
+          sse_encode_String(sourceRelativePath, serializer);
+          sse_encode_opt_String(targetImageSetId, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 189,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_image_set_ingest_session_dto,
+          decodeErrorData: sse_decode_hentai_error_dto,
+        ),
+        constMeta: kCrateApiIngestStartImageSetIngestFrbConstMeta,
+        argValues: [libraryId, sourceRelativePath, targetImageSetId],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiIngestStartImageSetIngestFrbConstMeta =>
+      const TaskConstMeta(
+        debugName: "start_image_set_ingest_frb",
+        argNames: ["libraryId", "sourceRelativePath", "targetImageSetId"],
+      );
+
+  @override
+  Future<UnclassifiedResourceSummaryDto>
+  crateApiImageSetSummarizeUnclassifiedResourcesFrb({
+    required String libraryId,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(libraryId, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 190,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unclassified_resource_summary_dto,
+          decodeErrorData: sse_decode_hentai_error_dto,
+        ),
+        constMeta: kCrateApiImageSetSummarizeUnclassifiedResourcesFrbConstMeta,
+        argValues: [libraryId],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta
+  get kCrateApiImageSetSummarizeUnclassifiedResourcesFrbConstMeta =>
+      const TaskConstMeta(
+        debugName: "summarize_unclassified_resources_frb",
+        argNames: ["libraryId"],
+      );
 
   @override
   Stream<SyncLibraryProgressDto> crateApiSyncSyncLibraryFrb({
@@ -4447,7 +7602,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             pdeCallFfi(
               generalizedFrbRustBinding,
               serializer,
-              funcId: 115,
+              funcId: 191,
               port: port_,
             );
           },
@@ -4484,6 +7639,78 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   );
 
   @override
+  Future<void> crateApiArtworkTrashArtworkPagesFrb({
+    required String libraryId,
+    required String artworkId,
+    required List<String> pageImageIds,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(libraryId, serializer);
+          sse_encode_String(artworkId, serializer);
+          sse_encode_list_String(pageImageIds, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 192,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_hentai_error_dto,
+        ),
+        constMeta: kCrateApiArtworkTrashArtworkPagesFrbConstMeta,
+        argValues: [libraryId, artworkId, pageImageIds],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiArtworkTrashArtworkPagesFrbConstMeta =>
+      const TaskConstMeta(
+        debugName: "trash_artwork_pages_frb",
+        argNames: ["libraryId", "artworkId", "pageImageIds"],
+      );
+
+  @override
+  Future<void> crateApiArtworkTrashArtworksFrb({
+    required String libraryId,
+    required List<String> artworkIds,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(libraryId, serializer);
+          sse_encode_list_String(artworkIds, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 193,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_hentai_error_dto,
+        ),
+        constMeta: kCrateApiArtworkTrashArtworksFrbConstMeta,
+        argValues: [libraryId, artworkIds],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiArtworkTrashArtworksFrbConstMeta =>
+      const TaskConstMeta(
+        debugName: "trash_artworks_frb",
+        argNames: ["libraryId", "artworkIds"],
+      );
+
+  @override
   Future<void> crateApiComicTrashTrashComicsFrb({
     required List<String> comicIds,
   }) {
@@ -4495,7 +7722,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 116,
+            funcId: 194,
             port: port_,
           );
         },
@@ -4517,11 +7744,185 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<void> crateApiImageSetTrashTrashImageSetsFrb({
+    required List<String> imageSetIds,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_list_String(imageSetIds, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 195,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_hentai_error_dto,
+        ),
+        constMeta: kCrateApiImageSetTrashTrashImageSetsFrbConstMeta,
+        argValues: [imageSetIds],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiImageSetTrashTrashImageSetsFrbConstMeta =>
+      const TaskConstMeta(
+        debugName: "trash_image_sets_frb",
+        argNames: ["imageSetIds"],
+      );
+
+  @override
+  Future<UpdateArtworkFacetsDto>
+  crateApiArtworkUpdateArtworkFacetsDtoDefault() {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 196,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_update_artwork_facets_dto,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiArtworkUpdateArtworkFacetsDtoDefaultConstMeta,
+        argValues: [],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiArtworkUpdateArtworkFacetsDtoDefaultConstMeta =>
+      const TaskConstMeta(
+        debugName: "update_artwork_facets_dto_default",
+        argNames: [],
+      );
+
+  @override
+  Future<void> crateApiArtworkUpdateArtworkFacetsFrb({
+    required String libraryId,
+    required String artworkId,
+    required UpdateArtworkFacetsDto patch,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(libraryId, serializer);
+          sse_encode_String(artworkId, serializer);
+          sse_encode_box_autoadd_update_artwork_facets_dto(patch, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 197,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_hentai_error_dto,
+        ),
+        constMeta: kCrateApiArtworkUpdateArtworkFacetsFrbConstMeta,
+        argValues: [libraryId, artworkId, patch],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiArtworkUpdateArtworkFacetsFrbConstMeta =>
+      const TaskConstMeta(
+        debugName: "update_artwork_facets_frb",
+        argNames: ["libraryId", "artworkId", "patch"],
+      );
+
+  @override
+  Future<void> crateApiArtworkUpdateArtworkLinksFrb({
+    required String libraryId,
+    required String artworkId,
+    required List<String> urls,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(libraryId, serializer);
+          sse_encode_String(artworkId, serializer);
+          sse_encode_list_String(urls, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 198,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_hentai_error_dto,
+        ),
+        constMeta: kCrateApiArtworkUpdateArtworkLinksFrbConstMeta,
+        argValues: [libraryId, artworkId, urls],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiArtworkUpdateArtworkLinksFrbConstMeta =>
+      const TaskConstMeta(
+        debugName: "update_artwork_links_frb",
+        argNames: ["libraryId", "artworkId", "urls"],
+      );
+
+  @override
+  Future<void> crateApiArtworkUpdateArtworkTitleFrb({
+    required String libraryId,
+    required String artworkId,
+    required String title,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(libraryId, serializer);
+          sse_encode_String(artworkId, serializer);
+          sse_encode_String(title, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 199,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_hentai_error_dto,
+        ),
+        constMeta: kCrateApiArtworkUpdateArtworkTitleFrbConstMeta,
+        argValues: [libraryId, artworkId, title],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiArtworkUpdateArtworkTitleFrbConstMeta =>
+      const TaskConstMeta(
+        debugName: "update_artwork_title_frb",
+        argNames: ["libraryId", "artworkId", "title"],
+      );
+
+  @override
   Future<void> crateApiAuthorUpdateAuthorLinkFrb({
     required PlatformInt64 linkId,
     required AuthorLinkPlatformFrb platform,
     required String url,
-    String? platformDisplayName,
   }) {
     return handler.executeNormal(
       NormalTask(
@@ -4530,11 +7931,10 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           sse_encode_i_64(linkId, serializer);
           sse_encode_author_link_platform_frb(platform, serializer);
           sse_encode_String(url, serializer);
-          sse_encode_opt_String(platformDisplayName, serializer);
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 117,
+            funcId: 200,
             port: port_,
           );
         },
@@ -4543,7 +7943,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeErrorData: sse_decode_hentai_error_dto,
         ),
         constMeta: kCrateApiAuthorUpdateAuthorLinkFrbConstMeta,
-        argValues: [linkId, platform, url, platformDisplayName],
+        argValues: [linkId, platform, url],
         apiImpl: this,
       ),
     );
@@ -4552,7 +7952,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   TaskConstMeta get kCrateApiAuthorUpdateAuthorLinkFrbConstMeta =>
       const TaskConstMeta(
         debugName: "update_author_link_frb",
-        argNames: ["linkId", "platform", "url", "platformDisplayName"],
+        argNames: ["linkId", "platform", "url"],
       );
 
   @override
@@ -4572,7 +7972,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 118,
+            funcId: 201,
           )!;
         },
         codec: SseCodec(
@@ -4602,7 +8002,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 119,
+            funcId: 202,
             port: port_,
           );
         },
@@ -4624,6 +8024,107 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<UpdateImageSetFacetsDto>
+  crateApiImageSetUpdateImageSetFacetsDtoDefault() {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 203,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_update_image_set_facets_dto,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiImageSetUpdateImageSetFacetsDtoDefaultConstMeta,
+        argValues: [],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiImageSetUpdateImageSetFacetsDtoDefaultConstMeta =>
+      const TaskConstMeta(
+        debugName: "update_image_set_facets_dto_default",
+        argNames: [],
+      );
+
+  @override
+  Future<void> crateApiImageSetUpdateImageSetFacetsFrb({
+    required String imageSetId,
+    required UpdateImageSetFacetsDto patch,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(imageSetId, serializer);
+          sse_encode_box_autoadd_update_image_set_facets_dto(patch, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 204,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_hentai_error_dto,
+        ),
+        constMeta: kCrateApiImageSetUpdateImageSetFacetsFrbConstMeta,
+        argValues: [imageSetId, patch],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiImageSetUpdateImageSetFacetsFrbConstMeta =>
+      const TaskConstMeta(
+        debugName: "update_image_set_facets_frb",
+        argNames: ["imageSetId", "patch"],
+      );
+
+  @override
+  Future<void> crateApiImageSetUpdateImageSetNameFrb({
+    required String imageSetId,
+    required String name,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(imageSetId, serializer);
+          sse_encode_String(name, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 205,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_hentai_error_dto,
+        ),
+        constMeta: kCrateApiImageSetUpdateImageSetNameFrbConstMeta,
+        argValues: [imageSetId, name],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiImageSetUpdateImageSetNameFrbConstMeta =>
+      const TaskConstMeta(
+        debugName: "update_image_set_name_frb",
+        argNames: ["imageSetId", "name"],
+      );
+
+  @override
   LibraryDto crateApiLibraryUpdateLibraryResourceFormatCategoriesFrb({
     required String libraryId,
     required List<ResourceFormatCategoryDto> groups,
@@ -4637,7 +8138,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 120,
+            funcId: 206,
           )!;
         },
         codec: SseCodec(
@@ -4679,7 +8180,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 121,
+            funcId: 207,
           )!;
         },
         codec: SseCodec(
@@ -4717,7 +8218,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 122,
+            funcId: 208,
           )!;
         },
         codec: SseCodec(
@@ -4751,7 +8252,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 123,
+            funcId: 209,
           )!;
         },
         codec: SseCodec(
@@ -4789,7 +8290,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 124,
+            funcId: 210,
           )!;
         },
         codec: SseCodec(
@@ -4825,7 +8326,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 125,
+            funcId: 211,
           )!;
         },
         codec: SseCodec(
@@ -4855,7 +8356,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 126,
+            funcId: 212,
             port: port_,
           );
         },
@@ -4890,7 +8391,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 127,
+            funcId: 213,
           )!;
         },
         codec: SseCodec(
@@ -4925,7 +8426,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 128,
+            funcId: 214,
             port: port_,
           );
         },
@@ -4962,7 +8463,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             pdeCallFfi(
               generalizedFrbRustBinding,
               serializer,
-              funcId: 129,
+              funcId: 215,
               port: port_,
             );
           },
@@ -4994,7 +8495,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             pdeCallFfi(
               generalizedFrbRustBinding,
               serializer,
-              funcId: 130,
+              funcId: 216,
               port: port_,
             );
           },
@@ -5032,7 +8533,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             pdeCallFfi(
               generalizedFrbRustBinding,
               serializer,
-              funcId: 131,
+              funcId: 217,
               port: port_,
             );
           },
@@ -5070,7 +8571,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             pdeCallFfi(
               generalizedFrbRustBinding,
               serializer,
-              funcId: 132,
+              funcId: 218,
               port: port_,
             );
           },
@@ -5108,7 +8609,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             pdeCallFfi(
               generalizedFrbRustBinding,
               serializer,
-              funcId: 133,
+              funcId: 219,
               port: port_,
             );
           },
@@ -5147,7 +8648,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             pdeCallFfi(
               generalizedFrbRustBinding,
               serializer,
-              funcId: 134,
+              funcId: 220,
               port: port_,
             );
           },
@@ -5171,6 +8672,84 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Stream<ImageSetCoverEventDto> crateApiImageSetWatchImageSetCoverEventsFrb() {
+    final sink = RustStreamSink<ImageSetCoverEventDto>();
+    unawaited(
+      handler.executeNormal(
+        NormalTask(
+          callFfi: (port_) {
+            final serializer = SseSerializer(generalizedFrbRustBinding);
+            sse_encode_StreamSink_image_set_cover_event_dto_Sse(
+              sink,
+              serializer,
+            );
+            pdeCallFfi(
+              generalizedFrbRustBinding,
+              serializer,
+              funcId: 221,
+              port: port_,
+            );
+          },
+          codec: SseCodec(
+            decodeSuccessData: sse_decode_unit,
+            decodeErrorData: sse_decode_hentai_error_dto,
+          ),
+          constMeta: kCrateApiImageSetWatchImageSetCoverEventsFrbConstMeta,
+          argValues: [sink],
+          apiImpl: this,
+        ),
+      ),
+    );
+    return sink.stream;
+  }
+
+  TaskConstMeta get kCrateApiImageSetWatchImageSetCoverEventsFrbConstMeta =>
+      const TaskConstMeta(
+        debugName: "watch_image_set_cover_events_frb",
+        argNames: ["sink"],
+      );
+
+  @override
+  Stream<ImageSetImageThumbEventDto>
+  crateApiImageSetWatchImageSetImageThumbEventsFrb() {
+    final sink = RustStreamSink<ImageSetImageThumbEventDto>();
+    unawaited(
+      handler.executeNormal(
+        NormalTask(
+          callFfi: (port_) {
+            final serializer = SseSerializer(generalizedFrbRustBinding);
+            sse_encode_StreamSink_image_set_image_thumb_event_dto_Sse(
+              sink,
+              serializer,
+            );
+            pdeCallFfi(
+              generalizedFrbRustBinding,
+              serializer,
+              funcId: 222,
+              port: port_,
+            );
+          },
+          codec: SseCodec(
+            decodeSuccessData: sse_decode_unit,
+            decodeErrorData: sse_decode_hentai_error_dto,
+          ),
+          constMeta: kCrateApiImageSetWatchImageSetImageThumbEventsFrbConstMeta,
+          argValues: [sink],
+          apiImpl: this,
+        ),
+      ),
+    );
+    return sink.stream;
+  }
+
+  TaskConstMeta
+  get kCrateApiImageSetWatchImageSetImageThumbEventsFrbConstMeta =>
+      const TaskConstMeta(
+        debugName: "watch_image_set_image_thumb_events_frb",
+        argNames: ["sink"],
+      );
+
+  @override
   Stream<List<LibraryHomeStatDto>> crateApiHomeWatchLibraryHomeStatsFrb({
     required bool excludeR18,
   }) {
@@ -5188,7 +8767,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             pdeCallFfi(
               generalizedFrbRustBinding,
               serializer,
-              funcId: 135,
+              funcId: 223,
               port: port_,
             );
           },
@@ -5227,7 +8806,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             pdeCallFfi(
               generalizedFrbRustBinding,
               serializer,
-              funcId: 136,
+              funcId: 224,
               port: port_,
             );
           },
@@ -5264,7 +8843,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             pdeCallFfi(
               generalizedFrbRustBinding,
               serializer,
-              funcId: 137,
+              funcId: 225,
               port: port_,
             );
           },
@@ -5305,7 +8884,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             pdeCallFfi(
               generalizedFrbRustBinding,
               serializer,
-              funcId: 138,
+              funcId: 226,
               port: port_,
             );
           },
@@ -5340,7 +8919,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             pdeCallFfi(
               generalizedFrbRustBinding,
               serializer,
-              funcId: 139,
+              funcId: 227,
               port: port_,
             );
           },
@@ -5413,6 +8992,20 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   @protected
   RustStreamSink<int> dco_decode_StreamSink_i_32_Sse(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    throw UnimplementedError();
+  }
+
+  @protected
+  RustStreamSink<ImageSetCoverEventDto>
+  dco_decode_StreamSink_image_set_cover_event_dto_Sse(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    throw UnimplementedError();
+  }
+
+  @protected
+  RustStreamSink<ImageSetImageThumbEventDto>
+  dco_decode_StreamSink_image_set_image_thumb_event_dto_Sse(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     throw UnimplementedError();
   }
@@ -5501,6 +9094,37 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  ArtworkDto dco_decode_artwork_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 8)
+      throw Exception('unexpected arr length: expect 8 but see ${arr.length}');
+    return ArtworkDto(
+      artworkId: dco_decode_String(arr[0]),
+      libraryId: dco_decode_String(arr[1]),
+      imageSetId: dco_decode_String(arr[2]),
+      title: dco_decode_String(arr[3]),
+      sortOrder: dco_decode_i_64(arr[4]),
+      trashed: dco_decode_bool(arr[5]),
+      pageImageIds: dco_decode_list_String(arr[6]),
+      links: dco_decode_list_String(arr[7]),
+    );
+  }
+
+  @protected
+  ArtworkFacetsDto dco_decode_artwork_facets_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 3)
+      throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
+    return ArtworkFacetsDto(
+      tags: dco_decode_list_String(arr[0]),
+      parodies: dco_decode_list_String(arr[1]),
+      characters: dco_decode_list_String(arr[2]),
+    );
+  }
+
+  @protected
   AuthorDetailFrbDto dco_decode_author_detail_frb_dto(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
@@ -5546,17 +9170,11 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   AuthorImageRefFrbDto dco_decode_author_image_ref_frb_dto(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 8)
-      throw Exception('unexpected arr length: expect 8 but see ${arr.length}');
+    if (arr.length != 2)
+      throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
     return AuthorImageRefFrbDto(
       avatarSource: dco_decode_author_image_source_frb(arr[0]),
-      avatarComicId: dco_decode_opt_String(arr[1]),
-      avatarLinkId: dco_decode_opt_box_autoadd_i_64(arr[2]),
-      avatarImageUrl: dco_decode_opt_String(arr[3]),
-      backgroundSource: dco_decode_author_image_source_frb(arr[4]),
-      backgroundComicId: dco_decode_opt_String(arr[5]),
-      backgroundLinkId: dco_decode_opt_box_autoadd_i_64(arr[6]),
-      backgroundImageUrl: dco_decode_opt_String(arr[7]),
+      backgroundSource: dco_decode_author_image_source_frb(arr[1]),
     );
   }
 
@@ -5576,14 +9194,25 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   AuthorLinkFrbDto dco_decode_author_link_frb_dto(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 5)
-      throw Exception('unexpected arr length: expect 5 but see ${arr.length}');
+    if (arr.length != 4)
+      throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
     return AuthorLinkFrbDto(
       id: dco_decode_i_64(arr[0]),
       platform: dco_decode_author_link_platform_frb(arr[1]),
       url: dco_decode_String(arr[2]),
-      platformDisplayName: dco_decode_opt_String(arr[3]),
-      sortKey: dco_decode_i_64(arr[4]),
+      sortKey: dco_decode_i_64(arr[3]),
+    );
+  }
+
+  @protected
+  AuthorLinkInputFrbDto dco_decode_author_link_input_frb_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 2)
+      throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
+    return AuthorLinkInputFrbDto(
+      platform: dco_decode_author_link_platform_frb(arr[0]),
+      url: dco_decode_String(arr[1]),
     );
   }
 
@@ -5688,9 +9317,58 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  ImageSetAuthorGroupDto dco_decode_box_autoadd_image_set_author_group_dto(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_image_set_author_group_dto(raw);
+  }
+
+  @protected
+  ImageSetCoverDto dco_decode_box_autoadd_image_set_cover_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_image_set_cover_dto(raw);
+  }
+
+  @protected
+  ImageSetFilterDto dco_decode_box_autoadd_image_set_filter_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_image_set_filter_dto(raw);
+  }
+
+  @protected
+  ImageSetImageDto dco_decode_box_autoadd_image_set_image_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_image_set_image_dto(raw);
+  }
+
+  @protected
+  ImageSetImageThumbDto dco_decode_box_autoadd_image_set_image_thumb_dto(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_image_set_image_thumb_dto(raw);
+  }
+
+  @protected
+  ImageSetSortOptionDto dco_decode_box_autoadd_image_set_sort_option_dto(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_image_set_sort_option_dto(raw);
+  }
+
+  @protected
   MatchTierDto dco_decode_box_autoadd_match_tier_dto(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return dco_decode_match_tier_dto(raw);
+  }
+
+  @protected
+  MediaObservationAccessibilityDto
+  dco_decode_box_autoadd_media_observation_accessibility_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_media_observation_accessibility_dto(raw);
   }
 
   @protected
@@ -5792,10 +9470,32 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  int dco_decode_box_autoadd_u_32(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw as int;
+  }
+
+  @protected
+  UpdateArtworkFacetsDto dco_decode_box_autoadd_update_artwork_facets_dto(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_update_artwork_facets_dto(raw);
+  }
+
+  @protected
   UpdateComicUserMetaFrbDto
   dco_decode_box_autoadd_update_comic_user_meta_frb_dto(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return dco_decode_update_comic_user_meta_frb_dto(raw);
+  }
+
+  @protected
+  UpdateImageSetFacetsDto dco_decode_box_autoadd_update_image_set_facets_dto(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_update_image_set_facets_dto(raw);
   }
 
   @protected
@@ -5837,13 +9537,29 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ComicBrowseItemDto dco_decode_comic_browse_item_dto(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 4)
-      throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
+    if (arr.length != 6)
+      throw Exception('unexpected arr length: expect 6 but see ${arr.length}');
     return ComicBrowseItemDto(
       comicId: dco_decode_String(arr[0]),
       path: dco_decode_String(arr[1]),
       title: dco_decode_String(arr[2]),
       pageCount: dco_decode_i_32(arr[3]),
+      tagNames: dco_decode_list_String(arr[4]),
+      searchSnippet: dco_decode_opt_String(arr[5]),
+    );
+  }
+
+  @protected
+  ComicCollectionFrbDto dco_decode_comic_collection_frb_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 4)
+      throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
+    return ComicCollectionFrbDto(
+      collectionId: dco_decode_String(arr[0]),
+      libraryId: dco_decode_String(arr[1]),
+      name: dco_decode_String(arr[2]),
+      memberComicIds: dco_decode_list_String(arr[3]),
     );
   }
 
@@ -6112,6 +9828,284 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  ImageSetAuthorGroupDto dco_decode_image_set_author_group_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 2)
+      throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
+    return ImageSetAuthorGroupDto(
+      authorId: dco_decode_i_64(arr[0]),
+      name: dco_decode_String(arr[1]),
+    );
+  }
+
+  @protected
+  ImageSetCatalogItemDto dco_decode_image_set_catalog_item_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 4)
+      throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
+    return ImageSetCatalogItemDto(
+      imageSet: dco_decode_image_set_dto(arr[0]),
+      imageCount: dco_decode_i_64(arr[1]),
+      createdAt: dco_decode_i_64(arr[2]),
+      groupAuthor: dco_decode_opt_box_autoadd_image_set_author_group_dto(
+        arr[3],
+      ),
+    );
+  }
+
+  @protected
+  ImageSetCoverDto dco_decode_image_set_cover_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 4)
+      throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
+    return ImageSetCoverDto(
+      thumbnail: dco_decode_list_prim_u_8_strict(arr[0]),
+      sourceImageSetImageId: dco_decode_String(arr[1]),
+      sourceModifiedMs: dco_decode_i_64(arr[2]),
+      sourceSize: dco_decode_i_64(arr[3]),
+    );
+  }
+
+  @protected
+  ImageSetCoverEventDto dco_decode_image_set_cover_event_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    switch (raw[0]) {
+      case 0:
+        return ImageSetCoverEventDto_Ready(
+          imageSetId: dco_decode_String(raw[1]),
+          thumbnail: dco_decode_opt_list_prim_u_8_strict(raw[2]),
+        );
+      case 1:
+        return ImageSetCoverEventDto_Progress(
+          done: dco_decode_i_32(raw[1]),
+          total: dco_decode_i_32(raw[2]),
+          failed: dco_decode_i_32(raw[3]),
+        );
+      default:
+        throw Exception("unreachable");
+    }
+  }
+
+  @protected
+  ImageSetDto dco_decode_image_set_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 6)
+      throw Exception('unexpected arr length: expect 6 but see ${arr.length}');
+    return ImageSetDto(
+      imageSetId: dco_decode_String(arr[0]),
+      libraryId: dco_decode_String(arr[1]),
+      relativePath: dco_decode_String(arr[2]),
+      name: dco_decode_String(arr[3]),
+      isRoot: dco_decode_bool(arr[4]),
+      nameLocked: dco_decode_bool(arr[5]),
+    );
+  }
+
+  @protected
+  ImageSetFacetFilterDto dco_decode_image_set_facet_filter_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 2)
+      throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
+    return ImageSetFacetFilterDto(
+      any: dco_decode_list_String(arr[0]),
+      unassigned: dco_decode_bool(arr[1]),
+    );
+  }
+
+  @protected
+  ImageSetFacetsDto dco_decode_image_set_facets_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 4)
+      throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
+    return ImageSetFacetsDto(
+      authors: dco_decode_list_String(arr[0]),
+      tags: dco_decode_list_String(arr[1]),
+      parodies: dco_decode_list_String(arr[2]),
+      characters: dco_decode_list_String(arr[3]),
+    );
+  }
+
+  @protected
+  ImageSetFilterDto dco_decode_image_set_filter_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 6)
+      throw Exception('unexpected arr length: expect 6 but see ${arr.length}');
+    return ImageSetFilterDto(
+      libraryId: dco_decode_String(arr[0]),
+      authors: dco_decode_image_set_facet_filter_dto(arr[1]),
+      tags: dco_decode_image_set_facet_filter_dto(arr[2]),
+      parodies: dco_decode_image_set_facet_filter_dto(arr[3]),
+      characters: dco_decode_image_set_facet_filter_dto(arr[4]),
+      requireImages: dco_decode_bool(arr[5]),
+    );
+  }
+
+  @protected
+  ImageSetGroupingDto dco_decode_image_set_grouping_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return ImageSetGroupingDto.values[raw as int];
+  }
+
+  @protected
+  ImageSetImageDto dco_decode_image_set_image_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 9)
+      throw Exception('unexpected arr length: expect 9 but see ${arr.length}');
+    return ImageSetImageDto(
+      imageSetImageId: dco_decode_String(arr[0]),
+      imageSetId: dco_decode_String(arr[1]),
+      libraryId: dco_decode_String(arr[2]),
+      carrierRelativePath: dco_decode_String(arr[3]),
+      memberPath: dco_decode_String(arr[4]),
+      carrierKind: dco_decode_String(arr[5]),
+      name: dco_decode_String(arr[6]),
+      width: dco_decode_opt_box_autoadd_u_32(arr[7]),
+      height: dco_decode_opt_box_autoadd_u_32(arr[8]),
+    );
+  }
+
+  @protected
+  ImageSetImageThumbDto dco_decode_image_set_image_thumb_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 4)
+      throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
+    return ImageSetImageThumbDto(
+      imageSetImageId: dco_decode_String(arr[0]),
+      thumbnail: dco_decode_list_prim_u_8_strict(arr[1]),
+      sourceModifiedMs: dco_decode_i_64(arr[2]),
+      sourceSize: dco_decode_i_64(arr[3]),
+    );
+  }
+
+  @protected
+  ImageSetImageThumbEventDto dco_decode_image_set_image_thumb_event_dto(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    switch (raw[0]) {
+      case 0:
+        return ImageSetImageThumbEventDto_Ready(
+          imageSetImageId: dco_decode_String(raw[1]),
+          thumbnail: dco_decode_opt_list_prim_u_8_strict(raw[2]),
+        );
+      default:
+        throw Exception("unreachable");
+    }
+  }
+
+  @protected
+  ImageSetIngestReportDto dco_decode_image_set_ingest_report_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 2)
+      throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
+    return ImageSetIngestReportDto(
+      sessionId: dco_decode_String(arr[0]),
+      lines: dco_decode_list_image_set_ingest_report_line_dto(arr[1]),
+    );
+  }
+
+  @protected
+  ImageSetIngestReportLineDto dco_decode_image_set_ingest_report_line_dto(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 3)
+      throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
+    return ImageSetIngestReportLineDto(
+      name: dco_decode_String(arr[0]),
+      outcome: dco_decode_String(arr[1]),
+      imageSetImageId: dco_decode_opt_String(arr[2]),
+    );
+  }
+
+  @protected
+  ImageSetIngestSessionDto dco_decode_image_set_ingest_session_dto(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 6)
+      throw Exception('unexpected arr length: expect 6 but see ${arr.length}');
+    return ImageSetIngestSessionDto(
+      sessionId: dco_decode_String(arr[0]),
+      libraryId: dco_decode_String(arr[1]),
+      sourceRelativePath: dco_decode_String(arr[2]),
+      targetImageSetId: dco_decode_String(arr[3]),
+      state: dco_decode_String(arr[4]),
+      sourceRetired: dco_decode_bool(arr[5]),
+    );
+  }
+
+  @protected
+  ImageSetLibraryGatesDto dco_decode_image_set_library_gates_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 1)
+      throw Exception('unexpected arr length: expect 1 but see ${arr.length}');
+    return ImageSetLibraryGatesDto(resourceMutation: dco_decode_bool(arr[0]));
+  }
+
+  @protected
+  ImageSetPurgeResultFrbDto dco_decode_image_set_purge_result_frb_dto(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 3)
+      throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
+    return ImageSetPurgeResultFrbDto(
+      succeeded: dco_decode_i_32(arr[0]),
+      failed: dco_decode_i_32(arr[1]),
+      errorSamples: dco_decode_list_String(arr[2]),
+    );
+  }
+
+  @protected
+  ImageSetReaderSessionDto dco_decode_image_set_reader_session_dto(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 4)
+      throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
+    return ImageSetReaderSessionDto(
+      libraryId: dco_decode_String(arr[0]),
+      imageSetId: dco_decode_String(arr[1]),
+      pages: dco_decode_list_image_set_image_dto(arr[2]),
+      startIndex: dco_decode_i_32(arr[3]),
+    );
+  }
+
+  @protected
+  ImageSetSortFieldDto dco_decode_image_set_sort_field_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return ImageSetSortFieldDto.values[raw as int];
+  }
+
+  @protected
+  ImageSetSortOptionDto dco_decode_image_set_sort_option_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 2)
+      throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
+    return ImageSetSortOptionDto(
+      field: dco_decode_image_set_sort_field_dto(arr[0]),
+      descending: dco_decode_bool(arr[1]),
+    );
+  }
+
+  @protected
   ImportComicMetadataResultDto dco_decode_import_comic_metadata_result_dto(
     dynamic raw,
   ) {
@@ -6128,6 +10122,24 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  InventoryRowDto dco_decode_inventory_row_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 8)
+      throw Exception('unexpected arr length: expect 8 but see ${arr.length}');
+    return InventoryRowDto(
+      locationKey: dco_decode_String(arr[0]),
+      libraryId: dco_decode_String(arr[1]),
+      resourceKind: dco_decode_String(arr[2]),
+      resourceType: dco_decode_String(arr[3]),
+      catalogEntryIds: dco_decode_list_String(arr[4]),
+      knownSize: dco_decode_opt_box_autoadd_i_64(arr[5]),
+      fileCount: dco_decode_i_64(arr[6]),
+      imagePageCount: dco_decode_i_64(arr[7]),
+    );
+  }
+
+  @protected
   JunctionNamedFacetFrb dco_decode_junction_named_facet_frb(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return JunctionNamedFacetFrb.values[raw as int];
@@ -6137,22 +10149,23 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   LibraryDto dco_decode_library_dto(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 12)
-      throw Exception('unexpected arr length: expect 12 but see ${arr.length}');
+    if (arr.length != 13)
+      throw Exception('unexpected arr length: expect 13 but see ${arr.length}');
     return LibraryDto(
       libraryId: dco_decode_String(arr[0]),
       kind: dco_decode_String(arr[1]),
-      rootPath: dco_decode_String(arr[2]),
-      name: dco_decode_String(arr[3]),
+      catalogKind: dco_decode_String(arr[2]),
+      rootPath: dco_decode_String(arr[3]),
+      name: dco_decode_String(arr[4]),
       enabledResourceFormatCategories:
-          dco_decode_list_resource_format_category_dto(arr[4]),
-      createdAt: dco_decode_i_64(arr[5]),
-      username: dco_decode_String(arr[6]),
-      allowHttp: dco_decode_bool(arr[7]),
-      scanOnStartup: dco_decode_bool(arr[8]),
-      scanInterval: dco_decode_scan_interval_dto(arr[9]),
-      pinned: dco_decode_bool(arr[10]),
-      sidebarOrder: dco_decode_i_32(arr[11]),
+          dco_decode_list_resource_format_category_dto(arr[5]),
+      createdAt: dco_decode_i_64(arr[6]),
+      username: dco_decode_String(arr[7]),
+      allowHttp: dco_decode_bool(arr[8]),
+      scanOnStartup: dco_decode_bool(arr[9]),
+      scanInterval: dco_decode_scan_interval_dto(arr[10]),
+      pinned: dco_decode_bool(arr[11]),
+      sidebarOrder: dco_decode_i_32(arr[12]),
     );
   }
 
@@ -6160,13 +10173,32 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   LibraryHomeStatDto dco_decode_library_home_stat_dto(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 4)
-      throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
+    if (arr.length != 5)
+      throw Exception('unexpected arr length: expect 5 but see ${arr.length}');
     return LibraryHomeStatDto(
       libraryId: dco_decode_String(arr[0]),
       comicCount: dco_decode_i_32(arr[1]),
       seriesCount: dco_decode_i_32(arr[2]),
-      lastSuccessfulSyncAtMs: dco_decode_opt_box_autoadd_i_64(arr[3]),
+      unclassifiedCount: dco_decode_i_32(arr[3]),
+      lastSuccessfulSyncAtMs: dco_decode_opt_box_autoadd_i_64(arr[4]),
+    );
+  }
+
+  @protected
+  LibraryProbeResultDto dco_decode_library_probe_result_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 8)
+      throw Exception('unexpected arr length: expect 8 but see ${arr.length}');
+    return LibraryProbeResultDto(
+      libraryId: dco_decode_String(arr[0]),
+      addedCount: dco_decode_i_32(arr[1]),
+      changedCount: dco_decode_i_32(arr[2]),
+      removedCount: dco_decode_i_32(arr[3]),
+      unreachable: dco_decode_bool(arr[4]),
+      errorMessage: dco_decode_opt_String(arr[5]),
+      probedAtMs: dco_decode_i_64(arr[6]),
+      baselineMissing: dco_decode_bool(arr[7]),
     );
   }
 
@@ -6182,6 +10214,24 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       libraryId: dco_decode_String(arr[0]),
       pinned: dco_decode_bool(arr[1]),
       sidebarOrder: dco_decode_i_32(arr[2]),
+    );
+  }
+
+  @protected
+  LibrarySyncCandidatePlanDto dco_decode_library_sync_candidate_plan_dto(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 6)
+      throw Exception('unexpected arr length: expect 6 but see ${arr.length}');
+    return LibrarySyncCandidatePlanDto(
+      libraryId: dco_decode_String(arr[0]),
+      adds: dco_decode_list_sync_plan_comic_ref_dto(arr[1]),
+      removes: dco_decode_list_sync_plan_comic_ref_dto(arr[2]),
+      eligibleMigrations: dco_decode_list_sync_plan_migration_dto(arr[3]),
+      ambiguousMigrations: dco_decode_list_sync_plan_ambiguous_dto(arr[4]),
+      confirmedMigrations: dco_decode_list_sync_plan_migration_dto(arr[5]),
     );
   }
 
@@ -6217,6 +10267,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  List<ArtworkDto> dco_decode_list_artwork_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_artwork_dto).toList();
+  }
+
+  @protected
   List<AuthorFacetCountFrbDto> dco_decode_list_author_facet_count_frb_dto(
     dynamic raw,
   ) {
@@ -6243,6 +10299,16 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  List<AuthorLinkInputFrbDto> dco_decode_list_author_link_input_frb_dto(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>)
+        .map(dco_decode_author_link_input_frb_dto)
+        .toList();
+  }
+
+  @protected
   List<AuthorTopComicFrbDto> dco_decode_list_author_top_comic_frb_dto(
     dynamic raw,
   ) {
@@ -6263,6 +10329,16 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return (raw as List<dynamic>)
         .map(dco_decode_comic_browse_item_dto)
+        .toList();
+  }
+
+  @protected
+  List<ComicCollectionFrbDto> dco_decode_list_comic_collection_frb_dto(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>)
+        .map(dco_decode_comic_collection_frb_dto)
         .toList();
   }
 
@@ -6303,6 +10379,53 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  List<ImageSetCatalogItemDto> dco_decode_list_image_set_catalog_item_dto(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>)
+        .map(dco_decode_image_set_catalog_item_dto)
+        .toList();
+  }
+
+  @protected
+  List<ImageSetDto> dco_decode_list_image_set_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_image_set_dto).toList();
+  }
+
+  @protected
+  List<ImageSetImageDto> dco_decode_list_image_set_image_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_image_set_image_dto).toList();
+  }
+
+  @protected
+  List<ImageSetIngestReportLineDto>
+  dco_decode_list_image_set_ingest_report_line_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>)
+        .map(dco_decode_image_set_ingest_report_line_dto)
+        .toList();
+  }
+
+  @protected
+  List<ImageSetIngestSessionDto> dco_decode_list_image_set_ingest_session_dto(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>)
+        .map(dco_decode_image_set_ingest_session_dto)
+        .toList();
+  }
+
+  @protected
+  List<InventoryRowDto> dco_decode_list_inventory_row_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_inventory_row_dto).toList();
+  }
+
+  @protected
   List<LibraryDto> dco_decode_list_library_dto(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return (raw as List<dynamic>).map(dco_decode_library_dto).toList();
@@ -6326,11 +10449,29 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  List<MediaObservationDto> dco_decode_list_media_observation_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>)
+        .map(dco_decode_media_observation_dto)
+        .toList();
+  }
+
+  @protected
   List<NamedFacetFormEntryFrbDto>
   dco_decode_list_named_facet_form_entry_frb_dto(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return (raw as List<dynamic>)
         .map(dco_decode_named_facet_form_entry_frb_dto)
+        .toList();
+  }
+
+  @protected
+  List<NeedsMetadataRowDto> dco_decode_list_needs_metadata_row_dto(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>)
+        .map(dco_decode_needs_metadata_row_dto)
         .toList();
   }
 
@@ -6350,6 +10491,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   Int32List dco_decode_list_prim_i_32_strict(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw as Int32List;
+  }
+
+  @protected
+  Int64List dco_decode_list_prim_i_64_strict(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dcoDecodeInt64List(_frbCheckedWireValue(raw));
   }
 
   @protected
@@ -6377,6 +10524,16 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  List<ReconciliationFindingDto> dco_decode_list_reconciliation_finding_dto(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>)
+        .map(dco_decode_reconciliation_finding_dto)
+        .toList();
+  }
+
+  @protected
   List<RemoteLibraryCredentialDto>
   dco_decode_list_remote_library_credential_dto(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
@@ -6392,6 +10549,16 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return (raw as List<dynamic>)
         .map(dco_decode_resource_format_category_dto)
+        .toList();
+  }
+
+  @protected
+  List<SearchRelaxSuggestionDto> dco_decode_list_search_relax_suggestion_dto(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>)
+        .map(dco_decode_search_relax_suggestion_dto)
         .toList();
   }
 
@@ -6438,10 +10605,80 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  List<SyncPlanAmbiguousDto> dco_decode_list_sync_plan_ambiguous_dto(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>)
+        .map(dco_decode_sync_plan_ambiguous_dto)
+        .toList();
+  }
+
+  @protected
+  List<SyncPlanAmbiguousPairDto> dco_decode_list_sync_plan_ambiguous_pair_dto(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>)
+        .map(dco_decode_sync_plan_ambiguous_pair_dto)
+        .toList();
+  }
+
+  @protected
+  List<SyncPlanComicRefDto> dco_decode_list_sync_plan_comic_ref_dto(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>)
+        .map(dco_decode_sync_plan_comic_ref_dto)
+        .toList();
+  }
+
+  @protected
+  List<SyncPlanMigrationDto> dco_decode_list_sync_plan_migration_dto(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>)
+        .map(dco_decode_sync_plan_migration_dto)
+        .toList();
+  }
+
+  @protected
+  List<TrashedArtworkEntryDto> dco_decode_list_trashed_artwork_entry_dto(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>)
+        .map(dco_decode_trashed_artwork_entry_dto)
+        .toList();
+  }
+
+  @protected
   List<TrashedComicFrbDto> dco_decode_list_trashed_comic_frb_dto(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return (raw as List<dynamic>)
         .map(dco_decode_trashed_comic_frb_dto)
+        .toList();
+  }
+
+  @protected
+  List<TrashedImageSetFrbDto> dco_decode_list_trashed_image_set_frb_dto(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>)
+        .map(dco_decode_trashed_image_set_frb_dto)
+        .toList();
+  }
+
+  @protected
+  List<UnclassifiedResourceDto> dco_decode_list_unclassified_resource_dto(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>)
+        .map(dco_decode_unclassified_resource_dto)
         .toList();
   }
 
@@ -6459,6 +10696,47 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   MatchTierDto dco_decode_match_tier_dto(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return MatchTierDto.values[raw as int];
+  }
+
+  @protected
+  MediaCheckSummaryDto dco_decode_media_check_summary_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 3)
+      throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
+    return MediaCheckSummaryDto(
+      libraryId: dco_decode_String(arr[0]),
+      checkedCount: dco_decode_i_64(arr[1]),
+      lastCheckedAt: dco_decode_i_64(arr[2]),
+    );
+  }
+
+  @protected
+  MediaObservationAccessibilityDto
+  dco_decode_media_observation_accessibility_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return MediaObservationAccessibilityDto.values[raw as int];
+  }
+
+  @protected
+  MediaObservationDto dco_decode_media_observation_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 11)
+      throw Exception('unexpected arr length: expect 11 but see ${arr.length}');
+    return MediaObservationDto(
+      resourceKey: dco_decode_String(arr[0]),
+      libraryId: dco_decode_String(arr[1]),
+      resourceKind: dco_decode_String(arr[2]),
+      comicId: dco_decode_opt_String(arr[3]),
+      imageSetId: dco_decode_opt_String(arr[4]),
+      accessibility: dco_decode_media_observation_accessibility_dto(arr[5]),
+      observedModifiedMs: dco_decode_opt_box_autoadd_i_64(arr[6]),
+      observedSize: dco_decode_opt_box_autoadd_i_64(arr[7]),
+      catalogModifiedMs: dco_decode_opt_box_autoadd_i_64(arr[8]),
+      catalogSize: dco_decode_opt_box_autoadd_i_64(arr[9]),
+      lastCheckedAt: dco_decode_i_64(arr[10]),
+    );
   }
 
   @protected
@@ -6545,6 +10823,19 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  NeedsMetadataRowDto dco_decode_needs_metadata_row_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 3)
+      throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
+    return NeedsMetadataRowDto(
+      comicId: dco_decode_String(arr[0]),
+      libraryId: dco_decode_String(arr[1]),
+      title: dco_decode_String(arr[2]),
+    );
+  }
+
+  @protected
   NotFoundSampleDto dco_decode_not_found_sample_dto(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
@@ -6606,9 +10897,46 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  ImageSetAuthorGroupDto? dco_decode_opt_box_autoadd_image_set_author_group_dto(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null
+        ? null
+        : dco_decode_box_autoadd_image_set_author_group_dto(raw);
+  }
+
+  @protected
+  ImageSetCoverDto? dco_decode_opt_box_autoadd_image_set_cover_dto(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null ? null : dco_decode_box_autoadd_image_set_cover_dto(raw);
+  }
+
+  @protected
+  ImageSetImageThumbDto? dco_decode_opt_box_autoadd_image_set_image_thumb_dto(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null
+        ? null
+        : dco_decode_box_autoadd_image_set_image_thumb_dto(raw);
+  }
+
+  @protected
   MatchTierDto? dco_decode_opt_box_autoadd_match_tier_dto(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw == null ? null : dco_decode_box_autoadd_match_tier_dto(raw);
+  }
+
+  @protected
+  MediaObservationAccessibilityDto?
+  dco_decode_opt_box_autoadd_media_observation_accessibility_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null
+        ? null
+        : dco_decode_box_autoadd_media_observation_accessibility_dto(raw);
   }
 
   @protected
@@ -6691,6 +11019,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  int? dco_decode_opt_box_autoadd_u_32(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null ? null : dco_decode_box_autoadd_u_32(raw);
+  }
+
+  @protected
   List<String>? dco_decode_opt_list_String(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw == null ? null : dco_decode_list_String(raw);
@@ -6720,13 +11054,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 4)
-      throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
+    if (arr.length != 5)
+      throw Exception('unexpected arr length: expect 5 but see ${arr.length}');
     return PagedComicBrowseResultDto(
       items: dco_decode_list_comic_browse_item_dto(arr[0]),
       totalCount: dco_decode_i_64(arr[1]),
       page: dco_decode_i_32(arr[2]),
       pageSize: dco_decode_i_32(arr[3]),
+      suggestions: dco_decode_list_search_relax_suggestion_dto(arr[4]),
     );
   }
 
@@ -6738,6 +11073,20 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
     return PagedComicResultDto(
       items: dco_decode_list_comic_dto(arr[0]),
+      totalCount: dco_decode_i_64(arr[1]),
+      page: dco_decode_i_32(arr[2]),
+      pageSize: dco_decode_i_32(arr[3]),
+    );
+  }
+
+  @protected
+  PagedImageSetCatalogDto dco_decode_paged_image_set_catalog_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 4)
+      throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
+    return PagedImageSetCatalogDto(
+      items: dco_decode_list_image_set_catalog_item_dto(arr[0]),
       totalCount: dco_decode_i_64(arr[1]),
       page: dco_decode_i_32(arr[2]),
       pageSize: dco_decode_i_32(arr[3]),
@@ -6764,13 +11113,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 4)
-      throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
+    if (arr.length != 5)
+      throw Exception('unexpected arr length: expect 5 but see ${arr.length}');
     return PagedSeriesBrowseResultDto(
       items: dco_decode_list_series_browse_item_dto(arr[0]),
       totalCount: dco_decode_i_64(arr[1]),
       page: dco_decode_i_32(arr[2]),
       pageSize: dco_decode_i_32(arr[3]),
+      suggestions: dco_decode_list_search_relax_suggestion_dto(arr[4]),
     );
   }
 
@@ -6814,6 +11164,21 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
     return PagedTrashedComicResultFrbDto(
       items: dco_decode_list_trashed_comic_frb_dto(arr[0]),
+      totalCount: dco_decode_i_64(arr[1]),
+      page: dco_decode_i_32(arr[2]),
+      pageSize: dco_decode_i_32(arr[3]),
+    );
+  }
+
+  @protected
+  PagedTrashedImageSetResultFrbDto
+  dco_decode_paged_trashed_image_set_result_frb_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 4)
+      throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
+    return PagedTrashedImageSetResultFrbDto(
+      items: dco_decode_list_trashed_image_set_frb_dto(arr[0]),
       totalCount: dco_decode_i_64(arr[1]),
       page: dco_decode_i_32(arr[2]),
       pageSize: dco_decode_i_32(arr[3]),
@@ -6916,6 +11281,53 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       pageIndex: dco_decode_opt_box_autoadd_i_32(arr[3]),
       pageCount: dco_decode_opt_box_autoadd_i_32(arr[4]),
     );
+  }
+
+  @protected
+  ReadingHistoryTimeSectionCountsDto
+  dco_decode_reading_history_time_section_counts_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 5)
+      throw Exception('unexpected arr length: expect 5 but see ${arr.length}');
+    return ReadingHistoryTimeSectionCountsDto(
+      today: dco_decode_i_64(arr[0]),
+      yesterday: dco_decode_i_64(arr[1]),
+      thisWeek: dco_decode_i_64(arr[2]),
+      thisMonth: dco_decode_i_64(arr[3]),
+      earlier: dco_decode_i_64(arr[4]),
+    );
+  }
+
+  @protected
+  ReconciliationFindingDto dco_decode_reconciliation_finding_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 10)
+      throw Exception('unexpected arr length: expect 10 but see ${arr.length}');
+    return ReconciliationFindingDto(
+      kind: dco_decode_reconciliation_finding_kind_dto(arr[0]),
+      libraryId: dco_decode_String(arr[1]),
+      resourceKey: dco_decode_String(arr[2]),
+      resourceKind: dco_decode_String(arr[3]),
+      catalogEntryId: dco_decode_String(arr[4]),
+      accessibility:
+          dco_decode_opt_box_autoadd_media_observation_accessibility_dto(
+            arr[5],
+          ),
+      catalogSize: dco_decode_opt_box_autoadd_i_64(arr[6]),
+      observedSize: dco_decode_opt_box_autoadd_i_64(arr[7]),
+      catalogModifiedMs: dco_decode_opt_box_autoadd_i_64(arr[8]),
+      observedModifiedMs: dco_decode_opt_box_autoadd_i_64(arr[9]),
+    );
+  }
+
+  @protected
+  ReconciliationFindingKindDto dco_decode_reconciliation_finding_kind_dto(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return ReconciliationFindingKindDto.values[raw as int];
   }
 
   @protected
@@ -7037,15 +11449,29 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  SeriesBrowseItemDto dco_decode_series_browse_item_dto(dynamic raw) {
+  SearchRelaxSuggestionDto dco_decode_search_relax_suggestion_dto(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
     if (arr.length != 3)
       throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
+    return SearchRelaxSuggestionDto(
+      kind: dco_decode_String(arr[0]),
+      label: dco_decode_String(arr[1]),
+      replacementQuery: dco_decode_opt_String(arr[2]),
+    );
+  }
+
+  @protected
+  SeriesBrowseItemDto dco_decode_series_browse_item_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 4)
+      throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
     return SeriesBrowseItemDto(
       seriesId: dco_decode_String(arr[0]),
       name: dco_decode_String(arr[1]),
       volumeCount: dco_decode_i_32(arr[2]),
+      searchSnippet: dco_decode_opt_String(arr[3]),
     );
   }
 
@@ -7256,6 +11682,25 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  StorageAccountingSummaryDto dco_decode_storage_accounting_summary_dto(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 7)
+      throw Exception('unexpected arr length: expect 7 but see ${arr.length}');
+    return StorageAccountingSummaryDto(
+      scopeLibraryId: dco_decode_opt_String(arr[0]),
+      catalogEntryCount: dco_decode_i_64(arr[1]),
+      resourceCount: dco_decode_i_64(arr[2]),
+      fileCount: dco_decode_i_64(arr[3]),
+      imagePageCount: dco_decode_i_64(arr[4]),
+      resourceTotalSizeKnown: dco_decode_i_64(arr[5]),
+      resourceTotalSizeUnknownCount: dco_decode_i_64(arr[6]),
+    );
+  }
+
+  @protected
   SyncLibraryPhaseDto dco_decode_sync_library_phase_dto(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return SyncLibraryPhaseDto.values[raw as int];
@@ -7288,6 +11733,64 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   SyncLibraryRouteDto dco_decode_sync_library_route_dto(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return SyncLibraryRouteDto.values[raw as int];
+  }
+
+  @protected
+  SyncPlanAmbiguousDto dco_decode_sync_plan_ambiguous_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 3)
+      throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
+    return SyncPlanAmbiguousDto(
+      resourceType: dco_decode_String(arr[0]),
+      digest: dco_decode_String(arr[1]),
+      pairs: dco_decode_list_sync_plan_ambiguous_pair_dto(arr[2]),
+    );
+  }
+
+  @protected
+  SyncPlanAmbiguousPairDto dco_decode_sync_plan_ambiguous_pair_dto(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 5)
+      throw Exception('unexpected arr length: expect 5 but see ${arr.length}');
+    return SyncPlanAmbiguousPairDto(
+      fromComicId: dco_decode_String(arr[0]),
+      toComicId: dco_decode_String(arr[1]),
+      fromPath: dco_decode_String(arr[2]),
+      toPath: dco_decode_String(arr[3]),
+      status: dco_decode_String(arr[4]),
+    );
+  }
+
+  @protected
+  SyncPlanComicRefDto dco_decode_sync_plan_comic_ref_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 2)
+      throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
+    return SyncPlanComicRefDto(
+      comicId: dco_decode_String(arr[0]),
+      path: dco_decode_String(arr[1]),
+    );
+  }
+
+  @protected
+  SyncPlanMigrationDto dco_decode_sync_plan_migration_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 6)
+      throw Exception('unexpected arr length: expect 6 but see ${arr.length}');
+    return SyncPlanMigrationDto(
+      fromComicId: dco_decode_String(arr[0]),
+      toComicId: dco_decode_String(arr[1]),
+      fromPath: dco_decode_String(arr[2]),
+      toPath: dco_decode_String(arr[3]),
+      resourceType: dco_decode_String(arr[4]),
+      digest: dco_decode_String(arr[5]),
+    );
   }
 
   @protected
@@ -7338,6 +11841,20 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  TrashedArtworkEntryDto dco_decode_trashed_artwork_entry_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 4)
+      throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
+    return TrashedArtworkEntryDto(
+      artworkId: dco_decode_String(arr[0]),
+      title: dco_decode_String(arr[1]),
+      artworkTrashed: dco_decode_bool(arr[2]),
+      trashedPageImageIds: dco_decode_list_String(arr[3]),
+    );
+  }
+
+  @protected
   TrashedComicCountsFrbDto dco_decode_trashed_comic_counts_frb_dto(
     dynamic raw,
   ) {
@@ -7374,6 +11891,46 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  TrashedImageSetCountsFrbDto dco_decode_trashed_image_set_counts_frb_dto(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 3)
+      throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
+    return TrashedImageSetCountsFrbDto(
+      total: dco_decode_i_64(arr[0]),
+      local: dco_decode_i_64(arr[1]),
+      remote: dco_decode_i_64(arr[2]),
+    );
+  }
+
+  @protected
+  TrashedImageSetFrbDto dco_decode_trashed_image_set_frb_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 9)
+      throw Exception('unexpected arr length: expect 9 but see ${arr.length}');
+    return TrashedImageSetFrbDto(
+      imageSetId: dco_decode_String(arr[0]),
+      libraryId: dco_decode_String(arr[1]),
+      relativePath: dco_decode_String(arr[2]),
+      name: dco_decode_String(arr[3]),
+      imageCount: dco_decode_i_32(arr[4]),
+      createdAt: dco_decode_i_64(arr[5]),
+      deletedAt: dco_decode_i_64(arr[6]),
+      libraryName: dco_decode_String(arr[7]),
+      libraryKind: dco_decode_String(arr[8]),
+    );
+  }
+
+  @protected
+  int dco_decode_u_32(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw as int;
+  }
+
+  @protected
   BigInt dco_decode_u_64(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return dcoDecodeU64(raw);
@@ -7386,9 +11943,55 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  UnclassifiedResourceDto dco_decode_unclassified_resource_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 7)
+      throw Exception('unexpected arr length: expect 7 but see ${arr.length}');
+    return UnclassifiedResourceDto(
+      libraryId: dco_decode_String(arr[0]),
+      relativePath: dco_decode_String(arr[1]),
+      kind: dco_decode_String(arr[2]),
+      observedSize: dco_decode_i_64(arr[3]),
+      observedModifiedMs: dco_decode_i_64(arr[4]),
+      imageSetId: dco_decode_opt_String(arr[5]),
+      createdAt: dco_decode_i_64(arr[6]),
+    );
+  }
+
+  @protected
+  UnclassifiedResourceSummaryDto dco_decode_unclassified_resource_summary_dto(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 4)
+      throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
+    return UnclassifiedResourceSummaryDto(
+      libraryId: dco_decode_String(arr[0]),
+      total: dco_decode_i_64(arr[1]),
+      rootCount: dco_decode_i_64(arr[2]),
+      underSetCount: dco_decode_i_64(arr[3]),
+    );
+  }
+
+  @protected
   void dco_decode_unit(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return;
+  }
+
+  @protected
+  UpdateArtworkFacetsDto dco_decode_update_artwork_facets_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 3)
+      throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
+    return UpdateArtworkFacetsDto(
+      tags: dco_decode_opt_list_String(arr[0]),
+      parodies: dco_decode_opt_list_String(arr[1]),
+      characters: dco_decode_opt_list_String(arr[2]),
+    );
   }
 
   @protected
@@ -7413,6 +12016,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  UpdateImageSetFacetsDto dco_decode_update_image_set_facets_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 1)
+      throw Exception('unexpected arr length: expect 1 but see ${arr.length}');
+    return UpdateImageSetFacetsDto(authors: dco_decode_opt_list_String(arr[0]));
+  }
+
+  @protected
   UpdateSeriesUserMetaDto dco_decode_update_series_user_meta_dto(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
@@ -7430,6 +12042,20 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   BigInt dco_decode_usize(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return dcoDecodeU64(raw);
+  }
+
+  @protected
+  VolumeSpaceDto dco_decode_volume_space_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 4)
+      throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
+    return VolumeSpaceDto(
+      volumeKey: dco_decode_String(arr[0]),
+      mountPath: dco_decode_String(arr[1]),
+      totalBytes: dco_decode_i_64(arr[2]),
+      availableBytes: dco_decode_i_64(arr[3]),
+    );
   }
 
   @protected
@@ -7499,6 +12125,24 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   @protected
   RustStreamSink<int> sse_decode_StreamSink_i_32_Sse(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    throw UnimplementedError('Unreachable ()');
+  }
+
+  @protected
+  RustStreamSink<ImageSetCoverEventDto>
+  sse_decode_StreamSink_image_set_cover_event_dto_Sse(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    throw UnimplementedError('Unreachable ()');
+  }
+
+  @protected
+  RustStreamSink<ImageSetImageThumbEventDto>
+  sse_decode_StreamSink_image_set_image_thumb_event_dto_Sse(
     SseDeserializer deserializer,
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
@@ -7609,6 +12253,42 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  ArtworkDto sse_decode_artwork_dto(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_artworkId = sse_decode_String(deserializer);
+    var var_libraryId = sse_decode_String(deserializer);
+    var var_imageSetId = sse_decode_String(deserializer);
+    var var_title = sse_decode_String(deserializer);
+    var var_sortOrder = sse_decode_i_64(deserializer);
+    var var_trashed = sse_decode_bool(deserializer);
+    var var_pageImageIds = sse_decode_list_String(deserializer);
+    var var_links = sse_decode_list_String(deserializer);
+    return ArtworkDto(
+      artworkId: var_artworkId,
+      libraryId: var_libraryId,
+      imageSetId: var_imageSetId,
+      title: var_title,
+      sortOrder: var_sortOrder,
+      trashed: var_trashed,
+      pageImageIds: var_pageImageIds,
+      links: var_links,
+    );
+  }
+
+  @protected
+  ArtworkFacetsDto sse_decode_artwork_facets_dto(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_tags = sse_decode_list_String(deserializer);
+    var var_parodies = sse_decode_list_String(deserializer);
+    var var_characters = sse_decode_list_String(deserializer);
+    return ArtworkFacetsDto(
+      tags: var_tags,
+      parodies: var_parodies,
+      characters: var_characters,
+    );
+  }
+
+  @protected
   AuthorDetailFrbDto sse_decode_author_detail_frb_dto(
     SseDeserializer deserializer,
   ) {
@@ -7667,22 +12347,10 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_avatarSource = sse_decode_author_image_source_frb(deserializer);
-    var var_avatarComicId = sse_decode_opt_String(deserializer);
-    var var_avatarLinkId = sse_decode_opt_box_autoadd_i_64(deserializer);
-    var var_avatarImageUrl = sse_decode_opt_String(deserializer);
     var var_backgroundSource = sse_decode_author_image_source_frb(deserializer);
-    var var_backgroundComicId = sse_decode_opt_String(deserializer);
-    var var_backgroundLinkId = sse_decode_opt_box_autoadd_i_64(deserializer);
-    var var_backgroundImageUrl = sse_decode_opt_String(deserializer);
     return AuthorImageRefFrbDto(
       avatarSource: var_avatarSource,
-      avatarComicId: var_avatarComicId,
-      avatarLinkId: var_avatarLinkId,
-      avatarImageUrl: var_avatarImageUrl,
       backgroundSource: var_backgroundSource,
-      backgroundComicId: var_backgroundComicId,
-      backgroundLinkId: var_backgroundLinkId,
-      backgroundImageUrl: var_backgroundImageUrl,
     );
   }
 
@@ -7712,15 +12380,23 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_id = sse_decode_i_64(deserializer);
     var var_platform = sse_decode_author_link_platform_frb(deserializer);
     var var_url = sse_decode_String(deserializer);
-    var var_platformDisplayName = sse_decode_opt_String(deserializer);
     var var_sortKey = sse_decode_i_64(deserializer);
     return AuthorLinkFrbDto(
       id: var_id,
       platform: var_platform,
       url: var_url,
-      platformDisplayName: var_platformDisplayName,
       sortKey: var_sortKey,
     );
+  }
+
+  @protected
+  AuthorLinkInputFrbDto sse_decode_author_link_input_frb_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_platform = sse_decode_author_link_platform_frb(deserializer);
+    var var_url = sse_decode_String(deserializer);
+    return AuthorLinkInputFrbDto(platform: var_platform, url: var_url);
   }
 
   @protected
@@ -7838,11 +12514,68 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  ImageSetAuthorGroupDto sse_decode_box_autoadd_image_set_author_group_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_image_set_author_group_dto(deserializer));
+  }
+
+  @protected
+  ImageSetCoverDto sse_decode_box_autoadd_image_set_cover_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_image_set_cover_dto(deserializer));
+  }
+
+  @protected
+  ImageSetFilterDto sse_decode_box_autoadd_image_set_filter_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_image_set_filter_dto(deserializer));
+  }
+
+  @protected
+  ImageSetImageDto sse_decode_box_autoadd_image_set_image_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_image_set_image_dto(deserializer));
+  }
+
+  @protected
+  ImageSetImageThumbDto sse_decode_box_autoadd_image_set_image_thumb_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_image_set_image_thumb_dto(deserializer));
+  }
+
+  @protected
+  ImageSetSortOptionDto sse_decode_box_autoadd_image_set_sort_option_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_image_set_sort_option_dto(deserializer));
+  }
+
+  @protected
   MatchTierDto sse_decode_box_autoadd_match_tier_dto(
     SseDeserializer deserializer,
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return (sse_decode_match_tier_dto(deserializer));
+  }
+
+  @protected
+  MediaObservationAccessibilityDto
+  sse_decode_box_autoadd_media_observation_accessibility_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_media_observation_accessibility_dto(deserializer));
   }
 
   @protected
@@ -7956,12 +12689,34 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  int sse_decode_box_autoadd_u_32(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_u_32(deserializer));
+  }
+
+  @protected
+  UpdateArtworkFacetsDto sse_decode_box_autoadd_update_artwork_facets_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_update_artwork_facets_dto(deserializer));
+  }
+
+  @protected
   UpdateComicUserMetaFrbDto
   sse_decode_box_autoadd_update_comic_user_meta_frb_dto(
     SseDeserializer deserializer,
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return (sse_decode_update_comic_user_meta_frb_dto(deserializer));
+  }
+
+  @protected
+  UpdateImageSetFacetsDto sse_decode_box_autoadd_update_image_set_facets_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_update_image_set_facets_dto(deserializer));
   }
 
   @protected
@@ -8008,11 +12763,32 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_path = sse_decode_String(deserializer);
     var var_title = sse_decode_String(deserializer);
     var var_pageCount = sse_decode_i_32(deserializer);
+    var var_tagNames = sse_decode_list_String(deserializer);
+    var var_searchSnippet = sse_decode_opt_String(deserializer);
     return ComicBrowseItemDto(
       comicId: var_comicId,
       path: var_path,
       title: var_title,
       pageCount: var_pageCount,
+      tagNames: var_tagNames,
+      searchSnippet: var_searchSnippet,
+    );
+  }
+
+  @protected
+  ComicCollectionFrbDto sse_decode_comic_collection_frb_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_collectionId = sse_decode_String(deserializer);
+    var var_libraryId = sse_decode_String(deserializer);
+    var var_name = sse_decode_String(deserializer);
+    var var_memberComicIds = sse_decode_list_String(deserializer);
+    return ComicCollectionFrbDto(
+      collectionId: var_collectionId,
+      libraryId: var_libraryId,
+      name: var_name,
+      memberComicIds: var_memberComicIds,
     );
   }
 
@@ -8363,6 +13139,329 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  ImageSetAuthorGroupDto sse_decode_image_set_author_group_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_authorId = sse_decode_i_64(deserializer);
+    var var_name = sse_decode_String(deserializer);
+    return ImageSetAuthorGroupDto(authorId: var_authorId, name: var_name);
+  }
+
+  @protected
+  ImageSetCatalogItemDto sse_decode_image_set_catalog_item_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_imageSet = sse_decode_image_set_dto(deserializer);
+    var var_imageCount = sse_decode_i_64(deserializer);
+    var var_createdAt = sse_decode_i_64(deserializer);
+    var var_groupAuthor = sse_decode_opt_box_autoadd_image_set_author_group_dto(
+      deserializer,
+    );
+    return ImageSetCatalogItemDto(
+      imageSet: var_imageSet,
+      imageCount: var_imageCount,
+      createdAt: var_createdAt,
+      groupAuthor: var_groupAuthor,
+    );
+  }
+
+  @protected
+  ImageSetCoverDto sse_decode_image_set_cover_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_thumbnail = sse_decode_list_prim_u_8_strict(deserializer);
+    var var_sourceImageSetImageId = sse_decode_String(deserializer);
+    var var_sourceModifiedMs = sse_decode_i_64(deserializer);
+    var var_sourceSize = sse_decode_i_64(deserializer);
+    return ImageSetCoverDto(
+      thumbnail: var_thumbnail,
+      sourceImageSetImageId: var_sourceImageSetImageId,
+      sourceModifiedMs: var_sourceModifiedMs,
+      sourceSize: var_sourceSize,
+    );
+  }
+
+  @protected
+  ImageSetCoverEventDto sse_decode_image_set_cover_event_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var tag_ = sse_decode_i_32(deserializer);
+    switch (tag_) {
+      case 0:
+        var var_imageSetId = sse_decode_String(deserializer);
+        var var_thumbnail = sse_decode_opt_list_prim_u_8_strict(deserializer);
+        return ImageSetCoverEventDto_Ready(
+          imageSetId: var_imageSetId,
+          thumbnail: var_thumbnail,
+        );
+      case 1:
+        var var_done = sse_decode_i_32(deserializer);
+        var var_total = sse_decode_i_32(deserializer);
+        var var_failed = sse_decode_i_32(deserializer);
+        return ImageSetCoverEventDto_Progress(
+          done: var_done,
+          total: var_total,
+          failed: var_failed,
+        );
+      default:
+        throw UnimplementedError('');
+    }
+  }
+
+  @protected
+  ImageSetDto sse_decode_image_set_dto(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_imageSetId = sse_decode_String(deserializer);
+    var var_libraryId = sse_decode_String(deserializer);
+    var var_relativePath = sse_decode_String(deserializer);
+    var var_name = sse_decode_String(deserializer);
+    var var_isRoot = sse_decode_bool(deserializer);
+    var var_nameLocked = sse_decode_bool(deserializer);
+    return ImageSetDto(
+      imageSetId: var_imageSetId,
+      libraryId: var_libraryId,
+      relativePath: var_relativePath,
+      name: var_name,
+      isRoot: var_isRoot,
+      nameLocked: var_nameLocked,
+    );
+  }
+
+  @protected
+  ImageSetFacetFilterDto sse_decode_image_set_facet_filter_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_any = sse_decode_list_String(deserializer);
+    var var_unassigned = sse_decode_bool(deserializer);
+    return ImageSetFacetFilterDto(any: var_any, unassigned: var_unassigned);
+  }
+
+  @protected
+  ImageSetFacetsDto sse_decode_image_set_facets_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_authors = sse_decode_list_String(deserializer);
+    var var_tags = sse_decode_list_String(deserializer);
+    var var_parodies = sse_decode_list_String(deserializer);
+    var var_characters = sse_decode_list_String(deserializer);
+    return ImageSetFacetsDto(
+      authors: var_authors,
+      tags: var_tags,
+      parodies: var_parodies,
+      characters: var_characters,
+    );
+  }
+
+  @protected
+  ImageSetFilterDto sse_decode_image_set_filter_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_libraryId = sse_decode_String(deserializer);
+    var var_authors = sse_decode_image_set_facet_filter_dto(deserializer);
+    var var_tags = sse_decode_image_set_facet_filter_dto(deserializer);
+    var var_parodies = sse_decode_image_set_facet_filter_dto(deserializer);
+    var var_characters = sse_decode_image_set_facet_filter_dto(deserializer);
+    var var_requireImages = sse_decode_bool(deserializer);
+    return ImageSetFilterDto(
+      libraryId: var_libraryId,
+      authors: var_authors,
+      tags: var_tags,
+      parodies: var_parodies,
+      characters: var_characters,
+      requireImages: var_requireImages,
+    );
+  }
+
+  @protected
+  ImageSetGroupingDto sse_decode_image_set_grouping_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var inner = sse_decode_i_32(deserializer);
+    return ImageSetGroupingDto.values[inner];
+  }
+
+  @protected
+  ImageSetImageDto sse_decode_image_set_image_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_imageSetImageId = sse_decode_String(deserializer);
+    var var_imageSetId = sse_decode_String(deserializer);
+    var var_libraryId = sse_decode_String(deserializer);
+    var var_carrierRelativePath = sse_decode_String(deserializer);
+    var var_memberPath = sse_decode_String(deserializer);
+    var var_carrierKind = sse_decode_String(deserializer);
+    var var_name = sse_decode_String(deserializer);
+    var var_width = sse_decode_opt_box_autoadd_u_32(deserializer);
+    var var_height = sse_decode_opt_box_autoadd_u_32(deserializer);
+    return ImageSetImageDto(
+      imageSetImageId: var_imageSetImageId,
+      imageSetId: var_imageSetId,
+      libraryId: var_libraryId,
+      carrierRelativePath: var_carrierRelativePath,
+      memberPath: var_memberPath,
+      carrierKind: var_carrierKind,
+      name: var_name,
+      width: var_width,
+      height: var_height,
+    );
+  }
+
+  @protected
+  ImageSetImageThumbDto sse_decode_image_set_image_thumb_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_imageSetImageId = sse_decode_String(deserializer);
+    var var_thumbnail = sse_decode_list_prim_u_8_strict(deserializer);
+    var var_sourceModifiedMs = sse_decode_i_64(deserializer);
+    var var_sourceSize = sse_decode_i_64(deserializer);
+    return ImageSetImageThumbDto(
+      imageSetImageId: var_imageSetImageId,
+      thumbnail: var_thumbnail,
+      sourceModifiedMs: var_sourceModifiedMs,
+      sourceSize: var_sourceSize,
+    );
+  }
+
+  @protected
+  ImageSetImageThumbEventDto sse_decode_image_set_image_thumb_event_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var tag_ = sse_decode_i_32(deserializer);
+    switch (tag_) {
+      case 0:
+        var var_imageSetImageId = sse_decode_String(deserializer);
+        var var_thumbnail = sse_decode_opt_list_prim_u_8_strict(deserializer);
+        return ImageSetImageThumbEventDto_Ready(
+          imageSetImageId: var_imageSetImageId,
+          thumbnail: var_thumbnail,
+        );
+      default:
+        throw UnimplementedError('');
+    }
+  }
+
+  @protected
+  ImageSetIngestReportDto sse_decode_image_set_ingest_report_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_sessionId = sse_decode_String(deserializer);
+    var var_lines = sse_decode_list_image_set_ingest_report_line_dto(
+      deserializer,
+    );
+    return ImageSetIngestReportDto(sessionId: var_sessionId, lines: var_lines);
+  }
+
+  @protected
+  ImageSetIngestReportLineDto sse_decode_image_set_ingest_report_line_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_name = sse_decode_String(deserializer);
+    var var_outcome = sse_decode_String(deserializer);
+    var var_imageSetImageId = sse_decode_opt_String(deserializer);
+    return ImageSetIngestReportLineDto(
+      name: var_name,
+      outcome: var_outcome,
+      imageSetImageId: var_imageSetImageId,
+    );
+  }
+
+  @protected
+  ImageSetIngestSessionDto sse_decode_image_set_ingest_session_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_sessionId = sse_decode_String(deserializer);
+    var var_libraryId = sse_decode_String(deserializer);
+    var var_sourceRelativePath = sse_decode_String(deserializer);
+    var var_targetImageSetId = sse_decode_String(deserializer);
+    var var_state = sse_decode_String(deserializer);
+    var var_sourceRetired = sse_decode_bool(deserializer);
+    return ImageSetIngestSessionDto(
+      sessionId: var_sessionId,
+      libraryId: var_libraryId,
+      sourceRelativePath: var_sourceRelativePath,
+      targetImageSetId: var_targetImageSetId,
+      state: var_state,
+      sourceRetired: var_sourceRetired,
+    );
+  }
+
+  @protected
+  ImageSetLibraryGatesDto sse_decode_image_set_library_gates_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_resourceMutation = sse_decode_bool(deserializer);
+    return ImageSetLibraryGatesDto(resourceMutation: var_resourceMutation);
+  }
+
+  @protected
+  ImageSetPurgeResultFrbDto sse_decode_image_set_purge_result_frb_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_succeeded = sse_decode_i_32(deserializer);
+    var var_failed = sse_decode_i_32(deserializer);
+    var var_errorSamples = sse_decode_list_String(deserializer);
+    return ImageSetPurgeResultFrbDto(
+      succeeded: var_succeeded,
+      failed: var_failed,
+      errorSamples: var_errorSamples,
+    );
+  }
+
+  @protected
+  ImageSetReaderSessionDto sse_decode_image_set_reader_session_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_libraryId = sse_decode_String(deserializer);
+    var var_imageSetId = sse_decode_String(deserializer);
+    var var_pages = sse_decode_list_image_set_image_dto(deserializer);
+    var var_startIndex = sse_decode_i_32(deserializer);
+    return ImageSetReaderSessionDto(
+      libraryId: var_libraryId,
+      imageSetId: var_imageSetId,
+      pages: var_pages,
+      startIndex: var_startIndex,
+    );
+  }
+
+  @protected
+  ImageSetSortFieldDto sse_decode_image_set_sort_field_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var inner = sse_decode_i_32(deserializer);
+    return ImageSetSortFieldDto.values[inner];
+  }
+
+  @protected
+  ImageSetSortOptionDto sse_decode_image_set_sort_option_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_field = sse_decode_image_set_sort_field_dto(deserializer);
+    var var_descending = sse_decode_bool(deserializer);
+    return ImageSetSortOptionDto(field: var_field, descending: var_descending);
+  }
+
+  @protected
   ImportComicMetadataResultDto sse_decode_import_comic_metadata_result_dto(
     SseDeserializer deserializer,
   ) {
@@ -8380,6 +13479,29 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  InventoryRowDto sse_decode_inventory_row_dto(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_locationKey = sse_decode_String(deserializer);
+    var var_libraryId = sse_decode_String(deserializer);
+    var var_resourceKind = sse_decode_String(deserializer);
+    var var_resourceType = sse_decode_String(deserializer);
+    var var_catalogEntryIds = sse_decode_list_String(deserializer);
+    var var_knownSize = sse_decode_opt_box_autoadd_i_64(deserializer);
+    var var_fileCount = sse_decode_i_64(deserializer);
+    var var_imagePageCount = sse_decode_i_64(deserializer);
+    return InventoryRowDto(
+      locationKey: var_locationKey,
+      libraryId: var_libraryId,
+      resourceKind: var_resourceKind,
+      resourceType: var_resourceType,
+      catalogEntryIds: var_catalogEntryIds,
+      knownSize: var_knownSize,
+      fileCount: var_fileCount,
+      imagePageCount: var_imagePageCount,
+    );
+  }
+
+  @protected
   JunctionNamedFacetFrb sse_decode_junction_named_facet_frb(
     SseDeserializer deserializer,
   ) {
@@ -8393,6 +13515,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_libraryId = sse_decode_String(deserializer);
     var var_kind = sse_decode_String(deserializer);
+    var var_catalogKind = sse_decode_String(deserializer);
     var var_rootPath = sse_decode_String(deserializer);
     var var_name = sse_decode_String(deserializer);
     var var_enabledResourceFormatCategories =
@@ -8407,6 +13530,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     return LibraryDto(
       libraryId: var_libraryId,
       kind: var_kind,
+      catalogKind: var_catalogKind,
       rootPath: var_rootPath,
       name: var_name,
       enabledResourceFormatCategories: var_enabledResourceFormatCategories,
@@ -8428,6 +13552,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_libraryId = sse_decode_String(deserializer);
     var var_comicCount = sse_decode_i_32(deserializer);
     var var_seriesCount = sse_decode_i_32(deserializer);
+    var var_unclassifiedCount = sse_decode_i_32(deserializer);
     var var_lastSuccessfulSyncAtMs = sse_decode_opt_box_autoadd_i_64(
       deserializer,
     );
@@ -8435,7 +13560,33 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       libraryId: var_libraryId,
       comicCount: var_comicCount,
       seriesCount: var_seriesCount,
+      unclassifiedCount: var_unclassifiedCount,
       lastSuccessfulSyncAtMs: var_lastSuccessfulSyncAtMs,
+    );
+  }
+
+  @protected
+  LibraryProbeResultDto sse_decode_library_probe_result_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_libraryId = sse_decode_String(deserializer);
+    var var_addedCount = sse_decode_i_32(deserializer);
+    var var_changedCount = sse_decode_i_32(deserializer);
+    var var_removedCount = sse_decode_i_32(deserializer);
+    var var_unreachable = sse_decode_bool(deserializer);
+    var var_errorMessage = sse_decode_opt_String(deserializer);
+    var var_probedAtMs = sse_decode_i_64(deserializer);
+    var var_baselineMissing = sse_decode_bool(deserializer);
+    return LibraryProbeResultDto(
+      libraryId: var_libraryId,
+      addedCount: var_addedCount,
+      changedCount: var_changedCount,
+      removedCount: var_removedCount,
+      unreachable: var_unreachable,
+      errorMessage: var_errorMessage,
+      probedAtMs: var_probedAtMs,
+      baselineMissing: var_baselineMissing,
     );
   }
 
@@ -8451,6 +13602,33 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       libraryId: var_libraryId,
       pinned: var_pinned,
       sidebarOrder: var_sidebarOrder,
+    );
+  }
+
+  @protected
+  LibrarySyncCandidatePlanDto sse_decode_library_sync_candidate_plan_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_libraryId = sse_decode_String(deserializer);
+    var var_adds = sse_decode_list_sync_plan_comic_ref_dto(deserializer);
+    var var_removes = sse_decode_list_sync_plan_comic_ref_dto(deserializer);
+    var var_eligibleMigrations = sse_decode_list_sync_plan_migration_dto(
+      deserializer,
+    );
+    var var_ambiguousMigrations = sse_decode_list_sync_plan_ambiguous_dto(
+      deserializer,
+    );
+    var var_confirmedMigrations = sse_decode_list_sync_plan_migration_dto(
+      deserializer,
+    );
+    return LibrarySyncCandidatePlanDto(
+      libraryId: var_libraryId,
+      adds: var_adds,
+      removes: var_removes,
+      eligibleMigrations: var_eligibleMigrations,
+      ambiguousMigrations: var_ambiguousMigrations,
+      confirmedMigrations: var_confirmedMigrations,
     );
   }
 
@@ -8508,6 +13686,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  List<ArtworkDto> sse_decode_list_artwork_dto(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <ArtworkDto>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_artwork_dto(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
   List<AuthorFacetCountFrbDto> sse_decode_list_author_facet_count_frb_dto(
     SseDeserializer deserializer,
   ) {
@@ -8550,6 +13740,20 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  List<AuthorLinkInputFrbDto> sse_decode_list_author_link_input_frb_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <AuthorLinkInputFrbDto>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_author_link_input_frb_dto(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
   List<AuthorTopComicFrbDto> sse_decode_list_author_top_comic_frb_dto(
     SseDeserializer deserializer,
   ) {
@@ -8587,6 +13791,20 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var ans_ = <ComicBrowseItemDto>[];
     for (var idx_ = 0; idx_ < len_; ++idx_) {
       ans_.add(sse_decode_comic_browse_item_dto(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
+  List<ComicCollectionFrbDto> sse_decode_list_comic_collection_frb_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <ComicCollectionFrbDto>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_comic_collection_frb_dto(deserializer));
     }
     return ans_;
   }
@@ -8646,6 +13864,91 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  List<ImageSetCatalogItemDto> sse_decode_list_image_set_catalog_item_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <ImageSetCatalogItemDto>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_image_set_catalog_item_dto(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
+  List<ImageSetDto> sse_decode_list_image_set_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <ImageSetDto>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_image_set_dto(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
+  List<ImageSetImageDto> sse_decode_list_image_set_image_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <ImageSetImageDto>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_image_set_image_dto(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
+  List<ImageSetIngestReportLineDto>
+  sse_decode_list_image_set_ingest_report_line_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <ImageSetIngestReportLineDto>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_image_set_ingest_report_line_dto(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
+  List<ImageSetIngestSessionDto> sse_decode_list_image_set_ingest_session_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <ImageSetIngestSessionDto>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_image_set_ingest_session_dto(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
+  List<InventoryRowDto> sse_decode_list_inventory_row_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <InventoryRowDto>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_inventory_row_dto(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
   List<LibraryDto> sse_decode_list_library_dto(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
@@ -8685,6 +13988,20 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  List<MediaObservationDto> sse_decode_list_media_observation_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <MediaObservationDto>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_media_observation_dto(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
   List<NamedFacetFormEntryFrbDto>
   sse_decode_list_named_facet_form_entry_frb_dto(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
@@ -8693,6 +14010,20 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var ans_ = <NamedFacetFormEntryFrbDto>[];
     for (var idx_ = 0; idx_ < len_; ++idx_) {
       ans_.add(sse_decode_named_facet_form_entry_frb_dto(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
+  List<NeedsMetadataRowDto> sse_decode_list_needs_metadata_row_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <NeedsMetadataRowDto>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_needs_metadata_row_dto(deserializer));
     }
     return ans_;
   }
@@ -8723,6 +14054,13 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var len_ = sse_decode_i_32(deserializer);
     return deserializer.buffer.getInt32List(len_);
+  }
+
+  @protected
+  Int64List sse_decode_list_prim_i_64_strict(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var len_ = sse_decode_i_32(deserializer);
+    return deserializer.buffer.getInt64List(len_);
   }
 
   @protected
@@ -8768,6 +14106,20 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  List<ReconciliationFindingDto> sse_decode_list_reconciliation_finding_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <ReconciliationFindingDto>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_reconciliation_finding_dto(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
   List<RemoteLibraryCredentialDto>
   sse_decode_list_remote_library_credential_dto(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
@@ -8790,6 +14142,20 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var ans_ = <ResourceFormatCategoryDto>[];
     for (var idx_ = 0; idx_ < len_; ++idx_) {
       ans_.add(sse_decode_resource_format_category_dto(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
+  List<SearchRelaxSuggestionDto> sse_decode_list_search_relax_suggestion_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <SearchRelaxSuggestionDto>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_search_relax_suggestion_dto(deserializer));
     }
     return ans_;
   }
@@ -8863,6 +14229,76 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  List<SyncPlanAmbiguousDto> sse_decode_list_sync_plan_ambiguous_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <SyncPlanAmbiguousDto>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_sync_plan_ambiguous_dto(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
+  List<SyncPlanAmbiguousPairDto> sse_decode_list_sync_plan_ambiguous_pair_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <SyncPlanAmbiguousPairDto>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_sync_plan_ambiguous_pair_dto(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
+  List<SyncPlanComicRefDto> sse_decode_list_sync_plan_comic_ref_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <SyncPlanComicRefDto>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_sync_plan_comic_ref_dto(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
+  List<SyncPlanMigrationDto> sse_decode_list_sync_plan_migration_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <SyncPlanMigrationDto>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_sync_plan_migration_dto(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
+  List<TrashedArtworkEntryDto> sse_decode_list_trashed_artwork_entry_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <TrashedArtworkEntryDto>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_trashed_artwork_entry_dto(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
   List<TrashedComicFrbDto> sse_decode_list_trashed_comic_frb_dto(
     SseDeserializer deserializer,
   ) {
@@ -8872,6 +14308,34 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var ans_ = <TrashedComicFrbDto>[];
     for (var idx_ = 0; idx_ < len_; ++idx_) {
       ans_.add(sse_decode_trashed_comic_frb_dto(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
+  List<TrashedImageSetFrbDto> sse_decode_list_trashed_image_set_frb_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <TrashedImageSetFrbDto>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_trashed_image_set_frb_dto(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
+  List<UnclassifiedResourceDto> sse_decode_list_unclassified_resource_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <UnclassifiedResourceDto>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_unclassified_resource_dto(deserializer));
     }
     return ans_;
   }
@@ -8895,6 +14359,62 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var inner = sse_decode_i_32(deserializer);
     return MatchTierDto.values[inner];
+  }
+
+  @protected
+  MediaCheckSummaryDto sse_decode_media_check_summary_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_libraryId = sse_decode_String(deserializer);
+    var var_checkedCount = sse_decode_i_64(deserializer);
+    var var_lastCheckedAt = sse_decode_i_64(deserializer);
+    return MediaCheckSummaryDto(
+      libraryId: var_libraryId,
+      checkedCount: var_checkedCount,
+      lastCheckedAt: var_lastCheckedAt,
+    );
+  }
+
+  @protected
+  MediaObservationAccessibilityDto
+  sse_decode_media_observation_accessibility_dto(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var inner = sse_decode_i_32(deserializer);
+    return MediaObservationAccessibilityDto.values[inner];
+  }
+
+  @protected
+  MediaObservationDto sse_decode_media_observation_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_resourceKey = sse_decode_String(deserializer);
+    var var_libraryId = sse_decode_String(deserializer);
+    var var_resourceKind = sse_decode_String(deserializer);
+    var var_comicId = sse_decode_opt_String(deserializer);
+    var var_imageSetId = sse_decode_opt_String(deserializer);
+    var var_accessibility = sse_decode_media_observation_accessibility_dto(
+      deserializer,
+    );
+    var var_observedModifiedMs = sse_decode_opt_box_autoadd_i_64(deserializer);
+    var var_observedSize = sse_decode_opt_box_autoadd_i_64(deserializer);
+    var var_catalogModifiedMs = sse_decode_opt_box_autoadd_i_64(deserializer);
+    var var_catalogSize = sse_decode_opt_box_autoadd_i_64(deserializer);
+    var var_lastCheckedAt = sse_decode_i_64(deserializer);
+    return MediaObservationDto(
+      resourceKey: var_resourceKey,
+      libraryId: var_libraryId,
+      resourceKind: var_resourceKind,
+      comicId: var_comicId,
+      imageSetId: var_imageSetId,
+      accessibility: var_accessibility,
+      observedModifiedMs: var_observedModifiedMs,
+      observedSize: var_observedSize,
+      catalogModifiedMs: var_catalogModifiedMs,
+      catalogSize: var_catalogSize,
+      lastCheckedAt: var_lastCheckedAt,
+    );
   }
 
   @protected
@@ -8995,6 +14515,21 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  NeedsMetadataRowDto sse_decode_needs_metadata_row_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_comicId = sse_decode_String(deserializer);
+    var var_libraryId = sse_decode_String(deserializer);
+    var var_title = sse_decode_String(deserializer);
+    return NeedsMetadataRowDto(
+      comicId: var_comicId,
+      libraryId: var_libraryId,
+      title: var_title,
+    );
+  }
+
+  @protected
   NotFoundSampleDto sse_decode_not_found_sample_dto(
     SseDeserializer deserializer,
   ) {
@@ -9091,6 +14626,45 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  ImageSetAuthorGroupDto? sse_decode_opt_box_autoadd_image_set_author_group_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_image_set_author_group_dto(deserializer));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
+  ImageSetCoverDto? sse_decode_opt_box_autoadd_image_set_cover_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_image_set_cover_dto(deserializer));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
+  ImageSetImageThumbDto? sse_decode_opt_box_autoadd_image_set_image_thumb_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_image_set_image_thumb_dto(deserializer));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
   MatchTierDto? sse_decode_opt_box_autoadd_match_tier_dto(
     SseDeserializer deserializer,
   ) {
@@ -9098,6 +14672,22 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
     if (sse_decode_bool(deserializer)) {
       return (sse_decode_box_autoadd_match_tier_dto(deserializer));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
+  MediaObservationAccessibilityDto?
+  sse_decode_opt_box_autoadd_media_observation_accessibility_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_media_observation_accessibility_dto(
+        deserializer,
+      ));
     } else {
       return null;
     }
@@ -9222,6 +14812,17 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  int? sse_decode_opt_box_autoadd_u_32(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_u_32(deserializer));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
   List<String>? sse_decode_opt_list_String(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
@@ -9260,11 +14861,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_totalCount = sse_decode_i_64(deserializer);
     var var_page = sse_decode_i_32(deserializer);
     var var_pageSize = sse_decode_i_32(deserializer);
+    var var_suggestions = sse_decode_list_search_relax_suggestion_dto(
+      deserializer,
+    );
     return PagedComicBrowseResultDto(
       items: var_items,
       totalCount: var_totalCount,
       page: var_page,
       pageSize: var_pageSize,
+      suggestions: var_suggestions,
     );
   }
 
@@ -9278,6 +14883,23 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_page = sse_decode_i_32(deserializer);
     var var_pageSize = sse_decode_i_32(deserializer);
     return PagedComicResultDto(
+      items: var_items,
+      totalCount: var_totalCount,
+      page: var_page,
+      pageSize: var_pageSize,
+    );
+  }
+
+  @protected
+  PagedImageSetCatalogDto sse_decode_paged_image_set_catalog_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_items = sse_decode_list_image_set_catalog_item_dto(deserializer);
+    var var_totalCount = sse_decode_i_64(deserializer);
+    var var_page = sse_decode_i_32(deserializer);
+    var var_pageSize = sse_decode_i_32(deserializer);
+    return PagedImageSetCatalogDto(
       items: var_items,
       totalCount: var_totalCount,
       page: var_page,
@@ -9311,11 +14933,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_totalCount = sse_decode_i_64(deserializer);
     var var_page = sse_decode_i_32(deserializer);
     var var_pageSize = sse_decode_i_32(deserializer);
+    var var_suggestions = sse_decode_list_search_relax_suggestion_dto(
+      deserializer,
+    );
     return PagedSeriesBrowseResultDto(
       items: var_items,
       totalCount: var_totalCount,
       page: var_page,
       pageSize: var_pageSize,
+      suggestions: var_suggestions,
     );
   }
 
@@ -9363,6 +14989,24 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_page = sse_decode_i_32(deserializer);
     var var_pageSize = sse_decode_i_32(deserializer);
     return PagedTrashedComicResultFrbDto(
+      items: var_items,
+      totalCount: var_totalCount,
+      page: var_page,
+      pageSize: var_pageSize,
+    );
+  }
+
+  @protected
+  PagedTrashedImageSetResultFrbDto
+  sse_decode_paged_trashed_image_set_result_frb_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_items = sse_decode_list_trashed_image_set_frb_dto(deserializer);
+    var var_totalCount = sse_decode_i_64(deserializer);
+    var var_page = sse_decode_i_32(deserializer);
+    var var_pageSize = sse_decode_i_32(deserializer);
+    return PagedTrashedImageSetResultFrbDto(
       items: var_items,
       totalCount: var_totalCount,
       page: var_page,
@@ -9490,6 +15134,67 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       pageIndex: var_pageIndex,
       pageCount: var_pageCount,
     );
+  }
+
+  @protected
+  ReadingHistoryTimeSectionCountsDto
+  sse_decode_reading_history_time_section_counts_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_today = sse_decode_i_64(deserializer);
+    var var_yesterday = sse_decode_i_64(deserializer);
+    var var_thisWeek = sse_decode_i_64(deserializer);
+    var var_thisMonth = sse_decode_i_64(deserializer);
+    var var_earlier = sse_decode_i_64(deserializer);
+    return ReadingHistoryTimeSectionCountsDto(
+      today: var_today,
+      yesterday: var_yesterday,
+      thisWeek: var_thisWeek,
+      thisMonth: var_thisMonth,
+      earlier: var_earlier,
+    );
+  }
+
+  @protected
+  ReconciliationFindingDto sse_decode_reconciliation_finding_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_kind = sse_decode_reconciliation_finding_kind_dto(deserializer);
+    var var_libraryId = sse_decode_String(deserializer);
+    var var_resourceKey = sse_decode_String(deserializer);
+    var var_resourceKind = sse_decode_String(deserializer);
+    var var_catalogEntryId = sse_decode_String(deserializer);
+    var var_accessibility =
+        sse_decode_opt_box_autoadd_media_observation_accessibility_dto(
+          deserializer,
+        );
+    var var_catalogSize = sse_decode_opt_box_autoadd_i_64(deserializer);
+    var var_observedSize = sse_decode_opt_box_autoadd_i_64(deserializer);
+    var var_catalogModifiedMs = sse_decode_opt_box_autoadd_i_64(deserializer);
+    var var_observedModifiedMs = sse_decode_opt_box_autoadd_i_64(deserializer);
+    return ReconciliationFindingDto(
+      kind: var_kind,
+      libraryId: var_libraryId,
+      resourceKey: var_resourceKey,
+      resourceKind: var_resourceKind,
+      catalogEntryId: var_catalogEntryId,
+      accessibility: var_accessibility,
+      catalogSize: var_catalogSize,
+      observedSize: var_observedSize,
+      catalogModifiedMs: var_catalogModifiedMs,
+      observedModifiedMs: var_observedModifiedMs,
+    );
+  }
+
+  @protected
+  ReconciliationFindingKindDto sse_decode_reconciliation_finding_kind_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var inner = sse_decode_i_32(deserializer);
+    return ReconciliationFindingKindDto.values[inner];
   }
 
   @protected
@@ -9624,6 +15329,21 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  SearchRelaxSuggestionDto sse_decode_search_relax_suggestion_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_kind = sse_decode_String(deserializer);
+    var var_label = sse_decode_String(deserializer);
+    var var_replacementQuery = sse_decode_opt_String(deserializer);
+    return SearchRelaxSuggestionDto(
+      kind: var_kind,
+      label: var_label,
+      replacementQuery: var_replacementQuery,
+    );
+  }
+
+  @protected
   SeriesBrowseItemDto sse_decode_series_browse_item_dto(
     SseDeserializer deserializer,
   ) {
@@ -9631,10 +15351,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_seriesId = sse_decode_String(deserializer);
     var var_name = sse_decode_String(deserializer);
     var var_volumeCount = sse_decode_i_32(deserializer);
+    var var_searchSnippet = sse_decode_opt_String(deserializer);
     return SeriesBrowseItemDto(
       seriesId: var_seriesId,
       name: var_name,
       volumeCount: var_volumeCount,
+      searchSnippet: var_searchSnippet,
     );
   }
 
@@ -9880,6 +15602,29 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  StorageAccountingSummaryDto sse_decode_storage_accounting_summary_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_scopeLibraryId = sse_decode_opt_String(deserializer);
+    var var_catalogEntryCount = sse_decode_i_64(deserializer);
+    var var_resourceCount = sse_decode_i_64(deserializer);
+    var var_fileCount = sse_decode_i_64(deserializer);
+    var var_imagePageCount = sse_decode_i_64(deserializer);
+    var var_resourceTotalSizeKnown = sse_decode_i_64(deserializer);
+    var var_resourceTotalSizeUnknownCount = sse_decode_i_64(deserializer);
+    return StorageAccountingSummaryDto(
+      scopeLibraryId: var_scopeLibraryId,
+      catalogEntryCount: var_catalogEntryCount,
+      resourceCount: var_resourceCount,
+      fileCount: var_fileCount,
+      imagePageCount: var_imagePageCount,
+      resourceTotalSizeKnown: var_resourceTotalSizeKnown,
+      resourceTotalSizeUnknownCount: var_resourceTotalSizeUnknownCount,
+    );
+  }
+
+  @protected
   SyncLibraryPhaseDto sse_decode_sync_library_phase_dto(
     SseDeserializer deserializer,
   ) {
@@ -9932,6 +15677,71 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var inner = sse_decode_i_32(deserializer);
     return SyncLibraryRouteDto.values[inner];
+  }
+
+  @protected
+  SyncPlanAmbiguousDto sse_decode_sync_plan_ambiguous_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_resourceType = sse_decode_String(deserializer);
+    var var_digest = sse_decode_String(deserializer);
+    var var_pairs = sse_decode_list_sync_plan_ambiguous_pair_dto(deserializer);
+    return SyncPlanAmbiguousDto(
+      resourceType: var_resourceType,
+      digest: var_digest,
+      pairs: var_pairs,
+    );
+  }
+
+  @protected
+  SyncPlanAmbiguousPairDto sse_decode_sync_plan_ambiguous_pair_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_fromComicId = sse_decode_String(deserializer);
+    var var_toComicId = sse_decode_String(deserializer);
+    var var_fromPath = sse_decode_String(deserializer);
+    var var_toPath = sse_decode_String(deserializer);
+    var var_status = sse_decode_String(deserializer);
+    return SyncPlanAmbiguousPairDto(
+      fromComicId: var_fromComicId,
+      toComicId: var_toComicId,
+      fromPath: var_fromPath,
+      toPath: var_toPath,
+      status: var_status,
+    );
+  }
+
+  @protected
+  SyncPlanComicRefDto sse_decode_sync_plan_comic_ref_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_comicId = sse_decode_String(deserializer);
+    var var_path = sse_decode_String(deserializer);
+    return SyncPlanComicRefDto(comicId: var_comicId, path: var_path);
+  }
+
+  @protected
+  SyncPlanMigrationDto sse_decode_sync_plan_migration_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_fromComicId = sse_decode_String(deserializer);
+    var var_toComicId = sse_decode_String(deserializer);
+    var var_fromPath = sse_decode_String(deserializer);
+    var var_toPath = sse_decode_String(deserializer);
+    var var_resourceType = sse_decode_String(deserializer);
+    var var_digest = sse_decode_String(deserializer);
+    return SyncPlanMigrationDto(
+      fromComicId: var_fromComicId,
+      toComicId: var_toComicId,
+      fromPath: var_fromPath,
+      toPath: var_toPath,
+      resourceType: var_resourceType,
+      digest: var_digest,
+    );
   }
 
   @protected
@@ -9995,6 +15805,23 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  TrashedArtworkEntryDto sse_decode_trashed_artwork_entry_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_artworkId = sse_decode_String(deserializer);
+    var var_title = sse_decode_String(deserializer);
+    var var_artworkTrashed = sse_decode_bool(deserializer);
+    var var_trashedPageImageIds = sse_decode_list_String(deserializer);
+    return TrashedArtworkEntryDto(
+      artworkId: var_artworkId,
+      title: var_title,
+      artworkTrashed: var_artworkTrashed,
+      trashedPageImageIds: var_trashedPageImageIds,
+    );
+  }
+
+  @protected
   TrashedComicCountsFrbDto sse_decode_trashed_comic_counts_frb_dto(
     SseDeserializer deserializer,
   ) {
@@ -10041,6 +15868,54 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  TrashedImageSetCountsFrbDto sse_decode_trashed_image_set_counts_frb_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_total = sse_decode_i_64(deserializer);
+    var var_local = sse_decode_i_64(deserializer);
+    var var_remote = sse_decode_i_64(deserializer);
+    return TrashedImageSetCountsFrbDto(
+      total: var_total,
+      local: var_local,
+      remote: var_remote,
+    );
+  }
+
+  @protected
+  TrashedImageSetFrbDto sse_decode_trashed_image_set_frb_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_imageSetId = sse_decode_String(deserializer);
+    var var_libraryId = sse_decode_String(deserializer);
+    var var_relativePath = sse_decode_String(deserializer);
+    var var_name = sse_decode_String(deserializer);
+    var var_imageCount = sse_decode_i_32(deserializer);
+    var var_createdAt = sse_decode_i_64(deserializer);
+    var var_deletedAt = sse_decode_i_64(deserializer);
+    var var_libraryName = sse_decode_String(deserializer);
+    var var_libraryKind = sse_decode_String(deserializer);
+    return TrashedImageSetFrbDto(
+      imageSetId: var_imageSetId,
+      libraryId: var_libraryId,
+      relativePath: var_relativePath,
+      name: var_name,
+      imageCount: var_imageCount,
+      createdAt: var_createdAt,
+      deletedAt: var_deletedAt,
+      libraryName: var_libraryName,
+      libraryKind: var_libraryKind,
+    );
+  }
+
+  @protected
+  int sse_decode_u_32(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return deserializer.buffer.getUint32();
+  }
+
+  @protected
   BigInt sse_decode_u_64(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return deserializer.buffer.getBigUint64();
@@ -10053,8 +15928,63 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  UnclassifiedResourceDto sse_decode_unclassified_resource_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_libraryId = sse_decode_String(deserializer);
+    var var_relativePath = sse_decode_String(deserializer);
+    var var_kind = sse_decode_String(deserializer);
+    var var_observedSize = sse_decode_i_64(deserializer);
+    var var_observedModifiedMs = sse_decode_i_64(deserializer);
+    var var_imageSetId = sse_decode_opt_String(deserializer);
+    var var_createdAt = sse_decode_i_64(deserializer);
+    return UnclassifiedResourceDto(
+      libraryId: var_libraryId,
+      relativePath: var_relativePath,
+      kind: var_kind,
+      observedSize: var_observedSize,
+      observedModifiedMs: var_observedModifiedMs,
+      imageSetId: var_imageSetId,
+      createdAt: var_createdAt,
+    );
+  }
+
+  @protected
+  UnclassifiedResourceSummaryDto sse_decode_unclassified_resource_summary_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_libraryId = sse_decode_String(deserializer);
+    var var_total = sse_decode_i_64(deserializer);
+    var var_rootCount = sse_decode_i_64(deserializer);
+    var var_underSetCount = sse_decode_i_64(deserializer);
+    return UnclassifiedResourceSummaryDto(
+      libraryId: var_libraryId,
+      total: var_total,
+      rootCount: var_rootCount,
+      underSetCount: var_underSetCount,
+    );
+  }
+
+  @protected
   void sse_decode_unit(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
+  }
+
+  @protected
+  UpdateArtworkFacetsDto sse_decode_update_artwork_facets_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_tags = sse_decode_opt_list_String(deserializer);
+    var var_parodies = sse_decode_opt_list_String(deserializer);
+    var var_characters = sse_decode_opt_list_String(deserializer);
+    return UpdateArtworkFacetsDto(
+      tags: var_tags,
+      parodies: var_parodies,
+      characters: var_characters,
+    );
   }
 
   @protected
@@ -10085,6 +16015,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  UpdateImageSetFacetsDto sse_decode_update_image_set_facets_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_authors = sse_decode_opt_list_String(deserializer);
+    return UpdateImageSetFacetsDto(authors: var_authors);
+  }
+
+  @protected
   UpdateSeriesUserMetaDto sse_decode_update_series_user_meta_dto(
     SseDeserializer deserializer,
   ) {
@@ -10105,6 +16044,21 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   BigInt sse_decode_usize(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return deserializer.buffer.getBigUint64();
+  }
+
+  @protected
+  VolumeSpaceDto sse_decode_volume_space_dto(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_volumeKey = sse_decode_String(deserializer);
+    var var_mountPath = sse_decode_String(deserializer);
+    var var_totalBytes = sse_decode_i_64(deserializer);
+    var var_availableBytes = sse_decode_i_64(deserializer);
+    return VolumeSpaceDto(
+      volumeKey: var_volumeKey,
+      mountPath: var_mountPath,
+      totalBytes: var_totalBytes,
+      availableBytes: var_availableBytes,
+    );
   }
 
   @protected
@@ -10201,6 +16155,40 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       self.setupAndSerialize(
         codec: SseCodec(
           decodeSuccessData: sse_decode_i_32,
+          decodeErrorData: sse_decode_AnyhowException,
+        ),
+      ),
+      serializer,
+    );
+  }
+
+  @protected
+  void sse_encode_StreamSink_image_set_cover_event_dto_Sse(
+    RustStreamSink<ImageSetCoverEventDto> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(
+      self.setupAndSerialize(
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_image_set_cover_event_dto,
+          decodeErrorData: sse_decode_AnyhowException,
+        ),
+      ),
+      serializer,
+    );
+  }
+
+  @protected
+  void sse_encode_StreamSink_image_set_image_thumb_event_dto_Sse(
+    RustStreamSink<ImageSetImageThumbEventDto> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(
+      self.setupAndSerialize(
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_image_set_image_thumb_event_dto,
           decodeErrorData: sse_decode_AnyhowException,
         ),
       ),
@@ -10380,6 +16368,30 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_artwork_dto(ArtworkDto self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.artworkId, serializer);
+    sse_encode_String(self.libraryId, serializer);
+    sse_encode_String(self.imageSetId, serializer);
+    sse_encode_String(self.title, serializer);
+    sse_encode_i_64(self.sortOrder, serializer);
+    sse_encode_bool(self.trashed, serializer);
+    sse_encode_list_String(self.pageImageIds, serializer);
+    sse_encode_list_String(self.links, serializer);
+  }
+
+  @protected
+  void sse_encode_artwork_facets_dto(
+    ArtworkFacetsDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_list_String(self.tags, serializer);
+    sse_encode_list_String(self.parodies, serializer);
+    sse_encode_list_String(self.characters, serializer);
+  }
+
+  @protected
   void sse_encode_author_detail_frb_dto(
     AuthorDetailFrbDto self,
     SseSerializer serializer,
@@ -10422,13 +16434,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_author_image_source_frb(self.avatarSource, serializer);
-    sse_encode_opt_String(self.avatarComicId, serializer);
-    sse_encode_opt_box_autoadd_i_64(self.avatarLinkId, serializer);
-    sse_encode_opt_String(self.avatarImageUrl, serializer);
     sse_encode_author_image_source_frb(self.backgroundSource, serializer);
-    sse_encode_opt_String(self.backgroundComicId, serializer);
-    sse_encode_opt_box_autoadd_i_64(self.backgroundLinkId, serializer);
-    sse_encode_opt_String(self.backgroundImageUrl, serializer);
   }
 
   @protected
@@ -10458,8 +16464,17 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_i_64(self.id, serializer);
     sse_encode_author_link_platform_frb(self.platform, serializer);
     sse_encode_String(self.url, serializer);
-    sse_encode_opt_String(self.platformDisplayName, serializer);
     sse_encode_i_64(self.sortKey, serializer);
+  }
+
+  @protected
+  void sse_encode_author_link_input_frb_dto(
+    AuthorLinkInputFrbDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_author_link_platform_frb(self.platform, serializer);
+    sse_encode_String(self.url, serializer);
   }
 
   @protected
@@ -10584,12 +16599,75 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_box_autoadd_image_set_author_group_dto(
+    ImageSetAuthorGroupDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_image_set_author_group_dto(self, serializer);
+  }
+
+  @protected
+  void sse_encode_box_autoadd_image_set_cover_dto(
+    ImageSetCoverDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_image_set_cover_dto(self, serializer);
+  }
+
+  @protected
+  void sse_encode_box_autoadd_image_set_filter_dto(
+    ImageSetFilterDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_image_set_filter_dto(self, serializer);
+  }
+
+  @protected
+  void sse_encode_box_autoadd_image_set_image_dto(
+    ImageSetImageDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_image_set_image_dto(self, serializer);
+  }
+
+  @protected
+  void sse_encode_box_autoadd_image_set_image_thumb_dto(
+    ImageSetImageThumbDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_image_set_image_thumb_dto(self, serializer);
+  }
+
+  @protected
+  void sse_encode_box_autoadd_image_set_sort_option_dto(
+    ImageSetSortOptionDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_image_set_sort_option_dto(self, serializer);
+  }
+
+  @protected
   void sse_encode_box_autoadd_match_tier_dto(
     MatchTierDto self,
     SseSerializer serializer,
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_match_tier_dto(self, serializer);
+  }
+
+  @protected
+  void sse_encode_box_autoadd_media_observation_accessibility_dto(
+    MediaObservationAccessibilityDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_media_observation_accessibility_dto(self, serializer);
   }
 
   @protected
@@ -10719,12 +16797,36 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_box_autoadd_u_32(int self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_u_32(self, serializer);
+  }
+
+  @protected
+  void sse_encode_box_autoadd_update_artwork_facets_dto(
+    UpdateArtworkFacetsDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_update_artwork_facets_dto(self, serializer);
+  }
+
+  @protected
   void sse_encode_box_autoadd_update_comic_user_meta_frb_dto(
     UpdateComicUserMetaFrbDto self,
     SseSerializer serializer,
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_update_comic_user_meta_frb_dto(self, serializer);
+  }
+
+  @protected
+  void sse_encode_box_autoadd_update_image_set_facets_dto(
+    UpdateImageSetFacetsDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_update_image_set_facets_dto(self, serializer);
   }
 
   @protected
@@ -10769,6 +16871,20 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_String(self.path, serializer);
     sse_encode_String(self.title, serializer);
     sse_encode_i_32(self.pageCount, serializer);
+    sse_encode_list_String(self.tagNames, serializer);
+    sse_encode_opt_String(self.searchSnippet, serializer);
+  }
+
+  @protected
+  void sse_encode_comic_collection_frb_dto(
+    ComicCollectionFrbDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.collectionId, serializer);
+    sse_encode_String(self.libraryId, serializer);
+    sse_encode_String(self.name, serializer);
+    sse_encode_list_String(self.memberComicIds, serializer);
   }
 
   @protected
@@ -11029,6 +17145,257 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_image_set_author_group_dto(
+    ImageSetAuthorGroupDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_64(self.authorId, serializer);
+    sse_encode_String(self.name, serializer);
+  }
+
+  @protected
+  void sse_encode_image_set_catalog_item_dto(
+    ImageSetCatalogItemDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_image_set_dto(self.imageSet, serializer);
+    sse_encode_i_64(self.imageCount, serializer);
+    sse_encode_i_64(self.createdAt, serializer);
+    sse_encode_opt_box_autoadd_image_set_author_group_dto(
+      self.groupAuthor,
+      serializer,
+    );
+  }
+
+  @protected
+  void sse_encode_image_set_cover_dto(
+    ImageSetCoverDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_list_prim_u_8_strict(self.thumbnail, serializer);
+    sse_encode_String(self.sourceImageSetImageId, serializer);
+    sse_encode_i_64(self.sourceModifiedMs, serializer);
+    sse_encode_i_64(self.sourceSize, serializer);
+  }
+
+  @protected
+  void sse_encode_image_set_cover_event_dto(
+    ImageSetCoverEventDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    switch (self) {
+      case ImageSetCoverEventDto_Ready(
+        imageSetId: final imageSetId,
+        thumbnail: final thumbnail,
+      ):
+        sse_encode_i_32(0, serializer);
+        sse_encode_String(imageSetId, serializer);
+        sse_encode_opt_list_prim_u_8_strict(thumbnail, serializer);
+      case ImageSetCoverEventDto_Progress(
+        done: final done,
+        total: final total,
+        failed: final failed,
+      ):
+        sse_encode_i_32(1, serializer);
+        sse_encode_i_32(done, serializer);
+        sse_encode_i_32(total, serializer);
+        sse_encode_i_32(failed, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_image_set_dto(ImageSetDto self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.imageSetId, serializer);
+    sse_encode_String(self.libraryId, serializer);
+    sse_encode_String(self.relativePath, serializer);
+    sse_encode_String(self.name, serializer);
+    sse_encode_bool(self.isRoot, serializer);
+    sse_encode_bool(self.nameLocked, serializer);
+  }
+
+  @protected
+  void sse_encode_image_set_facet_filter_dto(
+    ImageSetFacetFilterDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_list_String(self.any, serializer);
+    sse_encode_bool(self.unassigned, serializer);
+  }
+
+  @protected
+  void sse_encode_image_set_facets_dto(
+    ImageSetFacetsDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_list_String(self.authors, serializer);
+    sse_encode_list_String(self.tags, serializer);
+    sse_encode_list_String(self.parodies, serializer);
+    sse_encode_list_String(self.characters, serializer);
+  }
+
+  @protected
+  void sse_encode_image_set_filter_dto(
+    ImageSetFilterDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.libraryId, serializer);
+    sse_encode_image_set_facet_filter_dto(self.authors, serializer);
+    sse_encode_image_set_facet_filter_dto(self.tags, serializer);
+    sse_encode_image_set_facet_filter_dto(self.parodies, serializer);
+    sse_encode_image_set_facet_filter_dto(self.characters, serializer);
+    sse_encode_bool(self.requireImages, serializer);
+  }
+
+  @protected
+  void sse_encode_image_set_grouping_dto(
+    ImageSetGroupingDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.index, serializer);
+  }
+
+  @protected
+  void sse_encode_image_set_image_dto(
+    ImageSetImageDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.imageSetImageId, serializer);
+    sse_encode_String(self.imageSetId, serializer);
+    sse_encode_String(self.libraryId, serializer);
+    sse_encode_String(self.carrierRelativePath, serializer);
+    sse_encode_String(self.memberPath, serializer);
+    sse_encode_String(self.carrierKind, serializer);
+    sse_encode_String(self.name, serializer);
+    sse_encode_opt_box_autoadd_u_32(self.width, serializer);
+    sse_encode_opt_box_autoadd_u_32(self.height, serializer);
+  }
+
+  @protected
+  void sse_encode_image_set_image_thumb_dto(
+    ImageSetImageThumbDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.imageSetImageId, serializer);
+    sse_encode_list_prim_u_8_strict(self.thumbnail, serializer);
+    sse_encode_i_64(self.sourceModifiedMs, serializer);
+    sse_encode_i_64(self.sourceSize, serializer);
+  }
+
+  @protected
+  void sse_encode_image_set_image_thumb_event_dto(
+    ImageSetImageThumbEventDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    switch (self) {
+      case ImageSetImageThumbEventDto_Ready(
+        imageSetImageId: final imageSetImageId,
+        thumbnail: final thumbnail,
+      ):
+        sse_encode_i_32(0, serializer);
+        sse_encode_String(imageSetImageId, serializer);
+        sse_encode_opt_list_prim_u_8_strict(thumbnail, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_image_set_ingest_report_dto(
+    ImageSetIngestReportDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.sessionId, serializer);
+    sse_encode_list_image_set_ingest_report_line_dto(self.lines, serializer);
+  }
+
+  @protected
+  void sse_encode_image_set_ingest_report_line_dto(
+    ImageSetIngestReportLineDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.name, serializer);
+    sse_encode_String(self.outcome, serializer);
+    sse_encode_opt_String(self.imageSetImageId, serializer);
+  }
+
+  @protected
+  void sse_encode_image_set_ingest_session_dto(
+    ImageSetIngestSessionDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.sessionId, serializer);
+    sse_encode_String(self.libraryId, serializer);
+    sse_encode_String(self.sourceRelativePath, serializer);
+    sse_encode_String(self.targetImageSetId, serializer);
+    sse_encode_String(self.state, serializer);
+    sse_encode_bool(self.sourceRetired, serializer);
+  }
+
+  @protected
+  void sse_encode_image_set_library_gates_dto(
+    ImageSetLibraryGatesDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_bool(self.resourceMutation, serializer);
+  }
+
+  @protected
+  void sse_encode_image_set_purge_result_frb_dto(
+    ImageSetPurgeResultFrbDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.succeeded, serializer);
+    sse_encode_i_32(self.failed, serializer);
+    sse_encode_list_String(self.errorSamples, serializer);
+  }
+
+  @protected
+  void sse_encode_image_set_reader_session_dto(
+    ImageSetReaderSessionDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.libraryId, serializer);
+    sse_encode_String(self.imageSetId, serializer);
+    sse_encode_list_image_set_image_dto(self.pages, serializer);
+    sse_encode_i_32(self.startIndex, serializer);
+  }
+
+  @protected
+  void sse_encode_image_set_sort_field_dto(
+    ImageSetSortFieldDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.index, serializer);
+  }
+
+  @protected
+  void sse_encode_image_set_sort_option_dto(
+    ImageSetSortOptionDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_image_set_sort_field_dto(self.field, serializer);
+    sse_encode_bool(self.descending, serializer);
+  }
+
+  @protected
   void sse_encode_import_comic_metadata_result_dto(
     ImportComicMetadataResultDto self,
     SseSerializer serializer,
@@ -11038,6 +17405,22 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_i_32(self.skippedNotFound, serializer);
     sse_encode_i_32(self.skippedAmbiguous, serializer);
     sse_encode_list_String(self.errors, serializer);
+  }
+
+  @protected
+  void sse_encode_inventory_row_dto(
+    InventoryRowDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.locationKey, serializer);
+    sse_encode_String(self.libraryId, serializer);
+    sse_encode_String(self.resourceKind, serializer);
+    sse_encode_String(self.resourceType, serializer);
+    sse_encode_list_String(self.catalogEntryIds, serializer);
+    sse_encode_opt_box_autoadd_i_64(self.knownSize, serializer);
+    sse_encode_i_64(self.fileCount, serializer);
+    sse_encode_i_64(self.imagePageCount, serializer);
   }
 
   @protected
@@ -11054,6 +17437,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_String(self.libraryId, serializer);
     sse_encode_String(self.kind, serializer);
+    sse_encode_String(self.catalogKind, serializer);
     sse_encode_String(self.rootPath, serializer);
     sse_encode_String(self.name, serializer);
     sse_encode_list_resource_format_category_dto(
@@ -11078,7 +17462,24 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_String(self.libraryId, serializer);
     sse_encode_i_32(self.comicCount, serializer);
     sse_encode_i_32(self.seriesCount, serializer);
+    sse_encode_i_32(self.unclassifiedCount, serializer);
     sse_encode_opt_box_autoadd_i_64(self.lastSuccessfulSyncAtMs, serializer);
+  }
+
+  @protected
+  void sse_encode_library_probe_result_dto(
+    LibraryProbeResultDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.libraryId, serializer);
+    sse_encode_i_32(self.addedCount, serializer);
+    sse_encode_i_32(self.changedCount, serializer);
+    sse_encode_i_32(self.removedCount, serializer);
+    sse_encode_bool(self.unreachable, serializer);
+    sse_encode_opt_String(self.errorMessage, serializer);
+    sse_encode_i_64(self.probedAtMs, serializer);
+    sse_encode_bool(self.baselineMissing, serializer);
   }
 
   @protected
@@ -11090,6 +17491,29 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_String(self.libraryId, serializer);
     sse_encode_bool(self.pinned, serializer);
     sse_encode_i_32(self.sidebarOrder, serializer);
+  }
+
+  @protected
+  void sse_encode_library_sync_candidate_plan_dto(
+    LibrarySyncCandidatePlanDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.libraryId, serializer);
+    sse_encode_list_sync_plan_comic_ref_dto(self.adds, serializer);
+    sse_encode_list_sync_plan_comic_ref_dto(self.removes, serializer);
+    sse_encode_list_sync_plan_migration_dto(
+      self.eligibleMigrations,
+      serializer,
+    );
+    sse_encode_list_sync_plan_ambiguous_dto(
+      self.ambiguousMigrations,
+      serializer,
+    );
+    sse_encode_list_sync_plan_migration_dto(
+      self.confirmedMigrations,
+      serializer,
+    );
   }
 
   @protected
@@ -11131,6 +17555,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_list_artwork_dto(
+    List<ArtworkDto> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_artwork_dto(item, serializer);
+    }
+  }
+
+  @protected
   void sse_encode_list_author_facet_count_frb_dto(
     List<AuthorFacetCountFrbDto> self,
     SseSerializer serializer,
@@ -11167,6 +17603,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_list_author_link_input_frb_dto(
+    List<AuthorLinkInputFrbDto> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_author_link_input_frb_dto(item, serializer);
+    }
+  }
+
+  @protected
   void sse_encode_list_author_top_comic_frb_dto(
     List<AuthorTopComicFrbDto> self,
     SseSerializer serializer,
@@ -11199,6 +17647,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_i_32(self.length, serializer);
     for (final item in self) {
       sse_encode_comic_browse_item_dto(item, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_list_comic_collection_frb_dto(
+    List<ComicCollectionFrbDto> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_comic_collection_frb_dto(item, serializer);
     }
   }
 
@@ -11251,6 +17711,78 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_list_image_set_catalog_item_dto(
+    List<ImageSetCatalogItemDto> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_image_set_catalog_item_dto(item, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_list_image_set_dto(
+    List<ImageSetDto> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_image_set_dto(item, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_list_image_set_image_dto(
+    List<ImageSetImageDto> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_image_set_image_dto(item, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_list_image_set_ingest_report_line_dto(
+    List<ImageSetIngestReportLineDto> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_image_set_ingest_report_line_dto(item, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_list_image_set_ingest_session_dto(
+    List<ImageSetIngestSessionDto> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_image_set_ingest_session_dto(item, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_list_inventory_row_dto(
+    List<InventoryRowDto> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_inventory_row_dto(item, serializer);
+    }
+  }
+
+  @protected
   void sse_encode_list_library_dto(
     List<LibraryDto> self,
     SseSerializer serializer,
@@ -11287,6 +17819,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_list_media_observation_dto(
+    List<MediaObservationDto> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_media_observation_dto(item, serializer);
+    }
+  }
+
+  @protected
   void sse_encode_list_named_facet_form_entry_frb_dto(
     List<NamedFacetFormEntryFrbDto> self,
     SseSerializer serializer,
@@ -11295,6 +17839,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_i_32(self.length, serializer);
     for (final item in self) {
       sse_encode_named_facet_form_entry_frb_dto(item, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_list_needs_metadata_row_dto(
+    List<NeedsMetadataRowDto> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_needs_metadata_row_dto(item, serializer);
     }
   }
 
@@ -11330,6 +17886,16 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_i_32(self.length, serializer);
     serializer.buffer.putInt32List(self);
+  }
+
+  @protected
+  void sse_encode_list_prim_i_64_strict(
+    Int64List self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    serializer.buffer.putInt64List(self);
   }
 
   @protected
@@ -11379,6 +17945,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_list_reconciliation_finding_dto(
+    List<ReconciliationFindingDto> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_reconciliation_finding_dto(item, serializer);
+    }
+  }
+
+  @protected
   void sse_encode_list_remote_library_credential_dto(
     List<RemoteLibraryCredentialDto> self,
     SseSerializer serializer,
@@ -11399,6 +17977,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_i_32(self.length, serializer);
     for (final item in self) {
       sse_encode_resource_format_category_dto(item, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_list_search_relax_suggestion_dto(
+    List<SearchRelaxSuggestionDto> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_search_relax_suggestion_dto(item, serializer);
     }
   }
 
@@ -11463,6 +18053,66 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_list_sync_plan_ambiguous_dto(
+    List<SyncPlanAmbiguousDto> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_sync_plan_ambiguous_dto(item, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_list_sync_plan_ambiguous_pair_dto(
+    List<SyncPlanAmbiguousPairDto> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_sync_plan_ambiguous_pair_dto(item, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_list_sync_plan_comic_ref_dto(
+    List<SyncPlanComicRefDto> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_sync_plan_comic_ref_dto(item, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_list_sync_plan_migration_dto(
+    List<SyncPlanMigrationDto> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_sync_plan_migration_dto(item, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_list_trashed_artwork_entry_dto(
+    List<TrashedArtworkEntryDto> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_trashed_artwork_entry_dto(item, serializer);
+    }
+  }
+
+  @protected
   void sse_encode_list_trashed_comic_frb_dto(
     List<TrashedComicFrbDto> self,
     SseSerializer serializer,
@@ -11471,6 +18121,30 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_i_32(self.length, serializer);
     for (final item in self) {
       sse_encode_trashed_comic_frb_dto(item, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_list_trashed_image_set_frb_dto(
+    List<TrashedImageSetFrbDto> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_trashed_image_set_frb_dto(item, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_list_unclassified_resource_dto(
+    List<UnclassifiedResourceDto> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_unclassified_resource_dto(item, serializer);
     }
   }
 
@@ -11490,6 +18164,48 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   void sse_encode_match_tier_dto(MatchTierDto self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_i_32(self.index, serializer);
+  }
+
+  @protected
+  void sse_encode_media_check_summary_dto(
+    MediaCheckSummaryDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.libraryId, serializer);
+    sse_encode_i_64(self.checkedCount, serializer);
+    sse_encode_i_64(self.lastCheckedAt, serializer);
+  }
+
+  @protected
+  void sse_encode_media_observation_accessibility_dto(
+    MediaObservationAccessibilityDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.index, serializer);
+  }
+
+  @protected
+  void sse_encode_media_observation_dto(
+    MediaObservationDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.resourceKey, serializer);
+    sse_encode_String(self.libraryId, serializer);
+    sse_encode_String(self.resourceKind, serializer);
+    sse_encode_opt_String(self.comicId, serializer);
+    sse_encode_opt_String(self.imageSetId, serializer);
+    sse_encode_media_observation_accessibility_dto(
+      self.accessibility,
+      serializer,
+    );
+    sse_encode_opt_box_autoadd_i_64(self.observedModifiedMs, serializer);
+    sse_encode_opt_box_autoadd_i_64(self.observedSize, serializer);
+    sse_encode_opt_box_autoadd_i_64(self.catalogModifiedMs, serializer);
+    sse_encode_opt_box_autoadd_i_64(self.catalogSize, serializer);
+    sse_encode_i_64(self.lastCheckedAt, serializer);
   }
 
   @protected
@@ -11562,6 +18278,17 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_i_64(self.totalCount, serializer);
     sse_encode_i_32(self.page, serializer);
     sse_encode_i_32(self.pageSize, serializer);
+  }
+
+  @protected
+  void sse_encode_needs_metadata_row_dto(
+    NeedsMetadataRowDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.comicId, serializer);
+    sse_encode_String(self.libraryId, serializer);
+    sse_encode_String(self.title, serializer);
   }
 
   @protected
@@ -11658,6 +18385,45 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_opt_box_autoadd_image_set_author_group_dto(
+    ImageSetAuthorGroupDto? self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_image_set_author_group_dto(self, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_opt_box_autoadd_image_set_cover_dto(
+    ImageSetCoverDto? self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_image_set_cover_dto(self, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_opt_box_autoadd_image_set_image_thumb_dto(
+    ImageSetImageThumbDto? self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_image_set_image_thumb_dto(self, serializer);
+    }
+  }
+
+  @protected
   void sse_encode_opt_box_autoadd_match_tier_dto(
     MatchTierDto? self,
     SseSerializer serializer,
@@ -11667,6 +18433,22 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_bool(self != null, serializer);
     if (self != null) {
       sse_encode_box_autoadd_match_tier_dto(self, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_opt_box_autoadd_media_observation_accessibility_dto(
+    MediaObservationAccessibilityDto? self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_media_observation_accessibility_dto(
+        self,
+        serializer,
+      );
     }
   }
 
@@ -11788,6 +18570,16 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_opt_box_autoadd_u_32(int? self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_u_32(self, serializer);
+    }
+  }
+
+  @protected
   void sse_encode_opt_list_String(
     List<String>? self,
     SseSerializer serializer,
@@ -11833,6 +18625,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_i_64(self.totalCount, serializer);
     sse_encode_i_32(self.page, serializer);
     sse_encode_i_32(self.pageSize, serializer);
+    sse_encode_list_search_relax_suggestion_dto(self.suggestions, serializer);
   }
 
   @protected
@@ -11842,6 +18635,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_list_comic_dto(self.items, serializer);
+    sse_encode_i_64(self.totalCount, serializer);
+    sse_encode_i_32(self.page, serializer);
+    sse_encode_i_32(self.pageSize, serializer);
+  }
+
+  @protected
+  void sse_encode_paged_image_set_catalog_dto(
+    PagedImageSetCatalogDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_list_image_set_catalog_item_dto(self.items, serializer);
     sse_encode_i_64(self.totalCount, serializer);
     sse_encode_i_32(self.page, serializer);
     sse_encode_i_32(self.pageSize, serializer);
@@ -11869,6 +18674,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_i_64(self.totalCount, serializer);
     sse_encode_i_32(self.page, serializer);
     sse_encode_i_32(self.pageSize, serializer);
+    sse_encode_list_search_relax_suggestion_dto(self.suggestions, serializer);
   }
 
   @protected
@@ -11902,6 +18708,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_list_trashed_comic_frb_dto(self.items, serializer);
+    sse_encode_i_64(self.totalCount, serializer);
+    sse_encode_i_32(self.page, serializer);
+    sse_encode_i_32(self.pageSize, serializer);
+  }
+
+  @protected
+  void sse_encode_paged_trashed_image_set_result_frb_dto(
+    PagedTrashedImageSetResultFrbDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_list_trashed_image_set_frb_dto(self.items, serializer);
     sse_encode_i_64(self.totalCount, serializer);
     sse_encode_i_32(self.page, serializer);
     sse_encode_i_32(self.pageSize, serializer);
@@ -11995,6 +18813,49 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_i_64(self.lastReadTimeMs, serializer);
     sse_encode_opt_box_autoadd_i_32(self.pageIndex, serializer);
     sse_encode_opt_box_autoadd_i_32(self.pageCount, serializer);
+  }
+
+  @protected
+  void sse_encode_reading_history_time_section_counts_dto(
+    ReadingHistoryTimeSectionCountsDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_64(self.today, serializer);
+    sse_encode_i_64(self.yesterday, serializer);
+    sse_encode_i_64(self.thisWeek, serializer);
+    sse_encode_i_64(self.thisMonth, serializer);
+    sse_encode_i_64(self.earlier, serializer);
+  }
+
+  @protected
+  void sse_encode_reconciliation_finding_dto(
+    ReconciliationFindingDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_reconciliation_finding_kind_dto(self.kind, serializer);
+    sse_encode_String(self.libraryId, serializer);
+    sse_encode_String(self.resourceKey, serializer);
+    sse_encode_String(self.resourceKind, serializer);
+    sse_encode_String(self.catalogEntryId, serializer);
+    sse_encode_opt_box_autoadd_media_observation_accessibility_dto(
+      self.accessibility,
+      serializer,
+    );
+    sse_encode_opt_box_autoadd_i_64(self.catalogSize, serializer);
+    sse_encode_opt_box_autoadd_i_64(self.observedSize, serializer);
+    sse_encode_opt_box_autoadd_i_64(self.catalogModifiedMs, serializer);
+    sse_encode_opt_box_autoadd_i_64(self.observedModifiedMs, serializer);
+  }
+
+  @protected
+  void sse_encode_reconciliation_finding_kind_dto(
+    ReconciliationFindingKindDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.index, serializer);
   }
 
   @protected
@@ -12106,6 +18967,17 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_search_relax_suggestion_dto(
+    SearchRelaxSuggestionDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.kind, serializer);
+    sse_encode_String(self.label, serializer);
+    sse_encode_opt_String(self.replacementQuery, serializer);
+  }
+
+  @protected
   void sse_encode_series_browse_item_dto(
     SeriesBrowseItemDto self,
     SseSerializer serializer,
@@ -12114,6 +18986,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_String(self.seriesId, serializer);
     sse_encode_String(self.name, serializer);
     sse_encode_i_32(self.volumeCount, serializer);
+    sse_encode_opt_String(self.searchSnippet, serializer);
   }
 
   @protected
@@ -12299,6 +19172,21 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_storage_accounting_summary_dto(
+    StorageAccountingSummaryDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_opt_String(self.scopeLibraryId, serializer);
+    sse_encode_i_64(self.catalogEntryCount, serializer);
+    sse_encode_i_64(self.resourceCount, serializer);
+    sse_encode_i_64(self.fileCount, serializer);
+    sse_encode_i_64(self.imagePageCount, serializer);
+    sse_encode_i_64(self.resourceTotalSizeKnown, serializer);
+    sse_encode_i_64(self.resourceTotalSizeUnknownCount, serializer);
+  }
+
+  @protected
   void sse_encode_sync_library_phase_dto(
     SyncLibraryPhaseDto self,
     SseSerializer serializer,
@@ -12335,6 +19223,54 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_i_32(self.index, serializer);
+  }
+
+  @protected
+  void sse_encode_sync_plan_ambiguous_dto(
+    SyncPlanAmbiguousDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.resourceType, serializer);
+    sse_encode_String(self.digest, serializer);
+    sse_encode_list_sync_plan_ambiguous_pair_dto(self.pairs, serializer);
+  }
+
+  @protected
+  void sse_encode_sync_plan_ambiguous_pair_dto(
+    SyncPlanAmbiguousPairDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.fromComicId, serializer);
+    sse_encode_String(self.toComicId, serializer);
+    sse_encode_String(self.fromPath, serializer);
+    sse_encode_String(self.toPath, serializer);
+    sse_encode_String(self.status, serializer);
+  }
+
+  @protected
+  void sse_encode_sync_plan_comic_ref_dto(
+    SyncPlanComicRefDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.comicId, serializer);
+    sse_encode_String(self.path, serializer);
+  }
+
+  @protected
+  void sse_encode_sync_plan_migration_dto(
+    SyncPlanMigrationDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.fromComicId, serializer);
+    sse_encode_String(self.toComicId, serializer);
+    sse_encode_String(self.fromPath, serializer);
+    sse_encode_String(self.toPath, serializer);
+    sse_encode_String(self.resourceType, serializer);
+    sse_encode_String(self.digest, serializer);
   }
 
   @protected
@@ -12393,6 +19329,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_trashed_artwork_entry_dto(
+    TrashedArtworkEntryDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.artworkId, serializer);
+    sse_encode_String(self.title, serializer);
+    sse_encode_bool(self.artworkTrashed, serializer);
+    sse_encode_list_String(self.trashedPageImageIds, serializer);
+  }
+
+  @protected
   void sse_encode_trashed_comic_counts_frb_dto(
     TrashedComicCountsFrbDto self,
     SseSerializer serializer,
@@ -12423,6 +19371,40 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_trashed_image_set_counts_frb_dto(
+    TrashedImageSetCountsFrbDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_64(self.total, serializer);
+    sse_encode_i_64(self.local, serializer);
+    sse_encode_i_64(self.remote, serializer);
+  }
+
+  @protected
+  void sse_encode_trashed_image_set_frb_dto(
+    TrashedImageSetFrbDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.imageSetId, serializer);
+    sse_encode_String(self.libraryId, serializer);
+    sse_encode_String(self.relativePath, serializer);
+    sse_encode_String(self.name, serializer);
+    sse_encode_i_32(self.imageCount, serializer);
+    sse_encode_i_64(self.createdAt, serializer);
+    sse_encode_i_64(self.deletedAt, serializer);
+    sse_encode_String(self.libraryName, serializer);
+    sse_encode_String(self.libraryKind, serializer);
+  }
+
+  @protected
+  void sse_encode_u_32(int self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    serializer.buffer.putUint32(self);
+  }
+
+  @protected
   void sse_encode_u_64(BigInt self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     serializer.buffer.putBigUint64(self);
@@ -12435,8 +19417,46 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_unclassified_resource_dto(
+    UnclassifiedResourceDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.libraryId, serializer);
+    sse_encode_String(self.relativePath, serializer);
+    sse_encode_String(self.kind, serializer);
+    sse_encode_i_64(self.observedSize, serializer);
+    sse_encode_i_64(self.observedModifiedMs, serializer);
+    sse_encode_opt_String(self.imageSetId, serializer);
+    sse_encode_i_64(self.createdAt, serializer);
+  }
+
+  @protected
+  void sse_encode_unclassified_resource_summary_dto(
+    UnclassifiedResourceSummaryDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.libraryId, serializer);
+    sse_encode_i_64(self.total, serializer);
+    sse_encode_i_64(self.rootCount, serializer);
+    sse_encode_i_64(self.underSetCount, serializer);
+  }
+
+  @protected
   void sse_encode_unit(void self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
+  }
+
+  @protected
+  void sse_encode_update_artwork_facets_dto(
+    UpdateArtworkFacetsDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_opt_list_String(self.tags, serializer);
+    sse_encode_opt_list_String(self.parodies, serializer);
+    sse_encode_opt_list_String(self.characters, serializer);
   }
 
   @protected
@@ -12457,6 +19477,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_update_image_set_facets_dto(
+    UpdateImageSetFacetsDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_opt_list_String(self.authors, serializer);
+  }
+
+  @protected
   void sse_encode_update_series_user_meta_dto(
     UpdateSeriesUserMetaDto self,
     SseSerializer serializer,
@@ -12472,6 +19501,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   void sse_encode_usize(BigInt self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     serializer.buffer.putBigUint64(self);
+  }
+
+  @protected
+  void sse_encode_volume_space_dto(
+    VolumeSpaceDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.volumeKey, serializer);
+    sse_encode_String(self.mountPath, serializer);
+    sse_encode_i_64(self.totalBytes, serializer);
+    sse_encode_i_64(self.availableBytes, serializer);
   }
 
   @protected
@@ -12507,3 +19548,6 @@ class SyncHandleDtoImpl extends RustOpaque implements SyncHandleDto {
         RustLib.instance.api.rust_arc_decrement_strong_count_SyncHandleDtoPtr,
   );
 }
+
+// Infer the platform-specific wire type from the runtime decoder signature.
+T _frbCheckedWireValue<T>(Object? raw) => raw as T;

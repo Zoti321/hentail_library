@@ -128,3 +128,19 @@ setAutoPlayIntervalSeconds(int seconds)
 - **ADR-0039**：命令走 Port、事实走领域事件不变。本文档说明的是：**当 Port 只为打破 import 环而存在，且方法全是字段 setter 时，应改为 ACL + record**，而不是继续增加 Port。
 - **ADR-0040**：跨模块只读投影继续用匿名 record；`ReadingPreferencesRecord` 是同一模式的写读两用版本。
 - **ADR-0045**：§5 的 5 条 R13 豁免前提（双向依赖）被本文档消除，豁免随之作废；Port / 读模型仍按可达性归生产者。
+
+## 实现修订（缩放通用化与翻页方向）
+
+`ReadingPreferencesRecord` 字段调整：
+
+- 移除 `webtoonMarginPercent`（条漫左右边距及全部相关 UI / 视口逻辑一并删除；迁移丢弃 JSON 键）。
+- `webtoonZoomModeId` → `zoomModeId`（JSON `webtoonZoomMode` → `zoomMode`；旧键迁移拷贝）；值域扩为翻页/条漫共用的五档：`fitScreen` / `fitWidth` / `fitHeight` / `smartFill` / `originalSize`，默认 `fitScreen`。
+- 新增 `pageReadingDirectionId`（`ltr` / `rtl`，默认 `ltr`），仅翻页族消费。
+
+Controller 对应改为 `setZoomModeId` / `setPageReadingDirectionId`；不再提供 `setWebtoonMarginPercent`。
+
+## 实现修订（条漫留白与页间空隙）
+
+- 新增 `webtoonSideMarginPercent`（默认 `0`，clamp `[0, 25]`；旧键 `webtoonMarginPercent` 迁移时 clamp 后拷贝）。
+- 新增 `webtoonPageGapEnabled`（默认 `false`）。
+- Controller：`setWebtoonSideMarginPercent` / `setWebtoonPageGapEnabled`。

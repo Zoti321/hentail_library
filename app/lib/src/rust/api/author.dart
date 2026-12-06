@@ -12,7 +12,7 @@ import 'init.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`
 
 Future<List<AuthorIdentityFrbDto>> listAllAuthorsFrb() =>
     RustLib.instance.api.crateApiAuthorListAllAuthorsFrb();
@@ -61,24 +61,20 @@ Future<AuthorLinkFrbDto> addAuthorLinkFrb({
   required PlatformInt64 authorId,
   required AuthorLinkPlatformFrb platform,
   required String url,
-  String? platformDisplayName,
 }) => RustLib.instance.api.crateApiAuthorAddAuthorLinkFrb(
   authorId: authorId,
   platform: platform,
   url: url,
-  platformDisplayName: platformDisplayName,
 );
 
 Future<void> updateAuthorLinkFrb({
   required PlatformInt64 linkId,
   required AuthorLinkPlatformFrb platform,
   required String url,
-  String? platformDisplayName,
 }) => RustLib.instance.api.crateApiAuthorUpdateAuthorLinkFrb(
   linkId: linkId,
   platform: platform,
   url: url,
-  platformDisplayName: platformDisplayName,
 );
 
 Future<void> deleteAuthorLinkFrb({
@@ -89,22 +85,57 @@ Future<void> deleteAuthorLinkFrb({
   linkId: linkId,
 );
 
+/// Rename + link delete/add in one Rust transaction (single notify).
+Future<void> applyAuthorDetailEditFrb({
+  required PlatformInt64 authorId,
+  String? newName,
+  required Int64List deleteLinkIds,
+  required List<AuthorLinkInputFrbDto> newLinks,
+}) => RustLib.instance.api.crateApiAuthorApplyAuthorDetailEditFrb(
+  authorId: authorId,
+  newName: newName,
+  deleteLinkIds: deleteLinkIds,
+  newLinks: newLinks,
+);
+
 Future<AuthorImageRefFrbDto> resolveAuthorImageFrb({
   required PlatformInt64 authorId,
-  required bool showR18,
 }) => RustLib.instance.api.crateApiAuthorResolveAuthorImageFrb(
   authorId: authorId,
-  showR18: showR18,
+);
+
+Future<void> setAuthorImageFrb({
+  required PlatformInt64 authorId,
+  required AuthorImageSlotFrb slot,
+  required List<int> bytes,
+}) => RustLib.instance.api.crateApiAuthorSetAuthorImageFrb(
+  authorId: authorId,
+  slot: slot,
+  bytes: bytes,
+);
+
+Future<void> clearAuthorImageFrb({
+  required PlatformInt64 authorId,
+  required AuthorImageSlotFrb slot,
+}) => RustLib.instance.api.crateApiAuthorClearAuthorImageFrb(
+  authorId: authorId,
+  slot: slot,
 );
 
 Future<Uint8List?> loadAuthorImageFrb({
   required PlatformInt64 authorId,
   required AuthorImageSlotFrb slot,
-  required bool showR18,
 }) => RustLib.instance.api.crateApiAuthorLoadAuthorImageFrb(
   authorId: authorId,
   slot: slot,
-  showR18: showR18,
+);
+
+Future<Uint8List?> loadAuthorImageThumbnailFrb({
+  required PlatformInt64 authorId,
+  required AuthorImageSlotFrb slot,
+}) => RustLib.instance.api.crateApiAuthorLoadAuthorImageThumbnailFrb(
+  authorId: authorId,
+  slot: slot,
 );
 
 class AuthorDetailFrbDto {
@@ -197,35 +228,15 @@ class AuthorIdentityFrbDto {
 
 class AuthorImageRefFrbDto {
   final AuthorImageSourceFrb avatarSource;
-  final String? avatarComicId;
-  final PlatformInt64? avatarLinkId;
-  final String? avatarImageUrl;
   final AuthorImageSourceFrb backgroundSource;
-  final String? backgroundComicId;
-  final PlatformInt64? backgroundLinkId;
-  final String? backgroundImageUrl;
 
   const AuthorImageRefFrbDto({
     required this.avatarSource,
-    this.avatarComicId,
-    this.avatarLinkId,
-    this.avatarImageUrl,
     required this.backgroundSource,
-    this.backgroundComicId,
-    this.backgroundLinkId,
-    this.backgroundImageUrl,
   });
 
   @override
-  int get hashCode =>
-      avatarSource.hashCode ^
-      avatarComicId.hashCode ^
-      avatarLinkId.hashCode ^
-      avatarImageUrl.hashCode ^
-      backgroundSource.hashCode ^
-      backgroundComicId.hashCode ^
-      backgroundLinkId.hashCode ^
-      backgroundImageUrl.hashCode;
+  int get hashCode => avatarSource.hashCode ^ backgroundSource.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -233,41 +244,29 @@ class AuthorImageRefFrbDto {
       other is AuthorImageRefFrbDto &&
           runtimeType == other.runtimeType &&
           avatarSource == other.avatarSource &&
-          avatarComicId == other.avatarComicId &&
-          avatarLinkId == other.avatarLinkId &&
-          avatarImageUrl == other.avatarImageUrl &&
-          backgroundSource == other.backgroundSource &&
-          backgroundComicId == other.backgroundComicId &&
-          backgroundLinkId == other.backgroundLinkId &&
-          backgroundImageUrl == other.backgroundImageUrl;
+          backgroundSource == other.backgroundSource;
 }
 
 enum AuthorImageSlotFrb { avatar, background }
 
-enum AuthorImageSourceFrb { platformCached, comicCover, none }
+enum AuthorImageSourceFrb { userUploaded, none }
 
 class AuthorLinkFrbDto {
   final PlatformInt64 id;
   final AuthorLinkPlatformFrb platform;
   final String url;
-  final String? platformDisplayName;
   final PlatformInt64 sortKey;
 
   const AuthorLinkFrbDto({
     required this.id,
     required this.platform,
     required this.url,
-    this.platformDisplayName,
     required this.sortKey,
   });
 
   @override
   int get hashCode =>
-      id.hashCode ^
-      platform.hashCode ^
-      url.hashCode ^
-      platformDisplayName.hashCode ^
-      sortKey.hashCode;
+      id.hashCode ^ platform.hashCode ^ url.hashCode ^ sortKey.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -277,8 +276,25 @@ class AuthorLinkFrbDto {
           id == other.id &&
           platform == other.platform &&
           url == other.url &&
-          platformDisplayName == other.platformDisplayName &&
           sortKey == other.sortKey;
+}
+
+class AuthorLinkInputFrbDto {
+  final AuthorLinkPlatformFrb platform;
+  final String url;
+
+  const AuthorLinkInputFrbDto({required this.platform, required this.url});
+
+  @override
+  int get hashCode => platform.hashCode ^ url.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is AuthorLinkInputFrbDto &&
+          runtimeType == other.runtimeType &&
+          platform == other.platform &&
+          url == other.url;
 }
 
 enum AuthorLinkPlatformFrb { pixiv, x, patreon, fanbox, discord, other }

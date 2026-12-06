@@ -1,3 +1,4 @@
+import 'package:hentai_library/features/comic/domain/value_objects/browse_search_suggestion.dart';
 import 'package:hentai_library/features/comic/domain/value_objects/content_rating.dart';
 import 'package:hentai_library/features/comic/infrastructure/comic_entity_mapper.dart';
 import 'package:hentai_library/infrastructure/frb/frb_call_guard.dart';
@@ -52,7 +53,20 @@ class ComicRepositoryImpl
 
   @override
   Future<
-    PagedResult<({String comicId, String title, int pageCount, String path})>
+    ({
+      PagedResult<
+        ({
+          String comicId,
+          String title,
+          int pageCount,
+          String path,
+          List<String> tagNames,
+          String? searchSnippet,
+        })
+      >
+      page,
+      List<BrowseSearchSuggestion> suggestions,
+    })
   >
   fetchComicsBrowsePage({
     required PageRequest request,
@@ -69,21 +83,51 @@ class ComicRepositoryImpl
       ),
       fallbackMessage: '读取漫画浏览分页失败',
     );
-    return PagedResult<
-      ({String comicId, String title, int pageCount, String path})
-    >(
-      items: <({String comicId, String title, int pageCount, String path})>[
-        for (final rust.ComicBrowseItemDto item in page.items)
-          (
-            comicId: item.comicId,
-            title: item.title,
-            pageCount: item.pageCount,
-            path: item.path,
+    return (
+      page:
+          PagedResult<
+            ({
+              String comicId,
+              String title,
+              int pageCount,
+              String path,
+              List<String> tagNames,
+              String? searchSnippet,
+            })
+          >(
+            items:
+                <
+                  ({
+                    String comicId,
+                    String title,
+                    int pageCount,
+                    String path,
+                    List<String> tagNames,
+                    String? searchSnippet,
+                  })
+                >[
+                  for (final rust.ComicBrowseItemDto item in page.items)
+                    (
+                      comicId: item.comicId,
+                      title: item.title,
+                      pageCount: item.pageCount,
+                      path: item.path,
+                      tagNames: item.tagNames,
+                      searchSnippet: item.searchSnippet,
+                    ),
+                ],
+            page: page.page,
+            pageSize: page.pageSize,
+            totalCount: page.totalCount.toInt(),
+          ),
+      suggestions: <BrowseSearchSuggestion>[
+        for (final rust.SearchRelaxSuggestionDto s in page.suggestions)
+          BrowseSearchSuggestion(
+            kind: s.kind,
+            label: s.label,
+            replacementQuery: s.replacementQuery,
           ),
       ],
-      page: page.page,
-      pageSize: page.pageSize,
-      totalCount: page.totalCount.toInt(),
     );
   }
 
@@ -113,6 +157,7 @@ class ComicRepositoryImpl
     String comicId, {
     String? title,
     String? description,
+    bool clearDescription = false,
     DateTime? publishedAt,
     bool clearPublishedAt = false,
     List<String>? authors,
@@ -122,13 +167,14 @@ class ComicRepositoryImpl
     List<String>? parodies,
     List<String>? characters,
   }) async {
+    // Wire: empty description string clears (Rust UpdateComicUserMetaDto).
     guardFrbSync(
       () => rust.updateComicUserMetaFrb(
         comicId: comicId,
         meta: rust.UpdateComicUserMetaFrbDto(
           title: title,
           contentRating: contentRating?.name,
-          description: description,
+          description: clearDescription ? '' : description,
           publishedAt: clearPublishedAt
               ? _kComicPublishedAtClearSentinel
               : publishedAt == null

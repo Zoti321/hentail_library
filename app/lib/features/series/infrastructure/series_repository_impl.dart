@@ -43,7 +43,15 @@ class SeriesRepositoryImpl implements SeriesRepository {
   }
 
   @override
-  Future<PagedResult<({String id, String name, int volumeCount})>>
+  Future<
+    ({
+      PagedResult<
+        ({String id, String name, int volumeCount, String? searchSnippet})
+      >
+      page,
+      List<({String kind, String label, String? replacementQuery})> suggestions,
+    })
+  >
   fetchBrowsePage({
     required PageRequest request,
     required LibrarySeriesFilter filter,
@@ -59,14 +67,36 @@ class SeriesRepositoryImpl implements SeriesRepository {
       ),
       fallbackMessage: '读取系列浏览分页失败',
     );
-    return PagedResult<({String id, String name, int volumeCount})>(
-      items: <({String id, String name, int volumeCount})>[
-        for (final rust_series.SeriesBrowseItemDto item in page.items)
-          (id: item.seriesId, name: item.name, volumeCount: item.volumeCount),
+    return (
+      page:
+          PagedResult<
+            ({String id, String name, int volumeCount, String? searchSnippet})
+          >(
+            items:
+                <
+                  ({
+                    String id,
+                    String name,
+                    int volumeCount,
+                    String? searchSnippet,
+                  })
+                >[
+                  for (final rust_series.SeriesBrowseItemDto item in page.items)
+                    (
+                      id: item.seriesId,
+                      name: item.name,
+                      volumeCount: item.volumeCount,
+                      searchSnippet: item.searchSnippet,
+                    ),
+                ],
+            page: page.page,
+            pageSize: page.pageSize,
+            totalCount: page.totalCount.toInt(),
+          ),
+      suggestions: <({String kind, String label, String? replacementQuery})>[
+        for (final s in page.suggestions)
+          (kind: s.kind, label: s.label, replacementQuery: s.replacementQuery),
       ],
-      page: page.page,
-      pageSize: page.pageSize,
-      totalCount: page.totalCount.toInt(),
     );
   }
 
@@ -143,6 +173,28 @@ class SeriesRepositoryImpl implements SeriesRepository {
         locked: locked,
       ),
       fallbackMessage: '更新系列排序锁失败',
+    );
+  }
+
+  @override
+  Future<List<String>> listOrderedComicIds(String seriesId) {
+    return guardFrb(
+      () => rust_series.listSeriesOrderedComicIdsFrb(seriesId: seriesId),
+      fallbackMessage: '读取系列成员顺序失败',
+    );
+  }
+
+  @override
+  Future<void> setSeriesItemsOrder({
+    required String seriesId,
+    required List<String> orderedComicIds,
+  }) async {
+    guardFrbSync(
+      () => rust_series.setSeriesItemsOrderFrb(
+        seriesId: seriesId,
+        orderedComicIds: orderedComicIds,
+      ),
+      fallbackMessage: '更新系列成员顺序失败',
     );
   }
 

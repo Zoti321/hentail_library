@@ -134,10 +134,19 @@ dart_code_linter:
           - buildSeriesCoverSlot
           - buildSeriesMemberCoverSlot
           - buildSeriesMemberCardSlot
+          - labSettingsSectionsFor
+          - labMockSectionsForCategory
+          - comicSmartFacetSettingsTiles
+          - homeProbeHintsSettingsTiles
+          - libraryBrowseInterfaceSettingsSections
+          - libraryBrowsePreferRootSeriesTiles
+          - libraryBrowseHealthyModeTiles
           - _settingsSections
           - settingsSectionsFor
           - _sectionsForCategory
           - readerSettingsSections
+          # Returns a sequence of slivers selected by catalog state.
+          - _catalogBodySlivers
           - libraryAdminShellFeedbackBelowTitleBar
     - missing-test-assertion:
         include: [test/**]

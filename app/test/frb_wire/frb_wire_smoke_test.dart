@@ -8,6 +8,7 @@ import 'package:hentai_library/src/rust/api/init.dart';
 import 'package:hentai_library/src/rust/api/metadata_backup.dart';
 import 'package:hentai_library/src/rust/api/reader.dart';
 import 'package:hentai_library/src/rust/api/reading_activity.dart';
+import 'package:hentai_library/src/rust/api/resource_analysis.dart';
 import 'package:hentai_library/src/rust/api/resource_verification.dart';
 import 'package:path/path.dart' as p;
 
@@ -46,6 +47,12 @@ void main() {
       initDbFrb(appDataDir: appDataDir.path, dbFileName: 'frb_wire');
 
       expect(await countAllComicsFrb(), 0);
+      expect(await queryMediaObservationsFrb(showR18: true), isEmpty);
+      final accounting = await queryStorageAccountingFrb(showR18: true);
+      expect(accounting.catalogEntryCount.toInt(), 0);
+      expect(accounting.resourceCount.toInt(), 0);
+      expect(await queryInventoryFrb(showR18: true), isEmpty);
+      expect(await queryReconciliationFindingsFrb(showR18: true), isEmpty);
       await expectLater(
         verifyComicResourceFrb(
           comicId: 'wire-missing-resource',
@@ -70,16 +77,9 @@ void main() {
       expect(activity.totalDurationMs.toInt(), 10000);
       final AuthorImageRefFrbDto image = await resolveAuthorImageFrb(
         authorId: author.id,
-        showR18: false,
       );
       expect(image.avatarSource, AuthorImageSourceFrb.none);
-      expect(image.avatarComicId, isNull);
-      expect(image.avatarLinkId, isNull);
-      expect(image.avatarImageUrl, isNull);
       expect(image.backgroundSource, AuthorImageSourceFrb.none);
-      expect(image.backgroundComicId, isNull);
-      expect(image.backgroundLinkId, isNull);
-      expect(image.backgroundImageUrl, isNull);
     },
   );
 

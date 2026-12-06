@@ -131,6 +131,7 @@ class _ExportSwitchRow extends StatelessWidget {
     return InkWell(
       borderRadius: const BorderRadius.all(Radius.circular(12)),
       onTap: () => onChanged(!value),
+      overlayColor: m3eStateLayerOverlay(scheme.onSurface),
       child: Padding(
         padding: EdgeInsets.symmetric(vertical: spacing.xs),
         child: Row(

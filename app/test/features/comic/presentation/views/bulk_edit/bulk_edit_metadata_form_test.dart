@@ -4,6 +4,7 @@ import 'package:hentai_library/features/comic/presentation/providers/comic_detai
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hentai_library/features/comic/presentation/views/bulk_edit/bulk_edit_metadata_form.dart';
 import 'package:hentai_library/features/comic/presentation/views/bulk_edit/bulk_edit_metadata_presenter.dart';
+import 'package:hentai_library/features/comic/presentation/widgets/comic_language_quick_pick.dart';
 import 'package:hentai_library/features/library_admin/public/contracts.dart';
 import 'package:hentai_library/features/comic/domain/comic.dart';
 import 'package:hentai_library/l10n/app_localizations.dart';
@@ -143,9 +144,10 @@ void main() {
   ) async {
     await _pumpForm(tester, const <String>['c1', 'c2']);
 
-    expect(find.byType(SegmentedCapsuleBar), findsWidgets);
+    expect(find.byType(ExpressiveSegmentedBar), findsWidgets);
     expect(find.byType(OutlinedTextField), findsWidgets);
-    expect(find.byType(TagInputField), findsOneWidget);
+    expect(find.byType(TagInputField), findsNothing);
+    expect(find.byType(ComicLanguageQuickPick), findsOneWidget);
     expect(find.byType(MetadataFieldLabelRow), findsWidgets);
   });
 
@@ -179,7 +181,7 @@ Future<void> _selectDateOp(
   String label,
 ) async {
   final dateOps = find
-      .widgetWithText(SegmentedCapsuleBar, l10n.bulkEditMetadataOpClear)
+      .widgetWithText(ExpressiveSegmentedBar, l10n.bulkEditMetadataOpClear)
       .last;
   final target = find.descendant(of: dateOps, matching: find.text(label));
   await tester.ensureVisible(target);

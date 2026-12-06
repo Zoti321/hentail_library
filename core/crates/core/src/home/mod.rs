@@ -8,7 +8,6 @@ use crate::comic::visibility::{
 use crate::db::{connection, map_db_err};
 use crate::error::HentaiError;
 use crate::history::reading_history_retention_cutoff_ms;
-use crate::library::ScanInterval;
 
 #[derive(Debug, Clone, Default)]
 pub struct HomePageCountsDto {
@@ -53,12 +52,14 @@ pub struct HomeRecentlyAddedDto {
     pub created_at_ms: i64,
 }
 
-/// 首页库列表的每库统计：可见漫画数、可浏览系列数、上次成功同步时间。
+/// 首页库列表的每库统计：可见漫画数、可浏览系列数、未分类数、上次成功同步时间。
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct LibraryHomeStatDto {
     pub library_id: String,
     pub comic_count: i32,
     pub series_count: i32,
+    /// Unclassified resource count (Image set libraries; 0 for Comic libraries).
+    pub unclassified_count: i32,
     pub last_successful_sync_at_ms: Option<i64>,
 }
 
@@ -170,6 +171,8 @@ fn library_stats_sql(exclude_r18: bool) -> String {
           WHERE c.library_id = l.library_id AND {}{comic_rating}) AS c_comic, \
          (SELECT COUNT(*) FROM series s \
           WHERE s.library_id = l.library_id AND {series_visible}{series_rating}) AS c_series, \
+         (SELECT COUNT(*) FROM unclassified_resources u \
+          WHERE u.library_id = l.library_id) AS c_unclassified, \
          l.last_successful_sync_at AS last_sync \
          FROM libraries l \
          ORDER BY l.sidebar_order ASC, l.library_id ASC",
@@ -177,6 +180,11 @@ fn library_stats_sql(exclude_r18: bool) -> String {
     )
 }
 
+/// Watches for changes to library home stats.
+///
+/// # Errors
+///
+/// Returns an error if the input is invalid or the requested operation cannot be completed.
 pub async fn watch_library_home_stats(
     exclude_r18: bool,
     mut emit: impl FnMut(Vec<LibraryHomeStatDto>) -> Result<(), HentaiError>,
@@ -190,6 +198,11 @@ pub async fn watch_library_home_stats(
     Ok(())
 }
 
+/// Watches for changes to home page counts.
+///
+/// # Errors
+///
+/// Returns an error if the input is invalid or the requested operation cannot be completed.
 pub async fn watch_home_page_counts(
     exclude_r18: bool,
     mut emit: impl FnMut(HomePageCountsDto) -> Result<(), HentaiError>,
@@ -203,6 +216,11 @@ pub async fn watch_home_page_counts(
     Ok(())
 }
 
+/// Watches for changes to continue reading top5.
+///
+/// # Errors
+///
+/// Returns an error if the input is invalid or the requested operation cannot be completed.
 pub async fn watch_continue_reading_top5(
     exclude_r18: bool,
     mut emit: impl FnMut(Vec<HomeContinueReadingDto>) -> Result<(), HentaiError>,
@@ -216,6 +234,11 @@ pub async fn watch_continue_reading_top5(
     Ok(())
 }
 
+/// Watches for changes to recently added on home.
+///
+/// # Errors
+///
+/// Returns an error if the input is invalid or the requested operation cannot be completed.
 pub async fn watch_recently_added_on_home(
     exclude_r18: bool,
     mut emit: impl FnMut(Vec<HomeRecentlyAddedDto>) -> Result<(), HentaiError>,
@@ -229,6 +252,11 @@ pub async fn watch_recently_added_on_home(
     Ok(())
 }
 
+/// Watches for changes to home library alerts.
+///
+/// # Errors
+///
+/// Returns an error if the input is invalid or the requested operation cannot be completed.
 pub async fn watch_home_library_alerts(
     mut emit: impl FnMut(Vec<HomeLibraryAlertDto>) -> Result<(), HentaiError>,
 ) -> Result<(), HentaiError> {
@@ -250,7 +278,7 @@ async fn load_continue_reading(
         continue_reading_sql(exclude_r18, reading_history_retention_cutoff_ms(now_ms())),
         r18_values(exclude_r18, 1),
     );
-    let rows = db.query_all(stmt).await.map_err(map_db_err)?;
+    let rows = db.query_all(stmt).await.map_err(|e| map_db_err(&e))?;
     rows.into_iter()
         .map(|row| {
             Ok(HomeContinueReadingDto {
@@ -272,7 +300,7 @@ async fn load_recently_added(
         recently_added_sql(exclude_r18),
         r18_values(exclude_r18, 1),
     );
-    let rows = db.query_all(stmt).await.map_err(map_db_err)?;
+    let rows = db.query_all(stmt).await.map_err(|e| map_db_err(&e))?;
     rows.into_iter()
         .map(|row| {
             Ok(HomeRecentlyAddedDto {
@@ -295,13 +323,14 @@ async fn load_library_home_stats(
         library_stats_sql(exclude_r18),
         r18_values(exclude_r18, 2),
     );
-    let rows = db.query_all(stmt).await.map_err(map_db_err)?;
+    let rows = db.query_all(stmt).await.map_err(|e| map_db_err(&e))?;
     rows.into_iter()
         .map(|row| {
             Ok(LibraryHomeStatDto {
                 library_id: row.try_get("", "library_id").unwrap_or_default(),
                 comic_count: row.try_get::<i32>("", "c_comic").unwrap_or(0),
                 series_count: row.try_get::<i32>("", "c_series").unwrap_or(0),
+                unclassified_count: row.try_get::<i32>("", "c_unclassified").unwrap_or(0),
                 last_successful_sync_at_ms: row
                     .try_get::<Option<i64>>("", "last_sync")
                     .unwrap_or(None),
@@ -319,7 +348,7 @@ async fn load_counts(
         counts_sql(exclude_r18),
         r18_values(exclude_r18, 2),
     );
-    let row = db.query_one(stmt).await.map_err(map_db_err)?;
+    let row = db.query_one(stmt).await.map_err(|e| map_db_err(&e))?;
     let Some(row) = row else {
         return Ok(HomePageCountsDto::default());
     };
@@ -338,11 +367,11 @@ async fn load_home_library_alerts(
     let models = crate::entity::prelude::Libraries::find()
         .all(db)
         .await
-        .map_err(map_db_err)?;
+        .map_err(|e| map_db_err(&e))?;
     let now = now_ms();
     let mut alerts = Vec::new();
     for model in models {
-        if let Some(kind) = classify_sync_alert(&model, now, db).await? {
+        if let Some(kind) = classify_sync_alert(&model) {
             alerts.push(HomeLibraryAlertDto {
                 library_id: model.library_id.clone(),
                 display_name: model.name.clone(),
@@ -356,22 +385,15 @@ async fn load_home_library_alerts(
     Ok(alerts)
 }
 
-async fn classify_sync_alert(
-    model: &crate::entity::libraries::Model,
-    now_ms: i64,
-    db: &DatabaseConnection,
-) -> Result<Option<HomeLibraryAlertKindDto>, HentaiError> {
+fn classify_sync_alert(model: &crate::entity::libraries::Model) -> Option<HomeLibraryAlertKindDto> {
     if let Some(error) = model.last_sync_error.as_deref().filter(|s| !s.is_empty()) {
-        return Ok(Some(if is_remote_unreachable_message(error) {
+        return Some(if is_remote_unreachable_message(error) {
             HomeLibraryAlertKindDto::RemoteUnreachable
         } else {
             HomeLibraryAlertKindDto::SyncFailed
-        }));
+        });
     }
-    if is_stale_sync(model, now_ms, db).await? {
-        return Ok(Some(HomeLibraryAlertKindDto::StaleSync));
-    }
-    Ok(None)
+    None
 }
 
 fn is_remote_unreachable_message(message: &str) -> bool {
@@ -387,44 +409,11 @@ fn is_remote_unreachable_message(message: &str) -> bool {
         || lower.contains("auth")
 }
 
-async fn is_stale_sync(
-    model: &crate::entity::libraries::Model,
-    now_ms: i64,
-    db: &DatabaseConnection,
-) -> Result<bool, HentaiError> {
-    let scan_interval =
-        crate::library::parse_scan_interval(&model.scan_interval).unwrap_or(ScanInterval::Disabled);
-    let Some(threshold_ms) = scan_interval.staleness_threshold_ms() else {
-        return Ok(false);
-    };
-    if let Some(last_success) = model.last_successful_sync_at {
-        return Ok(now_ms.saturating_sub(last_success) > threshold_ms);
-    }
-    let comic_count = count_comics_for_library(db, &model.library_id).await?;
-    Ok(comic_count > 0)
-}
-
 fn stale_days_for(model: &crate::entity::libraries::Model, now_ms: i64) -> Option<i32> {
+    const DAY_MS: i64 = 24 * 60 * 60 * 1000;
     let last = model.last_successful_sync_at?;
-    let days = ((now_ms - last).max(0) as f64 / (24.0 * 60.0 * 60.0 * 1000.0)).floor() as i32;
+    let days = crate::util::i64_to_i32((now_ms - last).max(0) / DAY_MS);
     Some(days.max(1))
-}
-
-async fn count_comics_for_library(
-    db: &DatabaseConnection,
-    library_id: &str,
-) -> Result<i32, HentaiError> {
-    let row = db
-        .query_one(Statement::from_sql_and_values(
-            db.get_database_backend(),
-            "SELECT COUNT(*) AS c FROM comics WHERE library_id = ?",
-            vec![Value::from(library_id)],
-        ))
-        .await
-        .map_err(map_db_err)?;
-    Ok(row
-        .and_then(|r| r.try_get::<i32>("", "c").ok())
-        .unwrap_or(0))
 }
 
 #[cfg(test)]
@@ -440,6 +429,7 @@ mod tests {
             library_id: "lib-1".to_string(),
             name: "Test".to_string(),
             kind: "local".to_string(),
+            catalog_kind: "comic".to_string(),
             root_path: "/tmp/lib".to_string(),
             username: String::new(),
             allow_http: 0,
@@ -451,6 +441,8 @@ mod tests {
             sidebar_order: 0,
             last_successful_sync_at,
             last_sync_error: last_sync_error.map(str::to_string),
+            image_set_resource_mutation: 0,
+            image_set_managed_layout: 0,
         }
     }
 
@@ -465,13 +457,21 @@ mod tests {
     #[test]
     fn sync_failed_when_error_not_unreachable() {
         let model = library_model(Some("解析 CBZ 失败"), None, "disabled");
-        let error = model.last_sync_error.as_deref().unwrap();
-        assert!(!is_remote_unreachable_message(error));
+        assert_eq!(
+            classify_sync_alert(&model),
+            Some(HomeLibraryAlertKindDto::SyncFailed)
+        );
     }
 
     #[test]
-    fn stale_days_at_least_one() {
+    fn elapsed_sync_interval_does_not_create_home_alert() {
         let model = library_model(None, Some(0), "weekly");
+        assert_eq!(classify_sync_alert(&model), None);
+    }
+
+    #[test]
+    fn stale_days_at_least_one_for_sync_metadata() {
+        let model = library_model(Some("解析失败"), Some(0), "weekly");
         let days = stale_days_for(&model, 3 * 24 * 60 * 60 * 1000).unwrap();
         assert!(days >= 1);
     }

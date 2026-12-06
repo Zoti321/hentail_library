@@ -16,6 +16,17 @@ part 'thumbnail.freezed.dart';
 // These functions are ignored because they are not marked as `pub`: `map_event`, `map_priority`
 // These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`
 
+/// Read-only cover preview for resources that have not been imported yet.
+Future<Uint8List?> previewSyncCoverFrb({
+  required String libraryId,
+  required String comicId,
+  required String path,
+}) => RustLib.instance.api.crateApiThumbnailPreviewSyncCoverFrb(
+  libraryId: libraryId,
+  comicId: comicId,
+  path: path,
+);
+
 Future<ComicThumbnailDto?> findThumbnailByComicIdFrb({
   required String comicId,
 }) => RustLib.instance.api.crateApiThumbnailFindThumbnailByComicIdFrb(

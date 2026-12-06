@@ -1,4 +1,4 @@
-import 'package:hentai_library/features/reader/presentation/patterns/reader/reader_tap_zone.dart';
+import 'package:hentai_library/features/reader/presentation/shell/input/reader_tap_zone.dart';
 import 'package:test/test.dart';
 
 void main() {

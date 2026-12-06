@@ -1,5 +1,8 @@
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
+
 mod common;
 
+use std::io::Write;
 use std::path::Path;
 
 use hentai_core::{
@@ -17,7 +20,6 @@ fn write_cbz(path: &Path) {
     let mut zip = zip::ZipWriter::new(file);
     zip.start_file("01.jpg", zip::write::SimpleFileOptions::default())
         .expect("start page");
-    use std::io::Write;
     zip.write_all(b"fake-page").expect("write page");
     zip.finish().expect("finish cbz");
 }
@@ -44,7 +46,7 @@ async fn seed_comic(
         format!(
             "INSERT INTO comic_meta (comic_id, title, content_rating, page_count, title_locked, tags_locked) \
              VALUES ('{comic_id}', '{title}', 'unknown', 1, {}, 1)",
-            if title_locked { 1 } else { 0 }
+            i32::from(title_locked)
         ),
     ))
     .await
@@ -58,12 +60,12 @@ fn update_local_library_root_keeps_library_id_and_rejects_nesting() {
         let root_a = temp.as_path().join("lib_a");
         let root_b = temp.as_path().join("lib_b");
         let root_a_child = root_a.join("nested");
-        let root_b_child = root_b.join("child");
+        let child_under_b = root_b.join("child");
         let root_a_moved = temp.as_path().join("lib_a_moved");
         std::fs::create_dir_all(&root_a).expect("mkdir a");
         std::fs::create_dir_all(&root_b).expect("mkdir b");
         std::fs::create_dir_all(&root_a_child).expect("mkdir nested");
-        std::fs::create_dir_all(&root_b_child).expect("mkdir b/child");
+        std::fs::create_dir_all(&child_under_b).expect("mkdir b/child");
         std::fs::create_dir_all(&root_a_moved).expect("mkdir moved");
 
         let db_path = common::create_fixture_db(temp.as_path());
@@ -79,7 +81,7 @@ fn update_local_library_root_keeps_library_id_and_rejects_nesting() {
                 .expect("create b");
 
             let nested_other =
-                update_local_library_root(&lib_a.library_id, &root_b_child.to_string_lossy())
+                update_local_library_root(&lib_a.library_id, &child_under_b.to_string_lossy())
                     .await
                     .expect_err("nested under other library should fail");
             assert!(
@@ -119,6 +121,8 @@ fn update_local_library_root_keeps_library_id_and_rejects_nesting() {
 }
 
 #[test]
+// Keep the lifecycle assertions together in their shared fixture.
+#[allow(clippy::too_many_lines)]
 fn update_local_library_root_remaps_comics_series_and_user_state_when_readable() {
     common::with_global_db(|| {
         let temp = TempDir::new().expect("tempdir").keep();

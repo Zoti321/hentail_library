@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'comic_catalog_card_shell.dart';
 import 'cover_read_progress_strip.dart';
+import 'overflow_title_hover_label.dart';
 
 import 'package:material_3_expressive/material_3_expressive.dart';
 
@@ -73,6 +74,7 @@ class ComicCard extends StatelessWidget {
     required this.title,
     required this.cover,
     this.subtitle,
+    this.subtitleSpan,
     this.onTap,
     this.enabled = true,
     this.visualState,
@@ -87,6 +89,9 @@ class ComicCard extends StatelessWidget {
 
   final String title;
   final String? subtitle;
+
+  /// When set, painted instead of [subtitle] (e.g. FTS snippet marks).
+  final InlineSpan? subtitleSpan;
   final Widget cover;
   final VoidCallback? onTap;
 
@@ -175,13 +180,18 @@ class ComicCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: titleSubtitleGap,
             children: <Widget>[
-              Text(
-                title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+              OverflowTitleHoverLabel(
+                text: title,
                 style: comicCatalogTitleStyle(type, scheme),
               ),
-              if (subtitle != null)
+              if (subtitleSpan != null)
+                Text.rich(
+                  subtitleSpan!,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: comicCatalogSubtitleStyle(type, scheme),
+                )
+              else if (subtitle != null)
                 Text(
                   subtitle!,
                   maxLines: 1,

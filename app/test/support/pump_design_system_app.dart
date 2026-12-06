@@ -18,7 +18,10 @@ Future<void> pumpDesignSystemApp(
       child: MaterialApp(
         locale: locale,
         supportedLocales: supportedLocales,
-        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        localizationsDelegates: <LocalizationsDelegate<dynamic>>[
+          ...GlobalMaterialLocalizations.delegates,
+          ...materialLocalizationsDelegates,
+        ],
         theme: theme.material,
         home: home,
       ),

@@ -5,6 +5,7 @@ import 'package:hentai_library/shared/ui/navigation/app_navigator_context.dart';
 import 'package:hentai_library/shared/ui/navigation/library_browse_navigation.dart';
 import 'package:hentai_library/design-system/design_system.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
 
 /// 无法 pop 时的额外落地页解析器（由详情 owner 注入，如漫画→来源系列）。
 typedef DetailBackLocationResolver = String? Function(BuildContext context);
@@ -20,8 +21,8 @@ class DetailBackHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ColorScheme cs = Theme.of(context).colorScheme;
-    final ThemeData theme = Theme.of(context);
     final AppLocalizations l10n = context.l10n;
+    final M3EColorScheme scheme = M3ETheme.of(context).colorScheme;
     return DecoratedBox(
       decoration: BoxDecoration(
         color: cs.surface,
@@ -41,16 +42,17 @@ class DetailBackHeader extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 8),
             child: Align(
               alignment: Alignment.centerLeft,
-              child: GhostButton.icon(
-                icon: LucideIcons.arrowLeft,
+              child: M3EIconButton(
+                icon: Icon(
+                  LucideIcons.arrowLeft,
+                  size: 16,
+                  color: scheme.onSurfaceVariant,
+                ),
+                variant: M3EIconButtonVariant.standard,
+                size: M3EIconButtonSize.sm,
+                shape: M3EIconButtonShapeVariant.square,
                 tooltip: l10n.shellBack,
                 semanticLabel: l10n.shellBack,
-                iconSize: 16,
-                size: 32,
-                borderRadius: 8,
-                foregroundColor: Theme.of(context).colorScheme.onSurfaceVariant,
-                hoverColor: theme.hoverColor,
-                overlayColor: theme.hoverColor,
                 onPressed: () =>
                     popOrGoLibrary(context, locationResolver: locationResolver),
               ),

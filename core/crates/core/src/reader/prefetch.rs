@@ -74,6 +74,11 @@ impl ReaderPageCacheRequest {
     }
 }
 
+/// Performs the reader pages.
+///
+/// # Errors
+///
+/// Returns an error if the resource cannot be opened, decoded, or read.
 pub fn prefetch_reader_pages(
     request: ReaderPageCacheRequest,
     session: &ReaderSessionRead,
@@ -82,7 +87,12 @@ pub fn prefetch_reader_pages(
     request.prefetch(session, page_indexes)
 }
 
-pub fn clear_reader_page_cache(request: ReaderPageCacheRequest) -> Result<(), HentaiError> {
+/// Clears the reader page cache.
+///
+/// # Errors
+///
+/// Returns an error if the resource cannot be opened, decoded, or read.
+pub fn clear_reader_page_cache(request: &ReaderPageCacheRequest) -> Result<(), HentaiError> {
     // A late clear worker cannot delete a newer window's cache.
     request.clear_with(|| ReaderCache::app()?.clear_comic(&request.comic_id))
 }

@@ -98,14 +98,14 @@ class MetadataBackupSettingsSections extends ConsumerWidget {
             SettingsSection(
               title: Text(l10n.settingsMetadataBackupManualGroupTitle),
               tiles: <Widget>[
-                SettingsNavigationTile(
+                SettingsActionTile(
                   leading: Symbols.save,
                   title: Text(l10n.settingsMetadataBackupNowLabel),
                   description: Text(l10n.settingsMetadataBackupNowDescription),
                   onTap: () => _backupNow(context, ref, l10n),
                 ),
                 if (isDesktop)
-                  SettingsNavigationTile(
+                  SettingsActionTile(
                     leading: Symbols.folder_open,
                     title: Text(l10n.settingsMetadataBackupOpenFolderLabel),
                     description: Text(
@@ -113,7 +113,7 @@ class MetadataBackupSettingsSections extends ConsumerWidget {
                     ),
                     onTap: () => _openBackupFolder(context, ref, storagePath),
                   ),
-                SettingsNavigationTile(
+                SettingsActionTile(
                   leading: Symbols.upload,
                   title: Text(l10n.settingsMetadataBackupExportLabel),
                   description: Text(
@@ -124,7 +124,7 @@ class MetadataBackupSettingsSections extends ConsumerWidget {
                     initialOptions: const MetadataExportOptions(),
                   ),
                 ),
-                SettingsNavigationTile(
+                SettingsActionTile(
                   leading: Symbols.download,
                   title: Text(l10n.settingsMetadataBackupImportLabel),
                   description: Text(

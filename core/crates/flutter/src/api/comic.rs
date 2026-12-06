@@ -45,6 +45,8 @@ pub struct ComicFilterDto {
 }
 
 #[derive(Debug, Clone)]
+// This FFI wire shape mirrors independently persisted metadata lock fields.
+#[allow(clippy::struct_excessive_bools)]
 pub struct ComicMetaLocksDto {
     pub title: bool,
     pub description: bool,
@@ -242,13 +244,32 @@ impl From<hentai_core::PagedComicResultDto> for PagedComicResultDto {
     }
 }
 
-/// 库浏览列表瘦 DTO：不含 authors/tags 等关系字段。
+/// 库浏览列表瘦 DTO：卡面字段 + 自然序 Tag 名最多 3 个。
 #[derive(Debug, Clone)]
 pub struct ComicBrowseItemDto {
     pub comic_id: String,
     pub path: String,
     pub title: String,
     pub page_count: i32,
+    pub tag_names: Vec<String>,
+    pub search_snippet: Option<String>,
+}
+
+#[derive(Debug, Clone)]
+pub struct SearchRelaxSuggestionDto {
+    pub kind: String,
+    pub label: String,
+    pub replacement_query: Option<String>,
+}
+
+impl From<hentai_core::SearchRelaxSuggestionDto> for SearchRelaxSuggestionDto {
+    fn from(value: hentai_core::SearchRelaxSuggestionDto) -> Self {
+        Self {
+            kind: value.kind,
+            label: value.label,
+            replacement_query: value.replacement_query,
+        }
+    }
 }
 
 #[derive(Debug, Clone)]
@@ -257,6 +278,7 @@ pub struct PagedComicBrowseResultDto {
     pub total_count: i64,
     pub page: i32,
     pub page_size: i32,
+    pub suggestions: Vec<SearchRelaxSuggestionDto>,
 }
 
 impl From<hentai_core::ComicBrowseItemDto> for ComicBrowseItemDto {
@@ -266,6 +288,8 @@ impl From<hentai_core::ComicBrowseItemDto> for ComicBrowseItemDto {
             path: value.path,
             title: value.title,
             page_count: value.page_count,
+            tag_names: value.tag_names,
+            search_snippet: value.search_snippet,
         }
     }
 }
@@ -281,6 +305,11 @@ impl From<hentai_core::PagedComicBrowseResultDto> for PagedComicBrowseResultDto 
             total_count: value.total_count,
             page: value.page,
             page_size: value.page_size,
+            suggestions: value
+                .suggestions
+                .into_iter()
+                .map(SearchRelaxSuggestionDto::from)
+                .collect(),
         }
     }
 }
@@ -507,9 +536,9 @@ fn map_scalar_patch(patch: ScalarPatchFrbDto) -> hentai_core::ScalarPatch {
     }
 }
 
-fn map_published_at_patch(patch: PublishedAtPatchFrbDto) -> hentai_core::PublishedAtPatch {
+fn map_published_at_patch(patch: &PublishedAtPatchFrbDto) -> hentai_core::PublishedAtPatch {
     match patch {
-        PublishedAtPatchFrbDto::Replace(value) => hentai_core::PublishedAtPatch::Replace(value),
+        PublishedAtPatchFrbDto::Replace(value) => hentai_core::PublishedAtPatch::Replace(*value),
         PublishedAtPatchFrbDto::Clear => hentai_core::PublishedAtPatch::Clear,
     }
 }
@@ -523,7 +552,7 @@ fn map_bulk_patch(patch: ComicMetadataBulkPatchFrbDto) -> hentai_core::ComicMeta
         characters: patch.characters.map(map_multi_value_patch),
         content_rating: patch.content_rating,
         description: patch.description.map(map_scalar_patch),
-        published_at: patch.published_at.map(map_published_at_patch),
+        published_at: patch.published_at.as_ref().map(map_published_at_patch),
     }
 }
 
@@ -596,7 +625,10 @@ pub async fn watch_comic_changes(
         // Dart 侧只关心「变了」（`watchComicChanges().map((_) {})`），
         // 故推送写路径通知产生的 generation。
         let generation = *changes.borrow_and_update();
-        if sink.add((generation & 0x7fff_ffff) as i32).is_err() {
+        if sink
+            .add(hentai_core::util::u64_to_i32(generation & 0x7fff_ffff))
+            .is_err()
+        {
             break;
         }
     }

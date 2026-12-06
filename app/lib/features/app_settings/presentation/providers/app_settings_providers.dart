@@ -21,16 +21,18 @@ final Provider<ReadingPreferencesRecord?> readingPreferencesRecordProvider =
 ReadingPreferencesRecord readingPreferencesRecordOf(AppSetting setting) {
   return (
     readingModeId: setting.readingModeId,
-    webtoonZoomModeId: setting.webtoonZoomModeId,
-    webtoonMarginPercent: setting.webtoonMarginPercent,
+    zoomModeId: setting.zoomModeId,
+    pageReadingDirectionId: setting.pageReadingDirectionId,
     autoPlayModeId: setting.autoPlayModeId,
     autoPlayIntervalSeconds: setting.readerAutoPlayIntervalSeconds,
+    webtoonSideMarginPercent: setting.webtoonSideMarginPercent,
+    webtoonPageGapEnabled: setting.webtoonPageGapEnabled,
   );
 }
 
 /// 阅读偏好**唯一写入口**（ADR-0046）。
 ///
-/// 只有五个按字段写入的方法，参数是持久化原语；不提供整条 record 的整体写入，
+/// 只有按字段写入的方法，参数是持久化原语；不提供整条 record 的整体写入，
 /// 避免并发覆盖。设置页「阅读」分区与阅读器内面板都必须经本 controller。
 final Provider<ReadingPreferencesController>
 readingPreferencesControllerProvider = Provider<ReadingPreferencesController>(
@@ -46,14 +48,19 @@ final class ReadingPreferencesController {
 
   Future<void> setReadingModeId(String id) => _settings.setReadingModeId(id);
 
-  Future<void> setWebtoonZoomModeId(String id) =>
-      _settings.setWebtoonZoomModeId(id);
+  Future<void> setZoomModeId(String id) => _settings.setZoomModeId(id);
 
-  Future<void> setWebtoonMarginPercent(int percent) =>
-      _settings.setWebtoonMarginPercent(percent);
+  Future<void> setPageReadingDirectionId(String id) =>
+      _settings.setPageReadingDirectionId(id);
 
   Future<void> setAutoPlayModeId(String id) => _settings.setAutoPlayModeId(id);
 
   Future<void> setAutoPlayIntervalSeconds(int seconds) =>
       _settings.setReaderAutoPlayIntervalSeconds(seconds);
+
+  Future<void> setWebtoonSideMarginPercent(int percent) =>
+      _settings.setWebtoonSideMarginPercent(percent);
+
+  Future<void> setWebtoonPageGapEnabled(bool enabled) =>
+      _settings.setWebtoonPageGapEnabled(enabled);
 }

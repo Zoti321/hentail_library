@@ -148,7 +148,10 @@ class _OutlinedTextFieldShellState extends State<OutlinedTextFieldShell>
     super.dispose();
   }
 
-  bool get _floating => ((_focused && widget.enabled) || widget.isPopulated);
+  /// [appearanceFocused] 也抬起缺口标签，避免浮层/chip 操作瞬间失焦时标签掉进字段再浮起。
+  bool get _floating =>
+      ((_focused || widget.appearanceFocused) && widget.enabled) ||
+      widget.isPopulated;
 
   M3ETextFieldColors get _currentColors {
     final M3ETextFieldColors to = _toColors!;

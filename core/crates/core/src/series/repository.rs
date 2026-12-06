@@ -61,6 +61,7 @@ pub struct SeriesBrowseItemDto {
     pub series_id: String,
     pub name: String,
     pub volume_count: i32,
+    pub search_snippet: Option<String>,
 }
 
 #[derive(Debug, Clone)]
@@ -69,6 +70,7 @@ pub struct PagedSeriesBrowseResultDto {
     pub total_count: i64,
     pub page: i32,
     pub page_size: i32,
+    pub suggestions: Vec<crate::search::SearchRelaxSuggestionDto>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -109,16 +111,26 @@ pub struct SeriesReadingContextDto {
     pub current_index: i32,
 }
 
+/// Counts all series.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn count_all_series() -> Result<i64, HentaiError> {
     let db = connection()?;
     Series::find()
         .filter(Expr::cust(series_browsable_sql("series.series_id")))
         .count(&db)
         .await
-        .map_err(map_db_err)
-        .map(|c| c as i64)
+        .map_err(|e| map_db_err(&e))
+        .map(crate::util::u64_to_i64)
 }
 
+/// Fetches a page of series.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn fetch_series_page(
     request: PageRequestDto,
     filter: SeriesFilterDto,
@@ -137,21 +149,67 @@ pub async fn fetch_series_page(
 }
 
 /// 库浏览系列列表：不加载成员 items，只返回名称与可见成员数。
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn fetch_series_browse_page(
     request: PageRequestDto,
     filter: SeriesFilterDto,
     grouping: SeriesGrouping,
     sort: SeriesSortOptionDto,
 ) -> Result<PagedSeriesBrowseResultDto, HentaiError> {
+    let query = filter.query.clone();
+    let library_id = filter.library_id.clone();
+    let has_facets = series_filter_has_active_facets(&filter);
     let page = fetch_series_page_ids(request, filter, grouping, sort).await?;
     let db = connection()?;
-    let items = load_series_browse_by_ids(&db, page.series_ids).await?;
+    let mut items = load_series_browse_by_ids(&db, page.series_ids.clone()).await?;
+    if let Some(ref q) = query {
+        if !q.trim().is_empty() {
+            let snippets = crate::search::series_snippets_for_ids(&db, &page.series_ids, q).await?;
+            for item in &mut items {
+                item.search_snippet = snippets.get(&item.series_id).cloned();
+            }
+        }
+    }
+    // Suggestions are best-effort: never fail an empty browse page on dictionary SQL.
+    let suggestions = if page.total_count == 0 {
+        if let Some(ref q) = query {
+            if q.trim().is_empty() {
+                vec![]
+            } else {
+                match crate::search::suggest_series_browse_relaxations(
+                    &db,
+                    q,
+                    has_facets,
+                    library_id.as_deref(),
+                )
+                .await
+                {
+                    Ok(s) => s,
+                    Err(err) => {
+                        tracing::warn!(error = %err, "series browse relax suggestions failed");
+                        vec![]
+                    }
+                }
+            }
+        } else {
+            vec![]
+        }
+    } else {
+        vec![]
+    };
     Ok(PagedSeriesBrowseResultDto {
         items,
         total_count: page.total_count,
         page: page.page,
         page_size: page.page_size,
+        suggestions,
     })
+}
+
+fn series_filter_has_active_facets(filter: &SeriesFilterDto) -> bool {
+    filter.r18_only || !filter.show_r18 || filter.serialization_status.is_some()
 }
 
 struct SeriesPageIds {
@@ -179,7 +237,7 @@ async fn fetch_series_page_ids(
         });
     }
     let total_count = count_filtered_series(&db, &filter).await?;
-    let window = paginate(request, total_count).clamped();
+    let window = paginate(&request, total_count).clamped();
     if total_count <= 0 {
         return Ok(SeriesPageIds {
             series_ids: vec![],
@@ -195,7 +253,7 @@ async fn fetch_series_page_ids(
         grouping,
         prefer_root_folder_path.as_deref(),
         window.page_size,
-        window.offset as i32,
+        crate::util::i64_to_i32(window.offset),
     );
     let series_ids = query_series_ids(&db, &ids_query).await?;
     Ok(SeriesPageIds {
@@ -231,7 +289,7 @@ async fn count_filtered_series(
     let row = db
         .query_one(stmt)
         .await
-        .map_err(map_db_err)?
+        .map_err(|e| map_db_err(&e))?
         .ok_or_else(|| HentaiError::db_query_failed("series count 无结果", None))?;
     row.try_get_by_index::<i64>(0)
         .map_err(|e| HentaiError::db_query_failed(e.to_string(), None))
@@ -246,7 +304,7 @@ async fn query_series_ids(
         query.sql.clone(),
         query.values.clone(),
     );
-    let rows = db.query_all(stmt).await.map_err(map_db_err)?;
+    let rows = db.query_all(stmt).await.map_err(|e| map_db_err(&e))?;
     rows.into_iter()
         .map(|row| {
             row.try_get_by_index::<String>(0)
@@ -255,6 +313,11 @@ async fn query_series_ids(
         .collect()
 }
 
+/// Fetches a page of series comics.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn fetch_series_comics_page(
     series_id: &str,
     request: PageRequestDto,
@@ -269,7 +332,7 @@ pub async fn fetch_series_comics_page(
         });
     }
     let total_count = count_series_items(&db, series_id).await?;
-    let window = paginate(request, total_count).clamped();
+    let window = paginate(&request, total_count).clamped();
     if total_count <= 0 {
         return Ok(PagedSeriesComicsResultDto {
             items: vec![],
@@ -278,9 +341,13 @@ pub async fn fetch_series_comics_page(
             page_size: window.page_size,
         });
     }
-    let id_orders =
-        query_series_comic_id_orders_page(&db, series_id, window.page_size, window.offset as i32)
-            .await?;
+    let id_orders = query_series_comic_id_orders_page(
+        &db,
+        series_id,
+        window.page_size,
+        crate::util::i64_to_i32(window.offset),
+    )
+    .await?;
     let comic_ids: Vec<String> = id_orders.iter().map(|(id, _, _)| id.clone()).collect();
     let order_by_id: HashMap<String, (f64, bool)> = id_orders
         .into_iter()
@@ -309,6 +376,11 @@ pub async fn fetch_series_comics_page(
     })
 }
 
+/// Fetches the series comics metadata.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn fetch_series_comics_metadata(
     series_id: &str,
 ) -> Result<SeriesComicsMetadataDto, HentaiError> {
@@ -328,12 +400,17 @@ pub async fn fetch_series_comics_metadata(
     })
 }
 
+/// Finds the series by ID.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn find_series_by_id(series_id: &str) -> Result<Option<SeriesDto>, HentaiError> {
     let db = connection()?;
     let exists = Series::find_by_id(series_id)
         .one(&db)
         .await
-        .map_err(map_db_err)?;
+        .map_err(|e| map_db_err(&e))?;
     if exists.is_none() {
         return Ok(None);
     }
@@ -342,6 +419,9 @@ pub async fn find_series_by_id(series_id: &str) -> Result<Option<SeriesDto>, Hen
 }
 
 /// 按 comicId 反查成员归属（`series_items.comic_id` 唯一，故至多一行）；无归属返回 None。
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn find_series_item_by_comic_id(
     comic_id: &str,
 ) -> Result<Option<SeriesItemDto>, HentaiError> {
@@ -354,7 +434,7 @@ pub async fn find_series_item_by_comic_id(
         .filter(series_items::Column::ComicId.eq(comic_id))
         .one(&db)
         .await
-        .map_err(map_db_err)?;
+        .map_err(|e| map_db_err(&e))?;
     Ok(row.map(|row| SeriesItemDto {
         series_id: row.series_id,
         comic_id: row.comic_id,
@@ -363,6 +443,11 @@ pub async fn find_series_item_by_comic_id(
     }))
 }
 
+/// Gets the series reading context by comic ID.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn get_series_reading_context_by_comic_id(
     comic_id: &str,
 ) -> Result<Option<SeriesReadingContextDto>, HentaiError> {
@@ -375,14 +460,14 @@ pub async fn get_series_reading_context_by_comic_id(
         .filter(series_items::Column::ComicId.eq(comic_id))
         .one(&db)
         .await
-        .map_err(map_db_err)?;
+        .map_err(|e| map_db_err(&e))?;
     let Some(membership) = membership else {
         return Ok(None);
     };
     let series = Series::find_by_id(membership.series_id.clone())
         .one(&db)
         .await
-        .map_err(map_db_err)?;
+        .map_err(|e| map_db_err(&e))?;
     let Some(series) = series else {
         return Ok(None);
     };
@@ -390,8 +475,7 @@ pub async fn get_series_reading_context_by_comic_id(
     let current_index = ordered_comic_ids
         .iter()
         .position(|id| id == comic_id)
-        .map(|i| i as i32)
-        .unwrap_or(0);
+        .map_or(0, crate::util::usize_to_i32);
     Ok(Some(SeriesReadingContextDto {
         series_id: series.series_id,
         series_name: series.name,
@@ -434,7 +518,7 @@ fn interpolate_reordered_values(members: &[ReorderMember]) -> Vec<f64> {
 
     if anchor_indices.is_empty() {
         for (i, slot) in result.iter_mut().enumerate() {
-            *slot = (i + 1) as f64;
+            *slot = crate::util::usize_to_f64(i + 1);
         }
         return result;
     }
@@ -443,7 +527,7 @@ fn interpolate_reordered_values(members: &[ReorderMember]) -> Vec<f64> {
     let first = anchor_indices[0];
     let first_value = members[first].sort_order;
     for (j, slot) in result.iter_mut().enumerate().take(first) {
-        *slot = first_value - (first - j) as f64;
+        *slot = first_value - crate::util::usize_to_f64(first - j);
     }
 
     // 相邻锚点之间：线性夹缝插值。
@@ -454,18 +538,19 @@ fn interpolate_reordered_values(members: &[ReorderMember]) -> Vec<f64> {
         let right_value = members[right].sort_order;
         let count = right - left - 1;
         if count > 0 {
-            let step = (right_value - left_value) / (count as f64 + 1.0);
+            let step = (right_value - left_value) / (crate::util::usize_to_f64(count) + 1.0);
             for t in 1..=count {
-                result[left + t] = left_value + step * t as f64;
+                result[left + t] = left_value + step * crate::util::usize_to_f64(t);
             }
         }
     }
 
     // 末锚点之后：向上外推。
-    let last = *anchor_indices.last().expect("anchor_indices non-empty");
-    let last_value = members[last].sort_order;
-    for t in 1..=(n - 1 - last) {
-        result[last + t] = last_value + t as f64;
+    if let Some(&last) = anchor_indices.last() {
+        let last_value = members[last].sort_order;
+        for t in 1..=(n - 1 - last) {
+            result[last + t] = last_value + crate::util::usize_to_f64(t);
+        }
     }
 
     result
@@ -476,6 +561,9 @@ fn interpolate_reordered_values(members: &[ReorderMember]) -> Vec<f64> {
 /// 语义：写入完整新序的 `sort_order`（锚点 + 夹缝插值，尽量保留已锁成员原值），
 /// 并将本次提交的所有成员一律置为 `sort_order_locked = true`，
 /// 使后续 Library sync 不再按文件名覆盖该顺序。整批在单事务内提交。
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn set_series_items_order(
     series_id: &str,
     ordered_comic_ids: Vec<String>,
@@ -490,7 +578,7 @@ pub async fn set_series_items_order(
         .filter(series_items::Column::SeriesId.eq(series_id))
         .all(&db)
         .await
-        .map_err(map_db_err)?;
+        .map_err(|e| map_db_err(&e))?;
     let state: HashMap<String, (f64, bool)> = existing_rows
         .into_iter()
         .map(|row| (row.comic_id, (row.sort_order, row.sort_order_locked)))
@@ -519,7 +607,7 @@ pub async fn set_series_items_order(
 
     let values = interpolate_reordered_values(&members);
 
-    let txn = db.begin().await.map_err(map_db_err)?;
+    let txn = db.begin().await.map_err(|e| map_db_err(&e))?;
     for (member, value) in members.iter().zip(values) {
         SeriesItems::update_many()
             .col_expr(
@@ -534,13 +622,18 @@ pub async fn set_series_items_order(
             .filter(series_items::Column::ComicId.eq(&member.comic_id))
             .exec(&txn)
             .await
-            .map_err(map_db_err)?;
+            .map_err(|e| map_db_err(&e))?;
     }
-    txn.commit().await.map_err(map_db_err)?;
+    txn.commit().await.map_err(|e| map_db_err(&e))?;
     crate::revision::notify_committed();
     Ok(())
 }
 
+/// Searches the series by keyword.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn search_series_by_keyword(
     keyword: &str,
     library_id: Option<String>,
@@ -566,7 +659,7 @@ pub async fn search_series_by_keyword(
             sea_orm::Value::String(Some(Box::new(format!("%{q}%")))),
         ],
     );
-    let rows = db.query_all(stmt).await.map_err(map_db_err)?;
+    let rows = db.query_all(stmt).await.map_err(|e| map_db_err(&e))?;
     let ids: Vec<String> = rows
         .into_iter()
         .filter_map(|row| row.try_get_by_index::<String>(0).ok())
@@ -574,6 +667,11 @@ pub async fn search_series_by_keyword(
     load_series_by_ids(&db, ids).await
 }
 
+/// Searches the series by tag expression.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn search_series_by_tag_expression(
     must_include: Vec<String>,
     optional_or: Vec<String>,
@@ -591,7 +689,7 @@ pub async fn search_series_by_tag_expression(
         .filter(series_items::Column::ComicId.is_in(comic_ids))
         .all(&db)
         .await
-        .map_err(map_db_err)?;
+        .map_err(|e| map_db_err(&e))?;
     let mut ids = std::collections::BTreeSet::new();
     for row in rows {
         ids.insert(row.series_id);
@@ -603,7 +701,7 @@ async fn series_exists(db: &DatabaseConnection, series_id: &str) -> Result<bool,
     Series::find_by_id(series_id)
         .one(db)
         .await
-        .map_err(map_db_err)
+        .map_err(|e| map_db_err(&e))
         .map(|row| row.is_some())
 }
 
@@ -623,10 +721,25 @@ async fn count_series_items(db: &DatabaseConnection, series_id: &str) -> Result<
     let row = db
         .query_one(stmt)
         .await
-        .map_err(map_db_err)?
+        .map_err(|e| map_db_err(&e))?
         .ok_or_else(|| HentaiError::db_query_failed("series item count 无结果", None))?;
     row.try_get_by_index::<i64>(0)
         .map_err(|e| HentaiError::db_query_failed(e.to_string(), None))
+}
+
+/// 系列成员 comicId 完整有序列表（可见 comic，按 `sort_order`）。
+///
+/// 供 Series 页内拖拽 splice 后调用 [`set_series_items_order`]。
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
+pub async fn list_series_ordered_comic_ids(series_id: &str) -> Result<Vec<String>, HentaiError> {
+    let series_id = series_id.trim();
+    if series_id.is_empty() {
+        return Err(HentaiError::validation("系列标识无效".to_string()));
+    }
+    let db = connection()?;
+    query_all_series_comic_ids(&db, series_id).await
 }
 
 async fn query_all_series_comic_ids(
@@ -646,7 +759,7 @@ async fn query_all_series_comic_ids(
             series_id.to_string(),
         )))],
     );
-    let rows = db.query_all(stmt).await.map_err(map_db_err)?;
+    let rows = db.query_all(stmt).await.map_err(|e| map_db_err(&e))?;
     rows.into_iter()
         .map(|row| {
             row.try_get_by_index::<String>(0)
@@ -677,7 +790,7 @@ async fn query_series_comic_id_orders_page(
             sea_orm::Value::Int(Some(offset)),
         ],
     );
-    let rows = db.query_all(stmt).await.map_err(map_db_err)?;
+    let rows = db.query_all(stmt).await.map_err(|e| map_db_err(&e))?;
     rows.into_iter()
         .map(|row| {
             let comic_id = row
@@ -747,7 +860,7 @@ async fn query_series_author_names(
             series_id.to_string(),
         )))],
     );
-    let rows = db.query_all(stmt).await.map_err(map_db_err)?;
+    let rows = db.query_all(stmt).await.map_err(|e| map_db_err(&e))?;
     rows.into_iter()
         .map(|row| {
             let id = row
@@ -806,7 +919,7 @@ async fn query_series_has_r18(
     let row = db
         .query_one(stmt)
         .await
-        .map_err(map_db_err)?
+        .map_err(|e| map_db_err(&e))?
         .ok_or_else(|| HentaiError::db_query_failed("series has_r18 无结果", None))?;
     row.try_get_by_index::<i64>(0)
         .map(|value| value != 0)
@@ -817,7 +930,7 @@ async fn query_string_column(
     db: &DatabaseConnection,
     stmt: Statement,
 ) -> Result<Vec<String>, HentaiError> {
-    let rows = db.query_all(stmt).await.map_err(map_db_err)?;
+    let rows = db.query_all(stmt).await.map_err(|e| map_db_err(&e))?;
     rows.into_iter()
         .map(|row| {
             row.try_get_by_index::<String>(0)
@@ -837,7 +950,7 @@ async fn load_series_by_ids(
         .filter(series::Column::SeriesId.is_in(ids.clone()))
         .all(db)
         .await
-        .map_err(map_db_err)?;
+        .map_err(|e| map_db_err(&e))?;
     let item_rows = SeriesItems::find()
         .filter(series_items::Column::SeriesId.is_in(ids.clone()))
         .filter(Expr::cust(visible_comic_id_sql("series_items.comic_id")))
@@ -845,7 +958,7 @@ async fn load_series_by_ids(
         .order_by_asc(series_items::Column::SortOrder)
         .all(db)
         .await
-        .map_err(map_db_err)?;
+        .map_err(|e| map_db_err(&e))?;
     let mut items_by_series: HashMap<String, Vec<SeriesItemDto>> = HashMap::new();
     for item in item_rows {
         items_by_series
@@ -892,7 +1005,7 @@ async fn load_series_browse_by_ids(
         .filter(series::Column::SeriesId.is_in(ids.clone()))
         .all(db)
         .await
-        .map_err(map_db_err)?;
+        .map_err(|e| map_db_err(&e))?;
     let volume_counts = count_visible_series_members(db, &ids).await?;
     let mut by_id: HashMap<String, series::Model> = series_rows
         .into_iter()
@@ -906,6 +1019,7 @@ async fn load_series_browse_by_ids(
                 series_id: row.series_id,
                 name: row.name,
                 volume_count: volume_counts.get(&id).copied().unwrap_or(0),
+                search_snippet: None,
             })
         })
         .collect())
@@ -934,7 +1048,7 @@ async fn count_visible_series_members(
         .map(|id| sea_orm::Value::String(Some(Box::new(id.clone()))))
         .collect();
     let stmt = Statement::from_sql_and_values(sea_orm::DatabaseBackend::Sqlite, sql, values);
-    let rows = db.query_all(stmt).await.map_err(map_db_err)?;
+    let rows = db.query_all(stmt).await.map_err(|e| map_db_err(&e))?;
     let mut map = HashMap::new();
     for row in rows {
         let series_id = row
@@ -943,14 +1057,22 @@ async fn count_visible_series_members(
         let count = row
             .try_get_by_index::<i64>(1)
             .map_err(|e| HentaiError::db_query_failed(e.to_string(), None))?;
-        map.insert(series_id, count as i32);
+        map.insert(series_id, crate::util::i64_to_i32(count));
     }
     Ok(map)
 }
 
+/// Loads the home series comic order map.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn load_home_series_comic_order_map() -> Result<HashMap<String, f64>, HentaiError> {
     let db = connection()?;
-    let rows = SeriesItems::find().all(&db).await.map_err(map_db_err)?;
+    let rows = SeriesItems::find()
+        .all(&db)
+        .await
+        .map_err(|e| map_db_err(&e))?;
     let mut map = HashMap::new();
     for row in rows {
         map.insert(
@@ -961,6 +1083,11 @@ pub async fn load_home_series_comic_order_map() -> Result<HashMap<String, f64>, 
     Ok(map)
 }
 
+/// Watches for changes to home series comic order map.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn watch_home_series_comic_order_map(
     mut emit: impl FnMut(HashMap<String, f64>) -> Result<(), HentaiError>,
 ) -> Result<(), HentaiError> {

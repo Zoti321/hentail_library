@@ -232,7 +232,7 @@ final Provider<LibraryComicFilter> libraryComicFilterQueryProvider =
           LibraryComicBrowsePreferences.defaults;
       final String keyword = ref.watch(
         libraryQueryIntentProvider.select(
-          (LibraryQueryIntent intent) => intent.keyword,
+          (LibraryQueryIntent intent) => intent.comicKeyword,
         ),
       );
       final String? libraryId = ref.watch(browseLibraryIdProvider);

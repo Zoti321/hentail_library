@@ -1,18 +1,10 @@
-import 'package:hentai_library/composition/modules/library_browse/library_browse_preferences_overrides.dart';
-import 'package:hentai_library/design-system/design_system.dart';
-
 import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hentai_library/features/comic/presentation/providers/comic_cover_providers.dart';
-import 'package:hentai_library/features/comic/public/ui/comic_cover_content.dart';
+import 'package:hentai_library/composition/modules/library_browse/library_browse_preferences_overrides.dart';
 import 'package:hentai_library/features/comic_metadata/public/comic_metadata_entities.dart';
-import 'package:hentai_library/shared/ui/models/comic_cover_source.dart';
-import 'package:hentai_library/shared/ui/models/comic_cover_state.dart';
-import 'package:hentai_library/shared/ui/widgets/catalog/catalog_cover_hero.dart';
-import 'package:hentai_library/shared/ui/widgets/element/image/card_letterboxed_cover_image.dart';
 import 'package:hentai_library/features/library_browse/presentation/author/view_models/author_detail_notifier.dart';
 import 'package:hentai_library/features/library_browse/presentation/author/views/author_detail/author_image_view.dart';
 import 'package:hentai_library/features/comic_metadata/public/providers/comic_metadata_repository_providers.dart';
@@ -21,7 +13,6 @@ import 'package:riverpod/misc.dart' show Override;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../../../support/fakes/author_repository_test_fakes.dart';
-import '../../../../../../support/fakes/comic_cover_test_fakes.dart';
 import '../../../../../../support/pump_localized_app.dart';
 
 const AuthorImageRequest _request = (
@@ -39,15 +30,15 @@ final Uint8List _png = Uint8List.fromList(<int>[
 ]);
 
 Future<void> _pump(
-  WidgetTester tester,
-  Future<Uint8List?> Function() hd, {
-  String? platformImageUrl,
+  WidgetTester tester, {
+  Future<Uint8List?> Function()? thumb,
+  required Future<Uint8List?> Function() hd,
 }) async {
   await pumpLocalizedApp(
     tester,
     overrides: <Override>[
-      comicCoverProvider('comic-1').overrideWith(
-        () => FixedComicCover(ComicCoverReady(ComicCoverSource.bytes(_png))),
+      authorImageThumbnailProvider(_request).overrideWith(
+        (Ref ref) => thumb?.call() ?? Future<Uint8List?>.value(null),
       ),
       authorImageProvider(_request).overrideWith((Ref ref) => hd()),
     ],
@@ -55,20 +46,15 @@ Future<void> _pump(
       body: SizedBox(
         width: 400,
         height: 140,
-        child: AuthorImageView(
-          authorId: 1,
-          slot: AuthorImageSlot.background,
-          comicId: 'comic-1',
-          platformImageUrl: platformImageUrl,
-        ),
+        child: AuthorImageView(authorId: 1, slot: AuthorImageSlot.background),
       ),
     ),
   );
   await tester.pump();
 }
 
-class _PlatformAuthorRepository extends EmptyAuthorRepository {
-  String avatarUrl = 'https://img.example/avatar-a.png';
+class _UploadedAuthorRepository extends EmptyAuthorRepository {
+  AuthorImageSource avatarSource = AuthorImageSource.userUploaded;
   int loads = 0;
 
   @override
@@ -87,14 +73,8 @@ class _PlatformAuthorRepository extends EmptyAuthorRepository {
       topComics: const <AuthorTopComic>[],
       comicCount: 0,
       image: (
-        avatarSource: AuthorImageSource.platformCached,
-        avatarComicId: null,
-        avatarLinkId: 7,
-        avatarImageUrl: avatarUrl,
+        avatarSource: avatarSource,
         backgroundSource: AuthorImageSource.none,
-        backgroundComicId: null,
-        backgroundLinkId: null,
-        backgroundImageUrl: null,
       ),
     );
   }
@@ -103,148 +83,75 @@ class _PlatformAuthorRepository extends EmptyAuthorRepository {
   Future<Uint8List?> loadImage({
     required int authorId,
     required AuthorImageSlot slot,
-    required bool showR18,
   }) async {
     loads += 1;
+    return _png;
+  }
+
+  @override
+  Future<Uint8List?> loadImageThumbnail({
+    required int authorId,
+    required AuthorImageSlot slot,
+  }) async {
     return _png;
   }
 }
 
 void main() {
-  testWidgets('shows library thumbnail while hd image is pending', (
+  testWidgets('shows nothing while thumb and hd are pending', (
     WidgetTester tester,
   ) async {
-    await _pump(tester, () => Completer<Uint8List?>().future);
+    await _pump(
+      tester,
+      thumb: () => Completer<Uint8List?>().future,
+      hd: () => Completer<Uint8List?>().future,
+    );
 
-    expect(find.byType(CardLetterboxedCoverImage), findsOneWidget);
+    expect(find.byKey(AuthorImageView.thumbnailImageKey), findsNothing);
     expect(find.byKey(AuthorImageView.hdImageKey), findsNothing);
-    expect(find.byKey(AuthorImageView.slotLoadingKey), findsNothing);
   });
 
-  testWidgets('does not wrap fallback comic cover in a Hero', (
+  testWidgets('shows thumbnail while hd is pending then overlays hd', (
     WidgetTester tester,
   ) async {
-    await _pump(tester, () => Completer<Uint8List?>().future);
+    final Completer<Uint8List?> hd = Completer<Uint8List?>();
+    await _pump(tester, thumb: () async => _png, hd: () => hd.future);
 
-    expect(find.byType(Hero), findsNothing);
-  });
+    expect(find.byKey(AuthorImageView.thumbnailImageKey), findsOneWidget);
+    expect(find.byKey(AuthorImageView.hdImageKey), findsNothing);
 
-  testWidgets(
-    'author banner/avatar fallbacks do not duplicate comic-cover hero tags',
-    (WidgetTester tester) async {
-      const String comicId = 'comic-1';
-      await pumpLocalizedApp(
-        tester,
-        overrides: <Override>[
-          comicCoverProvider(comicId).overrideWith(
-            () =>
-                FixedComicCover(ComicCoverReady(ComicCoverSource.bytes(_png))),
-          ),
-          authorImageProvider(_request)
-              .overrideWith((Ref ref) => Completer<Uint8List?>().future),
-          authorImageProvider((authorId: 1, slot: AuthorImageSlot.avatar))
-              .overrideWith((Ref ref) => Completer<Uint8List?>().future),
-        ],
-        home: Scaffold(
-          body: Builder(
-            builder: (BuildContext context) {
-              return Column(
-                children: <Widget>[
-                  SizedBox(
-                    width: 400,
-                    height: 100,
-                    child: AuthorImageView(
-                      authorId: 1,
-                      slot: AuthorImageSlot.background,
-                      comicId: comicId,
-                    ),
-                  ),
-                  SizedBox(
-                    width: 96,
-                    height: 96,
-                    child: AuthorImageView(
-                      authorId: 1,
-                      slot: AuthorImageSlot.avatar,
-                      comicId: comicId,
-                    ),
-                  ),
-                  SizedBox(
-                    width: 96,
-                    height: 144,
-                    child: ComicCoverContent(comicId: comicId),
-                  ),
-                  TextButton(
-                    onPressed: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (BuildContext context) {
-                            return Scaffold(
-                              body: CoverHero.wrap(
-                                tag: CatalogCoverHero.comicTag(comicId),
-                                child: const SizedBox(width: 200, height: 300),
-                              ),
-                            );
-                          },
-                        ),
-                      );
-                    },
-                    child: const Text('open'),
-                  ),
-                ],
-              );
-            },
-          ),
-        ),
-      );
-      await tester.pump();
-
-      await tester.tap(find.text('open'));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 300));
-
-      expect(tester.takeException(), isNull);
-    },
-  );
-
-  testWidgets(
-    'shows corner slot loading only after platform image url is confirmed',
-    (WidgetTester tester) async {
-      await _pump(
-        tester,
-        () => Completer<Uint8List?>().future,
-        platformImageUrl: 'https://img.example/platform.png',
-      );
-
-      expect(find.byType(CardLetterboxedCoverImage), findsOneWidget);
-      expect(find.byKey(AuthorImageView.slotLoadingKey), findsOneWidget);
-    },
-  );
-
-  testWidgets('overlays hd image once ready', (WidgetTester tester) async {
-    await _pump(tester, () async => _png);
-
-    expect(find.byType(CardLetterboxedCoverImage), findsOneWidget);
+    hd.complete(_png);
+    await tester.pump();
+    await tester.pump();
     expect(find.byKey(AuthorImageView.hdImageKey), findsOneWidget);
   });
 
-  testWidgets('stays on thumbnail when hd image fails', (
-    WidgetTester tester,
-  ) async {
-    await _pump(tester, () async => throw StateError('boom'));
+  testWidgets('overlays hd image once ready', (WidgetTester tester) async {
+    await _pump(tester, hd: () async => _png);
 
-    expect(find.byType(CardLetterboxedCoverImage), findsOneWidget);
+    expect(find.byKey(AuthorImageView.hdImageKey), findsOneWidget);
+  });
+
+  testWidgets('shows nothing when hd image fails', (WidgetTester tester) async {
+    await _pump(tester, hd: () async => throw StateError('boom'));
+
     expect(find.byKey(AuthorImageView.hdImageKey), findsNothing);
   });
 
-  testWidgets('keeps the previous platform image when refresh fails', (
+  testWidgets('keeps previous hd bytes when refresh fails', (
     WidgetTester tester,
   ) async {
     int loads = 0;
-    await _pump(tester, () async {
-      loads += 1;
-      if (loads == 1) return _png;
-      throw StateError('refresh failed');
-    });
+    await _pump(
+      tester,
+      hd: () async {
+        loads += 1;
+        if (loads == 1) {
+          return _png;
+        }
+        throw StateError('refresh failed');
+      },
+    );
     expect(find.byKey(AuthorImageView.hdImageKey), findsOneWidget);
 
     final BuildContext context = tester.element(find.byType(AuthorImageView));
@@ -257,20 +164,19 @@ void main() {
     expect(find.byKey(AuthorImageView.hdImageKey), findsOneWidget);
   });
 
-  testWidgets('stays on thumbnail when no hd image exists', (
+  testWidgets('shows nothing when no hd image exists', (
     WidgetTester tester,
   ) async {
-    await _pump(tester, () async => null);
+    await _pump(tester, hd: () async => null);
 
-    expect(find.byType(CardLetterboxedCoverImage), findsOneWidget);
     expect(find.byKey(AuthorImageView.hdImageKey), findsNothing);
   });
 
-  testWidgets('reloads the platform image when the image url changes', (
+  testWidgets('stops loading when slot is cleared then reloads on upload', (
     WidgetTester tester,
   ) async {
     SharedPreferences.setMockInitialValues(<String, Object>{});
-    final _PlatformAuthorRepository repo = _PlatformAuthorRepository();
+    final _UploadedAuthorRepository repo = _UploadedAuthorRepository();
     await pumpLocalizedApp(
       tester,
       overrides: <Override>[
@@ -288,15 +194,22 @@ void main() {
     await tester.pump();
     await tester.pump();
     expect(repo.loads, 1);
+    expect(find.byKey(AuthorImageView.hdImageKey), findsOneWidget);
 
-    // 平台换了新图：URL 变化应触发重取（linkId 不变）。
-    repo.avatarUrl = 'https://img.example/avatar-b.png';
+    repo.avatarSource = AuthorImageSource.none;
     ProviderScope.containerOf(tester.element(find.byType(AuthorImageView)))
         .invalidate(authorDetailProvider(1));
     await tester.pump();
     await tester.pump();
     await tester.pump();
+    expect(find.byKey(AuthorImageView.hdImageKey), findsNothing);
 
+    repo.avatarSource = AuthorImageSource.userUploaded;
+    ProviderScope.containerOf(tester.element(find.byType(AuthorImageView)))
+        .invalidate(authorDetailProvider(1));
+    await tester.pump();
+    await tester.pump();
+    await tester.pump();
     expect(repo.loads, 2);
     expect(find.byKey(AuthorImageView.hdImageKey), findsOneWidget);
   });

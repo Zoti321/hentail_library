@@ -12,8 +12,11 @@ import 'package:material_3_expressive/material_3_expressive.dart';
 ///
 /// 有 [matchCountLabel] 时在搜索框右侧渲染过滤结果数。
 ///
-/// **Clear 同步**：[M3ESearchBar.showClearButton] 只调用 [TextEditingController.clear]，
-/// 不会走 [M3ESearchBar.onChanged]；因此本组件监听 [controller]，保证清空也会通知业务层。
+/// **Clear 同步**：自绘尾部清除钮只调 [TextEditingController.clear]，不走
+/// [M3ESearchBar.onChanged]；因此本组件监听 [controller]，保证清空也会通知业务层。
+///
+/// **[notifyOnChange]**：为 true（默认）时每次文本变化都调用 [onChanged]；为 false 时
+/// 仅在清空或 [onSubmitted]（回车）时通知，供「回车搜索」场景使用。
 ///
 /// **指针再聚焦**：桌面 [EditableText.selectAllOnFocus] 默认为 true；MD3E 在
 /// `onPointerDown` 里先 [FocusNode.requestFocus]（外部聚焦），会先全选。
@@ -25,6 +28,8 @@ class AppDenseSearchBar extends StatefulWidget {
     required this.controller,
     required this.hintText,
     required this.onChanged,
+    this.onSubmitted,
+    this.notifyOnChange = true,
     this.matchCountLabel,
     this.focusNode,
   });
@@ -35,10 +40,19 @@ class AppDenseSearchBar extends StatefulWidget {
   /// 容器高度。过低会被 [M3ESliverSearchBar] 的 ClipRect 裁切字与 clear 按钮。
   static const double height = 48;
 
+  /// 尾部清除图标尺寸（小于默认 md IconButton）。
+  static const double clearIconSize = 16;
+
   final TextEditingController controller;
   final FocusNode? focusNode;
   final String hintText;
   final ValueChanged<String> onChanged;
+
+  /// 回车提交；为 null 时不挂 [M3ESearchBar.onSubmitted]。
+  final ValueChanged<String>? onSubmitted;
+
+  /// 为 false 时不在逐字输入时调用 [onChanged]（清空仍通知）。
+  final bool notifyOnChange;
 
   /// 过滤中时展示在搜索框右侧；为 null 时不占位。
   final String? matchCountLabel;
@@ -125,7 +139,9 @@ class _AppDenseSearchBarState extends State<AppDenseSearchBar> {
       return;
     }
     _lastEmitted = text;
-    widget.onChanged(text);
+    if (widget.notifyOnChange || text.isEmpty) {
+      widget.onChanged(text);
+    }
   }
 
   void _handleFocusForPointerRefocus() {
@@ -183,13 +199,22 @@ class _AppDenseSearchBarState extends State<AppDenseSearchBar> {
     widget.controller.selection = TextSelection.collapsed(offset: text.length);
   }
 
+  void _handleSubmitted(String value) {
+    widget.onSubmitted?.call(value);
+  }
+
+  void _clear() {
+    widget.controller.clear();
+  }
+
   @override
   Widget build(BuildContext context) {
     final M3EThemeData theme = M3ETheme.of(context);
     final M3ESearchBarTheme denseBarTheme = theme.searchBarTheme.copyWith(
       minHeight: AppDenseSearchBar.height,
       maxWidth: AppDenseSearchBar.maxWidth,
-      tapTargetSize: 40,
+      iconSize: AppDenseSearchBar.clearIconSize,
+      tapTargetSize: 32,
       leadingSpace: 4,
       trailingSpace: 4,
     );
@@ -233,25 +258,47 @@ class _AppDenseSearchBarState extends State<AppDenseSearchBar> {
             child: SizedBox(
               width: compact ? null : barWidth,
               height: height,
-              child: M3ESearchBar(
-                controller: widget.controller,
-                focusNode: _focusNode,
-                hintText: widget.hintText,
-                leading: const Icon(M3EIcons.search, size: 20),
-                trailing: null,
-                enabled: true,
-                expandOnFocus: true,
-                showClearButton: true,
-                margin: 0,
-                focusedMargin: 0,
-                textStyle: WidgetStatePropertyAll<TextStyle>(denseLabel),
-                hintStyle: WidgetStatePropertyAll<TextStyle>(denseHint),
-                constraints: BoxConstraints(
-                  minWidth: compact ? 0 : barWidth,
-                  maxWidth: compact ? double.infinity : barWidth,
-                  minHeight: height,
-                  maxHeight: height,
-                ),
+              child: ListenableBuilder(
+                listenable: widget.controller,
+                builder: (BuildContext context, Widget? _) {
+                  final bool showClear = widget.controller.text.isNotEmpty;
+                  return M3ESearchBar(
+                    controller: widget.controller,
+                    focusNode: _focusNode,
+                    hintText: widget.hintText,
+                    leading: const Icon(M3EIcons.search, size: 20),
+                    trailing: showClear
+                        ? <Widget>[
+                            M3EIconButton(
+                              variant: M3EIconButtonVariant.standard,
+                              size: M3EIconButtonSize.xs,
+                              icon: const Icon(
+                                M3EIcons.close,
+                                size: AppDenseSearchBar.clearIconSize,
+                              ),
+                              tooltip: MaterialLocalizations.of(context)
+                                  .clearButtonTooltip,
+                              onPressed: _clear,
+                            ),
+                          ]
+                        : null,
+                    enabled: true,
+                    expandOnFocus: true,
+                    showClearButton: false,
+                    margin: 0,
+                    focusedMargin: 0,
+                    textInputAction: TextInputAction.search,
+                    onSubmitted: _handleSubmitted,
+                    textStyle: WidgetStatePropertyAll<TextStyle>(denseLabel),
+                    hintStyle: WidgetStatePropertyAll<TextStyle>(denseHint),
+                    constraints: BoxConstraints(
+                      minWidth: compact ? 0 : barWidth,
+                      maxWidth: compact ? double.infinity : barWidth,
+                      minHeight: height,
+                      maxHeight: height,
+                    ),
+                  );
+                },
               ),
             ),
           );

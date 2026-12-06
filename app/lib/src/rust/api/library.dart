@@ -25,6 +25,14 @@ LibraryDto createLocalLibraryFrb({required String rootPath, String? name}) =>
       name: name,
     );
 
+LibraryDto createImageSetLocalLibraryFrb({
+  required String rootPath,
+  String? name,
+}) => RustLib.instance.api.crateApiLibraryCreateImageSetLocalLibraryFrb(
+  rootPath: rootPath,
+  name: name,
+);
+
 LibraryDto createRemoteLibraryFrb({
   required String rootUrl,
   required String username,
@@ -97,6 +105,7 @@ List<LibraryDto> updateLibrarySidebarLayoutFrb({
 class LibraryDto {
   final String libraryId;
   final String kind;
+  final String catalogKind;
   final String rootPath;
   final String name;
   final List<ResourceFormatCategoryDto> enabledResourceFormatCategories;
@@ -111,6 +120,7 @@ class LibraryDto {
   const LibraryDto({
     required this.libraryId,
     required this.kind,
+    required this.catalogKind,
     required this.rootPath,
     required this.name,
     required this.enabledResourceFormatCategories,
@@ -127,6 +137,7 @@ class LibraryDto {
   int get hashCode =>
       libraryId.hashCode ^
       kind.hashCode ^
+      catalogKind.hashCode ^
       rootPath.hashCode ^
       name.hashCode ^
       enabledResourceFormatCategories.hashCode ^
@@ -145,6 +156,7 @@ class LibraryDto {
           runtimeType == other.runtimeType &&
           libraryId == other.libraryId &&
           kind == other.kind &&
+          catalogKind == other.catalogKind &&
           rootPath == other.rootPath &&
           name == other.name &&
           enabledResourceFormatCategories ==

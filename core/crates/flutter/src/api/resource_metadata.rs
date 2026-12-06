@@ -13,12 +13,18 @@ pub struct MediaOverviewDto {
     pub enabled_libraries: i64,
 }
 
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 pub async fn get_resource_metadata_enabled(library_id: String) -> Result<bool, HentaiErrorDto> {
     hentai_core::resource_metadata::is_enabled(&library_id)
         .await
         .map_err(Into::into)
 }
 
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 pub async fn set_resource_metadata_enabled(
     library_id: String,
     enabled: bool,
@@ -28,12 +34,18 @@ pub async fn set_resource_metadata_enabled(
         .map_err(Into::into)
 }
 
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 pub async fn process_resource_metadata_tick() -> Result<bool, HentaiErrorDto> {
     hentai_core::resource_metadata::process_next()
         .await
         .map_err(Into::into)
 }
 
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 pub async fn query_media_overview(show_r18: bool) -> Result<MediaOverviewDto, HentaiErrorDto> {
     let summary = hentai_core::resource_metadata::query_media_overview(show_r18).await?;
     Ok(MediaOverviewDto {

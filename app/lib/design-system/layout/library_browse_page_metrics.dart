@@ -15,6 +15,7 @@ abstract final class LibraryBrowsePageMetrics {
   static const double scrollToTopBottomInset = Spacing.space24;
   static const double scrollToTopShowViewportRatio = 1;
   static const double scrollToTopHideViewportRatio = 0.85;
+  static const Duration scrollToTopScrollDuration = Duration(milliseconds: 300);
 
   /// FAB 圆角（与 Material 3 regular FAB 默认 16 一致）。
   static const double scrollToTopCornerRadius = Spacing.space16;

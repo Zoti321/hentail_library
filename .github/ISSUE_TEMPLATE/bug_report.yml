@@ -1,0 +1,79 @@
+name: Bug report
+description: 报告可复现的缺陷或异常行为。
+title: "[Bug]: "
+labels: ["bug", "needs-triage"]
+type: bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        提交前请搜索已有 issue，并尽量附上可复现步骤。领域用语以 [GLOSSARY.md](https://github.com/Zoti321/hentail_library/blob/main/GLOSSARY.md) 为准。
+  - type: checkboxes
+    id: searched
+    attributes:
+      label: 查重
+      options:
+        - label: 我已搜索过现有 issue，确认这不是重复报告
+          required: true
+  - type: textarea
+    id: summary
+    attributes:
+      label: 现象
+      description: 实际发生了什么？与预期差在哪里？
+      placeholder: 简述当前行为与期望行为。
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      description: 从冷启动或明确入口开始的最小步骤。
+      placeholder: |
+        1. …
+        2. …
+        3. …
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 期望行为
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: 平台
+      multiple: true
+      options:
+        - Windows
+        - Android
+        - iOS
+        - macOS
+        - Linux
+        - 不确定 / 其他
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: 版本或提交
+      description: 发布版本（如 v0.x.y）或 commit SHA。
+      placeholder: v0.1.0 或 abc1234
+    validations:
+      required: false
+  - type: textarea
+    id: logs
+    attributes:
+      label: 日志 / 截图
+      description: 相关日志会自动按代码块格式化；UI 问题请附截图。
+      render: shell
+    validations:
+      required: false
+  - type: textarea
+    id: context
+    attributes:
+      label: 补充上下文
+      description: 是否仅某本 comic / 某库路径触发？最近是否改过库目录或同步设置？
+    validations:
+      required: false

@@ -1,9 +1,11 @@
 use hentai_core::{
     add_author as core_add, add_author_link as core_add_link,
+    apply_author_detail_edit as core_apply_detail_edit, clear_author_image as core_clear_image,
     delete_author_link as core_delete_link, delete_authors_by_names,
     fetch_authors_page_result as core_fetch_page, get_author_detail as core_detail,
     list_all_authors, list_author_links as core_list_links, load_author_image as core_load_image,
-    rename_author as core_rename, rename_author_identity, resolve_author_image as core_image,
+    load_author_image_thumbnail as core_load_thumbnail, rename_author as core_rename,
+    rename_author_identity, resolve_author_image as core_image, set_author_image as core_set_image,
     update_author_link as core_update_link, watch_authors, AuthorIdentity, AuthorImageRef,
     AuthorImageSlot, AuthorImageSource, AuthorLinkDto, AuthorLinkPlatform,
 };
@@ -70,7 +72,6 @@ pub struct AuthorLinkFrbDto {
     pub id: i64,
     pub platform: AuthorLinkPlatformFrb,
     pub url: String,
-    pub platform_display_name: Option<String>,
     pub sort_key: i64,
 }
 
@@ -80,7 +81,6 @@ impl From<AuthorLinkDto> for AuthorLinkFrbDto {
             id: value.id,
             platform: value.platform.into(),
             url: value.url,
-            platform_display_name: value.platform_display_name,
             sort_key: value.sort_key,
         }
     }
@@ -111,16 +111,14 @@ pub struct AuthorDetailFrbDto {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum AuthorImageSourceFrb {
-    PlatformCached,
-    ComicCover,
+    UserUploaded,
     None,
 }
 
 impl From<AuthorImageSource> for AuthorImageSourceFrb {
     fn from(value: AuthorImageSource) -> Self {
         match value {
-            AuthorImageSource::PlatformCached => Self::PlatformCached,
-            AuthorImageSource::ComicCover => Self::ComicCover,
+            AuthorImageSource::UserUploaded => Self::UserUploaded,
             AuthorImageSource::None => Self::None,
         }
     }
@@ -129,26 +127,14 @@ impl From<AuthorImageSource> for AuthorImageSourceFrb {
 #[derive(Debug, Clone)]
 pub struct AuthorImageRefFrbDto {
     pub avatar_source: AuthorImageSourceFrb,
-    pub avatar_comic_id: Option<String>,
-    pub avatar_link_id: Option<i64>,
-    pub avatar_image_url: Option<String>,
     pub background_source: AuthorImageSourceFrb,
-    pub background_comic_id: Option<String>,
-    pub background_link_id: Option<i64>,
-    pub background_image_url: Option<String>,
 }
 
 impl From<AuthorImageRef> for AuthorImageRefFrbDto {
     fn from(value: AuthorImageRef) -> Self {
         Self {
             avatar_source: value.avatar_source.into(),
-            avatar_comic_id: value.avatar_comic_id,
-            avatar_link_id: value.avatar_link_id,
-            avatar_image_url: value.avatar_image_url,
             background_source: value.background_source.into(),
-            background_comic_id: value.background_comic_id,
-            background_link_id: value.background_link_id,
-            background_image_url: value.background_image_url,
         }
     }
 }
@@ -297,9 +283,8 @@ pub async fn add_author_link_frb(
     author_id: i64,
     platform: AuthorLinkPlatformFrb,
     url: String,
-    platform_display_name: Option<String>,
 ) -> Result<AuthorLinkFrbDto, HentaiErrorDto> {
-    core_add_link(author_id, platform.into(), &url, platform_display_name)
+    core_add_link(author_id, platform.into(), &url)
         .await
         .map(AuthorLinkFrbDto::from)
         .map_err(HentaiErrorDto::from)
@@ -310,9 +295,8 @@ pub async fn update_author_link_frb(
     link_id: i64,
     platform: AuthorLinkPlatformFrb,
     url: String,
-    platform_display_name: Option<String>,
 ) -> Result<(), HentaiErrorDto> {
-    core_update_link(link_id, platform.into(), &url, platform_display_name)
+    core_update_link(link_id, platform.into(), &url)
         .await
         .map_err(HentaiErrorDto::from)
 }
@@ -324,12 +308,34 @@ pub async fn delete_author_link_frb(author_id: i64, link_id: i64) -> Result<(), 
         .map_err(HentaiErrorDto::from)
 }
 
+#[derive(Debug, Clone)]
+pub struct AuthorLinkInputFrbDto {
+    pub platform: AuthorLinkPlatformFrb,
+    pub url: String,
+}
+
+/// Rename + link delete/add in one Rust transaction (single notify).
+#[flutter_rust_bridge::frb]
+pub async fn apply_author_detail_edit_frb(
+    author_id: i64,
+    new_name: Option<String>,
+    delete_link_ids: Vec<i64>,
+    new_links: Vec<AuthorLinkInputFrbDto>,
+) -> Result<(), HentaiErrorDto> {
+    let links: Vec<(AuthorLinkPlatform, String)> = new_links
+        .into_iter()
+        .map(|link| (link.platform.into(), link.url))
+        .collect();
+    core_apply_detail_edit(author_id, new_name.as_deref(), &delete_link_ids, &links)
+        .await
+        .map_err(HentaiErrorDto::from)
+}
+
 #[flutter_rust_bridge::frb]
 pub async fn resolve_author_image_frb(
     author_id: i64,
-    show_r18: bool,
 ) -> Result<AuthorImageRefFrbDto, HentaiErrorDto> {
-    core_image(author_id, show_r18)
+    core_image(author_id)
         .await
         .map(AuthorImageRefFrbDto::from)
         .map_err(HentaiErrorDto::from)
@@ -351,15 +357,45 @@ impl From<AuthorImageSlotFrb> for AuthorImageSlot {
 }
 
 #[flutter_rust_bridge::frb]
+pub async fn set_author_image_frb(
+    author_id: i64,
+    slot: AuthorImageSlotFrb,
+    bytes: Vec<u8>,
+) -> Result<(), HentaiErrorDto> {
+    core_set_image(author_id, slot.into(), bytes)
+        .await
+        .map_err(HentaiErrorDto::from)
+}
+
+#[flutter_rust_bridge::frb]
+pub async fn clear_author_image_frb(
+    author_id: i64,
+    slot: AuthorImageSlotFrb,
+) -> Result<(), HentaiErrorDto> {
+    core_clear_image(author_id, slot.into())
+        .await
+        .map_err(HentaiErrorDto::from)
+}
+
+#[flutter_rust_bridge::frb]
 pub async fn load_author_image_frb(
     author_id: i64,
     slot: AuthorImageSlotFrb,
-    show_r18: bool,
 ) -> Result<Option<Vec<u8>>, HentaiErrorDto> {
-    tokio::task::spawn_blocking(move || core_load_image(author_id, slot.into(), show_r18))
+    tokio::task::spawn_blocking(move || core_load_image(author_id, slot.into()))
         .await
         .map_err(|error| {
             HentaiErrorDto::from(hentai_core::HentaiError::validation(error.to_string()))
         })?
+        .map_err(HentaiErrorDto::from)
+}
+
+#[flutter_rust_bridge::frb]
+pub async fn load_author_image_thumbnail_frb(
+    author_id: i64,
+    slot: AuthorImageSlotFrb,
+) -> Result<Option<Vec<u8>>, HentaiErrorDto> {
+    core_load_thumbnail(author_id, slot.into())
+        .await
         .map_err(HentaiErrorDto::from)
 }

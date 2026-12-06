@@ -36,6 +36,11 @@ abstract class AppNavigator {
 
   void pushTrash();
 
+  /// 首页下钻媒体概览（压栈；与 [pushHistory] / [pushTrash] 同款）。
+  void pushMedia();
+
+  void pushCollections();
+
   void goSettings();
 
   // ---- detail intents ----
@@ -49,6 +54,14 @@ abstract class AppNavigator {
   void pushSeriesDetail(String seriesId);
 
   void pushAuthorDetail(int authorId);
+
+  void pushImageSetDetail(String libraryId, String imageSetId);
+
+  void pushImageSetArtworkDetail({
+    required String libraryId,
+    required String imageSetId,
+    required String artworkId,
+  });
 
   /// 详情内同级切卷：替换当前详情页，保留底层栈。
   void replaceComicDetail(String comicId, {bool reverse = false});
@@ -67,6 +80,14 @@ abstract class AppNavigator {
     bool incognito = false,
     bool keepControlsOpen = false,
     bool startFromFirstPage = false,
+  });
+
+  void openImageSetReader({
+    required String libraryId,
+    required String imageSetId,
+    required int startIndex,
+    String? imageSetImageId,
+    String? artworkId,
   });
 
   // ---- stack ----

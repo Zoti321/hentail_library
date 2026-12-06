@@ -10,8 +10,10 @@
 //! `sync_library`, `refresh_comic_metadata`, `refresh_series_metadata`,
 //! `refresh_library_metadata`, `apply_comic_metadata_bulk_patch`, `trash_comics`,
 //! `restore_comics`, `purge_comics`, `update_local_library_root`, `delete_library`,
+//! `preview_library_sync_plan`, `confirm_path_migration`, `reject_path_migration`,
 //! `import_comic_metadata`, `rename_author`, `delete_authors_by_names`,
 //! `rename_named_facet_name`, `delete_named_facet_by_names`, `merge_named_facet_name`,
+//! Comic user collection CRUD/membership, Remote root remapping,
 //! `clear_all_reading`.
 //! - Single-comic user writes do not take the lock, so one comic stays editable
 //!   while a library sync runs.
@@ -46,6 +48,11 @@ static LIBRARY_WRITE_BUSY: AtomicBool = AtomicBool::new(false);
 pub struct LibraryWriteGuard;
 
 impl LibraryWriteGuard {
+    /// Performs the acquire.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error if validation fails or the required database operation cannot be completed.
     pub fn try_acquire() -> Result<Self, HentaiError> {
         if LIBRARY_WRITE_BUSY
             .compare_exchange(false, true, Ordering::SeqCst, Ordering::SeqCst)
@@ -63,11 +70,19 @@ impl Drop for LibraryWriteGuard {
     }
 }
 
+/// Performs the acquire library write lock.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub fn try_acquire_library_write_lock() -> Result<LibraryWriteGuard, HentaiError> {
     LibraryWriteGuard::try_acquire()
 }
 
 /// 持锁执行 `f`；锁在 `f` 返回（含错误返回）后释放。
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn with_library_write<T, F, Fut>(f: F) -> Result<T, HentaiError>
 where
     F: FnOnce() -> Fut,
@@ -91,26 +106,40 @@ pub struct LibraryWriteTxn {
 
 impl LibraryWriteTxn {
     /// 事务句柄，供接收 `ConnectionTrait` 的写路径使用。
+    #[must_use]
     pub fn txn(&self) -> &DatabaseTransaction {
         &self.txn
     }
 
+    /// Commits the requested operation.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error if validation fails or the required database operation cannot be completed.
     pub async fn commit(self) -> Result<(), HentaiError> {
-        self.txn.commit().await.map_err(map_db_err)?;
+        self.txn.commit().await.map_err(|e| map_db_err(&e))?;
         crate::revision::notify_committed();
         Ok(())
     }
 
     /// 显式回滚（等价于未提交就 drop，但回滚在本调用内完成）。
+    /// # Errors
+    ///
+    /// Returns an error if validation fails or the required database operation cannot be completed.
     pub async fn rollback(self) -> Result<(), HentaiError> {
-        self.txn.rollback().await.map_err(map_db_err)
+        self.txn.rollback().await.map_err(|e| map_db_err(&e))
     }
 }
 
+/// Begins the library write txn.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn begin_library_write_txn() -> Result<LibraryWriteTxn, HentaiError> {
     let guard = try_acquire_library_write_lock()?;
     let db = connection()?;
-    let txn = db.begin().await.map_err(map_db_err)?;
+    let txn = db.begin().await.map_err(|e| map_db_err(&e))?;
     Ok(LibraryWriteTxn { txn, _guard: guard })
 }
 

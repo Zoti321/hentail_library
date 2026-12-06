@@ -12,6 +12,7 @@ import 'package:hentai_library/features/app_settings/presentation/mappers/app_fo
 import 'package:hentai_library/features/app_settings/public.dart';
 import 'package:hentai_library/features/metadata_backup/public.dart';
 import 'package:hentai_library/features/bootstrap/presentation/view_models/app_startup_coordinator_notifier.dart';
+import 'package:hentai_library/features/home/presentation/view_models/home_probe_coordinator_notifier.dart';
 import 'package:hentai_library/features/bootstrap/presentation/views/routing/app_router.dart';
 import 'package:riverpod/misc.dart' show Override;
 import 'package:hentai_library/features/resource_metadata/public/widgets.dart';
@@ -43,6 +44,7 @@ class _AppRootState extends ConsumerState<_AppRoot> {
     // ADR-0039：在应用启动即订阅领域事件，避免发布时 reducer 尚未 build 而丢事件。
     ref.watch(domainEventRevisionsProvider);
     ref.watch(appStartupCoordinatorProvider);
+    ref.watch(homeProbeCoordinatorProvider);
     ref.watch(metadataAutoBackupCoordinatorProvider);
     ref.watch(appUpdateCoordinatorProvider);
 
@@ -58,11 +60,14 @@ class _AppRootState extends ConsumerState<_AppRoot> {
         final AppSetting? setting = async.asData?.value;
         return (
           themePreference:
-              setting?.themePreference ?? AppThemePreference.system,
+              setting?.themePreference ?? AppSettingDefaults.themePreference,
           colorSchemePreference:
-              setting?.colorSchemePreference ?? AppColorSchemePreference.brand,
-          useDynamicColor: setting?.useDynamicColor ?? false,
-          fontPreference: setting?.fontPreference ?? AppFontPreference.miSans,
+              setting?.colorSchemePreference ??
+              AppSettingDefaults.colorSchemePreference,
+          useDynamicColor:
+              setting?.useDynamicColor ?? AppSettingDefaults.useDynamicColor,
+          fontPreference:
+              setting?.fontPreference ?? AppSettingDefaults.fontPreference,
         );
       }),
     );
@@ -145,7 +150,11 @@ class _ThemedApp extends StatelessWidget {
       locale: locale,
       // Prefer zh as first entry so unmatched device locales fall back to Chinese.
       supportedLocales: const <Locale>[Locale('zh'), Locale('en')],
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: <LocalizationsDelegate<dynamic>>[
+        ...AppLocalizations.localizationsDelegates,
+        // M3ETextField 选区菜单要 material_ui MaterialLocalizations（含 zh）。
+        material_ui.GlobalMaterialLocalizations.delegate,
+      ],
       title: appWindowTitle(),
       debugShowCheckedModeBanner: false,
       theme: light.material,

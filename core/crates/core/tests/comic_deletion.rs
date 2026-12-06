@@ -1,5 +1,8 @@
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
+
 mod common;
 
+use std::io::Write as _;
 use std::path::Path;
 
 use hentai_core::{
@@ -30,7 +33,6 @@ fn write_cbz(path: &Path) {
     let options =
         zip::write::SimpleFileOptions::default().compression_method(zip::CompressionMethod::Stored);
     zip.start_file("001.jpg", options).expect("start");
-    use std::io::Write as _;
     zip.write_all(b"page").expect("write");
     zip.finish().expect("finish");
 }

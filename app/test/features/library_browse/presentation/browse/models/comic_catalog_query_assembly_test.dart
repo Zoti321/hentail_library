@@ -28,6 +28,17 @@ void main() {
       expect(filter.query, 'abc');
     });
 
+    test('buildListFilter keeps plus/comma delimiters in query', () {
+      final LibraryComicFilter filter = projection.buildListFilter(
+        ageRestriction: LibraryAgeRestrictionFilter.unrestricted,
+        mediaTypeFilter: const LibraryMediaTypeFilterSelection(),
+        tagFilter: emptyMetadataFilter,
+        authorFilter: emptyMetadataFilter,
+        keyword: '  tagA+tagB,tagC  ',
+      );
+      expect(filter.query, 'tagA+tagB,tagC');
+    });
+
     test('buildListFilter allAges excludes r18', () {
       final LibraryComicFilter filter = projection.buildListFilter(
         ageRestriction: LibraryAgeRestrictionFilter.allAges,

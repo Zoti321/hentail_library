@@ -39,6 +39,7 @@ pub struct SetComicMetaLocksDto {
 
 impl UpdateComicUserMetaDto {
     /// Whether this write sets `field`; a written field is auto-locked (ADR-0007).
+    #[must_use]
     pub fn is_written(&self, field: ComicMetaField) -> bool {
         match field {
             ComicMetaField::Title => self.title.is_some(),
@@ -55,6 +56,7 @@ impl UpdateComicUserMetaDto {
 }
 
 impl SetComicMetaLocksDto {
+    #[must_use]
     pub fn any(&self) -> bool {
         ComicMetaField::ALL
             .iter()
@@ -62,6 +64,7 @@ impl SetComicMetaLocksDto {
     }
 
     /// `Some(locked)` when this patch sets `field`'s lock, `None` when it leaves it unchanged.
+    #[must_use]
     pub fn patch(&self, field: ComicMetaField) -> Option<bool> {
         match field {
             ComicMetaField::Title => self.title,
@@ -93,24 +96,34 @@ fn apply_comic_lock(active: &mut comic_meta::ActiveModel, field: ComicMetaField,
     }
 }
 
+/// Performs the comic.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn touch_comic<C: ConnectionTrait>(db: &C, comic_id: &str) -> Result<(), HentaiError> {
     let active = comics::ActiveModel {
         comic_id: Set(comic_id.to_string()),
         last_updated_at: Set(now_ms()),
         ..Default::default()
     };
-    active.update(db).await.map_err(map_db_err)?;
+    active.update(db).await.map_err(|e| map_db_err(&e))?;
     Ok(())
 }
 
+/// Updates the comic user meta.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn update_comic_user_meta(
     comic_id: &str,
     meta: UpdateComicUserMetaDto,
 ) -> Result<(), HentaiError> {
     let db = connection()?;
-    let txn = db.begin().await.map_err(map_db_err)?;
+    let txn = db.begin().await.map_err(|e| map_db_err(&e))?;
     update_comic_user_meta_in(&txn, comic_id, meta).await?;
-    txn.commit().await.map_err(map_db_err)?;
+    txn.commit().await.map_err(|e| map_db_err(&e))?;
     crate::revision::notify_committed();
     Ok(())
 }
@@ -167,7 +180,7 @@ pub(crate) async fn update_comic_user_meta_in<C: ConnectionTrait>(
         for field in auto_locks.written() {
             apply_comic_lock(&mut active, field, true);
         }
-        active.update(db).await.map_err(map_db_err)?;
+        active.update(db).await.map_err(|e| map_db_err(&e))?;
         meta_touched = true;
     }
     if let Some(authors) = meta.authors {
@@ -189,10 +202,17 @@ pub(crate) async fn update_comic_user_meta_in<C: ConnectionTrait>(
     if meta_touched {
         touch_comic(db, comic_id).await?;
         crate::resource_metadata::record_change_in(db, comic_id, writeback_before).await?;
+        crate::search::refresh_comic_search_doc_by_id(db, comic_id).await?;
+        crate::search::refresh_series_search_docs_for_comic(db, comic_id).await?;
     }
     Ok(())
 }
 
+/// Sets the comic meta locks.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn set_comic_meta_locks(
     comic_id: &str,
     locks: SetComicMetaLocksDto,
@@ -201,7 +221,7 @@ pub async fn set_comic_meta_locks(
         return Ok(());
     }
     let db = connection()?;
-    let txn = db.begin().await.map_err(map_db_err)?;
+    let txn = db.begin().await.map_err(|e| map_db_err(&e))?;
     let mut active = comic_meta::ActiveModel {
         comic_id: Set(comic_id.to_string()),
         ..Default::default()
@@ -211,9 +231,9 @@ pub async fn set_comic_meta_locks(
             apply_comic_lock(&mut active, field, locked);
         }
     }
-    active.update(&txn).await.map_err(map_db_err)?;
+    active.update(&txn).await.map_err(|e| map_db_err(&e))?;
     touch_comic(&txn, comic_id).await?;
-    txn.commit().await.map_err(map_db_err)?;
+    txn.commit().await.map_err(|e| map_db_err(&e))?;
     crate::revision::notify_committed();
     Ok(())
 }

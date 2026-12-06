@@ -1,3 +1,5 @@
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
+
 mod common;
 
 use std::fs::{self, File};
@@ -845,7 +847,8 @@ fn refresh_series_metadata_stops_on_cancel_and_keeps_partial_writes() {
     });
 }
 
-fn series_name_edit_during_refresh(initial_locked: bool, lock_during_refresh: bool) {
+fn series_name_edit_during_refresh(locks: (bool, bool)) {
+    let (initial_locked, lock_during_refresh) = locks;
     common::with_global_db(|| {
         let root = tempfile::tempdir().unwrap().keep();
         let db_path = common::create_fixture_db(&root);
@@ -890,12 +893,12 @@ fn series_name_edit_during_refresh(initial_locked: bool, lock_during_refresh: bo
 
 #[test]
 fn refresh_series_name_preserves_a_name_locked_after_member_refresh() {
-    series_name_edit_during_refresh(false, true);
+    series_name_edit_during_refresh((false, true));
 }
 
 #[test]
 fn refresh_series_name_uses_a_lock_released_after_member_refresh() {
-    series_name_edit_during_refresh(true, false);
+    series_name_edit_during_refresh((true, false));
 }
 
 #[test]
@@ -998,7 +1001,7 @@ fn series_and_library_refresh_exclude_comics_already_in_trash() {
             progress.clear();
             let library_result =
                 refresh_library_metadata(&library.library_id, &create_sync_handle(), |p| {
-                    progress.push(p)
+                    progress.push(p);
                 })
                 .await
                 .unwrap();
@@ -1061,7 +1064,10 @@ fn cancel_before_series_name_update(without_members: bool) {
                 let committed_members = i32::from(!without_members);
                 assert_eq!((succeeded, failed), (committed_members, 0));
                 assert_eq!(find_series_by_id(&series_id).await.unwrap().unwrap().name, "Opening name");
-                assert_eq!(hentai_core::revision::notify_count(), notifications + committed_members as u64);
+                assert_eq!(
+                    hentai_core::revision::notify_count(),
+                    notifications + hentai_core::util::i32_to_u64(committed_members)
+                );
             }
         });
     });

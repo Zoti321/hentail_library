@@ -204,17 +204,25 @@ class _HeaderActionIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return M3EIconButton(
-      icon: Icon(
-        icon,
-        size: LibraryPageHeaderMetrics.actionIconSize,
-        color: color,
+    final String label = semanticLabel ?? tooltip;
+    // M3ETooltip has no hover wait; use Material Tooltip so desktop hover
+    // waits [kIconTooltipWait]. Keep [semanticLabel] for a11y (exclude
+    // Tooltip semantics to avoid duplicate announcements).
+    return Tooltip(
+      message: tooltip,
+      waitDuration: kIconTooltipWait,
+      excludeFromSemantics: true,
+      child: M3EIconButton(
+        icon: Icon(
+          icon,
+          size: LibraryPageHeaderMetrics.actionIconSize,
+          color: color,
+        ),
+        variant: M3EIconButtonVariant.standard,
+        size: M3EIconButtonSize.sm,
+        semanticLabel: label,
+        onPressed: onPressed,
       ),
-      variant: M3EIconButtonVariant.standard,
-      size: M3EIconButtonSize.sm,
-      tooltip: tooltip,
-      semanticLabel: semanticLabel ?? tooltip,
-      onPressed: onPressed,
     );
   }
 }

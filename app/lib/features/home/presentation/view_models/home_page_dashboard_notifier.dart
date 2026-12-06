@@ -5,6 +5,7 @@ import 'dart:async';
 
 import 'package:hentai_library/shared/domain/library/library_age_restriction_filter.dart';
 import 'package:hentai_library/features/home/presentation/view_models/home_alert_dismiss_notifier.dart';
+import 'package:hentai_library/features/home/presentation/view_models/home_probe_results_notifier.dart';
 import 'package:hentai_library/core/util/stream_throttle.dart';
 import 'package:hentai_library/features/home/domain/home_page_read_models.dart';
 import 'package:hentai_library/features/home/domain/home_page_repository.dart';
@@ -53,18 +54,72 @@ Stream<ReadingActivityStats> readingActivityStatsStream(Ref ref) {
 Stream<List<HomeLibraryAlert>> homeLibraryAlertsStream(Ref ref) {
   final HomePageRepository repository = ref.watch(homePageRepoProvider);
   ref.watch(libraryRevisionThrottleBusyStateProvider);
+  ref.watch(homeProbeResultsProvider);
   final AsyncValue<Map<String, HomeAlertDismissEntry>> dismissedAsync = ref
       .watch(homeAlertDismissStoreProvider);
+  final Map<String, HomeProbeResultEntry> probeResults = ref.watch(
+    homeProbeResultsProvider,
+  );
   return throttleWhile(
     repository.watchHomeLibraryAlerts().map((List<HomeLibraryAlert> alerts) {
+      final List<HomeLibraryAlert> merged = _mergeProbeAlerts(
+        alerts,
+        probeResults,
+      );
       final Map<String, HomeAlertDismissEntry> dismissed =
           dismissedAsync.asData?.value ??
           const <String, HomeAlertDismissEntry>{};
-      return filterDismissedHomeAlerts(alerts: alerts, dismissed: dismissed);
+      return filterDismissedHomeAlerts(alerts: merged, dismissed: dismissed);
     }),
     shouldThrottle: () => ref.read(libraryRevisionThrottleBusyStateProvider),
     interval: _kHomeScanThrottleInterval,
   );
+}
+
+List<HomeLibraryAlert> _mergeProbeAlerts(
+  List<HomeLibraryAlert> base,
+  Map<String, HomeProbeResultEntry> probeResults,
+) {
+  if (probeResults.isEmpty) {
+    return base;
+  }
+  final List<HomeLibraryAlert> merged = List<HomeLibraryAlert>.of(base);
+  for (final HomeProbeResultEntry entry in probeResults.values) {
+    final LibraryProbeResult result = entry.result;
+    if (result.unreachable) {
+      continue;
+    }
+    final int pending = result.pendingCount;
+    if (pending <= 0) {
+      merged.removeWhere(
+        (HomeLibraryAlert alert) =>
+            alert.libraryId == result.libraryId &&
+            alert.kind == HomeLibraryAlertKind.pendingResourcesDetected,
+      );
+      continue;
+    }
+    final int existingIndex = merged.indexWhere(
+      (HomeLibraryAlert alert) => alert.libraryId == result.libraryId,
+    );
+    final String displayName = existingIndex >= 0
+        ? merged[existingIndex].displayName
+        : entry.displayName;
+    final HomeLibraryAlert pendingAlert = HomeLibraryAlert(
+      libraryId: result.libraryId,
+      displayName: displayName,
+      kind: HomeLibraryAlertKind.pendingResourcesDetected,
+      pendingResourceCount: pending,
+      pendingAddedCount: result.addedCount,
+      pendingChangedCount: result.changedCount,
+    );
+    merged.removeWhere(
+      (HomeLibraryAlert alert) =>
+          alert.libraryId == result.libraryId &&
+          alert.kind == HomeLibraryAlertKind.pendingResourcesDetected,
+    );
+    merged.add(pendingAlert);
+  }
+  return merged;
 }
 
 Stream<T> _observeStream<T>(Ref ref, StreamProvider<T> provider) {

@@ -2,6 +2,8 @@
 
 Use GitHub Issues through `gh` inside this clone; infer the repository from its Git remote. PRs review changes and are not the task-request surface. Publishing tickets is an external write and requires task authorization.
 
+Contributor-facing forms live in `.github/ISSUE_TEMPLATE/` (`bug_report.yml`, `feature_request.yml`, `config.yml`). Forms apply `needs-triage` plus `bug` or `enhancement` and GitHub issue type `bug` / `feature`. Agents creating tickets via `gh` should still apply exactly one state and one category from [triage-labels.md](triage-labels.md).
+
 ## Common operations
 
 ```bash

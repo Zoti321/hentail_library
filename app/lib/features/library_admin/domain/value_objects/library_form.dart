@@ -6,10 +6,14 @@ import 'package:hentai_library/features/library_admin/domain/local_library.dart'
 part 'library_form.freezed.dart';
 
 /// Library 创建/编辑草稿（name、root、Remote 凭证、扫描设置）。
+///
+/// 相对已有库的差异在 [LocalLibrary.formDiffAgainst]；
+/// 本类型只保留草稿编辑操作、字段级 [validate] 与 [normalized]。
 @freezed
 abstract class LibraryForm with _$LibraryForm {
   factory LibraryForm({
     required bool isRemote,
+    @Default(false) bool isImageSet,
     required String name,
     required String rootPath,
     @Default('') String username,
@@ -33,6 +37,19 @@ abstract class LibraryForm with _$LibraryForm {
     );
   }
 
+  /// Image set：Local-only、无格式多选；可设启动/间隔扫描与改根。
+  factory LibraryForm.createImageSetLocal() {
+    return LibraryForm(
+      isRemote: false,
+      isImageSet: true,
+      name: '',
+      rootPath: '',
+      enabledResourceFormatCategories: const <ResourceFormatCategory>[],
+      scanOnStartup: false,
+      scanInterval: ScanInterval.disabled,
+    );
+  }
+
   factory LibraryForm.createRemote() {
     return LibraryForm(
       isRemote: true,
@@ -50,9 +67,13 @@ abstract class LibraryForm with _$LibraryForm {
 
   factory LibraryForm.fromLibrary(LocalLibrary library) {
     final bool remote = isRemoteLibrary(library);
+    final bool imageSet = isImageSetLibrary(library);
     List<ResourceFormatCategory> groups = List<ResourceFormatCategory>.of(
       library.enabledResourceFormatCategories,
     );
+    if (imageSet) {
+      groups = <ResourceFormatCategory>[];
+    }
     if (remote) {
       groups = groups
           .where(
@@ -62,6 +83,7 @@ abstract class LibraryForm with _$LibraryForm {
     }
     return LibraryForm(
       isRemote: remote,
+      isImageSet: imageSet,
       name: library.name,
       rootPath: library.rootPath,
       username: library.username,
@@ -105,6 +127,14 @@ final class LibraryFormApplySucceeded extends LibraryFormApplyResult {
 }
 
 extension LibraryFormOps on LibraryForm {
+  LibraryForm normalizedForEdit(LocalLibrary original) {
+    // Catalog/access kind belong to the saved Library; Local root may change for Image sets.
+    return copyWith(
+      isRemote: isRemoteLibrary(original),
+      isImageSet: isImageSetLibrary(original),
+    ).normalized;
+  }
+
   LibraryFormValidation validate({required bool isCreate}) {
     final String? nameError = name.trim().isEmpty ? '库名称不能为空' : null;
     final String? rootError = rootPath.trim().isEmpty
@@ -132,6 +162,17 @@ extension LibraryFormOps on LibraryForm {
   }
 
   LibraryForm get normalized {
+    if (isImageSet) {
+      return copyWith(
+        isRemote: false,
+        name: name.trim(),
+        rootPath: rootPath.trim(),
+        username: '',
+        password: '',
+        allowHttp: false,
+        enabledResourceFormatCategories: const <ResourceFormatCategory>[],
+      );
+    }
     final Set<ResourceFormatCategory> unique = enabledResourceFormatCategories
         .toSet();
     if (isRemote) {
@@ -146,32 +187,4 @@ extension LibraryFormOps on LibraryForm {
           .toList(growable: false),
     );
   }
-
-  bool settingsDifferFrom(LocalLibrary original) =>
-      _settingsDiffer(normalized, original);
-}
-
-bool _settingsDiffer(LibraryForm ready, LocalLibrary original) {
-  return ready.name != original.name.trim() ||
-      ready.scanOnStartup != original.scanOnStartup ||
-      ready.scanInterval != original.scanInterval ||
-      !_sameOrderedGroups(
-        ready.enabledResourceFormatCategories,
-        original.enabledResourceFormatCategories,
-      );
-}
-
-bool _sameOrderedGroups(
-  List<ResourceFormatCategory> a,
-  List<ResourceFormatCategory> b,
-) {
-  if (a.length != b.length) {
-    return false;
-  }
-  for (int i = 0; i < a.length; i++) {
-    if (a[i] != b[i]) {
-      return false;
-    }
-  }
-  return true;
 }

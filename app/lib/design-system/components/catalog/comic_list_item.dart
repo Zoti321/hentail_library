@@ -6,6 +6,7 @@ import '../menu/anchored_menu.dart';
 import 'comic_catalog_card_shell.dart';
 import 'comic_card.dart';
 import 'cover_read_progress_strip.dart';
+import 'overflow_title_hover_label.dart';
 
 import 'package:material_3_expressive/material_3_expressive.dart';
 
@@ -28,11 +29,34 @@ double get kComicListItemMinHeight =>
 /// Max width of the read-progress bar when shown under meta (list-only layout).
 const double kComicListItemProgressMaxWidth = 160;
 
-/// Gap between meta line and list progress bar.
-const double kComicListItemProgressTopGap = 6;
+/// Gap between meta line and list progress bar (progress sits on cover bottom).
+const double kComicListItemProgressTopGap = 4;
+
+/// Gap between title and Tag chip row (tags sit under title).
+const double kComicListItemTagTopGap = 6;
+
+/// Fixed title slot height (single-line titleSmall).
+const double kComicListItemTitleSlotHeight = 20;
+
+/// Fixed Tag chip row height (compact suggestion [M3EChip]).
+const double kComicListItemTagSlotHeight = 24;
+
+/// Fixed meta / page-label slot height (single-line labelSmall).
+const double kComicListItemMetaSlotHeight = 16;
+
+/// Horizontal gap between list Tag chips.
+const double kComicListItemTagChipGap = 6;
 
 /// Key for list-row progress strip in tests (under title/meta, not on cover).
 const Key kComicListItemInfoProgressKey = Key('_comic_list_item_info_progress');
+
+/// Key for the reserved progress slot (always present).
+const Key kComicListItemInfoProgressSlotKey = Key(
+  '_comic_list_item_info_progress_slot',
+);
+
+/// Key for the reserved Tag chip slot (always present).
+const Key kComicListItemTagSlotKey = Key('_comic_list_item_tag_slot');
 
 /// One action in the trailing overflow ([Icons.more_vert]) menu.
 class ComicListMoreMenuEntry {
@@ -62,6 +86,7 @@ class ComicListItem extends StatelessWidget {
     required this.cover,
     this.author,
     this.pageLabel,
+    this.tagLabels = const <String>[],
     this.onTap,
     this.enabled = true,
     this.visualState,
@@ -103,6 +128,9 @@ class ComicListItem extends StatelessWidget {
   final String title;
   final String? author;
   final String? pageLabel;
+
+  /// Up to three Tag labels for the middle chip row; empty skips painting chips.
+  final List<String> tagLabels;
   final Widget cover;
   final VoidCallback? onTap;
 
@@ -133,6 +161,11 @@ class ComicListItem extends StatelessWidget {
         enabled && visualState != ComicListItemVisualState.disabled;
     final String? meta = metaLine(author: author, pageLabel: pageLabel);
     final bool showListProgress = showsReadProgressStrip(readProgress);
+    final List<String> visibleTags = tagLabels
+        .map((String label) => label.trim())
+        .where((String label) => label.isNotEmpty)
+        .take(3)
+        .toList(growable: false);
 
     final Widget coverLayer = ClipRRect(
       borderRadius: const BorderRadius.all(Radius.circular(kComicCardRadius)),
@@ -189,46 +222,101 @@ class ComicListItem extends StatelessWidget {
       );
     }
 
-    final Widget infoColumn = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: <Widget>[
-        Text(
-          title,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: comicCatalogTitleStyle(type, scheme),
-        ),
-        if (meta != null) ...<Widget>[
-          const SizedBox(height: 4),
-          Text(
-            meta,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: comicCatalogSubtitleStyle(type, scheme),
+    final TextStyle titleStyle = comicCatalogTitleStyle(type, scheme);
+    final TextStyle metaStyle = comicCatalogSubtitleStyle(type, scheme);
+
+    // Info column matches cover height: title top-aligned, progress bottom-aligned;
+    // Tag under title, meta above progress, flexible space between.
+    final Widget infoColumn = SizedBox(
+      height: kComicListItemCoverHeight,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          SizedBox(
+            height: kComicListItemTitleSlotHeight,
+            width: double.infinity,
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: OverflowTitleHoverLabel(text: title, style: titleStyle),
+            ),
+          ),
+          const SizedBox(height: kComicListItemTagTopGap),
+          SizedBox(
+            key: kComicListItemTagSlotKey,
+            height: kComicListItemTagSlotHeight,
+            width: double.infinity,
+            child: visibleTags.isEmpty
+                ? null
+                : Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        for (
+                          int i = 0;
+                          i < visibleTags.length;
+                          i++
+                        ) ...<Widget>[
+                          if (i > 0)
+                            const SizedBox(width: kComicListItemTagChipGap),
+                          M3EChip(
+                            label: visibleTags[i],
+                            type: M3EChipType.suggestion,
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+          ),
+          const Spacer(),
+          SizedBox(
+            height: kComicListItemMetaSlotHeight,
+            width: double.infinity,
+            child: meta == null
+                ? null
+                : Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Text(
+                      meta,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: metaStyle,
+                    ),
+                  ),
+          ),
+          const SizedBox(height: kComicListItemProgressTopGap),
+          SizedBox(
+            key: kComicListItemInfoProgressSlotKey,
+            height: kCoverReadProgressHeight,
+            width: double.infinity,
+            child: showListProgress
+                ? LayoutBuilder(
+                    builder:
+                        (BuildContext context, BoxConstraints constraints) {
+                          final double progressWidth = infoProgressWidthFor(
+                            constraints.maxWidth,
+                          );
+                          return Align(
+                            alignment: AlignmentDirectional.centerStart,
+                            child: SizedBox(
+                              width: progressWidth,
+                              height: kCoverReadProgressHeight,
+                              child: CoverReadProgressStrip(
+                                key: kComicListItemInfoProgressKey,
+                                progress: readProgress!,
+                                activeColor: scheme.primary,
+                                trackColor: scheme.onSurface.withValues(
+                                  alpha: 0.24,
+                                ),
+                              ),
+                            ),
+                          );
+                        },
+                  )
+                : null,
           ),
         ],
-        if (showListProgress) ...<Widget>[
-          SizedBox(height: kComicListItemProgressTopGap),
-          LayoutBuilder(
-            builder: (BuildContext context, BoxConstraints constraints) {
-              final double progressWidth = infoProgressWidthFor(
-                constraints.maxWidth,
-              );
-              return SizedBox(
-                width: progressWidth,
-                height: kCoverReadProgressHeight,
-                child: CoverReadProgressStrip(
-                  key: kComicListItemInfoProgressKey,
-                  progress: readProgress!,
-                  activeColor: scheme.primary,
-                  trackColor: scheme.onSurface.withValues(alpha: 0.24),
-                ),
-              );
-            },
-          ),
-        ],
-      ],
+      ),
     );
 
     final Widget row = Padding(
@@ -239,14 +327,17 @@ class ComicListItem extends StatelessWidget {
         kComicListItemVerticalPadding,
       ),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           coverLayer,
           SizedBox(width: spacing.md),
           Expanded(child: infoColumn),
           if (trailingMore != null) ...<Widget>[
             const SizedBox(width: 4),
-            trailingMore,
+            SizedBox(
+              height: kComicListItemCoverHeight,
+              child: Center(child: trailingMore),
+            ),
           ],
         ],
       ),

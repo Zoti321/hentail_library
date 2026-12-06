@@ -247,6 +247,19 @@ void main() {
       expect(changes.title, isNull);
     });
 
+    test('clearing the description is a separate flag', () {
+      final Comic original = _comic(description: '简介');
+      final ComicMetadataDraftChanges changes = _changedFields(
+        original.metadataDiffAgainst(
+          ComicMetadataForm.fromComic(original).copyWith(description: null),
+        ),
+      );
+
+      expect(changes.description, isNull);
+      expect(changes.clearDescription, isTrue);
+      expect(changes.title, isNull);
+    });
+
     test('submits authors when their order changes', () {
       final Comic original = _comic(
         authors: <AuthorRef>[AuthorRef.byName('A'), AuthorRef.byName('B')],
@@ -319,6 +332,7 @@ void main() {
 
       expect(changes.title, '新标题');
       expect(changes.description, '概要');
+      expect(changes.clearDescription, isFalse);
       expect(changes.publishedAt, published);
       expect(changes.clearPublishedAt, isFalse);
       expect(changes.contentRating, ContentRating.r18);

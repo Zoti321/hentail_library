@@ -10,7 +10,7 @@ import 'package:hentai_library/features/comic/public.dart';
 const double kAuthorDetailComicCardWidth = 96;
 const double kAuthorDetailComicCardHeight = 144;
 
-/// 作者作品区：元数据 chip + 封面网格，包在 tonal 卡片内。
+/// 作者作品区：元数据 chip + 封面网格（无分区底色，贴合页面 canvas）。
 class AuthorDetailComicsSection extends StatelessWidget {
   const AuthorDetailComicsSection({super.key, required this.detail});
 
@@ -28,42 +28,43 @@ class AuthorDetailComicsSection extends StatelessWidget {
       ...detail.tags,
     ];
 
-    return ContentSection(
-      title: l10n.authorDetailComicsSection(detail.comicCount),
-      padding: EdgeInsets.all(theme.spacing.xl),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          if (facets.isNotEmpty) ...<Widget>[
-            Wrap(
-              spacing: kComicDetailMetaChipGap,
-              runSpacing: kComicDetailMetaChipGap,
-              children: <Widget>[
-                for (final AuthorFacetCount item in facets)
-                  M3EChip(
-                    label: '${item.name} ${item.attachmentCount}',
-                    type: M3EChipType.suggestion,
-                  ),
-              ],
-            ),
-            SizedBox(height: theme.spacing.lg),
-          ],
-          if (detail.topComics.isEmpty)
-            Text(
-              l10n.authorDetailComicsEmpty,
-              style: type.bodyMedium.copyWith(color: scheme.onSurfaceVariant),
-            )
-          else
-            Wrap(
-              spacing: theme.spacing.sm,
-              runSpacing: theme.spacing.sm,
-              children: <Widget>[
-                for (final AuthorTopComic comic in detail.topComics)
-                  _AuthorComicCoverCard(comic: comic),
-              ],
-            ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Text(
+          l10n.authorDetailComicsSection(detail.comicCount),
+          style: type.titleSmall.copyWith(
+            fontWeight: FontWeight.w600,
+            color: scheme.onSurface,
+          ),
+        ),
+        SizedBox(height: theme.spacing.md),
+        if (facets.isNotEmpty) ...<Widget>[
+          Wrap(
+            alignment: WrapAlignment.start,
+            spacing: kComicDetailMetaChipGap,
+            runSpacing: kComicDetailMetaChipGap,
+            children: <Widget>[
+              for (final AuthorFacetCount item in facets)
+                M3EChip(
+                  label: '${item.name} ${item.attachmentCount}',
+                  type: M3EChipType.suggestion,
+                  onPressed: () {},
+                ),
+            ],
+          ),
+          SizedBox(height: theme.spacing.lg),
         ],
-      ),
+        Wrap(
+          alignment: WrapAlignment.start,
+          spacing: theme.spacing.sm,
+          runSpacing: theme.spacing.sm,
+          children: <Widget>[
+            for (final AuthorTopComic comic in detail.topComics)
+              _AuthorComicCoverCard(comic: comic),
+          ],
+        ),
+      ],
     );
   }
 }
@@ -76,9 +77,9 @@ class _AuthorComicCoverCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final BorderRadius radius = const BorderRadius.all(Radius.circular(12));
-    return Tooltip(
+    return DesktopHoverLabel(
       message: comic.title,
-      waitDuration: const Duration(milliseconds: 600),
+      cursor: SystemMouseCursors.click,
       child: Semantics(
         button: true,
         label: comic.title,
@@ -91,6 +92,9 @@ class _AuthorComicCoverCard extends StatelessWidget {
               type: MaterialType.transparency,
               child: InkWell(
                 onTap: () => _handleTap(context),
+                overlayColor: m3eStateLayerOverlay(
+                  M3ETheme.of(context).colorScheme.onSurface,
+                ),
                 child: ComicCoverContent(comicId: comic.comicId),
               ),
             ),

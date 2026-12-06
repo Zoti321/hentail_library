@@ -3,6 +3,169 @@
   "libraryTitle": "Library",
   "sidebarAddLibraryTooltip": "Add library",
   "sidebarAddLocalLibrary": "Add local library",
+  "sidebarAddImageSetLibrary": "Add image set library",
+  "dialogCreateImageSetLibraryTitle": "Add image set library",
+  "libraryImageSetAddedToast": "Image set library added",
+  "imageSetLibraryKindLabel": "Image set library",
+  "imageSetLibrarySync": "Sync image sets",
+  "imageSetLibrarySyncing": "Syncing image sets…",
+  "imageSetLibrarySyncSuccess": "Sync complete: {added} added, {removed} removed",
+  "@imageSetLibrarySyncSuccess": {
+    "placeholders": {
+      "added": {
+        "type": "int"
+      },
+      "removed": {
+        "type": "int"
+      }
+    }
+  },
+  "imageSetLibrarySyncWarning": "Sync complete, but some content needs attention: {message}",
+  "@imageSetLibrarySyncWarning": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "imageSetLibrarySyncFailed": "Image set sync failed: {message}",
+  "@imageSetLibrarySyncFailed": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "imageSetLibrarySyncCancelled": "Image set sync cancelled",
+  "imageSetListEmpty": "No image sets yet. Sync to discover them in this library.",
+  "imageSetListLoadFailed": "Failed to load image sets: {message}",
+  "@imageSetListLoadFailed": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "imageSetRootName": "Unclassified",
+  "imageSetDetailEmpty": "This image set has no images",
+  "imageSetDetailMetaEmpty": "None",
+  "imageSetDetailImageCount": "{count, plural, one{1 image} other{{count} images}}",
+  "@imageSetDetailImageCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "imageSetDetailManageEnter": "Manage workspace",
+  "imageSetDetailManageExit": "Done",
+  "imageSetDetailManageSelectAll": "Select all",
+  "imageSetDetailManageClearSelection": "Clear",
+  "imageSetDetailManageSelectedCount": "{count} selected",
+  "@imageSetDetailManageSelectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "imageSetDetailContextSelect": "Select",
+  "imageSetMetadataEditEnter": "Edit metadata",
+  "imageSetMetadataEditTitle": "Edit image set metadata",
+  "imageSetMetadataEditNameLabel": "Display name",
+  "imageSetMetadataEditNameLockLabel": "Lock display name",
+  "imageSetMetadataEditNameLockHint": "When locked, sync keeps this name instead of the folder or archive filename.",
+  "comicCollectionLibraryTitle": "Collections",
+  "comicCollectionVirtualShelfTitle": "Collections shelf",
+  "comicCollectionVirtualShelfReadOnlyBanner": "Read-only view across all comic libraries. Open a collection from the library menu to edit.",
+  "comicCollectionVirtualShelfEmpty": "No collections yet. Create collections in a comic library overflow menu.",
+  "comicCollectionCreateTitle": "New collection",
+  "comicCollectionCreateAction": "Create",
+  "comicCollectionRenameTitle": "Rename collection",
+  "comicCollectionNameLabel": "Name",
+  "comicCollectionDeleteTitle": "Delete collection",
+  "comicCollectionDeleteBody": "Delete collection \"{name}\"? Member links are removed from the catalog only.",
+  "@comicCollectionDeleteBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "comicCollectionLibraryEmpty": "No collections in this library yet.",
+  "comicCollectionMembersEmpty": "This collection has no comics yet.",
+  "comicCollectionMemberCount": "{count, plural, =0{No comics} =1{1 comic} other{{count} comics}}",
+  "@comicCollectionMemberCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "comicCollectionPickTitle": "Add to collection",
+  "comicCollectionRemoveMember": "Remove from collection",
+  "comicCollectionAddToCollection": "Add to collection",
+  "comicCollectionOverflowEntry": "Collections",
+  "comicCollectionHomeEntryTitle": "Collections shelf",
+  "comicCollectionHomeEntryCaption": "Read-only browse across libraries",
+  "comicCollectionReadOnlyHint": "Read-only",
+  "imageSetFilterSortTitle": "Image set filter & sort",
+  "imageSetFilterApply": "Apply",
+  "imageSetFilterReset": "Reset",
+  "imageSetFilterRequireImages": "Only image sets with images",
+  "imageSetFilterCarrierShape": "Carrier shape",
+  "imageSetFilterCarrierAny": "Any",
+  "imageSetFilterCarrierDirectory": "Directory sets",
+  "imageSetFilterCarrierArchive": "Root archives",
+  "imageSetLibraryGateResourceMutationTitle": "Allow resource changes",
+  "imageSetLibraryGateResourceMutationHint": "When enabled, you can copy images into image sets and delete files on disk from image set details.",
+  "imageSetLibraryGateManagedLayoutTitle": "Managed layout",
+  "imageSetLibraryGateManagedLayoutHint": "When enabled together with resource changes, you can run a one-way takeover that flattens nested carriers into the set folder.",
+  "imageSetLibraryGatesLoadFailed": "Could not load image set library options.",
+  "imageSetLibraryGatesSaveFailed": "Could not save image set library options.",
+  "imageSetMutationRootArchiveUnsupported": "Resource changes are not supported for root-archive image sets.",
+  "imageSetMutationCopyImages": "Copy in images",
+  "imageSetMutationCopyPickTitle": "Pick images to copy into this image set",
+  "imageSetMutationDeleteOnDiskAction": "Delete on disk",
+  "imageSetMutationDeleteOnDiskTitle": "Delete images on disk?",
+  "imageSetMutationDeleteOnDiskBody": "Delete {count, plural, one{1 image} other{{count} images}} from disk? This removes files permanently and updates the catalog.",
+  "@imageSetMutationDeleteOnDiskBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "imageSetMutationDeleteOnDiskConfirm": "Delete",
+  "imageSetMutationTakeoverAction": "Take over managed layout",
+  "imageSetMutationTakeoverTitle": "Take over managed layout?",
+  "imageSetMutationTakeoverBody": "Flatten nested carriers into this folder in workspace order. This cannot be undone and may rename files on disk.",
+  "imageSetMutationTakeoverConfirm": "Take over",
+  "imageSetFilterSortField": "Sort by",
+  "imageSetFilterSortName": "Display name",
+  "imageSetFilterSortImageCount": "Image count",
+  "imageSetFilterSortCreatedAt": "Catalogued time",
+  "imageSetFilterSortRelativePath": "Relative path",
+  "imageSetFilterSortDescending": "Descending",
+  "imageSetFilterGroupByAuthor": "Group by Author",
+  "imageSetFilterAuthors": "Authors (comma-separated)",
+  "imageSetFilterTags": "Tags (comma-separated)",
+  "imageSetFilterParodies": "Parodies (comma-separated)",
+  "imageSetFilterCharacters": "Characters (comma-separated)",
+  "imageSetFilterUnassigned": "Unassigned",
+  "imageSetFilterAuthorsUnassigned": "Unassigned Author",
+  "imageSetFilterTagsUnassigned": "Unassigned Tag",
+  "imageSetFilterParodiesUnassigned": "Unassigned Parody",
+  "imageSetFilterCharactersUnassigned": "Unassigned Character",
+  "imageSetGroupAuthorLabel": "Author: {name}",
+  "@imageSetGroupAuthorLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "imageSetGroupUnassignedAuthor": "Unassigned Author",
   "sidebarAddRemoteLibrary": "Add remote library",
   "sidebarReorderLibraries": "Reorder",
   "sidebarExitReorder": "Done reordering",
@@ -32,6 +195,23 @@
   "sidebarEditLibraryConnection": "Edit connection",
   "sidebarDeleteLibrary": "Delete",
   "dialogCreateLocalLibraryTitle": "Add local library",
+  "libraryCreateLayoutWizardTitle": "Library layout guide",
+  "libraryCreateLayoutWizardIntro": "Catalog kind is chosen at creation and cannot change later. Confirm the on-disk layout rules before entering the library name and Library root.",
+  "libraryCreateLayoutWizardContinue": "Continue",
+  "libraryCreateLayoutWizardSelectedBadge": "Creating this",
+  "libraryCreateLayoutWizardComicTitle": "Comic library",
+  "libraryCreateLayoutWizardComicBulletCatalog": "Catalog entries are Comics and Folder series.",
+  "libraryCreateLayoutWizardComicBulletFormats": "Resources are discovered from enabled Resource format categories (folders, archives, PDF, EPUB, and so on).",
+  "libraryCreateLayoutWizardComicBulletSeries": "Folder series come from each Comic’s immediate parent directory, including the Library root.",
+  "libraryCreateLayoutWizardComicExample": "Library root/\n  SeriesA/\n    vol01.cbz\n  standalone.pdf",
+  "libraryCreateLayoutWizardImageSetTitle": "Image set library",
+  "libraryCreateLayoutWizardImageSetBulletSets": "Every first-level subdirectory under the Library root is an Image set, including empty ones.",
+  "libraryCreateLayoutWizardImageSetBulletImages": "Only loose images at that directory’s root count as Image set images.",
+  "libraryCreateLayoutWizardImageSetBulletUnclassified": "Loose images and image archives at the Library root become Unclassified resources—not catalog entries.",
+  "libraryCreateLayoutWizardImageSetBulletNested": "Images in nested folders, and members inside archives, are not Image set images.",
+  "libraryCreateLayoutWizardImageSetExample": "Library root/\n  SetA/\n    a.jpg\n    nested/b.jpg   ← Unclassified\n  loose.jpg         ← Unclassified\n  pack.zip          ← Unclassified",
+  "libraryCreateLayoutWizardExampleLabel": "Example",
+  "libraryCreateLayoutWizardImmutableHint": "Unclassified resource is not a second Catalog kind (management UI comes later). Comic library and Image set library Library roots must not nest under each other.",
   "dialogCreateRemoteLibraryTitle": "Add remote library",
   "dialogEditLibraryTitle": "Edit library",
   "dialogEditLibraryTabGeneral": "General",
@@ -74,7 +254,7 @@
   "localePreferenceZhCn": "Chinese",
   "localePreferenceEn": "English",
   "settingsFontLabel": "Font",
-  "fontPreferenceMiSans": "Mi Sans",
+  "fontPreferenceMiSans": "MI_Sans_Regular",
   "fontPreferenceNotoSans": "Noto Sans",
   "settingsThemeLabel": "Theme",
   "themePreferenceSystem": "System",
@@ -105,7 +285,6 @@
   "pageTitleReader": "Reading",
   "pageTitleComicDetail": "Comic details",
   "pageTitleSeriesDetail": "Series details",
-  "pageTitleSearchResults": "Search results",
   "pageTitleNotFound": "Page not found",
   "shellOpenNavMenu": "Open navigation menu",
   "shellLoadFailed": "Failed to load",
@@ -153,6 +332,15 @@
     }
   },
   "homeAlertStaleSync": "{libraryName} last synced {days} days ago — sync recommended",
+  "homeAlertPendingResources": "{libraryName}: {count} resources need scanning ({added} added, {changed} changed). Scan this library to update its catalog.",
+  "@homeAlertPendingResources": {
+    "placeholders": {
+      "libraryName": { "type": "String" },
+      "count": { "type": "int" },
+      "added": { "type": "int" },
+      "changed": { "type": "int" }
+    }
+  },
   "@homeAlertStaleSync": {
     "placeholders": {
       "libraryName": { "type": "String" },
@@ -162,7 +350,8 @@
   "homeStatSeries": "Series",
   "homeStatTags": "Tags",
   "homeStatAuthors": "Authors",
-  "homeStatFinishedComics": "Finished",
+  "homeActivityStatsTitle": "Reading stats",
+  "homeStatFinishedComics": "Finished comics",
   "homeFinishedComicCount": "{count, plural, one{1 comic} other{{count} comics}}",
   "@homeFinishedComicCount": {
     "placeholders": {
@@ -438,6 +627,37 @@
   "libraryRefresh": "Refresh",
   "libraryScan": "Scan",
   "libraryDeepScan": "Deep scan",
+  "syncPlanReviewTitle": "Review sync changes",
+  "syncPlanReviewIntro": "Sync updates your library. Matched location changes keep reading history and metadata. Removing a comic from the library does not delete its source files.",
+  "syncPlanReviewLoading": "Building sync plan…",
+  "syncPlanReviewAdds": "To add",
+  "syncPlanReviewRemoves": "To remove",
+  "syncPlanReviewEligibleMigrations": "Matched location changes",
+  "syncPlanReviewConfirmedMigrations": "Confirmed location changes",
+  "syncPlanReviewPendingAmbiguous": "Pairs to confirm",
+  "syncPlanReviewAmbiguousGateHint": "Confirm each pending comic pair before syncing.",
+  "syncPlanReviewAmbiguousSection": "Are these the same comic?",
+  "syncPlanReviewAmbiguousDigest": "Matching content ({digest})",
+  "@syncPlanReviewAmbiguousDigest": {
+    "placeholders": {
+      "digest": {
+        "type": "String"
+      }
+    }
+  },
+  "syncPlanReviewFromPath": "Current location",
+  "syncPlanReviewToPath": "New location",
+  "syncPlanReviewStatusPending": "Pending",
+  "syncPlanReviewStatusConfirmed": "Confirmed",
+  "syncPlanReviewStatusRejected": "Rejected",
+  "syncPlanReviewConfirmAction": "Same comic, keep its record",
+  "syncPlanReviewRejectAction": "Different comics",
+  "syncPlanReviewRejectTitle": "Treat these as different comics?",
+  "syncPlanReviewRejectBody": "Sync will remove the comic at the current location and add the one at the new location. Reading history and metadata will not carry over.",
+  "syncPlanReviewRejectConfirm": "Treat as different",
+  "syncPlanReviewDetailsTitle": "View change details",
+  "syncPlanReviewConfirmSync": "Confirm sync",
+  "syncPlanReviewConfirmSyncDisabled": "Confirm pending pairs first",
   "libraryScrollToTop": "Back to top",
   "libraryFilterSection": "Filter",
   "libraryGroupSection": "Group",
@@ -472,6 +692,8 @@
   "libraryGroupBySerializationStatus": "Group by serialization status",
   "settingsPreferLibraryRootSeriesLabel": "Pin library root series",
   "settingsPreferLibraryRootSeriesDescription": "Keep the library root series at the top of the series list",
+  "settingsLibraryResourceProbeHintsLabel": "Library resource probe hints",
+  "settingsLibraryResourceProbeHintsDescription": "When enabled, checks library folders while Home is idle and shows the number of new or changed resources. It never scans resources into the catalog automatically.",
   "librarySeriesSortName": "Name",
   "librarySeriesSortComicCount": "Comic count",
   "librarySeriesSortRandom": "Random",
@@ -544,15 +766,6 @@
       }
     }
   },
-  "searchResultsTitle": "Search results",
-  "searchResultsForQuery": "Search results for \"{query}\"",
-  "@searchResultsForQuery": {
-    "placeholders": {
-      "query": {
-        "type": "String"
-      }
-    }
-  },
   "searchEnterKeyword": "Enter a keyword and press Enter to search",
   "searchLoadFailed": "Failed to load: {error}",
   "@searchLoadFailed": {
@@ -585,13 +798,13 @@
   "comicDetailUpdatedAt": "Updated",
   "comicDetailRead": "Read",
   "comicDetailReadIncognito": "Read incognito",
-  "comicDetailEditMetadata": "Edit metadata",
+  "comicDetailEditMetadata": "Edit",
   "refreshMetadata": "Refresh metadata",
   "refreshMetadataComicSuccess": "Metadata refreshed",
   "refreshMetadataComicFailed": "Failed to refresh metadata",
   "refreshMetadataBusy": "Library sync or metadata refresh is in progress",
-  "comicDetailShowInExplorer": "Show in file explorer",
-  "comicDetailShowInExplorerFailed": "Could not show this item in File Explorer",
+  "comicDetailShowInExplorer": "Open in file explorer",
+  "comicDetailShowInExplorerFailed": "Could not open this item in File Explorer",
   "comicDetailDelete": "Delete",
   "comicDetailDeleteTitle": "Delete comic?",
   "comicDetailDeleteLocalConfirm": "\"{title}\" will be removed from the library and its disk resource (file or image folder) will be permanently deleted. This cannot be undone.",
@@ -625,6 +838,7 @@
   "formSeriesItemSortOrderHint": "e.g. 1 or 1.5",
   "formSeriesItemSortOrderInvalid": "Enter a valid number",
   "seriesDetailNoComics": "No comics in this series",
+  "seriesReorderPersistFailed": "Failed to save comic order",
   "seriesDetailComicsLoadFailed": "Failed to load comic list",
   "seriesDetailLoadFailed": "Failed to load: {error}",
   "@seriesDetailLoadFailed": {
@@ -692,10 +906,13 @@
   "autoPlayModeComicLoop": "Comic loop",
   "autoPlayModeSeriesOnce": "Series once",
   "autoPlayModeSeriesLoop": "Series loop",
-  "readerSettingsWebtoonMode": "Webtoon mode",
   "readerSettingsPagedOptions": "Paged mode",
-  "readerSettingsHorizontalMargin": "Side margins",
-  "readerSettingsMarginNone": "None (0%)",
+  "readerSettingsWebtoonOptions": "Vertical mode",
+  "readerSettingsZoomMode": "Zoom mode",
+  "readerSettingsPageLayout": "Page layout",
+  "readerSettingsPageDirection": "Reading direction",
+  "readerSettingsSideMargin": "Side margins",
+  "readerSettingsPageGap": "Page gap",
   "readerSettingsMarginPercent": "{percent}%",
   "@readerSettingsMarginPercent": {
     "placeholders": {
@@ -704,17 +921,20 @@
       }
     }
   },
-  "readerSettingsZoomMode": "Scale",
-  "readerSettingsPageLayout": "Page layout",
   "readingModeCategoryPaged": "Paged",
-  "readingModeCategoryWebtoon": "Webtoon",
+  "readingModeCategoryWebtoon": "Vertical",
   "readingModePaged": "Paged",
-  "readingModeWebtoon": "Webtoon",
+  "readingModeWebtoon": "Vertical",
   "readingModeDualPage": "Dual page",
   "readingModePagedSingle": "Single page",
   "readingModePagedDual": "Dual page",
-  "readingModeWebtoonFitWidth": "Fit width",
-  "readingModeWebtoonOriginalSize": "Original size",
+  "readerZoomFitScreen": "Fit screen",
+  "readerZoomFitWidth": "Fit width",
+  "readerZoomFitHeight": "Fit height",
+  "readerZoomSmartFill": "Smart fill",
+  "readerZoomOriginalSize": "Original size",
+  "pageReadingDirectionLtr": "Left to right",
+  "pageReadingDirectionRtl": "Right to left",
   "readerSetComicCover": "Set current page as comic cover",
   "readerSetSeriesCover": "Set current page as series cover",
   "readerCopyPageImage": "Copy image",
@@ -772,7 +992,6 @@
   "metadataAddParody": "Add parody",
   "metadataAddCharacter": "Add character",
   "metadataAdd": "Add",
-  "metadataSearchNameHint": "Search by name…",
   "metadataRename": "Rename",
   "metadataMerge": "Merge",
   "metadataMergeConfirmTitle": "Confirm merge",
@@ -898,6 +1117,7 @@
   "commonSave": "Save",
   "commonSaveChanges": "Save changes",
   "commonClose": "Close",
+  "commonRefresh": "Refresh",
   "commonConfirm": "Confirm",
   "commonDelete": "Delete",
   "commonRemove": "Remove",
@@ -979,6 +1199,12 @@
   "scanWritingDb": "Writing to database…",
   "scanClearingLibrary": "Clearing library…",
   "scanScanningFiles": "Scanning files…",
+  "scanAcceptedFilesCount": "{count, plural, =1{1 file accepted} other{{count} files accepted}}",
+  "@scanAcceptedFilesCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
   "scanComplete": "Sync complete",
   "scanFailed": "Sync failed",
   "scanCancelled": "Scan cancelled",
@@ -1123,7 +1349,7 @@
     }
   },
   "historyGoToComicDetail": "Go to comic details",
-  "historyDeleteRecord": "Delete entry",
+  "historyDeleteRecord": "Delete",
   "bootstrapStartupFailed": "Startup failed: {error}",
   "@bootstrapStartupFailed": {
     "placeholders": {
@@ -1205,7 +1431,7 @@
   "bulkEditMetadataFieldSummaryClear": "Clear",
   "navTrash": "Trash",
   "readerOpenComicTrashed": "This comic has been deleted. Restore it to read.",
-  "comicTrashConfirmContent": "\"{title}\" will be moved to Deleted. You can restore it from there at any time.",
+  "comicTrashConfirmContent": "\"{title}\" will be moved to Trash. You can restore it from there at any time.",
   "@comicTrashConfirmContent": {
     "placeholders": {
       "title": {
@@ -1213,7 +1439,7 @@
       }
     }
   },
-  "comicTrashedToast": "Moved to Deleted",
+  "comicTrashedToast": "Moved to Trash",
   "trashPageSummary": "{count, plural, one{1 comic · restore or delete permanently} other{{count} comics · restore or delete permanently}}",
   "@trashPageSummary": {
     "placeholders": {
@@ -1222,8 +1448,8 @@
       }
     }
   },
-  "trashEmptyTitle": "No deleted comics",
-  "trashEmptyDescription": "Deleted comics are kept here first. You can restore them or delete them permanently.",
+  "trashEmptyTitle": "Trash is empty",
+  "trashEmptyDescription": "Deleted comics are kept in Trash first. You can restore them or delete them permanently.",
   "trashRestore": "Restore",
   "trashPurge": "Delete permanently",
   "trashPurgeAll": "Delete all",
@@ -1264,7 +1490,7 @@
       }
     }
   },
-  "trashPurgePartialToast": "Permanently deleted {succeeded}; {failed} failed and remain in Deleted",
+  "trashPurgePartialToast": "Permanently deleted {succeeded}; {failed} failed and remain in Trash",
   "@trashPurgePartialToast": {
     "placeholders": {
       "succeeded": {
@@ -1275,7 +1501,7 @@
       }
     }
   },
-  "trashPurgeFailedToast": "{count, plural, one{1 comic could not be deleted and remains in Deleted} other{{count} comics could not be deleted and remain in Deleted}}",
+  "trashPurgeFailedToast": "{count, plural, one{1 comic could not be deleted and remains in Trash} other{{count} comics could not be deleted and remain in Trash}}",
   "@trashPurgeFailedToast": {
     "placeholders": {
       "count": {
@@ -1312,10 +1538,55 @@
     }
   },
   "comicPurgeRemoteAcknowledge": "I understand this will permanently remove them from the library and cannot be undone",
+  "comicPurgeImpactSection": "Impact preview",
+  "comicPurgeImpactLocalCount": "Local comics",
+  "comicPurgeImpactRemoteCount": "Remote comics",
+  "comicPurgeImpactDiskSize": "Disk resource total size",
+  "comicPurgeImpactDiskSizeWithUnknown": "{size} ({unknownCount} with unknown size)",
+  "@comicPurgeImpactDiskSizeWithUnknown": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      },
+      "unknownCount": {
+        "type": "int"
+      }
+    }
+  },
+  "comicPurgeImpactDiskSizePartial": "{size} (from loaded items only)",
+  "@comicPurgeImpactDiskSizePartial": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "comicPurgeImpactDiskSizePartialWithUnknown": "{size} (from loaded items only; {unknownCount} with unknown size)",
+  "@comicPurgeImpactDiskSizePartialWithUnknown": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      },
+      "unknownCount": {
+        "type": "int"
+      }
+    }
+  },
+  "comicPurgeImpactPaths": "Affected paths",
+  "comicPurgeImpactPathsMore": "{count} more not listed",
+  "@comicPurgeImpactPathsMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "authorDetailTitle": "Author",
   "authorDetailVerified": "Verified author",
   "authorDetailAddLink": "Add link",
-  "authorDetailLinkPasteHint": "Paste a profile link",
+  "authorDetailLinkPasteHint": "Link",
+  "authorDetailOpeningFilePicker": "Opening file picker…",
+  "authorDetailUploadingImage": "Uploading image…",
   "authorDetailPlatformPixiv": "Pixiv",
   "authorDetailPlatformX": "X",
   "authorDetailPlatformPatreon": "Patreon",
@@ -1334,12 +1605,145 @@
   "authorDetailComicsEmpty": "No comics yet",
   "authorDetailViewInSearch": "View in search",
   "authorDetailRename": "Rename",
-  "authorDetailAliases": "Aliases: {aliases}",
-  "@authorDetailAliases": { "placeholders": { "aliases": { "type": "String" } } },
-  "authorDetailInvalidUrl": "Enter a URL starting with http:// or https://",
+  "authorDetailEditTitle": "Edit author",
+  "authorDetailDisplayNameLabel": "Name",
+  "authorDetailNameEmpty": "Display name cannot be empty",
+  "authorDetailNameDuplicate": "Another author already uses this display name",
+  "authorDetailLinksSection": "Links",
+  "authorDetailImageReadFailed": "Could not read the selected image",
+  "authorDetailInvalidUrl": "Enter an absolute http:// or https:// URL with a host",
+  "authorDetailInvalidProfileUrl": "Creative platform links must be a profile page URL",
   "authorDetailOpenLinkFailed": "Could not open the link",
   "mediaTitle": "Media",
-  "mediaSubtitle": "An overview of metadata stored in your local Comic resources.",
+  "mediaSubtitle": "View storage space and maintenance status.",
+  "mediaCountHelp": "How counts are calculated",
+  "mediaCountExplainer": "Catalog entries are visible Comics or Image sets. Resources are deduplicated by identity. File counts exclude archive contents; image pages include pages within resources. Counts exclude Comic trash and respect Healthy mode. Resource size sums known values only: unknown sizes are not zero, and this is not exact disk usage.",
+  "mediaCheckHelp": "About resource checks",
+  "mediaAnalysisRefreshFailed": "Resource overview could not be refreshed. Previously loaded statistics are shown.",
+  "mediaAnalysisSection": "Resource overview",
+  "mediaCatalogEntryCount": "Catalog entry count",
+  "mediaObservationExplainer": "Only Check updates resource observations. Library sync does not refresh these results. Checking records resource status without changing the catalog or deleting files.",
+  "mediaUnclassifiedSection": "Unclassified resource",
+  "mediaUnclassifiedTitle": "Unclassified resources",
+  "mediaUnclassifiedCaption": "Library root {rootCount} · under Image sets {underSetCount} (not counted in Catalog entry count)",
+  "@mediaUnclassifiedCaption": {
+    "placeholders": {
+      "rootCount": {
+        "type": "String"
+      },
+      "underSetCount": {
+        "type": "String"
+      }
+    }
+  },
+  "mediaUnclassifiedNoImageSetLibraries": "No Local Image set library yet.",
+  "mediaImageSetTrashSection": "Image set trash",
+  "mediaImageSetTrashTitle": "Image set trash",
+  "mediaImageSetTrashCaption": "Count of trashed Image sets; Media does not run cleanup or purge.",
+  "mediaResourceCount": "Resources",
+  "mediaFileCount": "Files",
+  "mediaImagePageCount": "Image pages",
+  "mediaResourceTotalSize": "Known resource total size",
+  "mediaStorageUnavailable": "Volume capacity unavailable",
+  "mediaStorageUnavailableCaption": "Capacity could not be read for these libraries. Their existing resource statistics are still shown.",
+  "mediaStorageCapacityUnavailable": "Volume capacity is unavailable. Existing resource statistics are still shown.",
+  "mediaStorageRetry": "Retry volume capacity",
+  "mediaStorageRemoteLibraries": "Remote libraries",
+  "mediaStorageRemoteCaption": "Resource statistics only; remote disk capacity is not included.",
+  "mediaStorageLibrarySizes": "Known resource sizes by library",
+  "mediaStorageTotal": "Total {size}",
+  "@mediaStorageTotal": {"placeholders": {"size": {"type": "String"}}},
+  "mediaStorageUsed": "Used {size}",
+  "@mediaStorageUsed": {"placeholders": {"size": {"type": "String"}}},
+  "mediaStorageAvailable": "Available {size}",
+  "@mediaStorageAvailable": {"placeholders": {"size": {"type": "String"}}},
+  "mediaStorageKnownSize": "Known {size}",
+  "@mediaStorageKnownSize": {"placeholders": {"size": {"type": "String"}}},
+  "mediaStorageSection": "Storage",
+  "mediaStorageCaption": "Resource sizes include known values, not exact disk usage. Volume space comes from system capacity queries.",
+  "mediaStorageEmpty": "No media libraries to show storage information for.",
+  "mediaStorageVolumeSummary": "{used} / {total}",
+  "@mediaStorageVolumeSummary": {
+    "placeholders": {
+      "used": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "mediaStorageLibraryTooltip": "{name}: {size} ({percent}%)",
+  "@mediaStorageLibraryTooltip": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "size": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "mediaStorageOtherTooltip": "Other volume use: {size} ({percent}%)",
+  "@mediaStorageOtherTooltip": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "mediaStorageFreeTooltip": "Available: {size} ({percent}%)",
+  "@mediaStorageFreeTooltip": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "mediaRemoteResourceSize": "Remote library resource size: {size}",
+  "@mediaRemoteResourceSize": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "mediaResourceSizeUnknown": "{count} with unknown size",
+  "@mediaResourceSizeUnknown": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mediaLastChecked": "Last checked: {time}",
+  "@mediaLastChecked": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "mediaLastCheckedNever": "Not checked yet",
+  "mediaObservationCached": "Results from the last check, not a live scan.",
+  "mediaCheckAction": "Check",
+  "mediaReconciliationSection": "Resource check",
+  "mediaFindingUnchecked": "Unchecked",
+  "mediaFindingMissing": "Missing resource",
+  "mediaFindingChanged": "Resource changed",
+  "mediaFindingInaccessible": "Inaccessible",
+  "mediaChecking": "Checking…",
+  "mediaCheckFailed": "Check failed. Try again.",
+
   "writebackTitle": "Automatically write metadata to original files",
   "writebackDescription": "Write in-app metadata into original Comic resources. Enabling also processes existing Comics. Archives may be rewritten and other software can read this information. Failures retry automatically.",
   "writebackConfirmTitle": "Allow changes to original resources?",
@@ -1357,15 +1761,29 @@
   "mediaWrittenCaption": "Current metadata saved to original resources",
   "mediaNotEnabled": "Automatic writing off",
   "mediaNotEnabledCaption": "Resources in libraries with automatic writing disabled",
-  "mediaWritingOverview": "Automatic file writing",
+  "mediaWritingOverview": "Write metadata to Comic files",
+  "mediaWritingIntro": "This summarizes automatic writes; it does not compare each field in the source file live.",
+  "mediaWritingScopeDescription": "Choose which local libraries participate below.",
+  "mediaWritingCompletedPercentLabel": "Writable resources completed",
+  "mediaWritingCompletedOf": "{completed} / {writable}",
+  "mediaWritingRemaining": "{count} resources still need completion",
+  "mediaWritingNoWritableResources": "There are no writable resources right now.",
+  "mediaWritingNoLocalLibraries": "There are no local libraries with writeback activity to summarize.",
+  "mediaWritingNoResources": "There are no resources to write in the local libraries.",
+  "mediaWritingAllDisabled": "Automatic writing is disabled for every local library.",
+  "mediaWritingAllUnsupported": "Resources in enabled libraries do not support automatic writing.",
+  "mediaWritingProcessing": "Processing",
+  "mediaWritingProcessingCaption": "Waiting or currently writing",
+  "mediaWritingNeedsAttention": "Needs attention",
+  "mediaWritingCompletedCaption": "Latest automatic writeback succeeded",
   "mediaEnabledScope": "Enabled for {enabled} of {total} local libraries",
   "mediaPendingCaption": "Waiting for automatic writing",
   "mediaProcessingCaption": "Writing metadata to original resources",
   "mediaFailedCaption": "Will retry automatically while the app is active",
   "mediaUnsupportedCaption": "Resources the current version cannot write to",
-  "mediaLibrarySettings": "Write settings by library",
-  "mediaAutomaticInfo": "Off by default. Enabling also writes existing metadata to original resources. Writing and retries run while the app is active.",
-  "mediaNoLocalLibraries": "Add a local library to enable automatic file writing.",
+  "mediaLibrarySettings": "Choose local libraries",
+  "mediaAutomaticInfo": "Automatic writing is off by default. When enabled, in-app metadata is written to local Comic files. Jobs and retries run while the app is active.",
+  "mediaNoLocalLibraries": "Add a local library to enable automatic writing here.",
   "mediaRefreshFailed": "Could not update the overview. Showing the last available counts.",
   "@mediaLocalScope": {
     "placeholders": {
@@ -1383,5 +1801,185 @@
         "type": "int"
       }
     }
-  }
+  },
+  "@mediaWritingCompletedOf": {
+    "placeholders": {
+      "completed": {
+        "type": "String"
+      },
+      "writable": {
+        "type": "String"
+      }
+    }
+  },
+  "@mediaWritingRemaining": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "ingestTitle": "Import archive",
+  "ingestPickArchive": "Archive",
+  "ingestPickTarget": "Target image set",
+  "ingestNoArchives": "No archives to import",
+  "artworkPageCount": "{count} pages",
+  "@artworkPageCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "artworkEmptyAllTrashed": "All artworks in this image set are in the trash",
+  "artworkEmptyAllTrashedHint": "Restore them from the trash area of this image set",
+  "artworkEmptyNoArtworks": "Images are not organized into artworks yet",
+  "artworkEmptyNoArtworksHint": "Run a library sync to organize artworks",
+  "imageSetFacetMore": "More ({count})",
+  "@imageSetFacetMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "imageSetFacetLess": "Less",
+  "imageSetReadAll": "Read all",
+  "artworkReadThis": "Read this artwork",
+  "artworkTrash": "Move to trash",
+  "artworkTrashConfirmContent": "\"{title}\" will be moved to the trash and can be restored from this image set's trash area.",
+  "@artworkTrashConfirmContent": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "artworkTrashedToast": "Artwork moved to trash",
+  "artworkEdit": "Edit artwork",
+  "artworkSelectEnter": "Select",
+  "artworkSelectExit": "Exit selection",
+  "artworkSelectedCount": "{count} selected",
+  "@artworkSelectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "artworkSelectTrashConfirmContent": "Move {count} artworks to the trash? They can be restored from this image set's trash area.",
+  "@artworkSelectTrashConfirmContent": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "artworkSelectTrashedToast": "Moved {count} artworks to trash",
+  "@artworkSelectTrashedToast": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "artworkMerge": "Merge",
+  "artworkMergeNeedTwo": "Select at least 2 artworks to merge",
+  "artworkMergeConfirmTitle": "Merge artworks?",
+  "artworkMergeConfirmContent": "Merge {count} artworks into the first selected one: the other artworks' pages and tags move into it, and the other artworks are removed.",
+  "@artworkMergeConfirmContent": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "artworkMergedToast": "Artworks merged",
+  "imageSetTrashSectionTitle": "Trash",
+  "imageSetTrashArtworkTrashed": "Artwork in trash",
+  "imageSetTrashPagesCount": "{count} pages in trash",
+  "@imageSetTrashPagesCount": {"placeholders": {"count": {"type": "int"}}},
+  "imageSetTrashRestore": "Restore",
+  "imageSetTrashPurge": "Delete permanently",
+  "imageSetTrashPurgeConfirmTitle": "Delete permanently?",
+  "imageSetTrashPurgeConfirmContent": "Permanently delete {count} pages and their files on disk. This cannot be undone.",
+  "@imageSetTrashPurgeConfirmContent": {"placeholders": {"count": {"type": "int"}}},
+  "imageSetTrashPurgeDisabled": "Resource mutation is off, so permanent deletion (which removes files on disk) is unavailable. Enable \"Allow resource mutation\" in library settings.",
+  "imageSetTrashRestoredToast": "Restored",
+  "imageSetTrashPurgedToast": "Permanently deleted",
+  "imageSetTrashEmpty": "Trash is empty",
+  "artworkSplitToNew": "Split to new artwork",
+  "artworkMoveToArtwork": "Move to artwork",
+  "artworkSplitNeedKeepPage": "Keep at least one page in this artwork",
+  "artworkSplitTitle": "Split into a new artwork?",
+  "artworkSplitHint": "Split {count} pages into a new artwork. The new artwork copies this artwork's Tag / Parody / Character; the two can be edited independently afterwards.",
+  "@artworkSplitHint": {"placeholders": {"count": {"type": "int"}}},
+  "artworkSplitConfirm": "Split",
+  "artworkSplitDone": "Split into new artwork",
+  "artworkMoveTitle": "Move to another artwork",
+  "artworkMoveNoTargets": "No other artworks in this image set",
+  "artworkMoveConfirmTitle": "Move pages?",
+  "artworkMoveConfirmContent": "Move {count} pages to \"{title}\".",
+  "@artworkMoveConfirmContent": {"placeholders": {"count": {"type": "int"}, "title": {"type": "String"}}},
+  "artworkMoveEmptiesSource": "This artwork will have no pages and will be removed; its Tag / Parody / Character merge into the target.",
+  "artworkMoveConfirm": "Move",
+  "artworkMoveDone": "Pages moved",
+  "artworkDetailTitleLabel": "Artwork title",
+  "artworkDetailTitleEmpty": "Title cannot be empty",
+  "artworkDetailLinksTitle": "Links",
+  "artworkDetailLinksEmpty": "No links yet",
+  "artworkDetailLinkHint": "https://…",
+  "artworkDetailLinkInvalid": "Invalid URL; it must start with http:// or https://",
+  "artworkDetailLinkLimit": "At most 50 links",
+  "artworkDetailMoveUp": "Move up",
+  "artworkDetailMoveDown": "Move down",
+  "artworkDetailRemoveLink": "Remove",
+  "artworkDetailPagesTitle": "Pages",
+  "artworkDetailImageSet": "Image set",
+  "artworkDetailFacetsTitle": "Tags & categories",
+  "artworkDetailNotFound": "Artwork not found or in trash",
+  "artworkDetailSaved": "Saved",
+  "artworkDetailSave": "Save",
+  "artworkDetailEditMetadata": "Edit metadata",
+  "artworkMetadataEditTitle": "Edit artwork metadata",
+  "artworkDetailManagePages": "Manage pages",
+  "artworkManagePagesTitle": "Manage pages",
+  "ingestOpenSessionsTitle": "Unfinished imports",
+  "ingestOpenSessionsEmpty": "No unfinished imports",
+  "ingestResume": "Resume",
+  "ingestCancel": "Cancel import",
+  "ingestCancelling": "Cancelling… stops after the current file",
+  "ingestCancelledNotice": "Cancelled after importing {count}. The session is still in progress.",
+  "@ingestCancelledNotice": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ingestOutcomeCancelled": "Not imported, cancelled",
+  "ingestMutationRequired": "Enable \"Allow resource changes\" in library settings before importing archives",
+  "ingestTargetTrashed": "The target image set is in the trash. Restore it before importing (in-progress sessions stay paused)",
+  "ingestStart": "Start import",
+  "ingestRun": "Run",
+  "ingestRunning": "Importing…",
+  "ingestComplete": "Mark complete",
+  "ingestRetireSource": "Delete source archive",
+  "ingestRetireConfirmTitle": "Delete source archive?",
+  "ingestRetireConfirmBody": "Delete {path} from disk? This cannot be undone.",
+  "@ingestRetireConfirmBody": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "ingestCompletedBadge": "Marked complete",
+  "ingestRetiredBadge": "Source archive deleted",
+  "ingestReportEmpty": "Run results appear here",
+  "ingestOutcomeExtracted": "Imported",
+  "ingestOutcomeAlreadyPresent": "Already present",
+  "ingestOutcomeSkippedCollision": "Name collision, skipped",
+  "ingestOutcomeSkippedNonImage": "Not an image, skipped",
+  "ingestOutcomeBlockedByTrash": "Blocked by trashed page"
 }

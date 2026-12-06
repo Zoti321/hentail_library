@@ -1,8 +1,8 @@
 import 'package:test/test.dart';
 import 'package:hentai_library/features/app_settings/domain/app_setting.dart';
+import 'package:hentai_library/features/app_settings/domain/app_setting_defaults.dart';
 import 'package:hentai_library/features/app_settings/domain/app_setting_migration.dart';
 import 'package:hentai_library/features/app_settings/domain/reading_preferences_schema.dart';
-import 'package:hentai_library/shared/domain/models/enums.dart';
 
 void main() {
   group('migrateAppSettingJson', () {
@@ -53,18 +53,21 @@ void main() {
         'themePreference': 'light',
       });
 
-      expect(setting.version, 6);
-      expect(setting.fontPreference, AppFontPreference.miSans);
-      expect(setting.toJson()['fontPreference'], 'miSans');
+      expect(setting.version, AppSettingDefaults.schemaVersion);
+      expect(setting.fontPreference, AppSettingDefaults.fontPreference);
+      expect(
+        setting.toJson()['fontPreference'],
+        AppSettingDefaults.fontPreferenceJsonId,
+      );
     });
 
     test('round-trips explicit fontPreference', () {
       final AppSetting setting = AppSetting(
-        fontPreference: AppFontPreference.notoSans,
+        fontPreference: AppFontPreference.miSans,
       );
       expect(
         AppSetting.fromJson(setting.toJson()).fontPreference,
-        AppFontPreference.notoSans,
+        AppFontPreference.miSans,
       );
     });
 
@@ -81,30 +84,37 @@ void main() {
       expect(fromJp.fontPreference, AppFontPreference.notoSans);
     });
 
-    test(
-      'fills defaultLibraryDisplayTarget as comics and bumps version to 6',
-      () {
-        final AppSetting setting = AppSetting.fromJson(<String, dynamic>{
-          'version': 5,
-          'themePreference': 'light',
-        });
+    test('strips browse shell prefs and bumps version to 7+', () {
+      final AppSetting setting = AppSetting.fromJson(<String, dynamic>{
+        'version': 6,
+        'themePreference': 'light',
+        'preferLibraryRootSeries': false,
+        'defaultLibraryDisplayTarget': 'series',
+      });
 
-        expect(setting.version, 6);
-        expect(
-          setting.defaultLibraryDisplayTarget,
-          LibraryDisplayTarget.comics,
-        );
-        expect(setting.toJson()['defaultLibraryDisplayTarget'], 'comics');
-      },
-    );
-
-    test('round-trips explicit defaultLibraryDisplayTarget', () {
-      final AppSetting setting = AppSetting(
-        defaultLibraryDisplayTarget: LibraryDisplayTarget.series,
-      );
+      expect(setting.version, AppSettingDefaults.schemaVersion);
+      expect(setting.toJson().containsKey('preferLibraryRootSeries'), isFalse);
       expect(
-        AppSetting.fromJson(setting.toJson()).defaultLibraryDisplayTarget,
-        LibraryDisplayTarget.series,
+        setting.toJson().containsKey('defaultLibraryDisplayTarget'),
+        isFalse,
+      );
+    });
+
+    test('strips catalog-adjacent prefs and bumps version to 8', () {
+      final AppSetting setting = AppSetting.fromJson(<String, dynamic>{
+        'version': 7,
+        'themePreference': 'light',
+        'smartFacetMatchEnabled': false,
+        'healthyMode': true,
+        'libraryResourceProbeHintsEnabled': true,
+      });
+
+      expect(setting.version, AppSettingDefaults.schemaVersion);
+      expect(setting.toJson().containsKey('smartFacetMatchEnabled'), isFalse);
+      expect(setting.toJson().containsKey('healthyMode'), isFalse);
+      expect(
+        setting.toJson().containsKey('libraryResourceProbeHintsEnabled'),
+        isFalse,
       );
     });
   });

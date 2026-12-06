@@ -6,7 +6,7 @@ import 'package:hentai_library/design-system/design_system.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:hentai_library/shared/ui/l10n/library_display_target_l10n.dart';
 
-/// Body-top catalog row: 漫画 / 系列 胶囊切换（与管理页同款 [SegmentedCapsuleBar]）+ 当前数量（末端）。
+/// Body-top catalog row: 漫画 / 系列 胶囊切换（与管理页同款 [ExpressiveSegmentedBar]）+ 当前数量（末端）。
 ///
 /// Scrolls with the grid/list; the pinned header is title + actions only.
 class LibraryCatalogToolbar extends StatelessWidget {
@@ -38,14 +38,14 @@ class LibraryCatalogToolbar extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.center,
       children: <Widget>[
         Expanded(
-          child: SegmentedCapsuleBar(
-            segments: <SegmentedCapsuleSegment>[
-              SegmentedCapsuleSegment(
+          child: ExpressiveSegmentedBar(
+            segments: <ExpressiveSegmentedSegment>[
+              ExpressiveSegmentedSegment(
                 label: l10n.libraryDisplayTargetTabLabel(
                   LibraryDisplayTarget.comics,
                 ),
               ),
-              SegmentedCapsuleSegment(
+              ExpressiveSegmentedSegment(
                 label: l10n.libraryDisplayTargetTabLabel(
                   LibraryDisplayTarget.series,
                 ),

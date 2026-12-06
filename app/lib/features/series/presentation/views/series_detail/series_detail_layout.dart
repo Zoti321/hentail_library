@@ -11,6 +11,7 @@ import 'package:hentai_library/shared/presentation/providers/series_slot_provide
 import 'package:hentai_library/features/series/presentation/patterns/series_detail/series_detail_comics_section.dart';
 import 'package:hentai_library/features/series/presentation/patterns/series_detail/series_detail_intro_section.dart';
 import 'package:hentai_library/features/series/presentation/patterns/series_detail/series_detail_page_header.dart';
+import 'package:hentai_library/features/series/presentation/view_models/series_reorder_mode_notifier.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
@@ -22,6 +23,7 @@ export 'package:hentai_library/features/series/presentation/views/series_detail/
 class SeriesDetailLayout extends ConsumerStatefulWidget {
   const SeriesDetailLayout({
     super.key,
+    required this.seriesId,
     required this.entry,
     required this.page,
     required this.pageSize,
@@ -37,6 +39,7 @@ class SeriesDetailLayout extends ConsumerStatefulWidget {
     this.onPageSizeChanged,
   });
 
+  final String seriesId;
   final SeriesDetailViewObject entry;
   final VoidCallback? onBack;
   final VoidCallback? onEdit;
@@ -129,8 +132,19 @@ class _SeriesDetailPageState extends ConsumerState<SeriesDetailLayout> {
     _scrollToComicsSection();
   }
 
-  void _handlePopInvoked(bool didPop, bool seriesSelection) {
-    if (!didPop && seriesSelection) {
+  void _handlePopInvoked({
+    required bool didPop,
+    required bool seriesSelection,
+    required bool seriesReorder,
+  }) {
+    if (didPop) {
+      return;
+    }
+    if (seriesReorder) {
+      ref.read(seriesReorderModeProvider.notifier).exit();
+      return;
+    }
+    if (seriesSelection) {
       ref.read(catalogSelectionProvider.notifier).exit();
     }
   }
@@ -147,6 +161,11 @@ class _SeriesDetailPageState extends ConsumerState<SeriesDetailLayout> {
     final bool seriesSelection = ref.watch(
       catalogSelectionProvider.select(
         (CatalogSelectionState state) => state.isSeriesDetailSelection,
+      ),
+    );
+    final bool seriesReorder = ref.watch(
+      seriesReorderModeProvider.select(
+        (SeriesReorderModeState state) => state.isActiveFor(widget.seriesId),
       ),
     );
     final List<String> pageComicIds = <String>[
@@ -167,16 +186,21 @@ class _SeriesDetailPageState extends ConsumerState<SeriesDetailLayout> {
             onPageSizeChanged: _setPageSize,
           );
 
+    final Object switchKey = seriesSelection ? 'selection' : 'browse';
     final Widget header = ModeChromeTransition(
-      switchKey: seriesSelection,
+      switchKey: switchKey,
       reverse: !seriesSelection,
       child: modeHeader,
     );
 
     return PopScope(
-      canPop: !seriesSelection,
+      canPop: !seriesSelection && !seriesReorder,
       onPopInvokedWithResult: (bool didPop, Object? result) =>
-          _handlePopInvoked(didPop, seriesSelection),
+          _handlePopInvoked(
+            didPop: didPop,
+            seriesSelection: seriesSelection,
+            seriesReorder: seriesReorder,
+          ),
       child: ColoredBox(
         color: labBrowseCanvasColor(scheme),
         child: Stack(
@@ -208,11 +232,14 @@ class _SeriesDetailPageState extends ConsumerState<SeriesDetailLayout> {
                   padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
                   sliver: SeriesDetailComicsSection(
                     gridSectionKey: _comicsSectionKey,
+                    seriesId: widget.seriesId,
                     pageItems: widget.entry.comics,
                     page: widget.page,
+                    pageSize: widget.pageSize,
                     totalPages: widget.totalPages,
+                    paginationEnabled: !seriesReorder,
                     onPageChanged: _setPage,
-                    onComicTap: widget.onComicTap == null
+                    onComicTap: seriesReorder || widget.onComicTap == null
                         ? null
                         : (int localIndex) {
                             final int globalIndex =

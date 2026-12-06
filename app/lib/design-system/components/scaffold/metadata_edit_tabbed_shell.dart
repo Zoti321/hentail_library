@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../list_detail/list_detail_detail_transition.dart';
-import '../list_detail/list_detail_nav_item.dart';
+import '../list_detail/expressive_nav_destination.dart';
 import 'metadata_edit_form_scroll.dart';
-import '../selection/segmented_capsule_bar.dart';
+import '../selection/expressive_segmented_bar.dart';
 import '../../layout/metadata_edit_form_metrics.dart';
 import '../../layout/breakpoints.dart';
 
@@ -177,7 +177,7 @@ class _SideTabs extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         for (int index = 0; index < tabs.length; index++)
-          ListDetailNavItem(
+          ExpressiveNavDestination(
             key: ValueKey<int>(index),
             label: tabs[index].label,
             selected: selectedIndex == index,
@@ -201,10 +201,10 @@ class _TopTabs extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SegmentedCapsuleBar(
-      segments: <SegmentedCapsuleSegment>[
+    return ExpressiveSegmentedBar(
+      segments: <ExpressiveSegmentedSegment>[
         for (final MetadataEditTab tab in tabs)
-          SegmentedCapsuleSegment(label: tab.label),
+          ExpressiveSegmentedSegment(label: tab.label),
       ],
       selectedIndex: selectedIndex,
       onSelected: onSelected,

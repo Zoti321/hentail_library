@@ -1,7 +1,6 @@
 //! Local Library root update and Path migration during root change.
 
 use std::collections::HashMap;
-use std::path::{Path, PathBuf};
 
 use sea_orm::{
     ActiveModelTrait, ColumnTrait, ConnectionTrait, EntityTrait, QueryFilter, Set, Statement,
@@ -15,7 +14,8 @@ use crate::db::{connection, map_db_err};
 use crate::entity::{libraries, prelude::*};
 use crate::error::HentaiError;
 use crate::history::reading_history_retention_cutoff_ms;
-use crate::library::dto::{model_to_dto, LibraryDto, KIND_LOCAL};
+use crate::library::dto::{is_image_set_catalog, model_to_dto, LibraryDto, KIND_LOCAL};
+use crate::library::root_remap::remap_root_relative_path;
 use crate::library_write::with_library_write;
 use crate::path_migration::{
     apply_comic_rekeys, apply_series_rekeys, ComicMigration, SeriesMigrationPair,
@@ -26,6 +26,9 @@ use crate::series_id::series_id_from_folder_path;
 
 /// Change a Local library's Library root while keeping `library_id` and name.
 /// Rejects empty roots and Local roots that equal or nest under another Local library.
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn update_local_library_root(
     library_id: &str,
     root_path: &str,
@@ -49,7 +52,7 @@ async fn update_local_library_root_locked(id: &str, root: &str) -> Result<Librar
     let Some(model) = Libraries::find_by_id(id.to_string())
         .one(&db)
         .await
-        .map_err(map_db_err)?
+        .map_err(|e| map_db_err(&e))?
     else {
         return Err(HentaiError::validation(format!("Library 不存在: {id}")));
     };
@@ -64,39 +67,44 @@ async fn update_local_library_root_locked(id: &str, root: &str) -> Result<Librar
 
     let old_root = model.root_path.clone();
     let should_migrate = local_access().probe_root(root).is_ok();
-    let txn = db.begin().await.map_err(map_db_err)?;
+    let txn = db.begin().await.map_err(|e| map_db_err(&e))?;
 
-    if should_migrate {
-        migrate_local_library_root_rows(&txn, id, &old_root, root).await?;
+    // Image set catalog rows are relative-path keyed within library_id; updating root_path
+    // preserves Image set / Image set image identity without comic/series rekeys (#600).
+    if should_migrate && !is_image_set_catalog(&model.catalog_kind) {
+        migrate_library_root_rows_with(&txn, id, &old_root, root, local_access()).await?;
     }
 
     let mut active: libraries::ActiveModel = model.into();
     active.root_path = Set(root.to_string());
-    let updated = active.update(&txn).await.map_err(map_db_err)?;
-    txn.commit().await.map_err(map_db_err)?;
+    let updated = active.update(&txn).await.map_err(|e| map_db_err(&e))?;
+    txn.commit().await.map_err(|e| map_db_err(&e))?;
     crate::revision::notify_committed();
     clear_reader_sessions();
     Ok(model_to_dto(updated))
 }
 
-async fn migrate_local_library_root_rows<C: ConnectionTrait>(
+/// Remap Comics/Series under a Library root using [access] to verify targets (ADR-0077).
+pub(crate) async fn migrate_library_root_rows_with<C: ConnectionTrait>(
     db: &C,
     library_id: &str,
     old_root: &str,
     new_root: &str,
+    access: &dyn ResourceAccess,
 ) -> Result<(), HentaiError> {
     let comic_migrations =
-        load_local_root_comic_migrations(db, library_id, old_root, new_root).await?;
+        load_root_comic_migrations(db, library_id, old_root, new_root, access).await?;
     apply_comic_rekeys(db, &comic_migrations).await?;
-    rekey_local_root_series(db, library_id, old_root, new_root).await?;
+    rekey_root_series(db, library_id, old_root, new_root, access).await?;
     Ok(())
 }
 
-async fn load_local_root_comic_migrations<C: ConnectionTrait>(
+async fn load_root_comic_migrations<C: ConnectionTrait>(
     db: &C,
     library_id: &str,
     old_root: &str,
     new_root: &str,
+    access: &dyn ResourceAccess,
 ) -> Result<Vec<ComicMigration>, HentaiError> {
     let comics = load_full_comics_for_library(db, library_id).await?;
     let mut migrations = Vec::new();
@@ -105,7 +113,7 @@ async fn load_local_root_comic_migrations<C: ConnectionTrait>(
         let Some(new_path) = remap_root_relative_path(&comic.path, old_root, new_root) else {
             continue;
         };
-        if !target_resource_matches_kind(&new_path, &comic.resource_type)? {
+        if !target_resource_matches_kind(access, &new_path, &comic.resource_type)? {
             continue;
         }
         let new_id = crate::comic_id::comic_id_from_path(&new_path);
@@ -123,24 +131,25 @@ async fn load_local_root_comic_migrations<C: ConnectionTrait>(
     Ok(migrations)
 }
 
-async fn rekey_local_root_series<C: ConnectionTrait>(
+async fn rekey_root_series<C: ConnectionTrait>(
     db: &C,
     library_id: &str,
     old_root: &str,
     new_root: &str,
+    access: &dyn ResourceAccess,
 ) -> Result<(), HentaiError> {
     let rows = Series::find()
         .filter(crate::entity::series::Column::LibraryId.eq(library_id))
         .all(db)
         .await
-        .map_err(map_db_err)?;
+        .map_err(|e| map_db_err(&e))?;
     let mut migrations = Vec::new();
     for row in rows {
         let Some(new_folder_path) = remap_root_relative_path(&row.folder_path, old_root, new_root)
         else {
             continue;
         };
-        if !target_resource_is_dir(&new_folder_path)? {
+        if !target_resource_is_dir(access, &new_folder_path)? {
             continue;
         }
         let new_series_id = series_id_from_folder_path(&new_folder_path);
@@ -148,7 +157,7 @@ async fn rekey_local_root_series<C: ConnectionTrait>(
             continue;
         }
         migrations.push(SeriesMigrationPair {
-            from_series_id: row.series_id.clone(),
+            from_series_id: row.series_id,
             to_series_id: new_series_id,
             to_folder_path: new_folder_path,
         });
@@ -157,24 +166,12 @@ async fn rekey_local_root_series<C: ConnectionTrait>(
     Ok(())
 }
 
-fn remap_root_relative_path(path: &str, old_root: &str, new_root: &str) -> Option<String> {
-    let normalized_path = normalize_path_for_key(path);
-    let normalized_old_root = normalize_path_for_key(old_root);
-    if normalized_path.is_empty() || normalized_old_root.is_empty() {
-        return None;
-    }
-    let rel = Path::new(&normalized_path)
-        .strip_prefix(Path::new(&normalized_old_root))
-        .ok()?;
-    let mut next = PathBuf::from(new_root.trim());
-    if rel != Path::new("") {
-        next.push(rel);
-    }
-    Some(next.to_string_lossy().into_owned())
-}
-
-fn target_resource_matches_kind(path: &str, resource_type: &str) -> Result<bool, HentaiError> {
-    let Some(stat) = local_access().stat(path)? else {
+fn target_resource_matches_kind(
+    access: &dyn ResourceAccess,
+    path: &str,
+    resource_type: &str,
+) -> Result<bool, HentaiError> {
+    let Some(stat) = access.stat(path)? else {
         return Ok(false);
     };
     let expected_kind = if resource_type == "dir" {
@@ -185,8 +182,8 @@ fn target_resource_matches_kind(path: &str, resource_type: &str) -> Result<bool,
     Ok(stat.kind == expected_kind)
 }
 
-fn target_resource_is_dir(path: &str) -> Result<bool, HentaiError> {
-    let Some(stat) = local_access().stat(path)? else {
+fn target_resource_is_dir(access: &dyn ResourceAccess, path: &str) -> Result<bool, HentaiError> {
+    let Some(stat) = access.stat(path)? else {
         return Ok(false);
     };
     Ok(stat.kind == ResourceKind::Dir)
@@ -203,12 +200,12 @@ async fn load_comics_ordered_for_connection<C: ConnectionTrait>(
         .filter(crate::entity::comics::Column::ComicId.is_in(comic_ids.to_vec()))
         .all(db)
         .await
-        .map_err(map_db_err)?;
+        .map_err(|e| map_db_err(&e))?;
     let meta_models = ComicMeta::find()
         .filter(crate::entity::comic_meta::Column::ComicId.is_in(comic_ids.to_vec()))
         .all(db)
         .await
-        .map_err(map_db_err)?;
+        .map_err(|e| map_db_err(&e))?;
     let author_map = crate::author::load_comic_authors_for_comics(db, comic_ids).await?;
     let tag_map = load_named_rows(
         db,
@@ -323,7 +320,7 @@ async fn load_last_read_times_for_comics<C: ConnectionTrait>(
             values,
         ))
         .await
-        .map_err(map_db_err)?;
+        .map_err(|e| map_db_err(&e))?;
     let mut out = HashMap::new();
     for row in rows {
         let comic_id = row
@@ -362,7 +359,7 @@ async fn load_named_rows<C: ConnectionTrait>(
             values,
         ))
         .await
-        .map_err(map_db_err)?;
+        .map_err(|e| map_db_err(&e))?;
     let mut out: HashMap<String, Vec<String>> = HashMap::new();
     for row in rows {
         let comic_id = row
@@ -389,7 +386,7 @@ async fn load_comic_ids_for_library<C: ConnectionTrait>(
             )))],
         ))
         .await
-        .map_err(map_db_err)?;
+        .map_err(|e| map_db_err(&e))?;
     rows.into_iter()
         .map(|row| {
             row.try_get_by_index::<String>(0)

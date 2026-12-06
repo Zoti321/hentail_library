@@ -11,6 +11,8 @@ use crate::sync::resource_format_category::ResourceFormatCategory;
 
 pub(crate) const KIND_LOCAL: &str = "local";
 pub(crate) const KIND_REMOTE: &str = "remote";
+pub(crate) const CATALOG_KIND_COMIC: &str = "comic";
+pub(crate) const CATALOG_KIND_IMAGE_SET: &str = "image_set";
 pub(crate) const DEFAULT_RESOURCE_FORMAT_CATEGORIES: [ResourceFormatCategory; 4] =
     ResourceFormatCategory::ALL;
 pub(crate) const REMOTE_DEFAULT_RESOURCE_FORMAT_CATEGORIES: [ResourceFormatCategory; 3] = [
@@ -30,6 +32,7 @@ pub enum ScanInterval {
 }
 
 impl ScanInterval {
+    #[must_use]
     pub fn as_str(self) -> &'static str {
         match self {
             Self::Disabled => "disabled",
@@ -42,6 +45,7 @@ impl ScanInterval {
     }
 
     /// Staleness window for Home library alert; `None` when interval is disabled.
+    #[must_use]
     pub fn staleness_threshold_ms(self) -> Option<i64> {
         match self {
             Self::Disabled => None,
@@ -54,6 +58,11 @@ impl ScanInterval {
     }
 }
 
+/// Parses the scan interval.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub fn parse_scan_interval(raw: &str) -> Result<ScanInterval, HentaiError> {
     match raw.trim().to_ascii_lowercase().as_str() {
         "disabled" => Ok(ScanInterval::Disabled),
@@ -76,6 +85,7 @@ pub(crate) fn scan_interval_from_stored(raw: &str) -> ScanInterval {
 pub struct LibraryDto {
     pub library_id: String,
     pub kind: String,
+    pub catalog_kind: String,
     pub root_path: String,
     pub name: String,
     pub enabled_resource_format_categories: Vec<ResourceFormatCategory>,
@@ -88,6 +98,29 @@ pub struct LibraryDto {
     pub sidebar_order: i32,
 }
 
+pub(crate) fn parse_catalog_kind(raw: &str) -> Result<&'static str, HentaiError> {
+    match raw.trim().to_ascii_lowercase().as_str() {
+        CATALOG_KIND_COMIC => Ok(CATALOG_KIND_COMIC),
+        CATALOG_KIND_IMAGE_SET => Ok(CATALOG_KIND_IMAGE_SET),
+        other => Err(HentaiError::validation(format!(
+            "无效的 catalog kind: {other}"
+        ))),
+    }
+}
+
+pub(crate) fn catalog_kind_from_stored(raw: &str) -> String {
+    parse_catalog_kind(raw)
+        .unwrap_or(CATALOG_KIND_COMIC)
+        .to_string()
+}
+
+#[must_use]
+pub fn is_image_set_catalog(catalog_kind: &str) -> bool {
+    catalog_kind
+        .trim()
+        .eq_ignore_ascii_case(CATALOG_KIND_IMAGE_SET)
+}
+
 /// One Library's pin group and Library sidebar order.
 #[derive(Debug, Clone)]
 pub struct LibrarySidebarPlacement {
@@ -96,7 +129,8 @@ pub struct LibrarySidebarPlacement {
     pub sidebar_order: i32,
 }
 
-/// SHA1 of `library:` + normalize_path_for_key(root) — distinct from comic_id.
+/// SHA1 of `library:` + `normalize_path_for_key(root)` — distinct from `comic_id`.
+#[must_use]
 pub fn library_id_from_root(root: &str) -> String {
     let normalized = normalize_path_for_key(root);
     let mut hasher = Sha1::new();
@@ -106,10 +140,15 @@ pub fn library_id_from_root(root: &str) -> String {
 }
 
 pub fn serialize_resource_format_categories(groups: &[ResourceFormatCategory]) -> String {
-    let names: Vec<&str> = groups.iter().map(resource_format_category_name).collect();
+    let names: Vec<&str> = groups
+        .iter()
+        .copied()
+        .map(resource_format_category_name)
+        .collect();
     serde_json::to_string(&names).unwrap_or_else(|_| "[]".to_string())
 }
 
+#[must_use]
 pub fn parse_resource_format_categories_json(raw: &str) -> Vec<ResourceFormatCategory> {
     let Ok(names) = serde_json::from_str::<Vec<String>>(raw) else {
         return DEFAULT_RESOURCE_FORMAT_CATEGORIES.to_vec();
@@ -134,7 +173,7 @@ pub fn parse_resource_format_categories_json(raw: &str) -> Vec<ResourceFormatCat
     }
 }
 
-pub(crate) fn resource_format_category_name(group: &ResourceFormatCategory) -> &'static str {
+pub(crate) fn resource_format_category_name(group: ResourceFormatCategory) -> &'static str {
     match group {
         ResourceFormatCategory::Folder => "folder",
         ResourceFormatCategory::Pdf => "pdf",
@@ -185,6 +224,7 @@ pub(crate) fn model_to_dto(model: libraries::Model) -> LibraryDto {
     LibraryDto {
         library_id: model.library_id,
         kind: model.kind,
+        catalog_kind: catalog_kind_from_stored(&model.catalog_kind),
         root_path: model.root_path,
         name: model.name,
         enabled_resource_format_categories: parse_resource_format_categories_json(

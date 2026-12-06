@@ -1,17 +1,18 @@
+import 'package:hentai_library/features/comic/public.dart';
+import 'package:hentai_library/features/library_admin/public.dart';
 import 'package:hentai_library/features/library_browse/domain/browse/library_comic_browse_preferences.dart';
-
 import 'package:hentai_library/features/library_browse/presentation/browse/models/comic_browse_view_object.dart';
-import 'package:hentai_library/shared/domain/models/value_objects/paged_result.dart';
+import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_catalog_revision_coordinator.dart';
+import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_catalog_selectors.dart';
+import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_catalog_state.dart';
+import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_comic_filters_notifier.dart';
+import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_tab_page_size_providers.dart';
 import 'package:hentai_library/shared/domain/models/enums.dart';
 import 'package:hentai_library/shared/domain/models/value_objects/page_jump.dart';
+import 'package:hentai_library/shared/domain/models/value_objects/paged_result.dart';
 import 'package:hentai_library/shared/ui/catalog/pagination/catalog_pagination_engine.dart';
 import 'package:hentai_library/shared/ui/catalog/pagination/library_pagination.dart';
-import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_query_intent_notifier.dart';
-import 'package:hentai_library/features/library_browse/presentation/library.dart';
-import 'package:hentai_library/shared/presentation/providers/browse_library_scope_providers.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:hentai_library/features/library_admin/public.dart';
-import 'package:hentai_library/features/comic/public.dart';
 
 part 'library_comics_catalog_controller.g.dart';
 
@@ -25,20 +26,26 @@ class LibraryComicsCatalogController extends _$LibraryComicsCatalogController {
 
   @override
   Future<LibraryComicsCatalogState> build() async {
-    ref.watch(browseLibraryIdProvider);
     _syncPaginationWithQueryKey();
     return _load();
   }
 
-  /// 分页查询键 =（关键词，整份筛选意图，每页数量，浏览库 id）；任一变化即回到第 1 页。
+  /// 分页查询键 =（装配后的 list filter，分组/排序，每页数量）；任一变化即回到第 1 页。
+  /// list filter 已含 keyword / facets / libraryId（与 series 侧整份 filter 入 key 对齐）。
   void _syncPaginationWithQueryKey() {
-    final String keyword = ref.watch(libraryFilterQueryProvider);
-    final LibraryComicBrowsePreferences filters =
+    final LibraryComicFilter filter = ref.watch(
+      libraryComicFilterQueryProvider,
+    );
+    final LibraryComicBrowsePreferences prefs =
         ref.watch(libraryComicFiltersProvider).value ??
         LibraryComicBrowsePreferences.defaults;
     final int pageSize = ref.watch(libraryComicsTabPageSizeProvider);
-    final String? libraryId = ref.watch(browseLibraryIdProvider);
-    _pagination.syncQueryKey((keyword, filters, pageSize, libraryId));
+    _pagination.syncQueryKey((
+      filter,
+      prefs.grouping,
+      prefs.sortOption,
+      pageSize,
+    ));
   }
 
   Future<LibraryComicsCatalogState> _load() async {
@@ -55,11 +62,23 @@ class LibraryComicsCatalogController extends _$LibraryComicsCatalogController {
       throw revisionState.streamError!;
     }
 
-    final String keyword = ref.read(libraryQueryIntentProvider).keyword;
-    final PagedResult<ComicBrowseViewObject> page = await _fetchPage();
-    final int tableTotalCount = await ref
-        .read(comicCatalogRepositoryProvider)
-        .countAll();
+    final LibraryComicFilter filter = ref.read(libraryComicFilterQueryProvider);
+    var suggestions = const <BrowseSearchSuggestion>[];
+    final PagedResult<ComicBrowseViewObject> page = await _fetchPage(
+      filter: filter,
+      onSuggestions: (List<BrowseSearchSuggestion> next) {
+        suggestions = next;
+      },
+    );
+    final bool? previousIsTableEmpty = state.value?.isComicTableEmpty;
+    final bool skipCountAll = shouldSkipTableCountAll(
+      filterQuery: filter.query,
+      filteredTotalCount: page.totalCount,
+      previousIsTableEmpty: previousIsTableEmpty,
+    );
+    final int? tableTotalCount = skipCountAll
+        ? null
+        : await ref.read(comicCatalogRepositoryProvider).countAll();
 
     return LibraryComicsCatalogState(
       items: page.items,
@@ -69,29 +88,42 @@ class LibraryComicsCatalogController extends _$LibraryComicsCatalogController {
         totalCount: page.totalCount,
         isLoading: false,
       ),
-      filterQuery: keyword,
+      filterQuery: filter.query ?? '',
       hasReceivedFirstEmit: revisionState.hasReceivedFirstEmit,
-      isComicTableEmpty:
-          revisionState.hasReceivedFirstEmit && tableTotalCount == 0,
+      isComicTableEmpty: resolveIsTableEmpty(
+        hasReceivedFirstEmit: revisionState.hasReceivedFirstEmit,
+        skippedCountAll: skipCountAll,
+        tableTotalCount: tableTotalCount,
+        filteredTotalCount: page.totalCount,
+        previousIsTableEmpty: previousIsTableEmpty,
+      ),
+      suggestions: suggestions,
     );
   }
 
-  Future<PagedResult<ComicBrowseViewObject>> _fetchPage() {
-    final LibraryComicFilter filter = ref.read(libraryComicFilterQueryProvider);
+  Future<PagedResult<ComicBrowseViewObject>> _fetchPage({
+    required LibraryComicFilter filter,
+    required void Function(List<BrowseSearchSuggestion> suggestions)
+    onSuggestions,
+  }) {
     final LibraryComicBrowsePreferences filters =
         ref.read(libraryComicFiltersProvider).value ??
         LibraryComicBrowsePreferences.defaults;
     final int pageSize = ref.read(libraryComicsTabPageSizeProvider);
     return _pagination.fetchPage<ComicBrowseViewObject>(
       pageSize: pageSize,
-      fetch: (request) => ref
-          .read(comicCatalogRepositoryProvider)
-          .fetchComicsBrowsePage(
-            request: request,
-            filter: filter,
-            grouping: filters.grouping,
-            sortOption: filters.sortOption,
-          ),
+      fetch: (request) async {
+        final (:page, :suggestions) = await ref
+            .read(comicCatalogRepositoryProvider)
+            .fetchComicsBrowsePage(
+              request: request,
+              filter: filter,
+              grouping: filters.grouping,
+              sortOption: filters.sortOption,
+            );
+        onSuggestions(suggestions);
+        return page;
+      },
     );
   }
 

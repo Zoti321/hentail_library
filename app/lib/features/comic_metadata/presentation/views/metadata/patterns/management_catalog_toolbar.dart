@@ -34,7 +34,7 @@ class ManagementCatalogToolbar extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.center,
       children: <Widget>[
         Expanded(
-          child: SegmentedCapsuleBar(
+          child: ExpressiveSegmentedBar(
             segments: ManagedNamedFacetUi.capsuleSegments(l10n),
             selectedIndex: ManagedNamedFacetUi.indexOf(facet),
             onSelected: _handleSelected,

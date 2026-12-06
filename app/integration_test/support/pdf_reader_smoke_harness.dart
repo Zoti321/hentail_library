@@ -39,6 +39,7 @@ Future<void> runPdfReaderPlatformSmoke() async {
 
   final comicId = pdfSmokeComicId();
   final dir = await getTemporaryDirectory();
+  await dir.create(recursive: true);
   final pdfPath = '${dir.path}/comic.pdf';
   await File(pdfPath).writeAsString(kMinimalOnePagePdf, flush: true);
 

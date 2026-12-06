@@ -5,7 +5,9 @@ import 'package:hentai_library/l10n/app_localizations.dart';
 import 'package:hentai_library/shared/ui/l10n/app_localizations_x.dart';
 import 'package:hentai_library/shared/application/logging/app_log.dart';
 import 'package:hentai_library/features/library_admin/presentation/providers/library_sync_providers.dart';
+import 'package:hentai_library/features/library_admin/presentation/views/library/catalog_layout_explainer.dart';
 import 'package:hentai_library/features/library_admin/presentation/views/library/library_confirm_dialog.dart';
+import 'package:hentai_library/features/library_admin/presentation/views/library/library_create_layout_wizard.dart';
 import 'package:hentai_library/features/library_admin/presentation/widgets/library_edit_form_metrics.dart';
 import 'package:hentai_library/features/library_admin/presentation/patterns/library_edit_form.dart';
 import 'package:hentai_library/features/library_admin/public/providers/library_admin_state_providers.dart';
@@ -16,20 +18,38 @@ import 'package:hentai_library/shared/ui/widgets/feedback/app_snackbar.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:path/path.dart' as p;
+import 'package:hentai_library/features/library_admin/presentation/providers/image_set_gates_setting_provider.dart';
 import 'package:hentai_library/features/resource_metadata/public/widgets.dart';
 
-enum LibraryFormMode { createLocal, createRemote, edit }
+enum LibraryFormMode { createLocal, createImageSetLocal, createRemote, edit }
 
 /// 打开 Library 创建 / 编辑：[M3EDialog.showAdaptive]（宽 < 840 全屏，否则基础弹窗）。
+///
+/// Local Comic / Image set 创建先展示布局向导（#672），再进入表单。
 Future<void> showLibraryFormDialog({
   required BuildContext context,
   required LibraryFormMode mode,
   LocalLibrary? library,
-}) {
+}) async {
   assert(
     mode != LibraryFormMode.edit || library != null,
     'library is required for LibraryFormMode.edit',
   );
+  final CatalogLayoutFocus? layoutFocus = switch (mode) {
+    LibraryFormMode.createLocal => CatalogLayoutFocus.comic,
+    LibraryFormMode.createImageSetLocal => CatalogLayoutFocus.imageSet,
+    LibraryFormMode.createRemote || LibraryFormMode.edit => null,
+  };
+  if (layoutFocus != null) {
+    final bool continued = await showLibraryCreateLayoutWizard(
+      context: context,
+      focus: layoutFocus,
+    );
+    if (!continued || !context.mounted) {
+      return;
+    }
+  }
+
   final AppLocalizations l10n = context.l10n;
   final String title = _titleFor(l10n, mode);
   final bool isCreate = mode != LibraryFormMode.edit;
@@ -37,7 +57,7 @@ Future<void> showLibraryFormDialog({
   // 侧栏等非 MD3E 页面发起时，路由内同样需要 M3E 主题与应用字体。
   final M3EThemeData m3e = withAppFontFamily(M3ETheme.of(context));
 
-  return showAdaptiveFormDialog<void>(
+  await showAdaptiveFormDialog<void>(
     context,
     title: title,
     form: M3ETheme(
@@ -59,6 +79,8 @@ Future<void> showLibraryFormDialog({
 String _titleFor(AppLocalizations l10n, LibraryFormMode mode) {
   return switch (mode) {
     LibraryFormMode.createLocal => l10n.dialogCreateLocalLibraryTitle,
+    LibraryFormMode.createImageSetLocal =>
+      l10n.dialogCreateImageSetLibraryTitle,
     LibraryFormMode.createRemote => l10n.dialogCreateRemoteLibraryTitle,
     LibraryFormMode.edit => l10n.dialogEditLibraryTitle,
   };
@@ -83,6 +105,7 @@ class _LibraryFormFields extends ConsumerStatefulWidget {
 class _LibraryFormState extends ConsumerState<_LibraryFormFields> {
   late LibraryForm _form = switch (widget.mode) {
     LibraryFormMode.createLocal => LibraryForm.createLocal(),
+    LibraryFormMode.createImageSetLocal => LibraryForm.createImageSetLocal(),
     LibraryFormMode.createRemote => LibraryForm.createRemote(),
     LibraryFormMode.edit => LibraryForm.fromLibrary(widget.library!),
   };
@@ -122,9 +145,10 @@ class _LibraryFormState extends ConsumerState<_LibraryFormFields> {
       return;
     }
 
-    if (requiresDisableAllResourceFormatCategoriesConfirm(
-      _form.enabledResourceFormatCategories,
-    )) {
+    if (!_form.isImageSet &&
+        requiresDisableAllResourceFormatCategoriesConfirm(
+          _form.enabledResourceFormatCategories,
+        )) {
       final bool confirmed = await showLibraryConfirmDialog(
         context,
         title: l10n.settingsDisableAllFormatsConfirmTitle,
@@ -178,6 +202,8 @@ class _LibraryFormState extends ConsumerState<_LibraryFormFields> {
         case LibraryFormApplySucceeded():
           final String toast = switch (widget.mode) {
             LibraryFormMode.createLocal => l10n.libraryLocalAddedToast,
+            LibraryFormMode.createImageSetLocal =>
+              l10n.libraryImageSetAddedToast,
             LibraryFormMode.createRemote => l10n.remoteLibraryAddedToast,
             LibraryFormMode.edit => l10n.commonSavedToast,
           };
@@ -256,8 +282,13 @@ class _LibraryFormState extends ConsumerState<_LibraryFormFields> {
           onFormChanged: _handleFormChanged,
           onBrowseRoot: _isRemote ? null : _browseLocalRoot,
         ),
-        if (!_isRemote && widget.library != null)
+        if (!_isRemote && !_form.isImageSet && widget.library != null)
           WritebackSetting(libraryId: widget.library!.libraryId),
+        if (!_isRemote && _form.isImageSet && widget.library != null)
+          ref
+                  .watch(imageSetGatesSettingBuilderProvider)
+                  ?.call(widget.library!.libraryId) ??
+              const SizedBox.shrink(),
       ],
     );
 

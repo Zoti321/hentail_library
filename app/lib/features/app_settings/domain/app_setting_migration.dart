@@ -1,3 +1,4 @@
+import 'package:hentai_library/features/app_settings/domain/app_setting_defaults.dart';
 import 'package:hentai_library/features/app_settings/domain/reading_preferences_schema.dart';
 
 /// Normalizes legacy `settings.json` / aggregate JSON into [AppSetting] shape.
@@ -16,9 +17,17 @@ Map<String, dynamic> migrateAppSettingJson(Map<String, dynamic> json) {
   migrated['readingMode'] = ReadingPreferenceSchema.normalizeReadingModeId(
     migrated['readingMode'],
   );
-  migrated['webtoonZoomMode'] =
-      ReadingPreferenceSchema.normalizeWebtoonZoomModeId(
-        migrated['webtoonZoomMode'],
+  // Legacy key `webtoonZoomMode` → `zoomMode`.
+  if (!migrated.containsKey('zoomMode') &&
+      migrated.containsKey('webtoonZoomMode')) {
+    migrated['zoomMode'] = migrated['webtoonZoomMode'];
+  }
+  migrated['zoomMode'] = ReadingPreferenceSchema.normalizeZoomModeId(
+    migrated['zoomMode'],
+  );
+  migrated['pageReadingDirection'] =
+      ReadingPreferenceSchema.normalizePageReadingDirectionId(
+        migrated['pageReadingDirection'],
       );
   migrated['autoPlayMode'] = ReadingPreferenceSchema.normalizeAutoPlayModeId(
     migrated['autoPlayMode'],
@@ -30,18 +39,47 @@ Map<String, dynamic> migrateAppSettingJson(Map<String, dynamic> json) {
   migrated.remove('autoScan');
   migrated.remove('enabledFormatGroups');
   migrated.remove('libraryCatalogSortFlipEnabled');
-  migrated.putIfAbsent('useDynamicColor', () => false);
-  migrated.putIfAbsent('colorSchemePreference', () => 'brand');
-  migrated.putIfAbsent('preferLibraryRootSeries', () => true);
-  migrated.putIfAbsent('fontPreference', () => 'miSans');
-  migrated.putIfAbsent('defaultLibraryDisplayTarget', () => 'comics');
+  // Legacy key `webtoonMarginPercent` → `webtoonSideMarginPercent` (clamp 0–25).
+  if (!migrated.containsKey('webtoonSideMarginPercent') &&
+      migrated.containsKey('webtoonMarginPercent')) {
+    final Object? raw = migrated['webtoonMarginPercent'];
+    if (raw is int) {
+      migrated['webtoonSideMarginPercent'] =
+          ReadingPreferenceSchema.clampWebtoonSideMarginPercent(raw);
+    } else if (raw is num) {
+      migrated['webtoonSideMarginPercent'] =
+          ReadingPreferenceSchema.clampWebtoonSideMarginPercent(raw.toInt());
+    }
+  }
+  migrated.remove('webtoonMarginPercent');
+  migrated.remove('webtoonZoomMode');
+  migrated.putIfAbsent(
+    'useDynamicColor',
+    () => AppSettingDefaults.useDynamicColor,
+  );
+  migrated.putIfAbsent(
+    'colorSchemePreference',
+    () => AppSettingDefaults.colorSchemePreferenceJsonId,
+  );
+  migrated.putIfAbsent(
+    'fontPreference',
+    () => AppSettingDefaults.fontPreferenceJsonId,
+  );
+  // Browse shell prefs moved to library_browse (ADR-0081); strip if present.
+  migrated.remove('preferLibraryRootSeries');
+  migrated.remove('defaultLibraryDisplayTarget');
+  // Catalog-adjacent prefs moved to owners (ADR-0082); strip if present.
+  migrated.remove('smartFacetMatchEnabled');
+  migrated.remove('healthyMode');
+  migrated.remove('libraryResourceProbeHintsEnabled');
   // 设置项仅保留 miSans / notoSans；旧 SC/JP 选项并入 Noto Sans。
   final Object? rawFont = migrated['fontPreference'];
   if (rawFont == 'notoSansSc' || rawFont == 'notoSansJp') {
-    migrated['fontPreference'] = 'notoSans';
+    migrated['fontPreference'] = AppSettingDefaults.fontPreferenceJsonId;
   }
-  if (migrated['version'] is int && (migrated['version'] as int) < 6) {
-    migrated['version'] = 6;
+  if (migrated['version'] is int &&
+      (migrated['version'] as int) < AppSettingDefaults.schemaVersion) {
+    migrated['version'] = AppSettingDefaults.schemaVersion;
   }
   return migrated;
 }

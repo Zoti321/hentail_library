@@ -1,7 +1,10 @@
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
+
 use hentai_core::comic::{ComicDto, ComicMetaLocks};
 use hentai_core::metadata_lock::{
-    merge_kept_scan_with_existing, merge_series_name, resolve_member_sort_order, series_auto_locks,
-    series_name_needs_write, ComicAutoLocks, ComicMetaField, SeriesMetaField,
+    merge_kept_scan_with_existing, merge_scanned_text, merge_series_name,
+    resolve_member_sort_order, scanned_text_needs_write, series_auto_locks,
+    series_name_needs_write, ComicAutoLocks, ComicMetaField, SeriesAutoLockInputs, SeriesMetaField,
 };
 
 fn comic(id: &str, path: &str, resource_type: &str, title: &str, page_count: i32) -> ComicDto {
@@ -191,6 +194,31 @@ fn series_name_needs_write_false_when_unchanged() {
 }
 
 #[test]
+fn scanned_text_locked_keeps_existing() {
+    assert_eq!(merge_scanned_text(true, "用户名", "扫描名"), "用户名");
+    assert!(!scanned_text_needs_write(true, "用户名", "扫描名"));
+}
+
+#[test]
+fn scanned_text_unlocked_nonempty_scan_overwrites() {
+    assert_eq!(merge_scanned_text(false, "旧名", "扫描名"), "扫描名");
+    assert!(scanned_text_needs_write(false, "旧名", "扫描名"));
+}
+
+#[test]
+fn scanned_text_unlocked_empty_or_blank_scan_does_not_clear() {
+    for scanned in ["", "   "] {
+        assert_eq!(merge_scanned_text(false, "旧名", scanned), "旧名");
+        assert!(!scanned_text_needs_write(false, "旧名", scanned));
+    }
+}
+
+#[test]
+fn scanned_text_needs_write_false_when_unchanged() {
+    assert!(!scanned_text_needs_write(false, "同名", "同名"));
+}
+
+#[test]
 fn member_sort_order_locked_keeps_value() {
     assert_eq!(resolve_member_sort_order(Some(3.5), 1.0), (3.5, true));
 }
@@ -314,7 +342,10 @@ fn merge_locked_characters_preserves_existing() {
 
 #[test]
 fn series_auto_locks_includes_clear_total_count() {
-    let locks = series_auto_locks(false, false, true);
+    let locks = series_auto_locks(SeriesAutoLockInputs {
+        total_count: true,
+        ..SeriesAutoLockInputs::default()
+    });
     assert!(locks.get(SeriesMetaField::TotalCount));
     assert!(!locks.get(SeriesMetaField::Name));
     assert_eq!(locks.written(), vec![SeriesMetaField::TotalCount]);

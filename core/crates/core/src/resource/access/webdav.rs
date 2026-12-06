@@ -1,4 +1,4 @@
-//! WebDAV [ResourceAccess] via `reqwest_dav` (Basic auth).
+//! `WebDAV` [`ResourceAccess`] via `reqwest_dav` (Basic auth).
 
 use std::io::Cursor;
 use std::sync::Mutex;
@@ -17,16 +17,21 @@ use super::{ResourceAccess, ResourceEntry, ResourceKind, ResourceStat, ResourceS
 pub const WEBDAV_CONNECT_TIMEOUT: Duration = Duration::from_secs(15);
 pub const WEBDAV_REQUEST_TIMEOUT: Duration = Duration::from_secs(30);
 
-/// WebDAV adapter. Location keys are absolute http(s) URLs under the library root.
+/// `WebDAV` adapter. Location keys are absolute http(s) URLs under the library root.
 pub struct WebDavResourceAccess {
     client: Client,
     /// Origin + path prefix used when joining relative PROPFIND hrefs, e.g. `https://host/dav`.
     root_url: String,
-    /// Cached Depth::1 listings keyed by directory location.
+    /// Cached `Depth::1` listings keyed by directory location.
     list_cache: Mutex<Option<(String, Vec<ResourceEntry>)>>,
 }
 
 impl WebDavResourceAccess {
+    /// Connects the requested operation.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error if the resource cannot be accessed, parsed, or verified.
     pub fn connect(root_url: &str, username: &str, password: &str) -> Result<Self, HentaiError> {
         let root_url = root_url.trim().trim_end_matches('/').to_string();
         if root_url.is_empty() {
@@ -175,7 +180,7 @@ impl ResourceAccess for WebDavResourceAccess {
                     if abs.trim_end_matches('/') == location {
                         return Ok(Some(ResourceStat {
                             kind: ResourceKind::File,
-                            size: content_length.max(0) as u64,
+                            size: crate::util::i64_to_u64_nonnegative(content_length.max(0)),
                             modified_ms: last_modified.timestamp_millis(),
                         }));
                     }
@@ -259,6 +264,7 @@ mod tests {
     use std::net::TcpListener;
 
     #[test]
+    #[cfg_attr(miri, ignore = "reqwest/aws-lc TLS init unsupported under miri")]
     fn stat_distinguishes_missing_from_auth_and_server_failures() {
         for status in [404, 401, 500] {
             let listener = TcpListener::bind("127.0.0.1:0").unwrap();
@@ -271,6 +277,18 @@ mod tests {
                     stream.read_exact(&mut byte).unwrap();
                     request.push(byte[0]);
                 }
+                // Drain the PROPFIND body before closing to avoid a TCP reset on Windows.
+                let content_length = String::from_utf8_lossy(&request)
+                    .lines()
+                    .find_map(|line| {
+                        let (name, value) = line.split_once(':')?;
+                        name.eq_ignore_ascii_case("content-length")
+                            .then(|| value.trim().parse::<usize>().ok())
+                            .flatten()
+                    })
+                    .unwrap_or(0);
+                let mut body = vec![0; content_length];
+                stream.read_exact(&mut body).unwrap();
                 write!(
                     stream,
                     "HTTP/1.1 {status} Error\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
@@ -286,6 +304,10 @@ mod tests {
             }
             server.join().unwrap();
         }
+    }
+
+    #[test]
+    fn field_not_found_decode_is_not_a_missing_resource() {
         let error = reqwest_dav::types::Error::Decode(
             reqwest_dav::types::DecodeError::FieldNotFound(reqwest_dav::types::FieldError {
                 field: "404 not found".into(),

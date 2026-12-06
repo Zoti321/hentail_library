@@ -28,10 +28,20 @@ extension ReadingPreferenceL10n on AppLocalizations {
     };
   }
 
-  String webtoonZoomModeLabel(WebtoonZoomMode mode) {
+  String readerZoomModeLabel(ReaderZoomMode mode) {
     return switch (mode) {
-      WebtoonZoomMode.fitWidth => readingModeWebtoonFitWidth,
-      WebtoonZoomMode.originalSize => readingModeWebtoonOriginalSize,
+      ReaderZoomMode.fitScreen => readerZoomFitScreen,
+      ReaderZoomMode.fitWidth => readerZoomFitWidth,
+      ReaderZoomMode.fitHeight => readerZoomFitHeight,
+      ReaderZoomMode.smartFill => readerZoomSmartFill,
+      ReaderZoomMode.originalSize => readerZoomOriginalSize,
+    };
+  }
+
+  String pageReadingDirectionLabel(PageReadingDirection direction) {
+    return switch (direction) {
+      PageReadingDirection.leftToRight => pageReadingDirectionLtr,
+      PageReadingDirection.rightToLeft => pageReadingDirectionRtl,
     };
   }
 
@@ -41,12 +51,5 @@ extension ReadingPreferenceL10n on AppLocalizations {
       ReadingMode.webtoon => readingModeWebtoon,
       ReadingMode.dualPage => readingModeDualPage,
     };
-  }
-
-  String readerWebtoonMarginLabel(int percent) {
-    if (percent == 0) {
-      return readerSettingsMarginNone;
-    }
-    return readerSettingsMarginPercent(percent);
   }
 }

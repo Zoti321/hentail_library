@@ -23,19 +23,23 @@ fn db_conn_slot() -> &'static RwLock<Option<DatabaseConnection>> {
     DB_CONN.get_or_init(|| RwLock::new(None))
 }
 
+/// Initializes the db.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub fn init_db(app_data_dir: &str, db_file_name: &str) -> Result<(), HentaiError> {
     crate::runtime::block_on(init_db_async(app_data_dir, db_file_name))
 }
 
 pub fn shutdown_db() {
-    crate::runtime::block_on(shutdown_db_async())
+    crate::runtime::block_on(shutdown_db_async());
 }
 
 pub async fn shutdown_db_async() {
     let main_conn = {
-        let mut guard = match db_conn_slot().write() {
-            Ok(guard) => guard,
-            Err(_) => return,
+        let Ok(mut guard) = db_conn_slot().write() else {
+            return;
         };
         guard.take()
     };
@@ -49,6 +53,11 @@ pub async fn shutdown_db_async() {
 }
 
 #[tracing::instrument(err, fields(app_data_dir, db_file_name))]
+/// Initializes the database async.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn init_db_async(app_data_dir: &str, db_file_name: &str) -> Result<(), HentaiError> {
     let app_data_dir = app_data_dir.trim();
     let db_file_name = db_file_name.trim();
@@ -70,7 +79,7 @@ pub async fn init_db_async(app_data_dir: &str, db_file_name: &str) -> Result<(),
     tracing::debug!(path = %db_file_path.display(), "opening database connection");
     let conn = open_connection(&db_file_path).await.map_err(|err| {
         tracing::error!(path = %db_file_path.display(), error = %err, "database connection failed");
-        map_db_err(err)
+        map_db_err(&err)
     })?;
 
     {
@@ -92,6 +101,11 @@ pub async fn init_db_async(app_data_dir: &str, db_file_name: &str) -> Result<(),
     Ok(())
 }
 
+/// Performs the config.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub fn db_config() -> Result<DbConfig, HentaiError> {
     let guard = db_config_slot()
         .read()
@@ -103,6 +117,11 @@ pub fn db_config() -> Result<DbConfig, HentaiError> {
     })
 }
 
+/// Performs the requested operation.
+///
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub fn connection() -> Result<DatabaseConnection, HentaiError> {
     let guard = db_conn_slot()
         .read()
@@ -115,9 +134,14 @@ pub fn connection() -> Result<DatabaseConnection, HentaiError> {
 }
 
 /// 测试专用：打开任意 SQLite 文件并登记连接。
+/// # Errors
+///
+/// Returns an error if validation fails or the required database operation cannot be completed.
 pub async fn init_db_at_path(db_file_path: impl AsRef<Path>) -> Result<(), HentaiError> {
     let db_file_path = db_file_path.as_ref().to_path_buf();
-    let conn = open_connection(&db_file_path).await.map_err(map_db_err)?;
+    let conn = open_connection(&db_file_path)
+        .await
+        .map_err(|e| map_db_err(&e))?;
     {
         let mut guard = db_config_slot()
             .write()
@@ -202,8 +226,7 @@ async fn seed_drift_v2_if_needed(conn: &DatabaseConnection) -> Result<(), DbErr>
 fn chrono_like_unix_ms() -> i64 {
     std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
-        .map(|d| d.as_millis() as i64)
-        .unwrap_or(0)
+        .map_or(0, |d| crate::util::milliseconds_to_i64(d.as_millis()))
 }
 
 async fn table_exists(conn: &DatabaseConnection, table: &str) -> Result<bool, DbErr> {
@@ -214,10 +237,41 @@ async fn table_exists(conn: &DatabaseConnection, table: &str) -> Result<bool, Db
     Ok(conn.query_one(stmt).await?.is_some())
 }
 
-pub fn map_db_err(err: DbErr) -> HentaiError {
+#[must_use]
+pub fn map_db_err(err: &DbErr) -> HentaiError {
+    let message = err.to_string();
+    if message_looks_like_sqlite_busy(&message) {
+        tracing::warn!(
+            error = %message,
+            sqlite_contention = "locked_or_busy",
+            "DbQueryFailed classified as SQLite locked/busy (evidence only; no pool/WAL redesign)"
+        );
+    }
     HentaiError {
         code: HentaiErrorCode::DbQueryFailed,
-        message: err.to_string(),
+        message,
         context: None,
+    }
+}
+
+/// True when a SQLite error string suggests lock contention (`database is locked` / busy).
+#[must_use]
+pub fn message_looks_like_sqlite_busy(message: &str) -> bool {
+    let lower = message.to_ascii_lowercase();
+    lower.contains("database is locked")
+        || lower.contains("database is busy")
+        || lower.contains("sqlite_busy")
+        || lower.contains("sqlite_locked")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn classifies_locked_and_busy_messages() {
+        assert!(message_looks_like_sqlite_busy("database is locked"));
+        assert!(message_looks_like_sqlite_busy("Error: SQLITE_BUSY"));
+        assert!(!message_looks_like_sqlite_busy("no such table: comics"));
     }
 }

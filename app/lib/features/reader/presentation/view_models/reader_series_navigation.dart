@@ -1,6 +1,6 @@
 import 'package:hentai_library/shared/application/navigation/app_routes.dart';
 import 'package:hentai_library/features/reader/application/open_reader_args.dart';
-import 'package:hentai_library/features/reader/application/read_session_application_service.dart';
+import 'package:hentai_library/features/reader/application/manage_read_session_use_case.dart';
 import 'package:hentai_library/features/reader/presentation/providers/session_providers.dart';
 import 'package:hentai_library/features/reader/presentation/routing/reader_route_args.dart';
 import 'package:hentai_library/features/reader/presentation/view_models/reader_auto_play_carry.dart';
@@ -29,29 +29,18 @@ class ReaderSeriesNavigation extends _$ReaderSeriesNavigation {
       incognito: currentSession.incognito,
       startFromFirstPage: currentSession.startFromFirstPage,
     );
-    final bool carryAutoPlay =
-        ref
-            // One-shot read of an active UI provider; do not retain its snapshot or extend its lifetime.
-            // ignore: riverpod_lint/only_use_keep_alive_inside_keep_alive
-            .read(readerViewModelProvider(viewKey))
-            .asData
-            ?.value
-            .autoPlayEnabled ??
-        false;
+    // One-shot read of an active UI provider; do not retain its snapshot or extend its lifetime.
+    // ignore: riverpod_lint/only_use_keep_alive_inside_keep_alive
+    final readerVm = ref.read(readerViewModelProvider(viewKey));
+    final bool carryAutoPlay = readerVm.asData?.value.autoPlayEnabled ?? false;
     ref.read(readerAutoPlayCarryProvider.notifier).arm(carryAutoPlay);
 
-    final ReadSessionApplicationService sessions = ref.read(
-      readSessionApplicationServiceProvider,
+    final ManageReadSessionUseCase sessions = ref.read(
+      manageReadSessionUseCaseProvider,
     );
     int? currentPageIndex;
     if (!currentSession.incognito) {
-      currentPageIndex = ref
-          // One-shot read of an active UI provider; do not retain its snapshot or extend its lifetime.
-          // ignore: riverpod_lint/only_use_keep_alive_inside_keep_alive
-          .read(readerViewModelProvider(viewKey))
-          .asData
-          ?.value
-          .currentIndex;
+      currentPageIndex = readerVm.asData?.value.currentIndex;
     }
     final SeriesSwitchPlan plan = await sessions.prepareSeriesSwitch(
       currentSession: currentSession,

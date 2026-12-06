@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../lists/split_list_row.dart';
 
+import 'package:material_3_expressive/material_3_expressive.dart';
+
 class SettingsTileShell extends StatelessWidget {
   const SettingsTileShell({
     super.key,
@@ -16,9 +18,13 @@ class SettingsTileShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final M3EColorScheme scheme = M3ETheme.of(context).colorScheme;
+    // Reports press into [SplitListRow] for press-only radius morph (do not
+    // copy morph onto segmented bars / nav destinations). Overlay uses M3E.
     return InkWell(
-      onTap: onTap,
+      onTap: enabled ? onTap : null,
       onHighlightChanged: SplitListRow.pressReporterOf(context),
+      overlayColor: m3eStateLayerOverlay(scheme.onSurface),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         child: ConstrainedBox(

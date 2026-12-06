@@ -109,6 +109,21 @@ void setSeriesItemSortOrderLockedFrb({
   locked: locked,
 );
 
+/// 批量重排系列成员（完整新序；ADR-0006 / Series reorder mode）。
+void setSeriesItemsOrderFrb({
+  required String seriesId,
+  required List<String> orderedComicIds,
+}) => RustLib.instance.api.crateApiSeriesSetSeriesItemsOrderFrb(
+  seriesId: seriesId,
+  orderedComicIds: orderedComicIds,
+);
+
+/// 系列成员 comicId 完整有序列表（页内拖拽 splice 用）。
+Future<List<String>> listSeriesOrderedComicIdsFrb({required String seriesId}) =>
+    RustLib.instance.api.crateApiSeriesListSeriesOrderedComicIdsFrb(
+      seriesId: seriesId,
+    );
+
 Future<List<SeriesDto>> searchSeriesByKeywordFrb({
   required String keyword,
   String? libraryId,
@@ -156,17 +171,23 @@ class PagedSeriesBrowseResultDto {
   final PlatformInt64 totalCount;
   final int page;
   final int pageSize;
+  final List<SearchRelaxSuggestionDto> suggestions;
 
   const PagedSeriesBrowseResultDto({
     required this.items,
     required this.totalCount,
     required this.page,
     required this.pageSize,
+    required this.suggestions,
   });
 
   @override
   int get hashCode =>
-      items.hashCode ^ totalCount.hashCode ^ page.hashCode ^ pageSize.hashCode;
+      items.hashCode ^
+      totalCount.hashCode ^
+      page.hashCode ^
+      pageSize.hashCode ^
+      suggestions.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -176,7 +197,8 @@ class PagedSeriesBrowseResultDto {
           items == other.items &&
           totalCount == other.totalCount &&
           page == other.page &&
-          pageSize == other.pageSize;
+          pageSize == other.pageSize &&
+          suggestions == other.suggestions;
 }
 
 class PagedSeriesComicsResultDto {
@@ -299,15 +321,21 @@ class SeriesBrowseItemDto {
   final String seriesId;
   final String name;
   final int volumeCount;
+  final String? searchSnippet;
 
   const SeriesBrowseItemDto({
     required this.seriesId,
     required this.name,
     required this.volumeCount,
+    this.searchSnippet,
   });
 
   @override
-  int get hashCode => seriesId.hashCode ^ name.hashCode ^ volumeCount.hashCode;
+  int get hashCode =>
+      seriesId.hashCode ^
+      name.hashCode ^
+      volumeCount.hashCode ^
+      searchSnippet.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -316,7 +344,8 @@ class SeriesBrowseItemDto {
           runtimeType == other.runtimeType &&
           seriesId == other.seriesId &&
           name == other.name &&
-          volumeCount == other.volumeCount;
+          volumeCount == other.volumeCount &&
+          searchSnippet == other.searchSnippet;
 }
 
 class SeriesComicOrderEntryDto {

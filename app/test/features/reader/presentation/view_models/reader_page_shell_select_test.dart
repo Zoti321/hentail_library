@@ -1,5 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hentai_library/features/reader/domain/reader_comic_ref.dart';
+import 'package:hentai_library/features/reader/domain/read_session_capabilities.dart';
+import 'package:hentai_library/features/reader/domain/read_session_source.dart';
+import 'package:hentai_library/features/reader/domain/read_session_subject.dart';
 import 'package:hentai_library/shared/domain/models/enums.dart';
 import 'package:hentai_library/features/reader/domain/reading_mode.dart';
 import 'package:hentai_library/features/reader/presentation/view_models/reader_chrome_notifier.dart';
@@ -12,7 +15,8 @@ import 'package:riverpod/misc.dart' show Override;
 
 const String _comicId = 'shell-select-comic';
 const ReaderViewModelKey _viewKey = (
-  comicId: _comicId,
+  sessionKey: _comicId,
+  source: ComicReadSessionSource(_comicId),
   incognito: false,
   startFromFirstPage: false,
 );
@@ -32,9 +36,9 @@ ReadSessionContextData _sessionContext() => ReadSessionContextData(
   navContext: const ReaderNavContextData(
     items: <ReaderComicListItem>[],
     currentIndex: -1,
-    preferredPageIndex: null,
+    pendingJumpPageOneBased: null,
   ),
-  preferredPageIndex: null,
+  pendingJumpPageOneBased: null,
 );
 
 ProviderContainer _container({String title = 'Shell'}) {
@@ -64,7 +68,9 @@ AsyncValue<ReaderPageViewShell> _watchViewShell(ProviderContainer container) {
             return const AsyncLoading<ReaderPageViewShell>();
           }
           return AsyncData<ReaderPageViewShell>((
+            subject: state.subject,
             comic: state.comic,
+            capabilities: state.capabilities,
             totalPages: state.totalPages,
           ));
         }),
@@ -83,9 +89,10 @@ void main() {
     final AsyncValue<ReaderPageShellData> shellAsync = combineReaderPageShell(
       _watchViewShell(container),
       container.read(readSessionContextForReaderProvider(comicId: _comicId)),
+      sessionKey: _comicId,
     );
     final ReaderPageShellData shell = shellAsync.requireValue;
-    expect(shell.comic.title, 'Ready');
+    expect(shell.subject.title, 'Ready');
     expect(shell.totalPages, 10);
     expect(shell.sessionContext.hasSeriesContext, isFalse);
     expect(container.read(readerChromeNotifierProvider), isFalse);
@@ -98,6 +105,51 @@ void main() {
       ),
       SeriesBoundaryPrompt.none,
     );
+  });
+
+  test('session loading does not block ready shell', () {
+    final AsyncValue<ReaderPageShellData> shellAsync = combineReaderPageShell(
+      AsyncData<ReaderPageViewShell>((
+        subject: const ReadSessionSubject(
+          sessionKey: _comicId,
+          title: 'Ready',
+          pageCount: 10,
+        ),
+        comic: _comic(),
+        capabilities: ReadSessionCapabilities.from(
+          const ComicReadSessionSource(_comicId),
+        ),
+        totalPages: 10,
+      )),
+      const AsyncLoading<ReadSessionContextData>(),
+      sessionKey: _comicId,
+    );
+    expect(shellAsync.hasValue, isTrue);
+    expect(shellAsync.requireValue.sessionContext.hasSeriesContext, isFalse);
+  });
+
+  test('session error falls back to empty context without blocking', () {
+    final AsyncValue<ReaderPageShellData> shellAsync = combineReaderPageShell(
+      AsyncData<ReaderPageViewShell>((
+        subject: const ReadSessionSubject(
+          sessionKey: _comicId,
+          title: 'Ready',
+          pageCount: 10,
+        ),
+        comic: _comic(),
+        capabilities: ReadSessionCapabilities.from(
+          const ComicReadSessionSource(_comicId),
+        ),
+        totalPages: 10,
+      )),
+      AsyncError<ReadSessionContextData>(
+        StateError('series'),
+        StackTrace.empty,
+      ),
+      sessionKey: _comicId,
+    );
+    expect(shellAsync.hasValue, isTrue);
+    expect(shellAsync.requireValue.subject.title, 'Ready');
   });
 
   test('page turns do not notify shell-select listeners', () async {
@@ -113,7 +165,7 @@ void main() {
             if (state == null) {
               return null;
             }
-            return (comicId: state.comic.comicId, totalPages: state.totalPages);
+            return (sessionKey: state.sessionKey, totalPages: state.totalPages);
           }),
       (previous, next) {
         notifications++;
@@ -143,7 +195,7 @@ void main() {
             if (state == null) {
               return null;
             }
-            return (title: state.comic.title, totalPages: state.totalPages);
+            return (title: state.subject.title, totalPages: state.totalPages);
           }),
       (previous, next) {
         notifications++;
@@ -157,7 +209,7 @@ void main() {
     await Future<void>.delayed(Duration.zero);
 
     expect(notifications, greaterThan(0));
-    expect(_watchViewShell(container).requireValue.comic.title, 'Renamed');
+    expect(_watchViewShell(container).requireValue.subject.title, 'Renamed');
   });
 
   test('fullscreen and boundary prompt are orthogonal selects', () async {
@@ -210,8 +262,16 @@ class _StubReaderViewModel extends ReaderViewModel {
 
   @override
   Future<ReaderUiState> build(ReaderViewModelKey key) async {
+    final comic = _comic(title: _title);
+    const source = ComicReadSessionSource(_comicId);
     return ReaderUiState(
-      comic: _comic(title: _title),
+      subject: ReadSessionSubject(
+        sessionKey: _comicId,
+        title: _title,
+        pageCount: 10,
+      ),
+      comic: comic,
+      capabilities: ReadSessionCapabilities.from(source),
       readingMode: ReadingMode.paged,
       currentIndex: 1,
       totalPagesOverride: 10,
@@ -229,7 +289,17 @@ class _StubReaderViewModel extends ReaderViewModel {
   }
 
   void replaceComicTitle(String title) {
-    state = AsyncData(state.requireValue.copyWith(comic: _comic(title: title)));
+    final comic = _comic(title: title);
+    state = AsyncData(
+      state.requireValue.copyWith(
+        comic: comic,
+        subject: ReadSessionSubject(
+          sessionKey: _comicId,
+          title: title,
+          pageCount: 10,
+        ),
+      ),
+    );
   }
 }
 

@@ -8,10 +8,11 @@ import 'package:hentai_library/features/library_browse/domain/browse/library_ser
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hentai_library/features/app_settings/domain/app_setting.dart';
-import 'package:hentai_library/features/app_settings/presentation/view_models/settings_notifier.dart';
 import 'package:hentai_library/features/library_browse/domain/browse/library_age_restriction_filter.dart';
+import 'package:hentai_library/features/library_browse/domain/browse/library_browse_shell_preferences.dart';
+import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_browse_shell_preferences_notifier.dart';
 import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_series_filters_notifier.dart';
+import 'package:hentai_library/features/library_browse/presentation/providers/library_browse_preferences_provider.dart';
 import 'package:hentai_library/features/series/domain/library_series_grouping.dart';
 import 'package:hentai_library/features/series/domain/library_series_filter.dart';
 import 'package:hentai_library/features/series/domain/library_series_sort_option.dart';
@@ -20,6 +21,8 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 import 'package:riverpod/misc.dart' show Override;
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'support/fake_library_browse_shell_preferences_repository.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -129,21 +132,22 @@ void main() {
     expect(prefs.containsKey('library_sort_series'), false);
   });
 
-  test('查询 filter 的 prefer root 来自设置页', () async {
+  test('查询 filter 的 prefer root 来自 browse shell prefs', () async {
     final ProviderContainer container = ProviderContainer(
       overrides: <Override>[
-        ...libraryBrowsePreferencesOverrides(),
-        authorRepoProvider.overrideWithValue(const EmptyAuthorRepository()),
-        settingsProvider.overrideWith(
-          () => _FixedSettingsNotifier(
-            AppSetting(preferLibraryRootSeries: false),
+        libraryBrowsePreferencesRepositoryProvider.overrideWithValue(
+          FakeLibraryBrowseShellPreferencesRepository(
+            initial: const LibraryBrowseShellPreferences(
+              preferLibraryRootSeries: false,
+            ),
           ),
         ),
+        authorRepoProvider.overrideWithValue(const EmptyAuthorRepository()),
       ],
     );
     addTearDown(container.dispose);
     await readState(container);
-    await container.read(settingsProvider.future);
+    await container.read(libraryBrowseShellPreferencesProvider.future);
 
     final LibrarySeriesFilter filter = container.read(
       librarySeriesFiltersQueryProvider,
@@ -162,13 +166,4 @@ void main() {
       expect(option.descending, isTrue);
     });
   });
-}
-
-class _FixedSettingsNotifier extends SettingsNotifier {
-  _FixedSettingsNotifier(this._fixed);
-
-  final AppSetting _fixed;
-
-  @override
-  Future<AppSetting> build() async => _fixed;
 }

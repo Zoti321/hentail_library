@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:hentai_library/features/library_browse/presentation/author/actions/author_edit_presenters.dart';
 import 'package:hentai_library/features/library_browse/presentation/author/patterns/author_detail/author_detail_comics_section.dart';
 import 'package:hentai_library/features/library_browse/presentation/author/patterns/author_detail/author_detail_page_header.dart';
 import 'package:hentai_library/features/library_browse/presentation/author/patterns/author_detail/author_detail_page_metrics.dart';
@@ -7,7 +10,7 @@ import 'package:hentai_library/features/comic_metadata/public/comic_metadata_ent
 import 'package:hentai_library/design-system/design_system.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 
-/// 作者资料 Lab：顶栏随滚动 + 窄列英雄区与作品 tonal 区块。
+/// 作者资料 Lab：顶栏随滚动 + 全宽横幅与左对齐作品区。
 class AuthorDetailLayout extends StatefulWidget {
   const AuthorDetailLayout({
     super.key,
@@ -50,18 +53,12 @@ class _AuthorDetailPageState extends State<AuthorDetailLayout> {
     final double horizontalPadding = layout.horizontalInset;
     final M3EThemeData theme = M3ETheme.of(context);
     final double contentGap = theme.spacing.xxl;
+    final bool hasComics = widget.detail.comicCount > 0;
 
-    final Widget header = AuthorDetailPageHeader(onBack: widget.onBack);
-
-    final Widget body = Padding(
-      padding: EdgeInsets.symmetric(horizontal: theme.spacing.xl),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          AuthorDetailHeader(detail: widget.detail),
-          SizedBox(height: contentGap),
-          AuthorDetailComicsSection(detail: widget.detail),
-        ],
+    final Widget header = AuthorDetailPageHeader(
+      onBack: widget.onBack,
+      onEdit: () => unawaited(
+        showAuthorEditDialog(context: context, detail: widget.detail),
       ),
     );
 
@@ -76,25 +73,38 @@ class _AuthorDetailPageState extends State<AuthorDetailLayout> {
               SliverToBoxAdapter(
                 child: PageHeaderChrome(layout: layout, child: header),
               ),
-              SliverPadding(
-                padding: EdgeInsets.fromLTRB(
-                  horizontalPadding,
-                  layout.headerToBodyGap,
-                  horizontalPadding,
-                  layout.bodyBottomInset,
-                ),
-                sliver: SliverToBoxAdapter(
-                  child: Align(
-                    alignment: Alignment.topCenter,
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(
-                        maxWidth: kAuthorDetailContentMaxWidth,
-                      ),
-                      child: body,
-                    ),
-                  ),
+              SliverToBoxAdapter(
+                child: AuthorDetailHeader(
+                  detail: widget.detail,
+                  contentMaxWidth: kAuthorDetailContentMaxWidth,
+                  horizontalInset: horizontalPadding,
+                  bannerTopInset: theme.spacing.xxl,
                 ),
               ),
+              if (hasComics)
+                SliverPadding(
+                  padding: EdgeInsets.fromLTRB(
+                    horizontalPadding,
+                    contentGap,
+                    horizontalPadding,
+                    layout.bodyBottomInset,
+                  ),
+                  sliver: SliverToBoxAdapter(
+                    child: Align(
+                      alignment: Alignment.topLeft,
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(
+                          maxWidth: kAuthorDetailContentMaxWidth,
+                        ),
+                        child: AuthorDetailComicsSection(detail: widget.detail),
+                      ),
+                    ),
+                  ),
+                )
+              else
+                SliverToBoxAdapter(
+                  child: SizedBox(height: layout.bodyBottomInset),
+                ),
             ],
           ),
           ExpressiveLibraryScrollToTopButton(

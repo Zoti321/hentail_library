@@ -193,7 +193,7 @@ mod tests {
     }
 
     #[test]
-    fn query_searches_parody_and_character() {
+    fn query_uses_comic_search_fts_match() {
         let sql = build_ids_page_query(
             &ComicFilterDto {
                 query: Some("naruto".to_string()),
@@ -205,8 +205,38 @@ mod tests {
             10,
             0,
         );
-        assert!(sql.sql.contains("comic_parodies"));
-        assert!(sql.sql.contains("comic_characters"));
+        assert!(sql.sql.contains("comic_search_fts MATCH ?"));
+        assert!(sql.sql.contains("comic_search_doc"));
+        assert!(!sql.sql.contains("lower(m.title) LIKE"));
+        // MATCH + LIMIT/OFFSET
+        assert_eq!(sql.values.len(), 3);
+        match &sql.values[0] {
+            Value::String(Some(s)) => assert_eq!(s.as_str(), "\"naruto\""),
+            other => panic!("expected MATCH binding, got {other:?}"),
+        }
+    }
+
+    #[test]
+    fn query_splits_plus_and_comma_as_or_tokens() {
+        for raw in ["alpha+beta", "alpha,beta"] {
+            let sql = build_ids_page_query(
+                &ComicFilterDto {
+                    query: Some(raw.to_string()),
+                    ..Default::default()
+                },
+                &ComicSortOptionDto::default(),
+                ComicGrouping::None,
+                None,
+                10,
+                0,
+            );
+            assert!(sql.sql.contains("comic_search_fts MATCH ?"));
+            assert_eq!(sql.values.len(), 3, "bindings for {raw}");
+            match &sql.values[0] {
+                Value::String(Some(s)) => assert_eq!(s.as_str(), "\"alpha\" OR \"beta\""),
+                other => panic!("expected OR MATCH for {raw}, got {other:?}"),
+            }
+        }
     }
 
     #[test]

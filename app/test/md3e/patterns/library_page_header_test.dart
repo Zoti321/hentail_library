@@ -110,4 +110,32 @@ void main() {
     expect(find.byIcon(Icons.filter_list), findsOneWidget);
     expect(find.byIcon(Icons.more_vert), findsOneWidget);
   });
+
+  testWidgets('filter and more use delayed Material tooltips', (
+    WidgetTester tester,
+  ) async {
+    await pumpApp(
+      tester,
+      home: Center(
+        child: SizedBox(
+          width: Breakpoints.previewWidthExpanded,
+          child: LibraryPageHeader(
+            onFilterSort: () {},
+            overflowMenuEntries: const <M3EMenuEntry>[
+              M3EMenuEntry(label: '刷新目录'),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    final Iterable<Tooltip> tooltips = tester.widgetList<Tooltip>(
+      find.byType(Tooltip),
+    );
+    expect(tooltips, isNotEmpty);
+    for (final Tooltip tip in tooltips) {
+      expect(tip.waitDuration, kIconTooltipWait);
+      expect(tip.excludeFromSemantics, isTrue);
+    }
+  });
 }

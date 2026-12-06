@@ -3,6 +3,7 @@ import 'dart:async';
 import 'route_transition_pages.dart';
 
 import 'package:go_router/go_router.dart';
+import 'package:hentai_library/features/image_set_library/presentation/routing/image_set_reader_route_args.dart';
 import 'package:hentai_library/shared/application/navigation/app_routes.dart';
 import 'package:hentai_library/features/reader/public.dart';
 import 'package:hentai_library/shared/application/contracts/app_navigator.dart';
@@ -60,6 +61,12 @@ class GoRouterAppNavigator implements AppNavigator {
   void pushTrash() => _router.push(AppRoutes.trash);
 
   @override
+  void pushMedia() => _router.push(AppRoutes.media);
+
+  @override
+  void pushCollections() => _router.push(AppRoutes.collections);
+
+  @override
   void goSettings() => _router.go(AppRoutes.settings);
 
   @override
@@ -80,6 +87,24 @@ class GoRouterAppNavigator implements AppNavigator {
   @override
   void pushAuthorDetail(int authorId) =>
       _router.push(AppRoutes.author(authorId));
+
+  @override
+  void pushImageSetDetail(String libraryId, String imageSetId) {
+    unawaited(_router.push(AppRoutes.imageSetDetail(libraryId, imageSetId)));
+  }
+
+  @override
+  void pushImageSetArtworkDetail({
+    required String libraryId,
+    required String imageSetId,
+    required String artworkId,
+  }) {
+    unawaited(
+      _router.push(
+        AppRoutes.imageSetArtworkDetail(libraryId, imageSetId, artworkId),
+      ),
+    );
+  }
 
   @override
   void replaceComicDetail(String comicId, {bool reverse = false}) =>
@@ -125,6 +150,31 @@ class GoRouterAppNavigator implements AppNavigator {
             keepControlsOpen: keepControlsOpen,
             startFromFirstPage: startFromFirstPage,
           ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  void openImageSetReader({
+    required String libraryId,
+    required String imageSetId,
+    required int startIndex,
+    String? imageSetImageId,
+    String? artworkId,
+  }) {
+    unawaited(
+      _router.push(
+        AppRoutes.imageSetReaderLocation(
+          libraryId: libraryId,
+          imageSetId: imageSetId,
+          queryParameters: ImageSetReaderRouteArgs(
+            libraryId: libraryId,
+            imageSetId: imageSetId,
+            startIndex: startIndex,
+            imageSetImageId: imageSetImageId,
+            artworkId: artworkId,
+          ).toQueryParameters(),
         ),
       ),
     );

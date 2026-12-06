@@ -8,10 +8,6 @@ export 'components/actions/catalog_view_mode_button_group.dart'
         CatalogViewModeButtonGroup,
         catalogViewModeButtonGroupDecoration,
         kCatalogViewModeButtonGroupIconSize;
-export 'components/actions/filled_button.dart' show ExpressiveFilledButton;
-export 'components/actions/ghost_button.dart' show GhostButton;
-export 'components/actions/popup_menu_panel_shell.dart'
-    show PopupMenuPanelShell;
 export 'components/calendar/anchored_calendar_date_picker.dart'
     show showAnchoredCalendarDatePicker;
 export 'components/calendar/calendar_date_picker_surface.dart'
@@ -70,19 +66,35 @@ export 'components/catalog/comic_list_item.dart'
         kComicListItemCoverHeight,
         kComicListItemCoverWidth,
         kComicListItemInfoProgressKey,
+        kComicListItemInfoProgressSlotKey,
         kComicListItemMetaSeparator,
+        kComicListItemMetaSlotHeight,
         kComicListItemMinHeight,
         kComicListItemProgressMaxWidth,
         kComicListItemProgressTopGap,
+        kComicListItemTagChipGap,
+        kComicListItemTagSlotHeight,
+        kComicListItemTagSlotKey,
+        kComicListItemTagTopGap,
+        kComicListItemTitleSlotHeight,
         kComicListItemVerticalPadding;
+export 'components/catalog/desktop_hover_label.dart'
+    show
+        DesktopHoverLabel,
+        kOverflowTitleHoverCursorOffset,
+        kOverflowTitleHoverEdgeMargin,
+        kOverflowTitleHoverLabelStyle,
+        kOverflowTitleHoverMaxWidth,
+        kOverflowTitleHoverWait;
+export 'components/catalog/overflow_title_hover_label.dart'
+    show OverflowTitleHoverLabel;
 export 'components/catalog/cover_read_progress_strip.dart'
     show
         CoverReadProgressStrip,
         kCoverReadProgressHeight,
         showsReadProgressStrip;
-export 'components/chips/outlined_meta_chip.dart' show OutlinedMetaChip;
-export 'components/chips/suggestion_chip_surface.dart'
-    show SuggestionChipSurface;
+export 'components/chips/expressive_suggestion_chip_surface.dart'
+    show ExpressiveSuggestionChipSurface;
 export 'components/dialog/adaptive_form_dialog.dart'
     show showAdaptiveFormDialog;
 export 'components/dialog/confirm_dialog.dart' show showConfirmDialog;
@@ -91,6 +103,9 @@ export 'components/dialog/lab_dialog_route.dart' show pushLabDialogRoute;
 export 'components/feedback/app_snackbar.dart'
     show
         kAppSnackbarDefaultDuration,
+        kAppSnackbarMaxWidth,
+        kAppSnackbarInset,
+        AppSnackbarContent,
         showAppSnackbar,
         showInfoSnackbar,
         showSuccessSnackbar;
@@ -149,16 +164,22 @@ export 'components/inputs/tag_input_field.dart'
     show TagInputField, kTagInputFieldMaxWidth, kTagInputFieldMinWidth;
 export 'components/list_detail/list_detail_detail_transition.dart'
     show ListDetailDetailTransition;
-export 'components/list_detail/list_detail_nav_item.dart'
-    show ListDetailNavItem;
+export 'components/list_detail/expressive_nav_destination.dart'
+    show ExpressiveNavDestination;
+export 'components/lists/path_compare_block.dart' show PathCompareBlock;
 export 'components/lists/reorder_exclude.dart'
     show ReorderExclude, isPointerInReorderExclude;
+export 'components/catalog/reorderable_catalog_grid_sliver.dart'
+    show ReorderableCatalogGridSliver;
+export 'components/catalog/reorderable_catalog_drag_proxy_scope.dart'
+    show ReorderableCatalogDragProxyScope;
 export 'components/lists/reorderable_split_list_group.dart'
     show ReorderableSplitListGroup;
 export 'components/lists/split_drag_scope.dart'
     show SplitDragScope, kSplitListInnerRadius, kSplitListRowGap;
 export 'components/lists/split_list_group.dart' show SplitListGroup;
-export 'components/lists/split_list_row.dart' show SplitListRow;
+export 'components/lists/split_list_row.dart'
+    show SplitListRow, m3eStateLayerOverlay;
 export 'components/menu/anchored_menu.dart'
     show
         AnchoredMenu,
@@ -169,20 +190,8 @@ export 'components/menu/anchored_menu.dart'
         showAnchoredMenu,
         showPointerContextMenu;
 export 'components/menu/anchored_option_picker.dart' show pickAnchoredOption;
-export 'components/menu/context_menu.dart'
-    show ContextMenuBuilder, ContextMenuCommon, ContextMenuContainer;
-export 'components/menu/context_menu_action_item.dart'
-    show ContextMenuActionItem;
 export 'components/navigation/expressive_library_scroll_to_top_button.dart'
     show ExpressiveLibraryScrollToTopButton;
-export 'components/navigation/library_scroll_to_top_button.dart'
-    show
-        LibraryScrollToTopButton,
-        kLibraryScrollToTopBottomPadding,
-        kLibraryScrollToTopFadeDuration,
-        kLibraryScrollToTopHideViewportRatio,
-        kLibraryScrollToTopScrollDuration,
-        kLibraryScrollToTopShowViewportRatio;
 export 'components/navigation/navigation_bar.dart' show ExpressiveNavigationBar;
 export 'components/navigation/navigation_rail.dart'
     show
@@ -242,10 +251,12 @@ export 'components/scaffold/page_header_chrome.dart' show PageHeaderChrome;
 export 'components/scaffold/page_title.dart' show PageTitle;
 export 'components/scaffold/pinned_toolbar_chrome.dart'
     show PinnedToolbarChrome;
-export 'components/selection/segmented_capsule_bar.dart'
-    show SegmentedCapsuleBar, SegmentedCapsuleSegment;
-export 'components/selection/segmented_capsule_bar_metrics.dart'
-    show SegmentedCapsuleBarMetrics;
+export 'components/selection/expressive_segmented_bar.dart'
+    show ExpressiveSegmentedBar, ExpressiveSegmentedSegment;
+export 'components/selection/expressive_segmented_bar_metrics.dart'
+    show ExpressiveSegmentedBarMetrics;
+export 'components/settings/color_scheme_palette_option.dart'
+    show ColorSchemePaletteOption;
 export 'components/settings/content_section.dart' show ContentSection;
 export 'components/settings/settings_category_tile.dart'
     show SettingsCategoryTile;
@@ -256,7 +267,9 @@ export 'components/settings/settings_section.dart' show SettingsSection;
 export 'components/settings/settings_section_header.dart'
     show SettingsSectionHeader;
 export 'components/settings/settings_switch_tile.dart' show SettingsSwitchTile;
-export 'components/settings/settings_tile.dart' show SettingsNavigationTile;
+export 'components/settings/settings_action_tile.dart' show SettingsActionTile;
+export 'components/settings/settings_navigation_tile.dart'
+    show SettingsNavigationTile;
 export 'components/settings/settings_tile_label.dart'
     show SettingsTileLabel, settingsTileDisabledOn, settingsTileSecondaryColor;
 export 'components/settings/settings_tile_shell.dart' show SettingsTileShell;

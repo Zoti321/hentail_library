@@ -19,6 +19,306 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sidebarAddLocalLibrary => '添加本地库';
 
   @override
+  String get sidebarAddImageSetLibrary => '添加图集库';
+
+  @override
+  String get dialogCreateImageSetLibraryTitle => '添加图集库';
+
+  @override
+  String get libraryImageSetAddedToast => '已添加图集库';
+
+  @override
+  String get imageSetLibraryKindLabel => '图集库';
+
+  @override
+  String get imageSetLibrarySync => '同步图集';
+
+  @override
+  String get imageSetLibrarySyncing => '正在同步图集…';
+
+  @override
+  String imageSetLibrarySyncSuccess(int added, int removed) {
+    return '同步完成：新增 $added，移除 $removed';
+  }
+
+  @override
+  String imageSetLibrarySyncWarning(String message) {
+    return '同步完成，但有内容需要关注：$message';
+  }
+
+  @override
+  String imageSetLibrarySyncFailed(String message) {
+    return '图集同步失败：$message';
+  }
+
+  @override
+  String get imageSetLibrarySyncCancelled => '已取消图集同步';
+
+  @override
+  String get imageSetListEmpty => '暂无图集。同步后将显示库中发现的图集。';
+
+  @override
+  String imageSetListLoadFailed(String message) {
+    return '读取图集失败：$message';
+  }
+
+  @override
+  String get imageSetRootName => '未分类';
+
+  @override
+  String get imageSetDetailEmpty => '该图集没有图片';
+
+  @override
+  String get imageSetDetailMetaEmpty => '暂无';
+
+  @override
+  String imageSetDetailImageCount(int count) {
+    return '$count 张';
+  }
+
+  @override
+  String get imageSetDetailManageEnter => '管理工作区';
+
+  @override
+  String get imageSetDetailManageExit => '完成';
+
+  @override
+  String get imageSetDetailManageSelectAll => '全选';
+
+  @override
+  String get imageSetDetailManageClearSelection => '清除';
+
+  @override
+  String imageSetDetailManageSelectedCount(int count) {
+    return '已选 $count 张';
+  }
+
+  @override
+  String get imageSetDetailContextSelect => '选择';
+
+  @override
+  String get imageSetMetadataEditEnter => '编辑元数据';
+
+  @override
+  String get imageSetMetadataEditTitle => '编辑图集元数据';
+
+  @override
+  String get imageSetMetadataEditNameLabel => '显示名称';
+
+  @override
+  String get imageSetMetadataEditNameLockLabel => '锁定显示名称';
+
+  @override
+  String get imageSetMetadataEditNameLockHint =>
+      '锁定后，同步将保留此名称，而不会使用文件夹或压缩包文件名。';
+
+  @override
+  String get comicCollectionLibraryTitle => '合集';
+
+  @override
+  String get comicCollectionVirtualShelfTitle => '跨库合集书架';
+
+  @override
+  String get comicCollectionVirtualShelfReadOnlyBanner =>
+      '跨漫画库只读汇总。要在某库内编辑，请从该库溢出菜单进入「合集」。';
+
+  @override
+  String get comicCollectionVirtualShelfEmpty => '尚无合集。请在漫画库的溢出菜单中创建。';
+
+  @override
+  String get comicCollectionCreateTitle => '新建合集';
+
+  @override
+  String get comicCollectionCreateAction => '创建';
+
+  @override
+  String get comicCollectionRenameTitle => '重命名合集';
+
+  @override
+  String get comicCollectionNameLabel => '名称';
+
+  @override
+  String get comicCollectionDeleteTitle => '删除合集';
+
+  @override
+  String comicCollectionDeleteBody(String name) {
+    return '确定删除合集「$name」？仅移除目录中的成员关联。';
+  }
+
+  @override
+  String get comicCollectionLibraryEmpty => '本库尚无合集。';
+
+  @override
+  String get comicCollectionMembersEmpty => '此合集尚无漫画。';
+
+  @override
+  String comicCollectionMemberCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 本漫画',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get comicCollectionPickTitle => '加入合集';
+
+  @override
+  String get comicCollectionRemoveMember => '移出合集';
+
+  @override
+  String get comicCollectionAddToCollection => '加入合集';
+
+  @override
+  String get comicCollectionOverflowEntry => '合集';
+
+  @override
+  String get comicCollectionHomeEntryTitle => '跨库合集书架';
+
+  @override
+  String get comicCollectionHomeEntryCaption => '只读浏览各库合集';
+
+  @override
+  String get comicCollectionReadOnlyHint => '只读';
+
+  @override
+  String get imageSetFilterSortTitle => '图集筛选与排序';
+
+  @override
+  String get imageSetFilterApply => '应用';
+
+  @override
+  String get imageSetFilterReset => '重置';
+
+  @override
+  String get imageSetFilterRequireImages => '仅显示有图片的图集';
+
+  @override
+  String get imageSetFilterCarrierShape => '载体形态';
+
+  @override
+  String get imageSetFilterCarrierAny => '全部';
+
+  @override
+  String get imageSetFilterCarrierDirectory => '目录图集';
+
+  @override
+  String get imageSetFilterCarrierArchive => '根压缩包';
+
+  @override
+  String get imageSetLibraryGateResourceMutationTitle => '允许资源变更';
+
+  @override
+  String get imageSetLibraryGateResourceMutationHint =>
+      '开启后，可在图集详情中复制图片入库，并从磁盘删除文件。';
+
+  @override
+  String get imageSetLibraryGateManagedLayoutTitle => '托管布局';
+
+  @override
+  String get imageSetLibraryGateManagedLayoutHint =>
+      '与资源变更同时开启时，可执行不可逆的接管，按工作区顺序将嵌套载体展平到图集文件夹。';
+
+  @override
+  String get imageSetLibraryGatesLoadFailed => '无法加载图集库选项。';
+
+  @override
+  String get imageSetLibraryGatesSaveFailed => '无法保存图集库选项。';
+
+  @override
+  String get imageSetMutationRootArchiveUnsupported => '根目录压缩包图集不支持资源变更。';
+
+  @override
+  String get imageSetMutationCopyImages => '复制图片入库';
+
+  @override
+  String get imageSetMutationCopyPickTitle => '选择要复制到本图集的图片';
+
+  @override
+  String get imageSetMutationDeleteOnDiskAction => '从磁盘删除';
+
+  @override
+  String get imageSetMutationDeleteOnDiskTitle => '从磁盘删除图片？';
+
+  @override
+  String imageSetMutationDeleteOnDiskBody(int count) {
+    return '从磁盘永久删除 $count 张图片并更新目录？此操作会永久删除文件。';
+  }
+
+  @override
+  String get imageSetMutationDeleteOnDiskConfirm => '删除';
+
+  @override
+  String get imageSetMutationTakeoverAction => '接管托管布局';
+
+  @override
+  String get imageSetMutationTakeoverTitle => '接管托管布局？';
+
+  @override
+  String get imageSetMutationTakeoverBody =>
+      '按工作区顺序将嵌套载体展平到本文件夹，可能重命名磁盘文件。此操作不可撤销。';
+
+  @override
+  String get imageSetMutationTakeoverConfirm => '接管';
+
+  @override
+  String get imageSetFilterSortField => '排序';
+
+  @override
+  String get imageSetFilterSortName => '显示名称';
+
+  @override
+  String get imageSetFilterSortImageCount => '图片数';
+
+  @override
+  String get imageSetFilterSortCreatedAt => '入库时间';
+
+  @override
+  String get imageSetFilterSortRelativePath => '相对路径';
+
+  @override
+  String get imageSetFilterSortDescending => '降序';
+
+  @override
+  String get imageSetFilterGroupByAuthor => '按作者分组';
+
+  @override
+  String get imageSetFilterAuthors => '作者（逗号分隔）';
+
+  @override
+  String get imageSetFilterTags => '标签（逗号分隔）';
+
+  @override
+  String get imageSetFilterParodies => '原作（逗号分隔）';
+
+  @override
+  String get imageSetFilterCharacters => '角色（逗号分隔）';
+
+  @override
+  String get imageSetFilterUnassigned => '未绑定';
+
+  @override
+  String get imageSetFilterAuthorsUnassigned => '未绑定作者';
+
+  @override
+  String get imageSetFilterTagsUnassigned => '未绑定标签';
+
+  @override
+  String get imageSetFilterParodiesUnassigned => '未绑定原作';
+
+  @override
+  String get imageSetFilterCharactersUnassigned => '未绑定角色';
+
+  @override
+  String imageSetGroupAuthorLabel(String name) {
+    return '作者：$name';
+  }
+
+  @override
+  String get imageSetGroupUnassignedAuthor => '未绑定作者';
+
+  @override
   String get sidebarAddRemoteLibrary => '添加远程库';
 
   @override
@@ -72,6 +372,68 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get dialogCreateLocalLibraryTitle => '添加本地库';
+
+  @override
+  String get libraryCreateLayoutWizardTitle => '建库布局说明';
+
+  @override
+  String get libraryCreateLayoutWizardIntro =>
+      '创建时选定 Catalog kind，之后不可更改。先确认磁盘目录规则，再填写库名称与 Library root。';
+
+  @override
+  String get libraryCreateLayoutWizardContinue => '继续填写';
+
+  @override
+  String get libraryCreateLayoutWizardSelectedBadge => '本次创建';
+
+  @override
+  String get libraryCreateLayoutWizardComicTitle => 'Comic library';
+
+  @override
+  String get libraryCreateLayoutWizardComicBulletCatalog =>
+      '目录条目是 Comic 与 Folder series。';
+
+  @override
+  String get libraryCreateLayoutWizardComicBulletFormats =>
+      '按已启用的 Resource format category（文件夹、压缩包、PDF、EPUB 等）发现 Resource。';
+
+  @override
+  String get libraryCreateLayoutWizardComicBulletSeries =>
+      'Folder series 取自 Comic 的直接父目录（含 Library root）。';
+
+  @override
+  String get libraryCreateLayoutWizardComicExample =>
+      'Library root/\n  SeriesA/\n    vol01.cbz\n  standalone.pdf';
+
+  @override
+  String get libraryCreateLayoutWizardImageSetTitle => 'Image set library';
+
+  @override
+  String get libraryCreateLayoutWizardImageSetBulletSets =>
+      'Library root 下每个一级子目录都是一个 Image set（含空目录）。';
+
+  @override
+  String get libraryCreateLayoutWizardImageSetBulletImages =>
+      '只有该目录根下的散装图片会计入 Image set image。';
+
+  @override
+  String get libraryCreateLayoutWizardImageSetBulletUnclassified =>
+      '库根散装图与图片压缩包登记为 Unclassified resource，不进入目录。';
+
+  @override
+  String get libraryCreateLayoutWizardImageSetBulletNested =>
+      'Image set 内的嵌套目录图片，以及压缩包成员，都不是 Image set image。';
+
+  @override
+  String get libraryCreateLayoutWizardImageSetExample =>
+      'Library root/\n  SetA/\n    a.jpg\n    nested/b.jpg   ← Unclassified\n  loose.jpg         ← Unclassified\n  pack.zip          ← Unclassified';
+
+  @override
+  String get libraryCreateLayoutWizardExampleLabel => '示例';
+
+  @override
+  String get libraryCreateLayoutWizardImmutableHint =>
+      'Unclassified resource 不是第二种 Catalog kind（管理界面后续提供）。Comic library 与 Image set library 的 Library root 不可互相嵌套。';
 
   @override
   String get dialogCreateRemoteLibraryTitle => '添加远程库';
@@ -188,7 +550,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsFontLabel => '字体';
 
   @override
-  String get fontPreferenceMiSans => '小米字体';
+  String get fontPreferenceMiSans => 'MI_Sans_Regular';
 
   @override
   String get fontPreferenceNotoSans => 'Noto Sans';
@@ -281,9 +643,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pageTitleSeriesDetail => '系列详情';
 
   @override
-  String get pageTitleSearchResults => '搜索结果';
-
-  @override
   String get pageTitleNotFound => '页面不存在';
 
   @override
@@ -320,7 +679,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get homeHistoryCardCaption => '查看阅读记录';
 
   @override
-  String get homeTrashCardCaption => '可恢复删除';
+  String get homeTrashCardCaption => '可恢复或永久删除';
 
   @override
   String get homeScanLibrary => '扫描漫画库';
@@ -382,6 +741,16 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String homeAlertPendingResources(
+    String libraryName,
+    int count,
+    int added,
+    int changed,
+  ) {
+    return '$libraryName：发现 $count 个待扫描资源（新增 $added 个、变更 $changed 个）。扫描此库可更新目录。';
+  }
+
+  @override
   String get homeStatSeries => '系列';
 
   @override
@@ -391,7 +760,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get homeStatAuthors => '作者';
 
   @override
-  String get homeStatFinishedComics => '读完';
+  String get homeActivityStatsTitle => '阅读统计';
+
+  @override
+  String get homeStatFinishedComics => '读完漫画';
 
   @override
   String homeFinishedComicCount(int count) {
@@ -972,6 +1344,82 @@ class AppLocalizationsZh extends AppLocalizations {
   String get libraryDeepScan => '深度扫描';
 
   @override
+  String get syncPlanReviewTitle => '确认同步内容';
+
+  @override
+  String get syncPlanReviewIntro =>
+      '同步会更新漫画库。位置变更的漫画会保留阅读记录和元数据；移除仅影响库内记录，不会删除原文件。';
+
+  @override
+  String get syncPlanReviewLoading => '正在生成同步计划…';
+
+  @override
+  String get syncPlanReviewAdds => '将新增';
+
+  @override
+  String get syncPlanReviewRemoves => '将移除';
+
+  @override
+  String get syncPlanReviewEligibleMigrations => '已匹配位置变更';
+
+  @override
+  String get syncPlanReviewConfirmedMigrations => '已确认位置变更';
+
+  @override
+  String get syncPlanReviewPendingAmbiguous => '待确认配对';
+
+  @override
+  String get syncPlanReviewAmbiguousGateHint => '请确认每组待确认的漫画配对，再开始同步。';
+
+  @override
+  String get syncPlanReviewAmbiguousSection => '请确认这些漫画是否为同一部';
+
+  @override
+  String syncPlanReviewAmbiguousDigest(String digest) {
+    return '相同内容（$digest）';
+  }
+
+  @override
+  String get syncPlanReviewFromPath => '原位置';
+
+  @override
+  String get syncPlanReviewToPath => '新位置';
+
+  @override
+  String get syncPlanReviewStatusPending => '待确认';
+
+  @override
+  String get syncPlanReviewStatusConfirmed => '已确认';
+
+  @override
+  String get syncPlanReviewStatusRejected => '已拒绝';
+
+  @override
+  String get syncPlanReviewConfirmAction => '是同一部，保留记录';
+
+  @override
+  String get syncPlanReviewRejectAction => '不是，分别处理';
+
+  @override
+  String get syncPlanReviewRejectTitle => '按两部不同的漫画处理？';
+
+  @override
+  String get syncPlanReviewRejectBody =>
+      '同步后，原位置的漫画会被移除，新位置的漫画会作为新漫画加入；阅读记录和元数据不会转移。';
+
+  @override
+  String get syncPlanReviewRejectConfirm => '分别处理';
+
+  @override
+  String get syncPlanReviewDetailsTitle => '查看变更明细';
+
+  @override
+  String get syncPlanReviewConfirmSync => '确认同步';
+
+  @override
+  String get syncPlanReviewConfirmSyncDisabled => '请先确认待处理配对';
+
+  @override
   String get libraryScrollToTop => '回到顶部';
 
   @override
@@ -1075,6 +1523,13 @@ class AppLocalizationsZh extends AppLocalizations {
       '在系列列表中，将库根系列固定显示在最前';
 
   @override
+  String get settingsLibraryResourceProbeHintsLabel => '库资源探测提示';
+
+  @override
+  String get settingsLibraryResourceProbeHintsDescription =>
+      '开启后会在首页空闲时检查库目录中的新增或变更资源，并显示资源数量；不会自动扫描入库。';
+
+  @override
   String get librarySeriesSortName => '名称';
 
   @override
@@ -1142,14 +1597,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get searchResultsTitle => '搜索结果';
-
-  @override
-  String searchResultsForQuery(String query) {
-    return '\"$query\"的搜索结果';
-  }
-
-  @override
   String get searchEnterKeyword => '请输入关键词后按回车搜索';
 
   @override
@@ -1213,7 +1660,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get comicDetailReadIncognito => '无痕阅读';
 
   @override
-  String get comicDetailEditMetadata => '编辑元数据';
+  String get comicDetailEditMetadata => '编辑';
 
   @override
   String get refreshMetadata => '刷新元数据';
@@ -1228,10 +1675,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get refreshMetadataBusy => '库同步或元数据刷新进行中';
 
   @override
-  String get comicDetailShowInExplorer => '在资源管理器中显示';
+  String get comicDetailShowInExplorer => '在资源管理器中打开';
 
   @override
-  String get comicDetailShowInExplorerFailed => '无法在文件资源管理器中显示该项目';
+  String get comicDetailShowInExplorerFailed => '无法在文件资源管理器中打开该项目';
 
   @override
   String get comicDetailDelete => '删除';
@@ -1293,6 +1740,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get seriesDetailNoComics => '系列内暂无漫画';
+
+  @override
+  String get seriesReorderPersistFailed => '保存漫画顺序失败';
 
   @override
   String get seriesDetailComicsLoadFailed => '漫画列表加载失败';
@@ -1388,16 +1838,25 @@ class AppLocalizationsZh extends AppLocalizations {
   String get autoPlayModeSeriesLoop => '系列循环';
 
   @override
-  String get readerSettingsWebtoonMode => 'Webtoon 模式';
-
-  @override
   String get readerSettingsPagedOptions => '翻页模式';
 
   @override
-  String get readerSettingsHorizontalMargin => '左右边距';
+  String get readerSettingsWebtoonOptions => '条漫模式';
 
   @override
-  String get readerSettingsMarginNone => '无（0%）';
+  String get readerSettingsZoomMode => '缩放模式';
+
+  @override
+  String get readerSettingsPageLayout => '页面布局';
+
+  @override
+  String get readerSettingsPageDirection => '翻页方向';
+
+  @override
+  String get readerSettingsSideMargin => '侧边留白';
+
+  @override
+  String get readerSettingsPageGap => '页间空隙';
 
   @override
   String readerSettingsMarginPercent(int percent) {
@@ -1405,22 +1864,16 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get readerSettingsZoomMode => '显示比例';
-
-  @override
-  String get readerSettingsPageLayout => '页面布局';
-
-  @override
   String get readingModeCategoryPaged => '翻页';
 
   @override
-  String get readingModeCategoryWebtoon => 'Webtoon';
+  String get readingModeCategoryWebtoon => '条漫';
 
   @override
   String get readingModePaged => '翻页';
 
   @override
-  String get readingModeWebtoon => 'Webtoon';
+  String get readingModeWebtoon => '条漫';
 
   @override
   String get readingModeDualPage => '双页';
@@ -1432,10 +1885,25 @@ class AppLocalizationsZh extends AppLocalizations {
   String get readingModePagedDual => '双页';
 
   @override
-  String get readingModeWebtoonFitWidth => '适应宽度';
+  String get readerZoomFitScreen => '适应屏幕';
 
   @override
-  String get readingModeWebtoonOriginalSize => '原始尺寸';
+  String get readerZoomFitWidth => '适应宽度';
+
+  @override
+  String get readerZoomFitHeight => '适应高度';
+
+  @override
+  String get readerZoomSmartFill => '智能填充';
+
+  @override
+  String get readerZoomOriginalSize => '原始大小';
+
+  @override
+  String get pageReadingDirectionLtr => '从左到右';
+
+  @override
+  String get pageReadingDirectionRtl => '从右到左';
 
   @override
   String get readerSetComicCover => '将当前页设为漫画封面';
@@ -1569,9 +2037,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get metadataAdd => '添加';
-
-  @override
-  String get metadataSearchNameHint => '搜索名称…';
 
   @override
   String get metadataRename => '重命名';
@@ -1834,6 +2299,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get commonClose => '关闭';
 
   @override
+  String get commonRefresh => '刷新';
+
+  @override
   String get commonConfirm => '确认';
 
   @override
@@ -2040,6 +2508,16 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get scanScanningFiles => '正在扫描文件…';
+
+  @override
+  String scanAcceptedFilesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已接受 $count 个文件',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get scanComplete => '同步完成';
@@ -2257,7 +2735,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get historyGoToComicDetail => '跳转到详情页';
 
   @override
-  String get historyDeleteRecord => '删除记录';
+  String get historyDeleteRecord => '删除';
 
   @override
   String bootstrapStartupFailed(String error) {
@@ -2379,18 +2857,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get bulkEditMetadataFieldSummaryClear => '清除';
 
   @override
-  String get navTrash => '垃圾桶';
+  String get navTrash => '回收站';
 
   @override
   String get readerOpenComicTrashed => '该漫画已删除，恢复后才能阅读。';
 
   @override
   String comicTrashConfirmContent(String title) {
-    return '「$title」将移入「已删除」，可随时在那里恢复。';
+    return '「$title」将移入「回收站」，可随时在那里恢复。';
   }
 
   @override
-  String get comicTrashedToast => '已移入「已删除」';
+  String get comicTrashedToast => '已移入「回收站」';
 
   @override
   String trashPageSummary(int count) {
@@ -2403,10 +2881,10 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get trashEmptyTitle => '没有已删除的漫画';
+  String get trashEmptyTitle => '回收站是空的';
 
   @override
-  String get trashEmptyDescription => '删除的漫画会先放在这里，可恢复或永久删除。';
+  String get trashEmptyDescription => '删除的漫画会先放进回收站，可恢复或永久删除。';
 
   @override
   String get trashRestore => '恢复';
@@ -2469,7 +2947,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String trashPurgePartialToast(int succeeded, int failed) {
-    return '已永久删除 $succeeded 本，$failed 本失败（仍保留在「已删除」中）';
+    return '已永久删除 $succeeded 本，$failed 本失败（仍保留在「回收站」中）';
   }
 
   @override
@@ -2477,7 +2955,7 @@ class AppLocalizationsZh extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count 本永久删除失败，仍保留在「已删除」中',
+      other: '$count 本永久删除失败，仍保留在「回收站」中',
     );
     return '$_temp0';
   }
@@ -2514,6 +2992,44 @@ class AppLocalizationsZh extends AppLocalizations {
   String get comicPurgeRemoteAcknowledge => '我了解将从库中永久移除，此操作不可撤销';
 
   @override
+  String get comicPurgeImpactSection => '影响预览';
+
+  @override
+  String get comicPurgeImpactLocalCount => '本地漫画';
+
+  @override
+  String get comicPurgeImpactRemoteCount => '远程漫画';
+
+  @override
+  String get comicPurgeImpactDiskSize => '磁盘资源总量';
+
+  @override
+  String comicPurgeImpactDiskSizeWithUnknown(String size, int unknownCount) {
+    return '$size（$unknownCount 个大小未知）';
+  }
+
+  @override
+  String comicPurgeImpactDiskSizePartial(String size) {
+    return '$size（仅基于已加载项）';
+  }
+
+  @override
+  String comicPurgeImpactDiskSizePartialWithUnknown(
+    String size,
+    int unknownCount,
+  ) {
+    return '$size（仅基于已加载项；$unknownCount 个大小未知）';
+  }
+
+  @override
+  String get comicPurgeImpactPaths => '受影响路径';
+
+  @override
+  String comicPurgeImpactPathsMore(int count) {
+    return '另有 $count 项未列出';
+  }
+
+  @override
   String get authorDetailTitle => '作者';
 
   @override
@@ -2523,7 +3039,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get authorDetailAddLink => '添加链接';
 
   @override
-  String get authorDetailLinkPasteHint => '粘贴主页链接';
+  String get authorDetailLinkPasteHint => '链接';
+
+  @override
+  String get authorDetailOpeningFilePicker => '正在打开文件选择器…';
+
+  @override
+  String get authorDetailUploadingImage => '正在上传图片…';
 
   @override
   String get authorDetailPlatformPixiv => 'Pixiv';
@@ -2571,12 +3093,28 @@ class AppLocalizationsZh extends AppLocalizations {
   String get authorDetailRename => '重命名';
 
   @override
-  String authorDetailAliases(String aliases) {
-    return '别名：$aliases';
-  }
+  String get authorDetailEditTitle => '编辑作者';
 
   @override
-  String get authorDetailInvalidUrl => '请输入以 http:// 或 https:// 开头的链接';
+  String get authorDetailDisplayNameLabel => '名称';
+
+  @override
+  String get authorDetailNameEmpty => '显示名不能为空';
+
+  @override
+  String get authorDetailNameDuplicate => '该显示名已被其他作者使用';
+
+  @override
+  String get authorDetailLinksSection => '链接';
+
+  @override
+  String get authorDetailImageReadFailed => '无法读取所选图片';
+
+  @override
+  String get authorDetailInvalidUrl => '请输入以 http:// 或 https:// 开头且含主机名的链接';
+
+  @override
+  String get authorDetailInvalidProfileUrl => '创作平台链接须为主页资料页地址';
 
   @override
   String get authorDetailOpenLinkFailed => '无法打开链接';
@@ -2585,7 +3123,182 @@ class AppLocalizationsZh extends AppLocalizations {
   String get mediaTitle => '媒体';
 
   @override
-  String get mediaSubtitle => '查看本地漫画资源的元数据写入概况。';
+  String get mediaSubtitle => '查看存储空间与维护状态。';
+
+  @override
+  String get mediaCountHelp => '统计口径';
+
+  @override
+  String get mediaCountExplainer =>
+      '馆藏条目为可见的漫画或图集；资源按唯一身份去重。文件数不展开压缩包，图像页数包含资源中的图像页。统计不含漫画回收站，并遵循健康模式。资源大小仅合计已知值，未知大小不按零计算，也不代表精确磁盘占用。';
+
+  @override
+  String get mediaCheckHelp => '关于资源检查';
+
+  @override
+  String get mediaAnalysisRefreshFailed => '资源概况更新失败，当前显示上次获取的统计。';
+
+  @override
+  String get mediaAnalysisSection => '资源概览';
+
+  @override
+  String get mediaCatalogEntryCount => '馆藏条目';
+
+  @override
+  String get mediaObservationExplainer =>
+      '只有点击“检查”才会更新资源检查结果。漫画库同步不会刷新此结果；检查只记录资源状态，不会修改馆藏或删除文件。';
+
+  @override
+  String get mediaUnclassifiedSection => 'Unclassified resource';
+
+  @override
+  String get mediaUnclassifiedTitle => '未分类资源';
+
+  @override
+  String mediaUnclassifiedCaption(String rootCount, String underSetCount) {
+    return '库根 $rootCount · Image set 下 $underSetCount（不计入 Catalog entry count）';
+  }
+
+  @override
+  String get mediaUnclassifiedNoImageSetLibraries =>
+      '当前没有 Local Image set library。';
+
+  @override
+  String get mediaImageSetTrashSection => 'Image set trash';
+
+  @override
+  String get mediaImageSetTrashTitle => '图集回收站';
+
+  @override
+  String get mediaImageSetTrashCaption =>
+      '已 trash 的 Image set 数量；清理/purge 不由 Media 执行。';
+
+  @override
+  String get mediaResourceCount => '资源';
+
+  @override
+  String get mediaFileCount => '文件';
+
+  @override
+  String get mediaImagePageCount => '图像页';
+
+  @override
+  String get mediaResourceTotalSize => '已知资源总大小';
+
+  @override
+  String get mediaStorageUnavailable => '卷容量未获取';
+
+  @override
+  String get mediaStorageUnavailableCaption => '无法读取以下库所在卷的容量，已有资源统计仍可查看。';
+
+  @override
+  String get mediaStorageCapacityUnavailable => '卷容量暂不可用，已有资源统计仍可查看。';
+
+  @override
+  String get mediaStorageRetry => '重试读取卷容量';
+
+  @override
+  String get mediaStorageRemoteLibraries => '远程库';
+
+  @override
+  String get mediaStorageRemoteCaption => '仅显示资源统计，不包含远程磁盘容量。';
+
+  @override
+  String get mediaStorageLibrarySizes => '各库资源已知大小';
+
+  @override
+  String mediaStorageTotal(String size) {
+    return '总容量 $size';
+  }
+
+  @override
+  String mediaStorageUsed(String size) {
+    return '已用 $size';
+  }
+
+  @override
+  String mediaStorageAvailable(String size) {
+    return '可用 $size';
+  }
+
+  @override
+  String mediaStorageKnownSize(String size) {
+    return '已知 $size';
+  }
+
+  @override
+  String get mediaStorageSection => '存储空间';
+
+  @override
+  String get mediaStorageCaption => '资源大小按已知值统计，并非精确磁盘占用；卷空间来自系统容量查询。';
+
+  @override
+  String get mediaStorageEmpty => '暂无媒体库可展示存储信息。';
+
+  @override
+  String mediaStorageVolumeSummary(String used, String total) {
+    return '$used / $total';
+  }
+
+  @override
+  String mediaStorageLibraryTooltip(String name, String size, String percent) {
+    return '$name：$size（$percent%）';
+  }
+
+  @override
+  String mediaStorageOtherTooltip(String size, String percent) {
+    return '卷上其它占用：$size（$percent%）';
+  }
+
+  @override
+  String mediaStorageFreeTooltip(String size, String percent) {
+    return '可用：$size（$percent%）';
+  }
+
+  @override
+  String mediaRemoteResourceSize(String size) {
+    return '远程库资源大小：$size';
+  }
+
+  @override
+  String mediaResourceSizeUnknown(int count) {
+    return '$count 个大小未知';
+  }
+
+  @override
+  String mediaLastChecked(String time) {
+    return '上次检查：$time';
+  }
+
+  @override
+  String get mediaLastCheckedNever => '尚未检查';
+
+  @override
+  String get mediaObservationCached => '显示上次检查结果，非实时扫描。';
+
+  @override
+  String get mediaCheckAction => '检查';
+
+  @override
+  String get mediaReconciliationSection => '资源检查';
+
+  @override
+  String get mediaFindingUnchecked => '未检查';
+
+  @override
+  String get mediaFindingMissing => '资源缺失';
+
+  @override
+  String get mediaFindingChanged => '资源有变化';
+
+  @override
+  String get mediaFindingInaccessible => '不可访问';
+
+  @override
+  String get mediaChecking => '正在检查…';
+
+  @override
+  String get mediaCheckFailed => '检查失败，请重试。';
 
   @override
   String get writebackTitle => '自动将元数据写入原文件';
@@ -2642,7 +3355,53 @@ class AppLocalizationsZh extends AppLocalizations {
   String get mediaNotEnabledCaption => '所属库尚未开启自动写入的资源';
 
   @override
-  String get mediaWritingOverview => '自动写入概况';
+  String get mediaWritingOverview => '原文件元数据写入';
+
+  @override
+  String get mediaWritingIntro => '这里汇总自动写入状态，不会实时逐字段比较原文件内容。';
+
+  @override
+  String get mediaWritingScopeDescription => '下方列出可参与自动写入的本地库。';
+
+  @override
+  String get mediaWritingCompletedPercentLabel => '可写入资源已完成';
+
+  @override
+  String mediaWritingCompletedOf(String completed, String writable) {
+    return '$completed / $writable';
+  }
+
+  @override
+  String mediaWritingRemaining(String count) {
+    return '还有 $count 个资源待完成';
+  }
+
+  @override
+  String get mediaWritingNoWritableResources => '当前没有可写入资源';
+
+  @override
+  String get mediaWritingNoLocalLibraries => '当前没有本地库可汇总写入状态。';
+
+  @override
+  String get mediaWritingNoResources => '当前本地库中没有需要写入的资源。';
+
+  @override
+  String get mediaWritingAllDisabled => '所有本地库都未开启自动写入。';
+
+  @override
+  String get mediaWritingAllUnsupported => '已开启写入的资源都不支持自动写入。';
+
+  @override
+  String get mediaWritingProcessing => '处理中';
+
+  @override
+  String get mediaWritingProcessingCaption => '等待或正在写入';
+
+  @override
+  String get mediaWritingNeedsAttention => '需要关注';
+
+  @override
+  String get mediaWritingCompletedCaption => '最近一次自动写入已成功';
 
   @override
   String mediaEnabledScope(int enabled, int total) {
@@ -2662,14 +3421,331 @@ class AppLocalizationsZh extends AppLocalizations {
   String get mediaUnsupportedCaption => '当前版本无法写入的资源';
 
   @override
-  String get mediaLibrarySettings => '各库写入设置';
+  String get mediaLibrarySettings => '选择本地库';
 
   @override
-  String get mediaAutomaticInfo => '默认关闭。开启后也会将已有元数据写入原始资源；写入与失败重试在应用运行期间自动进行。';
+  String get mediaAutomaticInfo =>
+      '自动写入默认关闭；开启后，应用内元数据会写入本地漫画原文件。任务和失败重试在应用运行期间自动执行。';
 
   @override
-  String get mediaNoLocalLibraries => '添加本地库后，可开启文件元数据自动写入。';
+  String get mediaNoLocalLibraries => '添加本地库后，可在这里启用自动写入。';
 
   @override
   String get mediaRefreshFailed => '概况更新失败，当前显示上次获取的统计。';
+
+  @override
+  String get ingestTitle => '导入压缩包';
+
+  @override
+  String get ingestPickArchive => '压缩包';
+
+  @override
+  String get ingestPickTarget => '目标图集';
+
+  @override
+  String get ingestNoArchives => '没有可导入的压缩包';
+
+  @override
+  String artworkPageCount(int count) {
+    return '$count 页';
+  }
+
+  @override
+  String get artworkEmptyAllTrashed => '此图集的作品都在回收站中';
+
+  @override
+  String get artworkEmptyAllTrashedHint => '请在图集的回收站区域恢复';
+
+  @override
+  String get artworkEmptyNoArtworks => '图片尚未整理为作品';
+
+  @override
+  String get artworkEmptyNoArtworksHint => '运行库同步以整理作品';
+
+  @override
+  String imageSetFacetMore(int count) {
+    return '更多（$count）';
+  }
+
+  @override
+  String get imageSetFacetLess => '收起';
+
+  @override
+  String get imageSetReadAll => '阅读全部';
+
+  @override
+  String get artworkReadThis => '阅读此作品';
+
+  @override
+  String get artworkTrash => '移入回收站';
+
+  @override
+  String artworkTrashConfirmContent(String title) {
+    return '「$title」将移入回收站，可在本图集的回收站区域恢复。';
+  }
+
+  @override
+  String get artworkTrashedToast => '作品已移入回收站';
+
+  @override
+  String get artworkEdit => '编辑作品';
+
+  @override
+  String get artworkSelectEnter => '多选';
+
+  @override
+  String get artworkSelectExit => '退出多选';
+
+  @override
+  String artworkSelectedCount(int count) {
+    return '已选 $count 个';
+  }
+
+  @override
+  String artworkSelectTrashConfirmContent(int count) {
+    return '将 $count 个作品移入回收站？可在本图集的回收站区域恢复。';
+  }
+
+  @override
+  String artworkSelectTrashedToast(int count) {
+    return '已将 $count 个作品移入回收站';
+  }
+
+  @override
+  String get artworkMerge => '合并';
+
+  @override
+  String get artworkMergeNeedTwo => '至少选择 2 个作品才能合并';
+
+  @override
+  String get artworkMergeConfirmTitle => '合并作品？';
+
+  @override
+  String artworkMergeConfirmContent(int count) {
+    return '将 $count 个作品合并为第一个选中的作品：其余作品的页面与标签并入该作品，其余作品将被移除。';
+  }
+
+  @override
+  String get artworkMergedToast => '作品已合并';
+
+  @override
+  String get imageSetTrashSectionTitle => '回收站';
+
+  @override
+  String get imageSetTrashArtworkTrashed => '作品在回收站中';
+
+  @override
+  String imageSetTrashPagesCount(int count) {
+    return '回收站中 $count 页';
+  }
+
+  @override
+  String get imageSetTrashRestore => '恢复';
+
+  @override
+  String get imageSetTrashPurge => '彻底删除';
+
+  @override
+  String get imageSetTrashPurgeConfirmTitle => '彻底删除？';
+
+  @override
+  String imageSetTrashPurgeConfirmContent(int count) {
+    return '将永久删除 $count 页及其磁盘文件，此操作不可撤销。';
+  }
+
+  @override
+  String get imageSetTrashPurgeDisabled =>
+      '资源变更已关闭，无法彻底删除（会删除磁盘文件）。请在库设置中开启「允许资源变更」。';
+
+  @override
+  String get imageSetTrashRestoredToast => '已恢复';
+
+  @override
+  String get imageSetTrashPurgedToast => '已永久删除';
+
+  @override
+  String get imageSetTrashEmpty => '回收站是空的';
+
+  @override
+  String get artworkSplitToNew => '拆分为新作品';
+
+  @override
+  String get artworkMoveToArtwork => '移到其他作品';
+
+  @override
+  String get artworkSplitNeedKeepPage => '至少保留一页在本作品中';
+
+  @override
+  String get artworkSplitTitle => '拆分为新作品？';
+
+  @override
+  String artworkSplitHint(int count) {
+    return '将 $count 页拆分为新作品。新作品会复制本作品的 Tag / Parody / Character，之后两边可独立修改。';
+  }
+
+  @override
+  String get artworkSplitConfirm => '拆分';
+
+  @override
+  String get artworkSplitDone => '已拆分为新作品';
+
+  @override
+  String get artworkMoveTitle => '移到其他作品';
+
+  @override
+  String get artworkMoveNoTargets => '图集内没有其他作品';
+
+  @override
+  String get artworkMoveConfirmTitle => '移动页面？';
+
+  @override
+  String artworkMoveConfirmContent(int count, String title) {
+    return '将 $count 页移到「$title」。';
+  }
+
+  @override
+  String get artworkMoveEmptiesSource =>
+      '本作品将没有页面并被移除，其 Tag / Parody / Character 会并入目标作品。';
+
+  @override
+  String get artworkMoveConfirm => '移动';
+
+  @override
+  String get artworkMoveDone => '页面已移动';
+
+  @override
+  String get artworkDetailTitleLabel => '作品标题';
+
+  @override
+  String get artworkDetailTitleEmpty => '标题不能为空';
+
+  @override
+  String get artworkDetailLinksTitle => '外链';
+
+  @override
+  String get artworkDetailLinksEmpty => '暂无外链';
+
+  @override
+  String get artworkDetailLinkHint => 'https://…';
+
+  @override
+  String get artworkDetailLinkInvalid => '链接格式无效，需以 http:// 或 https:// 开头';
+
+  @override
+  String get artworkDetailLinkLimit => '外链最多 50 条';
+
+  @override
+  String get artworkDetailMoveUp => '上移';
+
+  @override
+  String get artworkDetailMoveDown => '下移';
+
+  @override
+  String get artworkDetailRemoveLink => '移除';
+
+  @override
+  String get artworkDetailPagesTitle => '页面';
+
+  @override
+  String get artworkDetailImageSet => '所属图集';
+
+  @override
+  String get artworkDetailFacetsTitle => '标签与分类';
+
+  @override
+  String get artworkDetailNotFound => '作品不存在或已移入回收站';
+
+  @override
+  String get artworkDetailSaved => '已保存';
+
+  @override
+  String get artworkDetailSave => '保存';
+
+  @override
+  String get artworkDetailEditMetadata => '编辑元数据';
+
+  @override
+  String get artworkMetadataEditTitle => '编辑作品元数据';
+
+  @override
+  String get artworkDetailManagePages => '管理页面';
+
+  @override
+  String get artworkManagePagesTitle => '管理页面';
+
+  @override
+  String get ingestOpenSessionsTitle => '未完成的导入';
+
+  @override
+  String get ingestOpenSessionsEmpty => '没有未完成的导入';
+
+  @override
+  String get ingestResume => '恢复';
+
+  @override
+  String get ingestCancel => '取消导入';
+
+  @override
+  String get ingestCancelling => '正在取消…将在当前文件完成后停止';
+
+  @override
+  String ingestCancelledNotice(int count) {
+    return '已取消，已导入 $count 个，会话仍为进行中';
+  }
+
+  @override
+  String get ingestOutcomeCancelled => '未导入，已取消';
+
+  @override
+  String get ingestMutationRequired => '请先在库设置中开启「允许资源变更」再导入压缩包';
+
+  @override
+  String get ingestTargetTrashed => '目标图集已在回收站中，请先恢复后再导入（进行中的会话会暂停）';
+
+  @override
+  String get ingestStart => '开始导入';
+
+  @override
+  String get ingestRun => '运行';
+
+  @override
+  String get ingestRunning => '正在导入…';
+
+  @override
+  String get ingestComplete => '标记完成';
+
+  @override
+  String get ingestRetireSource => '删除源压缩包';
+
+  @override
+  String get ingestRetireConfirmTitle => '删除源压缩包？';
+
+  @override
+  String ingestRetireConfirmBody(String path) {
+    return '将从磁盘删除 $path。此操作不可恢复。';
+  }
+
+  @override
+  String get ingestCompletedBadge => '已标记完成';
+
+  @override
+  String get ingestRetiredBadge => '源压缩包已删除';
+
+  @override
+  String get ingestReportEmpty => '运行结果会显示在这里';
+
+  @override
+  String get ingestOutcomeExtracted => '已导入';
+
+  @override
+  String get ingestOutcomeAlreadyPresent => '已存在';
+
+  @override
+  String get ingestOutcomeSkippedCollision => '同名冲突，已跳过';
+
+  @override
+  String get ingestOutcomeSkippedNonImage => '非图片，已跳过';
+
+  @override
+  String get ingestOutcomeBlockedByTrash => '被回收站页面占用';
 }

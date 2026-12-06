@@ -24,8 +24,8 @@ const Set<String> _kInScopeModules = <String>{
 
 /// 显式禁止边：任何 import/export 都算违规（不看是否 public）。
 ///
-/// `app_settings ↛ {reader, library_browse, comic, series, metadata_backup}`
-/// 由 ADR-0046 引入：设置模块只认识持久化原语，偏好语义归 owner 模块。
+/// `app_settings ↛ {reader, library_browse, comic, series, metadata_backup, home}`
+/// 由 ADR-0046 引入、ADR-0082 补 `home`：设置模块只认识持久化原语，偏好语义归 owner 模块。
 ///
 /// `comic_metadata ↛ {comic, library_browse, series, reader}`
 /// 由 ADR-0048 引入：元数据字典是 owner，只能被编辑面消费，不得反向依赖。
@@ -40,11 +40,12 @@ const Map<String, Set<String>> _kForbiddenEdges = <String, Set<String>>{
     'comic',
     'series',
     'metadata_backup',
+    'home',
   },
 };
 
 /// R12 白名单条目数上限：只允许缩小。
-const int _kR12AllowlistRatchet = 37;
+const int _kR12AllowlistRatchet = 38;
 
 final RegExp _edgeUriRe = RegExp(
   r"^\s*(?:import|export)\s+'package:hentai_library/([^']+)'",

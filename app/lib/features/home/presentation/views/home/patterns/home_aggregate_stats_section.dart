@@ -7,7 +7,6 @@ import 'package:hentai_library/features/home/presentation/views/home/home_page_m
 import 'package:hentai_library/features/home/presentation/views/home/patterns/home_activity_stats_capsule.dart';
 import 'package:hentai_library/features/home/presentation/views/home/patterns/home_bento_stat_card.dart';
 import 'package:hentai_library/features/home/presentation/views/home/patterns/home_page_copy.dart';
-import 'package:hentai_library/features/home/presentation/views/home/patterns/home_shortcut_card_colors.dart';
 import 'package:hentai_library/features/reading_stats/public.dart';
 import 'package:hentai_library/shared/ui/patterns/home/home_aggregate_counts.dart';
 import 'package:intl/intl.dart';
@@ -22,8 +21,6 @@ class HomeAggregateStatsSection extends StatelessWidget {
     super.key,
     required this.counts,
     required this.activityStats,
-    this.onOpenHistory,
-    this.onOpenTrash,
     this.onOpenAuthors,
     this.onOpenParodies,
     this.onOpenCharacters,
@@ -32,14 +29,10 @@ class HomeAggregateStatsSection extends StatelessWidget {
 
   final HomeAggregateCounts counts;
   final ReadingActivityStats activityStats;
-  final VoidCallback? onOpenHistory;
-  final VoidCallback? onOpenTrash;
   final VoidCallback? onOpenAuthors;
   final VoidCallback? onOpenParodies;
   final VoidCallback? onOpenCharacters;
   final VoidCallback? onOpenTags;
-
-  bool get _showsShortcutCards => onOpenHistory != null && onOpenTrash != null;
 
   @override
   Widget build(BuildContext context) {
@@ -57,8 +50,6 @@ class HomeAggregateStatsSection extends StatelessWidget {
       ),
       sizeClass: sizeClass,
       gap: HomePageMetrics.statCardGap(sizeClass),
-      onOpenHistory: _showsShortcutCards ? onOpenHistory : null,
-      onOpenTrash: _showsShortcutCards ? onOpenTrash : null,
       onOpenAuthors: onOpenAuthors,
       onOpenParodies: onOpenParodies,
       onOpenCharacters: onOpenCharacters,
@@ -88,8 +79,6 @@ class _StatsScope {
     required this.numberFormat,
     required this.sizeClass,
     required this.gap,
-    required this.onOpenHistory,
-    required this.onOpenTrash,
     required this.onOpenAuthors,
     required this.onOpenParodies,
     required this.onOpenCharacters,
@@ -103,8 +92,6 @@ class _StatsScope {
   final NumberFormat numberFormat;
   final WindowSizeClass sizeClass;
   final double gap;
-  final VoidCallback? onOpenHistory;
-  final VoidCallback? onOpenTrash;
   final VoidCallback? onOpenAuthors;
   final VoidCallback? onOpenParodies;
   final VoidCallback? onOpenCharacters;
@@ -185,16 +172,6 @@ class _PersonalCenterGrid extends StatelessWidget {
               _MetadataCardRow(cards: metadata.sublist(2), gap: scope.gap),
             ] else
               _MetadataCardRow(cards: metadata, gap: scope.gap),
-            if (scope.onOpenHistory != null &&
-                scope.onOpenTrash != null) ...<Widget>[
-              SizedBox(height: scope.gap * 1.5),
-              if (narrow) ...<Widget>[
-                _HistoryStatCard(scope: scope),
-                SizedBox(height: scope.gap),
-                _TrashStatCard(scope: scope),
-              ] else
-                _ShortcutRow(scope: scope),
-            ],
           ],
         );
       },
@@ -230,7 +207,7 @@ class _ActivityCapsule extends StatelessWidget {
     final AppLocalizations l10n = scope.l10n;
     final ReadingActivityStats stats = scope.activityStats;
     return HomeActivityStatsCapsule(
-      title: HomePageCopy.activityStatsTitle,
+      title: l10n.homeActivityStatsTitle,
       leftValue: scope.formatCount(stats.finishedCount),
       leftLabel: l10n.homeStatFinishedComics,
       rightValue: formatReadingDurationForDisplay(stats.totalDuration, l10n),
@@ -393,78 +370,6 @@ class _TagStatCard extends StatelessWidget {
   }
 }
 
-class _HistoryStatCard extends StatelessWidget {
-  const _HistoryStatCard({required this.scope});
-
-  final _StatsScope scope;
-
-  @override
-  Widget build(BuildContext context) {
-    final _HomeStatPalette palette = scope.palette;
-    return HomeBentoStatCard(
-      label: scope.l10n.historyTitle,
-      caption: scope.l10n.homeHistoryCardCaption,
-      icon: Symbols.history,
-      backgroundColor: palette.historyBackground,
-      onBackgroundColor: palette.historyForeground,
-      borderRadius: const BorderRadius.only(
-        topLeft: Radius.circular(20),
-        topRight: Radius.circular(8),
-        bottomLeft: Radius.circular(8),
-        bottomRight: Radius.circular(20),
-      ),
-      layout: HomeBentoStatLayout.shortcut,
-      minHeight: 104,
-      onPressed: scope.onOpenHistory!,
-    );
-  }
-}
-
-class _TrashStatCard extends StatelessWidget {
-  const _TrashStatCard({required this.scope});
-
-  final _StatsScope scope;
-
-  @override
-  Widget build(BuildContext context) {
-    final _HomeStatPalette palette = scope.palette;
-    return HomeBentoStatCard(
-      label: scope.l10n.navTrash,
-      caption: scope.l10n.homeTrashCardCaption,
-      icon: Symbols.delete_outline,
-      backgroundColor: palette.trashBackground,
-      onBackgroundColor: palette.trashForeground,
-      borderRadius: const BorderRadius.only(
-        topLeft: Radius.circular(8),
-        topRight: Radius.circular(20),
-        bottomLeft: Radius.circular(20),
-        bottomRight: Radius.circular(8),
-      ),
-      layout: HomeBentoStatLayout.shortcut,
-      minHeight: 104,
-      onPressed: scope.onOpenTrash!,
-    );
-  }
-}
-
-class _ShortcutRow extends StatelessWidget {
-  const _ShortcutRow({required this.scope});
-
-  final _StatsScope scope;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        Expanded(child: _HistoryStatCard(scope: scope)),
-        SizedBox(width: scope.gap),
-        Expanded(child: _TrashStatCard(scope: scope)),
-      ],
-    );
-  }
-}
-
 class _HomeStatPalette {
   _HomeStatPalette(M3EColorScheme scheme)
     : comicsBackground = scheme.primaryContainer,
@@ -478,11 +383,7 @@ class _HomeStatPalette {
       charactersBackground = scheme.secondaryContainer,
       charactersForeground = scheme.onSecondaryContainer,
       tagsBackground = scheme.emphasis,
-      tagsForeground = scheme.onEmphasis,
-      historyBackground = HomeShortcutCardColors.historyBackground(scheme),
-      historyForeground = HomeShortcutCardColors.historyForeground(scheme),
-      trashBackground = HomeShortcutCardColors.trashBackground(scheme),
-      trashForeground = HomeShortcutCardColors.trashForeground(scheme);
+      tagsForeground = scheme.onEmphasis;
 
   final Color comicsBackground;
   final Color comicsForeground;
@@ -496,8 +397,4 @@ class _HomeStatPalette {
   final Color charactersForeground;
   final Color tagsBackground;
   final Color tagsForeground;
-  final Color historyBackground;
-  final Color historyForeground;
-  final Color trashBackground;
-  final Color trashForeground;
 }

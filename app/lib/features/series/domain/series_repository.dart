@@ -24,7 +24,15 @@ abstract class SeriesRepository {
   /// 库浏览列表瘦投影（不传成员 items）。
   ///
   /// record 形状被壳的 `SeriesBrowseViewObject` typedef 镜像（ADR-0040）。
-  Future<PagedResult<({String id, String name, int volumeCount})>>
+  Future<
+    ({
+      PagedResult<
+        ({String id, String name, int volumeCount, String? searchSnippet})
+      >
+      page,
+      List<({String kind, String label, String? replacementQuery})> suggestions,
+    })
+  >
   fetchBrowsePage({
     required PageRequest request,
     required LibrarySeriesFilter filter,
@@ -55,6 +63,15 @@ abstract class SeriesRepository {
     required String seriesId,
     required String comicId,
     required bool locked,
+  });
+
+  /// 系列成员 comicId 完整有序（可见 comic，按 sort_order）。
+  Future<List<String>> listOrderedComicIds(String seriesId);
+
+  /// 按完整新序批量重排并全员加锁（ADR-0006）。
+  Future<void> setSeriesItemsOrder({
+    required String seriesId,
+    required List<String> orderedComicIds,
   });
 
   Future<SeriesComicsMetadata> fetchComicsMetadata(String seriesId);

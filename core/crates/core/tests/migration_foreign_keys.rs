@@ -1,3 +1,5 @@
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
+
 //! 迁移不得把 `foreign_keys=OFF` 的连接留在连接池里。
 //!
 //! `PRAGMA foreign_keys` 是连接级状态，而迁移拿到的 `SchemaManager` 背后是连接池
@@ -7,11 +9,11 @@
 //! 也会放行违反 FK 的写入。
 //!
 //! 该污染只在池增长到 ≥2 条连接时发生（修复前用同款检查实测约 1/30 次启动命中，
-//! 见 m20261003_000023 / m20250705_000006 的修复），所以本测试是**概率性守卫**：
+//! 见 `m20261003_000023` / `m20250705_000006` 的修复），所以本测试是**概率性守卫**：
 //! 它不能证明污染不存在，但一旦出现就会被抓住。
 //!
 //! 修法是让 pragma + DDL 落在同一个多语句串里（`execute_unprepared` 一次 acquire），
-//! 参照 m20260801_000011_series_item_sort_order_real.rs。
+//! 参照 `m20260801_000011_series_item_sort_order_real.rs`。
 
 mod common;
 

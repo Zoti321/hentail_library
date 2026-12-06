@@ -8,7 +8,7 @@ import 'package:hentai_library/design-system/design_system.dart';
 import '../../support/pump_app.dart';
 
 void main() {
-  testWidgets('SegmentedCapsuleBar reports selection changes', (
+  testWidgets('ExpressiveSegmentedBar reports selection changes', (
     WidgetTester tester,
   ) async {
     var index = 0;
@@ -17,7 +17,7 @@ void main() {
       home: Builder(
         builder: (BuildContext context) {
           return Center(
-            child: SegmentedCapsuleBar(
+            child: ExpressiveSegmentedBar(
               segments: ManagedNamedFacetUi.capsuleSegments(context.l10n),
               selectedIndex: index,
               onSelected: (int value) => index = value,

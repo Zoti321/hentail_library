@@ -21,19 +21,21 @@ abstract final class ReadingPreferencesAcl {
     return (
       value: ReadingPreferences(
         readingMode: _readingModeOf(record.readingModeId, unknownIds),
-        webtoonZoomMode: _webtoonZoomModeOf(
-          record.webtoonZoomModeId,
+        zoomMode: _zoomModeOf(record.zoomModeId, unknownIds),
+        pageReadingDirection: _pageReadingDirectionOf(
+          record.pageReadingDirectionId,
           unknownIds,
         ),
-        webtoonMarginPercent:
-            ReadingPreferenceSchema.normalizeWebtoonMarginPercent(
-              record.webtoonMarginPercent,
-            ),
         autoPlayMode: _autoPlayModeOf(record.autoPlayModeId, unknownIds),
         autoPlayIntervalSeconds:
             ReadingPreferenceSchema.clampAutoPlayIntervalSeconds(
               record.autoPlayIntervalSeconds,
             ),
+        webtoonSideMarginPercent:
+            ReadingPreferenceSchema.clampWebtoonSideMarginPercent(
+              record.webtoonSideMarginPercent,
+            ),
+        webtoonPageGapEnabled: record.webtoonPageGapEnabled,
       ),
       unknownIds: unknownIds,
     );
@@ -47,13 +49,20 @@ abstract final class ReadingPreferencesAcl {
         ReadingMode.webtoon => ReadingPreferenceSchema.readingModeWebtoonId,
         ReadingMode.dualPage => ReadingPreferenceSchema.readingModeDualPageId,
       },
-      webtoonZoomModeId: switch (value.webtoonZoomMode) {
-        WebtoonZoomMode.fitWidth =>
-          ReadingPreferenceSchema.webtoonZoomFitWidthId,
-        WebtoonZoomMode.originalSize =>
-          ReadingPreferenceSchema.webtoonZoomOriginalSizeId,
+      zoomModeId: switch (value.zoomMode) {
+        ReaderZoomMode.fitScreen => ReadingPreferenceSchema.zoomFitScreenId,
+        ReaderZoomMode.fitWidth => ReadingPreferenceSchema.zoomFitWidthId,
+        ReaderZoomMode.fitHeight => ReadingPreferenceSchema.zoomFitHeightId,
+        ReaderZoomMode.smartFill => ReadingPreferenceSchema.zoomSmartFillId,
+        ReaderZoomMode.originalSize =>
+          ReadingPreferenceSchema.zoomOriginalSizeId,
       },
-      webtoonMarginPercent: value.webtoonMarginPercent,
+      pageReadingDirectionId: switch (value.pageReadingDirection) {
+        PageReadingDirection.leftToRight =>
+          ReadingPreferenceSchema.pageReadingDirectionLtrId,
+        PageReadingDirection.rightToLeft =>
+          ReadingPreferenceSchema.pageReadingDirectionRtlId,
+      },
       autoPlayModeId: switch (value.autoPlayMode) {
         AutoPlayMode.comicOnce => ReadingPreferenceSchema.autoPlayComicOnceId,
         AutoPlayMode.comicLoop => ReadingPreferenceSchema.autoPlayComicLoopId,
@@ -61,6 +70,8 @@ abstract final class ReadingPreferencesAcl {
         AutoPlayMode.seriesLoop => ReadingPreferenceSchema.autoPlaySeriesLoopId,
       },
       autoPlayIntervalSeconds: value.autoPlayIntervalSeconds,
+      webtoonSideMarginPercent: value.webtoonSideMarginPercent,
+      webtoonPageGapEnabled: value.webtoonPageGapEnabled,
     );
   }
 
@@ -73,15 +84,27 @@ abstract final class ReadingPreferencesAcl {
     };
   }
 
-  static WebtoonZoomMode _webtoonZoomModeOf(
+  static ReaderZoomMode _zoomModeOf(String id, List<String> unknownIds) {
+    return switch (id) {
+      ReadingPreferenceSchema.zoomFitScreenId => ReaderZoomMode.fitScreen,
+      ReadingPreferenceSchema.zoomFitWidthId => ReaderZoomMode.fitWidth,
+      ReadingPreferenceSchema.zoomFitHeightId => ReaderZoomMode.fitHeight,
+      ReadingPreferenceSchema.zoomSmartFillId => ReaderZoomMode.smartFill,
+      ReadingPreferenceSchema.zoomOriginalSizeId => ReaderZoomMode.originalSize,
+      _ => _fallback(id, unknownIds, kDefaultReaderZoomMode),
+    };
+  }
+
+  static PageReadingDirection _pageReadingDirectionOf(
     String id,
     List<String> unknownIds,
   ) {
     return switch (id) {
-      ReadingPreferenceSchema.webtoonZoomFitWidthId => WebtoonZoomMode.fitWidth,
-      ReadingPreferenceSchema.webtoonZoomOriginalSizeId =>
-        WebtoonZoomMode.originalSize,
-      _ => _fallback(id, unknownIds, kDefaultWebtoonZoomMode),
+      ReadingPreferenceSchema.pageReadingDirectionLtrId =>
+        PageReadingDirection.leftToRight,
+      ReadingPreferenceSchema.pageReadingDirectionRtlId =>
+        PageReadingDirection.rightToLeft,
+      _ => _fallback(id, unknownIds, kDefaultPageReadingDirection),
     };
   }
 

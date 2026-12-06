@@ -6,11 +6,16 @@
 
 // ignore_for_file: unused_import, unused_element, unnecessary_import, duplicate_ignore, invalid_use_of_internal_member, annotate_overrides, non_constant_identifier_names, curly_braces_in_flow_control_structures, prefer_const_literals_to_create_immutables, unused_field
 
+import 'api/artwork.dart';
 import 'api/author.dart';
 import 'api/comic.dart';
+import 'api/comic_collection.dart';
 import 'api/comic_trash.dart';
 import 'api/history.dart';
 import 'api/home.dart';
+import 'api/image_set.dart';
+import 'api/image_set_trash.dart';
+import 'api/ingest.dart';
 import 'api/init.dart';
 import 'api/library.dart';
 import 'api/logging.dart';
@@ -19,8 +24,10 @@ import 'api/named_facet/form.dart';
 import 'api/named_facet/management.dart';
 import 'api/named_facet/types.dart';
 import 'api/named_facet_dictionary.dart';
+import 'api/probe.dart';
 import 'api/reader.dart';
 import 'api/reading_activity.dart';
+import 'api/resource_analysis.dart';
 import 'api/resource_metadata.dart';
 import 'api/resource_verification.dart';
 import 'api/series.dart';
@@ -78,6 +85,14 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   RustStreamSink<int> dco_decode_StreamSink_i_32_Sse(dynamic raw);
 
   @protected
+  RustStreamSink<ImageSetCoverEventDto>
+  dco_decode_StreamSink_image_set_cover_event_dto_Sse(dynamic raw);
+
+  @protected
+  RustStreamSink<ImageSetImageThumbEventDto>
+  dco_decode_StreamSink_image_set_image_thumb_event_dto_Sse(dynamic raw);
+
+  @protected
   RustStreamSink<List<AuthorIdentityFrbDto>>
   dco_decode_StreamSink_list_author_identity_frb_dto_Sse(dynamic raw);
 
@@ -120,6 +135,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   AmbiguousSampleDto dco_decode_ambiguous_sample_dto(dynamic raw);
 
   @protected
+  ArtworkDto dco_decode_artwork_dto(dynamic raw);
+
+  @protected
+  ArtworkFacetsDto dco_decode_artwork_facets_dto(dynamic raw);
+
+  @protected
   AuthorDetailFrbDto dco_decode_author_detail_frb_dto(dynamic raw);
 
   @protected
@@ -139,6 +160,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   AuthorLinkFrbDto dco_decode_author_link_frb_dto(dynamic raw);
+
+  @protected
+  AuthorLinkInputFrbDto dco_decode_author_link_input_frb_dto(dynamic raw);
 
   @protected
   AuthorLinkPlatformFrb dco_decode_author_link_platform_frb(dynamic raw);
@@ -185,7 +209,35 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   PlatformInt64 dco_decode_box_autoadd_i_64(dynamic raw);
 
   @protected
+  ImageSetAuthorGroupDto dco_decode_box_autoadd_image_set_author_group_dto(
+    dynamic raw,
+  );
+
+  @protected
+  ImageSetCoverDto dco_decode_box_autoadd_image_set_cover_dto(dynamic raw);
+
+  @protected
+  ImageSetFilterDto dco_decode_box_autoadd_image_set_filter_dto(dynamic raw);
+
+  @protected
+  ImageSetImageDto dco_decode_box_autoadd_image_set_image_dto(dynamic raw);
+
+  @protected
+  ImageSetImageThumbDto dco_decode_box_autoadd_image_set_image_thumb_dto(
+    dynamic raw,
+  );
+
+  @protected
+  ImageSetSortOptionDto dco_decode_box_autoadd_image_set_sort_option_dto(
+    dynamic raw,
+  );
+
+  @protected
   MatchTierDto dco_decode_box_autoadd_match_tier_dto(dynamic raw);
+
+  @protected
+  MediaObservationAccessibilityDto
+  dco_decode_box_autoadd_media_observation_accessibility_dto(dynamic raw);
 
   @protected
   MultiValuePatchFrbDto dco_decode_box_autoadd_multi_value_patch_frb_dto(
@@ -244,8 +296,21 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  int dco_decode_box_autoadd_u_32(dynamic raw);
+
+  @protected
+  UpdateArtworkFacetsDto dco_decode_box_autoadd_update_artwork_facets_dto(
+    dynamic raw,
+  );
+
+  @protected
   UpdateComicUserMetaFrbDto
   dco_decode_box_autoadd_update_comic_user_meta_frb_dto(dynamic raw);
+
+  @protected
+  UpdateImageSetFacetsDto dco_decode_box_autoadd_update_image_set_facets_dto(
+    dynamic raw,
+  );
 
   @protected
   UpdateSeriesUserMetaDto dco_decode_box_autoadd_update_series_user_meta_dto(
@@ -260,6 +325,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   ComicBrowseItemDto dco_decode_comic_browse_item_dto(dynamic raw);
+
+  @protected
+  ComicCollectionFrbDto dco_decode_comic_collection_frb_dto(dynamic raw);
 
   @protected
   ComicDto dco_decode_comic_dto(dynamic raw);
@@ -323,9 +391,78 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   PlatformInt64 dco_decode_i_64(dynamic raw);
 
   @protected
+  ImageSetAuthorGroupDto dco_decode_image_set_author_group_dto(dynamic raw);
+
+  @protected
+  ImageSetCatalogItemDto dco_decode_image_set_catalog_item_dto(dynamic raw);
+
+  @protected
+  ImageSetCoverDto dco_decode_image_set_cover_dto(dynamic raw);
+
+  @protected
+  ImageSetCoverEventDto dco_decode_image_set_cover_event_dto(dynamic raw);
+
+  @protected
+  ImageSetDto dco_decode_image_set_dto(dynamic raw);
+
+  @protected
+  ImageSetFacetFilterDto dco_decode_image_set_facet_filter_dto(dynamic raw);
+
+  @protected
+  ImageSetFacetsDto dco_decode_image_set_facets_dto(dynamic raw);
+
+  @protected
+  ImageSetFilterDto dco_decode_image_set_filter_dto(dynamic raw);
+
+  @protected
+  ImageSetGroupingDto dco_decode_image_set_grouping_dto(dynamic raw);
+
+  @protected
+  ImageSetImageDto dco_decode_image_set_image_dto(dynamic raw);
+
+  @protected
+  ImageSetImageThumbDto dco_decode_image_set_image_thumb_dto(dynamic raw);
+
+  @protected
+  ImageSetImageThumbEventDto dco_decode_image_set_image_thumb_event_dto(
+    dynamic raw,
+  );
+
+  @protected
+  ImageSetIngestReportDto dco_decode_image_set_ingest_report_dto(dynamic raw);
+
+  @protected
+  ImageSetIngestReportLineDto dco_decode_image_set_ingest_report_line_dto(
+    dynamic raw,
+  );
+
+  @protected
+  ImageSetIngestSessionDto dco_decode_image_set_ingest_session_dto(dynamic raw);
+
+  @protected
+  ImageSetLibraryGatesDto dco_decode_image_set_library_gates_dto(dynamic raw);
+
+  @protected
+  ImageSetPurgeResultFrbDto dco_decode_image_set_purge_result_frb_dto(
+    dynamic raw,
+  );
+
+  @protected
+  ImageSetReaderSessionDto dco_decode_image_set_reader_session_dto(dynamic raw);
+
+  @protected
+  ImageSetSortFieldDto dco_decode_image_set_sort_field_dto(dynamic raw);
+
+  @protected
+  ImageSetSortOptionDto dco_decode_image_set_sort_option_dto(dynamic raw);
+
+  @protected
   ImportComicMetadataResultDto dco_decode_import_comic_metadata_result_dto(
     dynamic raw,
   );
+
+  @protected
+  InventoryRowDto dco_decode_inventory_row_dto(dynamic raw);
 
   @protected
   JunctionNamedFacetFrb dco_decode_junction_named_facet_frb(dynamic raw);
@@ -337,7 +474,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   LibraryHomeStatDto dco_decode_library_home_stat_dto(dynamic raw);
 
   @protected
+  LibraryProbeResultDto dco_decode_library_probe_result_dto(dynamic raw);
+
+  @protected
   LibrarySidebarPlacementDto dco_decode_library_sidebar_placement_dto(
+    dynamic raw,
+  );
+
+  @protected
+  LibrarySyncCandidatePlanDto dco_decode_library_sync_candidate_plan_dto(
     dynamic raw,
   );
 
@@ -349,6 +494,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<AmbiguousSampleDto> dco_decode_list_ambiguous_sample_dto(dynamic raw);
+
+  @protected
+  List<ArtworkDto> dco_decode_list_artwork_dto(dynamic raw);
 
   @protected
   List<AuthorFacetCountFrbDto> dco_decode_list_author_facet_count_frb_dto(
@@ -364,6 +512,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<AuthorLinkFrbDto> dco_decode_list_author_link_frb_dto(dynamic raw);
 
   @protected
+  List<AuthorLinkInputFrbDto> dco_decode_list_author_link_input_frb_dto(
+    dynamic raw,
+  );
+
+  @protected
   List<AuthorTopComicFrbDto> dco_decode_list_author_top_comic_frb_dto(
     dynamic raw,
   );
@@ -373,6 +526,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<ComicBrowseItemDto> dco_decode_list_comic_browse_item_dto(dynamic raw);
+
+  @protected
+  List<ComicCollectionFrbDto> dco_decode_list_comic_collection_frb_dto(
+    dynamic raw,
+  );
 
   @protected
   List<ComicDto> dco_decode_list_comic_dto(dynamic raw);
@@ -391,6 +549,29 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  List<ImageSetCatalogItemDto> dco_decode_list_image_set_catalog_item_dto(
+    dynamic raw,
+  );
+
+  @protected
+  List<ImageSetDto> dco_decode_list_image_set_dto(dynamic raw);
+
+  @protected
+  List<ImageSetImageDto> dco_decode_list_image_set_image_dto(dynamic raw);
+
+  @protected
+  List<ImageSetIngestReportLineDto>
+  dco_decode_list_image_set_ingest_report_line_dto(dynamic raw);
+
+  @protected
+  List<ImageSetIngestSessionDto> dco_decode_list_image_set_ingest_session_dto(
+    dynamic raw,
+  );
+
+  @protected
+  List<InventoryRowDto> dco_decode_list_inventory_row_dto(dynamic raw);
+
+  @protected
   List<LibraryDto> dco_decode_list_library_dto(dynamic raw);
 
   @protected
@@ -401,8 +582,14 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   dco_decode_list_library_sidebar_placement_dto(dynamic raw);
 
   @protected
+  List<MediaObservationDto> dco_decode_list_media_observation_dto(dynamic raw);
+
+  @protected
   List<NamedFacetFormEntryFrbDto>
   dco_decode_list_named_facet_form_entry_frb_dto(dynamic raw);
+
+  @protected
+  List<NeedsMetadataRowDto> dco_decode_list_needs_metadata_row_dto(dynamic raw);
 
   @protected
   List<NotFoundSampleDto> dco_decode_list_not_found_sample_dto(dynamic raw);
@@ -412,6 +599,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   Int32List dco_decode_list_prim_i_32_strict(dynamic raw);
+
+  @protected
+  Int64List dco_decode_list_prim_i_64_strict(dynamic raw);
 
   @protected
   List<int> dco_decode_list_prim_u_8_loose(dynamic raw);
@@ -426,11 +616,21 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<ReadingHistoryDto> dco_decode_list_reading_history_dto(dynamic raw);
 
   @protected
+  List<ReconciliationFindingDto> dco_decode_list_reconciliation_finding_dto(
+    dynamic raw,
+  );
+
+  @protected
   List<RemoteLibraryCredentialDto>
   dco_decode_list_remote_library_credential_dto(dynamic raw);
 
   @protected
   List<ResourceFormatCategoryDto> dco_decode_list_resource_format_category_dto(
+    dynamic raw,
+  );
+
+  @protected
+  List<SearchRelaxSuggestionDto> dco_decode_list_search_relax_suggestion_dto(
     dynamic raw,
   );
 
@@ -454,13 +654,58 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<SeriesItemDto> dco_decode_list_series_item_dto(dynamic raw);
 
   @protected
+  List<SyncPlanAmbiguousDto> dco_decode_list_sync_plan_ambiguous_dto(
+    dynamic raw,
+  );
+
+  @protected
+  List<SyncPlanAmbiguousPairDto> dco_decode_list_sync_plan_ambiguous_pair_dto(
+    dynamic raw,
+  );
+
+  @protected
+  List<SyncPlanComicRefDto> dco_decode_list_sync_plan_comic_ref_dto(
+    dynamic raw,
+  );
+
+  @protected
+  List<SyncPlanMigrationDto> dco_decode_list_sync_plan_migration_dto(
+    dynamic raw,
+  );
+
+  @protected
+  List<TrashedArtworkEntryDto> dco_decode_list_trashed_artwork_entry_dto(
+    dynamic raw,
+  );
+
+  @protected
   List<TrashedComicFrbDto> dco_decode_list_trashed_comic_frb_dto(dynamic raw);
+
+  @protected
+  List<TrashedImageSetFrbDto> dco_decode_list_trashed_image_set_frb_dto(
+    dynamic raw,
+  );
+
+  @protected
+  List<UnclassifiedResourceDto> dco_decode_list_unclassified_resource_dto(
+    dynamic raw,
+  );
 
   @protected
   List<WouldApplySampleDto> dco_decode_list_would_apply_sample_dto(dynamic raw);
 
   @protected
   MatchTierDto dco_decode_match_tier_dto(dynamic raw);
+
+  @protected
+  MediaCheckSummaryDto dco_decode_media_check_summary_dto(dynamic raw);
+
+  @protected
+  MediaObservationAccessibilityDto
+  dco_decode_media_observation_accessibility_dto(dynamic raw);
+
+  @protected
+  MediaObservationDto dco_decode_media_observation_dto(dynamic raw);
 
   @protected
   MediaOverviewDto dco_decode_media_overview_dto(dynamic raw);
@@ -483,6 +728,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   NamedFacetPagedNamesDto dco_decode_named_facet_paged_names_dto(dynamic raw);
+
+  @protected
+  NeedsMetadataRowDto dco_decode_needs_metadata_row_dto(dynamic raw);
 
   @protected
   NotFoundSampleDto dco_decode_not_found_sample_dto(dynamic raw);
@@ -513,7 +761,24 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   PlatformInt64? dco_decode_opt_box_autoadd_i_64(dynamic raw);
 
   @protected
+  ImageSetAuthorGroupDto? dco_decode_opt_box_autoadd_image_set_author_group_dto(
+    dynamic raw,
+  );
+
+  @protected
+  ImageSetCoverDto? dco_decode_opt_box_autoadd_image_set_cover_dto(dynamic raw);
+
+  @protected
+  ImageSetImageThumbDto? dco_decode_opt_box_autoadd_image_set_image_thumb_dto(
+    dynamic raw,
+  );
+
+  @protected
   MatchTierDto? dco_decode_opt_box_autoadd_match_tier_dto(dynamic raw);
+
+  @protected
+  MediaObservationAccessibilityDto?
+  dco_decode_opt_box_autoadd_media_observation_accessibility_dto(dynamic raw);
 
   @protected
   MultiValuePatchFrbDto? dco_decode_opt_box_autoadd_multi_value_patch_frb_dto(
@@ -556,6 +821,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  int? dco_decode_opt_box_autoadd_u_32(dynamic raw);
+
+  @protected
   List<String>? dco_decode_opt_list_String(dynamic raw);
 
   @protected
@@ -571,6 +839,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   PagedComicResultDto dco_decode_paged_comic_result_dto(dynamic raw);
+
+  @protected
+  PagedImageSetCatalogDto dco_decode_paged_image_set_catalog_dto(dynamic raw);
 
   @protected
   PagedReadingHistoryDto dco_decode_paged_reading_history_dto(dynamic raw);
@@ -594,6 +865,10 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  PagedTrashedImageSetResultFrbDto
+  dco_decode_paged_trashed_image_set_result_frb_dto(dynamic raw);
+
+  @protected
   PreviewImportComicMetadataResultDto
   dco_decode_preview_import_comic_metadata_result_dto(dynamic raw);
 
@@ -614,6 +889,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   ReadingHistoryDto dco_decode_reading_history_dto(dynamic raw);
+
+  @protected
+  ReadingHistoryTimeSectionCountsDto
+  dco_decode_reading_history_time_section_counts_dto(dynamic raw);
+
+  @protected
+  ReconciliationFindingDto dco_decode_reconciliation_finding_dto(dynamic raw);
+
+  @protected
+  ReconciliationFindingKindDto dco_decode_reconciliation_finding_kind_dto(
+    dynamic raw,
+  );
 
   @protected
   RefreshLibraryResultFrbDto dco_decode_refresh_library_result_frb_dto(
@@ -658,6 +945,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   ScanIntervalDto dco_decode_scan_interval_dto(dynamic raw);
+
+  @protected
+  SearchRelaxSuggestionDto dco_decode_search_relax_suggestion_dto(dynamic raw);
 
   @protected
   SeriesBrowseItemDto dco_decode_series_browse_item_dto(dynamic raw);
@@ -708,6 +998,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   SetSeriesMetaLocksDto dco_decode_set_series_meta_locks_dto(dynamic raw);
 
   @protected
+  StorageAccountingSummaryDto dco_decode_storage_accounting_summary_dto(
+    dynamic raw,
+  );
+
+  @protected
   SyncLibraryPhaseDto dco_decode_sync_library_phase_dto(dynamic raw);
 
   @protected
@@ -715,6 +1010,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   SyncLibraryRouteDto dco_decode_sync_library_route_dto(dynamic raw);
+
+  @protected
+  SyncPlanAmbiguousDto dco_decode_sync_plan_ambiguous_dto(dynamic raw);
+
+  @protected
+  SyncPlanAmbiguousPairDto dco_decode_sync_plan_ambiguous_pair_dto(dynamic raw);
+
+  @protected
+  SyncPlanComicRefDto dco_decode_sync_plan_comic_ref_dto(dynamic raw);
+
+  @protected
+  SyncPlanMigrationDto dco_decode_sync_plan_migration_dto(dynamic raw);
 
   @protected
   SyncScanModeDto dco_decode_sync_scan_mode_dto(dynamic raw);
@@ -731,10 +1038,24 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ThumbnailPriorityDto dco_decode_thumbnail_priority_dto(dynamic raw);
 
   @protected
+  TrashedArtworkEntryDto dco_decode_trashed_artwork_entry_dto(dynamic raw);
+
+  @protected
   TrashedComicCountsFrbDto dco_decode_trashed_comic_counts_frb_dto(dynamic raw);
 
   @protected
   TrashedComicFrbDto dco_decode_trashed_comic_frb_dto(dynamic raw);
+
+  @protected
+  TrashedImageSetCountsFrbDto dco_decode_trashed_image_set_counts_frb_dto(
+    dynamic raw,
+  );
+
+  @protected
+  TrashedImageSetFrbDto dco_decode_trashed_image_set_frb_dto(dynamic raw);
+
+  @protected
+  int dco_decode_u_32(dynamic raw);
 
   @protected
   BigInt dco_decode_u_64(dynamic raw);
@@ -743,7 +1064,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   int dco_decode_u_8(dynamic raw);
 
   @protected
+  UnclassifiedResourceDto dco_decode_unclassified_resource_dto(dynamic raw);
+
+  @protected
+  UnclassifiedResourceSummaryDto dco_decode_unclassified_resource_summary_dto(
+    dynamic raw,
+  );
+
+  @protected
   void dco_decode_unit(dynamic raw);
+
+  @protected
+  UpdateArtworkFacetsDto dco_decode_update_artwork_facets_dto(dynamic raw);
 
   @protected
   UpdateComicUserMetaFrbDto dco_decode_update_comic_user_meta_frb_dto(
@@ -751,10 +1083,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  UpdateImageSetFacetsDto dco_decode_update_image_set_facets_dto(dynamic raw);
+
+  @protected
   UpdateSeriesUserMetaDto dco_decode_update_series_user_meta_dto(dynamic raw);
 
   @protected
   BigInt dco_decode_usize(dynamic raw);
+
+  @protected
+  VolumeSpaceDto dco_decode_volume_space_dto(dynamic raw);
 
   @protected
   WouldApplySampleDto dco_decode_would_apply_sample_dto(dynamic raw);
@@ -786,6 +1124,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   RustStreamSink<int> sse_decode_StreamSink_i_32_Sse(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  RustStreamSink<ImageSetCoverEventDto>
+  sse_decode_StreamSink_image_set_cover_event_dto_Sse(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  RustStreamSink<ImageSetImageThumbEventDto>
+  sse_decode_StreamSink_image_set_image_thumb_event_dto_Sse(
     SseDeserializer deserializer,
   );
 
@@ -850,6 +1200,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  ArtworkDto sse_decode_artwork_dto(SseDeserializer deserializer);
+
+  @protected
+  ArtworkFacetsDto sse_decode_artwork_facets_dto(SseDeserializer deserializer);
+
+  @protected
   AuthorDetailFrbDto sse_decode_author_detail_frb_dto(
     SseDeserializer deserializer,
   );
@@ -881,6 +1237,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   AuthorLinkFrbDto sse_decode_author_link_frb_dto(SseDeserializer deserializer);
+
+  @protected
+  AuthorLinkInputFrbDto sse_decode_author_link_input_frb_dto(
+    SseDeserializer deserializer,
+  );
 
   @protected
   AuthorLinkPlatformFrb sse_decode_author_link_platform_frb(
@@ -943,7 +1304,43 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   PlatformInt64 sse_decode_box_autoadd_i_64(SseDeserializer deserializer);
 
   @protected
+  ImageSetAuthorGroupDto sse_decode_box_autoadd_image_set_author_group_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  ImageSetCoverDto sse_decode_box_autoadd_image_set_cover_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  ImageSetFilterDto sse_decode_box_autoadd_image_set_filter_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  ImageSetImageDto sse_decode_box_autoadd_image_set_image_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  ImageSetImageThumbDto sse_decode_box_autoadd_image_set_image_thumb_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  ImageSetSortOptionDto sse_decode_box_autoadd_image_set_sort_option_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   MatchTierDto sse_decode_box_autoadd_match_tier_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  MediaObservationAccessibilityDto
+  sse_decode_box_autoadd_media_observation_accessibility_dto(
     SseDeserializer deserializer,
   );
 
@@ -1016,8 +1413,21 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  int sse_decode_box_autoadd_u_32(SseDeserializer deserializer);
+
+  @protected
+  UpdateArtworkFacetsDto sse_decode_box_autoadd_update_artwork_facets_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   UpdateComicUserMetaFrbDto
   sse_decode_box_autoadd_update_comic_user_meta_frb_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  UpdateImageSetFacetsDto sse_decode_box_autoadd_update_image_set_facets_dto(
     SseDeserializer deserializer,
   );
 
@@ -1036,6 +1446,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   ComicBrowseItemDto sse_decode_comic_browse_item_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  ComicCollectionFrbDto sse_decode_comic_collection_frb_dto(
     SseDeserializer deserializer,
   );
 
@@ -1121,9 +1536,106 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   PlatformInt64 sse_decode_i_64(SseDeserializer deserializer);
 
   @protected
+  ImageSetAuthorGroupDto sse_decode_image_set_author_group_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  ImageSetCatalogItemDto sse_decode_image_set_catalog_item_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  ImageSetCoverDto sse_decode_image_set_cover_dto(SseDeserializer deserializer);
+
+  @protected
+  ImageSetCoverEventDto sse_decode_image_set_cover_event_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  ImageSetDto sse_decode_image_set_dto(SseDeserializer deserializer);
+
+  @protected
+  ImageSetFacetFilterDto sse_decode_image_set_facet_filter_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  ImageSetFacetsDto sse_decode_image_set_facets_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  ImageSetFilterDto sse_decode_image_set_filter_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  ImageSetGroupingDto sse_decode_image_set_grouping_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  ImageSetImageDto sse_decode_image_set_image_dto(SseDeserializer deserializer);
+
+  @protected
+  ImageSetImageThumbDto sse_decode_image_set_image_thumb_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  ImageSetImageThumbEventDto sse_decode_image_set_image_thumb_event_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  ImageSetIngestReportDto sse_decode_image_set_ingest_report_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  ImageSetIngestReportLineDto sse_decode_image_set_ingest_report_line_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  ImageSetIngestSessionDto sse_decode_image_set_ingest_session_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  ImageSetLibraryGatesDto sse_decode_image_set_library_gates_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  ImageSetPurgeResultFrbDto sse_decode_image_set_purge_result_frb_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  ImageSetReaderSessionDto sse_decode_image_set_reader_session_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  ImageSetSortFieldDto sse_decode_image_set_sort_field_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  ImageSetSortOptionDto sse_decode_image_set_sort_option_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   ImportComicMetadataResultDto sse_decode_import_comic_metadata_result_dto(
     SseDeserializer deserializer,
   );
+
+  @protected
+  InventoryRowDto sse_decode_inventory_row_dto(SseDeserializer deserializer);
 
   @protected
   JunctionNamedFacetFrb sse_decode_junction_named_facet_frb(
@@ -1139,7 +1651,17 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  LibraryProbeResultDto sse_decode_library_probe_result_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   LibrarySidebarPlacementDto sse_decode_library_sidebar_placement_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  LibrarySyncCandidatePlanDto sse_decode_library_sync_candidate_plan_dto(
     SseDeserializer deserializer,
   );
 
@@ -1157,6 +1679,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  List<ArtworkDto> sse_decode_list_artwork_dto(SseDeserializer deserializer);
+
+  @protected
   List<AuthorFacetCountFrbDto> sse_decode_list_author_facet_count_frb_dto(
     SseDeserializer deserializer,
   );
@@ -1172,6 +1697,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  List<AuthorLinkInputFrbDto> sse_decode_list_author_link_input_frb_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   List<AuthorTopComicFrbDto> sse_decode_list_author_top_comic_frb_dto(
     SseDeserializer deserializer,
   );
@@ -1183,6 +1713,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<ComicBrowseItemDto> sse_decode_list_comic_browse_item_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<ComicCollectionFrbDto> sse_decode_list_comic_collection_frb_dto(
     SseDeserializer deserializer,
   );
 
@@ -1205,6 +1740,35 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  List<ImageSetCatalogItemDto> sse_decode_list_image_set_catalog_item_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<ImageSetDto> sse_decode_list_image_set_dto(SseDeserializer deserializer);
+
+  @protected
+  List<ImageSetImageDto> sse_decode_list_image_set_image_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<ImageSetIngestReportLineDto>
+  sse_decode_list_image_set_ingest_report_line_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<ImageSetIngestSessionDto> sse_decode_list_image_set_ingest_session_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<InventoryRowDto> sse_decode_list_inventory_row_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   List<LibraryDto> sse_decode_list_library_dto(SseDeserializer deserializer);
 
   @protected
@@ -1217,8 +1781,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   sse_decode_list_library_sidebar_placement_dto(SseDeserializer deserializer);
 
   @protected
+  List<MediaObservationDto> sse_decode_list_media_observation_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   List<NamedFacetFormEntryFrbDto>
   sse_decode_list_named_facet_form_entry_frb_dto(SseDeserializer deserializer);
+
+  @protected
+  List<NeedsMetadataRowDto> sse_decode_list_needs_metadata_row_dto(
+    SseDeserializer deserializer,
+  );
 
   @protected
   List<NotFoundSampleDto> sse_decode_list_not_found_sample_dto(
@@ -1230,6 +1804,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   Int32List sse_decode_list_prim_i_32_strict(SseDeserializer deserializer);
+
+  @protected
+  Int64List sse_decode_list_prim_i_64_strict(SseDeserializer deserializer);
 
   @protected
   List<int> sse_decode_list_prim_u_8_loose(SseDeserializer deserializer);
@@ -1248,11 +1825,21 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  List<ReconciliationFindingDto> sse_decode_list_reconciliation_finding_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   List<RemoteLibraryCredentialDto>
   sse_decode_list_remote_library_credential_dto(SseDeserializer deserializer);
 
   @protected
   List<ResourceFormatCategoryDto> sse_decode_list_resource_format_category_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<SearchRelaxSuggestionDto> sse_decode_list_search_relax_suggestion_dto(
     SseDeserializer deserializer,
   );
 
@@ -1280,7 +1867,42 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  List<SyncPlanAmbiguousDto> sse_decode_list_sync_plan_ambiguous_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<SyncPlanAmbiguousPairDto> sse_decode_list_sync_plan_ambiguous_pair_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<SyncPlanComicRefDto> sse_decode_list_sync_plan_comic_ref_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<SyncPlanMigrationDto> sse_decode_list_sync_plan_migration_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<TrashedArtworkEntryDto> sse_decode_list_trashed_artwork_entry_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   List<TrashedComicFrbDto> sse_decode_list_trashed_comic_frb_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<TrashedImageSetFrbDto> sse_decode_list_trashed_image_set_frb_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<UnclassifiedResourceDto> sse_decode_list_unclassified_resource_dto(
     SseDeserializer deserializer,
   );
 
@@ -1291,6 +1913,20 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   MatchTierDto sse_decode_match_tier_dto(SseDeserializer deserializer);
+
+  @protected
+  MediaCheckSummaryDto sse_decode_media_check_summary_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  MediaObservationAccessibilityDto
+  sse_decode_media_observation_accessibility_dto(SseDeserializer deserializer);
+
+  @protected
+  MediaObservationDto sse_decode_media_observation_dto(
+    SseDeserializer deserializer,
+  );
 
   @protected
   MediaOverviewDto sse_decode_media_overview_dto(SseDeserializer deserializer);
@@ -1317,6 +1953,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   NamedFacetPagedNamesDto sse_decode_named_facet_paged_names_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  NeedsMetadataRowDto sse_decode_needs_metadata_row_dto(
     SseDeserializer deserializer,
   );
 
@@ -1351,7 +1992,28 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   PlatformInt64? sse_decode_opt_box_autoadd_i_64(SseDeserializer deserializer);
 
   @protected
+  ImageSetAuthorGroupDto? sse_decode_opt_box_autoadd_image_set_author_group_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  ImageSetCoverDto? sse_decode_opt_box_autoadd_image_set_cover_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  ImageSetImageThumbDto? sse_decode_opt_box_autoadd_image_set_image_thumb_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   MatchTierDto? sse_decode_opt_box_autoadd_match_tier_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  MediaObservationAccessibilityDto?
+  sse_decode_opt_box_autoadd_media_observation_accessibility_dto(
     SseDeserializer deserializer,
   );
 
@@ -1402,6 +2064,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  int? sse_decode_opt_box_autoadd_u_32(SseDeserializer deserializer);
+
+  @protected
   List<String>? sse_decode_opt_list_String(SseDeserializer deserializer);
 
   @protected
@@ -1417,6 +2082,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   PagedComicResultDto sse_decode_paged_comic_result_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  PagedImageSetCatalogDto sse_decode_paged_image_set_catalog_dto(
     SseDeserializer deserializer,
   );
 
@@ -1442,6 +2112,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   PagedTrashedComicResultFrbDto sse_decode_paged_trashed_comic_result_frb_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  PagedTrashedImageSetResultFrbDto
+  sse_decode_paged_trashed_image_set_result_frb_dto(
     SseDeserializer deserializer,
   );
 
@@ -1474,6 +2150,22 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   ReadingHistoryDto sse_decode_reading_history_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  ReadingHistoryTimeSectionCountsDto
+  sse_decode_reading_history_time_section_counts_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  ReconciliationFindingDto sse_decode_reconciliation_finding_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  ReconciliationFindingKindDto sse_decode_reconciliation_finding_kind_dto(
     SseDeserializer deserializer,
   );
 
@@ -1524,6 +2216,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   ScanIntervalDto sse_decode_scan_interval_dto(SseDeserializer deserializer);
+
+  @protected
+  SearchRelaxSuggestionDto sse_decode_search_relax_suggestion_dto(
+    SseDeserializer deserializer,
+  );
 
   @protected
   SeriesBrowseItemDto sse_decode_series_browse_item_dto(
@@ -1600,6 +2297,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  StorageAccountingSummaryDto sse_decode_storage_accounting_summary_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   SyncLibraryPhaseDto sse_decode_sync_library_phase_dto(
     SseDeserializer deserializer,
   );
@@ -1611,6 +2313,26 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   SyncLibraryRouteDto sse_decode_sync_library_route_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  SyncPlanAmbiguousDto sse_decode_sync_plan_ambiguous_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  SyncPlanAmbiguousPairDto sse_decode_sync_plan_ambiguous_pair_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  SyncPlanComicRefDto sse_decode_sync_plan_comic_ref_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  SyncPlanMigrationDto sse_decode_sync_plan_migration_dto(
     SseDeserializer deserializer,
   );
 
@@ -1633,6 +2355,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  TrashedArtworkEntryDto sse_decode_trashed_artwork_entry_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   TrashedComicCountsFrbDto sse_decode_trashed_comic_counts_frb_dto(
     SseDeserializer deserializer,
   );
@@ -1643,16 +2370,49 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  TrashedImageSetCountsFrbDto sse_decode_trashed_image_set_counts_frb_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  TrashedImageSetFrbDto sse_decode_trashed_image_set_frb_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  int sse_decode_u_32(SseDeserializer deserializer);
+
+  @protected
   BigInt sse_decode_u_64(SseDeserializer deserializer);
 
   @protected
   int sse_decode_u_8(SseDeserializer deserializer);
 
   @protected
+  UnclassifiedResourceDto sse_decode_unclassified_resource_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  UnclassifiedResourceSummaryDto sse_decode_unclassified_resource_summary_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   void sse_decode_unit(SseDeserializer deserializer);
 
   @protected
+  UpdateArtworkFacetsDto sse_decode_update_artwork_facets_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   UpdateComicUserMetaFrbDto sse_decode_update_comic_user_meta_frb_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  UpdateImageSetFacetsDto sse_decode_update_image_set_facets_dto(
     SseDeserializer deserializer,
   );
 
@@ -1663,6 +2423,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   BigInt sse_decode_usize(SseDeserializer deserializer);
+
+  @protected
+  VolumeSpaceDto sse_decode_volume_space_dto(SseDeserializer deserializer);
 
   @protected
   WouldApplySampleDto sse_decode_would_apply_sample_dto(
@@ -1705,6 +2468,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_StreamSink_i_32_Sse(
     RustStreamSink<int> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_StreamSink_image_set_cover_event_dto_Sse(
+    RustStreamSink<ImageSetCoverEventDto> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_StreamSink_image_set_image_thumb_event_dto_Sse(
+    RustStreamSink<ImageSetImageThumbEventDto> self,
     SseSerializer serializer,
   );
 
@@ -1772,6 +2547,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_artwork_dto(ArtworkDto self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_artwork_facets_dto(
+    ArtworkFacetsDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_author_detail_frb_dto(
     AuthorDetailFrbDto self,
     SseSerializer serializer,
@@ -1810,6 +2594,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_author_link_frb_dto(
     AuthorLinkFrbDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_author_link_input_frb_dto(
+    AuthorLinkInputFrbDto self,
     SseSerializer serializer,
   );
 
@@ -1889,8 +2679,50 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_box_autoadd_image_set_author_group_dto(
+    ImageSetAuthorGroupDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_image_set_cover_dto(
+    ImageSetCoverDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_image_set_filter_dto(
+    ImageSetFilterDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_image_set_image_dto(
+    ImageSetImageDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_image_set_image_thumb_dto(
+    ImageSetImageThumbDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_image_set_sort_option_dto(
+    ImageSetSortOptionDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_box_autoadd_match_tier_dto(
     MatchTierDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_media_observation_accessibility_dto(
+    MediaObservationAccessibilityDto self,
     SseSerializer serializer,
   );
 
@@ -1979,8 +2811,23 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_box_autoadd_u_32(int self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_update_artwork_facets_dto(
+    UpdateArtworkFacetsDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_box_autoadd_update_comic_user_meta_frb_dto(
     UpdateComicUserMetaFrbDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_update_image_set_facets_dto(
+    UpdateImageSetFacetsDto self,
     SseSerializer serializer,
   );
 
@@ -2005,6 +2852,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_comic_browse_item_dto(
     ComicBrowseItemDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_comic_collection_frb_dto(
+    ComicCollectionFrbDto self,
     SseSerializer serializer,
   );
 
@@ -2111,8 +2964,131 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_i_64(PlatformInt64 self, SseSerializer serializer);
 
   @protected
+  void sse_encode_image_set_author_group_dto(
+    ImageSetAuthorGroupDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_image_set_catalog_item_dto(
+    ImageSetCatalogItemDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_image_set_cover_dto(
+    ImageSetCoverDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_image_set_cover_event_dto(
+    ImageSetCoverEventDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_image_set_dto(ImageSetDto self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_image_set_facet_filter_dto(
+    ImageSetFacetFilterDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_image_set_facets_dto(
+    ImageSetFacetsDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_image_set_filter_dto(
+    ImageSetFilterDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_image_set_grouping_dto(
+    ImageSetGroupingDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_image_set_image_dto(
+    ImageSetImageDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_image_set_image_thumb_dto(
+    ImageSetImageThumbDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_image_set_image_thumb_event_dto(
+    ImageSetImageThumbEventDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_image_set_ingest_report_dto(
+    ImageSetIngestReportDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_image_set_ingest_report_line_dto(
+    ImageSetIngestReportLineDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_image_set_ingest_session_dto(
+    ImageSetIngestSessionDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_image_set_library_gates_dto(
+    ImageSetLibraryGatesDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_image_set_purge_result_frb_dto(
+    ImageSetPurgeResultFrbDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_image_set_reader_session_dto(
+    ImageSetReaderSessionDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_image_set_sort_field_dto(
+    ImageSetSortFieldDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_image_set_sort_option_dto(
+    ImageSetSortOptionDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_import_comic_metadata_result_dto(
     ImportComicMetadataResultDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_inventory_row_dto(
+    InventoryRowDto self,
     SseSerializer serializer,
   );
 
@@ -2132,8 +3108,20 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_library_probe_result_dto(
+    LibraryProbeResultDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_library_sidebar_placement_dto(
     LibrarySidebarPlacementDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_library_sync_candidate_plan_dto(
+    LibrarySyncCandidatePlanDto self,
     SseSerializer serializer,
   );
 
@@ -2149,6 +3137,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_list_ambiguous_sample_dto(
     List<AmbiguousSampleDto> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_artwork_dto(
+    List<ArtworkDto> self,
     SseSerializer serializer,
   );
 
@@ -2171,6 +3165,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_list_author_link_input_frb_dto(
+    List<AuthorLinkInputFrbDto> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_list_author_top_comic_frb_dto(
     List<AuthorTopComicFrbDto> self,
     SseSerializer serializer,
@@ -2185,6 +3185,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_list_comic_browse_item_dto(
     List<ComicBrowseItemDto> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_comic_collection_frb_dto(
+    List<ComicCollectionFrbDto> self,
     SseSerializer serializer,
   );
 
@@ -2210,6 +3216,42 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_list_image_set_catalog_item_dto(
+    List<ImageSetCatalogItemDto> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_image_set_dto(
+    List<ImageSetDto> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_image_set_image_dto(
+    List<ImageSetImageDto> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_image_set_ingest_report_line_dto(
+    List<ImageSetIngestReportLineDto> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_image_set_ingest_session_dto(
+    List<ImageSetIngestSessionDto> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_inventory_row_dto(
+    List<InventoryRowDto> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_list_library_dto(
     List<LibraryDto> self,
     SseSerializer serializer,
@@ -2228,8 +3270,20 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_list_media_observation_dto(
+    List<MediaObservationDto> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_list_named_facet_form_entry_frb_dto(
     List<NamedFacetFormEntryFrbDto> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_needs_metadata_row_dto(
+    List<NeedsMetadataRowDto> self,
     SseSerializer serializer,
   );
 
@@ -2248,6 +3302,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_list_prim_i_32_strict(
     Int32List self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_prim_i_64_strict(
+    Int64List self,
     SseSerializer serializer,
   );
 
@@ -2273,6 +3333,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_list_reconciliation_finding_dto(
+    List<ReconciliationFindingDto> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_list_remote_library_credential_dto(
     List<RemoteLibraryCredentialDto> self,
     SseSerializer serializer,
@@ -2281,6 +3347,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_list_resource_format_category_dto(
     List<ResourceFormatCategoryDto> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_search_relax_suggestion_dto(
+    List<SearchRelaxSuggestionDto> self,
     SseSerializer serializer,
   );
 
@@ -2315,8 +3387,50 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_list_sync_plan_ambiguous_dto(
+    List<SyncPlanAmbiguousDto> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_sync_plan_ambiguous_pair_dto(
+    List<SyncPlanAmbiguousPairDto> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_sync_plan_comic_ref_dto(
+    List<SyncPlanComicRefDto> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_sync_plan_migration_dto(
+    List<SyncPlanMigrationDto> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_trashed_artwork_entry_dto(
+    List<TrashedArtworkEntryDto> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_list_trashed_comic_frb_dto(
     List<TrashedComicFrbDto> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_trashed_image_set_frb_dto(
+    List<TrashedImageSetFrbDto> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_unclassified_resource_dto(
+    List<UnclassifiedResourceDto> self,
     SseSerializer serializer,
   );
 
@@ -2328,6 +3442,24 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_match_tier_dto(MatchTierDto self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_media_check_summary_dto(
+    MediaCheckSummaryDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_media_observation_accessibility_dto(
+    MediaObservationAccessibilityDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_media_observation_dto(
+    MediaObservationDto self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_media_overview_dto(
@@ -2362,6 +3494,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_named_facet_paged_names_dto(
     NamedFacetPagedNamesDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_needs_metadata_row_dto(
+    NeedsMetadataRowDto self,
     SseSerializer serializer,
   );
 
@@ -2405,8 +3543,32 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_opt_box_autoadd_image_set_author_group_dto(
+    ImageSetAuthorGroupDto? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_opt_box_autoadd_image_set_cover_dto(
+    ImageSetCoverDto? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_opt_box_autoadd_image_set_image_thumb_dto(
+    ImageSetImageThumbDto? self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_opt_box_autoadd_match_tier_dto(
     MatchTierDto? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_opt_box_autoadd_media_observation_accessibility_dto(
+    MediaObservationAccessibilityDto? self,
     SseSerializer serializer,
   );
 
@@ -2465,6 +3627,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_opt_box_autoadd_u_32(int? self, SseSerializer serializer);
+
+  @protected
   void sse_encode_opt_list_String(List<String>? self, SseSerializer serializer);
 
   @protected
@@ -2488,6 +3653,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_paged_comic_result_dto(
     PagedComicResultDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_paged_image_set_catalog_dto(
+    PagedImageSetCatalogDto self,
     SseSerializer serializer,
   );
 
@@ -2518,6 +3689,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_paged_trashed_comic_result_frb_dto(
     PagedTrashedComicResultFrbDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_paged_trashed_image_set_result_frb_dto(
+    PagedTrashedImageSetResultFrbDto self,
     SseSerializer serializer,
   );
 
@@ -2557,6 +3734,24 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_reading_history_dto(
     ReadingHistoryDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_reading_history_time_section_counts_dto(
+    ReadingHistoryTimeSectionCountsDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_reconciliation_finding_dto(
+    ReconciliationFindingDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_reconciliation_finding_kind_dto(
+    ReconciliationFindingKindDto self,
     SseSerializer serializer,
   );
 
@@ -2617,6 +3812,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_scan_interval_dto(
     ScanIntervalDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_search_relax_suggestion_dto(
+    SearchRelaxSuggestionDto self,
     SseSerializer serializer,
   );
 
@@ -2711,6 +3912,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_storage_accounting_summary_dto(
+    StorageAccountingSummaryDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_sync_library_phase_dto(
     SyncLibraryPhaseDto self,
     SseSerializer serializer,
@@ -2725,6 +3932,30 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_sync_library_route_dto(
     SyncLibraryRouteDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_sync_plan_ambiguous_dto(
+    SyncPlanAmbiguousDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_sync_plan_ambiguous_pair_dto(
+    SyncPlanAmbiguousPairDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_sync_plan_comic_ref_dto(
+    SyncPlanComicRefDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_sync_plan_migration_dto(
+    SyncPlanMigrationDto self,
     SseSerializer serializer,
   );
 
@@ -2753,6 +3984,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_trashed_artwork_entry_dto(
+    TrashedArtworkEntryDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_trashed_comic_counts_frb_dto(
     TrashedComicCountsFrbDto self,
     SseSerializer serializer,
@@ -2765,17 +4002,56 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_trashed_image_set_counts_frb_dto(
+    TrashedImageSetCountsFrbDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_trashed_image_set_frb_dto(
+    TrashedImageSetFrbDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_u_32(int self, SseSerializer serializer);
+
+  @protected
   void sse_encode_u_64(BigInt self, SseSerializer serializer);
 
   @protected
   void sse_encode_u_8(int self, SseSerializer serializer);
 
   @protected
+  void sse_encode_unclassified_resource_dto(
+    UnclassifiedResourceDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_unclassified_resource_summary_dto(
+    UnclassifiedResourceSummaryDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_unit(void self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_update_artwork_facets_dto(
+    UpdateArtworkFacetsDto self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_update_comic_user_meta_frb_dto(
     UpdateComicUserMetaFrbDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_update_image_set_facets_dto(
+    UpdateImageSetFacetsDto self,
     SseSerializer serializer,
   );
 
@@ -2787,6 +4063,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_usize(BigInt self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_volume_space_dto(
+    VolumeSpaceDto self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_would_apply_sample_dto(

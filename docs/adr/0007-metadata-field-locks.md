@@ -30,7 +30,7 @@ Komga 的模型是：字段级锁；编辑自动上锁；未锁定且刷新源�
 - **已锁定** → 保留库内值。
 - **未锁定 + 扫描空/缺** → 不清除（对齐 Komga 对「源侧缺失」的保守处理）。
 - `content_rating`：扫描侧当前固定为 `unknown` 时**不覆盖**；`authors` / `tags` / `languages` / `parodies` / `characters` 仅在扫描列表非空时替换。
-- Series：仅 `name` 在未锁时由文件夹名覆盖；`serialization_status` / `total_count` 无扫描源，sync 永不改写。
+- Series：仅 `name` 在未锁时由文件夹名覆盖；`serialization_status` / `total_count` 无扫描源，sync 永不改写（理由与边界见 ADR-0078）。
 - 解锁只改标志，不自动触发 Library sync 或 Metadata refresh；下次用户发起的 sync / rebuild / Metadata refresh 再生效。
 - 用户主动的 Metadata refresh（单本 Comic 或 Series 成员批量）与 Library sync 使用同一套 merge / 字段锁规则；refresh 不删除 orphan、不重建成员排序、不重生成缩略图。
 
@@ -51,7 +51,7 @@ Komga 的模型是：字段级锁；编辑自动上锁；未锁定且刷新源�
 
 - 字段清单只有一处：`core/crates/core/src/metadata_lock/field.rs` 的 `ComicMetaField` / `SeriesMetaField`。每个变体给出 `as_str()`（锁标志键，也是列式字段的 `comic_meta` 值列、`ComicMetaLocks` 的 serde 键）、`lock_column()`（`{as_str}_locked`）、`has_scan_source()`，以及 `storage()`：值在 `comic_meta` 列上（`ComicMetaStorage::Column`）还是挂在附着表（`ComicMetaStorage::Junction { table, key_column }`）。附着式字段为 `authors`（`comic_authors.author_id`，作者稳定身份见 ADR-0024）、`tags`（`comic_tags.tag_name`）、`parodies`、`characters`；`languages` 是列式字段。
 - auto-lock（`ComicAutoLocks` / `SeriesAutoLocks`）与 `set_comic_meta_locks` / `set_series_meta_locks` 的补丁都遍历该字段表；写锁列的 `apply_comic_lock` / `apply_series_lock` 是穷尽 `match`，新增字段未接线时无法编译。
-- `has_scan_source()` 是「该字段是否有扫描源」的**声明性契约**（Series 仅 `name`），由守卫测试 `scan_sources_match_adr_0007` 固定；它不参与运行时分支——各字段的 merge 路径签名不同，合并规则在 `metadata_lock::comic` / `metadata_lock::series`。Comic 的 `ComicMetaLocks` 由 `comic_meta_locks_serde_keys_match_field_table` 钉住 serde 键，Series 的 `SeriesMetaLocks` 无 serde 键，由 `series_locks_mirror_the_field_table` 钉住字段名。
+- `has_scan_source()` 是「该字段是否有扫描源」的**声明性契约**（Series 仅 `name`；ADR-0078），由守卫测试 `scan_sources_match_adr_0007` 固定；它不参与运行时分支——各字段的 merge 路径签名不同，合并规则在 `metadata_lock::comic` / `metadata_lock::series`。Comic 的 `ComicMetaLocks` 由 `comic_meta_locks_serde_keys_match_field_table` 钉住 serde 键，Series 的 `SeriesMetaLocks` 无 serde 键，由 `series_locks_mirror_the_field_table` 钉住字段名。
 - 归一化口径集中在 `core/crates/core/src/metadata_lock/normalize.rs`：
   - `normalize_names`：trim、丢空、保序去重、**保大小写**，用于落库值（`languages` 列与各附着表的名字序列，保证字典行与附着行按同一顺序写入）。
   - `normalize_match_tokens`：trim、小写、丢空、保序保重，用于 filter / 查询串（`ComicFilterDto::normalized`）。

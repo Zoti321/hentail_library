@@ -18,6 +18,7 @@ class HistoryBrowseContent<T> extends StatelessWidget {
     required this.itemBuilder,
     this.searchField,
     this.emptyMessage,
+    this.isInitialLoading = false,
   });
 
   final int totalCount;
@@ -25,6 +26,7 @@ class HistoryBrowseContent<T> extends StatelessWidget {
   final Widget Function(BuildContext context, T item) itemBuilder;
   final Widget? searchField;
   final String? emptyMessage;
+  final bool isInitialLoading;
 
   @override
   Widget build(BuildContext context) {
@@ -39,7 +41,16 @@ class HistoryBrowseContent<T> extends StatelessWidget {
           SliverToBoxAdapter(child: searchField!),
         ],
         SliverToBoxAdapter(child: SizedBox(height: layout.headerToBodyGap)),
-        if (groups.isEmpty)
+        if (isInitialLoading)
+          const SliverToBoxAdapter(
+            child: Padding(
+              padding: EdgeInsets.symmetric(vertical: 48),
+              child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
+            ),
+          )
+        else if (totalCount <= 0)
+          // Prefer totalCount over groups.isEmpty: five-bucket placeholders
+          // always yield five groups even when the library has no history.
           SliverToBoxAdapter(child: HistoryEmptyBody(message: emptyMessage))
         else
           ReadingHistoryGroupedList<T>(

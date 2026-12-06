@@ -1,50 +1,87 @@
 import 'dart:typed_data';
 
-import 'package:hentai_library/features/comic/public.dart';
-
 import 'package:flutter/material.dart';
 import 'package:hentai_library/shared/ui/image/image_decode_cache_size.dart';
 import 'package:hentai_library/features/comic_metadata/public/comic_metadata_entities.dart';
 import 'package:hentai_library/design-system/design_system.dart';
 import 'package:hentai_library/features/library_browse/presentation/author/view_models/author_detail_notifier.dart';
+import 'package:hentai_library/shared/ui/l10n/app_localizations_x.dart';
+import 'package:hentai_library/shared/ui/widgets/feedback/app_snackbar.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
-/// Author image：底层先显示库缩略图，高清图就绪后淡入覆盖；高清不可用时停留在缩略图。
-class AuthorImageView extends ConsumerWidget {
+/// Author image：先显示缩略图，高清就绪后淡入覆盖。
+class AuthorImageView extends ConsumerStatefulWidget {
   const AuthorImageView({
     super.key,
     required this.authorId,
     required this.slot,
-    this.comicId,
-    this.platformImageUrl,
     this.alignment = Alignment.center,
   });
 
+  static const Key thumbnailImageKey = ValueKey<String>('author-image-thumb');
   static const Key hdImageKey = ValueKey<String>('author-image-hd');
-  static const Key slotLoadingKey = ValueKey<String>(
-    'author-image-slot-loading',
-  );
 
   final int authorId;
   final AuthorImageSlot slot;
-
-  /// 过渡用缩略图所属 Comic。
-  final String? comicId;
-
-  /// 平台缓存已确认的图片 URL；非空且高清字节仍在加载时显示 slot loading。
-  final String? platformImageUrl;
   final AlignmentGeometry alignment;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final AsyncValue<Uint8List?> asyncHd = ref.watch(
-      authorImageProvider((authorId: authorId, slot: slot)),
+  ConsumerState<AuthorImageView> createState() => _AuthorImageViewState();
+}
+
+class _AuthorImageViewState extends ConsumerState<AuthorImageView> {
+  bool _reportedThumbError = false;
+  bool _reportedHdError = false;
+
+  void _reportOnce({
+    required bool alreadyReported,
+    required void Function(bool) markReported,
+    required Object error,
+  }) {
+    if (alreadyReported) {
+      return;
+    }
+    markReported(true);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) {
+        return;
+      }
+      showErrorSnackbar(context, error);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final AuthorImageRequest request = (
+      authorId: widget.authorId,
+      slot: widget.slot,
     );
+    final AsyncValue<Uint8List?> asyncThumb = ref.watch(
+      authorImageThumbnailProvider(request),
+    );
+    final AsyncValue<Uint8List?> asyncHd = ref.watch(
+      authorImageProvider(request),
+    );
+    if (asyncThumb.hasError) {
+      _reportOnce(
+        alreadyReported: _reportedThumbError,
+        markReported: (bool v) => _reportedThumbError = v,
+        error: asyncThumb.error!,
+      );
+    } else {
+      _reportedThumbError = false;
+    }
+    if (asyncHd.hasError) {
+      _reportOnce(
+        alreadyReported: _reportedHdError,
+        markReported: (bool v) => _reportedHdError = v,
+        error: asyncHd.error!,
+      );
+    } else {
+      _reportedHdError = false;
+    }
+    final Uint8List? thumb = asyncThumb.value;
     final Uint8List? hd = asyncHd.value;
-    final bool showSlotLoading =
-        platformImageUrl != null &&
-        platformImageUrl!.isNotEmpty &&
-        asyncHd.isLoading;
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {
         final ImageDecodeCacheSize cacheSize = decodeCacheSizeForContext(
@@ -55,21 +92,33 @@ class AuthorImageView extends ConsumerWidget {
         return Stack(
           fit: StackFit.expand,
           children: <Widget>[
-            if (comicId != null)
-              ComicCoverContent(
-                comicId: comicId!,
+            if (thumb != null && thumb.isNotEmpty)
+              Image.memory(
+                thumb,
+                key: AuthorImageView.thumbnailImageKey,
                 fit: BoxFit.cover,
-                alignment: alignment,
-                // 横幅/头像仅为占位底图；与作品区同一 comicId 时不能再挂
-                // comic-cover Hero，否则同页重复 tag 会在路由过渡时断言失败。
-                enableHero: false,
+                alignment: widget.alignment,
+                cacheWidth: cacheSize.cacheWidth,
+                gaplessPlayback: true,
+                filterQuality: widget.slot == AuthorImageSlot.background
+                    ? FilterQuality.medium
+                    : FilterQuality.low,
+                errorBuilder:
+                    (BuildContext context, Object error, StackTrace? stack) {
+                      _reportOnce(
+                        alreadyReported: _reportedThumbError,
+                        markReported: (bool v) => _reportedThumbError = v,
+                        error: context.l10n.authorDetailImageReadFailed,
+                      );
+                      return const SizedBox.shrink();
+                    },
               ),
             if (hd != null && hd.isNotEmpty)
               Image.memory(
                 hd,
-                key: hdImageKey,
+                key: AuthorImageView.hdImageKey,
                 fit: BoxFit.cover,
-                alignment: alignment,
+                alignment: widget.alignment,
                 cacheWidth: cacheSize.cacheWidth,
                 gaplessPlayback: true,
                 filterQuality: FilterQuality.medium,
@@ -93,24 +142,15 @@ class AuthorImageView extends ConsumerWidget {
                         child: child,
                       );
                     },
-                errorBuilder: (
-                  BuildContext context,
-                  Object error,
-                  StackTrace? stack,
-                ) => const SizedBox.shrink(),
-              ),
-            if (showSlotLoading)
-              const Align(
-                alignment: Alignment.bottomRight,
-                child: Padding(
-                  padding: EdgeInsets.all(6),
-                  child: SizedBox(
-                    key: slotLoadingKey,
-                    width: 20,
-                    height: 20,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  ),
-                ),
+                errorBuilder:
+                    (BuildContext context, Object error, StackTrace? stack) {
+                      _reportOnce(
+                        alreadyReported: _reportedHdError,
+                        markReported: (bool v) => _reportedHdError = v,
+                        error: context.l10n.authorDetailImageReadFailed,
+                      );
+                      return const SizedBox.shrink();
+                    },
               ),
           ],
         );

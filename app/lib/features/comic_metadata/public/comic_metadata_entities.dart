@@ -6,4 +6,5 @@ library;
 
 export 'package:hentai_library/features/comic_metadata/domain/author.dart';
 export 'package:hentai_library/features/comic_metadata/domain/author_detail.dart';
+export 'package:hentai_library/features/comic_metadata/domain/author_detail_edit_form.dart';
 export 'package:hentai_library/features/comic_metadata/domain/tag.dart';

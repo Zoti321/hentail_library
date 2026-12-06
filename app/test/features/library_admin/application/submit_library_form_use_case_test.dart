@@ -26,6 +26,23 @@ class _RecordingLibraryRepository implements LibraryRepository {
   }
 
   @override
+  Future<LocalLibrary> createImageSetLocal(
+    String rootPath, {
+    String? name,
+  }) async {
+    calls.add('createImageSetLocal');
+    lastRoot = rootPath;
+    lastName = name;
+    return _lib(
+      kind: 'local',
+      catalogKind: 'image_set',
+      root: rootPath,
+      name: name ?? 'derived',
+      groups: const <ResourceFormatCategory>[],
+    );
+  }
+
+  @override
   Future<LocalLibrary> createRemote({
     required String rootUrl,
     required String username,
@@ -39,6 +56,7 @@ class _RecordingLibraryRepository implements LibraryRepository {
     lastPassword = password;
     return _lib(
       kind: 'remote',
+      catalogKind: 'comic',
       root: rootUrl,
       name: name ?? 'derived',
       username: username,
@@ -69,6 +87,7 @@ class _RecordingLibraryRepository implements LibraryRepository {
     lastPassword = password;
     return _lib(
       kind: 'remote',
+      catalogKind: 'comic',
       root: rootUrl,
       name: lastName ?? 'Remote',
       username: username,
@@ -99,6 +118,7 @@ class _RecordingLibraryRepository implements LibraryRepository {
 
 LocalLibrary _lib({
   required String kind,
+  String catalogKind = 'comic',
   required String root,
   required String name,
   String username = '',
@@ -110,6 +130,7 @@ LocalLibrary _lib({
   return (
     libraryId: 'lib-1',
     kind: kind,
+    catalogKind: catalogKind,
     rootPath: root,
     name: name,
     enabledResourceFormatCategories:
@@ -201,6 +222,7 @@ void main() {
     test('no-op when unchanged', () async {
       final LocalLibrary original = _lib(
         kind: 'local',
+        catalogKind: 'comic',
         root: r'D:\comics',
         name: 'Alpha',
       );
@@ -212,9 +234,119 @@ void main() {
       expect(repo.calls, isEmpty);
     });
 
+    test('image set root change calls updateLocalRoot', () async {
+      final LocalLibrary original = _lib(
+        kind: 'local',
+        catalogKind: 'image_set',
+        root: r'D:\images',
+        name: 'Alpha',
+        groups: const <ResourceFormatCategory>[],
+      );
+      final _RecordingLibraryRepository repo = _RecordingLibraryRepository();
+      final LibraryFormApplyResult result =
+          await LibraryForm.fromLibrary(original)
+              .copyWith(rootPath: r'D:\images2', name: 'Beta')
+              .submit(repo, original: original);
+      expect(result, isA<LibraryFormApplySucceeded>());
+      expect((result as LibraryFormApplySucceeded).rootChanged, isTrue);
+      expect(repo.calls, <String>['updateLocalRoot', 'updateSettings']);
+      expect(repo.lastRoot, r'D:\images2');
+      expect(repo.lastName, 'Beta');
+    });
+
+    test('image set edit keeps Local-only and allows scan settings', () async {
+      final original = _lib(
+        kind: 'local',
+        catalogKind: 'image_set',
+        root: r'D:\images',
+        name: 'Alpha',
+        groups: const <ResourceFormatCategory>[],
+      );
+      final repo = _RecordingLibraryRepository();
+      final events = _Events();
+      final result = await SubmitLibraryFormUseCase(repo, events)(
+        LibraryForm.fromLibrary(original).copyWith(
+          isRemote: true,
+          username: 'user',
+          password: 'secret',
+          name: 'Beta',
+          scanOnStartup: true,
+          scanInterval: ScanInterval.daily,
+          enabledResourceFormatCategories: ResourceFormatCategory.all,
+        ),
+        original: original,
+      );
+
+      expect(result, isA<LibraryFormApplySucceeded>());
+      expect((result as LibraryFormApplySucceeded).rootChanged, isFalse);
+      expect(repo.calls, ['updateSettings']);
+      expect(repo.lastName, 'Beta');
+      expect(repo.lastGroups, isEmpty);
+      expect(repo.lastScanOnStartup, isTrue);
+      expect(repo.lastScanInterval, ScanInterval.daily);
+      expect(events.events, [isA<LibraryCatalogChanged>()]);
+    });
+
+    test(
+      'comic edit retains root migration despite an image set draft',
+      () async {
+        final original = _lib(kind: 'local', root: '/old', name: 'Alpha');
+        final repo = _RecordingLibraryRepository();
+        final result = await LibraryForm.fromLibrary(original)
+            .copyWith(isImageSet: true, rootPath: '/new')
+            .submit(repo, original: original);
+
+        expect(result, isA<LibraryFormApplySucceeded>());
+        expect((result as LibraryFormApplySucceeded).rootChanged, isTrue);
+        expect(repo.calls, ['updateLocalRoot']);
+        expect(repo.lastRoot, '/new');
+      },
+    );
+
+    test(
+      'remote edit keeps its connection command despite a local draft',
+      () async {
+        final original = _lib(
+          kind: 'remote',
+          root: 'https://example.com/old',
+          name: 'Alpha',
+        );
+        final repo = _RecordingLibraryRepository();
+        await LibraryForm.fromLibrary(original)
+            .copyWith(isRemote: false, rootPath: 'https://example.com/new')
+            .submit(repo, original: original);
+
+        expect(repo.calls, ['updateRemote']);
+        expect(repo.lastRoot, 'https://example.com/new');
+        expect(repo.lastPassword, isNull);
+      },
+    );
+
+    test(
+      'image set create writes scan settings when they differ from defaults',
+      () async {
+        final _RecordingLibraryRepository repo = _RecordingLibraryRepository();
+        final LibraryFormApplyResult result =
+            await LibraryForm.createImageSetLocal()
+                .copyWith(
+                  name: 'Gallery',
+                  rootPath: r'D:\images',
+                  scanOnStartup: true,
+                  scanInterval: ScanInterval.daily,
+                )
+                .submit(repo);
+        expect(result, isA<LibraryFormApplySucceeded>());
+        expect(repo.calls, <String>['createImageSetLocal', 'updateSettings']);
+        expect(repo.lastScanOnStartup, isTrue);
+        expect(repo.lastScanInterval, ScanInterval.daily);
+        expect(repo.lastGroups, isEmpty);
+      },
+    );
+
     test('local root change calls updateLocalRoot', () async {
       final LocalLibrary original = _lib(
         kind: 'local',
+        catalogKind: 'comic',
         root: r'D:\comics',
         name: 'Alpha',
       );
@@ -231,6 +363,7 @@ void main() {
     test('remote password empty does not pass password override', () async {
       final LocalLibrary original = _lib(
         kind: 'remote',
+        catalogKind: 'comic',
         root: 'https://a.example/dav',
         name: 'Nas',
         username: 'u',

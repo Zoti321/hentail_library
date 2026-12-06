@@ -1,16 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:hentai_library/l10n/app_localizations.dart';
 import 'package:hentai_library/shared/ui/l10n/app_localizations_x.dart';
-import 'package:hentai_library/features/comic/presentation/draft/bulk_metadata_edit_session.dart';
+import 'package:hentai_library/features/comic/domain/bulk_metadata_edit_session.dart';
 import 'package:hentai_library/features/comic/presentation/view_models/bulk_metadata_edit_session_notifier.dart';
-import 'package:hentai_library/features/comic/domain/value_objects/comic_language.dart';
 import 'package:hentai_library/design-system/design_system.dart';
 import 'package:hentai_library/features/comic/presentation/widgets/comic_language_quick_pick.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:hentai_library/features/library_admin/public.dart';
-import 'package:hentai_library/features/comic/presentation/l10n/comic_l10n.dart';
 
 /// 批量编辑表单（MD3E）：expanded+ 为 list-detail（常规 / 作者&标签 + 详情区滚动），
 /// 较窄宽度为顶部分段 + 纵向滚动。
@@ -199,10 +197,12 @@ class _BulkTabBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
-    return SegmentedCapsuleBar(
-      segments: <SegmentedCapsuleSegment>[
-        SegmentedCapsuleSegment(label: l10n.dialogEditMetadataTabGeneral),
-        SegmentedCapsuleSegment(label: l10n.dialogEditMetadataTabAuthorsTags),
+    return ExpressiveSegmentedBar(
+      segments: <ExpressiveSegmentedSegment>[
+        ExpressiveSegmentedSegment(label: l10n.dialogEditMetadataTabGeneral),
+        ExpressiveSegmentedSegment(
+          label: l10n.dialogEditMetadataTabAuthorsTags,
+        ),
       ],
       selectedIndex: selectedTab.index,
       onSelected: onSelected,
@@ -241,12 +241,12 @@ class _BulkListDetailLayout extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
-                ListDetailNavItem(
+                ExpressiveNavDestination(
                   label: l10n.dialogEditMetadataTabGeneral,
                   selected: tab == _BulkEditTab.general,
                   onTap: () => onTabSelected(_BulkEditTab.general),
                 ),
-                ListDetailNavItem(
+                ExpressiveNavDestination(
                   label: l10n.dialogEditMetadataTabAuthorsTags,
                   selected: tab == _BulkEditTab.authorsAndTags,
                   onTap: () => onTabSelected(_BulkEditTab.authorsAndTags),
@@ -456,17 +456,9 @@ class _BulkLanguageBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final M3ESpacing spacing = M3ETheme.of(context).spacing;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        ComicLanguageQuickPick(
-          selected: notifier.session.multiFields[_kind]!.values,
-          onCanonicalToggled: _handleCanonicalToggled,
-        ),
-        SizedBox(height: spacing.sm),
-        _BulkTagInput(kind: _kind, notifier: notifier),
-      ],
+    return ComicLanguageQuickPick(
+      selected: notifier.session.multiFields[_kind]!.values,
+      onCanonicalToggled: _handleCanonicalToggled,
     );
   }
 
@@ -532,10 +524,10 @@ class _BulkOpBar extends StatelessWidget {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          SegmentedCapsuleBar(
+          ExpressiveSegmentedBar(
             segments: ComicMetadataBulkScalarOp.values
                 .map(
-                  (ComicMetadataBulkScalarOp op) => SegmentedCapsuleSegment(
+                  (ComicMetadataBulkScalarOp op) => ExpressiveSegmentedSegment(
                     label: _bulkScalarOpLabel(l10n, op),
                   ),
                 )
@@ -552,11 +544,13 @@ class _BulkOpBar extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        SegmentedCapsuleBar(
+        ExpressiveSegmentedBar(
           segments: ComicMetadataBulkMultiValueOp.values
               .map(
                 (ComicMetadataBulkMultiValueOp op) =>
-                    SegmentedCapsuleSegment(label: _bulkMultiOpLabel(l10n, op)),
+                    ExpressiveSegmentedSegment(
+                      label: _bulkMultiOpLabel(l10n, op),
+                    ),
               )
               .toList(growable: false),
           selectedIndex: state.op.index,
@@ -611,9 +605,7 @@ class _BulkTagInput extends StatelessWidget {
       if (field.values.contains(name)) {
         return;
       }
-      field.values = kind == BulkMetadataEditFieldKind.languages
-          ? <String>[name]
-          : <String>[...field.values, name];
+      field.values = <String>[...field.values, name];
       session.markDirty(kind);
     });
   }
@@ -669,9 +661,7 @@ String _tagInputLabel(AppLocalizations l10n, BulkMetadataEditFieldKind kind) {
     BulkMetadataEditFieldKind.authors => l10n.metadataAddAuthor,
     BulkMetadataEditFieldKind.parodies => l10n.metadataAddParody,
     BulkMetadataEditFieldKind.characters => l10n.metadataAddCharacter,
-    BulkMetadataEditFieldKind.languages => l10n.comicLanguageLabel(
-      ComicLanguageNames.other,
-    ),
+    BulkMetadataEditFieldKind.languages ||
     BulkMetadataEditFieldKind.description ||
     BulkMetadataEditFieldKind.publishedAt ||
     BulkMetadataEditFieldKind.contentRating => l10n.metadataAdd,

@@ -1,15 +1,12 @@
 import 'package:hentai_library/composition/modules/library_browse/library_browse_preferences_overrides.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hentai_library/features/comic/domain/value_objects/library_comic_grouping.dart';
+import 'package:hentai_library/features/comic/public/contracts.dart';
 import 'package:hentai_library/composition/composition_overrides.dart';
 import 'package:hentai_library/composition/feature_state_overrides.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hentai_library/features/comic/domain/value_objects/library_comic_filter.dart';
-import 'package:hentai_library/features/comic/domain/value_objects/library_comic_sort_option.dart';
 import 'package:hentai_library/features/series/domain/library_series_grouping.dart';
 import 'package:hentai_library/features/series/domain/library_series_filter.dart';
 import 'package:hentai_library/features/series/domain/library_series_sort_option.dart';
-import 'package:hentai_library/features/comic/public/comic.dart';
 import 'package:hentai_library/features/series/domain/series.dart';
 import 'package:hentai_library/shared/domain/models/enums.dart';
 import 'package:hentai_library/shared/domain/models/value_objects/page_request.dart';
@@ -39,6 +36,11 @@ class _FakeLibraryRevision extends LibraryRevisionNotifier {
 }
 
 class _FakeComicRepo implements ComicCatalogRepository {
+  int browseFetchCount = 0;
+  int countAllCallCount = 0;
+  int tableTotalCount = 250;
+  final List<String?> capturedBrowseQueries = <String?>[];
+
   @override
   Future<PagedResult<Comic>> fetchComicsPage({
     required PageRequest request,
@@ -55,22 +57,36 @@ class _FakeComicRepo implements ComicCatalogRepository {
   }
 
   @override
-  Future<PagedResult<ComicBrowseViewObject>> fetchComicsBrowsePage({
+  Future<
+    ({
+      PagedResult<ComicBrowseViewObject> page,
+      List<BrowseSearchSuggestion> suggestions,
+    })
+  >
+  fetchComicsBrowsePage({
     required PageRequest request,
     required LibraryComicFilter filter,
     required LibraryComicGrouping grouping,
     required LibraryComicSortOption sortOption,
   }) async {
-    return PagedResult<ComicBrowseViewObject>(
-      items: const <ComicBrowseViewObject>[],
-      page: request.page,
-      pageSize: request.pageSize,
-      totalCount: 0,
+    browseFetchCount++;
+    capturedBrowseQueries.add(filter.query);
+    return (
+      page: PagedResult<ComicBrowseViewObject>(
+        items: const <ComicBrowseViewObject>[],
+        page: request.page,
+        pageSize: request.pageSize,
+        totalCount: 0,
+      ),
+      suggestions: const <BrowseSearchSuggestion>[],
     );
   }
 
   @override
-  Future<int> countAll() async => 0;
+  Future<int> countAll() async {
+    countAllCallCount++;
+    return tableTotalCount;
+  }
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -93,17 +109,27 @@ class _FakeSeriesRepo implements SeriesRepository {
   }
 
   @override
-  Future<PagedResult<SeriesBrowseViewObject>> fetchBrowsePage({
+  Future<
+    ({
+      PagedResult<SeriesBrowseViewObject> page,
+      List<({String kind, String label, String? replacementQuery})> suggestions,
+    })
+  >
+  fetchBrowsePage({
     required PageRequest request,
     required LibrarySeriesFilter filter,
     required LibrarySeriesGrouping grouping,
     required LibrarySeriesSortOption sortOption,
   }) async {
-    return PagedResult<SeriesBrowseViewObject>(
-      items: const <SeriesBrowseViewObject>[],
-      page: request.page,
-      pageSize: request.pageSize,
-      totalCount: 0,
+    return (
+      page: PagedResult<SeriesBrowseViewObject>(
+        items: const <SeriesBrowseViewObject>[],
+        page: request.page,
+        pageSize: request.pageSize,
+        totalCount: 0,
+      ),
+      suggestions:
+          const <({String kind, String label, String? replacementQuery})>[],
     );
   }
 
@@ -121,7 +147,10 @@ void main() {
     SharedPreferences.setMockInitialValues(<String, Object>{});
   });
 
+  late _FakeComicRepo comicRepo;
+
   ProviderContainer createContainer() {
+    comicRepo = _FakeComicRepo();
     return ProviderContainer(
       overrides: <Override>[
         ...libraryBrowsePreferencesOverrides(),
@@ -130,9 +159,7 @@ void main() {
         ...idleRevisionThrottleOverrides(),
         libraryRevisionProvider.overrideWith(_FakeLibraryRevision.new),
         authorRepoProvider.overrideWithValue(const EmptyAuthorRepository()),
-        comicCatalogRepositoryProvider.overrideWith(
-          (Ref ref) => _FakeComicRepo(),
-        ),
+        comicCatalogRepositoryProvider.overrideWith((Ref ref) => comicRepo),
         seriesRepoProvider.overrideWith((Ref ref) => _FakeSeriesRepo()),
       ],
     );
@@ -205,6 +232,59 @@ void main() {
             .read(libraryComicsCatalogControllerProvider.notifier)
             .pageIndex,
         1,
+      );
+    },
+  );
+
+  test(
+    'commitKeyword refetches comics browse with non-null filter.query',
+    () async {
+      final ProviderContainer container = createContainer();
+      addTearDown(container.dispose);
+
+      await container.read(libraryComicFiltersProvider.future);
+      await container.read(libraryComicsCatalogControllerProvider.future);
+      expect(comicRepo.browseFetchCount, 1);
+      expect(comicRepo.capturedBrowseQueries.single, isNull);
+
+      container.read(libraryQueryIntentProvider.notifier).commitKeyword('偶像大师');
+      await container.read(libraryComicsCatalogControllerProvider.future);
+
+      expect(comicRepo.browseFetchCount, greaterThan(1));
+      expect(comicRepo.capturedBrowseQueries, contains('偶像大师'));
+      expect(container.read(libraryComicFilterQueryProvider).query, '偶像大师');
+    },
+  );
+
+  test(
+    'commitKeyword skips countAll when table emptiness already known',
+    () async {
+      final ProviderContainer container = createContainer();
+      addTearDown(container.dispose);
+
+      await container.read(libraryComicFiltersProvider.future);
+      await container.read(libraryComicsCatalogControllerProvider.future);
+      expect(comicRepo.countAllCallCount, 1);
+      expect(
+        container
+            .read(libraryComicsCatalogControllerProvider)
+            .value!
+            .isComicTableEmpty,
+        isFalse,
+      );
+
+      container
+          .read(libraryQueryIntentProvider.notifier)
+          .commitKeyword('zzznomatch');
+      await container.read(libraryComicsCatalogControllerProvider.future);
+
+      expect(comicRepo.countAllCallCount, 1);
+      expect(
+        container
+            .read(libraryComicsCatalogControllerProvider)
+            .value!
+            .isComicTableEmpty,
+        isFalse,
       );
     },
   );

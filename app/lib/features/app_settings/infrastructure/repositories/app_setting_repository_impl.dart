@@ -1,12 +1,12 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:hentai_library/infrastructure/preferences/app_setting_json_storage.dart';
 import 'package:hentai_library/shared/application/logging/app_log.dart';
 import 'package:hentai_library/features/app_settings/infrastructure/repositories/app_setting_storage.dart';
 import 'package:hentai_library/features/app_settings/domain/app_setting_migration.dart';
 import 'package:hentai_library/features/app_settings/domain/app_setting.dart';
 import 'package:hentai_library/features/app_settings/domain/app_setting_repository.dart';
-import 'package:hentai_library/features/app_settings/domain/legacy_browse_preferences.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -72,11 +72,6 @@ class AppSettingRepositoryImpl implements AppSettingRepository {
             jsonDecode(raw) as Map<String, dynamic>;
         setting = AppSetting.fromJson(json);
       }
-      setting = await _migratePreferLibraryRootSeriesFromBrowsePrefs(
-        prefs,
-        setting,
-      );
-      setting = await _migrateSmartFacetMatchFromLegacyKey(prefs, setting);
       return setting;
     } catch (e, st) {
       logError(AppLog.dataRepo('app_setting'), '加载设置失败，已回退默认值', e, st);
@@ -88,10 +83,11 @@ class AppSettingRepositoryImpl implements AppSettingRepository {
   Future<void> save(AppSetting setting) async {
     try {
       final SharedPreferences prefs = await _prefs();
-      await prefs.setString(
-        AppSettingStorageKeys.aggregateJson,
-        jsonEncode(setting.toJson()),
-      );
+      await AppSettingJsonStorage.update(prefs, (aggregate) {
+        // Owner migrations may not have consumed their legacy fields yet.
+        aggregate.addAll(setting.toJson());
+        return Future<void>.value();
+      });
     } catch (e, st) {
       logError(AppLog.dataRepo('app_setting'), '保存设置失败', e, st);
       rethrow;
@@ -172,10 +168,10 @@ class AppSettingRepositoryImpl implements AppSettingRepository {
     );
 
     final AppSetting setting = AppSetting.fromJson(raw);
-    await prefs.setString(
-      AppSettingStorageKeys.aggregateJson,
-      jsonEncode(setting.toJson()),
-    );
+    await AppSettingJsonStorage.update(prefs, (aggregate) {
+      aggregate.addAll(<String, dynamic>{...raw, ...setting.toJson()});
+      return Future<void>.value();
+    });
     await legacyFile.delete();
   }
 
@@ -189,41 +185,4 @@ class AppSettingRepositoryImpl implements AppSettingRepository {
   }
 
   static AppSetting defaultSettings() => AppSetting();
-
-  Future<AppSetting> _migratePreferLibraryRootSeriesFromBrowsePrefs(
-    SharedPreferences prefs,
-    AppSetting setting,
-  ) async {
-    if (!prefs.containsKey(LegacyLibraryPreferLibraryRootSeries.storageKey)) {
-      return setting;
-    }
-    final bool legacy = LegacyLibraryPreferLibraryRootSeries.fromStorage(
-      prefs.getBool(LegacyLibraryPreferLibraryRootSeries.storageKey),
-    );
-    final AppSetting migrated = setting.copyWith(
-      preferLibraryRootSeries: legacy,
-    );
-    await save(migrated);
-    await prefs.remove(LegacyLibraryPreferLibraryRootSeries.storageKey);
-    return migrated;
-  }
-
-  /// 智能匹配旧键只在**存在**时迁入并删除；旧键缺失时不写盘（避免把默认值落地）。
-  Future<AppSetting> _migrateSmartFacetMatchFromLegacyKey(
-    SharedPreferences prefs,
-    AppSetting setting,
-  ) async {
-    if (!prefs.containsKey(LegacySmartFacetMatchPreference.storageKey)) {
-      return setting;
-    }
-    final bool legacy = LegacySmartFacetMatchPreference.fromStorage(
-      prefs.getBool(LegacySmartFacetMatchPreference.storageKey),
-    );
-    final AppSetting migrated = setting.copyWith(
-      smartFacetMatchEnabled: legacy,
-    );
-    await save(migrated);
-    await prefs.remove(LegacySmartFacetMatchPreference.storageKey);
-    return migrated;
-  }
 }

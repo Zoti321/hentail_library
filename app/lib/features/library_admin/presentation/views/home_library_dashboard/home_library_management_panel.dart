@@ -9,12 +9,13 @@ import 'package:hentai_library/features/library_admin/presentation/views/home_li
 import 'package:hentai_library/features/library_admin/presentation/views/home_library_dashboard/home_library_dashboard_rows.dart';
 import 'package:hentai_library/features/library_admin/presentation/views/home_library_dashboard/patterns/home_library_management_section.dart';
 import 'package:hentai_library/features/library_admin/domain/libraries_state.dart';
-import 'package:hentai_library/features/library_admin/domain/library_scan_activity_state.dart';
+import 'package:hentai_library/features/library_admin/domain/library_sync_state.dart';
 import 'package:hentai_library/features/library_admin/domain/library_sidebar_layout.dart';
 import 'package:hentai_library/features/library_admin/domain/metadata_refresh_types.dart';
 import 'package:hentai_library/features/library_admin/domain/sync_library_types.dart';
 import 'package:hentai_library/features/library_admin/domain/local_library.dart';
 import 'package:hentai_library/features/home/public/home_library_stat.dart';
+import 'package:hentai_library/shared/application/product_ui_flags.dart';
 import 'package:hentai_library/shared/ui/patterns/home/home_library_dashboard_models.dart';
 import 'package:hentai_library/shared/ui/widgets/feedback/app_snackbar.dart';
 import 'package:hentai_library/features/library_admin/presentation/feedback/metadata_refresh_toasts.dart';
@@ -39,11 +40,7 @@ class HomeLibraryManagementPanel extends HookConsumerWidget {
         ?.value;
     final List<LocalLibrary> libraries =
         libraryState?.libraries ?? const <LocalLibrary>[];
-    final bool scanRunning = ref.watch(
-      libraryScanActivityStateProvider.select(
-        (LibraryScanActivityState activity) => activity.running,
-      ),
-    );
+    final LibrarySyncState sync = ref.watch(librarySyncStateProvider);
     final String? refreshingLibraryId = ref.watch(
       libraryMetadataRefreshTargetLibraryIdStateProvider,
     );
@@ -61,8 +58,10 @@ class HomeLibraryManagementPanel extends HookConsumerWidget {
       libraries: ordered,
       stats: stats,
       now: now,
-      scanInProgress: scanRunning,
+      scanRunning: sync.running,
+      scanTargetLibraryId: sync.targetLibraryId,
       metadataRefreshLibraryId: refreshingLibraryId,
+      includeImageSet: kImageSetLibraryUiEnabled,
     );
 
     final Map<String, LocalLibrary> libraryById = <String, LocalLibrary>{
@@ -70,9 +69,14 @@ class HomeLibraryManagementPanel extends HookConsumerWidget {
     };
 
     void handleReorder(int oldIndex, int newIndex) {
-      final List<LocalLibrary> next = _pinnedFirst(
-        applyHomeLibraryListReorder(ordered, oldIndex, newIndex),
-      );
+      final List<LocalLibrary> reordered = kImageSetLibraryUiEnabled
+          ? applyHomeLibraryListReorder(ordered, oldIndex, newIndex)
+          : applyHomeLibraryListReorderKeepingImageSets(
+              ordered,
+              oldIndex,
+              newIndex,
+            );
+      final List<LocalLibrary> next = _pinnedFirst(reordered);
       if (_sameLibraryIds(ordered, next)) {
         return;
       }
@@ -98,6 +102,9 @@ class HomeLibraryManagementPanel extends HookConsumerWidget {
           unawaited(management.openLibrary(context, libraryId)),
       onLibraryAction: handleAction,
       onAddLocalLibrary: () => unawaited(management.addLocalLibrary(context)),
+      onAddImageSetLibrary: kImageSetLibraryUiEnabled
+          ? () => unawaited(management.addImageSetLibrary(context))
+          : null,
       onAddRemoteLibrary: () => unawaited(management.addRemoteLibrary(context)),
       onLibrariesReorder: handleReorder,
     );

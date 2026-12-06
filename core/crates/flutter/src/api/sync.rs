@@ -1,10 +1,15 @@
 use hentai_core::{
-    self, cancel_sync as core_cancel_sync, create_sync_handle as core_create_sync_handle,
+    self, cancel_sync as core_cancel_sync, confirm_path_migration as core_confirm_path_migration,
+    create_sync_handle as core_create_sync_handle,
+    preview_library_sync_plan as core_preview_library_sync_plan,
+    reject_path_migration as core_reject_path_migration,
     set_remote_library_credentials as core_set_remote_credentials,
-    sync_library as core_sync_library, RemoteLibraryCredential as CoreRemoteCredential,
-    SyncHandle as CoreHandle, SyncLibraryPhaseDto as CorePhase,
-    SyncLibraryProgressDto as CoreProgress, SyncLibraryRouteDto as CoreRoute,
-    SyncScanMode as CoreScanMode,
+    sync_library as core_sync_library, LibrarySyncCandidatePlanDto as CoreCandidatePlan,
+    RemoteLibraryCredential as CoreRemoteCredential, SyncHandle as CoreHandle,
+    SyncLibraryPhaseDto as CorePhase, SyncLibraryProgressDto as CoreProgress,
+    SyncLibraryRouteDto as CoreRoute, SyncPlanAmbiguousDto as CoreAmbiguousDto,
+    SyncPlanAmbiguousPairDto as CoreAmbiguousPairDto, SyncPlanComicRefDto as CoreComicRefDto,
+    SyncPlanMigrationDto as CoreMigrationDto, SyncScanMode as CoreScanMode,
 };
 
 use super::init::HentaiErrorDto;
@@ -76,6 +81,48 @@ pub struct RemoteLibraryCredentialDto {
     pub password: String,
 }
 
+#[derive(Debug, Clone)]
+pub struct SyncPlanComicRefDto {
+    pub comic_id: String,
+    pub path: String,
+}
+
+#[derive(Debug, Clone)]
+pub struct SyncPlanMigrationDto {
+    pub from_comic_id: String,
+    pub to_comic_id: String,
+    pub from_path: String,
+    pub to_path: String,
+    pub resource_type: String,
+    pub digest: String,
+}
+
+#[derive(Debug, Clone)]
+pub struct SyncPlanAmbiguousPairDto {
+    pub from_comic_id: String,
+    pub to_comic_id: String,
+    pub from_path: String,
+    pub to_path: String,
+    pub status: String,
+}
+
+#[derive(Debug, Clone)]
+pub struct SyncPlanAmbiguousDto {
+    pub resource_type: String,
+    pub digest: String,
+    pub pairs: Vec<SyncPlanAmbiguousPairDto>,
+}
+
+#[derive(Debug, Clone)]
+pub struct LibrarySyncCandidatePlanDto {
+    pub library_id: String,
+    pub adds: Vec<SyncPlanComicRefDto>,
+    pub removes: Vec<SyncPlanComicRefDto>,
+    pub eligible_migrations: Vec<SyncPlanMigrationDto>,
+    pub ambiguous_migrations: Vec<SyncPlanAmbiguousDto>,
+    pub confirmed_migrations: Vec<SyncPlanMigrationDto>,
+}
+
 pub struct SyncHandleDto {
     pub(crate) inner: CoreHandle,
 }
@@ -135,6 +182,97 @@ pub async fn sync_library_frb(
     {
         let dto = HentaiErrorDto::from(error);
         let _ = sink.add(failed_progress(dto.message));
+    }
+}
+
+#[flutter_rust_bridge::frb]
+pub async fn preview_library_sync_plan_frb(
+    library_id: String,
+) -> Result<LibrarySyncCandidatePlanDto, HentaiErrorDto> {
+    core_preview_library_sync_plan(&library_id)
+        .await
+        .map(map_candidate_plan)
+        .map_err(HentaiErrorDto::from)
+}
+
+#[flutter_rust_bridge::frb]
+pub async fn confirm_path_migration_frb(
+    library_id: String,
+    from_comic_id: String,
+    to_comic_id: String,
+) -> Result<(), HentaiErrorDto> {
+    core_confirm_path_migration(&library_id, &from_comic_id, &to_comic_id)
+        .await
+        .map_err(HentaiErrorDto::from)
+}
+
+#[flutter_rust_bridge::frb]
+pub async fn reject_path_migration_frb(
+    library_id: String,
+    from_comic_id: String,
+    to_comic_id: String,
+) -> Result<(), HentaiErrorDto> {
+    core_reject_path_migration(&library_id, &from_comic_id, &to_comic_id)
+        .await
+        .map_err(HentaiErrorDto::from)
+}
+
+fn map_candidate_plan(plan: CoreCandidatePlan) -> LibrarySyncCandidatePlanDto {
+    LibrarySyncCandidatePlanDto {
+        library_id: plan.library_id,
+        adds: plan.adds.into_iter().map(map_comic_ref).collect(),
+        removes: plan.removes.into_iter().map(map_comic_ref).collect(),
+        eligible_migrations: plan
+            .eligible_migrations
+            .into_iter()
+            .map(map_migration)
+            .collect(),
+        ambiguous_migrations: plan
+            .ambiguous_migrations
+            .into_iter()
+            .map(map_ambiguous)
+            .collect(),
+        confirmed_migrations: plan
+            .confirmed_migrations
+            .into_iter()
+            .map(map_migration)
+            .collect(),
+    }
+}
+
+fn map_comic_ref(r: CoreComicRefDto) -> SyncPlanComicRefDto {
+    SyncPlanComicRefDto {
+        comic_id: r.comic_id,
+        path: r.path,
+    }
+}
+
+fn map_migration(m: CoreMigrationDto) -> SyncPlanMigrationDto {
+    SyncPlanMigrationDto {
+        from_comic_id: m.from_comic_id,
+        to_comic_id: m.to_comic_id,
+        from_path: m.from_path,
+        to_path: m.to_path,
+        resource_type: m.resource_type,
+        digest: m.digest,
+    }
+}
+
+fn map_ambiguous(group: CoreAmbiguousDto) -> SyncPlanAmbiguousDto {
+    SyncPlanAmbiguousDto {
+        resource_type: group.resource_type,
+        digest: group.digest,
+        pairs: group.pairs.into_iter().map(map_ambiguous_pair).collect(),
+    }
+}
+
+fn map_ambiguous_pair(p: CoreAmbiguousPairDto) -> SyncPlanAmbiguousPairDto {
+    SyncPlanAmbiguousPairDto {
+        from_comic_id: p.from_comic_id,
+        to_comic_id: p.to_comic_id,
+        from_path: p.from_path,
+        to_path: p.to_path,
+        status: p.status,
     }
 }
 

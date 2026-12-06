@@ -3,8 +3,9 @@ use std::collections::HashMap;
 use crate::db::connection;
 use crate::db::map_db_err;
 use crate::error::HentaiError;
+use crate::image_set::sync_image_set_library;
 use crate::library::{
-    find_library_by_id, list_libraries, record_library_sync_failure,
+    find_library_by_id, is_image_set_catalog, list_libraries, record_library_sync_failure,
     record_library_sync_success_in, LibraryDto,
 };
 use crate::probe::{prepare_snapshot, replace_snapshot_in};
@@ -12,12 +13,16 @@ use crate::reader::clear_reader_sessions;
 use crate::resource::{local_access, normalize_roots, WebDavResourceAccess};
 use sea_orm::TransactionTrait;
 
+use super::candidate_plan::sync_ambiguous_candidates_for_plan;
 use super::dto::{
     LibrarySyncCountsDto, SyncLibraryPhaseDto, SyncLibraryProgressDto, SyncLibraryRouteDto,
     SyncScanMode,
 };
 use super::handle::SyncHandle;
-use super::plan::{build_scan_replace_plan, load_existing_comics_map, load_thumbnail_stats};
+use super::plan::{
+    build_scan_replace_plan_with_analysis, load_existing_comics_map, load_thumbnail_stats,
+    ComicScanReplacePlan,
+};
 use super::remote::{scan_remote_lightweight, RemoteScanOutcome};
 use super::scanner::{scan_roots_excluding, ScanContext, ScanItem};
 use super::writer::apply_scan_replace_plan_in;
@@ -39,6 +44,11 @@ fn log_sync_phase(phase: SyncLibraryPhaseDto, route: SyncLibraryRouteDto) {
 }
 
 #[tracing::instrument(skip(emit, handle, credentials), err)]
+/// Synchronizes the library.
+///
+/// # Errors
+///
+/// Returns an error if validation, remote access, or local persistence fails.
 pub async fn sync_library(
     handle: SyncHandle,
     scan_mode: SyncScanMode,
@@ -88,7 +98,8 @@ async fn sync_library_locked(
         };
 
     if targets.is_empty() {
-        return sync_noop(&mut emit).await;
+        sync_noop(&mut emit);
+        return Ok(());
     }
 
     let mut last_progress: Option<SyncLibraryProgressDto> = None;
@@ -152,7 +163,7 @@ async fn sync_library_locked(
             Some(message),
         ));
     } else {
-        sync_noop(&mut emit).await?;
+        sync_noop(&mut emit);
     }
     Ok(())
 }
@@ -163,7 +174,7 @@ enum SyncOneOutcome {
     None,
 }
 
-async fn sync_noop(emit: &mut impl FnMut(SyncLibraryProgressDto)) -> Result<(), HentaiError> {
+fn sync_noop(emit: &mut impl FnMut(SyncLibraryProgressDto)) {
     log_sync_phase(SyncLibraryPhaseDto::Done, SyncLibraryRouteDto::NoRootsNoop);
     emit(progress(
         SyncLibraryPhaseDto::Done,
@@ -180,7 +191,6 @@ async fn sync_noop(emit: &mut impl FnMut(SyncLibraryProgressDto)) -> Result<(), 
         None,
         None,
     ));
-    Ok(())
 }
 
 #[tracing::instrument(
@@ -198,6 +208,11 @@ async fn sync_one_library(
 ) -> Result<SyncOneOutcome, HentaiError> {
     if library.kind == "remote" {
         return sync_remote_library(db, handle, library, password, emit).await;
+    }
+    if is_image_set_catalog(&library.catalog_kind) {
+        return Ok(map_finish_outcome(
+            sync_image_set_library(db, handle, library, emit).await?,
+        ));
     }
 
     let roots = normalize_roots(std::slice::from_ref(&library.root_path));
@@ -232,7 +247,7 @@ async fn sync_one_library(
         &library.enabled_resource_format_categories,
     )?;
     for item in &mut scan_items {
-        item.comic.library_id = library.library_id.clone();
+        item.comic.library_id.clone_from(&library.library_id);
     }
     if !super::fingerprint::prepare_content_fingerprints(
         db,
@@ -317,7 +332,7 @@ async fn sync_remote_library(
         RemoteScanOutcome::Scanned(items) => items,
     };
     for item in &mut scan_items {
-        item.comic.library_id = library.library_id.clone();
+        item.comic.library_id.clone_from(&library.library_id);
     }
     if !super::fingerprint::prepare_content_fingerprints(
         db,
@@ -455,27 +470,7 @@ where
     if return_if_cancelled(handle, "scanning") {
         return Ok(None);
     }
-    let mut counts = LibrarySyncCountsDto::default();
-    let mut accepted_total = 0i32;
-    for item in &scan_items {
-        counts.bump(&item.resource_type);
-        accepted_total += 1;
-        emit(progress(
-            SyncLibraryPhaseDto::Scanning,
-            SyncLibraryRouteDto::WithRoots,
-            Some(item.path.clone()),
-            accepted_total,
-            counts.clone(),
-            None,
-            None,
-            None,
-            None,
-            None,
-            None,
-            None,
-            None,
-        ));
-    }
+    let (counts, accepted_total) = emit_scan_progress(&scan_items, emit);
     if return_if_cancelled(handle, "scanning_progress") {
         return Ok(None);
     }
@@ -501,7 +496,8 @@ where
     ));
 
     let snapshot_items = scan_items.clone();
-    let plan = build_scan_replace_plan(db, scan_items, library_id).await?;
+    let (plan, analysis) =
+        build_scan_replace_plan_with_analysis(db, scan_items, library_id).await?;
     if return_if_cancelled(handle, "writing_db") {
         return Ok(None);
     }
@@ -509,45 +505,13 @@ where
     if return_if_cancelled(handle, "snapshot_prepared") {
         return Ok(None);
     }
-    let txn = db.begin().await.map_err(map_db_err)?;
-    let writes: Result<(), HentaiError> = async {
-        apply_scan_replace_plan_in(&txn, &plan, library_id).await?;
-        replace_snapshot_in(&txn, library_id, rows).await?;
-        record_library_sync_success_in(&txn, library_id).await?;
-        Ok(())
-    }
-    .await;
-    if let Err(error) = writes {
-        txn.rollback().await.map_err(map_db_err)?;
-        return Err(error);
-    }
-    if return_if_cancelled(handle, "before_commit") {
-        txn.rollback().await.map_err(map_db_err)?;
+    if !commit_scan_replace(db, handle, library_id, &plan, &analysis, rows).await? {
         return Ok(None);
     }
-    txn.commit().await.map_err(map_db_err)?;
     clear_reader_sessions();
     crate::revision::notify_committed();
-    let mut maintenance_warning = None;
-
-    let thumb_total = if enqueue_thumbs {
-        let thumbnail_targets = plan.thumbnail_generation_targets.clone();
-        let thumb_total = thumbnail_targets.len() as i32;
-        if !thumbnail_targets.is_empty() {
-            let comic_ids: Vec<String> = thumbnail_targets
-                .iter()
-                .map(|c| c.comic_id.clone())
-                .collect();
-            if let Err(error) = enqueue(comic_ids).await {
-                maintenance_warning = Some(format!(
-                    "Sync committed; thumbnail maintenance failed: {error}"
-                ));
-            }
-        }
-        thumb_total
-    } else {
-        0
-    };
+    let (thumb_total, maintenance_warning) =
+        enqueue_thumbnail_maintenance(enqueue_thumbs, &plan, enqueue).await;
 
     tracing::info!(
         accepted_total,
@@ -564,7 +528,7 @@ where
         None,
         accepted_total,
         counts,
-        Some(plan.removed_ids.len() as i32),
+        Some(crate::util::usize_to_i32(plan.removed_ids.len())),
         Some(plan.added_count),
         Some(plan.kept_count),
         if plan.migrated_count > 0 {
@@ -585,6 +549,96 @@ where
         }),
         maintenance_warning,
     )))
+}
+
+fn emit_scan_progress(
+    scan_items: &[ScanItem],
+    emit: &mut impl FnMut(SyncLibraryProgressDto),
+) -> (LibrarySyncCountsDto, i32) {
+    let mut counts = LibrarySyncCountsDto::default();
+    let mut accepted_total = 0i32;
+    for item in scan_items {
+        counts.bump(&item.resource_type);
+        accepted_total += 1;
+        emit(progress(
+            SyncLibraryPhaseDto::Scanning,
+            SyncLibraryRouteDto::WithRoots,
+            Some(item.path.clone()),
+            accepted_total,
+            counts.clone(),
+            None,
+            None,
+            None,
+            None,
+            None,
+            None,
+            None,
+            None,
+        ));
+    }
+    (counts, accepted_total)
+}
+
+/// Returns `Ok(false)` when cancelled before commit (transaction rolled back).
+async fn commit_scan_replace(
+    db: &sea_orm::DatabaseConnection,
+    handle: &SyncHandle,
+    library_id: &str,
+    plan: &ComicScanReplacePlan,
+    analysis: &super::plan::ContentDigestMigrationAnalysis,
+    rows: Vec<crate::entity::library_resource_snapshots::ActiveModel>,
+) -> Result<bool, HentaiError> {
+    let txn = db.begin().await.map_err(|e| map_db_err(&e))?;
+    let writes: Result<(), HentaiError> = async {
+        sync_ambiguous_candidates_for_plan(&txn, library_id, analysis).await?;
+        apply_scan_replace_plan_in(&txn, plan, library_id).await?;
+        replace_snapshot_in(&txn, library_id, rows).await?;
+        record_library_sync_success_in(&txn, library_id).await?;
+        Ok(())
+    }
+    .await;
+    if let Err(error) = writes {
+        txn.rollback().await.map_err(|e| map_db_err(&e))?;
+        return Err(error);
+    }
+    if return_if_cancelled(handle, "before_commit") {
+        txn.rollback().await.map_err(|e| map_db_err(&e))?;
+        return Ok(false);
+    }
+    txn.commit().await.map_err(|e| map_db_err(&e))?;
+    Ok(true)
+}
+
+async fn enqueue_thumbnail_maintenance<F, Fut>(
+    enqueue_thumbs: bool,
+    plan: &ComicScanReplacePlan,
+    enqueue: F,
+) -> (i32, Option<String>)
+where
+    F: FnOnce(Vec<String>) -> Fut,
+    Fut: std::future::Future<Output = Result<(), HentaiError>>,
+{
+    if !enqueue_thumbs {
+        return (0, None);
+    }
+    let thumbnail_targets = &plan.thumbnail_generation_targets;
+    let thumb_total = crate::util::usize_to_i32(thumbnail_targets.len());
+    if thumbnail_targets.is_empty() {
+        return (thumb_total, None);
+    }
+    let comic_ids: Vec<String> = thumbnail_targets
+        .iter()
+        .map(|c| c.comic_id.clone())
+        .collect();
+    match enqueue(comic_ids).await {
+        Ok(()) => (thumb_total, None),
+        Err(error) => (
+            thumb_total,
+            Some(format!(
+                "Sync committed; thumbnail maintenance failed: {error}"
+            )),
+        ),
+    }
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -628,6 +682,7 @@ mod test_common;
 mod completion_tests {
     use super::*;
     #[test]
+    #[cfg_attr(miri, ignore = "sqlite/FFI unavailable under miri")]
     fn maintenance_failure_reports_committed_success_and_invalidates_reader() {
         test_common::with_global_db(|| {
             let root = tempfile::tempdir().unwrap().keep();
@@ -685,7 +740,7 @@ mod completion_tests {
                         .unwrap(),
                     1
                 );
-                assert!(crate::reader::load_reader_page(old, 0).is_err());
+                assert!(crate::reader::load_reader_page(&old, 0).is_err());
             });
         });
     }

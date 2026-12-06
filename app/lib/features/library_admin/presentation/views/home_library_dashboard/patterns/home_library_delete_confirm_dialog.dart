@@ -105,6 +105,7 @@ class _HomeLibraryDeleteConfirmBody extends StatelessWidget {
         InkWell(
           borderRadius: const BorderRadius.all(Radius.circular(12)),
           onTap: toggleAcknowledgement,
+          overlayColor: m3eStateLayerOverlay(scheme.onSurface),
           child: Row(
             children: <Widget>[
               M3ECheckbox(

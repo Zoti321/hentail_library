@@ -19,6 +19,330 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sidebarAddLocalLibrary => 'Add local library';
 
   @override
+  String get sidebarAddImageSetLibrary => 'Add image set library';
+
+  @override
+  String get dialogCreateImageSetLibraryTitle => 'Add image set library';
+
+  @override
+  String get libraryImageSetAddedToast => 'Image set library added';
+
+  @override
+  String get imageSetLibraryKindLabel => 'Image set library';
+
+  @override
+  String get imageSetLibrarySync => 'Sync image sets';
+
+  @override
+  String get imageSetLibrarySyncing => 'Syncing image sets…';
+
+  @override
+  String imageSetLibrarySyncSuccess(int added, int removed) {
+    return 'Sync complete: $added added, $removed removed';
+  }
+
+  @override
+  String imageSetLibrarySyncWarning(String message) {
+    return 'Sync complete, but some content needs attention: $message';
+  }
+
+  @override
+  String imageSetLibrarySyncFailed(String message) {
+    return 'Image set sync failed: $message';
+  }
+
+  @override
+  String get imageSetLibrarySyncCancelled => 'Image set sync cancelled';
+
+  @override
+  String get imageSetListEmpty =>
+      'No image sets yet. Sync to discover them in this library.';
+
+  @override
+  String imageSetListLoadFailed(String message) {
+    return 'Failed to load image sets: $message';
+  }
+
+  @override
+  String get imageSetRootName => 'Unclassified';
+
+  @override
+  String get imageSetDetailEmpty => 'This image set has no images';
+
+  @override
+  String get imageSetDetailMetaEmpty => 'None';
+
+  @override
+  String imageSetDetailImageCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count images',
+      one: '1 image',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get imageSetDetailManageEnter => 'Manage workspace';
+
+  @override
+  String get imageSetDetailManageExit => 'Done';
+
+  @override
+  String get imageSetDetailManageSelectAll => 'Select all';
+
+  @override
+  String get imageSetDetailManageClearSelection => 'Clear';
+
+  @override
+  String imageSetDetailManageSelectedCount(int count) {
+    return '$count selected';
+  }
+
+  @override
+  String get imageSetDetailContextSelect => 'Select';
+
+  @override
+  String get imageSetMetadataEditEnter => 'Edit metadata';
+
+  @override
+  String get imageSetMetadataEditTitle => 'Edit image set metadata';
+
+  @override
+  String get imageSetMetadataEditNameLabel => 'Display name';
+
+  @override
+  String get imageSetMetadataEditNameLockLabel => 'Lock display name';
+
+  @override
+  String get imageSetMetadataEditNameLockHint =>
+      'When locked, sync keeps this name instead of the folder or archive filename.';
+
+  @override
+  String get comicCollectionLibraryTitle => 'Collections';
+
+  @override
+  String get comicCollectionVirtualShelfTitle => 'Collections shelf';
+
+  @override
+  String get comicCollectionVirtualShelfReadOnlyBanner =>
+      'Read-only view across all comic libraries. Open a collection from the library menu to edit.';
+
+  @override
+  String get comicCollectionVirtualShelfEmpty =>
+      'No collections yet. Create collections in a comic library overflow menu.';
+
+  @override
+  String get comicCollectionCreateTitle => 'New collection';
+
+  @override
+  String get comicCollectionCreateAction => 'Create';
+
+  @override
+  String get comicCollectionRenameTitle => 'Rename collection';
+
+  @override
+  String get comicCollectionNameLabel => 'Name';
+
+  @override
+  String get comicCollectionDeleteTitle => 'Delete collection';
+
+  @override
+  String comicCollectionDeleteBody(String name) {
+    return 'Delete collection \"$name\"? Member links are removed from the catalog only.';
+  }
+
+  @override
+  String get comicCollectionLibraryEmpty =>
+      'No collections in this library yet.';
+
+  @override
+  String get comicCollectionMembersEmpty =>
+      'This collection has no comics yet.';
+
+  @override
+  String comicCollectionMemberCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count comics',
+      one: '1 comic',
+      zero: 'No comics',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get comicCollectionPickTitle => 'Add to collection';
+
+  @override
+  String get comicCollectionRemoveMember => 'Remove from collection';
+
+  @override
+  String get comicCollectionAddToCollection => 'Add to collection';
+
+  @override
+  String get comicCollectionOverflowEntry => 'Collections';
+
+  @override
+  String get comicCollectionHomeEntryTitle => 'Collections shelf';
+
+  @override
+  String get comicCollectionHomeEntryCaption =>
+      'Read-only browse across libraries';
+
+  @override
+  String get comicCollectionReadOnlyHint => 'Read-only';
+
+  @override
+  String get imageSetFilterSortTitle => 'Image set filter & sort';
+
+  @override
+  String get imageSetFilterApply => 'Apply';
+
+  @override
+  String get imageSetFilterReset => 'Reset';
+
+  @override
+  String get imageSetFilterRequireImages => 'Only image sets with images';
+
+  @override
+  String get imageSetFilterCarrierShape => 'Carrier shape';
+
+  @override
+  String get imageSetFilterCarrierAny => 'Any';
+
+  @override
+  String get imageSetFilterCarrierDirectory => 'Directory sets';
+
+  @override
+  String get imageSetFilterCarrierArchive => 'Root archives';
+
+  @override
+  String get imageSetLibraryGateResourceMutationTitle =>
+      'Allow resource changes';
+
+  @override
+  String get imageSetLibraryGateResourceMutationHint =>
+      'When enabled, you can copy images into image sets and delete files on disk from image set details.';
+
+  @override
+  String get imageSetLibraryGateManagedLayoutTitle => 'Managed layout';
+
+  @override
+  String get imageSetLibraryGateManagedLayoutHint =>
+      'When enabled together with resource changes, you can run a one-way takeover that flattens nested carriers into the set folder.';
+
+  @override
+  String get imageSetLibraryGatesLoadFailed =>
+      'Could not load image set library options.';
+
+  @override
+  String get imageSetLibraryGatesSaveFailed =>
+      'Could not save image set library options.';
+
+  @override
+  String get imageSetMutationRootArchiveUnsupported =>
+      'Resource changes are not supported for root-archive image sets.';
+
+  @override
+  String get imageSetMutationCopyImages => 'Copy in images';
+
+  @override
+  String get imageSetMutationCopyPickTitle =>
+      'Pick images to copy into this image set';
+
+  @override
+  String get imageSetMutationDeleteOnDiskAction => 'Delete on disk';
+
+  @override
+  String get imageSetMutationDeleteOnDiskTitle => 'Delete images on disk?';
+
+  @override
+  String imageSetMutationDeleteOnDiskBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count images',
+      one: '1 image',
+    );
+    return 'Delete $_temp0 from disk? This removes files permanently and updates the catalog.';
+  }
+
+  @override
+  String get imageSetMutationDeleteOnDiskConfirm => 'Delete';
+
+  @override
+  String get imageSetMutationTakeoverAction => 'Take over managed layout';
+
+  @override
+  String get imageSetMutationTakeoverTitle => 'Take over managed layout?';
+
+  @override
+  String get imageSetMutationTakeoverBody =>
+      'Flatten nested carriers into this folder in workspace order. This cannot be undone and may rename files on disk.';
+
+  @override
+  String get imageSetMutationTakeoverConfirm => 'Take over';
+
+  @override
+  String get imageSetFilterSortField => 'Sort by';
+
+  @override
+  String get imageSetFilterSortName => 'Display name';
+
+  @override
+  String get imageSetFilterSortImageCount => 'Image count';
+
+  @override
+  String get imageSetFilterSortCreatedAt => 'Catalogued time';
+
+  @override
+  String get imageSetFilterSortRelativePath => 'Relative path';
+
+  @override
+  String get imageSetFilterSortDescending => 'Descending';
+
+  @override
+  String get imageSetFilterGroupByAuthor => 'Group by Author';
+
+  @override
+  String get imageSetFilterAuthors => 'Authors (comma-separated)';
+
+  @override
+  String get imageSetFilterTags => 'Tags (comma-separated)';
+
+  @override
+  String get imageSetFilterParodies => 'Parodies (comma-separated)';
+
+  @override
+  String get imageSetFilterCharacters => 'Characters (comma-separated)';
+
+  @override
+  String get imageSetFilterUnassigned => 'Unassigned';
+
+  @override
+  String get imageSetFilterAuthorsUnassigned => 'Unassigned Author';
+
+  @override
+  String get imageSetFilterTagsUnassigned => 'Unassigned Tag';
+
+  @override
+  String get imageSetFilterParodiesUnassigned => 'Unassigned Parody';
+
+  @override
+  String get imageSetFilterCharactersUnassigned => 'Unassigned Character';
+
+  @override
+  String imageSetGroupAuthorLabel(String name) {
+    return 'Author: $name';
+  }
+
+  @override
+  String get imageSetGroupUnassignedAuthor => 'Unassigned Author';
+
+  @override
   String get sidebarAddRemoteLibrary => 'Add remote library';
 
   @override
@@ -72,6 +396,68 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dialogCreateLocalLibraryTitle => 'Add local library';
+
+  @override
+  String get libraryCreateLayoutWizardTitle => 'Library layout guide';
+
+  @override
+  String get libraryCreateLayoutWizardIntro =>
+      'Catalog kind is chosen at creation and cannot change later. Confirm the on-disk layout rules before entering the library name and Library root.';
+
+  @override
+  String get libraryCreateLayoutWizardContinue => 'Continue';
+
+  @override
+  String get libraryCreateLayoutWizardSelectedBadge => 'Creating this';
+
+  @override
+  String get libraryCreateLayoutWizardComicTitle => 'Comic library';
+
+  @override
+  String get libraryCreateLayoutWizardComicBulletCatalog =>
+      'Catalog entries are Comics and Folder series.';
+
+  @override
+  String get libraryCreateLayoutWizardComicBulletFormats =>
+      'Resources are discovered from enabled Resource format categories (folders, archives, PDF, EPUB, and so on).';
+
+  @override
+  String get libraryCreateLayoutWizardComicBulletSeries =>
+      'Folder series come from each Comic’s immediate parent directory, including the Library root.';
+
+  @override
+  String get libraryCreateLayoutWizardComicExample =>
+      'Library root/\n  SeriesA/\n    vol01.cbz\n  standalone.pdf';
+
+  @override
+  String get libraryCreateLayoutWizardImageSetTitle => 'Image set library';
+
+  @override
+  String get libraryCreateLayoutWizardImageSetBulletSets =>
+      'Every first-level subdirectory under the Library root is an Image set, including empty ones.';
+
+  @override
+  String get libraryCreateLayoutWizardImageSetBulletImages =>
+      'Only loose images at that directory’s root count as Image set images.';
+
+  @override
+  String get libraryCreateLayoutWizardImageSetBulletUnclassified =>
+      'Loose images and image archives at the Library root become Unclassified resources—not catalog entries.';
+
+  @override
+  String get libraryCreateLayoutWizardImageSetBulletNested =>
+      'Images in nested folders, and members inside archives, are not Image set images.';
+
+  @override
+  String get libraryCreateLayoutWizardImageSetExample =>
+      'Library root/\n  SetA/\n    a.jpg\n    nested/b.jpg   ← Unclassified\n  loose.jpg         ← Unclassified\n  pack.zip          ← Unclassified';
+
+  @override
+  String get libraryCreateLayoutWizardExampleLabel => 'Example';
+
+  @override
+  String get libraryCreateLayoutWizardImmutableHint =>
+      'Unclassified resource is not a second Catalog kind (management UI comes later). Comic library and Image set library Library roots must not nest under each other.';
 
   @override
   String get dialogCreateRemoteLibraryTitle => 'Add remote library';
@@ -193,7 +579,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsFontLabel => 'Font';
 
   @override
-  String get fontPreferenceMiSans => 'Mi Sans';
+  String get fontPreferenceMiSans => 'MI_Sans_Regular';
 
   @override
   String get fontPreferenceNotoSans => 'Noto Sans';
@@ -287,9 +673,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pageTitleSeriesDetail => 'Series details';
-
-  @override
-  String get pageTitleSearchResults => 'Search results';
 
   @override
   String get pageTitleNotFound => 'Page not found';
@@ -391,6 +774,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String homeAlertPendingResources(
+    String libraryName,
+    int count,
+    int added,
+    int changed,
+  ) {
+    return '$libraryName: $count resources need scanning ($added added, $changed changed). Scan this library to update its catalog.';
+  }
+
+  @override
   String get homeStatSeries => 'Series';
 
   @override
@@ -400,7 +793,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeStatAuthors => 'Authors';
 
   @override
-  String get homeStatFinishedComics => 'Finished';
+  String get homeActivityStatsTitle => 'Reading stats';
+
+  @override
+  String get homeStatFinishedComics => 'Finished comics';
 
   @override
   String homeFinishedComicCount(int count) {
@@ -1039,6 +1435,83 @@ class AppLocalizationsEn extends AppLocalizations {
   String get libraryDeepScan => 'Deep scan';
 
   @override
+  String get syncPlanReviewTitle => 'Review sync changes';
+
+  @override
+  String get syncPlanReviewIntro =>
+      'Sync updates your library. Matched location changes keep reading history and metadata. Removing a comic from the library does not delete its source files.';
+
+  @override
+  String get syncPlanReviewLoading => 'Building sync plan…';
+
+  @override
+  String get syncPlanReviewAdds => 'To add';
+
+  @override
+  String get syncPlanReviewRemoves => 'To remove';
+
+  @override
+  String get syncPlanReviewEligibleMigrations => 'Matched location changes';
+
+  @override
+  String get syncPlanReviewConfirmedMigrations => 'Confirmed location changes';
+
+  @override
+  String get syncPlanReviewPendingAmbiguous => 'Pairs to confirm';
+
+  @override
+  String get syncPlanReviewAmbiguousGateHint =>
+      'Confirm each pending comic pair before syncing.';
+
+  @override
+  String get syncPlanReviewAmbiguousSection => 'Are these the same comic?';
+
+  @override
+  String syncPlanReviewAmbiguousDigest(String digest) {
+    return 'Matching content ($digest)';
+  }
+
+  @override
+  String get syncPlanReviewFromPath => 'Current location';
+
+  @override
+  String get syncPlanReviewToPath => 'New location';
+
+  @override
+  String get syncPlanReviewStatusPending => 'Pending';
+
+  @override
+  String get syncPlanReviewStatusConfirmed => 'Confirmed';
+
+  @override
+  String get syncPlanReviewStatusRejected => 'Rejected';
+
+  @override
+  String get syncPlanReviewConfirmAction => 'Same comic, keep its record';
+
+  @override
+  String get syncPlanReviewRejectAction => 'Different comics';
+
+  @override
+  String get syncPlanReviewRejectTitle => 'Treat these as different comics?';
+
+  @override
+  String get syncPlanReviewRejectBody =>
+      'Sync will remove the comic at the current location and add the one at the new location. Reading history and metadata will not carry over.';
+
+  @override
+  String get syncPlanReviewRejectConfirm => 'Treat as different';
+
+  @override
+  String get syncPlanReviewDetailsTitle => 'View change details';
+
+  @override
+  String get syncPlanReviewConfirmSync => 'Confirm sync';
+
+  @override
+  String get syncPlanReviewConfirmSyncDisabled => 'Confirm pending pairs first';
+
+  @override
   String get libraryScrollToTop => 'Back to top';
 
   @override
@@ -1143,6 +1616,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'Keep the library root series at the top of the series list';
 
   @override
+  String get settingsLibraryResourceProbeHintsLabel =>
+      'Library resource probe hints';
+
+  @override
+  String get settingsLibraryResourceProbeHintsDescription =>
+      'When enabled, checks library folders while Home is idle and shows the number of new or changed resources. It never scans resources into the catalog automatically.';
+
+  @override
   String get librarySeriesSortName => 'Name';
 
   @override
@@ -1212,14 +1693,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get searchResultsTitle => 'Search results';
-
-  @override
-  String searchResultsForQuery(String query) {
-    return 'Search results for \"$query\"';
-  }
-
-  @override
   String get searchEnterKeyword => 'Enter a keyword and press Enter to search';
 
   @override
@@ -1284,7 +1757,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get comicDetailReadIncognito => 'Read incognito';
 
   @override
-  String get comicDetailEditMetadata => 'Edit metadata';
+  String get comicDetailEditMetadata => 'Edit';
 
   @override
   String get refreshMetadata => 'Refresh metadata';
@@ -1300,11 +1773,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Library sync or metadata refresh is in progress';
 
   @override
-  String get comicDetailShowInExplorer => 'Show in file explorer';
+  String get comicDetailShowInExplorer => 'Open in file explorer';
 
   @override
   String get comicDetailShowInExplorerFailed =>
-      'Could not show this item in File Explorer';
+      'Could not open this item in File Explorer';
 
   @override
   String get comicDetailDelete => 'Delete';
@@ -1367,6 +1840,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get seriesDetailNoComics => 'No comics in this series';
+
+  @override
+  String get seriesReorderPersistFailed => 'Failed to save comic order';
 
   @override
   String get seriesDetailComicsLoadFailed => 'Failed to load comic list';
@@ -1463,16 +1939,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get autoPlayModeSeriesLoop => 'Series loop';
 
   @override
-  String get readerSettingsWebtoonMode => 'Webtoon mode';
-
-  @override
   String get readerSettingsPagedOptions => 'Paged mode';
 
   @override
-  String get readerSettingsHorizontalMargin => 'Side margins';
+  String get readerSettingsWebtoonOptions => 'Vertical mode';
 
   @override
-  String get readerSettingsMarginNone => 'None (0%)';
+  String get readerSettingsZoomMode => 'Zoom mode';
+
+  @override
+  String get readerSettingsPageLayout => 'Page layout';
+
+  @override
+  String get readerSettingsPageDirection => 'Reading direction';
+
+  @override
+  String get readerSettingsSideMargin => 'Side margins';
+
+  @override
+  String get readerSettingsPageGap => 'Page gap';
 
   @override
   String readerSettingsMarginPercent(int percent) {
@@ -1480,22 +1965,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get readerSettingsZoomMode => 'Scale';
-
-  @override
-  String get readerSettingsPageLayout => 'Page layout';
-
-  @override
   String get readingModeCategoryPaged => 'Paged';
 
   @override
-  String get readingModeCategoryWebtoon => 'Webtoon';
+  String get readingModeCategoryWebtoon => 'Vertical';
 
   @override
   String get readingModePaged => 'Paged';
 
   @override
-  String get readingModeWebtoon => 'Webtoon';
+  String get readingModeWebtoon => 'Vertical';
 
   @override
   String get readingModeDualPage => 'Dual page';
@@ -1507,10 +1986,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get readingModePagedDual => 'Dual page';
 
   @override
-  String get readingModeWebtoonFitWidth => 'Fit width';
+  String get readerZoomFitScreen => 'Fit screen';
 
   @override
-  String get readingModeWebtoonOriginalSize => 'Original size';
+  String get readerZoomFitWidth => 'Fit width';
+
+  @override
+  String get readerZoomFitHeight => 'Fit height';
+
+  @override
+  String get readerZoomSmartFill => 'Smart fill';
+
+  @override
+  String get readerZoomOriginalSize => 'Original size';
+
+  @override
+  String get pageReadingDirectionLtr => 'Left to right';
+
+  @override
+  String get pageReadingDirectionRtl => 'Right to left';
 
   @override
   String get readerSetComicCover => 'Set current page as comic cover';
@@ -1651,9 +2145,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get metadataAdd => 'Add';
-
-  @override
-  String get metadataSearchNameHint => 'Search by name…';
 
   @override
   String get metadataRename => 'Rename';
@@ -1928,6 +2419,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonClose => 'Close';
 
   @override
+  String get commonRefresh => 'Refresh';
+
+  @override
   String get commonConfirm => 'Confirm';
 
   @override
@@ -2134,6 +2628,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get scanScanningFiles => 'Scanning files…';
+
+  @override
+  String scanAcceptedFilesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count files accepted',
+      one: '1 file accepted',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get scanComplete => 'Sync complete';
@@ -2370,7 +2875,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get historyGoToComicDetail => 'Go to comic details';
 
   @override
-  String get historyDeleteRecord => 'Delete entry';
+  String get historyDeleteRecord => 'Delete';
 
   @override
   String bootstrapStartupFailed(String error) {
@@ -2501,11 +3006,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String comicTrashConfirmContent(String title) {
-    return '\"$title\" will be moved to Deleted. You can restore it from there at any time.';
+    return '\"$title\" will be moved to Trash. You can restore it from there at any time.';
   }
 
   @override
-  String get comicTrashedToast => 'Moved to Deleted';
+  String get comicTrashedToast => 'Moved to Trash';
 
   @override
   String trashPageSummary(int count) {
@@ -2519,11 +3024,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get trashEmptyTitle => 'No deleted comics';
+  String get trashEmptyTitle => 'Trash is empty';
 
   @override
   String get trashEmptyDescription =>
-      'Deleted comics are kept here first. You can restore them or delete them permanently.';
+      'Deleted comics are kept in Trash first. You can restore them or delete them permanently.';
 
   @override
   String get trashRestore => 'Restore';
@@ -2588,7 +3093,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String trashPurgePartialToast(int succeeded, int failed) {
-    return 'Permanently deleted $succeeded; $failed failed and remain in Deleted';
+    return 'Permanently deleted $succeeded; $failed failed and remain in Trash';
   }
 
   @override
@@ -2596,8 +3101,8 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count comics could not be deleted and remain in Deleted',
-      one: '1 comic could not be deleted and remains in Deleted',
+      other: '$count comics could not be deleted and remain in Trash',
+      one: '1 comic could not be deleted and remains in Trash',
     );
     return '$_temp0';
   }
@@ -2639,6 +3144,44 @@ class AppLocalizationsEn extends AppLocalizations {
       'I understand this will permanently remove them from the library and cannot be undone';
 
   @override
+  String get comicPurgeImpactSection => 'Impact preview';
+
+  @override
+  String get comicPurgeImpactLocalCount => 'Local comics';
+
+  @override
+  String get comicPurgeImpactRemoteCount => 'Remote comics';
+
+  @override
+  String get comicPurgeImpactDiskSize => 'Disk resource total size';
+
+  @override
+  String comicPurgeImpactDiskSizeWithUnknown(String size, int unknownCount) {
+    return '$size ($unknownCount with unknown size)';
+  }
+
+  @override
+  String comicPurgeImpactDiskSizePartial(String size) {
+    return '$size (from loaded items only)';
+  }
+
+  @override
+  String comicPurgeImpactDiskSizePartialWithUnknown(
+    String size,
+    int unknownCount,
+  ) {
+    return '$size (from loaded items only; $unknownCount with unknown size)';
+  }
+
+  @override
+  String get comicPurgeImpactPaths => 'Affected paths';
+
+  @override
+  String comicPurgeImpactPathsMore(int count) {
+    return '$count more not listed';
+  }
+
+  @override
   String get authorDetailTitle => 'Author';
 
   @override
@@ -2648,7 +3191,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authorDetailAddLink => 'Add link';
 
   @override
-  String get authorDetailLinkPasteHint => 'Paste a profile link';
+  String get authorDetailLinkPasteHint => 'Link';
+
+  @override
+  String get authorDetailOpeningFilePicker => 'Opening file picker…';
+
+  @override
+  String get authorDetailUploadingImage => 'Uploading image…';
 
   @override
   String get authorDetailPlatformPixiv => 'Pixiv';
@@ -2696,13 +3245,31 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authorDetailRename => 'Rename';
 
   @override
-  String authorDetailAliases(String aliases) {
-    return 'Aliases: $aliases';
-  }
+  String get authorDetailEditTitle => 'Edit author';
+
+  @override
+  String get authorDetailDisplayNameLabel => 'Name';
+
+  @override
+  String get authorDetailNameEmpty => 'Display name cannot be empty';
+
+  @override
+  String get authorDetailNameDuplicate =>
+      'Another author already uses this display name';
+
+  @override
+  String get authorDetailLinksSection => 'Links';
+
+  @override
+  String get authorDetailImageReadFailed => 'Could not read the selected image';
 
   @override
   String get authorDetailInvalidUrl =>
-      'Enter a URL starting with http:// or https://';
+      'Enter an absolute http:// or https:// URL with a host';
+
+  @override
+  String get authorDetailInvalidProfileUrl =>
+      'Creative platform links must be a profile page URL';
 
   @override
   String get authorDetailOpenLinkFailed => 'Could not open the link';
@@ -2711,8 +3278,189 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mediaTitle => 'Media';
 
   @override
-  String get mediaSubtitle =>
-      'An overview of metadata stored in your local Comic resources.';
+  String get mediaSubtitle => 'View storage space and maintenance status.';
+
+  @override
+  String get mediaCountHelp => 'How counts are calculated';
+
+  @override
+  String get mediaCountExplainer =>
+      'Catalog entries are visible Comics or Image sets. Resources are deduplicated by identity. File counts exclude archive contents; image pages include pages within resources. Counts exclude Comic trash and respect Healthy mode. Resource size sums known values only: unknown sizes are not zero, and this is not exact disk usage.';
+
+  @override
+  String get mediaCheckHelp => 'About resource checks';
+
+  @override
+  String get mediaAnalysisRefreshFailed =>
+      'Resource overview could not be refreshed. Previously loaded statistics are shown.';
+
+  @override
+  String get mediaAnalysisSection => 'Resource overview';
+
+  @override
+  String get mediaCatalogEntryCount => 'Catalog entry count';
+
+  @override
+  String get mediaObservationExplainer =>
+      'Only Check updates resource observations. Library sync does not refresh these results. Checking records resource status without changing the catalog or deleting files.';
+
+  @override
+  String get mediaUnclassifiedSection => 'Unclassified resource';
+
+  @override
+  String get mediaUnclassifiedTitle => 'Unclassified resources';
+
+  @override
+  String mediaUnclassifiedCaption(String rootCount, String underSetCount) {
+    return 'Library root $rootCount · under Image sets $underSetCount (not counted in Catalog entry count)';
+  }
+
+  @override
+  String get mediaUnclassifiedNoImageSetLibraries =>
+      'No Local Image set library yet.';
+
+  @override
+  String get mediaImageSetTrashSection => 'Image set trash';
+
+  @override
+  String get mediaImageSetTrashTitle => 'Image set trash';
+
+  @override
+  String get mediaImageSetTrashCaption =>
+      'Count of trashed Image sets; Media does not run cleanup or purge.';
+
+  @override
+  String get mediaResourceCount => 'Resources';
+
+  @override
+  String get mediaFileCount => 'Files';
+
+  @override
+  String get mediaImagePageCount => 'Image pages';
+
+  @override
+  String get mediaResourceTotalSize => 'Known resource total size';
+
+  @override
+  String get mediaStorageUnavailable => 'Volume capacity unavailable';
+
+  @override
+  String get mediaStorageUnavailableCaption =>
+      'Capacity could not be read for these libraries. Their existing resource statistics are still shown.';
+
+  @override
+  String get mediaStorageCapacityUnavailable =>
+      'Volume capacity is unavailable. Existing resource statistics are still shown.';
+
+  @override
+  String get mediaStorageRetry => 'Retry volume capacity';
+
+  @override
+  String get mediaStorageRemoteLibraries => 'Remote libraries';
+
+  @override
+  String get mediaStorageRemoteCaption =>
+      'Resource statistics only; remote disk capacity is not included.';
+
+  @override
+  String get mediaStorageLibrarySizes => 'Known resource sizes by library';
+
+  @override
+  String mediaStorageTotal(String size) {
+    return 'Total $size';
+  }
+
+  @override
+  String mediaStorageUsed(String size) {
+    return 'Used $size';
+  }
+
+  @override
+  String mediaStorageAvailable(String size) {
+    return 'Available $size';
+  }
+
+  @override
+  String mediaStorageKnownSize(String size) {
+    return 'Known $size';
+  }
+
+  @override
+  String get mediaStorageSection => 'Storage';
+
+  @override
+  String get mediaStorageCaption =>
+      'Resource sizes include known values, not exact disk usage. Volume space comes from system capacity queries.';
+
+  @override
+  String get mediaStorageEmpty =>
+      'No media libraries to show storage information for.';
+
+  @override
+  String mediaStorageVolumeSummary(String used, String total) {
+    return '$used / $total';
+  }
+
+  @override
+  String mediaStorageLibraryTooltip(String name, String size, String percent) {
+    return '$name: $size ($percent%)';
+  }
+
+  @override
+  String mediaStorageOtherTooltip(String size, String percent) {
+    return 'Other volume use: $size ($percent%)';
+  }
+
+  @override
+  String mediaStorageFreeTooltip(String size, String percent) {
+    return 'Available: $size ($percent%)';
+  }
+
+  @override
+  String mediaRemoteResourceSize(String size) {
+    return 'Remote library resource size: $size';
+  }
+
+  @override
+  String mediaResourceSizeUnknown(int count) {
+    return '$count with unknown size';
+  }
+
+  @override
+  String mediaLastChecked(String time) {
+    return 'Last checked: $time';
+  }
+
+  @override
+  String get mediaLastCheckedNever => 'Not checked yet';
+
+  @override
+  String get mediaObservationCached =>
+      'Results from the last check, not a live scan.';
+
+  @override
+  String get mediaCheckAction => 'Check';
+
+  @override
+  String get mediaReconciliationSection => 'Resource check';
+
+  @override
+  String get mediaFindingUnchecked => 'Unchecked';
+
+  @override
+  String get mediaFindingMissing => 'Missing resource';
+
+  @override
+  String get mediaFindingChanged => 'Resource changed';
+
+  @override
+  String get mediaFindingInaccessible => 'Inaccessible';
+
+  @override
+  String get mediaChecking => 'Checking…';
+
+  @override
+  String get mediaCheckFailed => 'Check failed. Try again.';
 
   @override
   String get writebackTitle => 'Automatically write metadata to original files';
@@ -2771,7 +3519,62 @@ class AppLocalizationsEn extends AppLocalizations {
       'Resources in libraries with automatic writing disabled';
 
   @override
-  String get mediaWritingOverview => 'Automatic file writing';
+  String get mediaWritingOverview => 'Write metadata to Comic files';
+
+  @override
+  String get mediaWritingIntro =>
+      'This summarizes automatic writes; it does not compare each field in the source file live.';
+
+  @override
+  String get mediaWritingScopeDescription =>
+      'Choose which local libraries participate below.';
+
+  @override
+  String get mediaWritingCompletedPercentLabel =>
+      'Writable resources completed';
+
+  @override
+  String mediaWritingCompletedOf(String completed, String writable) {
+    return '$completed / $writable';
+  }
+
+  @override
+  String mediaWritingRemaining(String count) {
+    return '$count resources still need completion';
+  }
+
+  @override
+  String get mediaWritingNoWritableResources =>
+      'There are no writable resources right now.';
+
+  @override
+  String get mediaWritingNoLocalLibraries =>
+      'There are no local libraries with writeback activity to summarize.';
+
+  @override
+  String get mediaWritingNoResources =>
+      'There are no resources to write in the local libraries.';
+
+  @override
+  String get mediaWritingAllDisabled =>
+      'Automatic writing is disabled for every local library.';
+
+  @override
+  String get mediaWritingAllUnsupported =>
+      'Resources in enabled libraries do not support automatic writing.';
+
+  @override
+  String get mediaWritingProcessing => 'Processing';
+
+  @override
+  String get mediaWritingProcessingCaption => 'Waiting or currently writing';
+
+  @override
+  String get mediaWritingNeedsAttention => 'Needs attention';
+
+  @override
+  String get mediaWritingCompletedCaption =>
+      'Latest automatic writeback succeeded';
 
   @override
   String mediaEnabledScope(int enabled, int total) {
@@ -2793,17 +3596,341 @@ class AppLocalizationsEn extends AppLocalizations {
       'Resources the current version cannot write to';
 
   @override
-  String get mediaLibrarySettings => 'Write settings by library';
+  String get mediaLibrarySettings => 'Choose local libraries';
 
   @override
   String get mediaAutomaticInfo =>
-      'Off by default. Enabling also writes existing metadata to original resources. Writing and retries run while the app is active.';
+      'Automatic writing is off by default. When enabled, in-app metadata is written to local Comic files. Jobs and retries run while the app is active.';
 
   @override
   String get mediaNoLocalLibraries =>
-      'Add a local library to enable automatic file writing.';
+      'Add a local library to enable automatic writing here.';
 
   @override
   String get mediaRefreshFailed =>
       'Could not update the overview. Showing the last available counts.';
+
+  @override
+  String get ingestTitle => 'Import archive';
+
+  @override
+  String get ingestPickArchive => 'Archive';
+
+  @override
+  String get ingestPickTarget => 'Target image set';
+
+  @override
+  String get ingestNoArchives => 'No archives to import';
+
+  @override
+  String artworkPageCount(int count) {
+    return '$count pages';
+  }
+
+  @override
+  String get artworkEmptyAllTrashed =>
+      'All artworks in this image set are in the trash';
+
+  @override
+  String get artworkEmptyAllTrashedHint =>
+      'Restore them from the trash area of this image set';
+
+  @override
+  String get artworkEmptyNoArtworks =>
+      'Images are not organized into artworks yet';
+
+  @override
+  String get artworkEmptyNoArtworksHint =>
+      'Run a library sync to organize artworks';
+
+  @override
+  String imageSetFacetMore(int count) {
+    return 'More ($count)';
+  }
+
+  @override
+  String get imageSetFacetLess => 'Less';
+
+  @override
+  String get imageSetReadAll => 'Read all';
+
+  @override
+  String get artworkReadThis => 'Read this artwork';
+
+  @override
+  String get artworkTrash => 'Move to trash';
+
+  @override
+  String artworkTrashConfirmContent(String title) {
+    return '\"$title\" will be moved to the trash and can be restored from this image set\'s trash area.';
+  }
+
+  @override
+  String get artworkTrashedToast => 'Artwork moved to trash';
+
+  @override
+  String get artworkEdit => 'Edit artwork';
+
+  @override
+  String get artworkSelectEnter => 'Select';
+
+  @override
+  String get artworkSelectExit => 'Exit selection';
+
+  @override
+  String artworkSelectedCount(int count) {
+    return '$count selected';
+  }
+
+  @override
+  String artworkSelectTrashConfirmContent(int count) {
+    return 'Move $count artworks to the trash? They can be restored from this image set\'s trash area.';
+  }
+
+  @override
+  String artworkSelectTrashedToast(int count) {
+    return 'Moved $count artworks to trash';
+  }
+
+  @override
+  String get artworkMerge => 'Merge';
+
+  @override
+  String get artworkMergeNeedTwo => 'Select at least 2 artworks to merge';
+
+  @override
+  String get artworkMergeConfirmTitle => 'Merge artworks?';
+
+  @override
+  String artworkMergeConfirmContent(int count) {
+    return 'Merge $count artworks into the first selected one: the other artworks\' pages and tags move into it, and the other artworks are removed.';
+  }
+
+  @override
+  String get artworkMergedToast => 'Artworks merged';
+
+  @override
+  String get imageSetTrashSectionTitle => 'Trash';
+
+  @override
+  String get imageSetTrashArtworkTrashed => 'Artwork in trash';
+
+  @override
+  String imageSetTrashPagesCount(int count) {
+    return '$count pages in trash';
+  }
+
+  @override
+  String get imageSetTrashRestore => 'Restore';
+
+  @override
+  String get imageSetTrashPurge => 'Delete permanently';
+
+  @override
+  String get imageSetTrashPurgeConfirmTitle => 'Delete permanently?';
+
+  @override
+  String imageSetTrashPurgeConfirmContent(int count) {
+    return 'Permanently delete $count pages and their files on disk. This cannot be undone.';
+  }
+
+  @override
+  String get imageSetTrashPurgeDisabled =>
+      'Resource mutation is off, so permanent deletion (which removes files on disk) is unavailable. Enable \"Allow resource mutation\" in library settings.';
+
+  @override
+  String get imageSetTrashRestoredToast => 'Restored';
+
+  @override
+  String get imageSetTrashPurgedToast => 'Permanently deleted';
+
+  @override
+  String get imageSetTrashEmpty => 'Trash is empty';
+
+  @override
+  String get artworkSplitToNew => 'Split to new artwork';
+
+  @override
+  String get artworkMoveToArtwork => 'Move to artwork';
+
+  @override
+  String get artworkSplitNeedKeepPage =>
+      'Keep at least one page in this artwork';
+
+  @override
+  String get artworkSplitTitle => 'Split into a new artwork?';
+
+  @override
+  String artworkSplitHint(int count) {
+    return 'Split $count pages into a new artwork. The new artwork copies this artwork\'s Tag / Parody / Character; the two can be edited independently afterwards.';
+  }
+
+  @override
+  String get artworkSplitConfirm => 'Split';
+
+  @override
+  String get artworkSplitDone => 'Split into new artwork';
+
+  @override
+  String get artworkMoveTitle => 'Move to another artwork';
+
+  @override
+  String get artworkMoveNoTargets => 'No other artworks in this image set';
+
+  @override
+  String get artworkMoveConfirmTitle => 'Move pages?';
+
+  @override
+  String artworkMoveConfirmContent(int count, String title) {
+    return 'Move $count pages to \"$title\".';
+  }
+
+  @override
+  String get artworkMoveEmptiesSource =>
+      'This artwork will have no pages and will be removed; its Tag / Parody / Character merge into the target.';
+
+  @override
+  String get artworkMoveConfirm => 'Move';
+
+  @override
+  String get artworkMoveDone => 'Pages moved';
+
+  @override
+  String get artworkDetailTitleLabel => 'Artwork title';
+
+  @override
+  String get artworkDetailTitleEmpty => 'Title cannot be empty';
+
+  @override
+  String get artworkDetailLinksTitle => 'Links';
+
+  @override
+  String get artworkDetailLinksEmpty => 'No links yet';
+
+  @override
+  String get artworkDetailLinkHint => 'https://…';
+
+  @override
+  String get artworkDetailLinkInvalid =>
+      'Invalid URL; it must start with http:// or https://';
+
+  @override
+  String get artworkDetailLinkLimit => 'At most 50 links';
+
+  @override
+  String get artworkDetailMoveUp => 'Move up';
+
+  @override
+  String get artworkDetailMoveDown => 'Move down';
+
+  @override
+  String get artworkDetailRemoveLink => 'Remove';
+
+  @override
+  String get artworkDetailPagesTitle => 'Pages';
+
+  @override
+  String get artworkDetailImageSet => 'Image set';
+
+  @override
+  String get artworkDetailFacetsTitle => 'Tags & categories';
+
+  @override
+  String get artworkDetailNotFound => 'Artwork not found or in trash';
+
+  @override
+  String get artworkDetailSaved => 'Saved';
+
+  @override
+  String get artworkDetailSave => 'Save';
+
+  @override
+  String get artworkDetailEditMetadata => 'Edit metadata';
+
+  @override
+  String get artworkMetadataEditTitle => 'Edit artwork metadata';
+
+  @override
+  String get artworkDetailManagePages => 'Manage pages';
+
+  @override
+  String get artworkManagePagesTitle => 'Manage pages';
+
+  @override
+  String get ingestOpenSessionsTitle => 'Unfinished imports';
+
+  @override
+  String get ingestOpenSessionsEmpty => 'No unfinished imports';
+
+  @override
+  String get ingestResume => 'Resume';
+
+  @override
+  String get ingestCancel => 'Cancel import';
+
+  @override
+  String get ingestCancelling => 'Cancelling… stops after the current file';
+
+  @override
+  String ingestCancelledNotice(int count) {
+    return 'Cancelled after importing $count. The session is still in progress.';
+  }
+
+  @override
+  String get ingestOutcomeCancelled => 'Not imported, cancelled';
+
+  @override
+  String get ingestMutationRequired =>
+      'Enable \"Allow resource changes\" in library settings before importing archives';
+
+  @override
+  String get ingestTargetTrashed =>
+      'The target image set is in the trash. Restore it before importing (in-progress sessions stay paused)';
+
+  @override
+  String get ingestStart => 'Start import';
+
+  @override
+  String get ingestRun => 'Run';
+
+  @override
+  String get ingestRunning => 'Importing…';
+
+  @override
+  String get ingestComplete => 'Mark complete';
+
+  @override
+  String get ingestRetireSource => 'Delete source archive';
+
+  @override
+  String get ingestRetireConfirmTitle => 'Delete source archive?';
+
+  @override
+  String ingestRetireConfirmBody(String path) {
+    return 'Delete $path from disk? This cannot be undone.';
+  }
+
+  @override
+  String get ingestCompletedBadge => 'Marked complete';
+
+  @override
+  String get ingestRetiredBadge => 'Source archive deleted';
+
+  @override
+  String get ingestReportEmpty => 'Run results appear here';
+
+  @override
+  String get ingestOutcomeExtracted => 'Imported';
+
+  @override
+  String get ingestOutcomeAlreadyPresent => 'Already present';
+
+  @override
+  String get ingestOutcomeSkippedCollision => 'Name collision, skipped';
+
+  @override
+  String get ingestOutcomeSkippedNonImage => 'Not an image, skipped';
+
+  @override
+  String get ingestOutcomeBlockedByTrash => 'Blocked by trashed page';
 }

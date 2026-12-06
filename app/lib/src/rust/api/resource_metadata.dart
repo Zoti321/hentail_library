@@ -13,11 +13,17 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
 // These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `fmt`
 
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 Future<bool> getResourceMetadataEnabled({required String libraryId}) => RustLib
     .instance
     .api
     .crateApiResourceMetadataGetResourceMetadataEnabled(libraryId: libraryId);
 
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 Future<void> setResourceMetadataEnabled({
   required String libraryId,
   required bool enabled,
@@ -26,9 +32,15 @@ Future<void> setResourceMetadataEnabled({
   enabled: enabled,
 );
 
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 Future<bool> processResourceMetadataTick() =>
     RustLib.instance.api.crateApiResourceMetadataProcessResourceMetadataTick();
 
+/// # Errors
+///
+/// Returns an error if validation fails or the requested operation cannot be completed.
 Future<MediaOverviewDto> queryMediaOverview({required bool showR18}) => RustLib
     .instance
     .api

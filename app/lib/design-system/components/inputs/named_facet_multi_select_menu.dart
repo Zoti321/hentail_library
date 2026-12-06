@@ -218,13 +218,15 @@ class _NamedFacetMenuShell extends StatelessWidget {
     return Material(
       key: FacetMultiSelectField.menuPanelKey,
       elevation: menuTheme.panelElevation,
-      color: menuTheme.panelBackgroundColor(theme.colorScheme),
+      // Highest 在 light 下偏暗一档；相对 dialog surface 用 High 更亮。
+      color: theme.colorScheme.surfaceContainerHigh,
       shape: RoundedRectangleBorder(borderRadius: optionRadius),
       clipBehavior: Clip.antiAlias,
       child: Listener(
         behavior: HitTestBehavior.opaque,
         child: ConstrainedBox(
           constraints: BoxConstraints(
+            minWidth: width > 0 ? width : 280,
             maxWidth: width > 0 ? width : 280,
             maxHeight: maxHeight,
             minHeight: minHeight,
@@ -354,10 +356,8 @@ class _NamedFacetMenuRow extends StatelessWidget {
   final bool smartMatched;
   final String? smartMatchedTooltip;
 
-  void _handleHover(bool hovering) {
-    if (hovering) {
-      onHover();
-    }
+  void _handleInteractionStateChanged(M3EInteractionState state) {
+    if (state.hovered) onHover();
   }
 
   @override
@@ -398,47 +398,57 @@ class _NamedFacetMenuRow extends StatelessWidget {
       );
     }
 
-    final Color fill = isHighlighted
-        ? scheme.primary.withValues(alpha: 0.12)
-        : Colors.transparent;
-
     return Semantics(
       checked: isSelected,
-      child: Material(
-        color: fill,
-        borderRadius: optionRadius,
-        child: InkWell(
-          canRequestFocus: false,
-          onTap: onSelect,
-          onHover: _handleHover,
-          borderRadius: optionRadius,
-          child: Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: theme.spacing.md,
-              vertical: theme.spacing.sm,
+      child: M3ETappable(
+        onTap: onSelect,
+        focusable: false,
+        excludeSemantics: true,
+        onStateChanged: _handleInteractionStateChanged,
+        builder: (BuildContext context, M3EInteractionState state) {
+          // Keyboard highlight uses hover-strength M3E state layer (not a
+          // custom primary@0.12 wash). Pointer hover/press use state.opacity.
+          final double alpha = math.max(
+            state.opacity,
+            isHighlighted ? M3EStateOpacity.hover : 0,
+          );
+          return DecoratedBox(
+            decoration: BoxDecoration(
+              color: alpha > 0
+                  ? scheme.onSurface.withValues(alpha: alpha)
+                  : Colors.transparent,
+              borderRadius: optionRadius,
             ),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 32),
-              child: Row(
-                children: <Widget>[
-                  ExcludeSemantics(
-                    child: Icon(
-                      isSelected
-                          ? Symbols.check_box
-                          : Symbols.check_box_outline_blank,
-                      size: 20,
-                      color: isSelected
-                          ? scheme.primary
-                          : scheme.onSurfaceVariant,
+            child: Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: theme.spacing.md,
+                vertical: theme.spacing.sm,
+              ),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 32),
+                child: Row(
+                  children: <Widget>[
+                    // hitSize 须大于 box 对角，否则 CircleBorder+Clip 会裁掉方框上下边成「( )」。
+                    ExcludeSemantics(
+                      child: IgnorePointer(
+                        child: M3ECheckbox(
+                          value: isSelected,
+                          onChanged: (_) {},
+                          focusable: false,
+                          boxSize: 18,
+                          hitSize: 28,
+                          targetSize: 28,
+                        ),
+                      ),
                     ),
-                  ),
-                  SizedBox(width: theme.spacing.sm),
-                  Expanded(child: nameText),
-                ],
+                    SizedBox(width: theme.spacing.sm),
+                    Expanded(child: nameText),
+                  ],
+                ),
               ),
             ),
-          ),
-        ),
+          );
+        },
       ),
     );
   }

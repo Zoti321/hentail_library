@@ -4,7 +4,7 @@ ADR-0057 defines the product decisions. The implementation issues under [#549](h
 
 ## Ownership
 
-Rust `resource_metadata` owns the portable metadata projection, sparse write intent, automatic work lifecycle and format Adapters. Existing Comic and dictionary owners retain user-edit validation and register durable intent with committed changes. Local mutation is separate from read-only Resource access. Flutter `resource_metadata` exposes writeback capability/status; `media` composes inspection and existing editing through owner public APIs. Home owns navigation only. Library form and Media edit one Library property.
+Rust `resource_metadata` owns the portable metadata projection, sparse write intent, automatic work lifecycle and format Adapters. Existing Comic and dictionary owners retain user-edit validation and register durable intent with committed changes. Local mutation is separate from read-only Resource access. Flutter `resource_metadata` exposes writeback capability/status; `resource_analysis` composes inspection and existing editing through owner public APIs. Home owns navigation only. Library form and Media edit one Library property.
 
 ## Portable extension version 1
 

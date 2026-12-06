@@ -5,11 +5,13 @@ import 'package:hentai_library/features/comic_metadata/presentation/l10n/comic_m
 
 /// MD3E management toolbar helpers over [ManagedNamedFacetKind].
 abstract final class ManagedNamedFacetUi {
-  static List<SegmentedCapsuleSegment> capsuleSegments(AppLocalizations l10n) {
+  static List<ExpressiveSegmentedSegment> capsuleSegments(
+    AppLocalizations l10n,
+  ) {
     return kManagedNamedFacetTabOrder
         .map(
           (ManagedNamedFacetKind kind) =>
-              SegmentedCapsuleSegment(label: l10n.metadataTabLabel(kind)),
+              ExpressiveSegmentedSegment(label: l10n.metadataTabLabel(kind)),
         )
         .toList();
   }

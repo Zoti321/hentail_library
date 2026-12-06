@@ -41,4 +41,40 @@ void main() {
       expect(find.text('100 results'), findsOneWidget);
     });
   }
+
+  testWidgets('notifyOnChange false skips typing but submits and clears', (
+    tester,
+  ) async {
+    final TextEditingController controller = TextEditingController();
+    addTearDown(controller.dispose);
+    final List<String> changes = <String>[];
+    final List<String> submitted = <String>[];
+
+    await pumpDesignSystemApp(
+      tester,
+      home: Scaffold(
+        body: AppDenseSearchBar(
+          controller: controller,
+          hintText: 'Search',
+          notifyOnChange: false,
+          onChanged: changes.add,
+          onSubmitted: submitted.add,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(EditableText), 'alpha');
+    await tester.pump();
+    expect(changes, isEmpty);
+
+    await tester.testTextInput.receiveAction(TextInputAction.search);
+    await tester.pump();
+    expect(submitted, <String>['alpha']);
+
+    await tester.tap(find.byIcon(M3EIcons.close));
+    await tester.pump();
+    expect(controller.text, isEmpty);
+    expect(changes, contains(''));
+  });
 }

@@ -1,5 +1,5 @@
 import 'package:hentai_library/design-system/design_system.dart';
-import 'package:hentai_library/features/reader/presentation/patterns/reader/reader_adaptive_panel.dart';
+import 'package:hentai_library/features/reader/presentation/shell/chrome/reader_adaptive_panel.dart';
 import 'package:test/test.dart';
 
 void main() {

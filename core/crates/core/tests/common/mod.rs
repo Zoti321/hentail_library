@@ -1,3 +1,5 @@
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
+
 //! Shared DB fixture helpers for hentai-core integration tests.
 //!
 //! New integration tests must use these helpers instead of copying
@@ -19,7 +21,7 @@ static DB_INIT_LOCK: Mutex<()> = Mutex::new(());
 pub fn with_global_db(test: impl FnOnce()) {
     let _guard = DB_INIT_LOCK
         .lock()
-        .unwrap_or_else(|poisoned| poisoned.into_inner());
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
     test();
 }
 
@@ -30,7 +32,7 @@ pub fn fixture_sql() -> String {
         .expect("read drift_v2.sql")
 }
 
-/// Creates a SQLite file under [dir] seeded from [fixture_sql].
+/// Creates a SQLite file under [dir] seeded from [`fixture_sql`].
 pub fn create_fixture_db(dir: &Path) -> PathBuf {
     let db_path = dir.join("fixture.sqlite");
     let runtime = tokio::runtime::Runtime::new().expect("runtime");
@@ -77,7 +79,7 @@ pub fn write_cbz(path: &Path, pages: usize) {
 
 /// Creates a Local library holding [comics] (`(relative path, page count)`) and syncs it.
 ///
-/// Runs under [with_global_db] and hands the synced library plus the setup runtime
+/// Runs under [`with_global_db`] and hands the synced library plus the setup runtime
 /// to [test], so the caller can `runtime.block_on` the assertions.
 pub fn with_local_library<F>(db_file: &str, comics: &[(&str, usize)], test: F)
 where

@@ -1,35 +1,31 @@
-import 'package:hentai_library/features/series/public/l10n/series_l10n.dart';
 import 'package:flutter/material.dart';
-import 'package:hentai_library/design-system/design_system.dart';
+import 'package:hentai_library/shared/application/product_ui_flags.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hentai_library/l10n/app_localizations.dart';
-import 'package:hentai_library/shared/ui/l10n/app_localizations_x.dart';
+import 'package:hentai_library/design-system/design_system.dart';
+import 'package:hentai_library/features/comic/public/providers/comic_cover_providers.dart';
+import 'package:hentai_library/features/comic/public/ui/comic_catalog_selection_actions.dart';
+import 'package:hentai_library/features/library_admin/public.dart';
 import 'package:hentai_library/features/library_browse/presentation/browse/models/comic_browse_view_object.dart';
-import 'package:hentai_library/features/library_browse/presentation/browse/models/series_browse_view_object.dart';
-import 'package:hentai_library/features/series/public/ui/series_cover_content.dart';
+import 'package:hentai_library/features/library_browse/presentation/browse/patterns/library/library_catalog_toolbar.dart';
+import 'package:hentai_library/features/library_browse/presentation/browse/patterns/library/library_page_header.dart';
 import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_catalog_inactive_subscription.dart';
 import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_catalog_selectors.dart';
 import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_catalog_state.dart';
 import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_comics_catalog_controller.dart';
 import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_page_facade_notifier.dart';
-import 'package:hentai_library/shared/ui/catalog/pagination/library_pagination.dart';
+import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_query_intent.dart';
+import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_query_intent_notifier.dart';
 import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_series_catalog_controller.dart';
-import 'package:hentai_library/shared/ui/catalog/selection/catalog_selection_notifier.dart';
+import 'package:hentai_library/features/library_browse/presentation/browse/views/library/library_catalog_content.dart';
 import 'package:hentai_library/features/library_browse/presentation/browse/views/library/library_filter_sort_sheet.dart';
+import 'package:hentai_library/features/comic_collection/public.dart';
 import 'package:hentai_library/features/library_browse/presentation/browse/views/library/library_overflow_entries.dart';
-import 'package:hentai_library/shared/ui/catalog/selection/library_selection_header.dart';
-import 'package:hentai_library/features/comic/public/providers/comic_cover_providers.dart';
-import 'package:hentai_library/features/comic/public/providers/comic_detail_providers.dart';
-import 'package:hentai_library/features/comic/public/ui/comic_card_actions.dart';
-import 'package:hentai_library/features/comic/public/ui/comic_cover_content.dart';
-import 'package:hentai_library/features/comic/public/ui/comic_catalog_selection_actions.dart';
-import 'package:hentai_library/features/library_browse/presentation/browse/patterns/library/library_catalog_toolbar.dart';
-import 'package:hentai_library/features/library_browse/presentation/browse/patterns/library/library_page_header.dart';
-import 'package:hentai_library/shared/presentation/providers/app_navigator_provider.dart';
-import 'package:hentai_library/shared/presentation/providers/browse_library_scope_providers.dart';
 import 'package:hentai_library/shared/domain/models/enums.dart';
+import 'package:hentai_library/shared/presentation/providers/browse_library_scope_providers.dart';
+import 'package:hentai_library/shared/ui/catalog/selection/catalog_selection_notifier.dart';
+import 'package:hentai_library/shared/ui/catalog/selection/library_selection_header.dart';
+import 'package:hentai_library/shared/ui/l10n/app_localizations_x.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
-import 'package:hentai_library/features/library_admin/public.dart';
 
 /// 库页（MD3E 生产实现）：页头 + 漫画 / 系列 Tab + 真 Sliver 网格 + 分页。
 ///
@@ -46,6 +42,8 @@ class LibraryPage extends ConsumerStatefulWidget {
 class _LibraryPageState extends ConsumerState<LibraryPage> {
   final ScrollController _comicsScrollController = ScrollController();
   final ScrollController _seriesScrollController = ScrollController();
+  final TextEditingController _comicsSearchController = TextEditingController();
+  final TextEditingController _seriesSearchController = TextEditingController();
   CatalogViewMode _viewMode = CatalogViewMode.grid;
 
   /// 首帧后再挂非活跃 Tab / 预热其 catalog，避免与活跃 Tab 抢首屏。
@@ -70,6 +68,8 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
   void dispose() {
     _comicsScrollController.dispose();
     _seriesScrollController.dispose();
+    _comicsSearchController.dispose();
+    _seriesSearchController.dispose();
     super.dispose();
   }
 
@@ -94,8 +94,18 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
     }
     controller.animateTo(
       0,
-      duration: kLibraryScrollToTopScrollDuration,
+      duration: LibraryBrowsePageMetrics.scrollToTopScrollDuration,
       curve: Curves.easeOutCubic,
+    );
+  }
+
+  void _syncSearchController(TextEditingController controller, String keyword) {
+    if (controller.text == keyword) {
+      return;
+    }
+    controller.value = TextEditingValue(
+      text: keyword,
+      selection: TextSelection.collapsed(offset: keyword.length),
     );
   }
 
@@ -105,10 +115,30 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
       ref.watch(libraryCatalogInactiveSubscriptionProvider);
     }
 
+    // Intent 关键词变更时写回对应 Tab 输入框（清词 / 提交规范化后消除漂移）。
+    ref.listen<LibraryQueryIntent>(libraryQueryIntentProvider, (
+      LibraryQueryIntent? previous,
+      LibraryQueryIntent next,
+    ) {
+      if (previous?.comicKeyword != next.comicKeyword) {
+        _syncSearchController(_comicsSearchController, next.comicKeyword);
+      }
+      if (previous?.seriesKeyword != next.seriesKeyword) {
+        _syncSearchController(_seriesSearchController, next.seriesKeyword);
+      }
+    });
+
+    // Capture before listen: callback must not touch WidgetRef during unmount.
+    final CoverViewport coverViewport = ref.read(
+      coverViewportProvider(CoverViewportScopes.library).notifier,
+    );
     ref.listen<LibraryPageFacadeState>(libraryPageFacadeProvider, (
       LibraryPageFacadeState? previous,
       LibraryPageFacadeState next,
     ) {
+      if (!mounted) {
+        return;
+      }
       if (!libraryPageShouldScrollToTop(previous, next)) {
         return;
       }
@@ -120,9 +150,7 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
         _jumpActiveToTop(next.displayTarget);
         return;
       }
-      ref
-          .read(coverViewportProvider(CoverViewportScopes.library).notifier)
-          .clear();
+      coverViewport.clear();
       _scrollActiveToTop(next.displayTarget);
     });
 
@@ -160,6 +188,7 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
                           target: LibraryDisplayTarget.comics,
                           viewMode: _viewMode,
                           warmPeerCounts: _warmInactiveCatalogs,
+                          searchController: _comicsSearchController,
                           onViewModeChanged: _handleViewModeChanged,
                         )
                       : const SizedBox.shrink(),
@@ -172,6 +201,7 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
                           target: LibraryDisplayTarget.series,
                           viewMode: _viewMode,
                           warmPeerCounts: _warmInactiveCatalogs,
+                          searchController: _seriesSearchController,
                           onViewModeChanged: _handleViewModeChanged,
                         )
                       : const SizedBox.shrink(),
@@ -200,12 +230,13 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
   }
 }
 
-class _LibraryTabScrollView extends ConsumerWidget {
+class _LibraryTabScrollView extends ConsumerStatefulWidget {
   const _LibraryTabScrollView({
     required this.scrollController,
     required this.target,
     required this.viewMode,
     required this.warmPeerCounts,
+    required this.searchController,
     required this.onViewModeChanged,
   });
 
@@ -213,16 +244,66 @@ class _LibraryTabScrollView extends ConsumerWidget {
   final LibraryDisplayTarget target;
   final CatalogViewMode viewMode;
   final bool warmPeerCounts;
+  final TextEditingController searchController;
   final ValueChanged<CatalogViewMode> onViewModeChanged;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_LibraryTabScrollView> createState() =>
+      _LibraryTabScrollViewState();
+}
+
+class _LibraryTabScrollViewState extends ConsumerState<_LibraryTabScrollView> {
+  void _handleSearchChanged(String value) {
+    if (value.isEmpty) {
+      ref.read(libraryPageFacadeProvider.notifier).clearActiveKeyword();
+    }
+  }
+
+  void _handleSearchSubmitted(String value) {
+    ref.read(libraryPageFacadeProvider.notifier).commitKeyword(value);
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final PageLayoutSpec layout = PageLayoutSpec.of(context);
     final WindowSizeClass sizeClass = layout.sizeClass;
     final double horizontal = layout.horizontalInset;
+    final String keyword = ref.watch(
+      libraryQueryIntentProvider.select(
+        (LibraryQueryIntent intent) => switch (widget.target) {
+          LibraryDisplayTarget.comics => intent.comicKeyword,
+          LibraryDisplayTarget.series => intent.seriesKeyword,
+        },
+      ),
+    );
+    final int? settledResultCount = switch (widget.target) {
+      LibraryDisplayTarget.comics => ref.watch(
+        libraryDisplayedComicCountProvider,
+      ),
+      LibraryDisplayTarget.series => ref.watch(
+        libraryDisplayedSeriesCountProvider,
+      ),
+    };
+    final bool catalogPending = switch (widget.target) {
+      LibraryDisplayTarget.comics => catalogAsyncIsPending(
+        ref.watch(libraryComicsCatalogControllerProvider),
+      ),
+      LibraryDisplayTarget.series => catalogAsyncIsPending(
+        ref.watch(librarySeriesCatalogControllerProvider),
+      ),
+    };
+    final bool hasSearchQuery = keyword.isNotEmpty;
+    // 有关键词时：结算后才显示结果数（含 0）；重载中不闪旧全量。
+    final String? matchCountLabel = !hasSearchQuery
+        ? null
+        : settledResultCount != null
+        ? context.l10n.filterResultCount(settledResultCount)
+        : catalogPending
+        ? null
+        : context.l10n.filterResultCount(0);
 
     return CustomScrollView(
-      controller: scrollController,
+      controller: widget.scrollController,
       physics: const AlwaysScrollableScrollPhysics(),
       slivers: <Widget>[
         SliverPersistentHeader(
@@ -240,7 +321,9 @@ class _LibraryTabScrollView extends ConsumerWidget {
             0,
           ),
           sliver: SliverToBoxAdapter(
-            child: _LibraryCatalogToolbarSlot(warmPeerCounts: warmPeerCounts),
+            child: _LibraryCatalogToolbarSlot(
+              warmPeerCounts: widget.warmPeerCounts,
+            ),
           ),
         ),
         SliverPadding(
@@ -251,20 +334,30 @@ class _LibraryTabScrollView extends ConsumerWidget {
             0,
           ),
           sliver: SliverToBoxAdapter(
-            child: Align(
-              alignment: Alignment.centerRight,
-              child: CatalogViewModeButtonGroup(
-                mode: viewMode,
-                onModeChanged: onViewModeChanged,
-              ),
+            child: Row(
+              children: <Widget>[
+                Expanded(
+                  child: AppDenseSearchBar(
+                    controller: widget.searchController,
+                    hintText: context.l10n.librarySearchHint,
+                    notifyOnChange: false,
+                    matchCountLabel: matchCountLabel,
+                    onChanged: _handleSearchChanged,
+                    onSubmitted: _handleSearchSubmitted,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                CatalogViewModeButtonGroup(
+                  mode: widget.viewMode,
+                  onModeChanged: widget.onViewModeChanged,
+                ),
+              ],
             ),
           ),
         ),
-        ..._LibraryCatalogSlivers.build(
-          context,
-          ref,
-          target: target,
-          viewMode: viewMode,
+        LibraryCatalogContent(
+          target: widget.target,
+          viewMode: widget.viewMode,
           horizontal: horizontal,
           headerToBodyGap: layout.headerToBodyGap,
           bottomInset: LibraryBrowsePageMetrics.scrollBottomInset(sizeClass),
@@ -286,6 +379,24 @@ class _LibraryModeHeader extends ConsumerWidget {
       ),
     );
 
+    final String? browseLibraryId = ref.watch(browseLibraryIdProvider);
+    final bool comicLibrary = ref.watch(
+      librariesStateProvider.select((AsyncValue<LibrariesState> async) {
+        if (browseLibraryId == null) {
+          return false;
+        }
+        final LocalLibrary? library = async.asData?.value.findById(
+          browseLibraryId,
+        );
+        return library != null && isComicLibrary(library);
+      }),
+    );
+    final LibraryDisplayTarget target = ref.watch(
+      libraryPageFacadeProvider.select(
+        (LibraryPageFacadeState state) => state.displayTarget,
+      ),
+    );
+
     final Widget modeHeader = librarySelection
         ? LibrarySelectionHeader(
             onEditMetadata:
@@ -296,19 +407,36 @@ class _LibraryModeHeader extends ConsumerWidget {
                       ids,
                       exitSelectionOnDone: true,
                     ),
-            pageComicIds: ref.watch(
-              libraryComicsCatalogControllerProvider.select((
-                AsyncValue<LibraryComicsCatalogState> async,
-              ) {
-                final LibraryComicsCatalogState? catalog =
-                    stableCatalogSnapshot(async);
-                return <String>[
-                  for (final ComicBrowseViewObject item
-                      in catalog?.items ?? const <ComicBrowseViewObject>[])
-                    item.comicId,
-                ];
-              }),
-            ),
+            onAddToCollection:
+                kComicCollectionUiEnabled &&
+                    comicLibrary &&
+                    target == LibraryDisplayTarget.comics &&
+                    browseLibraryId != null
+                ? (BuildContext context, WidgetRef ref, List<String> ids) =>
+                      openAddComicsToComicCollectionFlow(
+                        context: context,
+                        ref: ref,
+                        libraryId: browseLibraryId,
+                        comicIds: ids,
+                      )
+                : null,
+            pageComicIds: () {
+              final String keyword = ref.watch(
+                libraryQueryIntentProvider.select(
+                  (LibraryQueryIntent intent) => intent.comicKeyword,
+                ),
+              );
+              final LibraryComicsCatalogState? catalog =
+                  stableComicsCatalogForKeyword(
+                    ref.watch(libraryComicsCatalogControllerProvider),
+                    keyword,
+                  );
+              return <String>[
+                for (final ComicBrowseViewObject item
+                    in catalog?.items ?? const <ComicBrowseViewObject>[])
+                  item.comicId,
+              ];
+            }(),
           )
         : const _LibraryBrowsePageHeader();
 
@@ -380,11 +508,11 @@ class _LibraryCatalogToolbarSlot extends ConsumerWidget {
     );
     final int comicCount =
         target == LibraryDisplayTarget.comics || warmPeerCounts
-        ? ref.watch(libraryDisplayedComicCountProvider)
+        ? (ref.watch(libraryDisplayedComicCountProvider) ?? 0)
         : 0;
     final int seriesCount =
         target == LibraryDisplayTarget.series || warmPeerCounts
-        ? ref.watch(libraryDisplayedSeriesCountProvider)
+        ? (ref.watch(libraryDisplayedSeriesCountProvider) ?? 0)
         : 0;
 
     return LibraryCatalogToolbar(
@@ -394,292 +522,6 @@ class _LibraryCatalogToolbarSlot extends ConsumerWidget {
       onDisplayTargetChanged: ref
           .read(libraryPageFacadeProvider.notifier)
           .selectDisplayTarget,
-    );
-  }
-}
-
-/// 目录 + 分页 sliver 工厂（按当前 Tab 目标只构建一侧内容树）。
-abstract final class _LibraryCatalogSlivers {
-  static List<Widget> build(
-    BuildContext context,
-    WidgetRef ref, {
-    required LibraryDisplayTarget target,
-    required CatalogViewMode viewMode,
-    required double horizontal,
-    required double headerToBodyGap,
-    required double bottomInset,
-  }) {
-    // 各 Tab 只订阅本侧 catalog；非活跃侧由首帧后的 inactive subscription /
-    // IndexedStack peer mount 预热，避免首屏双 fetch。
-    final LibraryComicsCatalogState? comicsCatalog =
-        target == LibraryDisplayTarget.comics
-        ? stableCatalogSnapshot(
-            ref.watch(libraryComicsCatalogControllerProvider),
-          )
-        : null;
-    final LibrarySeriesCatalogState? seriesCatalog =
-        target == LibraryDisplayTarget.series
-        ? stableCatalogSnapshot(
-            ref.watch(librarySeriesCatalogControllerProvider),
-          )
-        : null;
-    final Map<String, int> readPages = target == LibraryDisplayTarget.comics
-        ? (ref.watch(comicReadPageIndexByIdProvider).value ??
-              const <String, int>{})
-        : const <String, int>{};
-    final CatalogSelectionState selection = ref.watch(catalogSelectionProvider);
-    final LibraryPagination? pagination = switch (target) {
-      LibraryDisplayTarget.comics => comicsCatalog?.pagination,
-      LibraryDisplayTarget.series => seriesCatalog?.pagination,
-    };
-
-    final List<Widget> catalogSlivers = _catalogBodySlivers(
-      context,
-      ref,
-      target: target,
-      comicsCatalog: comicsCatalog,
-      seriesCatalog: seriesCatalog,
-      selection: selection,
-      viewMode: viewMode,
-      readPages: readPages,
-    );
-
-    return <Widget>[
-      SliverPadding(
-        padding: EdgeInsets.fromLTRB(
-          horizontal,
-          headerToBodyGap,
-          horizontal,
-          0,
-        ),
-        sliver: catalogSlivers.length == 1
-            ? catalogSlivers.first
-            : SliverMainAxisGroup(slivers: catalogSlivers),
-      ),
-      if (pagination != null && pagination.totalPages > 1)
-        SliverPadding(
-          padding: EdgeInsets.fromLTRB(
-            horizontal,
-            Spacing.space16,
-            horizontal,
-            bottomInset,
-          ),
-          sliver: SliverToBoxAdapter(
-            child: Pagination(
-              page: pagination.page,
-              totalPages: pagination.totalPages,
-              totalItems: pagination.totalCount,
-              onPageChanged: (int page) {
-                ref
-                    .read(libraryPageFacadeProvider.notifier)
-                    .setPage(target, page);
-              },
-            ),
-          ),
-        )
-      else
-        SliverToBoxAdapter(child: SizedBox(height: bottomInset)),
-    ];
-  }
-
-  static void _openComicDetail(WidgetRef ref, String comicId) {
-    ref.read(comicDetailReturnSeriesProvider.notifier).clear();
-    ref.read(appNavigatorProvider).pushComicDetail(comicId);
-  }
-
-  static void _openSeriesDetail(WidgetRef ref, String seriesId) {
-    ref.read(appNavigatorProvider).pushSeriesDetail(seriesId);
-  }
-
-  static List<Widget> _catalogBodySlivers(
-    BuildContext context,
-    WidgetRef ref, {
-    required LibraryDisplayTarget target,
-    required CatalogViewMode viewMode,
-    required LibraryComicsCatalogState? comicsCatalog,
-    required LibrarySeriesCatalogState? seriesCatalog,
-    required CatalogSelectionState selection,
-    required Map<String, int> readPages,
-  }) {
-    final AppLocalizations l10n = context.l10n;
-    final bool librarySelection = selection.isLibraryBrowseSelection;
-    switch (target) {
-      case LibraryDisplayTarget.comics:
-        if (comicsCatalog == null) {
-          return const <Widget>[_LibraryLoadingSliver()];
-        }
-        if (comicsCatalog.items.isEmpty) {
-          return <Widget>[
-            _LibraryEmptySliver(
-              title: comicsCatalog.isComicTableEmpty
-                  ? l10n.libraryEmptyTitle
-                  : l10n.libraryNoMatchTitle,
-            ),
-          ];
-        }
-        final List<ComicBrowseViewObject> comics = comicsCatalog.items;
-        if (viewMode == CatalogViewMode.list) {
-          return <Widget>[
-            CatalogListSliver(
-              itemCount: comics.length,
-              itemBuilder: (BuildContext context, int index) {
-                final ComicBrowseViewObject comic = comics[index];
-                return ComicCardActions.fromBrowse(
-                  item: comic,
-                  enabled: !librarySelection,
-                  child: ComicListItem(
-                    title: comic.title,
-                    pageLabel: l10n.comicDetailPageCount(comic.pageCount),
-                    cover: ComicCoverContent(
-                      comicId: comic.comicId,
-                      gridIndex: index,
-                      coverViewportScope: CoverViewportScopes.library,
-                    ),
-                    readProgress: comicReadProgressFor(
-                      pageIndex: readPages[comic.comicId],
-                      pageCount: comic.pageCount,
-                    ),
-                    selectionMode: librarySelection,
-                    selected: selection.selectedIds.contains(comic.comicId),
-                    onTap: () => _openComicDetail(ref, comic.comicId),
-                    onSelectionChanged: (_) => ref
-                        .read(catalogSelectionProvider.notifier)
-                        .toggle(comic.comicId),
-                  ),
-                );
-              },
-            ),
-          ];
-        }
-        return <Widget>[
-          CatalogGridSliver(
-            horizontalMargin: 0,
-            itemCount: comics.length,
-            itemBuilder:
-                (BuildContext context, int index, CatalogGridLayout _) {
-                  final ComicBrowseViewObject comic = comics[index];
-                  return ComicCardActions.fromBrowse(
-                    key: ValueKey<String>(comic.comicId),
-                    item: comic,
-                    enabled: !librarySelection,
-                    child: ComicCard(
-                      title: comic.title,
-                      subtitle: l10n.comicDetailPageCount(comic.pageCount),
-                      cover: ComicCoverContent(
-                        comicId: comic.comicId,
-                        gridIndex: index,
-                        coverViewportScope: CoverViewportScopes.library,
-                      ),
-                      readProgress: comicReadProgressFor(
-                        pageIndex: readPages[comic.comicId],
-                        pageCount: comic.pageCount,
-                      ),
-                      selectionMode: librarySelection,
-                      selected: selection.selectedIds.contains(comic.comicId),
-                      onTap: () => _openComicDetail(ref, comic.comicId),
-                      onSelectionChanged: (_) => ref
-                          .read(catalogSelectionProvider.notifier)
-                          .toggle(comic.comicId),
-                    ),
-                  );
-                },
-          ),
-        ];
-      case LibraryDisplayTarget.series:
-        if (seriesCatalog == null) {
-          return const <Widget>[_LibraryLoadingSliver()];
-        }
-        if (seriesCatalog.items.isEmpty) {
-          return <Widget>[
-            _LibraryEmptySliver(
-              title: seriesCatalog.isSeriesTableEmpty
-                  ? l10n.librarySeriesEmptyTitle
-                  : l10n.libraryNoMatchTitle,
-            ),
-          ];
-        }
-        final List<SeriesBrowseViewObject> series = seriesCatalog.items;
-        if (viewMode == CatalogViewMode.list) {
-          return <Widget>[
-            CatalogListSliver(
-              itemCount: series.length,
-              itemBuilder: (BuildContext context, int index) {
-                final SeriesBrowseViewObject s = series[index];
-                return ComicListItem(
-                  title: s.name,
-                  pageLabel: context.l10n.seriesVolumeCountLabel(s.volumeCount),
-                  cover: SeriesCoverContent(
-                    seriesId: s.id,
-                    gridIndex: index,
-                    coverViewportScope: CoverViewportScopes.library,
-                  ),
-                  onTap: () => _openSeriesDetail(ref, s.id),
-                );
-              },
-            ),
-          ];
-        }
-        return <Widget>[
-          CatalogGridSliver(
-            horizontalMargin: 0,
-            hasSubtitle: true,
-            itemCount: series.length,
-            itemBuilder:
-                (BuildContext context, int index, CatalogGridLayout _) {
-                  final SeriesBrowseViewObject s = series[index];
-                  return ComicCard(
-                    key: ValueKey<String>('library-series-${s.id}'),
-                    title: s.name,
-                    subtitle: context.l10n.seriesVolumeCountLabel(
-                      s.volumeCount,
-                    ),
-                    cover: SeriesCoverContent(
-                      seriesId: s.id,
-                      gridIndex: index,
-                      coverViewportScope: CoverViewportScopes.library,
-                    ),
-                    onTap: () => _openSeriesDetail(ref, s.id),
-                  );
-                },
-          ),
-        ];
-    }
-  }
-}
-
-class _LibraryLoadingSliver extends StatelessWidget {
-  const _LibraryLoadingSliver();
-
-  @override
-  Widget build(BuildContext context) {
-    return const SliverToBoxAdapter(
-      child: Padding(
-        padding: EdgeInsets.symmetric(vertical: 48),
-        child: Center(child: CircularProgressIndicator()),
-      ),
-    );
-  }
-}
-
-class _LibraryEmptySliver extends StatelessWidget {
-  const _LibraryEmptySliver({required this.title});
-
-  final String title;
-
-  @override
-  Widget build(BuildContext context) {
-    return SliverToBoxAdapter(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 64),
-        child: Center(
-          child: Text(
-            title,
-            style: TextStyle(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
-          ),
-        ),
-      ),
     );
   }
 }

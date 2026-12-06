@@ -31,6 +31,9 @@ Widget buildSeriesMemberCoverSlot(SeriesMemberCoverSlotArgs args) {
     comicId: args.comicId,
     gridIndex: args.gridIndex,
     coverViewportScope: args.coverViewportScope,
+    // Grid↔detail hero is optional; disable so reorder drag proxy cannot
+    // create a second Hero with the same tag over the opacity-0 source.
+    enableHero: false,
   );
 }
 
@@ -41,6 +44,8 @@ Widget buildSeriesMemberCardSlot(SeriesMemberCardArgs args, Widget child) {
       title: args.title,
       pageCount: args.pageCount ?? 0,
       path: args.path,
+      tagNames: const <String>[],
+      searchSnippet: null,
     ),
     child: child,
   );

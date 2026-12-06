@@ -102,8 +102,8 @@ Accepted | Superseded by ADR-000N | Deprecated
 | [0021](./0021-library-resource-probe.md) | Library resource probe：轻量发现未入库 Resource | Accepted |
 | [0022](./0022-comic-metadata-bulk-patch.md) | Comic metadata bulk patch（core 批量用户元数据写入） | Accepted |
 | [0023](./0023-comic-trash-before-purge.md) | 用户删除改为 Comic trash → Comic purge 两段式 | Accepted |
-| [0024](./0024-author-stable-identity.md) | Author 稳定身份与创作平台外链 | Accepted |
-| [0025](./0025-author-platform-image-sources.md) | Author 平台形象解析采用本地可信来源适配器 | Accepted |
+| [0024](./0024-author-stable-identity.md) | Author 稳定身份与创作平台外链 | Accepted（形象 / alias / `platform_display_name` 被 0069 部分取代） |
+| [0025](./0025-author-platform-image-sources.md) | Author 平台形象解析采用本地可信来源适配器 | Superseded by ADR-0069 |
 | [0026](./0026-library-write-seam.md) | Library-level write seam（库级写的锁与事务边界） | Accepted |
 | [0027](./0027-flutter-ui-shell-layout-component-layers.md) | Flutter UI Shell / Layout / Component 四层与 shared 依赖边界 | Accepted |
 | [0028](./0028-design-system-theme-extensions.md) | 设计系统主骨架（ThemeExtension + theme_tailor + Widgetbook dev） | Accepted |
@@ -136,5 +136,29 @@ Accepted | Superseded by ADR-000N | Deprecated
 | [0055](./0055-content-verified-path-migration.md) | Content-verified Path migration | Accepted; extends ADR-0054 |
 | [0056](./0056-localized-date-picker.md) | Localized application-owned date picker | Accepted; supersedes ADR-0053 calendar locale restriction |
 | [0057](./0057-automatic-local-metadata-writeback.md) | Automatic Resource metadata embedding | Accepted; supersedes ADR-0007 Language cardinality and affected scan-source assumptions |
-| [0058](./0058-media-metadata-dashboard.md) | Media metadata dashboard | Accepted; supersedes ADR-0057 individual Comic inspection scope |
+| [0058](./0058-media-metadata-dashboard.md) | Media metadata dashboard | Accepted (historical); Media page composition superseded by ADR-0070 |
 | [0059](./0059-single-nightly-dart-test-run.md) | Single nightly Dart test run | Accepted; supersedes ADR-0018 separate nightly UI job |
+| [0060](./0060-page-image-fidelity-source-resolution.md) | Page image fidelity at source resolution | Accepted; decode-size-cap bullet partially superseded by ADR-0065 |
+| [0061](./0061-read-session-capabilities.md) | Multi-source Read session and Capabilities | Accepted; partially supersedes ADR-0005 comicId-only entry wording |
+| [0062](./0062-image-set-discovery-boundary.md) | Image set discovery boundary | Superseded by ADR-0071 |
+| [0063](./0063-md3-standard-scheme-variant-and-contrast.md) | MD3 standard scheme variant and contrast | Accepted; partially supersedes ADR-0037 Decision §2 |
+| [0064](./0064-image-set-workspace-and-resource-mutation.md) | Image set workspace and resource mutation | Accepted; managed-layout / root-archive clauses superseded by ADR-0071; workspace / exclude / submission superseded by ADR-0079 |
+| [0065](./0065-page-image-max-edge-decode-safety.md) | Page image max-edge decode safety | Accepted; supersedes ADR-0060 decode-size-cap bullet |
+| [0066](./0066-image-set-image-dimensions.md) | Image set image dimensions in catalog | Accepted |
+| [0067](./0067-image-set-catalog-cover.md) | Image set catalog cover persistence | Accepted |
+| [0068](./0068-catalog-fts5-search-documents.md) | Catalog FTS5 search documents | Accepted |
+| [0069](./0069-author-image-user-upload.md) | Author image is user-uploaded, not platform-fetched | Accepted; supersedes ADR-0025 |
+| [0070](./0070-media-resource-status-and-storage-analysis.md) | Media page composition and Resource status and storage analysis | Accepted; supersedes ADR-0058 Media page scope |
+| [0071](./0071-image-set-conformance-and-unclassified.md) | Image set conformance layout and Unclassified resources | Accepted; supersedes ADR-0062 |
+| [0072](./0072-image-set-trash-before-purge.md) | Image set trash → purge (directory set granularity) | Accepted; Artwork / page trash and no-exclude model in ADR-0079 |
+| [0073](./0073-ambiguous-path-migration-confirmation-gate.md) | Ambiguous content-digest path migration confirmation gate | Accepted; extends ADR-0055 |
+| [0074](./0074-image-set-content-verified-path-migration.md) | Image set content-verified Path migration (directory sets) | Accepted; extends ADR-0055 |
+| [0075](./0075-metadata-provider-port.md) | Metadata Provider port (embedded / sidecar / user import) | Accepted; extends ADR-0007/0057 read paths |
+| [0076](./0076-comic-user-collections.md) | Comic user collections (catalog-only) | Accepted |
+| [0077](./0077-named-facet-rename-merge-and-remote-root-remapping.md) | Named facet rename/merge and Remote root remapping | Accepted |
+| [0078](./0078-series-scan-sources-remain-name-only.md) | Series scan sources remain name-only | Accepted; clarifies ADR-0007 Series scan-source contract |
+| [0079](./0079-image-set-artwork-and-archive-ingest.md) | Image set Artwork catalog and archive ingest | Accepted; supersedes ADR-0064 workspace / exclude / submission; extends ADR-0072 |
+| [0080](./0080-image-set-image-preview-thumbnail.md) | Image set image preview thumbnail | Accepted; extends ADR-0067; Read fidelity unchanged (ADR-0060/0065) |
+| [0081](./0081-library-browse-shell-preferences-ownership.md) | Library browse shell preferences ownership (`preferLibraryRootSeries` / default display target) | Accepted; reverses AppSetting absorption of prefer-root; relates ADR-0016/0042/0046 |
+| [0082](./0082-remaining-appsetting-catalog-preferences-ownership.md) | Remaining AppSetting catalog-adjacent prefs (`smartFacetMatch` / Healthy mode / probe hints) | Accepted; completes ADR-0081 §6; schema 8; relates ADR-0016/0046/0081 |
+| [0083](./0083-home-resource-alerts-driven-by-probe.md) | Home sync prompts use detected resources instead of elapsed time | Accepted; supersedes ADR-0020 stale-sync prompt and refines ADR-0021 probe delivery |

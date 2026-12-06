@@ -1,3 +1,5 @@
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
+
 mod common;
 
 use hentai_core::{
@@ -132,8 +134,7 @@ fn import_merges_author_links_idempotently_without_dropping_existing() {
             add_author_link(
                 author.id,
                 AuthorLinkPlatform::Pixiv,
-                "https://pixiv.net/u/1",
-                None,
+                "https://www.pixiv.net/users/1",
             )
             .await
             .expect("pixiv");
@@ -141,7 +142,6 @@ fn import_merges_author_links_idempotently_without_dropping_existing() {
                 author.id,
                 AuthorLinkPlatform::Other,
                 "https://example.com/a",
-                Some("主页".to_string()),
             )
             .await
             .expect("other");
@@ -157,7 +157,7 @@ fn import_merges_author_links_idempotently_without_dropping_existing() {
             ))
             .await
             .expect("drop other");
-            add_author_link(author.id, AuthorLinkPlatform::X, "https://x.com/a", None)
+            add_author_link(author.id, AuthorLinkPlatform::X, "https://x.com/a")
                 .await
                 .expect("target-only link");
 
@@ -165,26 +165,14 @@ fn import_merges_author_links_idempotently_without_dropping_existing() {
             import_comic_metadata(&bytes).await.expect("re-import");
 
             let links = list_author_links(author.id).await.expect("links");
-            let summary: Vec<(AuthorLinkPlatform, &str, Option<&str>)> = links
-                .iter()
-                .map(|l| {
-                    (
-                        l.platform,
-                        l.url.as_str(),
-                        l.platform_display_name.as_deref(),
-                    )
-                })
-                .collect();
+            let summary: Vec<(AuthorLinkPlatform, &str)> =
+                links.iter().map(|l| (l.platform, l.url.as_str())).collect();
             assert_eq!(
                 summary,
                 vec![
-                    (AuthorLinkPlatform::Pixiv, "https://pixiv.net/u/1", None),
-                    (AuthorLinkPlatform::X, "https://x.com/a", None),
-                    (
-                        AuthorLinkPlatform::Other,
-                        "https://example.com/a",
-                        Some("主页")
-                    ),
+                    (AuthorLinkPlatform::Pixiv, "https://www.pixiv.net/users/1"),
+                    (AuthorLinkPlatform::X, "https://x.com/a"),
+                    (AuthorLinkPlatform::Other, "https://example.com/a"),
                 ]
             );
         });
@@ -310,7 +298,7 @@ fn preview_import_does_not_write_db_including_orphan_facets() {
 
             let comic = find_comic_by_id("c1").await.expect("find").expect("exists");
             assert_eq!(comic.title, "旧标题");
-            assert!(comic.tags.is_empty());
+            assert_eq!(comic.tags.len(), 0);
 
             let tag_count_after = db
                 .query_one(Statement::from_string(
@@ -428,7 +416,7 @@ fn preview_reports_ambiguous_candidates() {
                     library_id: None,
                     include_orphan_facets: false,
                 },
-                orphan_facets: Default::default(),
+                orphan_facets: hentai_core::OrphanFacetsRecord::default(),
                 author_links: vec![],
                 comics: vec![hentai_core::ComicExportRecord {
                     comic_id: "backup-id".to_string(),
@@ -441,7 +429,7 @@ fn preview_reports_ambiguous_candidates() {
                         published_at: None,
                         content_rating: "unknown".to_string(),
                         languages: vec![],
-                        locks: Default::default(),
+                        locks: hentai_core::ComicMetaLocks::default(),
                     },
                     authors: vec![],
                     tags: vec![],

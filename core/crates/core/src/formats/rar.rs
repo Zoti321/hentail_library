@@ -11,17 +11,27 @@ use super::{is_comic_image_name, map_archive_err, map_reader_err, sort_archive_e
 pub struct RarBackend {
     pub path: PathBuf,
     pub entry_names: Vec<String>,
-    pub(crate) _remote_temp: Option<tempfile::NamedTempFile>,
+    pub(crate) remote_temp: Option<tempfile::NamedTempFile>,
 }
 
+/// Counts the RAR images.
+///
+/// # Errors
+///
+/// Returns an error if the resource cannot be opened, decoded, or read.
 pub fn count_rar_images(file: &Path) -> Result<Option<i32>, HentaiError> {
     let names = list_rar_image_names(file)?;
     if names.is_empty() {
         return Ok(None);
     }
-    Ok(Some(names.len() as i32))
+    Ok(Some(crate::util::usize_to_i32(names.len())))
 }
 
+/// Opens the RAR backend.
+///
+/// # Errors
+///
+/// Returns an error if the resource cannot be opened, decoded, or read.
 pub fn open_rar_backend(file: &Path) -> Result<RarBackend, HentaiError> {
     let entry_names = list_rar_image_names(file)?;
     if entry_names.is_empty() {
@@ -33,19 +43,29 @@ pub fn open_rar_backend(file: &Path) -> Result<RarBackend, HentaiError> {
     Ok(RarBackend {
         path: file.to_path_buf(),
         entry_names,
-        _remote_temp: None,
+        remote_temp: None,
     })
 }
 
+/// Opens the RAR backend kept.
+///
+/// # Errors
+///
+/// Returns an error if the resource cannot be opened, decoded, or read.
 pub fn open_rar_backend_kept(
     file: &Path,
     keep: tempfile::NamedTempFile,
 ) -> Result<RarBackend, HentaiError> {
     let mut backend = open_rar_backend(file)?;
-    backend._remote_temp = Some(keep);
+    backend.remote_temp = Some(keep);
     Ok(backend)
 }
 
+/// Reads the RAR cover bytes.
+///
+/// # Errors
+///
+/// Returns an error if the resource cannot be opened, decoded, or read.
 pub fn read_rar_cover_bytes(file: &Path) -> Result<Option<Vec<u8>>, HentaiError> {
     let names = list_rar_image_names(file)?;
     if names.is_empty() {
@@ -61,6 +81,11 @@ pub fn read_rar_cover_bytes(file: &Path) -> Result<Option<Vec<u8>>, HentaiError>
     read_rar_entry(file, chosen).map(Some)
 }
 
+/// Reads the RAR page.
+///
+/// # Errors
+///
+/// Returns an error if the resource cannot be opened, decoded, or read.
 pub fn read_rar_page(backend: &RarBackend, page_index: usize) -> Result<Vec<u8>, HentaiError> {
     let target = backend.entry_names.get(page_index).ok_or_else(|| {
         HentaiError::reader_invalid_content(format!(
@@ -71,7 +96,7 @@ pub fn read_rar_page(backend: &RarBackend, page_index: usize) -> Result<Vec<u8>,
     read_rar_entry(&backend.path, target)
 }
 
-fn list_rar_image_names(file: &Path) -> Result<Vec<String>, HentaiError> {
+pub(crate) fn list_rar_image_names(file: &Path) -> Result<Vec<String>, HentaiError> {
     let archive = Archive::new(file)
         .open_for_listing()
         .map_err(|e| map_archive_err("rar 列表失败", e))?;
@@ -89,7 +114,22 @@ fn list_rar_image_names(file: &Path) -> Result<Vec<String>, HentaiError> {
     Ok(sort_archive_entry_names(names))
 }
 
-fn read_rar_entry(file: &Path, target_name: &str) -> Result<Vec<u8>, HentaiError> {
+/// Every non-directory member name (images and non-images), natural order by basename.
+pub(crate) fn list_rar_member_names(file: &Path) -> Result<Vec<String>, HentaiError> {
+    let archive = Archive::new(file)
+        .open_for_listing()
+        .map_err(|e| map_archive_err("rar 列表失败", e))?;
+    let mut names = Vec::new();
+    for entry in archive {
+        let header = entry.map_err(|e| map_archive_err("rar 条目读取失败", e))?;
+        if !header.is_directory() {
+            names.push(header.filename.to_string_lossy().to_string());
+        }
+    }
+    Ok(sort_archive_entry_names(names))
+}
+
+pub(crate) fn read_rar_entry(file: &Path, target_name: &str) -> Result<Vec<u8>, HentaiError> {
     let mut archive = Archive::new(file)
         .open_for_processing()
         .map_err(|e| map_reader_err("rar 打开失败", e))?;
@@ -120,4 +160,35 @@ fn read_rar_entry(file: &Path, target_name: &str) -> Result<Vec<u8>, HentaiError
     Err(HentaiError::reader_invalid_content(format!(
         "rar 内未找到条目: {target_name}"
     )))
+}
+
+/// Single pass over members: `visit` receives each wanted non-directory member with its bytes.
+pub(crate) fn visit_rar_members(
+    file: &Path,
+    wants: impl Fn(&str) -> bool,
+    mut visit: impl FnMut(&str, Vec<u8>) -> Result<(), HentaiError>,
+) -> Result<(), HentaiError> {
+    let mut archive = Archive::new(file)
+        .open_for_processing()
+        .map_err(|e| map_reader_err("rar 打开失败", e))?;
+    loop {
+        let Some(header) = archive
+            .read_header()
+            .map_err(|e| map_reader_err("rar 读取头失败", e))?
+        else {
+            return Ok(());
+        };
+        let name = header.entry().filename.to_string_lossy().to_string();
+        if header.entry().is_directory() || !wants(&name) {
+            archive = header
+                .skip()
+                .map_err(|e| map_reader_err("rar 跳过条目失败", e))?;
+            continue;
+        }
+        let (data, next) = header
+            .read()
+            .map_err(|e| map_reader_err("rar 读取条目失败", e))?;
+        visit(&name, data)?;
+        archive = next;
+    }
 }

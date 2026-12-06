@@ -59,6 +59,7 @@ pub struct LibraryHomeStatDto {
     pub library_id: String,
     pub comic_count: i32,
     pub series_count: i32,
+    pub unclassified_count: i32,
     pub last_successful_sync_at_ms: Option<i64>,
 }
 
@@ -68,6 +69,7 @@ impl From<CoreLibraryStat> for LibraryHomeStatDto {
             library_id: v.library_id,
             comic_count: v.comic_count,
             series_count: v.series_count,
+            unclassified_count: v.unclassified_count,
             last_successful_sync_at_ms: v.last_successful_sync_at_ms,
         }
     }

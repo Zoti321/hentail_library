@@ -2,14 +2,14 @@ import 'package:test/test.dart';
 import 'package:hentai_library/features/app_settings/domain/app_setting.dart';
 
 void main() {
-  test('withNormalizedReaderPreferences clamps reader interval and margin', () {
+  test('withNormalizedReaderPreferences clamps interval and side margin', () {
     final AppSetting raw = AppSetting(
-      webtoonMarginPercent: 23,
       readerAutoPlayIntervalSeconds: 999,
+      webtoonSideMarginPercent: 40,
     );
     final AppSetting normalized = raw.withNormalizedReaderPreferences();
-    expect(normalized.webtoonMarginPercent, 25);
     expect(normalized.readerAutoPlayIntervalSeconds, 60);
+    expect(normalized.webtoonSideMarginPercent, 25);
   });
 
   test('shouldPromptForUpdate respects autoUpdate and dismissed version', () {

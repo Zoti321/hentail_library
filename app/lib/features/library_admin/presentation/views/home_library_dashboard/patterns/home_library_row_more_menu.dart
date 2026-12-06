@@ -27,32 +27,43 @@ class HomeLibraryRowMoreMenu extends StatelessWidget {
       onAction?.call(action);
     }
 
+    final bool comicCatalog = row.catalogKind == HomeLibraryCatalogKind.comic;
+    final bool imageSetCatalog =
+        row.catalogKind == HomeLibraryCatalogKind.imageSet;
+    // Image set sync ignores ScanMode in core; expose a single scan entry only.
     final List<M3EMenuEntry> entries = <M3EMenuEntry>[
-      M3EMenuEntry(
-        label: l10n.sidebarScanLibrary,
-        enabled: scanEnabled,
-        onPressed: scanEnabled
-            ? () => emit(HomeLibraryManagementAction.scan)
-            : null,
-      ),
-      M3EMenuEntry(
-        label: l10n.sidebarDeepScanLibrary,
-        enabled: scanEnabled,
-        onPressed: scanEnabled
-            ? () => emit(HomeLibraryManagementAction.deepScan)
-            : null,
-      ),
-      M3EMenuEntry(
-        label: l10n.refreshMetadata,
-        enabled: menuEnabled && !row.metadataRefreshInProgress,
-        onPressed: menuEnabled && !row.metadataRefreshInProgress
-            ? () => emit(HomeLibraryManagementAction.refreshMetadata)
-            : null,
-      ),
+      if (comicCatalog || imageSetCatalog)
+        M3EMenuEntry(
+          label: l10n.sidebarScanLibrary,
+          leading: const Icon(LucideIcons.scanSearch),
+          enabled: scanEnabled,
+          onPressed: scanEnabled
+              ? () => emit(HomeLibraryManagementAction.scan)
+              : null,
+        ),
+      if (comicCatalog)
+        M3EMenuEntry(
+          label: l10n.sidebarDeepScanLibrary,
+          leading: const Icon(LucideIcons.radar),
+          enabled: scanEnabled,
+          onPressed: scanEnabled
+              ? () => emit(HomeLibraryManagementAction.deepScan)
+              : null,
+        ),
+      if (comicCatalog)
+        M3EMenuEntry(
+          label: l10n.refreshMetadata,
+          leading: const Icon(LucideIcons.refreshCw),
+          enabled: menuEnabled && !row.metadataRefreshInProgress,
+          onPressed: menuEnabled && !row.metadataRefreshInProgress
+              ? () => emit(HomeLibraryManagementAction.refreshMetadata)
+              : null,
+        ),
       M3EMenuEntry(
         label: row.kind == HomeLibraryKind.remote
             ? l10n.sidebarEditLibraryConnection
             : l10n.sidebarEditLibrary,
+        leading: const Icon(LucideIcons.squarePen),
         enabled: menuEnabled,
         onPressed: menuEnabled
             ? () => emit(HomeLibraryManagementAction.edit)

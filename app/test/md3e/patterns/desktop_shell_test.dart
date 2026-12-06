@@ -8,6 +8,7 @@ import 'package:hentai_library/shared/ui/shell/shell_rail_library_hover_metrics.
 import 'package:material_3_expressive/material_3_expressive.dart';
 
 import '../../support/pump_app.dart';
+import '../../support/test_view.dart';
 
 Future<void> _hoverLibraryRailDestination(WidgetTester tester) async {
   final M3EThemeData theme = M3ETheme.of(
@@ -38,6 +39,64 @@ Future<void> _hoverLibraryRailDestination(WidgetTester tester) async {
 }
 
 void main() {
+  testWidgets('Snackbar follows content when rail and window change', (
+    WidgetTester tester,
+  ) async {
+    configureTestView(tester, const Size(1024, 768));
+    final extended = ValueNotifier<bool>(false);
+    addTearDown(extended.dispose);
+    await pumpApp(
+      tester,
+      home: ValueListenableBuilder<bool>(
+        valueListenable: extended,
+        builder: (context, value, child) => DesktopShell(
+          fillHeight: true,
+          railExtended: value,
+          onRailExtendedToggle: () => extended.value = !value,
+          paneChild: Builder(
+            builder: (context) => Center(
+              child: TextButton(
+                onPressed: () => showAppSnackbar(
+                  context,
+                  message: 'Saved',
+                  duration: const Duration(seconds: 30),
+                ),
+                child: const Text('Show feedback'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Show feedback'));
+    await tester.pumpAndSettle();
+    for (final bool value in <bool>[false, true]) {
+      extended.value = value;
+      await tester.pumpAndSettle();
+      final Rect rail = tester.getRect(find.byType(ExpressiveNavigationRail));
+      final Rect bar = tester.getRect(find.byType(M3ESnackbar));
+      expect(
+        bar.left,
+        closeTo(
+          rail.right -
+              DesktopShellMetrics.contentRailSeamOverlap +
+              kAppSnackbarInset,
+          0.1,
+        ),
+      );
+      expect(bar.width, lessThan(kAppSnackbarMaxWidth));
+    }
+    tester.view.physicalSize = const Size(390, 768);
+    await tester.pumpAndSettle();
+    final Rect bar = tester.getRect(find.byType(M3ESnackbar));
+    final Rect navigation = tester.getRect(
+      find.byType(ExpressiveNavigationBar),
+    );
+    expect(bar.center.dx, closeTo(195, 0.1));
+    expect(bar.bottom, lessThan(navigation.top));
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('expanded width shows navigation rail', (
     WidgetTester tester,
   ) async {
@@ -99,7 +158,37 @@ void main() {
   });
 
   testWidgets(
-    'expanded rail at expanded breakpoint does not overflow title bar',
+    'expanded content must not cover rail labels (hairline overlap only)',
+    (WidgetTester tester) async {
+      await tester.binding.setSurfaceSize(const Size(1024, 768));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+
+      await pumpApp(
+        tester,
+        home: DesktopShell(width: 1024, height: 768, initialRailExtended: true),
+      );
+      await tester.pumpAndSettle();
+
+      final Rect railRect = tester.getRect(
+        find.byType(ExpressiveNavigationRail),
+      );
+      final Rect contentRect = tester.getRect(find.byType(DesktopTitleBar));
+      final double overlap = railRect.right - contentRect.left;
+
+      // User regression: radius-sized tuck painted content over extended labels.
+      expect(overlap, lessThanOrEqualTo(1.0));
+      expect(overlap, DesktopShellMetrics.contentRailSeamOverlap);
+      expect(
+        M3ETheme.of(tester.element(find.byType(DesktopShell)))
+            .navigationRailTheme
+            .containerRadius,
+        0,
+      );
+    },
+  );
+
+  testWidgets(
+    'expanded rail at expanded breakpoint keeps hairline seam without overflow',
     (WidgetTester tester) async {
       await tester.binding.setSurfaceSize(const Size(848, 768));
       addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -108,8 +197,17 @@ void main() {
         tester,
         home: DesktopShell(width: 848, height: 768, initialRailExtended: true),
       );
+      await tester.pumpAndSettle();
 
       expect(tester.takeException(), isNull);
+
+      final Rect railRect = tester.getRect(
+        find.byType(ExpressiveNavigationRail),
+      );
+      final Rect contentRect = tester.getRect(find.byType(DesktopTitleBar));
+      final double overlap = railRect.right - contentRect.left;
+      expect(overlap, lessThanOrEqualTo(1.0));
+      expect(overlap, DesktopShellMetrics.contentRailSeamOverlap);
     },
   );
 

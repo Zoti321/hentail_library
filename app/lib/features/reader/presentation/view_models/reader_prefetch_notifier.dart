@@ -52,7 +52,9 @@ class ReaderPrefetchNotifier extends _$ReaderPrefetchNotifier {
     ref.read(readerPageAspectRatiosProvider.notifier).clearComic(comicId);
     // Fire-and-forget: async FRB must not block exit navigation (P2-4).
     unawaited(
-      ref.read(openReadSessionServiceProvider).clearPageCache(comicId: comicId),
+      ref
+          .read(openReadSessionUseCaseProvider)
+          .clearPageCache(sessionKey: comicId),
     );
     ref.invalidate(comicReaderPageProvider);
   }
@@ -86,11 +88,17 @@ class ReaderPrefetchNotifier extends _$ReaderPrefetchNotifier {
     }
     // Drop keepAlive FilePaths + path→bytes for pages Rust will evict
     //（含 PageView 触达、却从未进入 previousWindow 的页）。
+    // Never invalidate the landing/center page — mode-switch window bumps must
+    // not blank the page the user is looking at.
+    final int pinnedCenter = centerPageOneBased.clamp(1, totalPages);
     for (final int pageOneBased in pagesToInvalidateOutsidePrefetchWindow(
       previousWindow: previous,
       nextWindow: targets,
       touchedPages: touched,
     )) {
+      if (pageOneBased == pinnedCenter) {
+        continue;
+      }
       _forgetPathBytesForPage(
         comicId: comicId,
         pageOneBased: pageOneBased,
@@ -117,9 +125,9 @@ class ReaderPrefetchNotifier extends _$ReaderPrefetchNotifier {
       }
     }());
     await ref
-        .read(openReadSessionServiceProvider)
+        .read(openReadSessionUseCaseProvider)
         .prefetchPages(
-          comicId: comicId,
+          sessionKey: comicId,
           archivePageIndexes: targets
               .map((int pageOneBased) => pageOneBased - 1)
               .toList(growable: false),
@@ -133,6 +141,9 @@ class ReaderPrefetchNotifier extends _$ReaderPrefetchNotifier {
     final Set<int> staleAfterEvict = (_touchedPages[comicId] ?? const <int>{})
         .difference(targets);
     for (final int pageOneBased in staleAfterEvict) {
+      if (pageOneBased == pinnedCenter) {
+        continue;
+      }
       _forgetPathBytesForPage(
         comicId: comicId,
         pageOneBased: pageOneBased,
@@ -167,11 +178,10 @@ class ReaderPrefetchNotifier extends _$ReaderPrefetchNotifier {
 
   Future<void> precacheWindow({
     required bool Function() isMounted,
-    required Future<void> Function(ReaderPagePayload, int?) precachePage,
+    required Future<void> Function(ReaderPagePayload) precachePage,
     required String comicId,
     required Set<int> pageIndexesOneBased,
     required List<ReaderPageImageData> imageList,
-    int? cacheWidth,
     int? skipPageOneBased,
   }) async {
     if (pageIndexesOneBased.isEmpty || imageList.isEmpty) {
@@ -202,7 +212,6 @@ class ReaderPrefetchNotifier extends _$ReaderPrefetchNotifier {
         comicId: comicId,
         generation: generation,
         imageData: imageData,
-        cacheWidth: cacheWidth,
       );
     }
   }
@@ -221,14 +230,13 @@ class ReaderPrefetchNotifier extends _$ReaderPrefetchNotifier {
 
   Future<void> _precachePage({
     required bool Function() isMounted,
-    required Future<void> Function(ReaderPagePayload, int?) precachePage,
+    required Future<void> Function(ReaderPagePayload) precachePage,
     required String comicId,
     required int generation,
     required ReaderPageImageData imageData,
-    int? cacheWidth,
   }) async {
     if (imageData is ReaderDirPageImageData) {
-      await precachePage(ReaderPageFilePath(imageData.file.path), cacheWidth);
+      await precachePage(ReaderPageFilePath(imageData.file.path));
       return;
     }
     if (imageData is! ReaderArchivePageImageData) {
@@ -248,16 +256,16 @@ class ReaderPrefetchNotifier extends _$ReaderPrefetchNotifier {
         !isMounted()) {
       return;
     }
-    await precachePage(page, cacheWidth);
+    await precachePage(page);
   }
 
   Future<void> warmOpenComic({
     required String comicId,
     int? resumePageOneBased,
   }) async {
+    // One-shot read of an active UI provider; do not retain its snapshot or extend its lifetime.
+    // ignore: riverpod_lint/only_use_keep_alive_inside_keep_alive
     final snapshot = await ref.read(
-      // One-shot read of an active UI provider; do not retain its snapshot or extend its lifetime.
-      // ignore: riverpod_lint/only_use_keep_alive_inside_keep_alive
       readerSessionOpenProvider(comicId: comicId).future,
     );
     final int center = resumePageOneBased ?? snapshot.resumePageIndex;

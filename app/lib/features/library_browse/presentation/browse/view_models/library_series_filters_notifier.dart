@@ -3,9 +3,9 @@ import 'package:hentai_library/features/library_browse/domain/browse/library_bro
 import 'package:hentai_library/features/library_browse/presentation/providers/library_browse_preferences_provider.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hentai_library/features/app_settings/public/app_settings_cross_feature_types.dart';
-import 'package:hentai_library/features/app_settings/public/providers/app_settings_providers.dart';
 import 'package:hentai_library/features/library_browse/domain/browse/library_age_restriction_filter.dart';
+import 'package:hentai_library/features/library_browse/domain/browse/library_browse_shell_preferences.dart';
+import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_browse_shell_preferences_notifier.dart';
 import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_query_intent.dart';
 import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_query_intent_notifier.dart';
 import 'package:hentai_library/shared/presentation/providers/browse_library_scope_providers.dart';
@@ -100,13 +100,14 @@ final Provider<LibrarySeriesFilter> librarySeriesFiltersQueryProvider =
           LibrarySeriesBrowsePreferences.defaults;
       final String keyword = ref.watch(
         libraryQueryIntentProvider.select(
-          (LibraryQueryIntent intent) => intent.keyword,
+          (LibraryQueryIntent intent) => intent.seriesKeyword,
         ),
       );
       final bool preferLibraryRootSeries = ref.watch(
-        appSettingsProvider.select(
-          (AsyncValue<AppSetting> async) =>
-              async.asData?.value.preferLibraryRootSeries ?? true,
+        libraryBrowseShellPreferencesProvider.select(
+          (AsyncValue<LibraryBrowseShellPreferences> async) =>
+              async.asData?.value.preferLibraryRootSeries ??
+              LibraryBrowseShellPreferences.defaultPreferLibraryRootSeries,
         ),
       );
       final String? libraryId = ref.watch(browseLibraryIdProvider);

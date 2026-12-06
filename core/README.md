@@ -12,16 +12,18 @@ Rust workspace：`hentai-core`（业务逻辑）+ `hentai_flutter`（FRB cdylib�
 仅 Rust 侧开发时，可单独获取原生依赖（详见 [`vendor/README.md`](vendor/README.md)）：
 
 ```bash
-# Linux / macOS / Git Bash
+# Linux / macOS / Windows Git Bash
 ./vendor/fetch-native-deps.sh
-
-# Windows PowerShell
-./vendor/fetch-native-deps.ps1
 ```
 
 ```bash
-cd core && cargo test --workspace
+# Prefer nextest (same as Gate rust-test). Falls back: cargo test --workspace
+cd core && cargo nextest run --workspace --profile ci
 ```
+
+Release cdylib size knobs and bloat analysis: [docs/engineering/rust-binary-size.md](../docs/engineering/rust-binary-size.md).
+
+Pure-Rust fuzz targets live under `fuzz/` (Nightly CI: `.github/workflows/nightly.yml`).
 
 Golden fixture：`tests/fixtures/comic_id_vectors.json`（可用 `cd app && dart run tool/generate_comic_id_vectors.dart` 从 Dart 重新生成）。
 

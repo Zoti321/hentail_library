@@ -12,10 +12,12 @@ pub use rar::{
     count_rar_images, open_rar_backend, open_rar_backend_kept, read_rar_cover_bytes, read_rar_page,
     RarBackend,
 };
+pub(crate) use rar::{list_rar_member_names, read_rar_entry, visit_rar_members};
 pub use sevenz::{
     count_sevenz_images, open_sevenz_backend, open_sevenz_backend_kept, read_sevenz_page,
     SevenZBackend,
 };
+pub(crate) use sevenz::{list_sevenz_member_names, read_sevenz_entry, visit_sevenz_members};
 
 use std::path::Path;
 
@@ -32,8 +34,7 @@ pub(crate) fn is_comic_image_name(name: &str) -> bool {
     let ext = Path::new(&file_name)
         .extension()
         .and_then(|e| e.to_str())
-        .map(|e| format!(".{}", e.to_lowercase()))
-        .unwrap_or_default();
+        .map_or_default(|e| format!(".{}", e.to_lowercase()));
     is_comic_image_extension(&ext)
 }
 

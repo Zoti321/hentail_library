@@ -82,7 +82,6 @@ class AuthorRepositoryImpl implements AuthorRepository {
     }
     final rust_author.AuthorImageRefFrbDto image = await _adapter.resolveImage(
       authorId: authorId,
-      showR18: showR18,
     );
     return mapAuthorDetail(detail, image);
   }
@@ -91,21 +90,37 @@ class AuthorRepositoryImpl implements AuthorRepository {
   Future<Uint8List?> loadImage({
     required int authorId,
     required AuthorImageSlot slot,
-    required bool showR18,
-  }) => _adapter.loadImage(authorId: authorId, slot: slot, showR18: showR18);
+  }) => _adapter.loadImage(authorId: authorId, slot: slot);
+
+  @override
+  Future<Uint8List?> loadImageThumbnail({
+    required int authorId,
+    required AuthorImageSlot slot,
+  }) => _adapter.loadImageThumbnail(authorId: authorId, slot: slot);
+
+  @override
+  Future<void> setImage({
+    required int authorId,
+    required AuthorImageSlot slot,
+    required Uint8List bytes,
+  }) => _adapter.setImage(authorId: authorId, slot: slot, bytes: bytes);
+
+  @override
+  Future<void> clearImage({
+    required int authorId,
+    required AuthorImageSlot slot,
+  }) => _adapter.clearImage(authorId: authorId, slot: slot);
 
   @override
   Future<AuthorLink> addLink({
     required int authorId,
     required AuthorLinkPlatform platform,
     required String url,
-    String? platformDisplayName,
   }) async {
     final rust_author.AuthorLinkFrbDto link = await _adapter.addLink(
       authorId: authorId,
       platform: mapAuthorLinkPlatformToFrb(platform),
       url: url,
-      platformDisplayName: platformDisplayName,
     );
     return mapAuthorLink(link);
   }
@@ -115,15 +130,26 @@ class AuthorRepositoryImpl implements AuthorRepository {
     required int linkId,
     required AuthorLinkPlatform platform,
     required String url,
-    String? platformDisplayName,
   }) => _adapter.updateLink(
     linkId: linkId,
     platform: mapAuthorLinkPlatformToFrb(platform),
     url: url,
-    platformDisplayName: platformDisplayName,
   );
 
   @override
   Future<void> deleteLink({required int authorId, required int linkId}) =>
       _adapter.deleteLink(authorId: authorId, linkId: linkId);
+
+  @override
+  Future<void> applyDetailEdit({
+    required int authorId,
+    String? newName,
+    required List<int> deleteLinkIds,
+    required List<({AuthorLinkPlatform platform, String url})> newLinks,
+  }) => _adapter.applyDetailEdit(
+    authorId: authorId,
+    newName: newName,
+    deleteLinkIds: deleteLinkIds,
+    newLinks: newLinks,
+  );
 }

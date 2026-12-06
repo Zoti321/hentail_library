@@ -28,6 +28,7 @@ pub enum ManagementFacetKind {
 }
 
 impl ManagementFacetKind {
+    #[must_use]
     pub fn junction(self) -> Option<JunctionNamedFacet> {
         match self {
             Self::Author => None,
@@ -39,6 +40,7 @@ impl ManagementFacetKind {
 }
 
 impl JunctionNamedFacet {
+    #[must_use]
     pub fn dict_table(self) -> &'static str {
         match self {
             Self::Tag => "tags",
@@ -47,6 +49,7 @@ impl JunctionNamedFacet {
         }
     }
 
+    #[must_use]
     pub fn junction_table(self) -> &'static str {
         match self {
             Self::Tag => "comic_tags",
@@ -55,6 +58,37 @@ impl JunctionNamedFacet {
         }
     }
 
+    /// Image set bindings on the same dictionary (no Metadata field lock).
+    #[must_use]
+    pub fn image_set_junction_table(self) -> &'static str {
+        match self {
+            Self::Tag => "image_set_tags",
+            Self::Parody => "image_set_parodies",
+            Self::Character => "image_set_characters",
+        }
+    }
+
+    /// Artwork bindings (source of truth for Image set T/P/C rollup; ADR-0079).
+    #[must_use]
+    pub fn artwork_junction_table(self) -> &'static str {
+        match self {
+            Self::Tag => "artwork_tags",
+            Self::Parody => "artwork_parodies",
+            Self::Character => "artwork_characters",
+        }
+    }
+
+    /// `(junction, owner column)` for every owner bound to this dictionary; dictionary
+    /// rename/merge must rewrite all of them before the old dictionary row cascades away.
+    fn owner_junctions(self) -> [(&'static str, &'static str); 3] {
+        [
+            (self.junction_table(), "comic_id"),
+            (self.image_set_junction_table(), "image_set_id"),
+            (self.artwork_junction_table(), "artwork_id"),
+        ]
+    }
+
+    #[must_use]
     pub fn junction_name_column(self) -> &'static str {
         match self {
             Self::Tag => "tag_name",
@@ -64,6 +98,7 @@ impl JunctionNamedFacet {
     }
 
     /// Library-scoped distinct attached names (ORDER BY name COLLATE NOCASE).
+    #[must_use]
     pub fn distinct_attached_sql(self) -> String {
         let visible = visible_comic_sql("c");
         let junction = self.junction_table();
@@ -77,43 +112,53 @@ impl JunctionNamedFacet {
         )
     }
 
-    /// Form picker candidates: name + global attachment count.
+    /// Form picker candidates: name + global attachment count (Comic + Image set).
     ///
     /// Order: `attachment_count` DESC, then `name` ASC. Unused dictionary rows are 0.
+    #[must_use]
     pub fn form_listing_sql(self) -> String {
-        let dict = self.dict_table();
-        let junction = self.junction_table();
-        let visible = visible_comic_id_sql("j.comic_id");
-        let name_col = self.junction_name_column();
         format!(
-            "SELECT d.name AS name, COUNT(j.{name_col}) AS attachment_count \
-             FROM {dict} d \
-             LEFT JOIN {junction} j ON j.{name_col} = d.name AND {visible} \
-             GROUP BY d.name \
-             ORDER BY attachment_count DESC, d.name ASC"
+            "SELECT d.name AS name, ({}) AS attachment_count \
+             FROM {} d \
+             ORDER BY attachment_count DESC, d.name ASC",
+            self.attachment_count_expr("d.name"),
+            self.dict_table(),
         )
     }
 
-    /// Management page candidates: name + global attachment count.
+    /// Management page candidates: name + global attachment count (Comic + Image set).
     ///
     /// Order: `name` ASC (matches legacy management paging). Unused dictionary rows are 0.
+    #[must_use]
     pub fn management_page_sql(self) -> String {
-        let dict = self.dict_table();
-        let junction = self.junction_table();
-        let visible = visible_comic_id_sql("j.comic_id");
-        let name_col = self.junction_name_column();
         format!(
-            "SELECT d.name AS name, COUNT(j.{name_col}) AS attachment_count \
-             FROM {dict} d \
-             LEFT JOIN {junction} j ON j.{name_col} = d.name AND {visible} \
-             GROUP BY d.name \
+            "SELECT d.name AS name, ({}) AS attachment_count \
+             FROM {} d \
              ORDER BY d.name ASC \
-             LIMIT ? OFFSET ?"
+             LIMIT ? OFFSET ?",
+            self.attachment_count_expr("d.name"),
+            self.dict_table(),
+        )
+    }
+
+    /// Visible Comic junctions + Artwork bindings on visible non–Artwork-trashed rows (ADR-0079).
+    fn attachment_count_expr(self, name_expr: &str) -> String {
+        let comic = self.junction_table();
+        let artwork = self.artwork_junction_table();
+        let name_col = self.junction_name_column();
+        let visible_comic = visible_comic_id_sql("cj.comic_id");
+        let visible_set = crate::image_set::visibility::visible_image_set_id_sql("a.image_set_id");
+        format!(
+            "(SELECT COUNT(*) FROM {comic} cj \
+              WHERE cj.{name_col} = {name_expr} AND {visible_comic}) \
+             + (SELECT COUNT(*) FROM {artwork} aj \
+              INNER JOIN artworks a ON a.artwork_id = aj.artwork_id AND a.trashed = 0 \
+              WHERE aj.{name_col} = {name_expr} AND {visible_set})"
         )
     }
 }
 
-/// Named metadata facet row for Comic metadata form MultiSelect candidates.
+/// Named metadata facet row for Comic metadata form `MultiSelect` candidates.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct NamedFacetFormEntry {
     pub name: String,
@@ -121,23 +166,94 @@ pub struct NamedFacetFormEntry {
 }
 
 /// Delete all junction rows for `comic_id`, upsert names into the dictionary, then re-attach.
+///
+/// # Errors
+/// Returns DB failures while rewriting dictionary / junction rows.
 pub async fn replace_comic_named_facet<C: ConnectionTrait>(
     db: &C,
     facet: JunctionNamedFacet,
     comic_id: &str,
     names: &[String],
 ) -> Result<(), HentaiError> {
-    let junction = facet.junction_table();
+    replace_owner_named_facet(
+        db,
+        facet,
+        facet.junction_table(),
+        "comic_id",
+        comic_id,
+        names,
+    )
+    .await
+}
+
+/// Replace-all Image set bindings for one dictionary facet; same name rules as Comic.
+///
+/// # Errors
+/// Returns DB failures while rewriting dictionary / junction rows.
+pub async fn replace_image_set_named_facet<C: ConnectionTrait>(
+    db: &C,
+    facet: JunctionNamedFacet,
+    image_set_id: &str,
+    names: &[String],
+) -> Result<(), HentaiError> {
+    replace_owner_named_facet(
+        db,
+        facet,
+        facet.image_set_junction_table(),
+        "image_set_id",
+        image_set_id,
+        names,
+    )
+    .await
+}
+
+/// Names of one dictionary facet bound to one Image set (name ASC).
+///
+/// # Errors
+/// Returns DB failures while reading Image set junctions.
+pub async fn load_image_set_named_facet<C: ConnectionTrait>(
+    db: &C,
+    facet: JunctionNamedFacet,
+    image_set_id: &str,
+) -> Result<Vec<String>, HentaiError> {
+    let junction = facet.image_set_junction_table();
+    let name_col = facet.junction_name_column();
+    let rows = db
+        .query_all(Statement::from_sql_and_values(
+            sea_orm::DatabaseBackend::Sqlite,
+            format!(
+                "SELECT {name_col} FROM {junction} WHERE image_set_id = ? ORDER BY {name_col} ASC"
+            ),
+            [Value::String(Some(Box::new(image_set_id.to_string())))],
+        ))
+        .await
+        .map_err(|e| map_db_err(&e))?;
+    rows.into_iter()
+        .map(|row| {
+            row.try_get_by_index::<String>(0)
+                .map_err(|e| HentaiError::db_query_failed(e.to_string(), None))
+        })
+        .collect()
+}
+
+pub(crate) async fn replace_owner_named_facet<C: ConnectionTrait>(
+    db: &C,
+    facet: JunctionNamedFacet,
+    junction: &str,
+    owner_col: &str,
+    owner_id: &str,
+    names: &[String],
+) -> Result<(), HentaiError> {
     let name_col = facet.junction_name_column();
     let dict = facet.dict_table();
 
     db.execute(Statement::from_sql_and_values(
         sea_orm::DatabaseBackend::Sqlite,
-        format!("DELETE FROM {junction} WHERE comic_id = ?"),
-        [Value::String(Some(Box::new(comic_id.to_string())))],
+        format!("DELETE FROM {junction} WHERE {owner_col} = ?"),
+        [Value::String(Some(Box::new(owner_id.to_string())))],
     ))
     .await
-    .map_err(map_db_err)?;
+    .map_err(|e| map_db_err(&e))?;
 
     // Trimmed, empty-free, first-seen order — dictionary and junction rows agree.
     let names = crate::metadata_lock::normalize_names(names);
@@ -148,22 +264,26 @@ pub async fn replace_comic_named_facet<C: ConnectionTrait>(
             [Value::String(Some(Box::new(name.clone())))],
         ))
         .await
-        .map_err(map_db_err)?;
+        .map_err(|e| map_db_err(&e))?;
 
         db.execute(Statement::from_sql_and_values(
             sea_orm::DatabaseBackend::Sqlite,
-            format!("INSERT INTO {junction} (comic_id, {name_col}) VALUES (?, ?)"),
+            format!("INSERT INTO {junction} ({owner_col}, {name_col}) VALUES (?, ?)"),
             [
-                Value::String(Some(Box::new(comic_id.to_string()))),
+                Value::String(Some(Box::new(owner_id.to_string()))),
                 Value::String(Some(Box::new(name.clone()))),
             ],
         ))
         .await
-        .map_err(map_db_err)?;
+        .map_err(|e| map_db_err(&e))?;
     }
     Ok(())
 }
 
+/// All dictionary names for a facet (name ASC).
+///
+/// # Errors
+/// Returns DB failures while listing the dictionary table.
 pub async fn list_all_named_facet_names(
     facet: JunctionNamedFacet,
 ) -> Result<Vec<String>, HentaiError> {
@@ -175,7 +295,7 @@ pub async fn list_all_named_facet_names(
             format!("SELECT name FROM {dict} ORDER BY name ASC"),
         ))
         .await
-        .map_err(map_db_err)?;
+        .map_err(|e| map_db_err(&e))?;
     rows.into_iter()
         .map(|row| {
             row.try_get_by_index::<String>(0)
@@ -184,6 +304,10 @@ pub async fn list_all_named_facet_names(
         .collect()
 }
 
+/// Count dictionary rows for a facet.
+///
+/// # Errors
+/// Returns DB failures while counting dictionary rows.
 pub async fn count_all_named_facet_names(facet: JunctionNamedFacet) -> Result<i64, HentaiError> {
     let db = connection()?;
     let dict = facet.dict_table();
@@ -193,7 +317,7 @@ pub async fn count_all_named_facet_names(facet: JunctionNamedFacet) -> Result<i6
             format!("SELECT COUNT(*) FROM {dict}"),
         ))
         .await
-        .map_err(map_db_err)?;
+        .map_err(|e| map_db_err(&e))?;
     rows.into_iter()
         .next()
         .ok_or_else(|| HentaiError::db_query_failed("count row missing".to_string(), None))
@@ -203,6 +327,10 @@ pub async fn count_all_named_facet_names(facet: JunctionNamedFacet) -> Result<i6
         })
 }
 
+/// Management page slice: name + attachment count (Comic + Image set).
+///
+/// # Errors
+/// Returns DB failures while querying the dictionary listing.
 pub async fn fetch_named_facet_page(
     facet: JunctionNamedFacet,
     limit: i32,
@@ -216,7 +344,7 @@ pub async fn fetch_named_facet_page(
             [Value::Int(Some(limit)), Value::Int(Some(offset))],
         ))
         .await
-        .map_err(map_db_err)?;
+        .map_err(|e| map_db_err(&e))?;
     rows.into_iter()
         .map(|row| {
             let name = row
@@ -243,6 +371,10 @@ pub struct PagedStringNamesDto {
     pub page_size: i32,
 }
 
+/// Paged dictionary facet names for management UIs.
+///
+/// # Errors
+/// Returns DB failures while counting or paging dictionary rows.
 pub async fn fetch_named_facet_names_page(
     facet: JunctionNamedFacet,
     request: crate::comic::PageRequestDto,
@@ -250,7 +382,7 @@ pub async fn fetch_named_facet_names_page(
     use crate::comic::pagination::paginate;
 
     let total = count_all_named_facet_names(facet).await?;
-    let window = paginate(request, total).clamped();
+    let window = paginate(&request, total).clamped();
     if total <= 0 {
         return Ok(PagedStringNamesDto {
             items: vec![],
@@ -259,7 +391,12 @@ pub async fn fetch_named_facet_names_page(
             page_size: window.page_size,
         });
     }
-    let items = fetch_named_facet_page(facet, window.page_size, window.offset as i32).await?;
+    let items = fetch_named_facet_page(
+        facet,
+        window.page_size,
+        crate::util::i64_to_i32(window.offset),
+    )
+    .await?;
     Ok(PagedStringNamesDto {
         items,
         total_count: total,
@@ -269,6 +406,9 @@ pub async fn fetch_named_facet_names_page(
 }
 
 /// Paged management-tab names (Author display names or dictionary facet names).
+///
+/// # Errors
+/// Returns validation for unexpected facet kinds, or DB failures from the owner listing.
 pub async fn fetch_management_facet_names_page(
     facet: ManagementFacetKind,
     request: crate::comic::PageRequestDto,
@@ -291,11 +431,21 @@ pub async fn fetch_management_facet_names_page(
             })
         }
         ManagementFacetKind::Tag | ManagementFacetKind::Parody | ManagementFacetKind::Character => {
-            fetch_named_facet_names_page(facet.junction().expect("dictionary facet"), request).await
+            fetch_named_facet_names_page(
+                facet
+                    .junction()
+                    .ok_or_else(|| HentaiError::validation("dictionary facet required"))?,
+                request,
+            )
+            .await
         }
     }
 }
 
+/// Distinct facet names attached to visible Comics in one Library.
+///
+/// # Errors
+/// Returns DB failures while resolving the Library or listing attachments.
 pub async fn list_distinct_named_facet_names(
     facet: JunctionNamedFacet,
     library_id: Option<String>,
@@ -311,7 +461,7 @@ pub async fn list_distinct_named_facet_names(
             [Value::String(Some(Box::new(library_id)))],
         ))
         .await
-        .map_err(map_db_err)?;
+        .map_err(|e| map_db_err(&e))?;
     rows.into_iter()
         .map(|row| {
             row.try_get_by_index::<String>(0)
@@ -320,6 +470,10 @@ pub async fn list_distinct_named_facet_names(
         .collect()
 }
 
+/// Insert a dictionary name if absent (`INSERT OR IGNORE`).
+///
+/// # Errors
+/// Returns DB failures while inserting the dictionary row.
 pub async fn add_named_facet_name(
     facet: JunctionNamedFacet,
     name: &str,
@@ -332,11 +486,15 @@ pub async fn add_named_facet_name(
         [Value::String(Some(Box::new(name.to_string())))],
     ))
     .await
-    .map_err(map_db_err)?;
+    .map_err(|e| map_db_err(&e))?;
     crate::revision::notify_committed();
     Ok(())
 }
 
+/// Delete dictionary names and cascade owner junctions (Comic + Image set).
+///
+/// # Errors
+/// Returns DB / write-lock failures while deleting names and refreshing dependents.
 pub async fn delete_named_facet_by_names(
     facet: JunctionNamedFacet,
     names: Vec<String>,
@@ -352,7 +510,7 @@ async fn delete_named_facet_by_names_locked(
     names: Vec<String>,
 ) -> Result<(), HentaiError> {
     let db = connection()?;
-    let txn = db.begin().await.map_err(map_db_err)?;
+    let txn = db.begin().await.map_err(|e| map_db_err(&e))?;
     let dict = facet.dict_table();
     let placeholders = std::iter::repeat_n("?", names.len())
         .collect::<Vec<_>>()
@@ -362,19 +520,25 @@ async fn delete_named_facet_by_names_locked(
         .map(|name| Value::String(Some(Box::new(name))))
         .collect::<Vec<_>>();
     let captured = capture_facet_writeback(&txn, facet, &placeholders, values.clone()).await?;
+    let comic_ids: Vec<String> = captured.iter().map(|(id, _)| id.clone()).collect();
     txn.execute(Statement::from_sql_and_values(
         sea_orm::DatabaseBackend::Sqlite,
         format!("DELETE FROM {dict} WHERE name IN ({placeholders})"),
         values,
     ))
     .await
-    .map_err(map_db_err)?;
+    .map_err(|e| map_db_err(&e))?;
     crate::resource_metadata::record_affected_in(&txn, captured).await?;
-    txn.commit().await.map_err(map_db_err)?;
+    crate::search::refresh_search_docs_for_comic_ids(&txn, &comic_ids).await?;
+    txn.commit().await.map_err(|e| map_db_err(&e))?;
     crate::revision::notify_committed();
     Ok(())
 }
 
+/// Rename a dictionary name; colliding targets merge (`ADR-0077`).
+///
+/// # Errors
+/// Returns validation for empty names, or DB / write-lock failures.
 pub async fn rename_named_facet_name(
     facet: JunctionNamedFacet,
     old_name: &str,
@@ -388,47 +552,76 @@ async fn rename_named_facet_name_locked(
     old_name: &str,
     new_name: &str,
 ) -> Result<(), HentaiError> {
+    let old = old_name.trim();
+    let new = new_name.trim();
+    if old.is_empty() || new.is_empty() {
+        return Err(HentaiError::validation("改名名称不能为空"));
+    }
+    if old == new {
+        return Ok(());
+    }
+
     let db = connection()?;
-    let txn = db.begin().await.map_err(map_db_err)?;
     let dict = facet.dict_table();
-    let junction = facet.junction_table();
+    let target_exists = !db
+        .query_all(Statement::from_sql_and_values(
+            sea_orm::DatabaseBackend::Sqlite,
+            format!("SELECT 1 FROM {dict} WHERE name = ? LIMIT 1"),
+            [Value::String(Some(Box::new(new.to_string())))],
+        ))
+        .await
+        .map_err(|e| map_db_err(&e))?
+        .is_empty();
+    // Name-keyed facets: rename onto an existing name is merge (ADR-0077).
+    if target_exists {
+        return merge_named_facet_name_locked(facet, old, new).await;
+    }
+
+    let txn = db.begin().await.map_err(|e| map_db_err(&e))?;
     let name_col = facet.junction_name_column();
-    let captured = capture_facet_writeback(&txn, facet, "?", vec![old_name.into()]).await?;
+    let captured = capture_facet_writeback(&txn, facet, "?", vec![old.into()]).await?;
+    let comic_ids: Vec<String> = captured.iter().map(|(id, _)| id.clone()).collect();
 
     txn.execute(Statement::from_sql_and_values(
         sea_orm::DatabaseBackend::Sqlite,
         format!("INSERT OR IGNORE INTO {dict} (name) VALUES (?)"),
-        [Value::String(Some(Box::new(new_name.to_string())))],
+        [Value::String(Some(Box::new(new.to_string())))],
     ))
     .await
-    .map_err(map_db_err)?;
+    .map_err(|e| map_db_err(&e))?;
 
-    txn.execute(Statement::from_sql_and_values(
-        sea_orm::DatabaseBackend::Sqlite,
-        format!("UPDATE {junction} SET {name_col} = ? WHERE {name_col} = ?"),
-        [
-            Value::String(Some(Box::new(new_name.to_string()))),
-            Value::String(Some(Box::new(old_name.to_string()))),
-        ],
-    ))
-    .await
-    .map_err(map_db_err)?;
+    for (junction, _) in facet.owner_junctions() {
+        txn.execute(Statement::from_sql_and_values(
+            sea_orm::DatabaseBackend::Sqlite,
+            format!("UPDATE {junction} SET {name_col} = ? WHERE {name_col} = ?"),
+            [
+                Value::String(Some(Box::new(new.to_string()))),
+                Value::String(Some(Box::new(old.to_string()))),
+            ],
+        ))
+        .await
+        .map_err(|e| map_db_err(&e))?;
+    }
 
     txn.execute(Statement::from_sql_and_values(
         sea_orm::DatabaseBackend::Sqlite,
         format!("DELETE FROM {dict} WHERE name = ?"),
-        [Value::String(Some(Box::new(old_name.to_string())))],
+        [Value::String(Some(Box::new(old.to_string())))],
     ))
     .await
-    .map_err(map_db_err)?;
+    .map_err(|e| map_db_err(&e))?;
 
     crate::resource_metadata::record_affected_in(&txn, captured).await?;
-    txn.commit().await.map_err(map_db_err)?;
+    crate::search::refresh_search_docs_for_comic_ids(&txn, &comic_ids).await?;
+    txn.commit().await.map_err(|e| map_db_err(&e))?;
     crate::revision::notify_committed();
     Ok(())
 }
 
 /// Merge one dictionary Named facet name into another in a single transaction.
+///
+/// # Errors
+/// Returns validation (empty/identical names, missing source/target) or DB / write-lock failures.
 pub async fn merge_named_facet_name(
     facet: JunctionNamedFacet,
     source_name: &str,
@@ -452,11 +645,11 @@ async fn merge_named_facet_name_locked(
     }
 
     let db = connection()?;
-    let txn = db.begin().await.map_err(map_db_err)?;
+    let txn = db.begin().await.map_err(|e| map_db_err(&e))?;
     let dict = facet.dict_table();
-    let junction = facet.junction_table();
     let name_col = facet.junction_name_column();
     let captured = capture_facet_writeback(&txn, facet, "?", vec![source.into()]).await?;
+    let comic_ids: Vec<String> = captured.iter().map(|(id, _)| id.clone()).collect();
 
     for (name, label) in [(source, "源名称"), (target, "目标名称")] {
         let rows = txn
@@ -466,41 +659,44 @@ async fn merge_named_facet_name_locked(
                 [Value::String(Some(Box::new(name.to_string())))],
             ))
             .await
-            .map_err(map_db_err)?;
+            .map_err(|e| map_db_err(&e))?;
         if rows.is_empty() {
             return Err(HentaiError::validation(format!("{label}不存在: {name}")));
         }
     }
 
-    txn.execute(Statement::from_sql_and_values(
-        sea_orm::DatabaseBackend::Sqlite,
-        format!(
-            "INSERT OR IGNORE INTO {junction} (comic_id, {name_col}) \
-             SELECT comic_id, ? FROM {junction} WHERE {name_col} = ?"
-        ),
-        [
-            Value::String(Some(Box::new(target.to_string()))),
-            Value::String(Some(Box::new(source.to_string()))),
-        ],
-    ))
-    .await
-    .map_err(map_db_err)?;
-    txn.execute(Statement::from_sql_and_values(
-        sea_orm::DatabaseBackend::Sqlite,
-        format!("DELETE FROM {junction} WHERE {name_col} = ?"),
-        [Value::String(Some(Box::new(source.to_string())))],
-    ))
-    .await
-    .map_err(map_db_err)?;
+    for (junction, owner_col) in facet.owner_junctions() {
+        txn.execute(Statement::from_sql_and_values(
+            sea_orm::DatabaseBackend::Sqlite,
+            format!(
+                "INSERT OR IGNORE INTO {junction} ({owner_col}, {name_col}) \
+                 SELECT {owner_col}, ? FROM {junction} WHERE {name_col} = ?"
+            ),
+            [
+                Value::String(Some(Box::new(target.to_string()))),
+                Value::String(Some(Box::new(source.to_string()))),
+            ],
+        ))
+        .await
+        .map_err(|e| map_db_err(&e))?;
+        txn.execute(Statement::from_sql_and_values(
+            sea_orm::DatabaseBackend::Sqlite,
+            format!("DELETE FROM {junction} WHERE {name_col} = ?"),
+            [Value::String(Some(Box::new(source.to_string())))],
+        ))
+        .await
+        .map_err(|e| map_db_err(&e))?;
+    }
     txn.execute(Statement::from_sql_and_values(
         sea_orm::DatabaseBackend::Sqlite,
         format!("DELETE FROM {dict} WHERE name = ?"),
         [Value::String(Some(Box::new(source.to_string())))],
     ))
     .await
-    .map_err(map_db_err)?;
+    .map_err(|e| map_db_err(&e))?;
     crate::resource_metadata::record_affected_in(&txn, captured).await?;
-    txn.commit().await.map_err(map_db_err)?;
+    crate::search::refresh_search_docs_for_comic_ids(&txn, &comic_ids).await?;
+    txn.commit().await.map_err(|e| map_db_err(&e))?;
     crate::revision::notify_committed();
     Ok(())
 }
@@ -523,17 +719,20 @@ async fn capture_facet_writeback(
             values,
         ))
         .await
-        .map_err(map_db_err)?;
+        .map_err(|e| map_db_err(&e))?;
     let ids = rows
         .into_iter()
-        .map(|row| row.try_get("", "comic_id").map_err(map_db_err))
+        .map(|row| row.try_get("", "comic_id").map_err(|e| map_db_err(&e)))
         .collect::<Result<Vec<String>, _>>()?;
     crate::resource_metadata::capture_affected_in(db, ids).await
 }
 
+/// Form picker candidates sorted by attachment count DESC, then name ASC.
 ///
-/// Sorted by attachment count descending, then name ascending. Does not mutate
-/// existing `list_all_named_facet_names` (name ASC) used by management UIs.
+/// Does not mutate `list_all_named_facet_names` (name ASC) used by management UIs.
+///
+/// # Errors
+/// Returns DB failures while listing dictionary rows with attachment counts.
 pub async fn list_named_facet_for_form(
     facet: JunctionNamedFacet,
 ) -> Result<Vec<NamedFacetFormEntry>, HentaiError> {
@@ -544,7 +743,7 @@ pub async fn list_named_facet_for_form(
             facet.form_listing_sql(),
         ))
         .await
-        .map_err(map_db_err)?;
+        .map_err(|e| map_db_err(&e))?;
     rows.into_iter()
         .map(|row| {
             let name = row
@@ -561,34 +760,35 @@ pub async fn list_named_facet_for_form(
         .collect()
 }
 
+/// Attachment count for one dictionary name (visible Comic + Image set).
+///
+/// # Errors
+/// Returns DB failures while counting junctions.
 pub async fn count_named_facet_attachments(
     facet: JunctionNamedFacet,
     name: &str,
 ) -> Result<i64, HentaiError> {
     let db = connection()?;
-    let junction = facet.junction_table();
-    let name_col = facet.junction_name_column();
-    let rows = db
-        .query_all(Statement::from_sql_and_values(
+    let row = db
+        .query_one(Statement::from_sql_and_values(
             sea_orm::DatabaseBackend::Sqlite,
             format!(
-                "SELECT COUNT(*) FROM {junction} j WHERE j.{name_col} = ? AND {}",
-                visible_comic_id_sql("j.comic_id")
+                "SELECT ({}) AS attachment_count",
+                facet.attachment_count_expr("?")
             ),
             [Value::String(Some(Box::new(name.to_string())))],
         ))
         .await
-        .map_err(map_db_err)?;
-    rows.into_iter()
-        .next()
-        .ok_or_else(|| HentaiError::db_query_failed("count row missing".to_string(), None))
-        .and_then(|row| {
-            row.try_get_by_index::<i64>(0)
-                .map_err(|e| HentaiError::db_query_failed(e.to_string(), None))
-        })
+        .map_err(|e| map_db_err(&e))?
+        .ok_or_else(|| HentaiError::db_query_failed("count row missing".to_string(), None))?;
+    row.try_get_by_index::<i64>(0)
+        .map_err(|e| HentaiError::db_query_failed(e.to_string(), None))
 }
 
 /// Batch attachment counts for the given dictionary names (missing names → 0).
+///
+/// # Errors
+/// Returns DB failures while counting junctions.
 pub async fn count_named_facet_attachments_batch(
     facet: JunctionNamedFacet,
     names: &[String],
@@ -621,7 +821,7 @@ pub async fn count_named_facet_attachments_batch(
             values,
         ))
         .await
-        .map_err(map_db_err)?;
+        .map_err(|e| map_db_err(&e))?;
 
     let mut counted = std::collections::HashMap::<String, i64>::with_capacity(rows.len());
     for row in rows {
@@ -671,6 +871,7 @@ mod tests {
             let sql = facet.form_listing_sql();
             assert!(sql.contains(facet.dict_table()), "{facet:?}");
             assert!(sql.contains(facet.junction_table()), "{facet:?}");
+            assert!(sql.contains(facet.artwork_junction_table()), "{facet:?}");
             assert!(sql.contains("attachment_count DESC"), "{facet:?}");
             assert!(sql.contains("d.name ASC"), "{facet:?}");
         }
@@ -686,6 +887,7 @@ mod tests {
             let sql = facet.management_page_sql();
             assert!(sql.contains(facet.dict_table()), "{facet:?}");
             assert!(sql.contains(facet.junction_table()), "{facet:?}");
+            assert!(sql.contains(facet.artwork_junction_table()), "{facet:?}");
             assert!(sql.contains("ORDER BY d.name ASC"), "{facet:?}");
             assert!(sql.contains("LIMIT ? OFFSET ?"), "{facet:?}");
             assert!(!sql.contains("attachment_count DESC"), "{facet:?}");

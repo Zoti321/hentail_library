@@ -1,3 +1,5 @@
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
+
 mod common;
 
 use std::collections::HashMap;
@@ -155,7 +157,7 @@ fn unverified_folder_rename_creates_default_series() {
                 .await
                 .expect("plan");
             assert_eq!(plan.migrated_count, 0);
-            assert!(plan.series_migrations.is_empty());
+            assert_eq!(plan.series_migrations.len(), 0);
             apply_scan_replace_plan(&db, &plan, "")
                 .await
                 .expect("apply");
@@ -280,7 +282,7 @@ fn partial_member_move_keeps_old_series_state_and_creates_default_destination() 
                 .await
                 .expect("plan");
             assert_eq!(plan.migrated_count, 0);
-            assert!(plan.series_migrations.is_empty());
+            assert_eq!(plan.series_migrations.len(), 0);
             apply_scan_replace_plan(&db, &plan, "")
                 .await
                 .expect("apply");
@@ -352,7 +354,7 @@ fn ambiguous_comic_fingerprints_skip_series_migration() {
                 .await
                 .expect("plan");
             assert_eq!(plan.migrated_count, 0);
-            assert!(plan.series_migrations.is_empty());
+            assert_eq!(plan.series_migrations.len(), 0);
             apply_scan_replace_plan(&db, &plan, "")
                 .await
                 .expect("apply");
@@ -478,7 +480,7 @@ fn unverified_member_move_keeps_destination_state_without_source_order() {
                 .await
                 .expect("migration plan");
             assert_eq!(plan.migrated_count, 0);
-            assert!(plan.migrations.is_empty());
+            assert_eq!(plan.migrations.len(), 0);
             assert!(
                 plan.series_migrations.is_empty(),
                 "occupied target Series is not rekeyed"
@@ -489,29 +491,8 @@ fn unverified_member_move_keeps_destination_state_without_source_order() {
                 .await
                 .expect("apply migration");
 
-            let target = find_series_by_id(&target_series)
-                .await
-                .expect("target lookup")
-                .expect("existing target retained");
-            assert_eq!(target.items.len(), 2);
-            let moved = target
-                .items
-                .iter()
-                .find(|item| item.comic_id == moved_comic)
-                .unwrap();
-            assert!(!moved.sort_order_locked);
-            let kept = target
-                .items
-                .iter()
-                .find(|item| item.comic_id == target_comic)
-                .unwrap();
-            assert!(kept.sort_order_locked);
-            assert_eq!(target.name, "Existing destination");
-            assert_eq!(target.serialization_status, "ended");
-            assert_eq!(target.total_count, Some(7));
-            assert!(
-                target.locks.name && target.locks.serialization_status && target.locks.total_count
-            );
+            assert_moved_series_preserves_destination(&target_series, &target_comic, &moved_comic)
+                .await;
             assert!(find_series_by_id(&source_series)
                 .await
                 .expect("source lookup")
@@ -527,4 +508,32 @@ fn unverified_member_move_keeps_destination_state_without_source_order() {
             assert_eq!(hentai_core::revision::notify_count(), notifications + 1);
         });
     });
+}
+
+async fn assert_moved_series_preserves_destination(
+    target_series_id: &str,
+    target_comic_id: &str,
+    moved_comic_id: &str,
+) {
+    let target = find_series_by_id(target_series_id)
+        .await
+        .expect("target lookup")
+        .expect("existing target retained");
+    assert_eq!(target.items.len(), 2);
+    let moved = target
+        .items
+        .iter()
+        .find(|item| item.comic_id == moved_comic_id)
+        .unwrap();
+    assert!(!moved.sort_order_locked);
+    let kept = target
+        .items
+        .iter()
+        .find(|item| item.comic_id == target_comic_id)
+        .unwrap();
+    assert!(kept.sort_order_locked);
+    assert_eq!(target.name, "Existing destination");
+    assert_eq!(target.serialization_status, "ended");
+    assert_eq!(target.total_count, Some(7));
+    assert!(target.locks.name && target.locks.serialization_status && target.locks.total_count);
 }

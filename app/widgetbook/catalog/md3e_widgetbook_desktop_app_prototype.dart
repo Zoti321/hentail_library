@@ -31,6 +31,8 @@ class _Md3eLabAppPrototype extends StatelessWidget {
         return _Md3eLibraryBrowsePagePreview(
           libraryDisplayName: navigation.selectedLibraryDisplayName,
         );
+      case ShellNavigation.historyDestinationIndex:
+        return HistoryBrowsePageLabHost(clock: DateTime(2026, 6, 15, 14));
       case ShellNavigation.settingsDestinationIndex:
         return SettingsPageLabHost(
           onBack: navigation.onBackToPreviousDestination,

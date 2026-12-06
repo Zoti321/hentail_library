@@ -7,6 +7,7 @@
 //! - Reader sessions are cleared inside the sync orchestrator after DB writes;
 //!   Flutter must not duplicate that invalidation.
 
+pub mod candidate_plan;
 pub mod dto;
 pub mod handle;
 pub mod orchestrator;
@@ -20,6 +21,11 @@ pub mod thumbnail;
 pub mod writer;
 
 pub use crate::library_write::try_acquire_library_write_lock;
+pub use candidate_plan::{
+    confirm_path_migration, preview_library_sync_plan, reject_path_migration,
+    LibrarySyncCandidatePlanDto, SyncPlanAmbiguousDto, SyncPlanAmbiguousPairDto,
+    SyncPlanComicRefDto, SyncPlanMigrationDto,
+};
 pub use dto::{
     LibrarySyncCountsDto, SyncLibraryPhaseDto, SyncLibraryProgressDto, SyncLibraryRouteDto,
     SyncScanMode,

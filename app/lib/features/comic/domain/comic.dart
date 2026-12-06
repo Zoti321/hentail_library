@@ -18,6 +18,8 @@ part 'comic.freezed.dart';
 /// 事务边界与「Comic 聚合写集」（`comics` + `comic_meta` + facet junction）、
 /// 元数据字段锁合并的权威都在 Rust（ADR-0002 / ADR-0026）；
 /// 本实体**不**在 Dart 复刻锁合并或写集校验。
+/// 元数据草稿编辑态在 [ComicMetadataForm]；应用/差异在本实体
+///（[applyMetadataDraft] / [metadataDiffAgainst]）。
 @freezed
 abstract class Comic with _$Comic {
   /// freezed 主构造器；业务代码请用 [Comic.restore]（恢复）或
@@ -179,9 +181,19 @@ abstract class Comic with _$Comic {
     }
 
     final String? title = ready.title != this.title ? ready.title : null;
-    final String? description = ready.description != this.description
-        ? (ready.description ?? '')
-        : null;
+
+    final String? description;
+    final bool clearDescription;
+    if (ready.description == this.description) {
+      description = null;
+      clearDescription = false;
+    } else if (ready.description == null) {
+      description = null;
+      clearDescription = true;
+    } else {
+      description = ready.description;
+      clearDescription = false;
+    }
 
     final DateTime? publishedAt;
     final bool clearPublishedAt;
@@ -231,6 +243,7 @@ abstract class Comic with _$Comic {
     final bool hasChanges =
         title != null ||
         description != null ||
+        clearDescription ||
         publishedAt != null ||
         clearPublishedAt ||
         changedContentRating != null ||
@@ -246,6 +259,7 @@ abstract class Comic with _$Comic {
     return ComicMetadataDraftChanges(
       title: title,
       description: description,
+      clearDescription: clearDescription,
       publishedAt: publishedAt,
       clearPublishedAt: clearPublishedAt,
       contentRating: changedContentRating,

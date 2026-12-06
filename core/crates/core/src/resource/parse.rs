@@ -18,7 +18,7 @@ use super::media::{
 };
 use super::stat::read_resource_size_with;
 
-/// Disk Resource after parse — not a Comic; Library sync maps via [parsed_to_comic].
+/// Disk Resource after parse — not a Comic; Library sync maps via [`parsed_to_comic`].
 #[derive(Debug, Clone)]
 pub struct ParsedResource {
     pub path: String,
@@ -32,6 +32,7 @@ pub struct ParsedResource {
     pub metadata: Option<crate::resource_metadata::MetadataSnapshot>,
 }
 
+#[must_use]
 pub fn comic_id_for_path(path: &str) -> String {
     comic_id_from_path(path)
 }
@@ -66,10 +67,20 @@ fn finalize_parsed_with(
     }))
 }
 
+/// Parses the directory.
+///
+/// # Errors
+///
+/// Returns an error if the resource cannot be accessed, parsed, or verified.
 pub fn parse_directory(dir: &Path) -> Result<Option<ParsedResource>, HentaiError> {
     parse_directory_with(local_access(), &dir.to_string_lossy())
 }
 
+/// Parses the directory with.
+///
+/// # Errors
+///
+/// Returns an error if the resource cannot be accessed, parsed, or verified.
 pub fn parse_directory_with(
     access: &dyn ResourceAccess,
     location: &str,
@@ -119,17 +130,17 @@ pub fn parse_directory_with(
         "dir",
         basename(Path::new(location)),
         vec![],
-        files.len() as i32,
+        crate::util::usize_to_i32(files.len()),
         None,
         None,
     )?;
     if let Some(parsed) = &mut parsed {
         if let Some(meta) = metadata {
             if !meta.title.trim().is_empty() {
-                parsed.title = meta.title.clone();
+                parsed.title.clone_from(&meta.title);
             }
-            parsed.authors = meta.authors.clone();
-            parsed.description = meta.description.clone();
+            parsed.authors.clone_from(&meta.authors);
+            parsed.description.clone_from(&meta.description);
             parsed.published_at = meta.published_at;
             parsed.metadata = Some(meta);
         }
@@ -137,6 +148,11 @@ pub fn parse_directory_with(
     Ok(parsed)
 }
 
+/// Parses the zip archive.
+///
+/// # Errors
+///
+/// Returns an error if the resource cannot be accessed, parsed, or verified.
 pub fn parse_zip_archive(
     file: &Path,
     resource_type: &str,
@@ -144,24 +160,27 @@ pub fn parse_zip_archive(
     parse_zip_archive_with(local_access(), &file.to_string_lossy(), resource_type)
 }
 
+/// Parses the zip archive with.
+///
+/// # Errors
+///
+/// Returns an error if the resource cannot be accessed, parsed, or verified.
 pub fn parse_zip_archive_with(
     access: &dyn ResourceAccess,
     location: &str,
     resource_type: &str,
 ) -> Result<Option<ParsedResource>, HentaiError> {
     let stream = access.open_stream(location)?;
-    let mut archive = match ZipArchive::new(BufReader::new(stream)) {
-        Ok(archive) => archive,
-        Err(_) => return Ok(None),
+    let Ok(mut archive) = ZipArchive::new(BufReader::new(stream)) else {
+        return Ok(None);
     };
     let mut page_count = 0i32;
     let mut comic_info_xml: Option<String> = None;
     let mut root_info = None;
     let mut nested_count = 0;
     for i in 0..archive.len() {
-        let mut entry = match archive.by_index(i) {
-            Ok(entry) => entry,
-            Err(_) => return Ok(None),
+        let Ok(mut entry) = archive.by_index(i) else {
+            return Ok(None);
         };
         let name = entry.name().replace('\\', "/");
         if entry.is_dir() || name.ends_with('/') {
@@ -182,8 +201,7 @@ pub fn parse_zip_archive_with(
         let ext = Path::new(&name)
             .extension()
             .and_then(|e| e.to_str())
-            .map(|e| format!(".{}", e.to_lowercase()))
-            .unwrap_or_default();
+            .map_or_default(|e| format!(".{}", e.to_lowercase()));
         if is_comic_image_extension(&ext) {
             page_count += 1;
         }
@@ -196,8 +214,7 @@ pub fn parse_zip_archive_with(
     let meta = root_info
         .or(comic_info_xml)
         .as_deref()
-        .map(parse_comic_info_xml)
-        .unwrap_or_default();
+        .map_or_default(parse_comic_info_xml);
     let title = if meta.title.trim().is_empty() {
         basename_without_extension(Path::new(location))
     } else {
@@ -241,11 +258,19 @@ fn extend_authors(authors: &mut Vec<String>, raw: &str) {
     }
 }
 
+/// Parses the file.
+///
+/// # Errors
+///
+/// Returns an error if the resource cannot be accessed, parsed, or verified.
 pub fn parse_file(file: &Path) -> Result<Option<ParsedResource>, HentaiError> {
     parse_file_with(local_access(), &file.to_string_lossy())
 }
 
 /// Parse a Resource using the kind reported by its access adapter.
+/// # Errors
+///
+/// Returns an error if the resource cannot be accessed, parsed, or verified.
 pub fn parse_resource_with(
     access: &dyn ResourceAccess,
     location: &str,
@@ -259,6 +284,11 @@ pub fn parse_resource_with(
     }
 }
 
+/// Parses the file with.
+///
+/// # Errors
+///
+/// Returns an error if the resource cannot be accessed, parsed, or verified.
 pub fn parse_file_with(
     access: &dyn ResourceAccess,
     location: &str,
@@ -269,17 +299,21 @@ pub fn parse_file_with(
         return Ok(None);
     }
     let ext = extension_lower(path);
-    match ext.as_str() {
-        ".zip" => parse_zip_archive_with(access, location, "zip"),
-        ".cbz" => parse_zip_archive_with(access, location, "cbz"),
-        ".epub" => parse_epub_with(access, location),
-        ".cbr" => parse_image_archive_with(access, location, "cbr", count_rar_images),
-        ".rar" => parse_image_archive_with(access, location, "rar", count_rar_images),
-        ".cb7" => parse_image_archive_with(access, location, "cb7", count_sevenz_images),
-        ".7z" => parse_image_archive_with(access, location, "sevenz", count_sevenz_images),
-        ".pdf" => parse_pdf_with(access, location),
-        _ => Ok(None),
+    let mut parsed = match ext.as_str() {
+        ".zip" => parse_zip_archive_with(access, location, "zip")?,
+        ".cbz" => parse_zip_archive_with(access, location, "cbz")?,
+        ".epub" => parse_epub_with(access, location)?,
+        ".cbr" => parse_image_archive_with(access, location, "cbr", count_rar_images)?,
+        ".rar" => parse_image_archive_with(access, location, "rar", count_rar_images)?,
+        ".cb7" => parse_image_archive_with(access, location, "cb7", count_sevenz_images)?,
+        ".7z" => parse_image_archive_with(access, location, "sevenz", count_sevenz_images)?,
+        ".pdf" => parse_pdf_with(access, location)?,
+        _ => None,
+    };
+    if let Some(ref mut resource) = parsed {
+        crate::metadata_provider::apply_sidecar_to_parsed(access, resource)?;
     }
+    Ok(parsed)
 }
 
 fn parse_path_bound_with<T>(
@@ -325,10 +359,10 @@ fn parse_image_archive_with(
         )?;
         if let (Some(parsed), Some(metadata)) = (&mut parsed, metadata) {
             if !metadata.title.trim().is_empty() {
-                parsed.title = metadata.title.clone();
+                parsed.title.clone_from(&metadata.title);
             }
-            parsed.authors = metadata.authors.clone();
-            parsed.description = metadata.description.clone();
+            parsed.authors.clone_from(&metadata.authors);
+            parsed.description.clone_from(&metadata.description);
             parsed.published_at = metadata.published_at;
             parsed.metadata = Some(metadata);
         }
@@ -336,6 +370,11 @@ fn parse_image_archive_with(
     Ok(parsed)
 }
 
+/// Parses the RAR archive.
+///
+/// # Errors
+///
+/// Returns an error if the resource cannot be accessed, parsed, or verified.
 pub fn parse_rar_archive(
     file: &Path,
     resource_type: &str,
@@ -348,6 +387,11 @@ pub fn parse_rar_archive(
     )
 }
 
+/// Parses the sevenz archive.
+///
+/// # Errors
+///
+/// Returns an error if the resource cannot be accessed, parsed, or verified.
 pub fn parse_sevenz_archive(
     file: &Path,
     resource_type: &str,
@@ -360,6 +404,11 @@ pub fn parse_sevenz_archive(
     )
 }
 
+/// Parses the pdf.
+///
+/// # Errors
+///
+/// Returns an error if the resource cannot be accessed, parsed, or verified.
 pub fn parse_pdf(file: &Path) -> Result<Option<ParsedResource>, HentaiError> {
     parse_pdf_with(local_access(), &file.to_string_lossy())
 }
@@ -389,13 +438,13 @@ fn parse_pdf_with(
             crate::resource_metadata::read_pdf_metadata(file),
         ) {
             if !metadata.title.is_empty() {
-                parsed.title = metadata.title.clone();
+                parsed.title.clone_from(&metadata.title);
             }
             if !metadata.authors.is_empty() {
-                parsed.authors = metadata.authors.clone();
+                parsed.authors.clone_from(&metadata.authors);
             }
             if metadata.description.is_some() {
-                parsed.description = metadata.description.clone();
+                parsed.description.clone_from(&metadata.description);
             }
             if metadata.published_at.is_some() {
                 parsed.published_at = metadata.published_at;
@@ -406,26 +455,33 @@ fn parse_pdf_with(
     })
 }
 
+/// Parses the epub.
+///
+/// # Errors
+///
+/// Returns an error if the resource cannot be accessed, parsed, or verified.
 pub fn parse_epub(file: &Path) -> Result<Option<ParsedResource>, HentaiError> {
     parse_epub_with(local_access(), &file.to_string_lossy())
 }
 
+/// Parses the EPUB with.
+///
+/// # Errors
+///
+/// Returns an error if the resource cannot be accessed, parsed, or verified.
 pub fn parse_epub_with(
     access: &dyn ResourceAccess,
     location: &str,
 ) -> Result<Option<ParsedResource>, HentaiError> {
     let stream = access.open_stream(location)?;
-    let mut archive = match ZipArchive::new(BufReader::new(stream)) {
-        Ok(a) => a,
-        Err(_) => return Ok(None),
+    let Ok(mut archive) = ZipArchive::new(BufReader::new(stream)) else {
+        return Ok(None);
     };
-    let opf_path = match find_opf_path(&mut archive) {
-        Ok(p) => p,
-        Err(_) => return Ok(None),
+    let Ok(opf_path) = find_opf_path(&mut archive) else {
+        return Ok(None);
     };
-    let opf_content = match read_zip_entry_string(&mut archive, &opf_path) {
-        Ok(c) => c,
-        Err(_) => return Ok(None),
+    let Ok(opf_content) = read_zip_entry_string(&mut archive, &opf_path) else {
+        return Ok(None);
     };
     let meta = parse_opf_metadata(&opf_content);
     let embedded = crate::resource_metadata::read_opf(&opf_content).ok();
@@ -447,13 +503,13 @@ pub fn parse_epub_with(
     )?;
     if let (Some(parsed), Some(metadata)) = (&mut parsed, embedded) {
         if !metadata.title.is_empty() {
-            parsed.title = metadata.title.clone();
+            parsed.title.clone_from(&metadata.title);
         }
         if !metadata.authors.is_empty() {
-            parsed.authors = metadata.authors.clone();
+            parsed.authors.clone_from(&metadata.authors);
         }
         if metadata.description.is_some() {
-            parsed.description = metadata.description.clone();
+            parsed.description.clone_from(&metadata.description);
         }
         if metadata.published_at.is_some() {
             parsed.published_at = metadata.published_at;
@@ -555,24 +611,28 @@ fn date_to_utc_ms(
     second: u32,
 ) -> Option<i64> {
     let days_from_ce = days_from_civil(year, month, day)?;
-    let secs =
-        days_from_ce as i64 * 86_400 + hour as i64 * 3600 + minute as i64 * 60 + second as i64;
+    let secs = i64::from(days_from_ce) * 86_400
+        + i64::from(hour) * 3600
+        + i64::from(minute) * 60
+        + i64::from(second);
     UNIX_EPOCH
-        .checked_add(Duration::from_secs(secs.max(0) as u64))
+        .checked_add(Duration::from_secs(crate::util::i64_to_u64_nonnegative(
+            secs.max(0),
+        )))
         .and_then(|t| t.duration_since(UNIX_EPOCH).ok())
-        .map(|d| d.as_millis() as i64)
+        .map(|d| crate::util::milliseconds_to_i64(d.as_millis()))
 }
 
 fn days_from_civil(year: i32, month: u32, day: u32) -> Option<u32> {
     if !(1..=12).contains(&month) || !(1..=31).contains(&day) {
         return None;
     }
-    let y = if month <= 2 { year - 1 } else { year } as u32;
+    let y = crate::util::i32_to_u32(if month <= 2 { year - 1 } else { year });
     let era = y / 400;
     let yoe = y - era * 400;
     let doy = (153 * (if month > 2 { month - 3 } else { month + 9 }) + 2) / 5 + day - 1;
     let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
-    Some(era * 146097 + doe - 719468)
+    Some(era * 146_097 + doe - 719_468)
 }
 
 fn extract_xml_text(line: &str) -> Option<String> {
@@ -585,9 +645,9 @@ fn extract_xml_text(line: &str) -> Option<String> {
 fn count_epub_images<R: std::io::Read + std::io::Seek>(
     archive: &mut ZipArchive<R>,
 ) -> Result<i32, HentaiError> {
-    let spine = collect_epub_spine_image_names(archive)?;
+    let spine = collect_epub_spine_image_names(archive);
     if !spine.is_empty() {
-        return Ok(spine.len() as i32);
+        return Ok(crate::util::usize_to_i32(spine.len()));
     }
     let mut count = 0i32;
     for i in 0..archive.len() {
@@ -601,8 +661,7 @@ fn count_epub_images<R: std::io::Read + std::io::Seek>(
         let ext = Path::new(&name)
             .extension()
             .and_then(|e| e.to_str())
-            .map(|e| format!(".{}", e.to_lowercase()))
-            .unwrap_or_default();
+            .map_or_default(|e| format!(".{}", e.to_lowercase()));
         if is_comic_image_extension(&ext) {
             count += 1;
         }
@@ -610,6 +669,7 @@ fn count_epub_images<R: std::io::Read + std::io::Seek>(
     Ok(count)
 }
 
+#[must_use]
 pub fn parsed_to_comic(parsed: &ParsedResource) -> crate::comic::ComicDto {
     let now = now_ms();
     let metadata = parsed.metadata.clone().unwrap_or_default();

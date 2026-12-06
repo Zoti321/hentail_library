@@ -61,15 +61,17 @@ pub(crate) async fn load_fingerprints(
                     .collect::<Vec<sea_orm::Value>>(),
             ))
             .await
-            .map_err(map_db_err)?;
+            .map_err(|e| map_db_err(&e))?;
         for row in rows {
             fingerprints.insert(
-                row.try_get("", "comic_id").map_err(map_db_err)?,
+                row.try_get("", "comic_id").map_err(|e| map_db_err(&e))?,
                 ResourceFingerprint {
-                    digest: row.try_get("", "digest").map_err(map_db_err)?,
-                    resource_type: row.try_get("", "resource_type").map_err(map_db_err)?,
-                    modified_ms: row.try_get("", "modified_ms").map_err(map_db_err)?,
-                    size: row.try_get("", "size").map_err(map_db_err)?,
+                    digest: row.try_get("", "digest").map_err(|e| map_db_err(&e))?,
+                    resource_type: row
+                        .try_get("", "resource_type")
+                        .map_err(|e| map_db_err(&e))?,
+                    modified_ms: row.try_get("", "modified_ms").map_err(|e| map_db_err(&e))?,
+                    size: row.try_get("", "size").map_err(|e| map_db_err(&e))?,
                 },
             );
         }
@@ -77,6 +79,11 @@ pub(crate) async fn load_fingerprints(
     Ok(fingerprints)
 }
 
+/// Verifies the comic resource.
+///
+/// # Errors
+///
+/// Returns an error if the input is invalid or the requested operation cannot be completed.
 pub async fn verify_comic_resource(
     comic_id: &str,
     mode: ResourceVerificationMode,
@@ -108,7 +115,10 @@ fn verify_with(
     baseline: Option<&ResourceFingerprint>,
     mode: ResourceVerificationMode,
 ) -> Result<ResourceVerificationResult, HentaiError> {
-    use ResourceVerificationStatus::*;
+    use ResourceVerificationStatus::{
+        BaselineUnavailable, ContentChanged, ContentMatches, Indeterminate, Missing, NotDetected,
+        ObservationChanged,
+    };
     let Some(stat) = access.stat(path)? else {
         return Ok(ResourceVerificationResult {
             status: Missing,
@@ -223,10 +233,7 @@ mod tests {
         let (modified_ms, size) = read_source_stat_with(access, path, kind).unwrap().unwrap();
         ResourceFingerprint {
             // Independently known SHA-256("abc") for the ordinary-file fixture.
-            digest: if kind != "dir" {
-                "sha256-file-v1:ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
-                    .into()
-            } else {
+            digest: if kind == "dir" {
                 crate::sync::fingerprint::resource_content_digest(
                     access,
                     path,
@@ -235,6 +242,9 @@ mod tests {
                 )
                 .unwrap()
                 .unwrap()
+            } else {
+                "sha256-file-v1:ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+                    .into()
             },
             resource_type: kind.into(),
             modified_ms,

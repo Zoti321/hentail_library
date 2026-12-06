@@ -4,11 +4,13 @@ import 'package:hentai_library/features/comic_metadata/public/comic_metadata_ent
 /// Comic 用户元数据写入与 Metadata field lock。
 abstract class ComicUserMetadataRepository {
   /// 用户编辑覆盖解析值：仅传入的字段会写入并加锁；`null` 表示省略。
-  /// 清空发布日时传 [clearPublishedAt]（勿与 [publishedAt] 同传）。
+  /// 清空概要用 [clearDescription]（勿与 [description] 同传）；
+  /// 清空发布日用 [clearPublishedAt]（勿与 [publishedAt] 同传）。
   Future<void> updateUserMeta(
     String comicId, {
     String? title,
     String? description,
+    bool clearDescription = false,
     DateTime? publishedAt,
     bool clearPublishedAt = false,
 

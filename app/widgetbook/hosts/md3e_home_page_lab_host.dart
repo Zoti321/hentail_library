@@ -1,5 +1,8 @@
 import 'dart:async';
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:hentai_library/features/library_admin/presentation/providers/library_admin_state_providers.dart';
+
 import 'package:flutter/material.dart';
 import 'package:hentai_library/features/home/presentation/views/home/home_layout.dart';
 import 'package:hentai_library/features/library_admin/presentation/views/library/library_edit_page.dart';
@@ -11,11 +14,9 @@ import 'package:hentai_library/shared/ui/patterns/home/home_library_dashboard_mo
 import 'package:hentai_library/features/library_admin/presentation/views/home_library_dashboard/patterns/home_library_management_section.dart';
 import 'package:hentai_library/features/library_admin/presentation/views/home_library_dashboard/patterns/home_library_delete_confirm_dialog.dart';
 import 'package:hentai_library/features/library_admin/presentation/views/home_library_dashboard/patterns/home_library_list_order.dart';
-import 'package:hentai_library/shared/ui/l10n/app_localizations_x.dart';
 import 'package:hentai_library/features/comic_metadata/public/ui/metadata_lab_patterns.dart';
 
 import '../preview/md3e_home_page_preview_data.dart';
-import 'md3e_history_browse_page_lab_host.dart';
 import 'md3e_management_browse_page_lab_host.dart';
 
 /// Lab-only snackbars：预览不接真实 Library sync / metadata refresh。
@@ -214,45 +215,38 @@ class _Md3eHomePageLabHostState extends State<HomePageLabHost> {
 
   @override
   Widget build(BuildContext context) {
-    return HomeLayout(
-      aggregateCounts: HomePagePreviewData.sampleAggregateCounts(),
-      activityStats: const ReadingActivityStats(
-        finishedCount: 12,
-        totalDuration: Duration(hours: 3, minutes: 20),
-      ),
-      onOpenNavigation: widget.onOpenNavigation,
-      onOpenHistory: () {
-        unawaited(
-          Navigator.of(context).push<void>(
-            MaterialPageRoute<void>(
-              builder: (BuildContext context) =>
-                  HistoryBrowsePageLabHost(clock: DateTime(2026, 6, 15, 14)),
-            ),
-          ),
-        );
-      },
-      onOpenTrash: () {
-        unawaited(
-          Navigator.of(context).push<void>(
-            MaterialPageRoute<void>(
-              builder: (BuildContext context) =>
-                  Scaffold(body: Center(child: Text(context.l10n.navTrash))),
-            ),
-          ),
-        );
-      },
-      onOpenAuthors: () => _openManagement(ManagedNamedFacetKind.author),
-      onOpenParodies: () => _openManagement(ManagedNamedFacetKind.parody),
-      onOpenCharacters: () => _openManagement(ManagedNamedFacetKind.character),
-      onOpenTags: () => _openManagement(ManagedNamedFacetKind.tag),
-      libraryManagementSection: HomeLibraryManagementSection(
-        libraries: _libraries,
-        onLibraryOpen: widget.onLibraryOpen,
-        onLibraryAction: _handleLibraryAction,
-        onAddLocalLibrary: widget.onAddLocalLibrary ?? _defaultAddLocalLibrary,
-        onAddRemoteLibrary:
-            widget.onAddRemoteLibrary ?? _defaultAddRemoteLibrary,
-        onLibrariesReorder: widget.enableReorder ? _handleReorder : null,
+    return ProviderScope(
+      overrides: [
+        librarySyncStateProvider.overrideWithValue((
+          running: false,
+          cancelled: false,
+          targetLibraryId: null,
+          error: null,
+          progress: null,
+        )),
+      ],
+      child: HomeLayout(
+        aggregateCounts: HomePagePreviewData.sampleAggregateCounts(),
+        activityStats: const ReadingActivityStats(
+          finishedCount: 12,
+          totalDuration: Duration(hours: 3, minutes: 20),
+        ),
+        onOpenNavigation: widget.onOpenNavigation,
+        onOpenAuthors: () => _openManagement(ManagedNamedFacetKind.author),
+        onOpenParodies: () => _openManagement(ManagedNamedFacetKind.parody),
+        onOpenCharacters: () =>
+            _openManagement(ManagedNamedFacetKind.character),
+        onOpenTags: () => _openManagement(ManagedNamedFacetKind.tag),
+        libraryManagementSection: HomeLibraryManagementSection(
+          libraries: _libraries,
+          onLibraryOpen: widget.onLibraryOpen,
+          onLibraryAction: _handleLibraryAction,
+          onAddLocalLibrary:
+              widget.onAddLocalLibrary ?? _defaultAddLocalLibrary,
+          onAddRemoteLibrary:
+              widget.onAddRemoteLibrary ?? _defaultAddRemoteLibrary,
+          onLibrariesReorder: widget.enableReorder ? _handleReorder : null,
+        ),
       ),
     );
   }

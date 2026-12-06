@@ -3,10 +3,10 @@ import 'package:hentai_library/features/library_browse/domain/browse/library_ser
 import 'package:hentai_library/features/library_browse/domain/browse/library_comic_browse_preferences.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hentai_library/features/app_settings/public/app_settings_cross_feature_types.dart';
-import 'package:hentai_library/features/app_settings/public/providers/app_settings_providers.dart';
 import 'package:hentai_library/features/library_browse/domain/browse/library_age_restriction_filter.dart';
+import 'package:hentai_library/features/library_browse/domain/browse/library_browse_shell_preferences.dart';
 import 'package:hentai_library/shared/domain/models/enums.dart';
+import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_browse_shell_preferences_notifier.dart';
 import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_catalog_selectors.dart';
 import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_comic_filters_notifier.dart';
 import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_series_filters_notifier.dart';
@@ -95,9 +95,10 @@ LibrarySerializationStatusFilter librarySeriesTabSerializationStatusFilter(
 @Riverpod(keepAlive: true)
 bool librarySeriesTabPreferLibraryRootSeries(Ref ref) {
   return ref.watch(
-    appSettingsProvider.select(
-      (AsyncValue<AppSetting> async) =>
-          async.asData?.value.preferLibraryRootSeries ?? true,
+    libraryBrowseShellPreferencesProvider.select(
+      (AsyncValue<LibraryBrowseShellPreferences> async) =>
+          async.asData?.value.preferLibraryRootSeries ??
+          LibraryBrowseShellPreferences.defaultPreferLibraryRootSeries,
     ),
   );
 }

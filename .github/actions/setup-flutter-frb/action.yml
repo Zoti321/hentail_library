@@ -54,16 +54,10 @@ runs:
       with:
         workspaces: core
 
-    - name: Fetch native dependencies (Unix)
-      if: inputs.fetch-native-deps == 'true' && runner.os != 'Windows'
+    - name: Fetch native dependencies
+      if: inputs.fetch-native-deps == 'true'
       shell: bash
       run: bash "${GITHUB_WORKSPACE}/core/vendor/fetch-native-deps.sh"
-
-    - name: Fetch native dependencies (Windows)
-      if: inputs.fetch-native-deps == 'true' && runner.os == 'Windows'
-      shell: pwsh
-      run: |
-        pwsh -NoProfile -File "${env:GITHUB_WORKSPACE}/core/vendor/fetch-native-deps.ps1"
 
     - name: Link rust_builder to core crate
       if: inputs.link-rust-builder == 'true'
@@ -79,13 +73,20 @@ runs:
       if: inputs.run-frb-codegen == 'true'
       shell: bash
       working-directory: ${{ inputs.working-directory }}
-      run: flutter_rust_bridge_codegen generate
+      # FRB's cargo-expand uses rustc's nightly-only -Zunpretty flag.
+      run: RUSTC_BOOTSTRAP=1 flutter_rust_bridge_codegen generate
 
     - name: build_runner codegen
       if: inputs.run-build-runner == 'true'
       shell: bash
       working-directory: ${{ inputs.working-directory }}
       run: dart run build_runner build --delete-conflicting-outputs
+
+    - name: FRB generated compatibility
+      if: inputs.run-frb-codegen == 'true' || inputs.run-build-runner == 'true'
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      run: dart run tool/frb_codegen_compat.dart
 
     - name: flutter pub get
       if: inputs.run-pub-get == 'true'

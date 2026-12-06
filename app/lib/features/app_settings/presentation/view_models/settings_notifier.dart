@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:hentai_library/features/app_settings/presentation/providers/app_setting_repository_provider.dart';
 import 'package:hentai_library/features/app_settings/domain/app_setting.dart';
-import 'package:hentai_library/shared/domain/models/enums.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'settings_notifier.g.dart';
@@ -101,36 +100,10 @@ class SettingsNotifier extends _$SettingsNotifier {
     await updateSettings(current.copyWith(autoUpdate: value));
   }
 
-  Future<void> setHealthyMode(bool value) async {
-    final AppSetting? current = state.asData?.value;
-    if (current == null) return;
-    await updateSettings(current.copyWith(healthyMode: value));
-  }
-
-  Future<void> setPreferLibraryRootSeries(bool value) async {
-    final AppSetting? current = state.asData?.value;
-    if (current == null) return;
-    await updateSettings(current.copyWith(preferLibraryRootSeries: value));
-  }
-
-  Future<void> setDefaultLibraryDisplayTarget(
-    LibraryDisplayTarget value,
-  ) async {
-    final AppSetting? current = state.asData?.value;
-    if (current == null) return;
-    await updateSettings(current.copyWith(defaultLibraryDisplayTarget: value));
-  }
-
   Future<void> setDismissedUpdateVersion(String value) async {
     final AppSetting? current = state.asData?.value;
     if (current == null) return;
     await updateSettings(current.withDismissedUpdateVersion(value));
-  }
-
-  Future<void> setSmartFacetMatchEnabled(bool value) async {
-    final AppSetting? current = state.asData?.value;
-    if (current == null) return;
-    await updateSettings(current.copyWith(smartFacetMatchEnabled: value));
   }
 
   Future<void> setReadingModeId(String id) async {
@@ -140,17 +113,17 @@ class SettingsNotifier extends _$SettingsNotifier {
     await _saveSettings(newSetting, rollbackOnError: false);
   }
 
-  Future<void> setWebtoonMarginPercent(int value) async {
+  Future<void> setZoomModeId(String id) async {
     final AppSetting? current = state.asData?.value;
     if (current == null) return;
-    final AppSetting newSetting = current.withWebtoonMarginPercent(value);
+    final AppSetting newSetting = current.copyWith(zoomModeId: id);
     await _saveSettings(newSetting, rollbackOnError: false);
   }
 
-  Future<void> setWebtoonZoomModeId(String id) async {
+  Future<void> setPageReadingDirectionId(String id) async {
     final AppSetting? current = state.asData?.value;
     if (current == null) return;
-    final AppSetting newSetting = current.copyWith(webtoonZoomModeId: id);
+    final AppSetting newSetting = current.copyWith(pageReadingDirectionId: id);
     await _saveSettings(newSetting, rollbackOnError: false);
   }
 
@@ -167,6 +140,22 @@ class SettingsNotifier extends _$SettingsNotifier {
     final AppSetting? current = state.asData?.value;
     if (current == null) return;
     final AppSetting newSetting = current.copyWith(autoPlayModeId: id);
+    await _saveSettings(newSetting, rollbackOnError: false);
+  }
+
+  Future<void> setWebtoonSideMarginPercent(int value) async {
+    final AppSetting? current = state.asData?.value;
+    if (current == null) return;
+    final AppSetting newSetting = current.withWebtoonSideMarginPercent(value);
+    await _saveSettings(newSetting, rollbackOnError: false);
+  }
+
+  Future<void> setWebtoonPageGapEnabled(bool value) async {
+    final AppSetting? current = state.asData?.value;
+    if (current == null) return;
+    final AppSetting newSetting = current.copyWith(
+      webtoonPageGapEnabled: value,
+    );
     await _saveSettings(newSetting, rollbackOnError: false);
   }
 

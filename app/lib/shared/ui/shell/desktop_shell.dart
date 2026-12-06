@@ -85,6 +85,8 @@ class DesktopShell extends StatefulWidget {
 
 /// [DesktopShell] 的状态；外部通过 [GlobalKey] 调用 [openNavigationRail]。
 class DesktopShellState extends State<DesktopShell> {
+  // Preserve transient feedback when the navigation layout changes branch.
+  final GlobalKey _contentLayoutKey = GlobalKey();
   late bool _railExtended = widget.initialRailExtended;
   int _selectedIndex = ShellNavigation.homeDestinationIndex;
   late String _selectedLibraryId = widget.initialLibraryId;
@@ -498,6 +500,7 @@ class _CompactContentColumn extends StatelessWidget {
     return ColoredBox(
       color: surfaces.contentPaneBackground,
       child: ShellContentLayout(
+        key: state._contentLayoutKey,
         titleBar: topBar,
         feedback: state.widget.belowTitleBar,
         pane: paneWithChrome,
@@ -533,6 +536,7 @@ class _DesktopContentColumn extends StatelessWidget {
       child: ColoredBox(
         color: surfaces.contentPaneBackground,
         child: ShellContentLayout(
+          key: state._contentLayoutKey,
           titleBar: DesktopTitleBar(
             showWindowControls: true,
             backgroundColor: Colors.transparent,
@@ -693,7 +697,19 @@ class _ExpandedNavigation extends StatelessWidget {
           child: Stack(
             clipBehavior: Clip.none,
             children: <Widget>[
-              contentColumn,
+              // Opaque rail tone under the content leading ClipRRect cusp so
+              // the quarter-circle composites against chrome—not a transparent
+              // layer fringe—without covering rail labels.
+              Positioned.fill(
+                child: ColoredBox(color: surfaces.navigationRailBackground),
+              ),
+              Positioned(
+                left: -DesktopShellMetrics.contentRailSeamOverlap,
+                top: 0,
+                right: 0,
+                bottom: 0,
+                child: contentColumn,
+              ),
               Positioned(left: 0, top: 0, child: flyout),
             ],
           ),

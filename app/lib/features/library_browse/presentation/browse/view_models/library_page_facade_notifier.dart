@@ -26,7 +26,7 @@ typedef LibraryPageFacadeState = ({
   int seriesPageSize,
 });
 
-/// 列表内容整体换页（切 Tab、翻页、改每页数量）时回到顶部；
+/// 列表内容整体换页（切 Tab、翻页、改每页数量、换关键词）时回到顶部；
 /// 目录首帧加载或重载间隙（页码为 null）不算换页。
 bool libraryPageShouldScrollToTop(
   LibraryPageFacadeState? previous,
@@ -38,6 +38,7 @@ bool libraryPageShouldScrollToTop(
   bool pageTurned(int? before, int? after) =>
       before != null && after != null && before != after;
   return previous.displayTarget != next.displayTarget ||
+      previous.keyword != next.keyword ||
       pageTurned(previous.comicsPage, next.comicsPage) ||
       pageTurned(previous.seriesPage, next.seriesPage) ||
       previous.comicsPageSize != next.comicsPageSize ||
@@ -71,7 +72,7 @@ class LibraryPageFacadeNotifier extends _$LibraryPageFacadeNotifier {
         : null;
     return (
       displayTarget: intent.displayTarget,
-      keyword: intent.keyword,
+      keyword: intent.activeKeyword,
       isFilterSortCustomized: ref.watch(
         libraryActiveFilterSortIsCustomizedProvider,
       ),
@@ -86,9 +87,23 @@ class LibraryPageFacadeNotifier extends _$LibraryPageFacadeNotifier {
     ref.read(libraryQueryIntentProvider.notifier).setDisplayTarget(target);
   }
 
-  /// 防抖后生效；连续调用只保留最后一次。
-  void setKeyword(String? keyword) {
-    ref.read(libraryQueryIntentProvider.notifier).setFilterQuery(keyword);
+  /// 写入当前 Tab 关键词；[debounce] 默认 true（连续输入只保留最后一次）。
+  ///
+  /// 库页搜索框请用 [commitKeyword] / [clearActiveKeyword]，勿依赖本方法的防抖默认值。
+  void setKeyword(String? keyword, {bool debounce = true}) {
+    ref
+        .read(libraryQueryIntentProvider.notifier)
+        .setFilterQuery(keyword, debounce: debounce);
+  }
+
+  /// 回车提交：立即写入（trim），取消挂起的防抖。
+  void commitKeyword(String keyword) {
+    ref.read(libraryQueryIntentProvider.notifier).commitKeyword(keyword);
+  }
+
+  /// 清除钮 / 显式清空：立即清当前 Tab 关键词。
+  void clearActiveKeyword() {
+    ref.read(libraryQueryIntentProvider.notifier).clearKeyword();
   }
 
   /// 重置当前 Tab 的筛选与排序；[clearKeyword] 为 true 时同时清空关键词。

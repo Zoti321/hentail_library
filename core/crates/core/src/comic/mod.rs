@@ -20,6 +20,7 @@ pub use dto::{
     ComicBrowseItemDto, ComicDto, ComicFilterDto, ComicMetaLocks, ComicSortFieldDto,
     ComicSortOptionDto, PageRequestDto, PagedComicBrowseResultDto, PagedComicResultDto,
 };
+pub(crate) use filter_predicate::NEEDS_METADATA_SQL;
 pub use grouping::ComicGrouping;
 pub use pagination::{paginate, PageWindow};
 pub(crate) use persistence::{delete_comics_side_effects, upsert_comics};
