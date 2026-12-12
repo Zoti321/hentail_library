@@ -143,7 +143,6 @@ dart_code_linter:
           - libraryBrowseHealthyModeTiles
           - _settingsSections
           - settingsSectionsFor
-          - _sectionsForCategory
           - readerSettingsSections
           # Returns a sequence of slivers selected by catalog state.
           - _catalogBodySlivers

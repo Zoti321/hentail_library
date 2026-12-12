@@ -11,6 +11,74 @@ void main() {
   final AppLocalizationsEn l10n = AppLocalizationsEn();
 
   group('Appearance preference schema contract', () {
+    test('all appearance values survive JSON and migration unchanged', () {
+      for (final theme in AppThemePreference.values) {
+        for (final font in AppFontPreference.values) {
+          for (final locale in AppLocalePreference.values) {
+            final original = AppSetting(
+              themePreference: theme,
+              fontPreference: font,
+              localePreference: locale,
+            );
+            final json = original.toJson();
+            final before = Map<String, dynamic>.from(json);
+            final migrated = migrateAppSettingJson(json);
+            expect(AppSetting.fromJson(migrated), original);
+            expect(migrateAppSettingJson(migrated), migrated);
+            expect(json, before);
+            for (final kind in AppearanceEnumPreferenceKind.values) {
+              expect(
+                AppearancePreferenceSchema.read(kind, original),
+                switch (kind) {
+                  AppearanceEnumPreferenceKind.theme => theme,
+                  AppearanceEnumPreferenceKind.font => font,
+                  AppearanceEnumPreferenceKind.locale => locale,
+                },
+              );
+            }
+          }
+        }
+      }
+    });
+
+    test(
+      'legacy migration preserves explicit appearance choices and input',
+      () {
+        for (final color in AppColorSchemePreference.values) {
+          for (final dynamicColor in [false, true]) {
+            final original = AppSetting(
+              themePreference: AppThemePreference.dark,
+              fontPreference: AppFontPreference.miSans,
+              localePreference: AppLocalePreference.en,
+              colorSchemePreference: color,
+              useDynamicColor: dynamicColor,
+            );
+            final legacy = original.toJson()..['version'] = 3;
+            final before = Map<String, dynamic>.from(legacy);
+            final migrated = migrateAppSettingJson(legacy);
+            expect(AppSetting.fromJson(migrated), original);
+            expect(legacy, before);
+            expect(migrateAppSettingJson(migrated), migrated);
+          }
+        }
+      },
+    );
+
+    test('missing appearance keys use the same defaults as new settings', () {
+      final legacy = <String, dynamic>{'version': 3};
+      final restored = AppSetting.fromJson(legacy);
+      final fresh = AppSetting();
+      for (final kind in AppearanceEnumPreferenceKind.values) {
+        expect(
+          AppearancePreferenceSchema.read(kind, restored),
+          AppearancePreferenceSchema.read(kind, fresh),
+        );
+      }
+      expect(restored.colorSchemePreference, fresh.colorSchemePreference);
+      expect(restored.useDynamicColor, fresh.useDynamicColor);
+      expect(legacy, {'version': 3});
+    });
+
     test('order covers every AppearanceEnumPreferenceKind exactly once', () {
       expect(
         kAppearanceEnumPreferenceOrder.toSet(),

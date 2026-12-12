@@ -85,6 +85,17 @@ jobs:
       - name: Check codegen drift
         run: bash .github/scripts/run-gate.sh codegen-drift
 
+  gate-agent-test:
+    name: gate · agent text test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Check agent-facing Markdown and audit tools
+        run: bash .github/scripts/run-gate.sh agent-test
+
   gate-dart-static:
     name: gate · dart static
     runs-on: ubuntu-latest

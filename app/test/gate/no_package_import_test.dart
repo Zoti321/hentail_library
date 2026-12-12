@@ -48,4 +48,22 @@ void main() {
       );
     },
   );
+
+  test('production library filenames no longer use the md3e_ prefix', () {
+    final List<String> offenders = Directory(libDir.path)
+        .listSync(recursive: true)
+        .whereType<File>()
+        .where((File file) => p.basename(file.path).startsWith('md3e_'))
+        .map((File file) => p.relative(file.path, from: libDir.path))
+        .toList()
+      ..sort();
+
+    expect(
+      offenders,
+      isEmpty,
+      reason:
+          'MD3E Cutover requires production filenames to use their current owner/layer names:\n'
+          '${offenders.join('\n')}',
+    );
+  });
 }

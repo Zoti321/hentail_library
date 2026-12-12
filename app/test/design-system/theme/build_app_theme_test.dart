@@ -5,6 +5,52 @@ import 'package:material_ui/material_ui.dart' as material_ui;
 
 void main() {
   group('buildAppTheme MD3E assembly', () {
+    test(
+      'both brightnesses and fixed/platform seeds use standard tonalSpot roles',
+      () {
+        for (final brightness in Brightness.values) {
+          for (final seed in [
+            kBrandSeedColor,
+            colorSchemeSeedForId('teal'),
+            const Color(0xFF000000),
+            const Color(0xFFFF8800),
+          ]) {
+            final expected = material_ui.ColorScheme.fromSeed(
+              seedColor: seed,
+              brightness: brightness,
+              dynamicSchemeVariant: material_ui.DynamicSchemeVariant.tonalSpot,
+              contrastLevel: material_ui.ContrastLevel.standard,
+            );
+            final assembled = assembleAppTheme(brightness, seed: seed);
+            final actual = assembled.material.colorScheme;
+            expect(
+              [
+                actual.primary,
+                actual.onPrimary,
+                actual.primaryContainer,
+                actual.secondary,
+                actual.tertiary,
+                actual.surface,
+                actual.onSurface,
+                actual.outline,
+              ],
+              [
+                expected.primary,
+                expected.onPrimary,
+                expected.primaryContainer,
+                expected.secondary,
+                expected.tertiary,
+                expected.surface,
+                expected.onSurface,
+                expected.outline,
+              ],
+              reason: '$brightness / $seed',
+            );
+            expect(assembled.m3e.colorScheme.primary, actual.primary);
+          }
+        }
+      },
+    );
     test('light primary uses tonalSpot + standard contrast', () {
       final ThemeData theme = buildAppTheme(Brightness.light);
       final Color standardPrimary = material_ui.ColorScheme.fromSeed(

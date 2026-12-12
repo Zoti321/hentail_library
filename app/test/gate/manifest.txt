@@ -11,6 +11,9 @@ test/architecture
 test/core
 test/shared/presentation/providers
 test/features/app_settings/presentation/views/settings_page/settings_page_test.dart
+test/features/app_settings/domain/appearance_preference_schema_contract_test.dart
+test/features/app_settings/domain/app_setting_migration_test.dart
+test/features/app_settings/domain/app_color_scheme_contract_test.dart
 test/infrastructure
 
 # FRB 线缝冒烟（真实 cdylib；run-gate.sh dart-test 会先 cargo build）
@@ -46,6 +49,10 @@ test/features/library_browse/presentation/author/views/author_detail/author_imag
 test/features/reader/presentation/reader_viewport_pages_test.dart
 test/features/reader/presentation/reader_open_error_message_test.dart
 test/features/reader/presentation/shell
+
+# Reader page-image fidelity and max-edge decode policy (ADR-0060/0065)
+test/features/reader/presentation/image
+test/features/reader/presentation/widgets/viewport/reader_image_filter_quality_test.dart
 test/features/library_admin/presentation/views/library/library_form_dialog_test.dart
 test/features/series/presentation/views/metadata_edit/series_metadata_edit_view_test.dart
 test/features/comic/presentation/views/widgets/form/library_facet_multi_select_field_test.dart
@@ -72,6 +79,8 @@ test/features/series/application/persist_series_item_sort_use_case_test.dart
 test/features/series/presentation/view_models/series_metadata_editor_notifier_test.dart
 test/features/series/presentation/view_models/series_metadata_edit_session_notifier_test.dart
 test/features/series/domain/value_objects/form/series_metadata_form_test.dart
+test/features/series/domain/series_planned_count_specification_test.dart
+test/features/series/infrastructure/series_frb_mapper_test.dart
 test/features/series/presentation/patterns/metadata_edit/series_metadata_edit_draft_test.dart
 test/features/series/application/apply_series_metadata_form_use_case_test.dart
 test/features/series/presentation/view_models/series_detail_page_size_notifier_test.dart
@@ -123,6 +132,12 @@ test/features/comic_trash/presentation/view_models/comic_trash_actions_test.dart
 test/features/comic_trash/presentation/views/trash
 test/features/reader/application
 test/features/reader/domain/spread
+
+# Reader page bounds, monotonic foreground time and source capabilities (ADR-0061)
+test/features/reader/domain/read_session_page_index_test.dart
+test/features/reader/domain/read_session_test.dart
+test/features/reader/domain/read_session_capabilities_test.dart
+test/features/reader/presentation/read_session_capabilities_ui_test.dart
 
 # Owner-owned language behavior (formerly covered by test/shared/domain)
 test/features/comic/domain/value_objects/comic_language_test.dart

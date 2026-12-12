@@ -5,6 +5,14 @@ import 'package:test/test.dart';
 
 import '../gate/import_boundary_rules.dart';
 import '../gate/lib_layout_scan_helpers.dart';
+import 'dart_dependency_graph.dart';
+
+bool _dependsOnGoRouter(String source) => dependencyUris(source).any((value) {
+  final uri = Uri.parse(value);
+  return uri.scheme == 'package' &&
+      uri.pathSegments.isNotEmpty &&
+      uri.pathSegments.first == 'go_router';
+});
 
 /// 导航与路由耦合门禁（ADR-0043）：
 /// feature / shared 只下达 [AppNavigator] 意图，go_router 仅存在于宿主路由层。
@@ -18,7 +26,7 @@ void main() {
   test('go_router import 仅允许出现在路由集成白名单（shrink-only）', () {
     final Set<String> found = <String>{};
     for (final File file in dartFilesUnder(libDir)) {
-      if (_goRouterImportRe.hasMatch(file.readAsStringSync())) {
+      if (_dependsOnGoRouter(file.readAsStringSync())) {
         found.add(_libRelative(libDir, file));
       }
     }
@@ -29,6 +37,32 @@ void main() {
           'go_router 是宿主路由实现细节，不得扩散到 feature / shared UI。\n'
           '新增依赖请改为 AppNavigator 意图；如确属路由集成层，更新白名单需评审。\n'
           '当前发现：\n${(found.toList()..sort()).join('\n')}',
+    );
+  });
+
+  test(
+    'router boundary includes exports, conditional URIs and internal paths',
+    () {
+      for (final source in [
+        "import 'package:go_router/go_router.dart' as routing;",
+        'export "package:go_router/go_router.dart" show GoRouter;',
+        "import 'safe.dart' if (dart.library.io) 'package:go_router/src/router.dart';",
+        "export 'safe.dart' if (dart.library.html) 'package:go_router/go_router.dart';",
+      ]) {
+        expect(_dependsOnGoRouter(source), isTrue, reason: source);
+      }
+    },
+  );
+
+  test('router boundary ignores comments, strings and other package names', () {
+    expect(
+      _dependsOnGoRouter('''
+// import 'package:go_router/go_router.dart';
+/* export 'package:go_router/go_router.dart'; */
+const example = "import 'package:go_router/go_router.dart';";
+import 'package:go_router_example/router.dart';
+'''),
+      isFalse,
     );
   });
 
@@ -112,10 +146,6 @@ String _libRelative(Directory libDir, File file) {
     p.relative(file.path, from: libDir.path).replaceAll(r'\', '/'),
   );
 }
-
-final RegExp _goRouterImportRe = RegExp(
-  r'''import\s+['"]package:go_router/go_router\.dart['"]''',
-);
 
 /// 直接路由 API（feature 视为耦合边）。
 final RegExp _routerApiRe = RegExp(
