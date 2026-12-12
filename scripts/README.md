@@ -10,3 +10,7 @@ PR Gate、Nightly（coverage / fuzz / miri）与 Release verify 只在 GitHub Ac
 - `normalize-changelog-bullets.sh`、`strip-changelog-bullets.sh`：处理 GitHub `generate-notes` Markdown（标准输入）；后者用于 Release 正文尾部的 compare 链接等非条目部分。
 
 原生依赖下载由 `core/vendor/fetch-native-deps.sh` 维护（全平台 Bash；需 curl/tar，以及 jq 或 python）。测试策略见 [gate.md](../docs/engineering/gate.md)，开发流程见 [贡献指南](../CONTRIBUTING.md)。
+- `audit_agent_text.py`：盘点 agent-facing Markdown、技能、AGENTS 和 Cursor 规则，输出字节数、哈希和逐行候选分类；`--check-reviews` 只校验人工审查记录的源文件哈希和原文行，不写文件。
+- `test_audit_agent_text.py`：验证盘点器的 Unicode 字节计数、技能发现和逐行记录。
+- `check_agent_text_references.py`：检查 Git 可见的 agent-facing Markdown 相对链接；默认缺失链接失败，代码路径候选仅报告，使用 `--check-code-paths` 才升级为失败。
+- `test_check_agent_text_references.py`：验证相对链接解析、外部 URL 忽略和缺失链接报告。

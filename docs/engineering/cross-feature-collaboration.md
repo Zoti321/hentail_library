@@ -8,7 +8,7 @@ Authority for layers, public barrels, forbidden edges and acyclicity: ADR-0034/0
 
 Keep business adapters with their feature owner (`infrastructure/repositories|mappers|adapters|services`). Existing flat layouts remain valid.
 
-Feature presentation state and internal state barrels belong under `view_models/`, including Reader's `reader_state.dart`; do not introduce a parallel `presentation/state/` entry (ADR-0017). Cross-feature consumers still use the owner's public API.
+Presentation state directory constraints are enforced by `app/test/project_layout_test.dart`; cross-feature consumers use the owner's public API.
 
 | Concern | Placement |
 |---------|-----------|
@@ -38,7 +38,7 @@ Dart `app/lib/core/` is product-independent pure Dart (no Flutter, Riverpod, `da
 
 Shared pure-Dart collaboration signatures: `shared/application/contracts/`. BuildContext signatures: `shared/ui/contracts/`. Tokens: `shared/presentation/providers/`. Domain facts: `shared/domain/events/`; bus implementation in `infrastructure/events/`.
 
-Navigation: AppNavigator and AppRoutes; go_router stays with the routing host. `openReader` preserves its Future result. Shared ComicReadQuery and Series membership/reading-context contracts bridge forbidden edges. Progress/activity stay with reading_history/reading_stats.
+Navigation contracts and routing dependencies are checked by `navigation_routing_coupling_test.dart`. `openReader` preserves its Future result. Shared ComicReadQuery and Series membership/reading-context contracts bridge forbidden edges. Progress/activity stay with reading_history/reading_stats.
 
 ## Browse, Comic and Series
 

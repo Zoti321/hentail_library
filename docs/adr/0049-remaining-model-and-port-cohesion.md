@@ -2,11 +2,11 @@
 
 ## Status
 
-Accepted（2026-11-12）；离线实施规格见 `.scratch/shared-domain-cohesion/issues/01-shared-domain-cohesion.md`。局部修订 ADR-0035、ADR-0045、ADR-0048。
+Accepted（2026-11-12）；原离线实施规格曾保存在本机 scratch 记录中，该记录不包含于当前仓库克隆。局部修订 ADR-0035、ADR-0045、ADR-0048。
 
 ## ADR-0050 修订（2026-11-12）
 
-本 ADR 的模型归属与禁止边判据保持。下文“其余 11 个 ports 不迁移”指 owner 判定，不再要求保留接口/Adapter 形式或旧目录名：单动作已拆 Command/Query，进度公开共享 StreamProvider，ReaderLaunch 使用 AppNavigator；共享契约见 `shared/domain/contracts/`，UI 签名见 `shared/ui/contracts/`。不新增 public 环、shared/core 反向边或架构豁免。
+本 ADR 的模型归属与禁止边判据保持。下文“其余 11 个 ports 不迁移”指 owner 判定，不再要求保留接口/Adapter 形式或旧目录名：单动作已拆为 Command/Query，进度通过 shared/presentation/providers 的 StreamProvider 投影，Reader 导航统一经 shared/application/contracts/AppNavigator；共享纯 Dart 契约现位于 shared/application/contracts，带 BuildContext 的 UI 契约位于 shared/ui/contracts。不新增 public 环、shared/core 反向边或架构豁免。
 
 ## Context
 
@@ -23,7 +23,7 @@ Comic、Series 与 Comic metadata 实体归位后，共享模型仍混合模块�
 
 以下模型继续共享：分页协议、`ResourceType`、`ThumbnailPriority`、`LibraryDisplayTarget`、`AuthorRef`、`SeriesItemMembership`。其中缩略图优先级和作者引用仍被 shared UI / slot 消费；浏览目标同时被设置、Comic 查询与 shared 分页消费；系列成员投影服务于被禁止直接互引的 comic / series。
 
-其余 11 个 ports 不迁移：`AppNavigator` 为宿主协议；`LibraryBrowseFallbackPort` / `LibraryReorderModePort` 有 shared 消费者；`AuthorDetailPort`、`ComicReadLookupPort`、`ReaderLaunchPort`、三个 Series Port 受禁止边约束；`ComicTrashCommandPort`、`ReadingHistoryProgressPort` 迁 owner 会形成环。阅读进度实际由 comic 的进度投影消费，而 reading_history 已依赖 comic，取代旧 ADR 的 browse/reader 消费描述。
+原“其余 11 个 Port 不迁移”记录的是当时的协作所有权判据，不是当前 API 名称清单。现有 AppNavigator、LibraryBrowseFallbackCommand、ExitLibraryReorderCommand、作者详情命令、Series 查询/排序命令、TrashComicsCommand 与 Reader 查询分别使用 shared/application/contracts 或 shared/ui/contracts 中的函数类型和 provider；reading-history 进度由 reading_history owner 提供 StreamProvider 投影。ADR-0051/0052 后共享纯 Dart 签名、UI 签名与 Riverpod token 已分层；当前模块禁止边仍由架构门禁检查。具体消费者与旧 Port 名称映射以当前 cross-feature 协作指南为准。
 
 ## Consequences
 

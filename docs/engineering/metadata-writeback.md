@@ -8,13 +8,13 @@ Rust `resource_metadata` owns the portable metadata projection, sparse write int
 
 ## Portable extension version 1
 
-The stable namespace is `https://github.com/Zoti321/hentail_library/ns/metadata`. The extension payload is a UTF-8 JSON object with integer `version: 1` and object `fields`. Field names match the existing Comic metadata field table: `title`, `description`, `published_at`, `content_rating`, `authors`, `tags`, `languages`, `parodies`, `characters`.
+The portable envelope, namespace, version and field names are pinned by the exact-wire compatibility test in `core/crates/core/src/resource_metadata/protocol.rs`.
 
 `title` is a string; `description` is string or null; `published_at` is signed UTC epoch milliseconds or null; `content_rating` is `unknown`, `safe` or `r18`; `authors`, `tags`, `parodies` and `characters` are ordered string arrays. Despite its legacy field name, `languages` is one string or null in this extension. Null and empty lists explicitly encode cleared values; an absent property makes no claim and falls back to the format's standard field.
 
 The extension contains portable display values, not database identities, locks, Author links/profiles, Series management state or reading state. Exact array values avoid separator ambiguity. Preserve unrecognized envelope properties and field properties on sparse updates. A supported valid field overrides its standard projection; malformed fields fall back independently, and malformed/unsupported envelopes fall back completely on read. Writers refuse malformed or unsupported existing envelopes instead of destroying them.
 
-New metadata and enablement backfill use a full snapshot. Incremental updates replace only the union of changed fields; replacing the snapshot must not discard earlier dirty-field intent. An unchanged field is distinct from a dirty field whose value is null/empty. Extension clear values do not change the catalog's existing field-lock/nonempty scan-merge policy.
+Backfill, incremental dirty-field union and latest clear values are checked by `core/crates/core/tests/metadata_writeback_store.rs` and the protocol tests. Extension clear values do not change the catalog's existing field-lock/nonempty scan-merge policy.
 
 ## Native projections
 

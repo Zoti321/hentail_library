@@ -24,7 +24,7 @@ Accepted（2026-11-12）。修订 ADR-0017、0027、0033、0034、0039、0050 �
 
 ## Consequences
 
-门禁同时验证内层递归依赖、组合根不可被产品代码引用、现有模块禁止边、public 无环与 Provider override 覆盖。原测试随实现迁移，manifest 不降低覆盖。门禁还要求 public 只有导出、旧 di/data 文件桶不可回流、所有 requiredProvider 均被组合根绑定；内层外部包仅信任现有数据注解库。迁移使用单文件移动，保留实现及行为；空旧目录不作为兼容入口，门禁与 Git 以文件为准。
+门禁同时验证内层递归依赖、组合根不可被产品代码引用、现有模块禁止边、public 无环与 Provider override 覆盖。原测试随实现迁移，manifest 不降低覆盖。门禁还要求 public 只有导出、旧 di/data 文件桶不可回流、所有 requiredProvider 均被组合根绑定。原“内层外部包仅信任现有数据注解库”是旧依赖清单快照：当前 shared/application 的 AppLog 已使用纯 Dart logging 包，纯 Dart 层依赖由现行门禁递归检查 runtime 声明与包源码，不按包名放行。迁移使用单文件移动，保留实现及行为；空旧目录不作为兼容入口，门禁与 Git 以文件为准。
 
 备份 gzip 编解码归基础设施；格式识别留 domain。Comic/Series 字段锁保持不可变数据，不再为注解依赖 Flutter。Reader 的跨模块用例只消费进度/活动签名，不导入含界面与工厂的大 barrel。下载取消采用纯 Dart CancellationToken，Dio 映射由基础设施承担；GitHub 更新与字典下载通过真实 Gateway 注入。封面资源类型在仓储契约中保持领域枚举，到 FRB 适配处才编码。文件访问、目录查询和剪贴板/PNG 实现也由组合根选择。
 

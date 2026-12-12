@@ -4,6 +4,8 @@
 
 Accepted; Image set–granularity trash → purge remains in force. Artwork and Artwork-page trash → purge, and withdrawal of Image set image exclude, are defined by ADR-0079.
 
+Implementation follow-up: the Artwork/page trash UI entry points deferred below were subsequently implemented under ADR-0079. They are present in the Image set detail page and trash section; this does not change the directory-set scope of this ADR.
+
 ## Context
 
 ADR-0023 introduced a two-stage Comic trash → Comic purge lifecycle. Image set libraries need the same user-recoverable soft delete at **Image set** (directory set) granularity. Historical drafts contrasted this with **Image set image exclude** (ADR-0064); exclude is withdrawn by ADR-0079 in favour of Artwork / page trash.
@@ -42,7 +44,7 @@ Constraints:
 
 ### UI
 
-- Out of scope for this ADR (commands and FRB only). Artwork / page trash UI entry points are deferred (#679).
+- At acceptance, UI was out of scope (commands and FRB only); Artwork / page trash UI entry points were deferred (#679) and were later implemented under ADR-0079, as noted above.
 
 ## Consequences
 

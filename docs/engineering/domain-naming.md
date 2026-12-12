@@ -44,8 +44,7 @@ Rules:
 
 - Do not use `comicId` for an Image set session key in new APIs (`sessionKey` is opaque cache identity). Enforced in part by `app/test/architecture/reader_no_image_set_string_protocol_test.dart`.
 - `ReadSessionCapabilities` is the only catalog-kind branch for shared vs Comic-only features (ADR-0061). Views read capabilities; they do not branch on catalog kind or call application services directly.
-- `ReadSession.updatePage` asserts with `comic.pageCount` via `ReadSessionPageIndex.tryParse` (same as construction); when `pageCount <= 0`, only the 1-based lower bound is enforced.
-- `ReadSession` measures foreground intervals with monotonic `Duration` clock readings. `ManageReadSessionUseCase` uses a Stopwatch by default and keeps its wall clock only for persisted `lastReadTime`. Pausing always stops the interval; a malformed negative interval contributes zero without reducing accrued Reading duration.
+- Page bounds and foreground-time behavior are executable in `read_session_page_index_test.dart`, `read_session_test.dart`, `manage_read_session_use_case_test.dart` and `read_session_foreground_boundary_test.dart`, selected by `app/test/gate/manifest.txt`.
 - Route-only input (`OpenReaderArgs` for Comic) is not a session entity. Image set uses `ReadSessionSource` / route context.
 - Cross-feature Comic launch: AppNavigator + Reader public `openReader`. Image set: `ReaderPage.forSource` on a stacked route (ADR-0050).
 - `ManageReadSessionUseCase.prepareImageSetSwitch` closes the current Image set session and returns a new `ImageSetReadSessionSource` (no `OpenReaderArgs`, no progress writes).

@@ -4,6 +4,12 @@
 
 Accepted
 
+## Current implementation (ADR-0044 / ADR-0051)
+
+The four-layer intent remains, but the physical design-system lane now lives under `app/lib/design-system/`; shared shell composition remains under `app/lib/shared/ui/shell/`, with `ResponsiveAppShell` consuming an injected navigation slot. The former bootstrap composition-root wording is historical: current feature bindings are assembled under `app/lib/composition/`, including the `library_admin` shell-slot override.
+
+`app/test/design-system/design_system_boundary_test.dart` and `design_system_dependency_policy_test.dart` enforce the portable UI dependency graph, the single explicit `design_system.dart` entry, and host-provided localization. `app/test/architecture/clean_architecture_dependency_test.dart` and `module_boundary_test.dart` enforce recursive layer direction and public-only cross-feature edges; `test/design-system` is selected by the hard gate manifest. These checks cover lexical/dependency boundaries, while visual acceptance and complete runtime shell behavior remain review concerns.
+
 > **ADR-0051 修订（2026-11-12）**：组合根迁到 `lib/composition/`；owner `data/` 迁为 `infrastructure/`；共享协作签名在 `shared/application/contracts/`，Riverpod 适配在 `shared/presentation/providers/`。内层以递归 import/export 门禁为准；下文旧目录是历史语境。
 
 ## Context

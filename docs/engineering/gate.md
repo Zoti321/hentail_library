@@ -12,7 +12,7 @@ There is no local gate wrapper. Rely on GitHub Actions (`Gate`, `Nightly`, `Rele
 
 Nightly runs timed fuzz and filtered Miri (nightly toolchain) through `.github/scripts/`. Release cdylib size notes: [rust-binary-size.md](rust-binary-size.md).
 
-Regenerate localization with `flutter gen-l10n` when ARB inputs change. Platform smoke tests under `integration_test/` use `*_smoke_test.dart`, run through Watch/Release, and stay outside the hard manifest. Sync/WebDAV end-to-end business tests belong in Rust.
+Regenerate localization with `flutter gen-l10n` when ARB inputs change. `app/test/gate/localization_catalog_test.dart` checks message-key parity and string values across the configured ARB catalogs; generated method signatures remain checked by the compiler. Platform smoke tests under `integration_test/` use `*_smoke_test.dart`, run through Watch/Release, and stay outside the hard manifest. Sync/WebDAV end-to-end business tests belong in Rust.
 
 ## Test seams and harnesses
 
@@ -33,17 +33,16 @@ Demotion requires a PR listing each path, rubric and reason, plus manifest/self-
 
 ## Dart analysis
 
-The package analysis options inherit Flutter's recommended lints, enable strict
-casts, inference and raw types, and check discarded/unawaited futures. Context
-usage across asynchronous gaps and deprecated API diagnostics are not globally
-suppressed. Await dependent work, return its future, or explicitly mark independent
-work with `unawaited`; the latter does not handle errors. Preserve the existing
-error recipient or add one at the owning boundary when needed.
+Analyzer configuration and the no-blanket-suppression policy are checked by
+`app/test/gate/analysis_policy_test.dart`. Await dependent work, return its future,
+or explicitly mark independent work with `unawaited`; the latter does not handle
+errors. Preserve the error recipient or add one at the owning boundary.
 
 Riverpod lint runs as a top-level analyzer plugin through `dart-static`, using the
 version declared in the analysis options. Keep it compatible with the dependency
-and CI SDK. Plugin ignores use the `riverpod_lint/` diagnostic prefix and must be
-local with an adjacent reason. Existing exceptions cover imperative edit/cursor
+and CI SDK. `app/test/gate/source_suppression_policy_test.dart` rejects file-wide
+Riverpod and blanket lint escapes in handwritten sources. Explain local plugin
+ignores with an adjacent reason. Existing exceptions cover imperative edit/cursor
 observations, test fixture instrumentation, bootstrap scopes hidden behind host
 widgets, and deliberate short-lived reads/subscriptions. They do not authorize
 blanket exceptions for new code or extending provider lifetimes to silence lints.
@@ -65,26 +64,21 @@ the same repairs after generation and before checking drift.
 
 ## DCL
 
-`dart-lint` runs dart_code_linter on production and tests in one CLI invocation;
-generated files are excluded. Every diagnostic severity fails. The single package analysis
-options file owns all rules. Per-rule `include` patterns keep production rules
-on `lib/**`, assertion/file-name rules on `test/**`, and private-test-declaration
-rules on `test/**/*_test.dart` (shared support helpers stay importable). This keeps Widget organization
-rules out of test fixtures without disabling test lint coverage. The registered
-color assertion helper performs actual channel assertions, rather than bypassing
-the missing-assertion rule. The shared `rules-exclude` list stays empty; exemptions
-may only shrink. Enable a new rule only after a clean local run. Metrics are
-currently outside the hard gate.
+The executable DCL scopes and assertion-helper registration live in
+`app/analysis_options.yaml`; CLI selection and fatal severities live in
+`.github/scripts/run-gate.sh`. `analysis_policy_test.dart` prevents blanket DCL
+exclusions. The registered color helper must perform actual channel assertions.
+Enable a new rule only after a clean local run. Metrics are outside the hard gate.
 
-Keep DCL out of top-level analyzer plugins to avoid duplicate/fatal analyzer
+The analysis policy test keeps DCL outside analyzer plugins to avoid duplicate
 diagnostics. Deliberately excluded rules include non-ASCII/comment punctuation
 requirements (Chinese source text), trailing commas (formatter conflict),
 newline-before-return (format churn), and prefer-first-or-null (conflicts with
 prefer-first). Rules requiring mandatory configuration remain disabled until
-configured. Existing Widget-factory name exceptions implement route, composition
-slot or Settings section callback contracts. DCL matches names, not owners: audit
-all matching declarations when adding or renaming a function, remove stale names,
-and do not reuse an exempt name to bypass the rule.
+configured. Reviewed Widget-factory exceptions are bound to declaration paths by
+`app/test/gate/widget_factory_exemptions_test.dart`; stale names and additional
+same-name declarations fail the gate. The remaining route, composition-slot and
+Settings callback exceptions require review when their contracts change.
 
 DCL's installed rule implementation may be smaller than its presets; validate new rule names with `dart run dart_code_linter:metrics analyze lib -c`. The current DCL fixer can corrupt overlapping replacements: apply at most one rule at a time, inspect the diff and verify Dart formatting/parsing afterward.
 

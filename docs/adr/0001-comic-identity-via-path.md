@@ -1,5 +1,9 @@
 # Comic 身份锚定资源位置键
 
+## Status
+
+Accepted（修订：含 WebDAV URL）
+
 Comic 的 `comicId` 由规范化后的**资源位置键**派生（SHA1），而非文件内容哈希。
 
 - **Local library**：位置键为规范化磁盘路径（与历史行为一致）。

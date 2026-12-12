@@ -4,7 +4,7 @@ ADR-0020 将 Home library alert 的「可能有新 Resource」限制为 sync 时
 
 ## Status
 
-Accepted
+Accepted；Home probe delivery 由 ADR-0083 细化。
 
 ## Context
 

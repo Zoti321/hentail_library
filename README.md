@@ -71,7 +71,7 @@ Cargokit 通过 `app/rust_builder/rust` 链接到 `core/crates/flutter` 来编�
 ```bash
 cd app
 flutter pub get
-dart run build_runner build
+dart run build_runner build  # 仅当 Freezed / @Riverpod 等输入有变化时运行
 dart format .
 flutter analyze
 flutter test
@@ -82,5 +82,5 @@ WSL 上跑 Linux 桌面目标时，WSLg 的 Wayland 常因协议错误导致窗�
 
 - PR 硬门禁与 Nightly：GitHub Actions（见 `docs/engineering/gate.md`）
 - 合并前若改了 UI 或怀疑 widget 回归，再跑全量：`cd app && flutter test`
-- 新增/改动需代码生成的 Dart 模型或 Provider 后，同步跑 `build_runner`（业务持久化在 Rust/SeaORM，无 Drift DAO）
+- 仅在修改 Freezed / `@Riverpod` 等 `build_runner` 输入后运行 `build_runner`（业务持久化在 Rust/SeaORM，无 Drift DAO；不要为刷新无关 `theme_tailor` 输出而全量重建）
 - PR 说明使用仓库 [PR 模板](.github/pull_request_template.md)（Summary / Evidence / Merge danger）

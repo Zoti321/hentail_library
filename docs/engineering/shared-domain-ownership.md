@@ -22,7 +22,7 @@ Follow ADR-0035/0041/0042/0045/0048/0049/0051/0052. New business types belong to
 
 Within a feature, import its own domain directly. Across features, use `public/**` only. Removed shared re-export shims are not compatibility surfaces.
 
-Series planned count is absent or an integer from 1 through 2147483647; reject out-of-range before write and before FRB encoding (no silent wrap). Series metadata forms own validation and draft diffs; apply/persist use cases and Lab validators stay aligned with production rules.
+Series count constraints live in `SeriesPlannedCountSpecification`; mapper boundary probes are selected by the hard manifest. Series metadata forms own validation and draft diffs; apply/persist use cases and Lab validators stay aligned with production rules.
 
 ## Shared placement test
 

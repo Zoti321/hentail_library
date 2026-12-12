@@ -1,5 +1,9 @@
 # Path migration：位置键变化时保留用户态
 
+## Status
+
+Accepted；Library sync 弱指纹资格由 ADR-0054 取代。
+
 Comic identity 仍锚定资源位置键（ADR-0001）。位置变化会生成新 `comicId` / `seriesId`；若要保留用户元数据与阅读历史，须**显式** Path migration，而不是改成内容哈希身份。
 
 ## Decision

@@ -2,7 +2,7 @@
 
 ## Decision
 
-RAR/CBR writing is unavailable in the current build. Retain these Resources unchanged and show an unsupported result. Do not silently convert them to ZIP/CBZ. This resolves the feasibility investigation only; it is not native RAR writing support.
+The unsupported result and unchanged RAR4/RAR5 source files are checked by `core/crates/core/tests/metadata_writeback_execution.rs`. This resolves the feasibility investigation only; it is not native RAR writing support.
 
 ## Evidence
 
