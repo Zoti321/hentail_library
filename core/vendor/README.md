@@ -2,23 +2,9 @@
 
 原生依赖目录，供 `hentai-core` 链接 **pdfium**（PDF 阅读/扫描）。
 
-## Triple 矩阵
+## Supported targets
 
-| 目录 | Rust TARGET 示例 | pdfium 产物 |
-|------|------------------|-------------|
-| `windows-x86_64` | `x86_64-pc-windows-msvc` | `pdfium.dll` |
-| `windows-aarch64` | `aarch64-pc-windows-msvc` | `pdfium.dll` |
-| `linux-x86_64` | `x86_64-unknown-linux-gnu` | `libpdfium.so` |
-| `linux-aarch64` | `aarch64-unknown-linux-gnu` | `libpdfium.so` |
-| `macos-x86_64` | `x86_64-apple-darwin` | `libpdfium.dylib` |
-| `macos-aarch64` | `aarch64-apple-darwin` | `libpdfium.dylib` |
-| `android-arm` | `armv7-linux-androideabi` | `libpdfium.so` |
-| `android-arm64` | `aarch64-linux-android` | `libpdfium.so` |
-| `android-x86` | `i686-linux-android` | `libpdfium.so` |
-| `android-x64` | `x86_64-linux-android` | `libpdfium.so` |
-| `ios-device-arm64` | `aarch64-apple-ios` | `libpdfium.dylib` |
-| `ios-simulator-arm64` | `aarch64-apple-ios-sim` | `libpdfium.dylib` |
-| `ios-simulator-x64` | `x86_64-apple-ios` | `libpdfium.dylib` |
+Release archive names and version live in [manifest.json](manifest.json); Rust target mapping is implemented in [build.rs](../crates/core/build.rs), with host detection in [fetch-native-deps.sh](fetch-native-deps.sh).
 
 **PDF / Android**：运行时按 soname 加载 `libpdfium.so`（打进 jniLibs）；`build.rs` 在交叉编译时校验 vendor 并写入 `NEEDED`。
 

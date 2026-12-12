@@ -205,9 +205,71 @@ mod tests {
         let raw = MetadataWriteIntent::full(original.clone())
             .extension_json(None)
             .unwrap();
+        assert_eq!(
+            EXTENSION_NAMESPACE,
+            "https://github.com/Zoti321/hentail_library/ns/metadata"
+        );
+        let envelope: Value = serde_json::from_str(&raw).unwrap();
+        assert_eq!(
+            envelope,
+            serde_json::json!({
+                "version": 1,
+                "fields": {
+                    "title": "标题 <&>",
+                    "description": "line 1\nline 2",
+                    "published_at": -86_400_000,
+                    "content_rating": "safe",
+                    "authors": ["A, B", "C;D"],
+                    "tags": ["tag,with,commas"],
+                    "languages": "Esperanto",
+                    "parodies": ["IP"],
+                    "characters": ["Character"]
+                }
+            })
+        );
         assert_eq!(MetadataSnapshot::default().with_extension(&raw), original);
         assert!(!raw.contains("comic_id"));
         assert!(!raw.contains("locks"));
+    }
+
+    #[test]
+    fn sparse_clears_keep_absent_fields_and_preserve_wire_nulls_and_arrays() {
+        let standard = MetadataSnapshot {
+            title: "Standard title".into(),
+            description: Some("Description".into()),
+            published_at: Some(0),
+            content_rating: "r18".into(),
+            authors: vec!["Author".into()],
+            tags: vec!["Tag".into()],
+            language: Some("Japanese".into()),
+            parodies: vec!["Parody".into()],
+            characters: vec!["Character".into()],
+        };
+        let cleared = MetadataSnapshot {
+            title: standard.title.clone(),
+            content_rating: standard.content_rating.clone(),
+            ..Default::default()
+        };
+        let raw = MetadataWriteIntent::changed(&standard, cleared.clone())
+            .extension_json(None)
+            .unwrap();
+        let envelope: Value = serde_json::from_str(&raw).unwrap();
+        assert_eq!(
+            envelope,
+            serde_json::json!({
+                "version": 1,
+                "fields": {
+                    "description": null,
+                    "published_at": null,
+                    "authors": [],
+                    "tags": [],
+                    "languages": null,
+                    "parodies": [],
+                    "characters": []
+                }
+            })
+        );
+        assert_eq!(standard.with_extension(&raw), cleared);
     }
 
     #[test]

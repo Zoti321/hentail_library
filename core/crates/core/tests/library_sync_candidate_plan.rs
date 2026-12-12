@@ -149,6 +149,62 @@ fn ambiguous_digest_never_auto_rekeys_until_confirmed() {
 }
 
 #[test]
+fn rejected_pair_does_not_become_automatic_after_ambiguity_shrinks() {
+    common::with_global_db(|| {
+        let root = tempfile::tempdir().unwrap().keep();
+        let library_root = root.join("library");
+        let a = library_root.join("a.cbz");
+        let b = library_root.join("b.cbz");
+        common::write_cbz(&a, 1);
+        let bytes = std::fs::read(&a).unwrap();
+        std::fs::write(&b, &bytes).unwrap();
+        tokio::runtime::Runtime::new().unwrap().block_on(async {
+            init_db_at_path(&root.join("db.sqlite")).await.unwrap();
+            let library = create_local_library(&library_root.to_string_lossy(), None)
+                .await
+                .unwrap();
+            sync(&library.library_id).await;
+            let old_id = comic_id_from_path(&a.to_string_lossy());
+            update_comic_user_meta(
+                &old_id,
+                UpdateComicUserMetaDto {
+                    title: Some("Private title".into()),
+                    ..Default::default()
+                },
+            )
+            .await
+            .unwrap();
+            let na = library_root.join("na.cbz");
+            let nb = library_root.join("nb.cbz");
+            std::fs::rename(&a, &na).unwrap();
+            std::fs::rename(&b, &nb).unwrap();
+            let plan = preview_library_sync_plan(&library.library_id)
+                .await
+                .unwrap();
+            assert_eq!(plan.ambiguous_migrations[0].pairs.len(), 4);
+            let new_id = comic_id_from_path(&na.to_string_lossy());
+            reject_path_migration(&library.library_id, &old_id, &new_id)
+                .await
+                .unwrap();
+            // Restore one original so the remaining removed/added bucket is now 1:1.
+            std::fs::rename(&nb, &b).unwrap();
+            let plan = preview_library_sync_plan(&library.library_id)
+                .await
+                .unwrap();
+            assert!(plan.eligible_migrations.is_empty());
+            assert!(plan.confirmed_migrations.is_empty());
+            assert!(plan.removes.iter().any(|row| row.comic_id == old_id));
+            assert!(plan.adds.iter().any(|row| row.comic_id == new_id));
+            sync(&library.library_id).await;
+            assert_ne!(
+                find_comic_by_id(&new_id).await.unwrap().unwrap().title,
+                "Private title"
+            );
+        });
+    });
+}
+
+#[test]
 fn reject_migration_orphans_and_imports_without_rekey() {
     common::with_global_db(|| {
         let root = tempfile::tempdir().unwrap().keep();

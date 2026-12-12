@@ -9,6 +9,74 @@ use hentai_core::{connection, find_comic_by_id, update_comic_user_meta, UpdateCo
 use sea_orm::{ConnectionTrait, Statement};
 
 #[test]
+fn rar4_and_rar5_writeback_is_unsupported_without_conversion_or_source_changes() {
+    common::with_global_db(|| {
+        let temp = tempfile::TempDir::new().unwrap().keep();
+        let root = temp.join("library");
+        std::fs::create_dir_all(&root).unwrap();
+        let fixtures =
+            std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/fixtures/comics");
+        let originals = [
+            ("rar4.rar", "sample-rar4.rar"),
+            ("rar5.cbr", "sample-rar5.rar"),
+        ]
+        .map(|(name, fixture)| {
+            let bytes = std::fs::read(fixtures.join(fixture)).unwrap();
+            std::fs::write(root.join(name), &bytes).unwrap();
+            (name, bytes)
+        });
+        let runtime = tokio::runtime::Runtime::new().unwrap();
+        runtime.block_on(async {
+            hentai_core::init_db_at_path(&temp.join("rar-unsupported.sqlite"))
+                .await
+                .unwrap();
+            let library = hentai_core::create_local_library(&root.to_string_lossy(), None)
+                .await
+                .unwrap();
+            hentai_core::sync_library(
+                hentai_core::create_sync_handle(),
+                hentai_core::SyncScanMode::Full,
+                false,
+                Some(&library.library_id),
+                vec![],
+                |_| {},
+            )
+            .await
+            .unwrap();
+            let db = connection().unwrap();
+            let rows = db
+                .query_all(Statement::from_string(
+                    sea_orm::DatabaseBackend::Sqlite,
+                    "SELECT comic_id FROM comics".to_owned(),
+                ))
+                .await
+                .unwrap();
+            assert_eq!(rows.len(), 2);
+            set_enabled(&library.library_id, true).await.unwrap();
+            assert!(process_next().await.unwrap());
+            assert!(process_next().await.unwrap());
+            assert!(!process_next().await.unwrap());
+            for row in rows {
+                let id: String = row.try_get("", "comic_id").unwrap();
+                let status = status_for_comic(&id).await.unwrap().unwrap();
+                assert_eq!(status.state, "unsupported");
+                assert_eq!(status.applied_revision, 0);
+                assert!(status.error.unwrap().contains("Writeback is not available"));
+            }
+            for (name, bytes) in originals {
+                assert_eq!(std::fs::read(root.join(name)).unwrap(), bytes);
+            }
+            let mut names = std::fs::read_dir(&root)
+                .unwrap()
+                .map(|entry| entry.unwrap().file_name().into_string().unwrap())
+                .collect::<Vec<_>>();
+            names.sort();
+            assert_eq!(names, ["rar4.rar", "rar5.cbr"]);
+        });
+    });
+}
+
+#[test]
 // Keep the lifecycle assertions together in their shared fixture.
 #[allow(clippy::too_many_lines)]
 fn sevenz_and_epub_native_containers_roundtrip_without_changing_original_members() {

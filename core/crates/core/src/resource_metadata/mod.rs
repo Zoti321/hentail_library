@@ -10,6 +10,7 @@ mod query;
 mod store;
 mod xml;
 
+pub(crate) use comic_info::read_comic_info_with_extension;
 pub use comic_info::{read_comic_info, update_comic_info};
 pub use epub::container_package_path;
 pub use epub::read_opf;

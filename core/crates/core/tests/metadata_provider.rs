@@ -121,26 +121,36 @@ fn malformed_sidecar_fails_closed_without_changing_catalog_or_locks() {
             .await
             .expect("seed");
 
-            fs::write(
-                temp.as_path().join("book.ComicInfo.xml"),
-                "not-xml-at-all",
-            )
-            .expect("bad sidecar");
-
-            let err = refresh_comic_metadata(&comic_id).await.expect_err("fail closed");
-            assert!(
-                err.to_string().to_ascii_lowercase().contains("comicinfo")
-                    || err.to_string().to_ascii_lowercase().contains("sidecar")
-                    || err.to_string().to_ascii_lowercase().contains("metadata"),
-                "unexpected error: {err}"
+            let sidecar = temp.as_path().join("book.ComicInfo.xml");
+            let extension_xml = |raw: &str| format!(
+                "<ComicInfo><Title>MustNotApply</Title><Summary>MustNotApply</Summary><hl:Metadata xmlns:hl=\"{}\"><![CDATA[{raw}]]></hl:Metadata></ComicInfo>",
+                hentai_core::resource_metadata::EXTENSION_NAMESPACE
             );
+            for payload in [
+                "not-xml-at-all".to_owned(),
+                extension_xml("invalid-json"),
+                extension_xml(r#"{"version":9,"fields":{}}"#),
+                extension_xml(r#"{"version":1,"fields":{"title":"Valid","tags":[3]}}"#),
+            ] {
+                fs::write(&sidecar, payload).expect("bad sidecar");
 
-            let comic = find_comic_by_id(&comic_id)
-                .await
-                .expect("find")
-                .expect("exists");
-            assert_eq!(comic.title, "KeepMe");
-            assert!(comic.locks.title);
+                let err = refresh_comic_metadata(&comic_id).await.expect_err("fail closed");
+                assert!(
+                    err.to_string().to_ascii_lowercase().contains("comicinfo")
+                        || err.to_string().to_ascii_lowercase().contains("sidecar")
+                        || err.to_string().to_ascii_lowercase().contains("metadata"),
+                    "unexpected error: {err}"
+                );
+
+                let comic = find_comic_by_id(&comic_id)
+                    .await
+                    .expect("find")
+                    .expect("exists");
+                assert_eq!(comic.title, "KeepMe");
+                assert_eq!(comic.description, None);
+                assert_eq!(comic.tags, [] as [String; 0]);
+                assert!(comic.locks.title);
+            }
         });
     });
 }

@@ -19,9 +19,15 @@ fn default_filter_string(verbose: bool) -> &'static str {
     }
 }
 
+fn filter_directive(verbose: bool, rust_log: Option<&str>) -> String {
+    rust_log
+        .filter(|value| EnvFilter::try_new(value).is_ok())
+        .map_or_else(|| default_filter_string(verbose).to_owned(), str::to_owned)
+}
+
 fn build_env_filter(verbose: bool) -> EnvFilter {
-    EnvFilter::try_from_default_env()
-        .unwrap_or_else(|_| EnvFilter::new(default_filter_string(verbose)))
+    let rust_log = std::env::var("RUST_LOG").ok();
+    EnvFilter::new(filter_directive(verbose, rust_log.as_deref()))
 }
 
 pub fn init_tracing_subscriber() {
@@ -63,7 +69,30 @@ pub fn set_diagnostic_level(verbose: bool) {
     let Some(handle) = FILTER_HANDLE.get() else {
         return;
     };
-    let filter = EnvFilter::new(default_filter_string(verbose));
+    let filter = build_env_filter(verbose);
     let _ = handle.modify(|current| *current = filter);
     tracing::info!(verbose, "Rust diagnostic log level updated");
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{default_filter_string, filter_directive};
+
+    #[test]
+    fn explicit_rust_log_remains_in_effect_when_diagnostic_mode_changes() {
+        let rust_log = Some("hentai_core=trace");
+
+        assert_eq!(filter_directive(false, rust_log), "hentai_core=trace");
+        assert_eq!(filter_directive(true, rust_log), "hentai_core=trace");
+    }
+
+    #[test]
+    fn diagnostic_mode_selects_defaults_when_rust_log_is_missing_or_invalid() {
+        assert_eq!(filter_directive(false, None), default_filter_string(false));
+        assert_eq!(filter_directive(true, None), default_filter_string(true));
+        assert_eq!(
+            filter_directive(true, Some("not a valid directive=value=value")),
+            default_filter_string(true)
+        );
+    }
 }

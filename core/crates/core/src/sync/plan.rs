@@ -62,7 +62,8 @@ pub async fn build_scan_replace_plan_with_analysis(
     let existing_ids: HashSet<String> = existing_by_id.keys().cloned().collect();
     let id_diff = compute_id_diff(&existing_ids, &scanned_ids);
     let stored = super::fingerprint::load_fingerprints(db, library_id).await?;
-    let analysis = analyze_content_digest_migrations(&id_diff, &stored, &unique);
+    let mut analysis = analyze_content_digest_migrations(&id_diff, &stored, &unique);
+    exclude_rejected_auto_pairs(db, library_id, &mut analysis).await?;
     let confirmed_pairs =
         load_confirmed_digest_migration_pairs(db, library_id, &id_diff, &stored, &unique).await?;
     let migration_pairs = merge_digest_migration_pairs(&analysis.auto_pairs, &confirmed_pairs);
@@ -240,6 +241,37 @@ pub struct DigestMigrationBucket {
 pub struct ContentDigestMigrationAnalysis {
     pub auto_pairs: Vec<ComicMigrationPair>,
     pub ambiguous_buckets: Vec<DigestMigrationBucket>,
+}
+
+async fn exclude_rejected_auto_pairs(
+    db: &impl ConnectionTrait,
+    library_id: &str,
+    analysis: &mut ContentDigestMigrationAnalysis,
+) -> Result<(), HentaiError> {
+    let rejected = db
+        .query_all(Statement::from_sql_and_values(
+            db.get_database_backend(),
+            "SELECT from_comic_id, to_comic_id FROM path_migration_candidates \
+             WHERE library_id = ? AND status = 'rejected'",
+            [library_id.into()],
+        ))
+        .await
+        .map_err(|e| map_db_err(&e))?
+        .into_iter()
+        .map(|row| {
+            Ok((
+                row.try_get::<String>("", "from_comic_id")
+                    .map_err(|e| map_db_err(&e))?,
+                row.try_get::<String>("", "to_comic_id")
+                    .map_err(|e| map_db_err(&e))?,
+            ))
+        })
+        .collect::<Result<HashSet<_>, HentaiError>>()?;
+    // A user's rejection survives a formerly ambiguous bucket becoming 1:1.
+    analysis
+        .auto_pairs
+        .retain(|pair| !rejected.contains(&(pair.from_comic_id.clone(), pair.to_comic_id.clone())));
+    Ok(())
 }
 
 fn digest_migration_buckets(

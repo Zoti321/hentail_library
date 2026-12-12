@@ -4,8 +4,37 @@ mod common;
 
 use hentai_core::sync::plan::load_thumbnail_stats;
 use hentai_core::{connection, init_db_at_path};
-use sea_orm::{ConnectionTrait, Statement};
+use sea_orm::{ConnectionTrait, EntityTrait, Statement};
 use tempfile::TempDir;
+
+#[test]
+fn fingerprint_query_does_not_require_blob_or_other_thumbnail_columns() {
+    let runtime = tokio::runtime::Runtime::new().expect("runtime");
+    runtime.block_on(async {
+        let db = sea_orm::Database::connect("sqlite::memory:")
+            .await
+            .expect("projection database");
+        // A full entity SELECT fails: this fixture deliberately has no BLOB column.
+        db.execute_unprepared(
+            "CREATE TABLE comic_thumbnails (comic_id TEXT PRIMARY KEY, \
+             source_modified_ms INTEGER, source_size INTEGER); \
+             INSERT INTO comic_thumbnails VALUES \
+             ('complete', 100, 200), ('no-time', NULL, 200), \
+             ('no-size', 100, NULL), ('zero', 0, 0);",
+        )
+        .await
+        .expect("projection schema");
+
+        assert!(hentai_core::entity::prelude::ComicThumbnails::find()
+            .all(&db)
+            .await
+            .is_err());
+        let map = load_thumbnail_stats(&db).await.expect("stats");
+        assert_eq!(map.len(), 2);
+        assert_eq!(map.get("complete"), Some(&(100, 200)));
+        assert_eq!(map.get("zero"), Some(&(0, 0)));
+    });
+}
 
 /// Fingerprint stats must work from projection columns even when rows hold large BLOBs.
 #[test]

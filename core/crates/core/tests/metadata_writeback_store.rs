@@ -3,7 +3,7 @@
 mod common;
 
 use hentai_core::resource_metadata::{
-    is_enabled, query_media_overview, set_enabled, status_for_comic,
+    is_enabled, process_next, query_media_overview, set_enabled, status_for_comic,
 };
 use hentai_core::{
     apply_comic_metadata_bulk_patch, connection, create_sync_handle, find_comics_by_ids,
@@ -11,6 +11,125 @@ use hentai_core::{
     MultiValuePatch, SetComicMetaLocksDto, UpdateComicUserMetaDto,
 };
 use sea_orm::{ConnectionTrait, Statement, TransactionTrait};
+
+#[test]
+fn incremental_intent_retains_earlier_dirty_fields_and_latest_clear_values() {
+    common::with_local_library(
+        "writeback-coalesce.sqlite",
+        &[("one.cbz", 1)],
+        |library, runtime| {
+            runtime.block_on(async {
+                let db = connection().unwrap();
+                let row = db
+                    .query_one(Statement::from_string(
+                        sea_orm::DatabaseBackend::Sqlite,
+                        "SELECT comic_id FROM comics".to_owned(),
+                    ))
+                    .await
+                    .unwrap()
+                    .unwrap();
+                let id: String = row.try_get("", "comic_id").unwrap();
+                update_comic_user_meta(
+                    &id,
+                    UpdateComicUserMetaDto {
+                        authors: Some(vec!["Keep author".into()]),
+                        tags: Some(vec!["Old tag".into()]),
+                        ..Default::default()
+                    },
+                )
+                .await
+                .unwrap();
+                set_enabled(&library.library_id, true).await.unwrap();
+                assert!(process_next().await.unwrap());
+                assert_eq!(
+                    status_for_comic(&id).await.unwrap().unwrap().state,
+                    "completed"
+                );
+
+                update_comic_user_meta(
+                    &id,
+                    UpdateComicUserMetaDto {
+                        title: Some("Earlier edit".into()),
+                        tags: Some(vec!["Intermediate tag".into()]),
+                        ..Default::default()
+                    },
+                )
+                .await
+                .unwrap();
+                update_comic_user_meta(
+                    &id,
+                    UpdateComicUserMetaDto {
+                        tags: Some(vec![]),
+                        ..Default::default()
+                    },
+                )
+                .await
+                .unwrap();
+                let row = db
+                    .query_one(Statement::from_sql_and_values(
+                        sea_orm::DatabaseBackend::Sqlite,
+                        "SELECT fields, snapshot FROM resource_metadata_jobs WHERE comic_id = ?",
+                        [id.clone().into()],
+                    ))
+                    .await
+                    .unwrap()
+                    .unwrap();
+                let fields: serde_json::Value =
+                    serde_json::from_str(&row.try_get::<String>("", "fields").unwrap()).unwrap();
+                assert_eq!(fields, serde_json::json!(["title", "tags"]));
+                let snapshot: serde_json::Value =
+                    serde_json::from_str(&row.try_get::<String>("", "snapshot").unwrap()).unwrap();
+                assert_eq!(snapshot["title"], "Earlier edit");
+                assert_eq!(snapshot["tags"], serde_json::json!([]));
+                assert_eq!(snapshot["authors"], serde_json::json!(["Keep author"]));
+                assert!(process_next().await.unwrap());
+                let comic = find_comics_by_ids(vec![id.clone()])
+                    .await
+                    .unwrap()
+                    .remove(0);
+                let imported = hentai_core::resource::parsed_to_comic(
+                    &hentai_core::resource::parse_file(std::path::Path::new(&comic.path))
+                        .unwrap()
+                        .unwrap(),
+                );
+                assert_eq!(imported.title, "Earlier edit");
+                assert_eq!(imported.tags, Vec::<String>::new());
+                assert_eq!(imported.author_names(), ["Keep author"]);
+                let status = status_for_comic(&id).await.unwrap().unwrap();
+                assert_eq!(status.state, "completed", "{:?}", status.error);
+                assert_eq!(status.revision, status.applied_revision);
+            });
+        },
+    );
+}
+
+#[test]
+fn failed_enablement_backfill_rolls_back_preference_and_all_jobs() {
+    common::with_local_library(
+        "writeback-enable-rollback.sqlite",
+        &[("one.cbz", 1), ("two.cbz", 1)],
+        |library, runtime| {
+            runtime.block_on(async {
+                let db = connection().unwrap();
+                // Fail the second insertion, after the first job and preference were written.
+                db.execute_unprepared("CREATE TRIGGER fail_backfill BEFORE INSERT ON resource_metadata_jobs WHEN (SELECT COUNT(*) FROM resource_metadata_jobs) = 1 BEGIN SELECT RAISE(ABORT, 'backfill blocked'); END").await.unwrap();
+                assert!(set_enabled(&library.library_id, true).await.is_err());
+                assert!(!is_enabled(&library.library_id).await.unwrap());
+                let row = db.query_one(Statement::from_string(
+                    sea_orm::DatabaseBackend::Sqlite,
+                    "SELECT (SELECT COUNT(*) FROM resource_metadata_jobs) AS jobs, (SELECT COUNT(*) FROM resource_metadata_libraries) AS settings".to_owned(),
+                )).await.unwrap().unwrap();
+                assert_eq!(row.try_get::<i64>("", "jobs").unwrap(), 0);
+                assert_eq!(row.try_get::<i64>("", "settings").unwrap(), 0);
+                assert!(!process_next().await.unwrap());
+                db.execute_unprepared("DROP TRIGGER fail_backfill").await.unwrap();
+                set_enabled(&library.library_id, true).await.unwrap();
+                let overview = query_media_overview(false).await.unwrap();
+                assert_eq!((overview.enabled_libraries, overview.pending), (1, 2));
+            });
+        },
+    );
+}
 
 #[test]
 fn opt_in_backfill_and_committed_metadata_intent_share_one_durable_transaction() {
