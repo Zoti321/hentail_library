@@ -904,7 +904,7 @@ pub async fn get_author_detail(
     };
     let links = list_author_links_on(&db, author_id).await?;
     let verified = links.iter().any(|l| l.platform.is_creative());
-    let healthy = healthy_visible_sql("c", "m", show_r18);
+    let visibility = rating_visibility_sql("c", "m", show_r18);
     let detail = AuthorDetailDto {
         identity: AuthorIdentity {
             id: row.id,
@@ -912,13 +912,13 @@ pub async fn get_author_detail(
             verified,
         },
         links,
-        tags: facet_counts_for_author(&db, author_id, "comic_tags", "tag_name", &healthy).await?,
+        tags: facet_counts_for_author(&db, author_id, "comic_tags", "tag_name", &visibility).await?,
         parodies: facet_counts_for_author(
             &db,
             author_id,
             "comic_parodies",
             "parody_name",
-            &healthy,
+            &visibility,
         )
         .await?,
         characters: facet_counts_for_author(
@@ -926,11 +926,11 @@ pub async fn get_author_detail(
             author_id,
             "comic_characters",
             "character_name",
-            &healthy,
+            &visibility,
         )
         .await?,
-        top_comics: top_comics_for_author(&db, author_id, &healthy).await?,
-        comic_count: comic_count_for_author(&db, author_id, &healthy).await?,
+        top_comics: top_comics_for_author(&db, author_id, &visibility).await?,
+        comic_count: comic_count_for_author(&db, author_id, &visibility).await?,
     };
     Ok(Some(detail))
 }
@@ -1055,7 +1055,7 @@ async fn author_ids_for_names<C: ConnectionTrait>(
     Ok(ids)
 }
 
-fn healthy_visible_sql(comic_alias: &str, meta_alias: &str, show_r18: bool) -> String {
+fn rating_visibility_sql(comic_alias: &str, meta_alias: &str, show_r18: bool) -> String {
     let visible = visible_comic_sql(comic_alias);
     if show_r18 {
         visible
@@ -1069,7 +1069,7 @@ async fn facet_counts_for_author<C: ConnectionTrait>(
     author_id: i64,
     junction: &str,
     name_col: &str,
-    healthy: &str,
+    visibility_sql: &str,
 ) -> Result<Vec<AuthorFacetCountDto>, HentaiError> {
     let rows = db
         .query_all(Statement::from_sql_and_values(
@@ -1080,7 +1080,7 @@ async fn facet_counts_for_author<C: ConnectionTrait>(
                  INNER JOIN comics c ON c.comic_id = ca.comic_id \
                  INNER JOIN comic_meta m ON m.comic_id = c.comic_id \
                  INNER JOIN {junction} j ON j.comic_id = c.comic_id \
-                 WHERE ca.author_id = ? AND {healthy} \
+                 WHERE ca.author_id = ? AND {visibility_sql} \
                  GROUP BY j.{name_col} \
                  ORDER BY n DESC, j.{name_col} ASC"
             ),
@@ -1103,7 +1103,7 @@ async fn facet_counts_for_author<C: ConnectionTrait>(
 async fn top_comics_for_author<C: ConnectionTrait>(
     db: &C,
     author_id: i64,
-    healthy: &str,
+    visibility_sql: &str,
 ) -> Result<Vec<AuthorTopComicDto>, HentaiError> {
     let rows = db
         .query_all(Statement::from_sql_and_values(
@@ -1113,7 +1113,7 @@ async fn top_comics_for_author<C: ConnectionTrait>(
                  FROM comic_authors ca \
                  INNER JOIN comics c ON c.comic_id = ca.comic_id \
                  INNER JOIN comic_meta m ON m.comic_id = c.comic_id \
-                 WHERE ca.author_id = ? AND {healthy} \
+                 WHERE ca.author_id = ? AND {visibility_sql} \
                  ORDER BY m.title_sort_key ASC, c.comic_id ASC \
                  LIMIT 5"
             ),
@@ -1134,7 +1134,7 @@ async fn top_comics_for_author<C: ConnectionTrait>(
 async fn comic_count_for_author<C: ConnectionTrait>(
     db: &C,
     author_id: i64,
-    healthy: &str,
+    visibility_sql: &str,
 ) -> Result<i64, HentaiError> {
     let row = db
         .query_one(Statement::from_sql_and_values(
@@ -1144,7 +1144,7 @@ async fn comic_count_for_author<C: ConnectionTrait>(
                  FROM comic_authors ca \
                  INNER JOIN comics c ON c.comic_id = ca.comic_id \
                  INNER JOIN comic_meta m ON m.comic_id = c.comic_id \
-                 WHERE ca.author_id = ? AND {healthy}"
+                 WHERE ca.author_id = ? AND {visibility_sql}"
             ),
             [Value::from(author_id)],
         ))

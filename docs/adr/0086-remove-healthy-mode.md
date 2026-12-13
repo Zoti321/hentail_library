@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted (2026-12-12). Implementation is tracked by issue #518.
+Accepted (2026-12-12). Implemented by #518 child tickets on `codex/integration/dev`.
 
 ## Context
 

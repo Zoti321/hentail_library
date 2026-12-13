@@ -51,7 +51,7 @@ _Avoid_: Set image as content-hash identity, Comic page as the Image set catalog
 **Artwork**: The catalog-only manage-and-browse unit inside one Image set (Chinese UI: **作品**). Holds ordered pages (Image set images), optional title and external links, and Tag/Parody/Character facets. Replaces Image set submission. Created by auto-catalog or from selected pages; empty create is forbidden. Never renames disk files. ADR-0079.
 _Avoid_: Image set submission, 投稿 as an English domain term, second Image set, cross–Image set playlist, Artwork Author.
 
-**Unclassified resource**: A persisted, library-scoped observation of a loose image or an image archive file (zip/rar/7z and cbz/cbr/cb7) that Image set sync registers but does not catalogue as an Image set or Image set image. Archives are whole-file rows; members are not expanded at sync. Epub and PDF are ignored. Paths under an Image set directory may record that set’s id without becoming catalog membership. Public list/summary APIs and Home/Media inventory composition are available; management UI is deferred. Unclassified has no Content rating, so Healthy mode does not filter it. ADR-0071.
+**Unclassified resource**: A persisted, library-scoped observation of a loose image or an image archive file (zip/rar/7z and cbz/cbr/cb7) that Image set sync registers but does not catalogue as an Image set or Image set image. Archives are whole-file rows; members are not expanded at sync. Epub and PDF are ignored. Paths under an Image set directory may record that set’s id without becoming catalog membership. Public list/summary APIs and Home/Media inventory composition are available; management UI is deferred. Unclassified has no Content rating. ADR-0071.
 _Avoid_: Library root image set, pending resource as Comic probe vocabulary, treating Unclassified as a second catalog kind.
 
 **Image set archive ingest**: Explicit user action that extracts image members from an Unclassified image archive into a target Image set directory root (keep basenames), then auto-catalogs new files as Artworks. Session lifecycle `in_progress` → complete → optional source retire; reopen while the archive remains. Sync must not expand archives. Requires Image set resource mutation; blocked while the target Image set is trashed. ADR-0079.
@@ -192,6 +192,18 @@ _Avoid_: import/index when reconciliation semantics matter.
 **Library sync**: Reconcile a selected Library with its root: discover/add, merge unlocked metadata, perform eligible Path migration and remove remaining orphans. Unreachable remote roots preserve existing records. Removing a Library clears its Comic/Series records. Core invalidates affected reading sessions and shares the library write seam with Metadata refresh and local-root migration.
 _Avoid_: refresh, generic synchronization without mirror/removal semantics.
 
+**Library sync plan**: A Comic-library-only, read-oriented proposal of one prospective Library sync (adds, removes, eligible Path migrations, and ambiguous **path migration candidate** groups) built for user review before apply. It is not a Library resource probe, not an in-flight Library sync run, and is not persisted as app data; applying uses that plan artifact (or rejects it as stale). Image set libraries have no Library sync plan gate.
+_Avoid_: sync preview as a synonym for probe, scan cache, treating the plan as already-committed catalog truth.
+
+**Library sync run**: One user- or schedule-triggered Library sync job with a fixed **Library sync run scope**. Concurrent runs share a single-flight library write seam; a new run does not start while another is active. Cancel ends the whole run, including any remaining Libraries in an all-libraries scope.
+_Avoid_: treating every Library row as independently in-flight during one run, parallel multi-Library sync as the default product model.
+
+**Library sync run scope**: Which Libraries a Library sync run will process: a single Library, or every Library (sequential). Scope is not the same as which Library is actively syncing at a moment.
+_Avoid_: null target as “every row is scanning”, sync-all as simultaneous busy on all Libraries.
+
+**Active Library sync target**: The Library currently being reconciled inside a Library sync run. Row-level “syncing” applies only to this Library; other Libraries in the same all-libraries scope are waiting in that run, not syncing. Libraries outside the run scope stay idle while their sync actions stay unavailable until the run ends.
+_Avoid_: global busy flag as per-Library sync status, painting every Library as scanning because a run is active.
+
 **Supported resource formats**: Per-Library Resource format categories included in the next sync. Disabling a category excludes those Resources and makes corresponding catalog Comics orphans on that sync.
 _Avoid_: browse media filter, global import-format setting.
 
@@ -245,7 +257,7 @@ _Avoid_: expand by Series, Series mode list.
 **Default library display target**: Application preference selecting Comics (default) or Series on entering Library browsing, distinct from a temporary tab change.
 _Avoid_: homepage tab, default interface.
 
-**App preference**: Application-wide preferences persisted by Dart SharedPreferences. Generic `app_settings` owns appearance/update schema and ReadingPreferences ACL primitives; Reader owns reading enums/semantics (ADR-0016/0046). Browse shell prefs and Healthy mode live under `library_browse`; Smart facet match under `comic`; Home probe hints under `home` (ADR-0081/0082). Do not re-absorb owner toggles into `AppSetting`.
+**App preference**: Application-wide preferences persisted by Dart SharedPreferences. Generic `app_settings` owns appearance/update schema and ReadingPreferences ACL primitives; Reader owns reading enums/semantics (ADR-0016/0046). Browse shell prefs live under `library_browse`; Smart facet match under `comic`; Home probe hints under `home` (ADR-0081/0082; Healthy mode removed by ADR-0086). Do not re-absorb owner toggles into `AppSetting`.
 _Avoid_: Library property, settings.json, AppSetting DTO as a domain term.
 
 **Library browse preference**: Shared-across-Libraries browse state: filters, sort/group settings and page size, persisted in SharedPreferences. Author filters store stable IDs; name facets store names. Usually edited in browse, with the root-Series preference exposed in Settings.
@@ -304,8 +316,8 @@ _Avoid_: duplicate Flutter WHERE implementation, in-memory matches.
 **Language**: A single Comic text-language value, canonically Chinese, Japanese, English, Korean, Spanish or Other; absence means unknown. Localize known names for display and preserve unrecognized imported values; unrelated to interface locale. ADR-0057.
 _Avoid_: UI language, translation language, free-form Tag.
 
-**Content rating**: User-set unknown/safe/r18 Comic classification. Path-based automatic detection is retired. Healthy mode filters visibility without changing the rating.
-_Avoid_: automatic r18 path marking, age filter as stored rating.
+**Content rating**: User-set unknown/safe/r18 Comic classification. Path-based automatic detection is retired. Explicit Tab age-restriction filters may hide Comics by rating without changing the stored value.
+_Avoid_: automatic r18 path marking, age filter as stored rating, reintroducing a global Healthy mode.
 
 **Comic metadata form**: Validated/normalized editable draft for title, summary, release date, rating and facets/languages. Save only values changed from the opening snapshot and automatically lock those fields; unchanged drafts do not write. Locks may also be toggled without value changes; report validation per field.
 _Avoid_: metadata DTO, generic Comic form.
@@ -322,7 +334,7 @@ _Avoid_: recognized date as guaranteed truth, fabricated month or day.
 **Publication date recognition report**: The results of Publication date recognition for selected Comics or a Comic library, including proposed dates, supporting evidence, conflicts and unresolved outcomes. Generating a report does not itself change Comic metadata.
 _Avoid_: Metadata backup, treating a candidate as an applied change.
 
-**Needs metadata**: No user metadata other than title: no facet attachments, languages, summary or release date, and rating unknown. Derived from current values regardless of provenance or field locks, not editing history. Resource status and storage analysis exposes a read-only work queue of matching Comics (Healthy mode + Comic trash exclusion); the queue does not auto-write metadata.
+**Needs metadata**: No user metadata other than title: no facet attachments, languages, summary or release date, and rating unknown. Derived from current values regardless of provenance or field locks, not editing history. Resource status and storage analysis exposes a read-only work queue of matching Comics (Comic trash exclusion; rating must stay unknown); the queue does not auto-write metadata.
 _Avoid_: untagged, unedited, unstaged.
 
 **Catalog selection mode**: Temporary cross-page Comics-tab multi-selection supplying IDs for bulk patch; excludes Library/Series reorder modes. Clears on Library/filter/sort/route changes and is absent from search.
@@ -360,7 +372,7 @@ _Avoid_: global Library manager, metadata dictionary management, embedding execu
 **Resource status and storage analysis**: Feature module behind the Media page (`resource_analysis`): owns Inventory, Probing, Storage Accounting and Reconciliation as a query-side read model, and assembles the Media page from those capabilities plus other features’ public APIs. The product label remains Media. ADR-0070.
 _Avoid_: second catalog, Media as writeback/trash domain owner, exact disk-usage claims.
 
-**Catalog entry count**: Visible catalog holdings in analysis scope: non-trash Comics for Comic libraries; Image sets (not Image set images) for Image set libraries. Unclassified resources are inventory rows but not catalog entries. Healthy mode applies to Comics; Unclassified is unaffected.
+**Catalog entry count**: Visible catalog holdings in analysis scope: non-trash Comics for Comic libraries; Image sets (not Image set images) for Image set libraries. Unclassified resources are inventory rows but not catalog entries.
 _Avoid_: single mixed “item count”, counting trash Comics, counting Image set images as entries, counting Unclassified as catalog entries.
 
 **Resource count**: Distinct Resources in analysis scope, deduplicated by Resource identity.
@@ -386,9 +398,6 @@ _Avoid_: implicit restore, dry-run as user-facing terminology.
 
 **Metadata backup import preview**: Read-only use of the same matching plan to report restore/missing/ambiguous counts and examples before confirmation. Writes nothing, including orphan dictionary entries.
 _Avoid_: committing import, dry-run in user copy.
-
-**Healthy mode**: Application-wide visibility policy hiding r18 Comics without changing Content rating, distinct from explicit Tab age-restriction filtering. Its retirement is decided by ADR-0086; implementation is pending.
-_Avoid_: treating it as Content rating itself or as the Tab age-restriction filter.
 
 ## Design and UI
 

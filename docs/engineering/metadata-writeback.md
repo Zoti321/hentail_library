@@ -36,6 +36,6 @@ Public Rust use cases with real temporary Resources and the shared database harn
 
 ## Media overview
 
-ADR-0058 limits Media to an aggregate dashboard and per-Library opt-in. There is no resource list, detail dialog, editing callback, state filter or pagination in this page. The core overview query aggregates visible Local Resources directly; it excludes trash and applies Healthy mode before counting. Empty Local libraries count towards Library totals.
+ADR-0058 limits Media to an aggregate dashboard and per-Library opt-in. There is no resource list, detail dialog, editing callback, state filter or pagination in this page. The core overview query aggregates visible Local Resources directly and excludes trash (Healthy mode filtering removed by ADR-0086). Empty Local libraries count towards Library totals.
 
 Timed refresh invalidates only the overview query and retains its last data. Revision-triggered reloads also retain data. Refresh failures show feedback alongside the last counts; initial failures expose a read-only retry. Library opt-in providers refresh only after setting changes, and executor notifications coalesce once per batch. Overview polling pauses while the app is inactive and cancels on page disposal. Widgetbook hosts realistic aggregate fixtures using the production page.

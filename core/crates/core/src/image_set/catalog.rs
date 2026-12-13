@@ -97,7 +97,7 @@ pub async fn list_unclassified_resources(
     Ok(rows.into_iter().map(unclassified_from_row).collect())
 }
 
-/// Unclassified counts for one library (Healthy mode N/A — no content rating).
+/// Unclassified counts for one library (no content rating).
 /// # Errors
 ///
 /// Returns an error if validation fails or the required database operation cannot be completed.

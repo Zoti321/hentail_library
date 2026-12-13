@@ -12,7 +12,7 @@ Follow ADR-0035/0041/0042/0045/0048/0049/0051/0052. New business types belong to
 | `series` | Series entities, members, metadata and ordering; public APIs expose queries/read-only records, not the Series entity |
 | `comic_metadata` | Author/AuthorDetail/Tag and metadata dictionaries/forms; merge-confirmation prefs and dictionary IO in infrastructure |
 | `library_admin` | Library configuration, credentials, sync/refresh and bulk-edit orchestration |
-| `library_browse` | Browse shell preferences (prefer-root / display target; ADR-0081), Age browsing / Healthy mode (ADR-0082), and cross-tab query assembly; Comic/Series tab rules stay with owners |
+| `library_browse` | Browse shell preferences (prefer-root / display target; ADR-0081) and cross-tab query assembly; Comic/Series tab rules stay with owners. Healthy mode removed (ADR-0086). |
 | `reader` | Read sessions and reading preference semantics |
 | `reading_history` / `reading_stats` | History and activity statistics; Home only assembles presentation |
 | `home` | Library alert dismissal; Home probe hint preference (ADR-0082) |
