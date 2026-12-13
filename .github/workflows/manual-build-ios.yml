@@ -140,7 +140,7 @@ jobs:
         run: |
           VERSION="${{ steps.version.outputs.name }}"
           mkdir -p dist
-          OUT="dist/hentai_library_${VERSION}_ios-arm64-nosign.zip"
+          OUT="dist/eromi_${VERSION}_ios-arm64-nosign.zip"
           ditto -c -k --sequesterRsrc --keepParent \
             "app/build/ios/iphoneos/Runner.app" \
             "$OUT"

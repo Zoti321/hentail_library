@@ -3,10 +3,10 @@ import 'package:test/test.dart';
 
 void main() {
   test('Release uses base title without [dev]', () {
-    expect(appWindowTitle(isReleaseMode: true), 'Hentai Library');
+    expect(appWindowTitle(isReleaseMode: true), 'Eromi');
   });
 
   test('non-Release appends [dev] for App data profile affordance', () {
-    expect(appWindowTitle(isReleaseMode: false), 'Hentai Library [dev]');
+    expect(appWindowTitle(isReleaseMode: false), 'Eromi [dev]');
   });
 }

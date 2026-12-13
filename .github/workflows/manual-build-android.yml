@@ -97,7 +97,7 @@ jobs:
           VERSION="${{ steps.version.outputs.name }}"
           PLATFORM="${{ github.event.inputs.target_platform }}"
           mkdir -p dist
-          OUT="dist/hentai_library_${VERSION}_${PLATFORM}.apk"
+          OUT="dist/eromi_${VERSION}_${PLATFORM}.apk"
           cp app/build/app/outputs/flutter-apk/app-release.apk "$OUT"
           echo "path=${OUT}" >> "$GITHUB_OUTPUT"
           ls -lh "$OUT"

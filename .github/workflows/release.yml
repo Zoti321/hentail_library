@@ -129,7 +129,7 @@ jobs:
           $version = "${{ steps.version.outputs.name }}"
           $dist = Join-Path $env:GITHUB_WORKSPACE "dist"
           $exe = Join-Path $env:GITHUB_WORKSPACE "app\build\windows\x64\runner\Release\hentai_library.exe"
-          $setup = Join-Path $dist "hentai_library_Setup_${version}_x64.exe"
+          $setup = Join-Path $dist "eromi_Setup_${version}_x64.exe"
           & "${{ github.workspace }}/app/tool/sign_windows_release.ps1" -Files @($exe, $setup)
 
       - name: Run Windows portable zip packaging
@@ -137,7 +137,7 @@ jobs:
         run: |
           $version = "${{ steps.version.outputs.name }}"
           $dist = Join-Path $env:GITHUB_WORKSPACE "dist"
-          $zip = Join-Path $dist "hentai_library_${version}_windows_x64_portable.zip"
+          $zip = Join-Path $dist "eromi_${version}_windows_x64_portable.zip"
           Compress-Archive -Path "app\build\windows\x64\runner\Release\*" -DestinationPath $zip
 
       - name: Run artifact upload
@@ -145,8 +145,8 @@ jobs:
         with:
           name: windows
           path: |
-            dist/hentai_library_*_windows_x64*.zip
-            dist/hentai_library_*Setup*.exe
+            dist/eromi_*_windows_x64*.zip
+            dist/eromi_*Setup*.exe
 
   release-build-macos:
     name: release · build macos
@@ -185,14 +185,14 @@ jobs:
           VERSION="${{ steps.version.outputs.name }}"
           APP="app/build/macos/Build/Products/Release/hentai_library.app"
           mkdir -p dist
-          hdiutil create -volname "hentai_library" -srcfolder "$APP" -ov -format UDZO \
-            "dist/hentai_library_${VERSION}_macos.dmg"
+          hdiutil create -volname "Eromi" -srcfolder "$APP" -ov -format UDZO \
+            "dist/eromi_${VERSION}_macos.dmg"
 
       - name: Run artifact upload
         uses: actions/upload-artifact@v5
         with:
           name: macos
-          path: dist/hentai_library_*_macos.dmg
+          path: dist/eromi_*_macos.dmg
 
   release-build-linux:
     name: release · build linux
@@ -247,14 +247,14 @@ jobs:
         run: |
           VERSION="${{ steps.version.outputs.name }}"
           mkdir -p dist
-          tar -czf "dist/hentai_library_${VERSION}_linux_x64.tar.gz" \
+          tar -czf "dist/eromi_${VERSION}_linux_x64.tar.gz" \
             -C app/build/linux/x64/release bundle
 
       - name: Run artifact upload
         uses: actions/upload-artifact@v5
         with:
           name: linux
-          path: dist/hentai_library_*_linux_x64.tar.gz
+          path: dist/eromi_*_linux_x64.tar.gz
 
   release-build-android:
     name: release · build android
@@ -321,13 +321,13 @@ jobs:
           VERSION="${{ steps.version.outputs.name }}"
           mkdir -p dist
           cp app/build/app/outputs/flutter-apk/app-release.apk \
-            "dist/hentai_library_${VERSION}_android-arm64.apk"
+            "dist/eromi_${VERSION}_android-arm64.apk"
 
       - name: Run artifact upload
         uses: actions/upload-artifact@v5
         with:
           name: android
-          path: dist/hentai_library_*_android-arm64.apk
+          path: dist/eromi_*_android-arm64.apk
 
   release-build-ios:
     name: release · build ios
@@ -467,15 +467,15 @@ jobs:
           mkdir -p dist
           ditto -c -k --sequesterRsrc --keepParent \
             "app/build/ios/iphoneos/Runner.app" \
-            "dist/hentai_library_${VERSION}_ios-arm64-nosign.zip"
+            "dist/eromi_${VERSION}_ios-arm64-nosign.zip"
 
       - name: Run artifact upload
         uses: actions/upload-artifact@v5
         with:
           name: ios
           path: |
-            dist/hentai_library_*_ios-arm64-nosign.zip
-            dist/hentai_library_*_ios-arm64.ipa
+            dist/eromi_*_ios-arm64-nosign.zip
+            dist/eromi_*_ios-arm64.ipa
 
   release-publish:
     name: release · publish

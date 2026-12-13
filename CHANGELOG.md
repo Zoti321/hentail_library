@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- 公开应用品牌更名为 Eromi（曾用名 Hentai Library）；安装身份与 App data profile 行为保持不变。
+
 ## [0.4.0] - 2026-12-05
 
 ### Added

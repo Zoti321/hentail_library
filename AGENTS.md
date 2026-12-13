@@ -1,6 +1,6 @@
-# Hentai Library
+# Eromi
 
-Flutter lives in `app/`; Rust and FRB live in `core/`. Work in the current clone and branch; create a branch or worktree only with explicit user permission.
+Flutter lives in `app/`; Rust and FRB live in `core/`. Work in the current clone and branch; create a branch or worktree only with explicit user permission. Public brand is **Eromi** (formerly Hentai Library); repository, package, and installed-app identity stay unchanged.
 
 ## Start here
 
