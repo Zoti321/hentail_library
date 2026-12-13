@@ -26,7 +26,6 @@ void main() {
         'features/home/presentation/settings/home_probe_settings_sections.dart',
     'libraryBrowseInterfaceSettingsSections': 'features/library_browse/presentation/browse/settings/library_browse_shell_settings_sections.dart',
     'libraryBrowsePreferRootSeriesTiles': 'features/library_browse/presentation/browse/settings/library_browse_shell_settings_sections.dart',
-    'libraryBrowseHealthyModeTiles': 'features/library_browse/presentation/browse/settings/library_browse_shell_settings_sections.dart',
     '_settingsSections':
         'features/bootstrap/presentation/views/routing/app_router.dart',
     'settingsSectionsFor': 'features/app_settings/presentation/views/settings_page/settings_sections.dart',

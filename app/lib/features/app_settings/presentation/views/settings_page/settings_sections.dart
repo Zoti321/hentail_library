@@ -41,7 +41,7 @@ List<Widget> settingsSectionsFor(
     // Default library display target: library_browse owner sections (ADR-0081).
     SettingsCategory.interface => const <Widget>[],
     SettingsCategory.reading => const <Widget>[],
-    // Smart facet / Healthy mode / prefer-root / probe hints: owner tiles
+    // Smart facet / prefer-root / probe hints: owner tiles
     // composed in bootstrap (ADR-0081 / ADR-0082).
     SettingsCategory.libraryBrowse => const <Widget>[],
     // 「元数据备份」分区由 metadata_backup 提供，组合根经 sectionsBuilder 注入。

@@ -69,6 +69,7 @@ Map<String, dynamic> migrateAppSettingJson(Map<String, dynamic> json) {
   migrated.remove('preferLibraryRootSeries');
   migrated.remove('defaultLibraryDisplayTarget');
   // Catalog-adjacent prefs moved to owners (ADR-0082); strip if present.
+  // healthyMode was retired by ADR-0086 / #518 — strip residual aggregate field.
   migrated.remove('smartFacetMatchEnabled');
   migrated.remove('healthyMode');
   migrated.remove('libraryResourceProbeHintsEnabled');

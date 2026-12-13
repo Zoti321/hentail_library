@@ -186,9 +186,8 @@ void main() {
 
       await tester.tap(find.text(l10n.settingsGroupLibraryBrowse));
       await tester.pumpAndSettle();
-      // ADR-0082 owner tiles (Healthy mode / Smart facet / probe hints) require
+      // ADR-0082 owner tiles (Smart facet / probe hints) require
       // bootstrap sectionsBuilder; bare SettingsPage stays empty.
-      expect(find.text(l10n.settingsHealthyModeLabel), findsNothing);
       expect(find.text(l10n.smartFacetMatchToggleLabel), findsNothing);
       expect(
         find.text(l10n.settingsLibraryResourceProbeHintsLabel),

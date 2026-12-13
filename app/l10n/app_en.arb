@@ -570,8 +570,6 @@
       }
     }
   },
-  "settingsHealthyModeLabel": "Healthy mode",
-  "settingsHealthyModeDescription": "Hide R18 comics in library, search, and history without changing ratings",
   "settingsDiagnosticModeLabel": "Verbose diagnostics",
   "settingsDiagnosticModeDescriptionEnabled": "On: Dart and Rust write more detailed logs",
   "settingsDiagnosticModeDescriptionDisabled": "Temporarily increase log detail to help diagnose issues",
@@ -1617,7 +1615,7 @@
   "mediaTitle": "Media",
   "mediaSubtitle": "View storage space and maintenance status.",
   "mediaCountHelp": "How counts are calculated",
-  "mediaCountExplainer": "Catalog entries are visible Comics or Image sets. Resources are deduplicated by identity. File counts exclude archive contents; image pages include pages within resources. Counts exclude Comic trash and respect Healthy mode. Resource size sums known values only: unknown sizes are not zero, and this is not exact disk usage.",
+  "mediaCountExplainer": "Catalog entries are visible Comics or Image sets. Resources are deduplicated by identity. File counts exclude archive contents; image pages include pages within resources. Counts exclude Comic trash. Resource size sums known values only: unknown sizes are not zero, and this is not exact disk usage.",
   "mediaCheckHelp": "About resource checks",
   "mediaAnalysisRefreshFailed": "Resource overview could not be refreshed. Previously loaded statistics are shown.",
   "mediaAnalysisSection": "Resource overview",

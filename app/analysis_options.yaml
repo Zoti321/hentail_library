@@ -140,7 +140,6 @@ dart_code_linter:
           - homeProbeHintsSettingsTiles
           - libraryBrowseInterfaceSettingsSections
           - libraryBrowsePreferRootSeriesTiles
-          - libraryBrowseHealthyModeTiles
           - _settingsSections
           - settingsSectionsFor
           - readerSettingsSections

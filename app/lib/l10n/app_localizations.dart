@@ -2215,18 +2215,6 @@ abstract class AppLocalizations {
   /// **'元数据已导出至 {fileName}'**
   String settingsMetadataBackupExportSuccess(String fileName);
 
-  /// No description provided for @settingsHealthyModeLabel.
-  ///
-  /// In zh, this message translates to:
-  /// **'健康模式'**
-  String get settingsHealthyModeLabel;
-
-  /// No description provided for @settingsHealthyModeDescription.
-  ///
-  /// In zh, this message translates to:
-  /// **'在库、搜索与历史中隐藏 R18 漫画，不改动分级'**
-  String get settingsHealthyModeDescription;
-
   /// No description provided for @settingsDiagnosticModeLabel.
   ///
   /// In zh, this message translates to:
@@ -5535,7 +5523,7 @@ abstract class AppLocalizations {
   /// No description provided for @mediaCountExplainer.
   ///
   /// In zh, this message translates to:
-  /// **'馆藏条目为可见的漫画或图集；资源按唯一身份去重。文件数不展开压缩包，图像页数包含资源中的图像页。统计不含漫画回收站，并遵循健康模式。资源大小仅合计已知值，未知大小不按零计算，也不代表精确磁盘占用。'**
+  /// **'馆藏条目为可见的漫画或图集；资源按唯一身份去重。文件数不展开压缩包，图像页数包含资源中的图像页。统计不含漫画回收站。资源大小仅合计已知值，未知大小不按零计算，也不代表精确磁盘占用。'**
   String get mediaCountExplainer;
 
   /// No description provided for @mediaCheckHelp.

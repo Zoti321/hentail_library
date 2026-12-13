@@ -1289,13 +1289,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get settingsHealthyModeLabel => 'Healthy mode';
-
-  @override
-  String get settingsHealthyModeDescription =>
-      'Hide R18 comics in library, search, and history without changing ratings';
-
-  @override
   String get settingsDiagnosticModeLabel => 'Verbose diagnostics';
 
   @override
@@ -3285,7 +3278,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mediaCountExplainer =>
-      'Catalog entries are visible Comics or Image sets. Resources are deduplicated by identity. File counts exclude archive contents; image pages include pages within resources. Counts exclude Comic trash and respect Healthy mode. Resource size sums known values only: unknown sizes are not zero, and this is not exact disk usage.';
+      'Catalog entries are visible Comics or Image sets. Resources are deduplicated by identity. File counts exclude archive contents; image pages include pages within resources. Counts exclude Comic trash. Resource size sums known values only: unknown sizes are not zero, and this is not exact disk usage.';
 
   @override
   String get mediaCheckHelp => 'About resource checks';

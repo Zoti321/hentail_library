@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hentai_library/design-system/design_system.dart';
 import 'package:hentai_library/features/app_settings/presentation/patterns/settings/settings_catalog.dart';
 
 import '../../../widgetbook/hosts/md3e_settings_page_lab_host.dart';
@@ -28,7 +27,9 @@ void main() {
     expect(find.text('条漫'), findsOneWidget);
   });
 
-  testWidgets('Healthy mode 开关切换 preview 状态', (WidgetTester tester) async {
+  testWidgets('库浏览 prefer-root Series 开关出现在 lab host', (
+    WidgetTester tester,
+  ) async {
     await tester.binding.setSurfaceSize(const Size(1280, 800));
     addTearDown(() => tester.binding.setSurfaceSize(null));
 
@@ -39,23 +40,7 @@ void main() {
       ),
     );
 
-    // Production libraryBrowse has multiple switches; target the healthy-mode tile.
-    Switch healthySwitch() {
-      final Finder tile = find.ancestor(
-        of: find.text('健康模式'),
-        matching: find.byType(SettingsTileShell),
-      );
-      return tester.widget<Switch>(
-        find.descendant(of: tile, matching: find.byType(Switch)),
-      );
-    }
-
-    expect(find.text('健康模式'), findsOneWidget);
-    expect(healthySwitch().value, isFalse);
-
-    await tester.tap(find.text('健康模式'));
-    await tester.pumpAndSettle();
-
-    expect(healthySwitch().value, isTrue);
+    expect(find.text('置顶库根系列'), findsOneWidget);
+    expect(find.text('健康模式'), findsNothing);
   });
 }

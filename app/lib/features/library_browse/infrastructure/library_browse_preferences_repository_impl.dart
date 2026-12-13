@@ -1,10 +1,7 @@
-import 'package:hentai_library/features/library_browse/infrastructure/preferences/age_browsing_preference_storage.dart';
 import 'package:hentai_library/features/library_browse/infrastructure/preferences/library_browse_shell_preference_storage.dart';
 import 'package:hentai_library/shared/domain/models/enums.dart';
 import 'package:hentai_library/shared/domain/models/value_objects/page_request.dart';
 import 'package:hentai_library/shared/domain/models/value_objects/library_tab_page_size_settings.dart';
-import 'package:hentai_library/features/library_browse/infrastructure/migrations/age_browsing_preference_migration.dart';
-import 'package:hentai_library/features/library_browse/domain/browse/age_browsing_preferences.dart';
 import 'package:hentai_library/features/library_browse/domain/browse/library_browse_preferences_repository.dart';
 import 'package:hentai_library/features/library_browse/infrastructure/migrations/library_browse_shell_preference_migration.dart';
 import 'package:hentai_library/features/library_browse/domain/browse/library_browse_shell_preferences.dart';
@@ -34,7 +31,6 @@ class LibraryBrowsePreferencesRepositoryImpl
   Future<SharedPreferences> _prefsWithOwnerMigrations() async {
     final SharedPreferences prefs = await SharedPreferences.getInstance();
     await migrateLibraryBrowseShellPreferences(prefs);
-    await migrateAgeBrowsingPreferences(prefs);
     return prefs;
   }
 
@@ -324,23 +320,4 @@ class LibraryBrowsePreferencesRepositoryImpl
     }
   }
 
-  @override
-  Future<AgeBrowsingPreferences> loadAgeBrowsingPreferences() async {
-    final SharedPreferences prefs = await _prefsWithOwnerMigrations();
-    return AgeBrowsingPreferences(
-      healthyMode:
-          prefs.getBool(kHealthyModeStorageKey) ??
-          AgeBrowsingPreferences.defaultHealthyMode,
-    );
-  }
-
-  @override
-  Future<void> saveHealthyMode(bool value) async {
-    final SharedPreferences prefs = await _prefsWithOwnerMigrations();
-    if (value == AgeBrowsingPreferences.defaultHealthyMode) {
-      await prefs.remove(kHealthyModeStorageKey);
-    } else {
-      await prefs.setBool(kHealthyModeStorageKey, value);
-    }
-  }
 }

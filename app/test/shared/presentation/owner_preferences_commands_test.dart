@@ -10,16 +10,14 @@ import 'package:hentai_library/features/home/domain/home_probe_preferences.dart'
 import 'package:hentai_library/features/home/domain/home_probe_preferences_repository.dart';
 import 'package:hentai_library/features/home/presentation/providers/home_probe_preferences_provider.dart';
 import 'package:hentai_library/features/home/presentation/view_models/home_probe_preferences_notifier.dart';
-import 'package:hentai_library/features/library_browse/domain/browse/age_browsing_preferences.dart';
 import 'package:hentai_library/features/library_browse/domain/browse/library_browse_shell_preferences.dart';
-import 'package:hentai_library/features/library_browse/presentation/browse/view_models/age_browsing_preferences_notifier.dart';
 import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_browse_shell_preferences_notifier.dart';
 import 'package:hentai_library/features/library_browse/presentation/providers/library_browse_preferences_provider.dart';
 import 'package:hentai_library/shared/domain/models/enums.dart';
 
 import '../../features/library_browse/presentation/browse/view_models/support/fake_library_browse_shell_preferences_repository.dart';
 
-enum _Owner { comic, home, age, shell }
+enum _Owner { comic, home, shell }
 
 typedef _Harness = ({
   ProviderContainer container,
@@ -294,25 +292,6 @@ _Harness _harness(_Owner owner, _Storage storage) {
             .hintsEnabled,
         invalidate: () => container.invalidate(homeProbePreferencesProvider),
       );
-    case _Owner.age:
-      final container = ProviderContainer(
-        overrides: [
-          libraryBrowsePreferencesRepositoryProvider.overrideWithValue(
-            _BrowsePreferences(storage),
-          ),
-        ],
-      );
-      final notifier = container.read(ageBrowsingPreferencesProvider.notifier);
-      return (
-        container: container,
-        load: () => container.read(ageBrowsingPreferencesProvider.future),
-        set: notifier.setHealthyMode,
-        selected: () => container
-            .read(ageBrowsingPreferencesProvider)
-            .requireValue
-            .healthyMode,
-        invalidate: () => container.invalidate(ageBrowsingPreferencesProvider),
-      );
     case _Owner.shell:
       final container = ProviderContainer(
         overrides: [
@@ -416,15 +395,6 @@ class _BrowsePreferences extends FakeLibraryBrowseShellPreferencesRepository {
     await storage.waitForLoad();
     return super.loadShellPreferences();
   }
-
-  @override
-  Future<AgeBrowsingPreferences> loadAgeBrowsingPreferences() async {
-    await storage.waitForLoad();
-    return AgeBrowsingPreferences(healthyMode: storage.value);
-  }
-
-  @override
-  Future<void> saveHealthyMode(bool value) => storage.save(value);
 
   @override
   Future<void> savePreferLibraryRootSeries(bool value) async {

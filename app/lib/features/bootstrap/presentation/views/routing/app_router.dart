@@ -36,7 +36,7 @@ import 'package:hentai_library/features/resource_analysis/public/widgets.dart';
 /// 设置页分区组合根（ADR-0046 §6 / ADR-0081 / ADR-0082）：`app_settings` 自有分类 + owner 分区。
 ///
 /// 「阅读」由 `reader`、「元数据备份」由 `metadata_backup`、
-/// browse shell / Healthy mode 由 `library_browse`、Smart facet 由 `comic`、
+/// browse shell 由 `library_browse`、Smart facet 由 `comic`、
 /// probe hints 由 `home` 提供；未注入的 owner 分类渲染为空列表。
 List<Widget> _settingsSections(
   BuildContext context,
@@ -55,7 +55,6 @@ List<Widget> _settingsSections(
       SettingsSection(
         tiles: <Widget>[
           ...comicSmartFacetSettingsTiles(context),
-          ...libraryBrowseHealthyModeTiles(context),
           ...libraryBrowsePreferRootSeriesTiles(context),
           ...homeProbeHintsSettingsTiles(context),
         ],
