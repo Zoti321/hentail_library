@@ -17,20 +17,14 @@ class _FakeObservationGateway implements ObservationGateway {
   }
 
   @override
-  Future<List<MediaObservation>> query({
-    required bool showR18,
-    String? libraryId,
-  }) async {
+  Future<List<MediaObservation>> query({String? libraryId}) async {
     return rows
         .where((row) => libraryId == null || row.libraryId == libraryId)
         .toList(growable: false);
   }
 
   @override
-  Future<StorageAccountingSummary> storageAccounting({
-    required bool showR18,
-    String? libraryId,
-  }) async {
+  Future<StorageAccountingSummary> storageAccounting({String? libraryId}) async {
     return const StorageAccountingSummary(
       catalogEntryCount: 3,
       resourceCount: 2,
@@ -42,18 +36,12 @@ class _FakeObservationGateway implements ObservationGateway {
   }
 
   @override
-  Future<List<InventoryRow>> inventory({
-    required bool showR18,
-    String? libraryId,
-  }) async {
+  Future<List<InventoryRow>> inventory({String? libraryId}) async {
     return const <InventoryRow>[];
   }
 
   @override
-  Future<List<ReconciliationFinding>> reconciliationFindings({
-    required bool showR18,
-    String? libraryId,
-  }) async {
+  Future<List<ReconciliationFinding>> reconciliationFindings({String? libraryId}) async {
     return findings
         .where((row) => libraryId == null || row.libraryId == libraryId)
         .toList(growable: false);
@@ -79,14 +67,14 @@ void main() {
         ),
       ],
     );
-    final rows = await gateway.query(showR18: true, libraryId: 'lib');
+    final rows = await gateway.query(libraryId: 'lib');
     expect(rows, hasLength(1));
     expect(rows.single.lastCheckedAt, 42);
   });
 
   test('fake gateway exposes four distinct accounting counts', () async {
     final gateway = _FakeObservationGateway();
-    final summary = await gateway.storageAccounting(showR18: true);
+    final summary = await gateway.storageAccounting();
     expect(summary.catalogEntryCount, isNot(equals(summary.resourceCount)));
     expect(summary.resourceCount, isNot(equals(summary.fileCount)));
     expect(summary.fileCount, isNot(equals(summary.imagePageCount)));
@@ -114,10 +102,7 @@ void main() {
           ),
         ],
       );
-      final rows = await gateway.reconciliationFindings(
-        showR18: true,
-        libraryId: 'lib',
-      );
+      final rows = await gateway.reconciliationFindings(libraryId: 'lib');
       expect(
         rows.map((f) => f.kind),
         containsAll([

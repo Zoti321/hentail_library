@@ -12,14 +12,12 @@ use super::types::MediaObservationDto;
 /// Returns DB failures while reading the Media observation cache.
 pub async fn query_media_observations(
     library_id: Option<&str>,
-    show_r18: bool,
 ) -> Result<Vec<MediaObservationDto>, HentaiError> {
-    query_media_observations_impl(library_id, show_r18).await
+    query_media_observations_impl(library_id).await
 }
 
 async fn query_media_observations_impl(
     library_id: Option<&str>,
-    show_r18: bool,
 ) -> Result<Vec<MediaObservationDto>, HentaiError> {
     let db = connection()?;
     let mut sql = String::from(
@@ -31,15 +29,9 @@ async fn query_media_observations_impl(
         LEFT JOIN comics c ON o.resource_kind = 'comic'
             AND c.comic_id = substr(o.resource_key, 7)
             AND c.library_id = o.library_id
-        LEFT JOIN comic_meta m ON m.comic_id = c.comic_id
         WHERE (c.comic_id IS NULL OR c.deleted_at IS NULL)",
     );
     let mut values: Vec<sea_orm::Value> = Vec::new();
-    if !show_r18 {
-        sql.push_str(
-            " AND (c.comic_id IS NULL OR m.content_rating IS NULL OR m.content_rating != 'r18')",
-        );
-    }
     if let Some(library_id) = library_id {
         sql.push_str(" AND o.library_id = ?");
         values.push(library_id.into());

@@ -28,14 +28,8 @@ class ObservationFrbGateway implements ObservationGateway {
   }
 
   @override
-  Future<List<MediaObservation>> query({
-    required bool showR18,
-    String? libraryId,
-  }) async {
-    final rows = await rust.queryMediaObservationsFrb(
-      showR18: showR18,
-      libraryId: libraryId,
-    );
+  Future<List<MediaObservation>> query({String? libraryId}) async {
+    final rows = await rust.queryMediaObservationsFrb(libraryId: libraryId);
     return rows
         .map(
           (row) => MediaObservation(
@@ -57,13 +51,9 @@ class ObservationFrbGateway implements ObservationGateway {
 
   @override
   Future<StorageAccountingSummary> storageAccounting({
-    required bool showR18,
     String? libraryId,
   }) async {
-    final summary = await rust.queryStorageAccountingFrb(
-      showR18: showR18,
-      libraryId: libraryId,
-    );
+    final summary = await rust.queryStorageAccountingFrb(libraryId: libraryId);
     return StorageAccountingSummary(
       scopeLibraryId: summary.scopeLibraryId,
       catalogEntryCount: summary.catalogEntryCount.toInt(),
@@ -77,14 +67,8 @@ class ObservationFrbGateway implements ObservationGateway {
   }
 
   @override
-  Future<List<InventoryRow>> inventory({
-    required bool showR18,
-    String? libraryId,
-  }) async {
-    final rows = await rust.queryInventoryFrb(
-      showR18: showR18,
-      libraryId: libraryId,
-    );
+  Future<List<InventoryRow>> inventory({String? libraryId}) async {
+    final rows = await rust.queryInventoryFrb(libraryId: libraryId);
     return rows
         .map(
           (row) => InventoryRow(
@@ -103,11 +87,9 @@ class ObservationFrbGateway implements ObservationGateway {
 
   @override
   Future<List<ReconciliationFinding>> reconciliationFindings({
-    required bool showR18,
     String? libraryId,
   }) async {
     final rows = await rust.queryReconciliationFindingsFrb(
-      showR18: showR18,
       libraryId: libraryId,
     );
     return rows

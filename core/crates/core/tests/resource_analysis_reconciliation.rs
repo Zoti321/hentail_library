@@ -17,7 +17,7 @@ fn unchecked_vs_checked_missing_are_distinct() {
         &[("present.cbz", 2), ("gone.cbz", 1)],
         |library, runtime| {
             runtime.block_on(async {
-                let before = query_reconciliation_findings(Some(&library.library_id), true)
+                let before = query_reconciliation_findings(Some(&library.library_id))
                     .await
                     .unwrap();
                 assert!(
@@ -37,7 +37,7 @@ fn unchecked_vs_checked_missing_are_distinct() {
                     .await
                     .unwrap();
 
-                let after = query_reconciliation_findings(Some(&library.library_id), true)
+                let after = query_reconciliation_findings(Some(&library.library_id))
                     .await
                     .unwrap();
                 let kinds: Vec<_> = after.iter().map(|f| f.kind).collect();
@@ -83,7 +83,7 @@ fn observation_changed_when_size_differs_from_catalog_snapshot() {
                 .await
                 .unwrap();
 
-                let findings = query_reconciliation_findings(Some(&library.library_id), true)
+                let findings = query_reconciliation_findings(Some(&library.library_id))
                     .await
                     .unwrap();
                 assert!(
@@ -117,7 +117,7 @@ fn inaccessible_findings_carry_accessibility_class() {
                 .await
                 .unwrap();
 
-                let findings = query_reconciliation_findings(Some(&library.library_id), true)
+                let findings = query_reconciliation_findings(Some(&library.library_id))
                     .await
                     .unwrap();
                 assert!(
@@ -153,7 +153,7 @@ fn reconciliation_is_read_only_without_library_write_lock() {
                     .unwrap();
 
                 let guard = try_acquire_library_write_lock().expect("hold write lock");
-                let findings = query_reconciliation_findings(Some(&library.library_id), true)
+                let findings = query_reconciliation_findings(Some(&library.library_id))
                     .await
                     .expect("reconcile must not need library write lock");
                 assert_ne!(findings, [] as [hentai_core::ReconciliationFindingDto; 0]);

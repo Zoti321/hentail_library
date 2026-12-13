@@ -2,7 +2,7 @@ import 'package:hentai_library/features/resource_metadata/public/contracts.dart'
 
 class ResourceMetadataTestGateway implements WritebackGateway {
   final Map<String, bool> enabled = {};
-  final List<bool> queries = [];
+  int queryCount = 0;
   MediaOverview summary = (
     total: 24,
     disabled: 6,
@@ -41,8 +41,8 @@ class ResourceMetadataTestGateway implements WritebackGateway {
   }
 
   @override
-  Future<MediaOverview> overview({required bool showR18}) async {
-    queries.add(showR18);
+  Future<MediaOverview> overview() async {
+    queryCount++;
     await queryDelay;
     if (queryError != null) {
       throw queryError!;

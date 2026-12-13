@@ -362,7 +362,7 @@ void main() {
       await tester.pumpAndSettle();
       final offset = scroll.position.pixels;
       observation.delay = response.future;
-      container.invalidate(mediaAnalysisOverviewProvider(true));
+      container.invalidate(mediaAnalysisOverviewProvider);
       await tester.pump();
       expect(tester.element(find.text('2.00 KB')), same(count));
       observation.error = StateError('unavailable');
@@ -552,7 +552,7 @@ void main() {
         tester.element(find.byType(MediaPage)),
       );
       final overview = container
-          .read(mediaAnalysisOverviewProvider(true))
+          .read(mediaAnalysisOverviewProvider)
           .requireValue;
       expect(overview.accounting.resourceTotalSizeKnown, 2048);
       expect(overview.unavailableLibraries.single.resourceTotalSizeKnown, 8192);
@@ -629,7 +629,6 @@ class _DelayedObservation extends ObservationTestGateway {
 
   @override
   Future<StorageAccountingSummary> storageAccounting({
-    required bool showR18,
     String? libraryId,
   }) async {
     await delay;
@@ -637,6 +636,6 @@ class _DelayedObservation extends ObservationTestGateway {
     if (failure != null) {
       throw failure;
     }
-    return super.storageAccounting(showR18: showR18, libraryId: libraryId);
+    return super.storageAccounting(libraryId: libraryId);
   }
 }

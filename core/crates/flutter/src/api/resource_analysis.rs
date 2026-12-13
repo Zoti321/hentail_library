@@ -68,12 +68,10 @@ fn map_observation(
 ///
 /// Returns an error if validation fails or the requested operation cannot be completed.
 pub async fn query_media_observations_frb(
-    show_r18: bool,
     library_id: Option<String>,
 ) -> Result<Vec<MediaObservationDto>, HentaiErrorDto> {
     let rows =
-        hentai_core::resource_analysis::query_media_observations(library_id.as_deref(), show_r18)
-            .await?;
+        hentai_core::resource_analysis::query_media_observations(library_id.as_deref()).await?;
     Ok(rows.into_iter().map(map_observation).collect())
 }
 
@@ -145,12 +143,10 @@ fn map_inventory_row(row: hentai_core::resource_analysis::InventoryRowDto) -> In
 ///
 /// Returns an error if validation fails or the requested operation cannot be completed.
 pub async fn query_storage_accounting_frb(
-    show_r18: bool,
     library_id: Option<String>,
 ) -> Result<StorageAccountingSummaryDto, HentaiErrorDto> {
     let summary =
-        hentai_core::resource_analysis::query_storage_accounting(library_id.as_deref(), show_r18)
-            .await?;
+        hentai_core::resource_analysis::query_storage_accounting(library_id.as_deref()).await?;
     Ok(map_storage_summary(summary))
 }
 
@@ -158,11 +154,9 @@ pub async fn query_storage_accounting_frb(
 ///
 /// Returns an error if validation fails or the requested operation cannot be completed.
 pub async fn query_inventory_frb(
-    show_r18: bool,
     library_id: Option<String>,
 ) -> Result<Vec<InventoryRowDto>, HentaiErrorDto> {
-    let rows =
-        hentai_core::resource_analysis::query_inventory(library_id.as_deref(), show_r18).await?;
+    let rows = hentai_core::resource_analysis::query_inventory(library_id.as_deref()).await?;
     Ok(rows.into_iter().map(map_inventory_row).collect())
 }
 
@@ -225,14 +219,11 @@ fn map_finding(
 ///
 /// Returns an error if validation fails or the requested operation cannot be completed.
 pub async fn query_reconciliation_findings_frb(
-    show_r18: bool,
     library_id: Option<String>,
 ) -> Result<Vec<ReconciliationFindingDto>, HentaiErrorDto> {
-    let rows = hentai_core::resource_analysis::query_reconciliation_findings(
-        library_id.as_deref(),
-        show_r18,
-    )
-    .await?;
+    let rows =
+        hentai_core::resource_analysis::query_reconciliation_findings(library_id.as_deref())
+            .await?;
     Ok(rows.into_iter().map(map_finding).collect())
 }
 
@@ -258,12 +249,10 @@ fn map_needs_metadata_row(
 ///
 /// Returns an error if validation fails or the requested operation cannot be completed.
 pub async fn query_needs_metadata_frb(
-    show_r18: bool,
     library_id: Option<String>,
 ) -> Result<Vec<NeedsMetadataRowDto>, HentaiErrorDto> {
     let rows =
-        hentai_core::resource_analysis::query_needs_metadata(library_id.as_deref(), show_r18)
-            .await?;
+        hentai_core::resource_analysis::query_needs_metadata(library_id.as_deref()).await?;
     Ok(rows.into_iter().map(map_needs_metadata_row).collect())
 }
 

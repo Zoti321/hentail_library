@@ -338,17 +338,17 @@ void main() {
     (tester) async {
       final gateway = ResourceMetadataTestGateway();
       await _pump(tester, gateway);
-      final initial = gateway.queries.length;
+      final initial = gateway.queryCount;
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
       await tester.pump(const Duration(seconds: 10));
-      expect(gateway.queries, hasLength(initial));
+      expect(gateway.queryCount, initial);
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
       await tester.pumpAndSettle();
-      expect(gateway.queries.length, greaterThan(initial));
-      final afterResume = gateway.queries.length;
+      expect(gateway.queryCount, greaterThan(initial));
+      final afterResume = gateway.queryCount;
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pump(const Duration(seconds: 10));
-      expect(gateway.queries, hasLength(afterResume));
+      expect(gateway.queryCount, afterResume);
     },
   );
 

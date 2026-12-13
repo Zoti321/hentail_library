@@ -18,10 +18,8 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 ///
 /// Returns an error if validation fails or the requested operation cannot be completed.
 Future<List<MediaObservationDto>> queryMediaObservationsFrb({
-  required bool showR18,
   String? libraryId,
 }) => RustLib.instance.api.crateApiResourceAnalysisQueryMediaObservationsFrb(
-  showR18: showR18,
   libraryId: libraryId,
 );
 
@@ -38,33 +36,26 @@ Future<MediaCheckSummaryDto> checkLibraryResourcesFrb({
 ///
 /// Returns an error if validation fails or the requested operation cannot be completed.
 Future<StorageAccountingSummaryDto> queryStorageAccountingFrb({
-  required bool showR18,
   String? libraryId,
 }) => RustLib.instance.api.crateApiResourceAnalysisQueryStorageAccountingFrb(
-  showR18: showR18,
   libraryId: libraryId,
 );
 
 /// # Errors
 ///
 /// Returns an error if validation fails or the requested operation cannot be completed.
-Future<List<InventoryRowDto>> queryInventoryFrb({
-  required bool showR18,
-  String? libraryId,
-}) => RustLib.instance.api.crateApiResourceAnalysisQueryInventoryFrb(
-  showR18: showR18,
-  libraryId: libraryId,
-);
+Future<List<InventoryRowDto>> queryInventoryFrb({String? libraryId}) => RustLib
+    .instance
+    .api
+    .crateApiResourceAnalysisQueryInventoryFrb(libraryId: libraryId);
 
 /// # Errors
 ///
 /// Returns an error if validation fails or the requested operation cannot be completed.
 Future<List<ReconciliationFindingDto>> queryReconciliationFindingsFrb({
-  required bool showR18,
   String? libraryId,
 }) =>
     RustLib.instance.api.crateApiResourceAnalysisQueryReconciliationFindingsFrb(
-      showR18: showR18,
       libraryId: libraryId,
     );
 
@@ -72,13 +63,10 @@ Future<List<ReconciliationFindingDto>> queryReconciliationFindingsFrb({
 /// # Errors
 ///
 /// Returns an error if validation fails or the requested operation cannot be completed.
-Future<List<NeedsMetadataRowDto>> queryNeedsMetadataFrb({
-  required bool showR18,
-  String? libraryId,
-}) => RustLib.instance.api.crateApiResourceAnalysisQueryNeedsMetadataFrb(
-  showR18: showR18,
-  libraryId: libraryId,
-);
+Future<List<NeedsMetadataRowDto>> queryNeedsMetadataFrb({String? libraryId}) =>
+    RustLib.instance.api.crateApiResourceAnalysisQueryNeedsMetadataFrb(
+      libraryId: libraryId,
+    );
 
 /// Local volume capacity for [path]; remote URL roots are rejected.
 VolumeSpaceDto queryVolumeSpaceFrb({required String path}) => RustLib

@@ -127,7 +127,7 @@ class _PreviewGateway implements WritebackGateway {
   @override
   Future<bool> processNext() async => false;
   @override
-  Future<MediaOverview> overview({required bool showR18}) async {
+  Future<MediaOverview> overview() async {
     return switch (state) {
       MediaPreviewState.writebackNoLocalLibraries => (
         total: 0,
@@ -209,10 +209,7 @@ class _PreviewObservation implements ObservationGateway {
   static final _checkedAt = DateTime(2026, 12, 4, 9, 40).millisecondsSinceEpoch;
 
   @override
-  Future<List<MediaObservation>> query({
-    required bool showR18,
-    String? libraryId,
-  }) async =>
+  Future<List<MediaObservation>> query({String? libraryId}) async =>
       state == MediaPreviewState.empty ||
           state == MediaPreviewState.writebackNoResources ||
           (state == MediaPreviewState.unchecked && !_checked)
@@ -241,10 +238,7 @@ class _PreviewObservation implements ObservationGateway {
   }
 
   @override
-  Future<StorageAccountingSummary> storageAccounting({
-    required bool showR18,
-    String? libraryId,
-  }) async {
+  Future<StorageAccountingSummary> storageAccounting({String? libraryId}) async {
     final empty =
         state == MediaPreviewState.empty ||
         state == MediaPreviewState.writebackNoResources;
@@ -295,16 +289,10 @@ class _PreviewObservation implements ObservationGateway {
   }
 
   @override
-  Future<List<InventoryRow>> inventory({
-    required bool showR18,
-    String? libraryId,
-  }) async => const [];
+  Future<List<InventoryRow>> inventory({String? libraryId}) async => const [];
 
   @override
-  Future<List<ReconciliationFinding>> reconciliationFindings({
-    required bool showR18,
-    String? libraryId,
-  }) async =>
+  Future<List<ReconciliationFinding>> reconciliationFindings({String? libraryId}) async =>
       state == MediaPreviewState.empty ||
           state == MediaPreviewState.writebackNoResources
       ? const []

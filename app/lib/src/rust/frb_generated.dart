@@ -677,37 +677,22 @@ abstract class RustLibApi extends BaseApi {
   });
 
   Future<List<InventoryRowDto>> crateApiResourceAnalysisQueryInventoryFrb({
-    required bool showR18,
     String? libraryId,
   });
 
   Future<List<MediaObservationDto>>
-  crateApiResourceAnalysisQueryMediaObservationsFrb({
-    required bool showR18,
-    String? libraryId,
-  });
+  crateApiResourceAnalysisQueryMediaObservationsFrb({String? libraryId});
 
-  Future<MediaOverviewDto> crateApiResourceMetadataQueryMediaOverview({
-    required bool showR18,
-  });
+  Future<MediaOverviewDto> crateApiResourceMetadataQueryMediaOverview();
 
   Future<List<NeedsMetadataRowDto>>
-  crateApiResourceAnalysisQueryNeedsMetadataFrb({
-    required bool showR18,
-    String? libraryId,
-  });
+  crateApiResourceAnalysisQueryNeedsMetadataFrb({String? libraryId});
 
   Future<List<ReconciliationFindingDto>>
-  crateApiResourceAnalysisQueryReconciliationFindingsFrb({
-    required bool showR18,
-    String? libraryId,
-  });
+  crateApiResourceAnalysisQueryReconciliationFindingsFrb({String? libraryId});
 
   Future<StorageAccountingSummaryDto>
-  crateApiResourceAnalysisQueryStorageAccountingFrb({
-    required bool showR18,
-    String? libraryId,
-  });
+  crateApiResourceAnalysisQueryStorageAccountingFrb({String? libraryId});
 
   VolumeSpaceDto crateApiResourceAnalysisQueryVolumeSpaceFrb({
     required String path,
@@ -5494,14 +5479,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   @override
   Future<List<InventoryRowDto>> crateApiResourceAnalysisQueryInventoryFrb({
-    required bool showR18,
     String? libraryId,
   }) {
     return handler.executeNormal(
       NormalTask(
         callFfi: (port_) {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_bool(showR18, serializer);
           sse_encode_opt_String(libraryId, serializer);
           pdeCallFfi(
             generalizedFrbRustBinding,
@@ -5515,7 +5498,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeErrorData: sse_decode_hentai_error_dto,
         ),
         constMeta: kCrateApiResourceAnalysisQueryInventoryFrbConstMeta,
-        argValues: [showR18, libraryId],
+        argValues: [libraryId],
         apiImpl: this,
       ),
     );
@@ -5524,20 +5507,16 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   TaskConstMeta get kCrateApiResourceAnalysisQueryInventoryFrbConstMeta =>
       const TaskConstMeta(
         debugName: "query_inventory_frb",
-        argNames: ["showR18", "libraryId"],
+        argNames: ["libraryId"],
       );
 
   @override
   Future<List<MediaObservationDto>>
-  crateApiResourceAnalysisQueryMediaObservationsFrb({
-    required bool showR18,
-    String? libraryId,
-  }) {
+  crateApiResourceAnalysisQueryMediaObservationsFrb({String? libraryId}) {
     return handler.executeNormal(
       NormalTask(
         callFfi: (port_) {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_bool(showR18, serializer);
           sse_encode_opt_String(libraryId, serializer);
           pdeCallFfi(
             generalizedFrbRustBinding,
@@ -5551,7 +5530,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeErrorData: sse_decode_hentai_error_dto,
         ),
         constMeta: kCrateApiResourceAnalysisQueryMediaObservationsFrbConstMeta,
-        argValues: [showR18, libraryId],
+        argValues: [libraryId],
         apiImpl: this,
       ),
     );
@@ -5561,18 +5540,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   get kCrateApiResourceAnalysisQueryMediaObservationsFrbConstMeta =>
       const TaskConstMeta(
         debugName: "query_media_observations_frb",
-        argNames: ["showR18", "libraryId"],
+        argNames: ["libraryId"],
       );
 
   @override
-  Future<MediaOverviewDto> crateApiResourceMetadataQueryMediaOverview({
-    required bool showR18,
-  }) {
+  Future<MediaOverviewDto> crateApiResourceMetadataQueryMediaOverview() {
     return handler.executeNormal(
       NormalTask(
         callFfi: (port_) {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_bool(showR18, serializer);
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
@@ -5585,29 +5561,22 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeErrorData: sse_decode_hentai_error_dto,
         ),
         constMeta: kCrateApiResourceMetadataQueryMediaOverviewConstMeta,
-        argValues: [showR18],
+        argValues: [],
         apiImpl: this,
       ),
     );
   }
 
   TaskConstMeta get kCrateApiResourceMetadataQueryMediaOverviewConstMeta =>
-      const TaskConstMeta(
-        debugName: "query_media_overview",
-        argNames: ["showR18"],
-      );
+      const TaskConstMeta(debugName: "query_media_overview", argNames: []);
 
   @override
   Future<List<NeedsMetadataRowDto>>
-  crateApiResourceAnalysisQueryNeedsMetadataFrb({
-    required bool showR18,
-    String? libraryId,
-  }) {
+  crateApiResourceAnalysisQueryNeedsMetadataFrb({String? libraryId}) {
     return handler.executeNormal(
       NormalTask(
         callFfi: (port_) {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_bool(showR18, serializer);
           sse_encode_opt_String(libraryId, serializer);
           pdeCallFfi(
             generalizedFrbRustBinding,
@@ -5621,7 +5590,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeErrorData: sse_decode_hentai_error_dto,
         ),
         constMeta: kCrateApiResourceAnalysisQueryNeedsMetadataFrbConstMeta,
-        argValues: [showR18, libraryId],
+        argValues: [libraryId],
         apiImpl: this,
       ),
     );
@@ -5630,20 +5599,16 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   TaskConstMeta get kCrateApiResourceAnalysisQueryNeedsMetadataFrbConstMeta =>
       const TaskConstMeta(
         debugName: "query_needs_metadata_frb",
-        argNames: ["showR18", "libraryId"],
+        argNames: ["libraryId"],
       );
 
   @override
   Future<List<ReconciliationFindingDto>>
-  crateApiResourceAnalysisQueryReconciliationFindingsFrb({
-    required bool showR18,
-    String? libraryId,
-  }) {
+  crateApiResourceAnalysisQueryReconciliationFindingsFrb({String? libraryId}) {
     return handler.executeNormal(
       NormalTask(
         callFfi: (port_) {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_bool(showR18, serializer);
           sse_encode_opt_String(libraryId, serializer);
           pdeCallFfi(
             generalizedFrbRustBinding,
@@ -5658,7 +5623,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         ),
         constMeta:
             kCrateApiResourceAnalysisQueryReconciliationFindingsFrbConstMeta,
-        argValues: [showR18, libraryId],
+        argValues: [libraryId],
         apiImpl: this,
       ),
     );
@@ -5668,20 +5633,16 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   get kCrateApiResourceAnalysisQueryReconciliationFindingsFrbConstMeta =>
       const TaskConstMeta(
         debugName: "query_reconciliation_findings_frb",
-        argNames: ["showR18", "libraryId"],
+        argNames: ["libraryId"],
       );
 
   @override
   Future<StorageAccountingSummaryDto>
-  crateApiResourceAnalysisQueryStorageAccountingFrb({
-    required bool showR18,
-    String? libraryId,
-  }) {
+  crateApiResourceAnalysisQueryStorageAccountingFrb({String? libraryId}) {
     return handler.executeNormal(
       NormalTask(
         callFfi: (port_) {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_bool(showR18, serializer);
           sse_encode_opt_String(libraryId, serializer);
           pdeCallFfi(
             generalizedFrbRustBinding,
@@ -5695,7 +5656,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeErrorData: sse_decode_hentai_error_dto,
         ),
         constMeta: kCrateApiResourceAnalysisQueryStorageAccountingFrbConstMeta,
-        argValues: [showR18, libraryId],
+        argValues: [libraryId],
         apiImpl: this,
       ),
     );
@@ -5705,7 +5666,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   get kCrateApiResourceAnalysisQueryStorageAccountingFrbConstMeta =>
       const TaskConstMeta(
         debugName: "query_storage_accounting_frb",
-        argNames: ["showR18", "libraryId"],
+        argNames: ["libraryId"],
       );
 
   @override

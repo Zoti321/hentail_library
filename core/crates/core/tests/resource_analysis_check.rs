@@ -56,7 +56,7 @@ fn query_reads_cache_without_resource_access() {
         &[("a/book.cbz", 2)],
         |library, runtime| {
             runtime.block_on(async {
-                let before = query_media_observations(Some(&library.library_id), true)
+                let before = query_media_observations(Some(&library.library_id))
                     .await
                     .unwrap();
                 assert_eq!(before, [] as [hentai_core::MediaObservationDto; 0]);
@@ -74,7 +74,7 @@ fn query_reads_cache_without_resource_access() {
                 assert!(counting.stat_calls() > 0);
                 let calls_after_check = counting.stat_calls();
 
-                let rows = query_media_observations(Some(&library.library_id), true)
+                let rows = query_media_observations(Some(&library.library_id))
                     .await
                     .unwrap();
                 assert_eq!(rows.len(), 1);
@@ -103,7 +103,7 @@ fn library_resource_snapshots_do_not_touch_media_observations() {
                 check_library_resources_with(&library.library_id, Some(&fake))
                     .await
                     .unwrap();
-                let observed = query_media_observations(Some(&library.library_id), true)
+                let observed = query_media_observations(Some(&library.library_id))
                     .await
                     .unwrap();
                 let checked_at = observed[0].last_checked_at;
@@ -125,7 +125,7 @@ fn library_resource_snapshots_do_not_touch_media_observations() {
                 .await
                 .unwrap();
 
-                let after = query_media_observations(Some(&library.library_id), true)
+                let after = query_media_observations(Some(&library.library_id))
                     .await
                     .unwrap();
                 assert_eq!(after[0].last_checked_at, checked_at);
@@ -161,7 +161,7 @@ fn empty_catalog_check_clears_stale_observations() {
                 assert_eq!(first.checked_count, 1);
                 assert!(first.last_checked_at > 0);
                 assert_eq!(
-                    query_media_observations(Some(&library.library_id), true)
+                    query_media_observations(Some(&library.library_id))
                         .await
                         .unwrap()
                         .len(),

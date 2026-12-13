@@ -21,7 +21,7 @@ fn storage_accounting_distinct_counts_and_unknown_size() {
         &[("alpha.cbz", 3), ("beta.cbz", 7)],
         |library, runtime| {
             runtime.block_on(async {
-                let summary = query_storage_accounting(Some(&library.library_id), true)
+                let summary = query_storage_accounting(Some(&library.library_id))
                     .await
                     .unwrap();
                 assert_eq!(summary.catalog_entry_count, 2);
@@ -40,7 +40,7 @@ fn storage_accounting_distinct_counts_and_unknown_size() {
                 .await
                 .unwrap();
 
-                let after = query_storage_accounting(Some(&library.library_id), true)
+                let after = query_storage_accounting(Some(&library.library_id))
                     .await
                     .unwrap();
                 assert_eq!(after.resource_total_size_unknown_count, 2);
@@ -59,7 +59,7 @@ fn shared_resource_deduped_by_location_key() {
         &[("shared.cbz", 2)],
         |library, runtime| {
             runtime.block_on(async {
-            let rows = query_inventory(Some(&library.library_id), true)
+            let rows = query_inventory(Some(&library.library_id))
                 .await
                 .unwrap();
             assert_eq!(rows.len(), 1);
@@ -99,7 +99,7 @@ fn shared_resource_deduped_by_location_key() {
             .await
             .unwrap();
 
-            let summary = query_storage_accounting(Some(&library.library_id), true)
+            let summary = query_storage_accounting(Some(&library.library_id))
                 .await
                 .unwrap();
             assert_eq!(summary.catalog_entry_count, 2);
@@ -107,7 +107,7 @@ fn shared_resource_deduped_by_location_key() {
             assert_eq!(summary.file_count, 1);
             assert_eq!(summary.resource_total_size_known, 5000);
 
-            let inventory = query_inventory(Some(&library.library_id), true).await.unwrap();
+            let inventory = query_inventory(Some(&library.library_id)).await.unwrap();
             assert_eq!(inventory.len(), 1);
             assert_eq!(inventory[0].catalog_entry_ids.len(), 2);
         });
@@ -148,7 +148,7 @@ fn image_set_library_included_in_inventory() {
             library.library_id
         });
         runtime.block_on(async {
-            let summary = query_storage_accounting(Some(&library_id), true)
+            let summary = query_storage_accounting(Some(&library_id))
                 .await
                 .unwrap();
             // One Image set catalog entry; Unclassified rows are resources but not catalog entries.
@@ -157,7 +157,7 @@ fn image_set_library_included_in_inventory() {
             assert_eq!(summary.file_count, 4);
             assert_eq!(summary.image_page_count, 2);
 
-            let rows = query_inventory(Some(&library_id), true).await.unwrap();
+            let rows = query_inventory(Some(&library_id)).await.unwrap();
             assert_eq!(rows.len(), 3);
             assert!(rows.iter().any(|r| r.resource_kind == "image_set"));
             let unclassified: Vec<_> = rows
@@ -214,7 +214,7 @@ fn remote_comic_scoped_in_storage_accounting() {
             .await
             .unwrap();
 
-            let summary = query_storage_accounting(Some(&remote.library_id), true)
+            let summary = query_storage_accounting(Some(&remote.library_id))
                 .await
                 .unwrap();
             assert_eq!(summary.catalog_entry_count, 1);
@@ -223,7 +223,7 @@ fn remote_comic_scoped_in_storage_accounting() {
             assert_eq!(summary.image_page_count, 4);
             assert_eq!(summary.resource_total_size_known, 12000);
 
-            let rows = query_inventory(Some(&remote.library_id), true).await.unwrap();
+            let rows = query_inventory(Some(&remote.library_id)).await.unwrap();
             assert_eq!(rows.len(), 1);
             assert_eq!(
                 rows[0].location_key,
@@ -248,7 +248,7 @@ fn observed_size_preferred_over_catalog_for_accounting() {
                     .await
                     .unwrap();
 
-                let summary = query_storage_accounting(Some(&library.library_id), true)
+                let summary = query_storage_accounting(Some(&library.library_id))
                     .await
                     .unwrap();
                 assert_eq!(summary.resource_count, 1);

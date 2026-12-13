@@ -5036,17 +5036,14 @@ fn wire__crate__api__resource_analysis__query_inventory_frb_impl(
             };
             let mut deserializer =
                 flutter_rust_bridge::for_generated::SseDeserializer::new(message);
-            let api_show_r18 = <bool>::sse_decode(&mut deserializer);
             let api_library_id = <Option<String>>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| async move {
                 transform_result_sse::<_, crate::api::init::HentaiErrorDto>(
                     (move || async move {
-                        let output_ok = crate::api::resource_analysis::query_inventory_frb(
-                            api_show_r18,
-                            api_library_id,
-                        )
-                        .await?;
+                        let output_ok =
+                            crate::api::resource_analysis::query_inventory_frb(api_library_id)
+                                .await?;
                         std::result::Result::Ok(output_ok)
                     })()
                     .await,
@@ -5077,7 +5074,6 @@ fn wire__crate__api__resource_analysis__query_media_observations_frb_impl(
             };
             let mut deserializer =
                 flutter_rust_bridge::for_generated::SseDeserializer::new(message);
-            let api_show_r18 = <bool>::sse_decode(&mut deserializer);
             let api_library_id = <Option<String>>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| async move {
@@ -5085,7 +5081,6 @@ fn wire__crate__api__resource_analysis__query_media_observations_frb_impl(
                     (move || async move {
                         let output_ok =
                             crate::api::resource_analysis::query_media_observations_frb(
-                                api_show_r18,
                                 api_library_id,
                             )
                             .await?;
@@ -5119,14 +5114,12 @@ fn wire__crate__api__resource_metadata__query_media_overview_impl(
             };
             let mut deserializer =
                 flutter_rust_bridge::for_generated::SseDeserializer::new(message);
-            let api_show_r18 = <bool>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| async move {
                 transform_result_sse::<_, crate::api::init::HentaiErrorDto>(
                     (move || async move {
                         let output_ok =
-                            crate::api::resource_metadata::query_media_overview(api_show_r18)
-                                .await?;
+                            crate::api::resource_metadata::query_media_overview().await?;
                         std::result::Result::Ok(output_ok)
                     })()
                     .await,
@@ -5157,17 +5150,14 @@ fn wire__crate__api__resource_analysis__query_needs_metadata_frb_impl(
             };
             let mut deserializer =
                 flutter_rust_bridge::for_generated::SseDeserializer::new(message);
-            let api_show_r18 = <bool>::sse_decode(&mut deserializer);
             let api_library_id = <Option<String>>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| async move {
                 transform_result_sse::<_, crate::api::init::HentaiErrorDto>(
                     (move || async move {
-                        let output_ok = crate::api::resource_analysis::query_needs_metadata_frb(
-                            api_show_r18,
-                            api_library_id,
-                        )
-                        .await?;
+                        let output_ok =
+                            crate::api::resource_analysis::query_needs_metadata_frb(api_library_id)
+                                .await?;
                         std::result::Result::Ok(output_ok)
                     })()
                     .await,
@@ -5198,7 +5188,6 @@ fn wire__crate__api__resource_analysis__query_reconciliation_findings_frb_impl(
             };
             let mut deserializer =
                 flutter_rust_bridge::for_generated::SseDeserializer::new(message);
-            let api_show_r18 = <bool>::sse_decode(&mut deserializer);
             let api_library_id = <Option<String>>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| async move {
@@ -5206,7 +5195,6 @@ fn wire__crate__api__resource_analysis__query_reconciliation_findings_frb_impl(
                     (move || async move {
                         let output_ok =
                             crate::api::resource_analysis::query_reconciliation_findings_frb(
-                                api_show_r18,
                                 api_library_id,
                             )
                             .await?;
@@ -5240,7 +5228,6 @@ fn wire__crate__api__resource_analysis__query_storage_accounting_frb_impl(
             };
             let mut deserializer =
                 flutter_rust_bridge::for_generated::SseDeserializer::new(message);
-            let api_show_r18 = <bool>::sse_decode(&mut deserializer);
             let api_library_id = <Option<String>>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| async move {
@@ -5248,7 +5235,6 @@ fn wire__crate__api__resource_analysis__query_storage_accounting_frb_impl(
                     (move || async move {
                         let output_ok =
                             crate::api::resource_analysis::query_storage_accounting_frb(
-                                api_show_r18,
                                 api_library_id,
                             )
                             .await?;

@@ -20,10 +20,10 @@ pub struct MediaOverview {
 /// # Errors
 ///
 /// Returns an error if validation fails or the required database operation cannot be completed.
-pub async fn query_media_overview(show_r18: bool) -> Result<MediaOverview, HentaiError> {
+pub async fn query_media_overview() -> Result<MediaOverview, HentaiError> {
     let db = connection()?;
     let row = db
-        .query_one(Statement::from_sql_and_values(
+        .query_one(Statement::from_string(
             DatabaseBackend::Sqlite,
             "WITH visible AS (
             SELECT CASE WHEN COALESCE(w.enabled, 0) = 0 THEN 'disabled'
@@ -31,7 +31,7 @@ pub async fn query_media_overview(show_r18: bool) -> Result<MediaOverview, Henta
             FROM comics c JOIN libraries l USING(library_id) JOIN comic_meta m USING(comic_id)
             LEFT JOIN resource_metadata_libraries w USING(library_id)
             LEFT JOIN resource_metadata_jobs j USING(comic_id)
-            WHERE l.kind = 'local' AND c.deleted_at IS NULL AND (? OR m.content_rating != 'r18')
+            WHERE l.kind = 'local' AND c.deleted_at IS NULL
         )
         SELECT COUNT(*) AS total,
             COALESCE(SUM(state = 'disabled'), 0) AS disabled,
@@ -44,7 +44,6 @@ pub async fn query_media_overview(show_r18: bool) -> Result<MediaOverview, Henta
             (SELECT COUNT(*) FROM libraries l JOIN resource_metadata_libraries w USING(library_id)
                 WHERE l.kind = 'local' AND w.enabled = 1) AS enabled_libraries
         FROM visible",
-            [show_r18.into()],
         ))
         .await
         .map_err(|e| map_db_err(&e))?

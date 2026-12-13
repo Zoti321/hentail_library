@@ -18,9 +18,8 @@ use super::types::{InventoryRowDto, StorageAccountingSummaryDto};
 /// Returns DB failures while aggregating inventory rows.
 pub async fn query_storage_accounting(
     library_id: Option<&str>,
-    show_r18: bool,
 ) -> Result<StorageAccountingSummaryDto, HentaiError> {
-    let rows = query_inventory_rows(library_id, show_r18).await?;
+    let rows = query_inventory_rows(library_id).await?;
     // Unclassified is not a Catalog kind; exclude from catalog_entry_count (GLOSSARY).
     let catalog_entry_count = rows
         .iter()
@@ -55,16 +54,14 @@ pub async fn query_storage_accounting(
 /// Returns DB failures while loading inventory lines.
 pub async fn query_inventory(
     library_id: Option<&str>,
-    show_r18: bool,
 ) -> Result<Vec<InventoryRowDto>, HentaiError> {
-    query_inventory_rows(library_id, show_r18).await
+    query_inventory_rows(library_id).await
 }
 
 async fn query_inventory_rows(
     library_id: Option<&str>,
-    show_r18: bool,
 ) -> Result<Vec<InventoryRowDto>, HentaiError> {
-    let comics = load_comic_inventory_lines(library_id, show_r18).await?;
+    let comics = load_comic_inventory_lines(library_id).await?;
     let image_sets = load_image_set_inventory_lines(library_id).await?;
     let unclassified = load_unclassified_inventory_lines(library_id).await?;
     Ok(merge_inventory_lines(comics, image_sets, unclassified))
@@ -100,7 +97,6 @@ struct UnclassifiedInventoryLine {
 
 async fn load_comic_inventory_lines(
     library_id: Option<&str>,
-    show_r18: bool,
 ) -> Result<Vec<ComicInventoryLine>, HentaiError> {
     let db = connection()?;
     let mut sql = String::from(
@@ -117,9 +113,6 @@ async fn load_comic_inventory_lines(
           AND l.catalog_kind != ?",
     );
     let mut values: Vec<sea_orm::Value> = vec![IMAGE_SET_CATALOG.into()];
-    if !show_r18 {
-        sql.push_str(" AND (m.content_rating IS NULL OR m.content_rating != 'r18')");
-    }
     if let Some(library_id) = library_id {
         sql.push_str(" AND c.library_id = ?");
         values.push(library_id.into());

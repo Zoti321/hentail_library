@@ -124,7 +124,7 @@ fn failed_enablement_backfill_rolls_back_preference_and_all_jobs() {
                 assert!(!process_next().await.unwrap());
                 db.execute_unprepared("DROP TRIGGER fail_backfill").await.unwrap();
                 set_enabled(&library.library_id, true).await.unwrap();
-                let overview = query_media_overview(false).await.unwrap();
+                let overview = query_media_overview().await.unwrap();
                 assert_eq!((overview.enabled_libraries, overview.pending), (1, 2));
             });
         },
@@ -146,7 +146,7 @@ fn opt_in_backfill_and_committed_metadata_intent_share_one_durable_transaction()
             assert_eq!(status_for_comic(&ids[0]).await.unwrap().unwrap().state, "disabled");
             update_comic_user_meta(&ids[0], UpdateComicUserMetaDto { title: Some("Before opt-in".into()), ..Default::default() }).await.unwrap();
             set_enabled(&library.library_id, true).await.unwrap();
-            let summary = query_media_overview(false).await.unwrap();
+            let summary = query_media_overview().await.unwrap();
             assert_eq!(summary.total, 2);
             assert_eq!(summary.pending, 2);
             assert_eq!(summary.enabled_libraries, 1);
@@ -233,7 +233,7 @@ fn media_overview_aggregates_all_states_and_preserves_visibility_and_library_sco
         |library, runtime| {
             runtime.block_on(async {
                 let db = connection().unwrap();
-                let initial = query_media_overview(false).await.unwrap();
+                let initial = query_media_overview().await.unwrap();
                 assert_eq!(initial.total, 9);
                 assert_eq!(initial.disabled, 9);
                 assert_eq!(initial.pending, 0);
@@ -257,17 +257,15 @@ fn media_overview_aggregates_all_states_and_preserves_visibility_and_library_sco
                 ] {
                     db.execute(Statement::from_sql_and_values(sea_orm::DatabaseBackend::Sqlite, sql, [ids[index].clone().into()])).await.unwrap();
                 }
-                let summary = query_media_overview(false).await.unwrap();
-                assert_eq!(summary.total, 6);
-                assert_eq!((summary.pending, summary.processing, summary.completed, summary.failed, summary.unsupported, summary.disabled), (1, 1, 1, 1, 1, 1));
+                let summary = query_media_overview().await.unwrap();
+                assert_eq!(summary.total, 7);
+                assert_eq!((summary.pending, summary.processing, summary.completed, summary.failed, summary.unsupported, summary.disabled), (1, 1, 2, 1, 1, 1));
                 assert_eq!((summary.local_libraries, summary.enabled_libraries), (3, 1));
-                let unfiltered = query_media_overview(true).await.unwrap();
-                assert_eq!((unfiltered.total, unfiltered.completed), (7, 2));
                 set_enabled(&library.library_id, false).await.unwrap();
-                let disabled = query_media_overview(false).await.unwrap();
-                assert_eq!((disabled.disabled, disabled.completed, disabled.enabled_libraries), (6, 0, 0));
+                let disabled = query_media_overview().await.unwrap();
+                assert_eq!((disabled.disabled, disabled.completed, disabled.enabled_libraries), (7, 0, 0));
                 db.execute_unprepared("UPDATE comics SET deleted_at = 1").await.unwrap();
-                let empty = query_media_overview(false).await.unwrap();
+                let empty = query_media_overview().await.unwrap();
                 assert_eq!((empty.total, empty.pending, empty.disabled), (0, 0, 0));
                 assert_eq!(empty.local_libraries, 3);
             });

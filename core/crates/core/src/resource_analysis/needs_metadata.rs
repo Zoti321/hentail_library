@@ -10,13 +10,12 @@ use super::types::NeedsMetadataRowDto;
 /// Read-only Needs metadata work queue for Resource status and storage analysis.
 ///
 /// Uses the same predicate as catalog `needs_metadata_only` (GLOSSARY). Applies
-/// Healthy mode and Comic trash exclusion. Never writes metadata.
+/// Comic trash exclusion. Never writes metadata.
 ///
 /// # Errors
 /// Returns DB failures while listing queue rows.
 pub async fn query_needs_metadata(
     library_id: Option<&str>,
-    show_r18: bool,
 ) -> Result<Vec<NeedsMetadataRowDto>, HentaiError> {
     let db = connection()?;
     let mut sql = format!(
@@ -28,10 +27,6 @@ pub async fn query_needs_metadata(
         visible_comic_sql("c"),
     );
     let mut values: Vec<sea_orm::Value> = Vec::new();
-    if !show_r18 {
-        // Align with other resource_analysis Healthy filters (NULL-safe).
-        sql.push_str(" AND (m.content_rating IS NULL OR m.content_rating != 'r18')");
-    }
     if let Some(library_id) = library_id {
         sql.push_str(" AND c.library_id = ?");
         values.push(library_id.into());
