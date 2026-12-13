@@ -1,6 +1,6 @@
 ---
 name: flutter-add-integration-test
-description: Configures Flutter Driver for app interaction and converts MCP actions into permanent integration tests. Use when adding integration testing to a project, exploring UI components via MCP, or automating user flows with the integration_test package.
+description: Add and run Flutter integration_test flows, including platform smoke tests and optional driver hosts.
 metadata:
   model: models/gemini-3.1-pro-preview
   last_modified: Tue, 21 Apr 2026 18:29:20 GMT
@@ -17,23 +17,13 @@ metadata:
 
 ## Project Setup and Dependencies
 
-Configure the project to support integration testing and Flutter Driver extensions.
-
-1. Add required development dependencies to `pubspec.yaml`:
-   ```bash
-   flutter pub add 'dev:integration_test:{"sdk":"flutter"}'
-   flutter pub add 'dev:flutter_test:{"sdk":"flutter"}'
-   ```
-2. Enable the Flutter Driver extension in your application entry point (typically `lib/main.dart` or a dedicated `lib/main_test.dart`):
-   - Import `package:flutter_driver/driver_extension.dart`.
-   - Call `enableFlutterDriverExtension();` before `runApp()`.
-3. Add `Key` parameters (e.g., `ValueKey('login_button')`) to critical widgets in the application code to ensure reliable targeting during tests.
+Dependencies live in [pubspec.yaml](../../../app/pubspec.yaml); entrypoint naming and binding initialization are checked by [the integration-entrypoint gate](../../../app/test/gate/integration_entrypoints_test.dart). Use the existing `test_driver/` host for driver-based runs. Add stable keys when the tested interaction needs them.
 
 ## Interactive Exploration via MCP
 
 Use the Dart/Flutter MCP server tools to interactively explore and manipulate the application state before writing static tests.
 
-- **Launch**: Execute `launch_app` with `target: "lib/main_test.dart"` to start the application and acquire the DTD URI.
+- **Launch**: Use the existing [app entrypoint](../../../app/lib/main.dart) when exploring the full application; the former `lib/main_test.dart` target does not exist in this repository.
 - **Inspect**: Execute `get_widget_tree` to discover available `Key`s, `Text` nodes, and widget `Type`s.
 - **Interact**: Execute `tap`, `enter_text`, and `scroll` to simulate user flows.
 - **Wait**: Always execute `waitFor` or verify state with `get_health` when navigating or triggering animations.
@@ -44,8 +34,7 @@ Use the Dart/Flutter MCP server tools to interactively explore and manipulate th
 Structure integration tests using the `flutter_test` API paradigm. 
 
 - Create a dedicated `integration_test/` directory at the project root.
-- Name all test files using the `<name>_test.dart` convention.
-- Initialize the binding by calling `IntegrationTestWidgetsFlutterBinding.ensureInitialized();` at the start of `main()`.
+- Entrypoint structure is enforced by the integration-entrypoint gate linked above.
 - Load the application UI using `await tester.pumpWidget(MyApp());`.
 - Trigger frames and wait for animations to complete using `await tester.pumpAndSettle();` after interactions like `tester.tap()`.
 - Assert widget visibility using `expect(find.byKey(ValueKey('foo')), findsOneWidget);` or `findsNothing`.
@@ -56,25 +45,17 @@ Structure integration tests using the `flutter_test` API paradigm.
 
 ## Execution and Profiling
 
-Execute tests using the `flutter drive` command. Require a host driver script located in `test_driver/integration_test.dart` that calls `integrationDriver()`.
+The [Watch workflow](../../../.github/workflows/watch.yml) owns the platform PDF smoke commands and toolchain setup. Its Android run uses the existing [driver host](../../../app/test_driver/integration_test.dart); the [PDF entrypoint](../../../app/integration_test/pdf_reader_smoke_test.dart) exercises the platform adapter without booting the full UI. For a connected native device, Flutter also supports `flutter test integration_test/<name>_test.dart -d <device>` without a driver host. Device/build prerequisites still apply.
 
-**Conditional Execution Targets:**
-- **If testing on Chrome:** Launch `chromedriver --port=4444` in a separate terminal, then run:
-  `flutter drive --driver=test_driver/integration_test.dart --target=integration_test/app_test.dart -d chrome`
-- **If testing headless web:** Run with `-d web-server`.
-- **If testing on Android (Local):** Run `flutter drive --driver=test_driver/integration_test.dart --target=integration_test/app_test.dart`.
-- **If testing on Firebase Test Lab (Android):** 
-  1. Build debug APK: `flutter build apk --debug`
-  2. Build test APK: `./gradlew app:assembleAndroidTest`
-  3. Upload both APKs to the Firebase Test Lab console.
+The [history performance test](../../../app/integration_test/history_switch_perf_test.dart) contains the repository's frame-timing measurement and local profile invocation. A platform run, frame timing or full-app interaction must be verified on its target; host unit tests do not establish those results.
 
 ## Workflow: End-to-End Integration Testing
 
 Copy and follow this checklist to implement and verify integration tests.
 
 - [ ] **Task Progress: Setup**
-  - [ ] Add `integration_test` and `flutter_test` to `pubspec.yaml`.
-  - [ ] Inject `enableFlutterDriverExtension()` into the app entry point.
+  - [ ] Reuse the existing SDK test dependencies in `app/pubspec.yaml`.
+  - [ ] Pass the integration-entrypoint gate; add the legacy driver extension only when maintaining a legacy driver test.
   - [ ] Assign `ValueKey`s to target widgets.
 - [ ] **Task Progress: Exploration**
   - [ ] Run `launch_app` via MCP.
@@ -83,9 +64,9 @@ Copy and follow this checklist to implement and verify integration tests.
 - [ ] **Task Progress: Authoring**
   - [ ] Create `integration_test/app_test.dart`.
   - [ ] Write test cases using `WidgetTester` APIs.
-  - [ ] Create `test_driver/integration_test.dart` with `integrationDriver()`.
+  - [ ] Reuse `test_driver/integration_test.dart` for driver-based runs.
 - [ ] **Task Progress: Execution & Feedback Loop**
-  - [ ] Run `flutter drive --driver=test_driver/integration_test.dart --target=integration_test/app_test.dart`.
+  - [ ] Run the target-specific command from Watch or the native `flutter test` invocation above.
   - [ ] **Feedback Loop**: Review test output -> If `PumpAndSettleTimedOutException` occurs, check for infinite animations -> If widget not found, add `scrollUntilVisible` -> Re-run test until passing.
 
 ## Examples
@@ -125,13 +106,9 @@ void main() {
 }
 ```
 
-### Host Driver Script (`test_driver/integration_test.dart`)
+### Host Driver Script
 
-```dart
-import 'package:integration_test/integration_test_driver.dart';
-
-Future<void> main() => integrationDriver();
-```
+Use the existing [driver host](../../../app/test_driver/integration_test.dart). [The entrypoint gate](../../../app/test/gate/integration_entrypoints_test.dart) checks direct binding initialization and naming; device execution remains in Watch.
 
 ### Performance Profiling Driver Script (`test_driver/perf_driver.dart`)
 

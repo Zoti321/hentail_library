@@ -313,6 +313,15 @@ _Avoid_: metadata DTO, generic Comic form.
 **Comic aggregate write set**: Comic row, metadata/field locks and facet junctions committed in one Rust transaction. Core owns partial updates, merging and atomicity; Dart only projects values and computes draft diffs. ADR-0002/0026/0041.
 _Avoid_: ComicAggregate class in Dart, frontend transaction.
 
+**Publication date recognition**: User-initiated identification of a Comic's first-publication date from its trailing Page images. It produces a report, including conflicts with existing dates, for confirmation before metadata changes; users may opt out of confirmation.
+_Avoid_: Library sync, Metadata refresh, online metadata scraping, recognizing printing or translation dates as publication dates.
+
+**Publication date candidate**: A proposed first-publication date together with the Page and text that support it. A candidate is evidence for review, not an already committed Comic metadata value; incomplete dates do not imply missing calendar components.
+_Avoid_: recognized date as guaranteed truth, fabricated month or day.
+
+**Publication date recognition report**: The results of Publication date recognition for selected Comics or a Comic library, including proposed dates, supporting evidence, conflicts and unresolved outcomes. Generating a report does not itself change Comic metadata.
+_Avoid_: Metadata backup, treating a candidate as an applied change.
+
 **Needs metadata**: No user metadata other than title: no facet attachments, languages, summary or release date, and rating unknown. Derived from current values regardless of provenance or field locks, not editing history. Resource status and storage analysis exposes a read-only work queue of matching Comics (Healthy mode + Comic trash exclusion); the queue does not auto-write metadata.
 _Avoid_: untagged, unedited, unstaged.
 
@@ -378,8 +387,8 @@ _Avoid_: implicit restore, dry-run as user-facing terminology.
 **Metadata backup import preview**: Read-only use of the same matching plan to report restore/missing/ambiguous counts and examples before confirmation. Writes nothing, including orphan dictionary entries.
 _Avoid_: committing import, dry-run in user copy.
 
-**Healthy mode**: Application-wide browse filter hiding r18 Comics without altering stored Content rating. Owned by `library_browse` as `AgeBrowsingPreferences` (key `library_healthy_mode`; ADR-0082). Orthogonal to Tab `LibraryAgeRestrictionFilter`.
-_Avoid_: youth/safety mode, rating mutation, folding into browse shell prefs.
+**Healthy mode**: Application-wide visibility policy hiding r18 Comics without changing Content rating, distinct from explicit Tab age-restriction filtering. Its retirement is decided by ADR-0086; implementation is pending.
+_Avoid_: treating it as Content rating itself or as the Tab age-restriction filter.
 
 ## Design and UI
 

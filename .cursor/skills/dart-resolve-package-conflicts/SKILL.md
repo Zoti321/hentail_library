@@ -29,9 +29,9 @@ Understand the output columns of `dart pub outdated`:
 
 ## Version Constraints
 
-*   **Use Caret Syntax:** Always use caret syntax (e.g., `^1.2.3`) for dependencies in `pubspec.yaml`. This allows `pub` to select newer, non-breaking versions (up to, but not including, the next major version) during resolution.
 *   **Tighten Dev Dependencies:** Set the lower bound of `dev_dependencies` to the exact version currently used. This reduces resolution complexity and prevents older, incompatible dev tools from being selected.
-*   **Enforce Lockfiles in CI:** Use `dart pub get --enforce-lockfile` in CI/CD pipelines to ensure the exact versions tested locally are used in production.
+
+Locked dependency resolution runs before code generation in [the shared CI setup](../../../.github/actions/setup-flutter-frb/action.yml).
 
 ## Workflow: Auditing Dependencies
 

@@ -1,0 +1,9 @@
+{
+  "markdown_links": 269,
+  "missing_markdown_links": 0,
+  "code_path_candidates": 280,
+  "missing_code_paths_informational": 50,
+  "adr_index_status_rows": 87,
+  "adr_index_status_mismatches": 0,
+  "default_failure_policy": "missing Markdown links fail; literal code paths remain informational because ADRs and build-output references are historical or pattern-based."
+}

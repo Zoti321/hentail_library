@@ -1,0 +1,15 @@
+{
+  "files": 149,
+  "bytes": 697100,
+  "nonblank_lines": 7318,
+  "reviewed_lines": 7318,
+  "section_disposition_lines": 0,
+  "unreviewed_lines": 0,
+  "pending_semantic_review_lines": 0,
+  "categories": {
+    "judgment": 5020,
+    "code-duplicate": 187,
+    "mechanizable": 2111
+  },
+  "classification": "heuristic triage, not a completed semantic audit"
+}

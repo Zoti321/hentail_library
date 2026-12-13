@@ -17,7 +17,6 @@ metadata:
 ## Contents
 - [Pattern Selection Strategy](#pattern-selection-strategy)
 - [Switch Statements vs. Expressions](#switch-statements-vs-expressions)
-- [Core Pattern Implementations](#core-pattern-implementations)
 - [Pragmatic Balance & Anti-Patterns](#pragmatic-balance--anti-patterns)
 - [Workflows](#workflows)
 - [Examples](#examples)
@@ -41,28 +40,7 @@ Apply specific pattern types based on the data structure and desired outcome. Fo
 Select the appropriate switch construct based on the execution context:
 
 *   **If producing a value:** Use a **switch expression**.
-    *   Syntax: `switch (value) { pattern => expression, }`
-    *   Rule: Each case must be a single expression. No implicit fallthrough. Must be exhaustive.
 *   **If executing statements or side effects:** Use a **switch statement**.
-    *   Syntax: `switch (value) { case pattern: statements; }`
-    *   Rule: Empty cases fall through to the next case. Non-empty cases implicitly break (no `break` keyword required).
-
-## Core Pattern Implementations
-
-Implement patterns using the following syntax and rules:
-
-*   **Logical-or (`||`):** `pattern1 || pattern2`. Both branches must define the exact same set of variables.
-*   **Logical-and (`&&`):** `pattern1 && pattern2`. Branches must *not* define overlapping variables.
-*   **Relational:** `==`, `!=`, `<`, `>`, `<=`, `>=` followed by a constant expression.
-*   **Cast (`as`):** `pattern as Type`. Throws if the value does not match the type. Use to forcibly assert types during destructuring.
-*   **Null-check (`?`):** `pattern?`. Fails the match if the value is null. Binds the variable to the non-nullable base type.
-*   **Null-assert (`!`):** `pattern!`. Throws if the value is null.
-*   **Variable:** `var name` or `Type name`. Binds the matched value to a new local variable.
-*   **Wildcard (`_`):** Matches any value and discards it.
-*   **List:** `[pattern1, pattern2]`. Matches lists of exact length unless a Rest element (`...` or `...var rest`) is used.
-*   **Map:** `{"key": pattern}`. Matches maps containing the specified keys. Ignores unmatched keys.
-*   **Record:** `(pattern1, named: pattern2)`. Matches records of the exact shape. Use `:var name` to infer the getter name.
-*   **Object:** `ClassName(field: pattern)`. Matches instances of `ClassName`. Use `:var field` to infer the getter name.
 
 ## Pragmatic Balance & Anti-Patterns
 
@@ -174,17 +152,9 @@ Copy this checklist to track progress when implementing complex pattern matching
 - [ ] Extract required data using Variable patterns (`var x`, `:var y`, `...final rest`).
 - [ ] Apply Guard clauses (`when condition`) for logic that cannot be expressed via patterns.
 - [ ] Handle unmatched cases using a Wildcard (`_`) or `default` clause (if not using a sealed class).
-- [ ] Run static analyzer for exhaustiveness and dead code (`dart analyze`).
 - [ ] Verify runtime Map/JSON pattern behavior on omitted keys (`containsKey` semantics) vs explicit `null` values.
 
-### Feedback Loop 1: Exhaustiveness Checking (Static Verification)
-When switching over `sealed` classes or enums, ensure all subtypes are handled at compile time:
-
-1. **Run analyzer:** Execute `dart analyze`.
-2. **Review errors:** Look for "The type 'X' is not exhaustively matched by the switch cases" or unreachable pattern arm warnings.
-3. **Fix:** Add the missing Object patterns for unhandled subtypes, or add an explicit wildcard (`_`) arm if a default fallback or error is acceptable.
-
-### Feedback Loop 2: Runtime Map & JSON Pattern Verification
+### Runtime Map & JSON Pattern Verification
 Because `dart analyze` cannot statically verify dynamic `Map<String, dynamic>` keys, validate runtime pattern semantics explicitly:
 
 1. **Omitted Keys vs. Explicit `null`**: A map pattern `{'key': String? val}` checks `map.containsKey('key')`. If `'key'` is omitted from the JSON payload, the pattern fails to match at runtime even though `String?` is nullable. Extract optional keys from the validated map directly (`map['key'] as String?`).
@@ -193,22 +163,7 @@ Because `dart analyze` cannot statically verify dynamic `Map<String, dynamic>` k
 ## Examples
 
 ### Polymorphic JSON Deserialization (Discriminated Unions)
-Use Map patterns with switch expressions to validate tagged JSON payloads and
-construct `sealed` class hierarchies. See
-[examples/json_patterns.dart](examples/json_patterns.dart) for an executable
-implementation demonstrating tagged `ApiResponse` parsing into `SuccessResponse`
-and `ErrorResponse`.
-
-### Nested JSON Validation and Optional Fields
-Use nested Map and List patterns to validate required schema structure and
-extract collections in a single step. See
-[examples/json_patterns.dart](examples/json_patterns.dart) for an executable
-implementation of `processUserPayload`.
-
-Map patterns check for key existence (`containsKey`). If an optional JSON key
-might be omitted entirely from the payload (rather than explicitly passed as
-`'key': null`), destructure required keys via the pattern and extract optional
-fields directly from the matched submap.
+Executable JSON examples: [examples/json_patterns.dart](examples/json_patterns.dart).
 
 ### List and Path Segment Destructuring
 Use `if-case` with list rest elements (`...final rest`) to validate prefixes and
@@ -222,51 +177,5 @@ String? resolveAllowedAssetSubpath(List<String> segments) {
     return rest.join('/');
   }
   return null;
-}
-```
-
-### Algebraic Data Types (Sealed Classes)
-Use Object patterns with switch expressions to handle family types exhaustively.
-
-```dart
-sealed class Shape {}
-
-class Square implements Shape {
-  final double length;
-  Square(this.length);
-}
-
-class Circle implements Shape {
-  final double radius;
-  Circle(this.radius);
-}
-
-// Switch expression guarantees exhaustiveness due to `sealed` modifier.
-double calculateArea(Shape shape) => switch (shape) {
-  Square(length: var l) => l * l,
-  Circle(:var radius)   => math.pi * radius * radius,
-};
-```
-
-### Variable Swapping and Destructuring
-Use variable assignment patterns to swap values or extract record fields without temporary variables.
-
-```dart
-var (a, b) = ('left', 'right');
-(b, a) = (a, b); // Swap values
-
-// Destructuring a function return
-var (name, age) = getUserInfo();
-```
-
-### Guard Clauses and Logical-or
-Use `when` to evaluate arbitrary conditions after a pattern matches.
-
-```dart
-switch (shape) {
-  case Square(length: var s) || Circle(radius: var s) when s > 0:
-    print('Valid positive shape with dimension $s');
-  case Square() || Circle():
-    print('Zero or negative dimension shape');
 }
 ```

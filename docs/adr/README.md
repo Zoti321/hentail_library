@@ -164,3 +164,5 @@ Accepted | Superseded by ADR-000N | Deprecated
 | [0083](./0083-home-resource-alerts-driven-by-probe.md) | Home sync prompts use detected resources instead of elapsed time | Accepted; supersedes ADR-0020 stale-sync prompt and refines ADR-0021 probe delivery |
 | [0084](./0084-agent-text-checks-have-a-dedicated-test-gate.md) | Agent-facing text checks have a dedicated test gate | Accepted; extends ADR-0018 domain taxonomy and gate topology for agent-text checks |
 | [0085](./0085-resume-comic-progress-during-series-navigation.md) | Resume Comic progress during Series navigation | Accepted; supersedes ADR-0005 target page-1 rule for normal Series switches |
+| [0086](./0086-remove-healthy-mode.md) | Remove Healthy mode end to end | Accepted; implementation #518; supersedes Healthy mode decisions in ADR-0058/0070/0082 |
+| [0087](./0087-publication-date-recognition-reports.md) | Publication date recognition produces a reviewable report | Accepted; spec #705 with children #706–#712; research in `docs/research/2026-12-12-offline-publication-date-ocr-design.md`; extends ADR-0007/0018/0026/0057/0075 |

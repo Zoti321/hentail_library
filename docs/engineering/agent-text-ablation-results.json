@@ -1,0 +1,50 @@
+{
+  "registered_protocol": "C:/Users/banki/.codex/visualizations/2026/12/08/01a255ef-cd1e-7010-a0ad-384f4b84d8dd/agent-audit/protocol.json",
+  "attempted_at": "2026-12-08",
+  "samples": 9,
+  "valid_samples": 0,
+  "invalid_samples": 9,
+  "error_classes": {
+    "HTTPError": 9
+  },
+  "by_condition": {
+    "A": {
+      "attempted": 3,
+      "valid": 0,
+      "invalid": 3,
+      "scores": null,
+      "files_opened": []
+    },
+    "B": {
+      "attempted": 3,
+      "valid": 0,
+      "invalid": 3,
+      "scores": null,
+      "files_opened": []
+    },
+    "C": {
+      "attempted": 3,
+      "valid": 0,
+      "invalid": 3,
+      "scores": null,
+      "files_opened": []
+    }
+  },
+  "transcript_audit": "Each of the nine transcripts has only an initial event; no file tool was called. Initial injected path lists are recorded separately from files opened.",
+  "scores": null,
+  "pruning_rule_applied": false,
+  "retry_state": "User requested no remote retries on 2026-12-09; continue local semantic audit and enforcement work.",
+  "metadata_diagnostic": {
+    "date": "2026-12-09",
+    "request": "GET /models without repository contents",
+    "http_status": 401
+  },
+  "reason": "No valid artifact reached the blind judge; the captured record has only generic HTTPError names and omits response status and body. Invalid runs are excluded rather than scored as zero.",
+  "runner_audit": {
+    "independent_model_requirement": "not satisfied: executor and judge both call the request helper using the same configured MODEL; a separate prompt/instance is not a distinct judge model",
+    "status_body_capture": "not satisfied: original failed records omit response status/body; metadata 401 is a later diagnostic, not proof of the nine original response codes",
+    "scope": "one Reader pure-Dart task can compare whole context sets only; cannot establish individual document retention or whole-repository benefit",
+    "artifacts_available_for_scoring": 0,
+    "next_execution": "No remote requests permitted by current user steering. Before any authorized future run, fix judge-model separation and request/error capture, preregister the amendment, and retain original invalid samples."
+  }
+}

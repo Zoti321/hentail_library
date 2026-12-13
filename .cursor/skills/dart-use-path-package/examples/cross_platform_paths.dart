@@ -13,9 +13,17 @@ bool isCanvasKitWasmAsset(File file) {
 }
 
 /// Converts an OS-native file path into a POSIX-style web asset key.
-String computeWebAssetKey(String filePath, String projectRoot) {
-  final relative = p.relative(filePath, from: projectRoot);
-  final segments = p.split(relative);
+String computeWebAssetKey(
+  String filePath,
+  String projectRoot, {
+  p.Context? pathContext,
+}) {
+  final context = pathContext ?? p.context;
+  if (!context.isWithin(projectRoot, filePath)) {
+    throw ArgumentError.value(filePath, 'filePath', 'Expected a project child');
+  }
+  final relative = context.relative(filePath, from: projectRoot);
+  final segments = context.split(relative);
   return switch (segments) {
     ['assets', ...] => p.posix.joinAll(segments),
     _ => p.posix.joinAll(['assets', ...segments]),
