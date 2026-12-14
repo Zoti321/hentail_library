@@ -199,6 +199,20 @@ class SeriesRepositoryImpl implements SeriesRepository {
   }
 
   @override
+  Future<bool> setSeriesItemsOrderChecked({
+    required String seriesId,
+    required List<String> expectedComicIds,
+    required List<String> orderedComicIds,
+  }) => guardFrb(
+    () => rust_series.setSeriesItemsOrderCheckedFrb(
+      seriesId: seriesId,
+      expectedComicIds: expectedComicIds,
+      orderedComicIds: orderedComicIds,
+    ),
+    fallbackMessage: '更新系列成员顺序失败',
+  );
+
+  @override
   Future<SeriesComicsMetadata> fetchComicsMetadata(String seriesId) async {
     final rust_series.SeriesComicsMetadataDto dto = await guardFrb(
       () => rust_series.fetchSeriesComicsMetadataFrb(seriesId: seriesId),

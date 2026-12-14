@@ -118,6 +118,17 @@ void setSeriesItemsOrderFrb({
   orderedComicIds: orderedComicIds,
 );
 
+/// Returns true only when the supplied snapshot matched and the new order was committed.
+Future<bool> setSeriesItemsOrderCheckedFrb({
+  required String seriesId,
+  required List<String> expectedComicIds,
+  required List<String> orderedComicIds,
+}) => RustLib.instance.api.crateApiSeriesSetSeriesItemsOrderCheckedFrb(
+  seriesId: seriesId,
+  expectedComicIds: expectedComicIds,
+  orderedComicIds: orderedComicIds,
+);
+
 /// 系列成员 comicId 完整有序列表（页内拖拽 splice 用）。
 Future<List<String>> listSeriesOrderedComicIdsFrb({required String seriesId}) =>
     RustLib.instance.api.crateApiSeriesListSeriesOrderedComicIdsFrb(

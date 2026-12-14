@@ -1835,6 +1835,39 @@ class AppLocalizationsEn extends AppLocalizations {
   String get seriesDetailNoComics => 'No comics in this series';
 
   @override
+  String get seriesReorderEnter => 'Reorder this page';
+
+  @override
+  String get seriesReorderExit => 'Exit reorder mode';
+
+  @override
+  String get seriesReorderSaving => 'Saving order…';
+
+  @override
+  String get seriesReorderConflict =>
+      'Series changed. Review the latest order and try again.';
+
+  @override
+  String get seriesReorderRefreshFailed => 'Order saved. Could not refresh.';
+
+  @override
+  String get seriesReorderEarlier => 'Move earlier';
+
+  @override
+  String get seriesReorderLater => 'Move later';
+
+  @override
+  String seriesReorderSaved(Object position) {
+    return 'Order saved at position $position on this page';
+  }
+
+  @override
+  String get seriesReorderLoadFailed => 'Could not load comics';
+
+  @override
+  String get seriesReorderActive => 'Reordering';
+
+  @override
   String get seriesReorderPersistFailed => 'Failed to save comic order';
 
   @override

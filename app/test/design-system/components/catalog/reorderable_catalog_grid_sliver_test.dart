@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hentai_library/design-system/design_system.dart';
@@ -11,28 +12,35 @@ Future<void> _pumpGrid(
   VoidCallback? onEnterReorderMode,
   VoidCallback? onDragSessionEnded,
   bool enabled = true,
+  bool reduceMotion = false,
+  CatalogGridItemBuilder? itemBuilder,
 }) {
   return pumpDesignSystemApp(
     tester,
-    home: Scaffold(
-      body: CustomScrollView(
-        slivers: <Widget>[
-          ReorderableCatalogGridSliver(
-            itemCount: items.length,
-            enabled: enabled,
-            onEnterReorderMode: onEnterReorderMode,
-            onDragSessionEnded: onDragSessionEnded,
-            onReorder: onReorder,
-            itemKeyOf: (int index) => items[index],
-            itemBuilder:
-                (BuildContext context, int index, CatalogGridLayout layout) {
-                  return ColoredBox(
-                    color: Colors.grey,
-                    child: Center(child: Text(items[index])),
-                  );
-                },
-          ),
-        ],
+    home: MediaQuery(
+      data: MediaQueryData.fromView(tester.view)
+          .copyWith(disableAnimations: reduceMotion),
+      child: Scaffold(
+        body: CustomScrollView(
+          slivers: <Widget>[
+            ReorderableCatalogGridSliver(
+              itemCount: items.length,
+              enabled: enabled,
+              onEnterReorderMode: onEnterReorderMode,
+              onDragSessionEnded: onDragSessionEnded,
+              onReorder: onReorder,
+              itemKeyOf: (int index) => items[index],
+              itemBuilder:
+                  itemBuilder ??
+                  (BuildContext context, int index, CatalogGridLayout layout) {
+                    return ColoredBox(
+                      color: Colors.grey,
+                      child: Center(child: Text(items[index])),
+                    );
+                  },
+            ),
+          ],
+        ),
       ),
     ),
   );
@@ -57,6 +65,219 @@ Future<void> _longPressDrag(
 
 void main() {
   group('ReorderableCatalogGridSliver', () {
+    testWidgets('cancel at the edge abandons the drop and releases the grid', (
+      WidgetTester tester,
+    ) async {
+      final List<(int, int)> calls = [];
+      var ended = 0;
+      await _pumpGrid(
+        tester,
+        items: List.generate(200, (int i) => 'item-$i'),
+        onReorder: (int from, int to) => calls.add((from, to)),
+        onDragSessionEnded: () => ended++,
+      );
+      for (int i = 0; i < 3; i++) {
+        final TestGesture drag = await tester.startGesture(
+          tester.getCenter(find.text('item-0')),
+        );
+        await tester.pump(const Duration(milliseconds: 600));
+        await drag.moveTo(const Offset(500, 599));
+        await tester.pump();
+        await drag.cancel();
+        await tester.pumpAndSettle();
+        expect(calls, isEmpty);
+        expect(ended, i + 1);
+        expect(find.text('item-0'), findsOneWidget);
+        expect(tester.binding.transientCallbackCount, 0);
+      }
+      await _longPressDrag(
+        tester,
+        find.text('item-0'),
+        delta: const Offset(200, 0),
+      );
+      expect(calls, [(0, 2)]);
+    });
+
+    testWidgets('window resize cancels a drag before release', (tester) async {
+      final List<(int, int)> calls = [];
+      var ended = 0;
+      await _pumpGrid(
+        tester,
+        items: ['A', 'B', 'C'],
+        onReorder: (int from, int to) => calls.add((from, to)),
+        onDragSessionEnded: () => ended++,
+      );
+      final TestGesture drag = await tester.startGesture(
+        tester.getCenter(find.text('A')),
+      );
+      await tester.pump(const Duration(milliseconds: 600));
+      await drag.moveTo(tester.getCenter(find.text('C')));
+      addTearDown(tester.view.resetPhysicalSize);
+      tester.view.physicalSize = const Size(1200, 800);
+      await tester.pumpAndSettle();
+      expect(ended, 1);
+      expect(find.text('A'), findsOneWidget);
+      await drag.up();
+      await tester.pumpAndSettle();
+      expect(calls, isEmpty);
+      expect(ended, 1);
+    });
+
+    testWidgets('reduced motion drops without a settle animation', (
+      tester,
+    ) async {
+      final List<(int, int)> calls = [];
+      await _pumpGrid(
+        tester,
+        items: ['A', 'B', 'C'],
+        reduceMotion: true,
+        onReorder: (int from, int to) => calls.add((from, to)),
+      );
+      final TestGesture drag = await tester.startGesture(
+        tester.getCenter(find.text('A')),
+        kind: PointerDeviceKind.mouse,
+      );
+      await tester.pump(const Duration(milliseconds: 600));
+      await drag.moveTo(tester.getCenter(find.text('C')) + const Offset(5, 10));
+      await drag.up();
+      await tester.pump();
+      expect(calls, [(0, 3)]);
+      expect(find.text('A'), findsOneWidget);
+    });
+
+    testWidgets(
+      'edge scroll reaches offscreen rows without rebuilding each pointer move',
+      (tester) async {
+        final List<(int, int)> calls = [];
+        int builds = 0;
+        await _pumpGrid(
+          tester,
+          items: List.generate(200, (i) => 'item-$i'),
+          onReorder: (int from, int to) => calls.add((from, to)),
+          itemBuilder: (_, int index, _) {
+            builds++;
+            return ColoredBox(
+              color: Colors.grey,
+              child: Center(child: Text('item-$index')),
+            );
+          },
+        );
+        expect(find.text('item-20'), findsNothing);
+        final TestGesture drag = await tester.startGesture(
+          tester.getCenter(find.text('item-0')),
+        );
+        await tester.pump(const Duration(milliseconds: 600));
+        await tester.pumpAndSettle();
+        final initialBuilds = builds;
+        for (int i = 0; i < 10; i++) {
+          await drag.moveBy(const Offset(1, 0));
+          await tester.pump(const Duration(milliseconds: 16));
+        }
+        expect(
+          builds,
+          initialBuilds,
+          reason: 'moving the proxy should not recreate cover widgets',
+        );
+        await drag.moveTo(const Offset(100, 598));
+        for (int i = 0; i < 100; i++) {
+          await tester.pump(const Duration(milliseconds: 16));
+        }
+        // Drop on the physical slot. The card itself has shifted to make space.
+        await drag.moveTo(
+          tester.getCenter(find.byKey(const ValueKey<Object>('item-20'))),
+        );
+        await drag.up();
+        await tester.pumpAndSettle();
+        expect(calls, [(0, 21)]);
+      },
+    );
+
+    testWidgets(
+      'secondary click, excluded actions and ordinary scrolling stay independent of dragging',
+      (tester) async {
+        var entries = 0;
+        var actions = 0;
+        var menus = 0;
+        await _pumpGrid(
+          tester,
+          items: List.generate(40, (i) => 'item-$i'),
+          onReorder: (_, _) => fail('unexpected move'),
+          onEnterReorderMode: () => entries++,
+          itemBuilder: (_, int index, _) => GestureDetector(
+            onSecondaryTap: () => menus++,
+            child: ColoredBox(
+              color: Colors.grey,
+              child: Column(
+                children: [
+                  Text('item-$index'),
+                  ReorderExclude(
+                    child: TextButton(
+                      onPressed: () => actions++,
+                      child: Text('action-$index'),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+        final origin = tester.getCenter(find.text('item-0'));
+        final pointer = await tester.startGesture(
+          origin,
+          kind: PointerDeviceKind.mouse,
+          buttons: kSecondaryButton,
+        );
+        await tester.pump(const Duration(milliseconds: 600));
+        await pointer.up();
+        await tester.pumpAndSettle();
+        expect(menus, 1);
+        await tester.longPress(find.text('action-0'));
+        await tester.pumpAndSettle();
+        expect(actions, 1);
+        final scroll = await tester.startGesture(
+          tester.getCenter(find.text('item-4')),
+        );
+        await scroll.moveBy(const Offset(0, -60));
+        await tester.pump(const Duration(milliseconds: 600));
+        await scroll.moveBy(const Offset(0, -40));
+        await scroll.up();
+        await tester.pumpAndSettle();
+        expect(tester.getCenter(find.text('item-0')).dy, lessThan(origin.dy));
+        expect(entries, 0);
+      },
+    );
+
+    testWidgets('authoritative order change aborts an in-flight drop', (
+      tester,
+    ) async {
+      var ended = 0;
+      final calls = <(int, int)>[];
+      Future<void> show(List<String> items) => _pumpGrid(
+        tester,
+        items: items,
+        onReorder: (from, to) => calls.add((from, to)),
+        onDragSessionEnded: () => ended++,
+      );
+      await show(['A', 'B', 'C']);
+      final gesture = await tester.startGesture(
+        tester.getCenter(find.text('A')),
+      );
+      await tester.pump(const Duration(milliseconds: 600));
+      await gesture.moveTo(
+        tester.getCenter(find.text('C')) + const Offset(16, 0),
+      );
+      await gesture.up();
+      await show(['A', 'C', 'B']);
+      await tester.pumpAndSettle();
+      expect(calls, isEmpty);
+      expect(ended, 1);
+      expect(find.text('A'), findsOneWidget);
+      expect(
+        tester.getCenter(find.text('C')).dx,
+        lessThan(tester.getCenter(find.text('B')).dx),
+      );
+    });
+
     testWidgets('long-press drag reorders with Flutter newIndex convention', (
       WidgetTester tester,
     ) async {

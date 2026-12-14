@@ -1,3 +1,5 @@
+import 'package:flutter/widgets.dart' show TextScaler;
+
 import 'dart:math' as math;
 
 import '../components/catalog/comic_card.dart';
@@ -74,6 +76,7 @@ abstract final class CatalogGridMetrics {
     required M3ESpacing spacing,
     double? horizontalMargin,
     bool hasSubtitle = true,
+    TextScaler textScaler = TextScaler.noScaling,
   }) {
     final CatalogGridLayout partial = _layoutForViewportWidth(
       viewportWidth,
@@ -89,6 +92,7 @@ abstract final class CatalogGridMetrics {
         partial.cellWidth,
         spacing,
         hasSubtitle: hasSubtitle,
+        textScaler: textScaler,
       ),
     );
   }
@@ -144,12 +148,14 @@ abstract final class CatalogGridMetrics {
     double cellWidth,
     M3ESpacing spacing, {
     bool hasSubtitle = true,
+    TextScaler textScaler = TextScaler.noScaling,
   }) {
     return ComicCard.layoutMainAxisExtent(
           cardWidth: cellWidth,
           coverToInfoGap: spacing.md,
           infoBottomPadding: spacing.sm,
           hasSubtitle: hasSubtitle,
+          textScaler: textScaler,
         ) +
         mainAxisSlack;
   }

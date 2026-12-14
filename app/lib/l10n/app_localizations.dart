@@ -3199,6 +3199,66 @@ abstract class AppLocalizations {
   /// **'系列内暂无漫画'**
   String get seriesDetailNoComics;
 
+  /// No description provided for @seriesReorderEnter.
+  ///
+  /// In zh, this message translates to:
+  /// **'调整本页顺序'**
+  String get seriesReorderEnter;
+
+  /// No description provided for @seriesReorderExit.
+  ///
+  /// In zh, this message translates to:
+  /// **'退出排序'**
+  String get seriesReorderExit;
+
+  /// No description provided for @seriesReorderSaving.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在保存顺序…'**
+  String get seriesReorderSaving;
+
+  /// No description provided for @seriesReorderConflict.
+  ///
+  /// In zh, this message translates to:
+  /// **'系列内容已变化，请核对最新顺序后重试'**
+  String get seriesReorderConflict;
+
+  /// No description provided for @seriesReorderRefreshFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'顺序已保存，刷新失败'**
+  String get seriesReorderRefreshFailed;
+
+  /// No description provided for @seriesReorderEarlier.
+  ///
+  /// In zh, this message translates to:
+  /// **'前移'**
+  String get seriesReorderEarlier;
+
+  /// No description provided for @seriesReorderLater.
+  ///
+  /// In zh, this message translates to:
+  /// **'后移'**
+  String get seriesReorderLater;
+
+  /// No description provided for @seriesReorderSaved.
+  ///
+  /// In zh, this message translates to:
+  /// **'顺序已保存，本页第 {position} 位'**
+  String seriesReorderSaved(Object position);
+
+  /// No description provided for @seriesReorderLoadFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'无法加载系列漫画'**
+  String get seriesReorderLoadFailed;
+
+  /// No description provided for @seriesReorderActive.
+  ///
+  /// In zh, this message translates to:
+  /// **'调整顺序'**
+  String get seriesReorderActive;
+
   /// No description provided for @seriesReorderPersistFailed.
   ///
   /// In zh, this message translates to:

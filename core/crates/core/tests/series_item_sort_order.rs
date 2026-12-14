@@ -4,8 +4,9 @@ mod common;
 
 use hentai_core::sync::series_rebuild::rebuild_series_from_comics;
 use hentai_core::{
-    connection, find_series_by_id, init_db_at_path, set_series_item_sort_order_locked,
-    set_series_items_order, update_series_item_sort_order,
+    connection, find_series_by_id, init_db_at_path, list_series_ordered_comic_ids, revision,
+    set_series_item_sort_order_locked, set_series_items_order, set_series_items_order_checked,
+    update_series_item_sort_order,
 };
 use sea_orm::{ConnectionTrait, DatabaseConnection, Statement};
 use tempfile::TempDir;
@@ -38,6 +39,192 @@ async fn seed_three_comics(db: &DatabaseConnection) {
     ))
     .await
     .expect("seed meta");
+}
+
+fn with_series(test: impl AsyncFnOnce(&DatabaseConnection, &str)) {
+    common::with_global_db(|| {
+        let temp = TempDir::new().unwrap();
+        let db_path = common::create_fixture_db(temp.path());
+        tokio::runtime::Runtime::new().unwrap().block_on(async {
+            init_db_at_path(&db_path).await.unwrap();
+            let db = connection().unwrap();
+            seed_three_comics(&db).await;
+            rebuild_series_from_comics(&db, None).await.unwrap();
+            let id = hentai_core::series_id_from_folder_path("E:/lib/Series");
+            test(&db, &id).await;
+        });
+    });
+}
+
+async fn order_and_locks(id: &str) -> Vec<(String, f64, bool)> {
+    find_series_by_id(id)
+        .await
+        .unwrap()
+        .unwrap()
+        .items
+        .into_iter()
+        .map(|item| (item.comic_id, item.sort_order, item.sort_order_locked))
+        .collect()
+}
+
+async fn assert_conflict(id: &str, expected: Vec<String>) {
+    let before = order_and_locks(id).await;
+    let notifications = revision::notify_count();
+    let mut target = expected.clone();
+    target.swap(0, 1);
+    assert!(!set_series_items_order_checked(id, expected, target)
+        .await
+        .unwrap());
+    assert_eq!(before, order_and_locks(id).await);
+    assert_eq!(notifications, revision::notify_count());
+}
+
+#[test]
+fn checked_reorder_rejects_a_newer_manual_order_without_writing_or_notifying() {
+    with_series(async |_, id| {
+        let expected = list_series_ordered_comic_ids(id).await.unwrap();
+        update_series_item_sort_order(id, "c3", 1.5).await.unwrap();
+        assert_conflict(id, expected).await;
+    });
+}
+
+#[test]
+fn checked_reorder_rejects_members_removed_or_added_since_the_read() {
+    with_series(async |_, id| {
+        let all = list_series_ordered_comic_ids(id).await.unwrap();
+        hentai_core::trash_comics(vec!["c3".into()]).await.unwrap();
+        assert_conflict(id, all).await;
+        let visible = list_series_ordered_comic_ids(id).await.unwrap();
+        assert_eq!(visible, ["c1", "c2"]);
+        hentai_core::restore_comics(vec!["c3".into()])
+            .await
+            .unwrap();
+        assert_conflict(id, visible).await;
+    });
+}
+
+#[test]
+fn checked_reorder_rolls_back_earlier_updates_if_the_second_update_fails() {
+    with_series(async |db, id| {
+        db.execute_unprepared(
+            "CREATE TRIGGER fail_second BEFORE UPDATE ON series_items
+             WHEN OLD.comic_id = 'c1' AND EXISTS (
+               SELECT 1 FROM series_items WHERE comic_id = 'c2' AND sort_order_locked = 1
+             ) BEGIN SELECT RAISE(ABORT, 'second update'); END;",
+        )
+        .await
+        .unwrap();
+        let expected = list_series_ordered_comic_ids(id).await.unwrap();
+        let target = ["c2", "c1", "c3"].map(String::from).to_vec();
+        let before = order_and_locks(id).await;
+        let notifications = revision::notify_count();
+        let failure = set_series_items_order_checked(id, expected, target)
+            .await
+            .unwrap_err();
+        assert!(failure.message.contains("second update"), "{failure:?}");
+        assert_eq!(before, order_and_locks(id).await);
+        assert_eq!(notifications, revision::notify_count());
+    });
+}
+
+#[test]
+fn checked_reorder_requires_a_changed_permutation_while_legacy_ignores_extras() {
+    with_series(async |_, id| {
+        let expected = list_series_ordered_comic_ids(id).await.unwrap();
+        let before = order_and_locks(id).await;
+        let notifications = revision::notify_count();
+        assert!(
+            !set_series_items_order_checked(id, expected.clone(), expected.clone())
+                .await
+                .unwrap()
+        );
+        let extras = ["c3", "c3", "invalid", "c1", "c2"]
+            .map(String::from)
+            .to_vec();
+        assert!(
+            set_series_items_order_checked(id, expected.clone(), extras.clone())
+                .await
+                .is_err()
+        );
+        assert!(
+            set_series_items_order_checked(id, expected, vec!["c3".into()])
+                .await
+                .is_err()
+        );
+        assert_eq!(before, order_and_locks(id).await);
+        assert_eq!(notifications, revision::notify_count());
+        set_series_items_order(id, extras).await.unwrap();
+        assert_eq!(
+            list_series_ordered_comic_ids(id).await.unwrap(),
+            ["c3", "c1", "c2"]
+        );
+    });
+}
+
+#[test]
+fn checked_reorder_cannot_squeeze_a_member_between_adjacent_floats() {
+    with_series(async |_, id| {
+        update_series_item_sort_order(id, "c1", 1e20).await.unwrap();
+        update_series_item_sort_order(id, "c3", 1e20_f64.next_up())
+            .await
+            .unwrap();
+        let expected = list_series_ordered_comic_ids(id).await.unwrap();
+        let before = order_and_locks(id).await;
+        let notifications = revision::notify_count();
+        let target = ["c1", "c2", "c3"].map(String::from).to_vec();
+        assert!(set_series_items_order_checked(id, expected, target)
+            .await
+            .is_err());
+        assert_eq!(before, order_and_locks(id).await);
+        assert_eq!(notifications, revision::notify_count());
+    });
+}
+
+#[test]
+fn checked_reorder_preserves_large_anchor_and_survives_rebuild() {
+    with_series(async |db, id| {
+        update_series_item_sort_order(id, "c3", 1e20).await.unwrap();
+        let expected = list_series_ordered_comic_ids(id).await.unwrap();
+        let notifications = revision::notify_count();
+        let target = ["c3", "c1", "c2"].map(String::from).to_vec();
+        assert!(set_series_items_order_checked(id, expected, target.clone())
+            .await
+            .unwrap());
+        assert_eq!(notifications + 1, revision::notify_count());
+        assert_eq!(target, list_series_ordered_comic_ids(id).await.unwrap());
+        let saved = order_and_locks(id).await;
+        assert_eq!(saved[0].1.to_bits(), 1e20_f64.to_bits());
+        assert!(saved
+            .iter()
+            .all(|(_, order, locked)| order.is_finite() && *locked));
+        assert!(saved.windows(2).all(|pair| pair[0].1 < pair[1].1));
+        rebuild_series_from_comics(db, None).await.unwrap();
+        assert_eq!(saved, order_and_locks(id).await);
+    });
+}
+
+#[test]
+fn checked_reorder_interpolates_between_large_opposite_anchors_without_overflow() {
+    with_series(async |_, id| {
+        update_series_item_sort_order(id, "c1", f64::MIN)
+            .await
+            .unwrap();
+        update_series_item_sort_order(id, "c3", f64::MAX)
+            .await
+            .unwrap();
+        update_series_item_sort_order(id, "c2", f64::MIN)
+            .await
+            .unwrap();
+        let expected = list_series_ordered_comic_ids(id).await.unwrap();
+        let target = ["c2", "c1", "c3"].map(String::from).to_vec();
+        assert!(set_series_items_order_checked(id, expected, target.clone())
+            .await
+            .unwrap());
+        assert_eq!(target, list_series_ordered_comic_ids(id).await.unwrap());
+        let saved = order_and_locks(id).await;
+        assert!(saved[1].1.abs() < f64::EPSILON);
+        assert!(saved.windows(2).all(|pair| pair[0].1 < pair[1].1));
+    });
 }
 
 #[test]

@@ -1736,6 +1736,38 @@ class AppLocalizationsZh extends AppLocalizations {
   String get seriesDetailNoComics => '系列内暂无漫画';
 
   @override
+  String get seriesReorderEnter => '调整本页顺序';
+
+  @override
+  String get seriesReorderExit => '退出排序';
+
+  @override
+  String get seriesReorderSaving => '正在保存顺序…';
+
+  @override
+  String get seriesReorderConflict => '系列内容已变化，请核对最新顺序后重试';
+
+  @override
+  String get seriesReorderRefreshFailed => '顺序已保存，刷新失败';
+
+  @override
+  String get seriesReorderEarlier => '前移';
+
+  @override
+  String get seriesReorderLater => '后移';
+
+  @override
+  String seriesReorderSaved(Object position) {
+    return '顺序已保存，本页第 $position 位';
+  }
+
+  @override
+  String get seriesReorderLoadFailed => '无法加载系列漫画';
+
+  @override
+  String get seriesReorderActive => '调整顺序';
+
+  @override
   String get seriesReorderPersistFailed => '保存漫画顺序失败';
 
   @override

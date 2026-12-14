@@ -1,3 +1,4 @@
+import 'package:hentai_library/features/comic/public/providers/comic_detail_providers.dart';
 import 'package:flutter/widgets.dart';
 import 'package:hentai_library/features/series/presentation/views/series_detail/series_detail_view_object.dart';
 import 'package:hentai_library/features/series/domain/series.dart';
@@ -15,6 +16,7 @@ SeriesDetailViewObject seriesDetailEntry({
   required List<SeriesComicPageItem> pageItems,
   required int page,
   required int pageSize,
+  Map<String, int> readPages = const {},
   Widget Function(String comicId, int index)? comicCoverBuilder,
 }) {
   final bool hasMetadata =
@@ -42,6 +44,10 @@ SeriesDetailViewObject seriesDetailEntry({
           title: pageItems[index].comic.title,
           pageCount: pageItems[index].comic.pageCount,
           comic: pageItems[index].comic,
+          readProgress: comicReadProgressFor(
+            pageIndex: readPages[pageItems[index].comic.comicId],
+            pageCount: pageItems[index].comic.pageCount,
+          ),
           cover: comicCoverBuilder?.call(pageItems[index].comic.comicId, index),
         ),
     ],

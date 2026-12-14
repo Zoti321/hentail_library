@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- 系列详情支持在当前分页内拖拽或使用键盘调整漫画顺序，并安全处理并发变更与保存失败。
+
 ### Changed
 
 - 公开应用品牌更名为 Eromi（曾用名 Hentai Library）；安装身份与 App data profile 行为保持不变。

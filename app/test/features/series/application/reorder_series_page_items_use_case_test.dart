@@ -6,6 +6,8 @@ import 'package:test/test.dart';
 class _Repo implements SeriesRepository {
   List<String> ordered = <String>['a', 'b', 'c', 'd', 'e', 'f'];
   List<String>? lastWritten;
+  bool reject = false;
+  bool fail = false;
   int writeCalls = 0;
 
   @override
@@ -13,13 +15,18 @@ class _Repo implements SeriesRepository {
       List<String>.of(ordered);
 
   @override
-  Future<void> setSeriesItemsOrder({
+  Future<bool> setSeriesItemsOrderChecked({
+    required List<String> expectedComicIds,
     required String seriesId,
     required List<String> orderedComicIds,
   }) async {
+    expect(expectedComicIds, ordered);
     writeCalls += 1;
+    if (reject) return false;
+    if (fail) throw StateError('write failed');
     lastWritten = List<String>.of(orderedComicIds);
     ordered = List<String>.of(orderedComicIds);
+    return true;
   }
 
   @override
@@ -38,7 +45,7 @@ void main() {
     test('splices page and persists full order', () async {
       final _Repo repo = _Repo();
       final _Events events = _Events();
-      final bool ok =
+      final SeriesReorderResult ok =
           await ReorderSeriesPageItemsUseCase(repository: repo, events: events)(
             seriesId: 's1',
             page: 2,
@@ -48,16 +55,59 @@ void main() {
             newIndex: 3,
           );
 
-      expect(ok, isTrue);
+      expect(ok, SeriesReorderResult.changed);
       expect(repo.writeCalls, 1);
       expect(repo.lastWritten, <String>['a', 'b', 'c', 'e', 'f', 'd']);
       expect(events.events, hasLength(1));
       expect(events.events.single, isA<LibraryCatalogChanged>());
     });
 
-    test('returns false when page set mismatches server slice', () async {
+    test('rejects a partial or reordered slice without overwriting concurrent edits', () async {
       final _Repo repo = _Repo();
-      final bool ok =
+      final _Events events = _Events();
+      for (final List<String> ids in [
+        ['a', 'b'],
+        ['b', 'a', 'c'],
+      ]) {
+        await ReorderSeriesPageItemsUseCase(repository: repo, events: events)(
+          seriesId: 's1',
+          page: 1,
+          pageSize: 3,
+          pageComicIds: ids,
+          oldIndex: 0,
+          newIndex: 2,
+        );
+      }
+      expect(repo.writeCalls, 0);
+      expect(events.events, isEmpty);
+    });
+    test('only committed changes publish events', () async {
+      final _Repo repo = _Repo();
+      final _Events events = _Events();
+      Future<SeriesReorderResult> move(int to) =>
+          ReorderSeriesPageItemsUseCase(repository: repo, events: events)(
+            seriesId: 's1',
+            page: 1,
+            pageSize: 3,
+            pageComicIds: ['a', 'b', 'c'],
+            oldIndex: 0,
+            newIndex: to,
+          );
+      for (final int to in [-1, 0, 1, 4]) {
+        expect(await move(to), SeriesReorderResult.unchanged);
+      }
+      expect(repo.writeCalls, 0);
+      repo.reject = true;
+      expect(await move(3), SeriesReorderResult.conflict);
+      repo.reject = false;
+      repo.fail = true;
+      expect(await move(3), SeriesReorderResult.failed);
+      expect(events.events, isEmpty);
+    });
+
+    test('reports conflict when page set mismatches server slice', () async {
+      final _Repo repo = _Repo();
+      final SeriesReorderResult ok =
           await ReorderSeriesPageItemsUseCase(
             repository: repo,
             events: _Events(),
@@ -69,7 +119,7 @@ void main() {
             oldIndex: 0,
             newIndex: 2,
           );
-      expect(ok, isFalse);
+      expect(ok, SeriesReorderResult.conflict);
       expect(repo.writeCalls, 0);
     });
   });

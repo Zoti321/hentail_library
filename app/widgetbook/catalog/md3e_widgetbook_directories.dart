@@ -1,5 +1,9 @@
 import 'dart:async';
 
+import 'package:flutter_riverpod/flutter_riverpod.dart' show ProviderScope;
+
+import '../hosts/md3e_series_reorder_lab_host.dart';
+
 import 'package:hentai_library/design-system/design_system.dart';
 import 'package:flutter/material.dart';
 
@@ -777,9 +781,21 @@ List<WidgetbookNode> buildMd3eWidgetbookDirectories() {
                 WidgetbookUseCase(
                   name: 'Responsive · viewport addon',
                   builder: (BuildContext context) => Md3eWidgetbookScope(
-                    child: _md3eSeriesDetailPageKnobsPreview(context),
+                    child: ProviderScope(
+                      child: _md3eSeriesDetailPageKnobsPreview(context),
+                    ),
                   ),
                 ),
+                for (final scenario in SeriesReorderScenario.values)
+                  WidgetbookUseCase(
+                    name: scenario.label,
+                    builder: (_) => Md3eWidgetbookScope(
+                      child: SeriesReorderLabHost(
+                        key: ValueKey(scenario),
+                        scenario: scenario,
+                      ),
+                    ),
+                  ),
               ],
             ),
             WidgetbookComponent(
