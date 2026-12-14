@@ -12,10 +12,6 @@
 #define MySourceDir "..\..\build\windows\x64\runner\Release"
 #define MyAppId "{{8FCD170B-6A2A-47A9-8FB9-89B84DABEEA5}"
 
-#ifexist "..\runner\resources\app_icon.ico"
-  #define MySetupIconFile "..\runner\resources\app_icon.ico"
-#endif
-
 [Setup]
 AppId={#MyAppId}
 AppName={#MyAppDisplayName}
@@ -33,9 +29,7 @@ ArchitecturesInstallIn64BitMode=x64compatible
 PrivilegesRequired=admin
 ShowLanguageDialog=no
 LanguageDetectionMethod=uilanguage
-#ifdef MySetupIconFile
-SetupIconFile={#MySetupIconFile}
-#endif
+SetupIconFile=..\..\assets\icons\windows\app_icon.ico
 
 [Languages]
 Name: "chinesesimp"; MessagesFile: "ChineseSimplified.isl"

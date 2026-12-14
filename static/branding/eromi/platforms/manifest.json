@@ -1,0 +1,407 @@
+{
+  "sourceVersion": "approved-v3",
+  "canonicalSource": "../eromi-master-editable.svg",
+  "sourceSha256": {
+    "eromi-master-editable.svg": "cce5408f5f86496bf866b5dc50de3caab07c2373c16d764f98cbc1a69b34748e",
+    "eromi-master-outlined.svg": "52f084cae2a647f5e5b1be3c96c0a5aa54bcf24760d4b516808288d185558654",
+    "eromi-foreground.svg": "7eb9f7b9ee328935d0dea66f8ca4fb5ec9b01566678dcb4672bf916e6ffef8b0",
+    "eromi-monochrome.svg": "72cc436b9aa93bd67dbf5626e37cbd8444fcf8c9b37731a3e8c20a10804a149e",
+    "layers/01-background.svg": "20c18adc2076394a1a795f4b00d4573da7d54e95693fb5b2ac63c13535ba37d0",
+    "layers/02-disc.svg": "4b5744c573efdee9b3a83d05030b4767ccec882cd7e4348fcff25b397da1b3a1",
+    "layers/03-kana.svg": "eeb6f5c585f03c7dae521bdc4a9baef382e4c782ad1b3dda312b22d068171343"
+  },
+  "generator": "tools/build-platform-icons.cjs",
+  "renderer": "sharp 0.35.5 / librsvg 2.63.2",
+  "adaptiveIcon": {
+    "canvasDp": 108,
+    "nominalViewportDp": 72,
+    "foregroundScale": 0.0703125,
+    "foregroundTranslateDp": 18,
+    "discDiameterDp": 54.5625,
+    "safeCircleDiameterDp": 66,
+    "radialClearanceDp": 5.71875
+  },
+  "iosSlots": 19,
+  "macosSlots": 10,
+  "windowsIcoSizes": [
+    16,
+    20,
+    24,
+    32,
+    40,
+    48,
+    64,
+    128,
+    256
+  ],
+  "icnsTypes": {
+    "icp4": 16,
+    "icp5": 32,
+    "icp6": 64,
+    "ic07": 128,
+    "ic08": 256,
+    "ic09": 512,
+    "ic10": 1024,
+    "ic11": 32,
+    "ic12": 64,
+    "ic13": 256,
+    "ic14": 512
+  },
+  "artworkChanges": "No glyph or disc redesign. Android uses 18dp adaptive inset; Windows/Linux and Android legacy use the approved rounded presentation plate.",
+  "checks": {
+    "sourceHashes": true,
+    "pngDimensionsAndColorSpace": true,
+    "appleCatalogReferencesAndNoAlpha": true,
+    "androidLogoInsideSafeCircle": true,
+    "icoDirectoryAndOffsets": true,
+    "icnsChunkSizes": true
+  },
+  "pendingNativeChecks": [
+    "Icon Composer / Xcode actool compilation on macOS",
+    "Native macOS ICNS decoding",
+    "Installed launcher and device checks"
+  ],
+  "files": [
+    {
+      "file": "android/res/mipmap-mdpi/ic_launcher.png",
+      "bytes": 1317,
+      "sha256": "cc8331738c38695fb771c3256d0865c5ab2929af8fb3586522dc20136bb69758"
+    },
+    {
+      "file": "android/res/mipmap-mdpi/ic_launcher_round.png",
+      "bytes": 1627,
+      "sha256": "489a2dd181b109358227c727333387474bb5650f4ccda0026d9cbc2344d743e3"
+    },
+    {
+      "file": "android/res/mipmap-hdpi/ic_launcher.png",
+      "bytes": 1920,
+      "sha256": "2d6dabb47d323674bb1cce9f21f373acf738c50e0451b14b01a5d31ce878399c"
+    },
+    {
+      "file": "android/res/mipmap-hdpi/ic_launcher_round.png",
+      "bytes": 2390,
+      "sha256": "27a1d903ed86a12e0a394cd4dbb30de35c323dd9ebc70c4fc60ced002de2d8d0"
+    },
+    {
+      "file": "android/res/mipmap-xhdpi/ic_launcher.png",
+      "bytes": 2483,
+      "sha256": "b2a02597445e473321df8748d784e4006a109d1a1c1837242fb62f9d24dc9a00"
+    },
+    {
+      "file": "android/res/mipmap-xhdpi/ic_launcher_round.png",
+      "bytes": 3124,
+      "sha256": "ac313e466430a488752ca7d0d865f12e2445a15df9ad0ca0a51294acf7bcd3e3"
+    },
+    {
+      "file": "android/res/mipmap-xxhdpi/ic_launcher.png",
+      "bytes": 3824,
+      "sha256": "bce6bf3a069ff645d29973dab9920ef03899079c29caff981f2ece0958768e68"
+    },
+    {
+      "file": "android/res/mipmap-xxhdpi/ic_launcher_round.png",
+      "bytes": 4772,
+      "sha256": "63eb730d216a0a072ce0f665fb33035887bb918c2da163e947ec30a330b06d37"
+    },
+    {
+      "file": "android/res/mipmap-xxxhdpi/ic_launcher.png",
+      "bytes": 5228,
+      "sha256": "7137788e6e1857a17ef94b48f36f8a3cce94f575d230666e917383e2d45b06be"
+    },
+    {
+      "file": "android/res/mipmap-xxxhdpi/ic_launcher_round.png",
+      "bytes": 6559,
+      "sha256": "35d62382751ad28f30ef924f8f428eee4c80e4aa18b8a8e2835a9432f335c43a"
+    },
+    {
+      "file": "android/res/values/eromi_icon_colors.xml",
+      "bytes": 118,
+      "sha256": "a8dd3eeffcdf633a0eed3cbecfbeb31c3b5c1934274e151d14bf7cc3e2aa2778"
+    },
+    {
+      "file": "android/res/drawable/eromi_launcher_foreground.xml",
+      "bytes": 16088,
+      "sha256": "624e7e781d9a4edcc7b3b75ea55aa28ac9ad2ce2b62b3619ddf0789dd300f15d"
+    },
+    {
+      "file": "android/res/drawable/eromi_launcher_monochrome.xml",
+      "bytes": 20847,
+      "sha256": "d7129c43938d629213090eca2c7a3c06ccd1abea6f42caddf04e6920fb41c12b"
+    },
+    {
+      "file": "android/res/mipmap-anydpi-v26/ic_launcher.xml",
+      "bytes": 263,
+      "sha256": "e9360c10d194909458dff39c5646ad5f6edccf2cd069608a8e442ad7afe5f440"
+    },
+    {
+      "file": "android/res/mipmap-anydpi-v26/ic_launcher_round.xml",
+      "bytes": 263,
+      "sha256": "e9360c10d194909458dff39c5646ad5f6edccf2cd069608a8e442ad7afe5f440"
+    },
+    {
+      "file": "android/res/mipmap-anydpi-v33/ic_launcher.xml",
+      "bytes": 331,
+      "sha256": "463b2908c6497d30ba19cd3c07d6477e37e4aea53542ec83265969b321a26dbc"
+    },
+    {
+      "file": "android/res/mipmap-anydpi-v33/ic_launcher_round.xml",
+      "bytes": 331,
+      "sha256": "463b2908c6497d30ba19cd3c07d6477e37e4aea53542ec83265969b321a26dbc"
+    },
+    {
+      "file": "android/play-store-icon-512.png",
+      "bytes": 13057,
+      "sha256": "3612639b940568b65c61e6d8bcb6a693620cd80eb2e3f6364f9bfa9f946ec1c9"
+    },
+    {
+      "file": "android/foreground-108.svg",
+      "bytes": 15741,
+      "sha256": "e5e52685a23819a99ae8020a6e4b67820ff608e65cac9ed8058ae3fc4554e14c"
+    },
+    {
+      "file": "android/monochrome-108.svg",
+      "bytes": 20623,
+      "sha256": "f08186e3aa3ee8acdb2128afea1735fb4f0a3a363cf5189be8ec380c1fd34bd2"
+    },
+    {
+      "file": "ios/AppIcon.appiconset/Icon-App-20x20@2x.png",
+      "bytes": 854,
+      "sha256": "523449fa7a5b3c4ac2bb28d48634c22123e0ba71154328cd5a516c79e1d0cbda"
+    },
+    {
+      "file": "ios/AppIcon.appiconset/Icon-App-20x20@3x.png",
+      "bytes": 1229,
+      "sha256": "4ce6d05c6bf60c978af43819842749c12806a522543aeb09a8202d27f33c42b2"
+    },
+    {
+      "file": "ios/AppIcon.appiconset/Icon-App-29x29@1x.png",
+      "bytes": 647,
+      "sha256": "290cd21e21723d79af416ed1f874c8054fe434ac2db1d5cb9de893d9c899945d"
+    },
+    {
+      "file": "ios/AppIcon.appiconset/Icon-App-29x29@2x.png",
+      "bytes": 1164,
+      "sha256": "6ecb0aef7ffeb1a27e9d5b270d1851c5cdbca1745528426b336aa66664c171e6"
+    },
+    {
+      "file": "ios/AppIcon.appiconset/Icon-App-29x29@3x.png",
+      "bytes": 1746,
+      "sha256": "dfc9cc58f780e4611c0cff74d34e464e0069673c10aa5dd42427542a5adcb756"
+    },
+    {
+      "file": "ios/AppIcon.appiconset/Icon-App-40x40@2x.png",
+      "bytes": 1621,
+      "sha256": "7aed50721f994418e642d9290abc1bf7b41b90e473634ba996f5b394f3660bf9"
+    },
+    {
+      "file": "ios/AppIcon.appiconset/Icon-App-40x40@3x.png",
+      "bytes": 2318,
+      "sha256": "2eba44e32655aeca198fa22fcb02a667451c3577175d21450f36f8a19e046970"
+    },
+    {
+      "file": "ios/AppIcon.appiconset/Icon-App-60x60@2x.png",
+      "bytes": 2318,
+      "sha256": "2eba44e32655aeca198fa22fcb02a667451c3577175d21450f36f8a19e046970"
+    },
+    {
+      "file": "ios/AppIcon.appiconset/Icon-App-60x60@3x.png",
+      "bytes": 3623,
+      "sha256": "bcc2f6a80aae3d0dc061d7bd1d55ef399b9451a5e62b6e6764b8f74d310206ec"
+    },
+    {
+      "file": "ios/AppIcon.appiconset/Icon-App-20x20@1x.png",
+      "bytes": 455,
+      "sha256": "91c1de1686c160400ac736d0b0e04d6b47d27ed5b7bed516786df9757a5e539d"
+    },
+    {
+      "file": "ios/AppIcon.appiconset/Icon-App-40x40@1x.png",
+      "bytes": 854,
+      "sha256": "523449fa7a5b3c4ac2bb28d48634c22123e0ba71154328cd5a516c79e1d0cbda"
+    },
+    {
+      "file": "ios/AppIcon.appiconset/Icon-App-76x76@1x.png",
+      "bytes": 1525,
+      "sha256": "dca035808a60defb15a0eb47a05b6d29cda1ccc2c8d21d5a5a29d74eab2023da"
+    },
+    {
+      "file": "ios/AppIcon.appiconset/Icon-App-76x76@2x.png",
+      "bytes": 2990,
+      "sha256": "70c8fda53515b41a58e37e326eead55e1ec91963a44af72374409a53fbbd5851"
+    },
+    {
+      "file": "ios/AppIcon.appiconset/Icon-App-83.5x83.5@2x.png",
+      "bytes": 3286,
+      "sha256": "bfedfcf6b1313abbbd2c3248166b25af9c5f6b4efc5e9093576a07d987b99db5"
+    },
+    {
+      "file": "ios/AppIcon.appiconset/Icon-App-1024x1024@1x.png",
+      "bytes": 27063,
+      "sha256": "a01ec1ffd88e9b606a8d33544fe433100166391b098ed0db5b7d5dfb59db5732"
+    },
+    {
+      "file": "ios/AppIcon.appiconset/Contents.json",
+      "bytes": 2439,
+      "sha256": "fdb6359ea9fe53f05eea83851ffce81680fae9d703c59c6ec856582c12e9b6ad"
+    },
+    {
+      "file": "macos/AppIcon.appiconset/app_icon_16.png",
+      "bytes": 396,
+      "sha256": "ea43dc2cd3edb53aadb0d0dc5fba5c23b620614eff1e228be5250da0abca1f0a"
+    },
+    {
+      "file": "macos/AppIcon.appiconset/app_icon_32.png",
+      "bytes": 696,
+      "sha256": "94d7e4f3c6f47220af3aaba1b90bf33ae217879fc295331986f1d1a9d74e5fd5"
+    },
+    {
+      "file": "macos/AppIcon.appiconset/app_icon_64.png",
+      "bytes": 1287,
+      "sha256": "efe65325046232b31a502f70b2e915eedf9388d3eec9e2932b383280a5f832ec"
+    },
+    {
+      "file": "macos/AppIcon.appiconset/app_icon_128.png",
+      "bytes": 2534,
+      "sha256": "65511077ff86e1f97c1102b4fa15116533a66acfc6b76dc4764f7517b3643570"
+    },
+    {
+      "file": "macos/AppIcon.appiconset/app_icon_256.png",
+      "bytes": 5246,
+      "sha256": "a1c850f6fda46f68b66d6bc2023f1fb6007e21055215f2359e9903db983ebe47"
+    },
+    {
+      "file": "macos/AppIcon.appiconset/app_icon_512.png",
+      "bytes": 11864,
+      "sha256": "b5dd90ff1eee5f2c9a7fcf868117c42967263e203d6a36e5439c7afbccb44e05"
+    },
+    {
+      "file": "macos/AppIcon.appiconset/app_icon_1024.png",
+      "bytes": 27063,
+      "sha256": "a01ec1ffd88e9b606a8d33544fe433100166391b098ed0db5b7d5dfb59db5732"
+    },
+    {
+      "file": "macos/AppIcon.appiconset/Contents.json",
+      "bytes": 1247,
+      "sha256": "f2f446615783cdf0bb1acf8a0549c1433dcc8f5db7d3399450ed760f3184705d"
+    },
+    {
+      "file": "macos/Eromi.icns",
+      "bytes": 68275,
+      "sha256": "90dece71a16f1ad8e55009095005e27c92cf5a322f5627c6ccd45ac01ef5f0dd"
+    },
+    {
+      "file": "apple/icon-composer/02-disc.svg",
+      "bytes": 148,
+      "sha256": "c5135e173f747099d1303cd2bc8a49e92361afb75206feb513a1af79eb5f11aa"
+    },
+    {
+      "file": "apple/icon-composer/03-kana.svg",
+      "bytes": 15643,
+      "sha256": "17157fe6600732b180dc332fc7d1ba293f1e1a6c60ad558fec34b086fbe88510"
+    },
+    {
+      "file": "apple/icon-composer/handoff-notes.json",
+      "bytes": 469,
+      "sha256": "28104d2edbcbae4b36657678dc91870d74c1d1cab4be0836ba651a1376fca957"
+    },
+    {
+      "file": "windows/eromi-desktop.svg",
+      "bytes": 15861,
+      "sha256": "24ce46e8e0e249ba96f31bdae05863b93746fdfe963b8f3dcab6823ab12f622d"
+    },
+    {
+      "file": "windows/png/eromi-16.png",
+      "bytes": 508,
+      "sha256": "2ebce212ccc9d841f6420c9c7add3ed179d71e39c81f28a3478a3166f2fe7e64"
+    },
+    {
+      "file": "windows/png/eromi-20.png",
+      "bytes": 574,
+      "sha256": "85a2a736adda7144e8bfadd02a92dab595881a4313c48a02d40fc717123df315"
+    },
+    {
+      "file": "windows/png/eromi-24.png",
+      "bytes": 680,
+      "sha256": "2e7925e5ee1aa0edaeda748980881067e43d12bc23c78fb1a4716c6ba794f2af"
+    },
+    {
+      "file": "windows/png/eromi-32.png",
+      "bytes": 888,
+      "sha256": "e940bcae6fd80156bb4b8e0ec717be7b99b5f6707ab5e17528af8023f0802951"
+    },
+    {
+      "file": "windows/png/eromi-40.png",
+      "bytes": 1110,
+      "sha256": "e25e8668a0a0466448d98aaef281afd5b210a9e3c9d37220258b2a6fd0ba2b9d"
+    },
+    {
+      "file": "windows/png/eromi-48.png",
+      "bytes": 1317,
+      "sha256": "cc8331738c38695fb771c3256d0865c5ab2929af8fb3586522dc20136bb69758"
+    },
+    {
+      "file": "windows/png/eromi-64.png",
+      "bytes": 1652,
+      "sha256": "1c3fb1bb26b5ead4bee777534236404a6b243f176b823169d70b4d0c3d2a0057"
+    },
+    {
+      "file": "windows/png/eromi-128.png",
+      "bytes": 3420,
+      "sha256": "0b24c77cf2c3faf2472e5f45154810ceb2f7b3804a25d89c6a1b3173e9f0fb7b"
+    },
+    {
+      "file": "windows/png/eromi-256.png",
+      "bytes": 7195,
+      "sha256": "cb55ceaa66488e6a133da40708e2cc0a7ee72169dea632053a1015f44b10148c"
+    },
+    {
+      "file": "windows/app_icon.ico",
+      "bytes": 117857,
+      "sha256": "af417ef55dbd455376de7099d3cbfda52d602f62f6d37d93cebf64145da0eef9"
+    },
+    {
+      "file": "linux/hicolor/scalable/apps/eromi.svg",
+      "bytes": 15861,
+      "sha256": "24ce46e8e0e249ba96f31bdae05863b93746fdfe963b8f3dcab6823ab12f622d"
+    },
+    {
+      "file": "linux/hicolor/16x16/apps/eromi.png",
+      "bytes": 508,
+      "sha256": "2ebce212ccc9d841f6420c9c7add3ed179d71e39c81f28a3478a3166f2fe7e64"
+    },
+    {
+      "file": "linux/hicolor/24x24/apps/eromi.png",
+      "bytes": 680,
+      "sha256": "2e7925e5ee1aa0edaeda748980881067e43d12bc23c78fb1a4716c6ba794f2af"
+    },
+    {
+      "file": "linux/hicolor/32x32/apps/eromi.png",
+      "bytes": 888,
+      "sha256": "e940bcae6fd80156bb4b8e0ec717be7b99b5f6707ab5e17528af8023f0802951"
+    },
+    {
+      "file": "linux/hicolor/48x48/apps/eromi.png",
+      "bytes": 1317,
+      "sha256": "cc8331738c38695fb771c3256d0865c5ab2929af8fb3586522dc20136bb69758"
+    },
+    {
+      "file": "linux/hicolor/64x64/apps/eromi.png",
+      "bytes": 1652,
+      "sha256": "1c3fb1bb26b5ead4bee777534236404a6b243f176b823169d70b4d0c3d2a0057"
+    },
+    {
+      "file": "linux/hicolor/128x128/apps/eromi.png",
+      "bytes": 3420,
+      "sha256": "0b24c77cf2c3faf2472e5f45154810ceb2f7b3804a25d89c6a1b3173e9f0fb7b"
+    },
+    {
+      "file": "linux/hicolor/256x256/apps/eromi.png",
+      "bytes": 7195,
+      "sha256": "cb55ceaa66488e6a133da40708e2cc0a7ee72169dea632053a1015f44b10148c"
+    },
+    {
+      "file": "linux/hicolor/512x512/apps/eromi.png",
+      "bytes": 16488,
+      "sha256": "f95a025d36858fa916eb0010f9523952b37082b6dda6eef78ddb993e20d7ab4e"
+    }
+  ],
+  "fileScope": "Production icon resources; review images, documentation and validation reports are excluded."
+}

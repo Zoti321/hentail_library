@@ -1,0 +1,58 @@
+{
+  "date": "2026-12-07",
+  "editor": "Inkscape 1.4.4 (dcaf3e7, 2026-05-05)",
+  "execution": "Native Inkscape CLI; no GUI automation or manual mouse editing",
+  "verifiedPortableArchiveSha256": "c4dbd64a92628abe7d7316c43f9325396e4d48417866027ee3d993d4f5b54c6a",
+  "sourceSha256": "cce5408f5f86496bf866b5dc50de3caab07c2373c16d764f98cbc1a69b34748e",
+  "operation": [
+    "Open canonical source",
+    "Select kana layer and translate +8 px on X",
+    "Save modified probe SVG",
+    "Reopen probe SVG",
+    "Translate kana layer -8 px on X",
+    "Save roundtrip SVG",
+    "Reopen and rasterize original and restored SVG at 1024 px"
+  ],
+  "sourceUnchanged": true,
+  "nativePngBytesIdentical": true,
+  "nativePixelDifference": {
+    "meanChannelError": 0,
+    "maxChannelError": 0,
+    "channelsOver8Percent": 0
+  },
+  "nativePngSha256": "60a06cd5fe65ad91b4762c24a8c15b2a814eaecd828d6beb24fa6aec1027726b",
+  "librsvgVersusInkscape": {
+    "meanChannelError": 0.01788187026977539,
+    "maxChannelError": 38,
+    "channelsOver8Percent": 0.08769035339355469
+  },
+  "limitations": [
+    "Only Inkscape was tested as a native vector editor; no claim about Illustrator/Affinity/Figma.",
+    "No native GUI editing session was performed.",
+    "Sandbox prevented GTK recent-file bookkeeping; SVG save/export succeeded."
+  ],
+  "layers": [
+    {
+      "id": "background",
+      "label": "01 Background",
+      "hidden": false
+    },
+    {
+      "id": "disc",
+      "label": "02 Disc",
+      "hidden": false
+    },
+    {
+      "id": "kana",
+      "label": "03 Kana",
+      "hidden": false
+    },
+    {
+      "id": "guides",
+      "label": "99 Guides — artwork bounds, not platform safe area",
+      "hidden": true
+    }
+  ],
+  "editableCircleAndTwoStrokedPathsRetained": true,
+  "roundtripSvgSha256": "d6e4312b54e7694304636daef7426146382b2898fb1dae0781549b75fa4b684f"
+}

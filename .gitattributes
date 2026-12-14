@@ -1,0 +1,9 @@
+# Preserve the exact bytes recorded in the Eromi source and output manifests.
+static/branding/**/*.svg text eol=lf
+static/branding/**/*.xml text eol=lf
+static/branding/**/*.json text eol=lf
+app/assets/icons/**/*.xml text eol=lf
+app/assets/icons/**/*.svg text eol=lf
+app/linux/*.in text eol=lf
+app/ios/Runner/Assets.xcassets/AppIcon.appiconset/Contents.json text eol=lf
+app/macos/Runner/Assets.xcassets/AppIcon.appiconset/Contents.json text eol=lf

@@ -68,21 +68,17 @@ android {
 
 val syncLauncherIcons =
     tasks.register("syncLauncherIcons") {
+        val icons = fileTree("../../assets/icons/android") {
+            include("mipmap-*/ic_launcher*.png", "mipmap-*/ic_launcher*.xml")
+            include("drawable/eromi_launcher_*.xml", "values/eromi_icon_colors.xml")
+        }
+        val resRoot = file("src/main/res")
+        inputs.files(icons)
         doLast {
-            val appRoot = file("../../")
-            val assetsRoot = appRoot.resolve("assets/icons/android")
-            val resRoot = file("src/main/res")
-            listOf(
-                "mipmap-mdpi",
-                "mipmap-hdpi",
-                "mipmap-xhdpi",
-                "mipmap-xxhdpi",
-                "mipmap-xxxhdpi",
-            ).forEach { density ->
-                copy {
-                    from(assetsRoot.resolve("$density/ic_launcher.png"))
-                    into(resRoot.resolve(density))
-                }
+            // Overlay only launcher files. Other resources in res belong to the runner.
+            copy {
+                from(icons)
+                into(resRoot)
             }
         }
     }

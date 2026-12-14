@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Eromi
+Exec=@BINARY_NAME@
+Icon=eromi
+Terminal=false
+Categories=Graphics;Viewer;
+StartupWMClass=@APPLICATION_ID@
+X-Eromi-Managed=true

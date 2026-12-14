@@ -1,0 +1,276 @@
+{
+  "date": "2026-12-07",
+  "manifestSha256": "854854e912f76b173a709455768a691629cf86d30cf302c62e433bd407ba64de",
+  "sourceHashes": {
+    "eromi-master-editable.svg": "cce5408f5f86496bf866b5dc50de3caab07c2373c16d764f98cbc1a69b34748e",
+    "eromi-master-outlined.svg": "52f084cae2a647f5e5b1be3c96c0a5aa54bcf24760d4b516808288d185558654",
+    "eromi-foreground.svg": "7eb9f7b9ee328935d0dea66f8ca4fb5ec9b01566678dcb4672bf916e6ffef8b0",
+    "eromi-monochrome.svg": "72cc436b9aa93bd67dbf5626e37cbd8444fcf8c9b37731a3e8c20a10804a149e",
+    "layers/01-background.svg": "20c18adc2076394a1a795f4b00d4573da7d54e95693fb5b2ac63c13535ba37d0",
+    "layers/02-disc.svg": "4b5744c573efdee9b3a83d05030b4767ccec882cd7e4348fcff25b397da1b3a1",
+    "layers/03-kana.svg": "eeb6f5c585f03c7dae521bdc4a9baef382e4c782ad1b3dda312b22d068171343"
+  },
+  "android": {
+    "tool": "Android SDK Build Tools 36.0.0 / aapt2 2.20-13193326",
+    "resourceCompile": true,
+    "resourceLink": true,
+    "platformSdk": 36,
+    "minSdk": 21,
+    "targetSdk": 36,
+    "flutterApplicationBuild": false,
+    "applicationInstalled": false,
+    "buildFailure": "Gradle could not download Maven and Google artifacts because TLS connections were terminated by the remote host."
+  },
+  "windows": {
+    "api": "Win32 LoadImageW IMAGE_ICON / LR_LOADFROMFILE",
+    "frames": [
+      {
+        "size": 16,
+        "width": 16,
+        "height": 16
+      },
+      {
+        "size": 20,
+        "width": 20,
+        "height": 20
+      },
+      {
+        "size": 24,
+        "width": 24,
+        "height": 24
+      },
+      {
+        "size": 32,
+        "width": 32,
+        "height": 32
+      },
+      {
+        "size": 40,
+        "width": 40,
+        "height": 40
+      },
+      {
+        "size": 48,
+        "width": 48,
+        "height": 48
+      },
+      {
+        "size": 64,
+        "width": 64,
+        "height": 64
+      },
+      {
+        "size": 128,
+        "width": 128,
+        "height": 128
+      },
+      {
+        "size": 256,
+        "width": 256,
+        "height": 256
+      }
+    ],
+    "pixelComparison": "Premultiplied RGBA against each source PNG",
+    "pixelResults": [
+      {
+        "size": 16,
+        "meanChannelError": 0,
+        "maxChannelError": 0,
+        "channelsOver8Percent": 0
+      },
+      {
+        "size": 20,
+        "meanChannelError": 0,
+        "maxChannelError": 0,
+        "channelsOver8Percent": 0
+      },
+      {
+        "size": 24,
+        "meanChannelError": 0,
+        "maxChannelError": 0,
+        "channelsOver8Percent": 0
+      },
+      {
+        "size": 32,
+        "meanChannelError": 0,
+        "maxChannelError": 0,
+        "channelsOver8Percent": 0
+      },
+      {
+        "size": 40,
+        "meanChannelError": 0,
+        "maxChannelError": 0,
+        "channelsOver8Percent": 0
+      },
+      {
+        "size": 48,
+        "meanChannelError": 0,
+        "maxChannelError": 0,
+        "channelsOver8Percent": 0
+      },
+      {
+        "size": 64,
+        "meanChannelError": 0,
+        "maxChannelError": 0,
+        "channelsOver8Percent": 0
+      },
+      {
+        "size": 128,
+        "meanChannelError": 0,
+        "maxChannelError": 0,
+        "channelsOver8Percent": 0
+      },
+      {
+        "size": 256,
+        "meanChannelError": 0,
+        "maxChannelError": 0,
+        "channelsOver8Percent": 0
+      }
+    ],
+    "allFramesExactPixels": true,
+    "supplementaryDecoder": "Pillow 13.0.0",
+    "flutterReleaseBuild": true,
+    "embeddedExeIconExtractedWith": "System.Drawing.Icon.ExtractAssociatedIcon",
+    "embeddedExeIconCheckedSize": [32, 32],
+    "embeddedExeIconMatchesSourcePixels": true,
+    "installerBuild": true,
+    "installerCompiler": "Inno Setup 6",
+    "embeddedFrameCheck": "All nine individual ICO frame payloads matched byte-for-byte in the Release executable and Setup executable.",
+    "nativeWindowReference": "win32_window.cpp loads IDI_APP_ICON from Runner.rc. Runtime appearance was not inspected.",
+    "releaseCompanyName": "com.example",
+    "releaseProductName": "hentai_library"
+  },
+  "macos": {
+    "independentDecoder": "Pillow 13.0.0",
+    "icnsFrames": [
+      {
+        "slot": [
+          512,
+          512,
+          2
+        ],
+        "pixels": 1024,
+        "exactPixels": true
+      },
+      {
+        "slot": [
+          512,
+          512,
+          1
+        ],
+        "pixels": 512,
+        "exactPixels": true
+      },
+      {
+        "slot": [
+          256,
+          256,
+          2
+        ],
+        "pixels": 512,
+        "exactPixels": true
+      },
+      {
+        "slot": [
+          256,
+          256,
+          1
+        ],
+        "pixels": 256,
+        "exactPixels": true
+      },
+      {
+        "slot": [
+          128,
+          128,
+          2
+        ],
+        "pixels": 256,
+        "exactPixels": true
+      },
+      {
+        "slot": [
+          128,
+          128,
+          1
+        ],
+        "pixels": 128,
+        "exactPixels": true
+      },
+      {
+        "slot": [
+          64,
+          64,
+          1
+        ],
+        "pixels": 64,
+        "exactPixels": true
+      },
+      {
+        "slot": [
+          32,
+          32,
+          2
+        ],
+        "pixels": 64,
+        "exactPixels": true
+      },
+      {
+        "slot": [
+          32,
+          32,
+          1
+        ],
+        "pixels": 32,
+        "exactPixels": true
+      },
+      {
+        "slot": [
+          16,
+          16,
+          2
+        ],
+        "pixels": 32,
+        "exactPixels": true
+      },
+      {
+        "slot": [
+          16,
+          16,
+          1
+        ],
+        "pixels": 16,
+        "exactPixels": true
+      }
+    ],
+    "allFramesExactPixels": true,
+    "nativeIcnsDecode": false,
+    "xcodeActool": false,
+    "iconComposerNativeFile": false
+  },
+  "linux": {
+    "bundleCmakeInstallSmoke": true,
+    "desktopRegistrationSmoke": true,
+    "gtkApplicationBuild": false,
+    "systemInstallPerformed": false,
+    "notes": "CMake install and user registration were exercised with a synthetic bundle in a path containing spaces and percent signs. A real GTK build and desktop-session appearance check were unavailable on the Windows host."
+  },
+  "integration": {
+    "date": "2026-12-14",
+    "host": "Windows NT 10.0.26300.0",
+    "flutter": "3.47.8",
+    "appVersion": "0.0.1+1",
+    "platformsWired": ["Android", "iOS", "macOS", "Windows", "Linux"],
+    "verified": "Source and output hashes, application copies, both Apple catalogs and native build references matched the v3 handoff.",
+    "projectIdentityChanged": false
+  },
+  "limitations": [
+    "No real operating-system installation or upgrade was performed, and user app data was not modified.",
+    "Android Gradle application packaging remains pending because required dependency downloads failed over TLS.",
+    "Apple native validation requires macOS and remains pending.",
+    "Windows taskbar, Explorer, native window, shortcuts, scaling and runtime data profile isolation remain unverified.",
+    "A real Linux GTK build and desktop-session visual acceptance remain pending.",
+    "Preview masks and themed colors are simulations.",
+    "16px top stroke retains the documented small detail margin."
+  ]
+}

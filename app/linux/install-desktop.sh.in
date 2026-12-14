@@ -1,0 +1,88 @@
+#!/bin/sh
+set -eu
+
+application_id='@APPLICATION_ID@'
+binary_name='@BINARY_NAME@'
+icon_name='eromi'
+bundle_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)
+binary_path="$bundle_dir/$binary_name"
+desktop_source="$bundle_dir/share/applications/$application_id.desktop"
+icon_source_root="$bundle_dir/share/icons/hicolor"
+
+if [ ! -x "$binary_path" ]; then
+  printf 'Eromi executable is missing or not executable: %s\n' "$binary_path" >&2
+  exit 1
+fi
+if [ ! -f "$desktop_source" ]; then
+  printf 'Eromi desktop entry is missing: %s\n' "$desktop_source" >&2
+  exit 1
+fi
+if [ ! -f "$icon_source_root/scalable/apps/eromi.svg" ] ||
+   [ ! -f "$icon_source_root/48x48/apps/eromi.png" ]; then
+  printf 'Eromi icons are missing from %s\n' "$icon_source_root" >&2
+  exit 1
+fi
+
+data_home=${XDG_DATA_HOME:-"${HOME:?HOME must be set}/.local/share"}
+case "$data_home" in
+  /*) ;;
+  *) printf 'XDG_DATA_HOME must be an absolute path: %s\n' "$data_home" >&2; exit 1 ;;
+esac
+
+applications_dir="$data_home/applications"
+icons_dir="$data_home/icons/hicolor"
+desktop_target="$applications_dir/$application_id.desktop"
+icons_marker="$icons_dir/.${application_id}-managed"
+mkdir -p "$applications_dir" "$icons_dir"
+
+# Never overwrite a same-ID launcher or icon set that this helper did not
+# create. Re-running the helper refreshes its own entry after an upgrade or
+# after the bundle has moved.
+if [ -e "$desktop_target" ] &&
+   ! grep -Fxq 'X-Eromi-Managed=true' "$desktop_target"; then
+  printf 'Refusing to overwrite an unmarked desktop entry: %s\n' "$desktop_target" >&2
+  exit 1
+fi
+
+for icon_directory in "$icon_source_root"/*/apps; do
+  [ -d "$icon_directory" ] || continue
+  size_directory=${icon_directory#"$icon_source_root"/}
+  target_directory="$icons_dir/$size_directory"
+  for icon_source in "$icon_directory"/eromi.*; do
+    [ -f "$icon_source" ] || continue
+    extension=${icon_source##*.}
+    icon_target="$target_directory/$icon_name.$extension"
+    if [ -e "$icon_target" ] && [ ! -f "$icons_marker" ]; then
+      printf 'Refusing to overwrite an unmarked icon: %s\n' "$icon_target" >&2
+      exit 1
+    fi
+  done
+done
+
+touch "$icons_marker"
+for icon_directory in "$icon_source_root"/*/apps; do
+  [ -d "$icon_directory" ] || continue
+  size_directory=${icon_directory#"$icon_source_root"/}
+  target_directory="$icons_dir/$size_directory"
+  mkdir -p "$target_directory"
+  for icon_source in "$icon_directory"/eromi.*; do
+    [ -f "$icon_source" ] || continue
+    extension=${icon_source##*.}
+    cp "$icon_source" "$target_directory/$icon_name.$extension"
+  done
+done
+
+# Exec is parsed twice, first as a desktop string and then as a command.
+# Quote command metacharacters before escaping backslashes for the string.
+desktop_exec=$(printf '%s' "$binary_path" | sed 's/[\\"$`]/\\&/g; s/\\/\\\\/g; s/%/%%/g')
+sed_exec=$(printf '%s' "$desktop_exec" | sed 's/[\\&|]/\\&/g')
+temporary_desktop=$(mktemp "$desktop_target.XXXXXX")
+sed "s|^Exec=.*|Exec=\"$sed_exec\"|" \
+  "$desktop_source" > "$temporary_desktop"
+mv "$temporary_desktop" "$desktop_target"
+
+if command -v update-desktop-database >/dev/null 2>&1; then
+  update-desktop-database "$applications_dir" >/dev/null 2>&1 || :
+fi
+
+printf 'Registered Eromi launcher at %s\n' "$desktop_target"

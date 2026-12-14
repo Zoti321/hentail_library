@@ -1,0 +1,15 @@
+{
+  "format": "Eromi design handoff notes; not a native .icon file",
+  "canvas": [
+    1024,
+    1024
+  ],
+  "backgroundColor": "#38243F",
+  "foregroundFilesBackToFront": [
+    "02-disc.svg",
+    "03-kana.svg"
+  ],
+  "alignment": "Keep original 1024x1024 coordinates; no content trimming or individual recentering.",
+  "desiredAppearance": "Approved flat v3; opaque foreground, no added shadows, blur, translucency or gloss.",
+  "nativeIconComposerValidation": false
+}
