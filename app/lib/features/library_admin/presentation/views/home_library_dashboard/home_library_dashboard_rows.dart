@@ -1,3 +1,4 @@
+import 'package:hentai_library/features/library_admin/domain/library_sync_presentation.dart';
 import 'package:hentai_library/features/home/public/home_library_stat.dart';
 import 'package:hentai_library/features/library_admin/presentation/views/home_library_dashboard/patterns/home_library_row_health.dart';
 import 'package:hentai_library/features/library_admin/domain/local_library.dart';
@@ -11,8 +12,7 @@ List<HomeLibraryDashboardRow> buildHomeLibraryDashboardRows({
   required List<LocalLibrary> libraries,
   required List<HomeLibraryStat> stats,
   required DateTime now,
-  bool scanRunning = false,
-  String? scanTargetLibraryId,
+  LibrarySyncActivity activity = const LibrarySyncActivity.idle(),
   String? metadataRefreshLibraryId,
   bool includeImageSet = true,
 }) {
@@ -51,13 +51,20 @@ List<HomeLibraryDashboardRow> buildHomeLibraryDashboardRows({
           lastSyncedAt: lastSyncedAt,
           hint: health.hint,
           staleDays: health.staleDays,
-          scanInProgress:
-              scanRunning &&
-              (scanTargetLibraryId == null ||
-                  scanTargetLibraryId == library.libraryId),
+          syncStatus: activity.homeStatusFor(library.libraryId),
           metadataRefreshInProgress:
               metadataRefreshLibraryId == library.libraryId,
         );
       })
       .toList(growable: false);
+}
+
+/// Home rows and alert buttons distinguish idle availability from a run lock.
+extension HomeLibrarySyncActivity on LibrarySyncActivity {
+  HomeLibrarySyncStatus homeStatusFor(String id) => switch (statusFor(id)) {
+    LibrarySyncRowStatus.syncing => HomeLibrarySyncStatus.syncing,
+    LibrarySyncRowStatus.queued => HomeLibrarySyncStatus.queued,
+    LibrarySyncRowStatus.idle =>
+      running ? HomeLibrarySyncStatus.blocked : HomeLibrarySyncStatus.idle,
+  };
 }

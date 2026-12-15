@@ -104,17 +104,34 @@ async fn sync_library_locked(
 
     let mut last_progress: Option<SyncLibraryProgressDto> = None;
     let mut skip_warnings: Vec<String> = Vec::new();
-    for library in targets {
+    for (index, library) in targets.iter().enumerate() {
         if return_if_cancelled(&handle, "library_loop") {
+            break;
+        }
+        // Announce the Active Library sync target before any slow probe or
+        // remote connection. Send the remaining scope only once per target.
+        let mut remaining = Some(
+            targets[index + 1..]
+                .iter()
+                .map(|lib| lib.library_id.clone())
+                .collect(),
+        );
+        let mut emit_for_library = |mut event: SyncLibraryProgressDto| {
+            event.current_library_id = Some(library.library_id.clone());
+            event.queued_library_ids = remaining.take();
+            emit(event);
+        };
+        emit_scanning(&mut emit_for_library);
+        if return_if_cancelled(&handle, "target_started") {
             break;
         }
         match sync_one_library(
             &db,
             &handle,
-            &library,
+            library,
             scan_mode,
             cred_map.get(&library.library_id).map(String::as_str),
-            &mut emit,
+            &mut emit_for_library,
         )
         .await?
         {
@@ -139,6 +156,7 @@ async fn sync_library_locked(
     };
     if let Some(mut done) = last_progress {
         done.phase = SyncLibraryPhaseDto::Done;
+        done.queued_library_ids = Some(Vec::new());
         if done.error_message.is_none() {
             done.error_message = warning;
         }
@@ -237,7 +255,6 @@ async fn sync_one_library(
         existing_by_id,
         thumbnail_stats,
     };
-    emit_scanning(emit);
     let mut scan_items = scan_roots_excluding(
         &roots,
         &exclude_roots,
@@ -275,7 +292,6 @@ async fn sync_remote_library(
     password: Option<&str>,
     emit: &mut impl FnMut(SyncLibraryProgressDto),
 ) -> Result<SyncOneOutcome, HentaiError> {
-    emit_scanning(emit);
     let Some(password) = password.filter(|p| !p.is_empty()) else {
         let warning = format!("已跳过远程库（缺少凭证）: {}", library.root_path);
         tracing::warn!(library_id = %library.library_id, "{warning}");
@@ -658,6 +674,8 @@ fn progress(
     error_message: Option<String>,
 ) -> SyncLibraryProgressDto {
     SyncLibraryProgressDto {
+        current_library_id: None,
+        queued_library_ids: (phase == SyncLibraryPhaseDto::Done).then(Vec::new),
         phase,
         route,
         current_path,

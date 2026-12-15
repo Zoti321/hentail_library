@@ -1410,6 +1410,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get libraryScanning => 'Scanning…';
 
   @override
+  String get librarySyncQueued => 'Queued for sync';
+
+  @override
+  String get librarySyncBlocked =>
+      'Another library is syncing. Try again later.';
+
+  @override
+  String get libraryCancelSyncRun => 'Cancel all syncs';
+
+  @override
   String get libraryCancelScan => 'Cancel scan';
 
   @override

@@ -45,8 +45,6 @@ pub(crate) async fn sync_image_set_library(
             Some(warning),
         )));
     }
-    emit(progress(SyncLibraryPhaseDto::Scanning, 0, None));
-
     let prior = load_prior(db, library_id).await?;
     let Some(obs) = observe_library(root, handle)? else {
         return Ok(None);
@@ -184,6 +182,8 @@ fn progress(
     error_message: Option<String>,
 ) -> SyncLibraryProgressDto {
     SyncLibraryProgressDto {
+        current_library_id: None,
+        queued_library_ids: None,
         phase,
         route: SyncLibraryRouteDto::WithRoots,
         current_path: None,

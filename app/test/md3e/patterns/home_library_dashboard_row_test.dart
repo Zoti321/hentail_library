@@ -11,7 +11,9 @@ void main() {
       seriesCount: 1,
     );
 
-    final HomeLibraryDashboardRow scanning = row.copyWith(scanInProgress: true);
+    final HomeLibraryDashboardRow scanning = row.copyWith(
+      syncStatus: HomeLibrarySyncStatus.syncing,
+    );
     expect(scanning.scanInProgress, isTrue);
     expect(scanning.busy, isTrue);
   });

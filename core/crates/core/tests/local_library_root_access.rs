@@ -5,8 +5,9 @@ mod common;
 use std::path::Path;
 
 use hentai_core::{
-    comic_id_from_path, create_local_library, create_sync_handle, find_comic_by_id,
-    init_db_at_path, sync_library, SyncLibraryPhaseDto, SyncLibraryProgressDto, SyncScanMode,
+    cancel_sync, comic_id_from_path, create_image_set_local_library, create_local_library,
+    create_sync_handle, find_comic_by_id, init_db_at_path, list_libraries, sync_library,
+    SyncLibraryPhaseDto, SyncLibraryProgressDto, SyncScanMode,
 };
 use tempfile::TempDir;
 
@@ -51,6 +52,9 @@ fn local_sync_missing_root_ends_with_warning_not_silent_empty_align() {
             .expect("sync");
 
             let done = last_done(&events);
+            assert_eq!(events[0].current_library_id.as_ref(), Some(&lib.library_id));
+            assert_eq!(done.current_library_id, None);
+            assert_eq!(done.queued_library_ids, Some(vec![]));
             let message = done
                 .error_message
                 .as_deref()
@@ -63,6 +67,85 @@ fn local_sync_missing_root_ends_with_warning_not_silent_empty_align() {
                 done.removed_count.is_none() && done.added_count.is_none(),
                 "must not report an empty replace plan when the root cannot be read"
             );
+        });
+    });
+}
+
+#[test]
+fn sync_all_reports_only_remaining_targets_and_cancels_the_whole_run() {
+    common::with_global_db(|| {
+        let temp = TempDir::new().expect("tempdir");
+        let runtime = tokio::runtime::Runtime::new().expect("runtime");
+        runtime.block_on(async {
+            init_db_at_path(&temp.path().join("sync.sqlite"))
+                .await
+                .unwrap();
+            let images = temp.path().join("images");
+            std::fs::create_dir(&images).unwrap();
+            create_image_set_local_library(&images.to_string_lossy(), Some("Images"))
+                .await
+                .unwrap();
+            for name in ["missing", "comics"] {
+                let root = temp.path().join(name);
+                if name == "comics" {
+                    write_image_comic(&root.join("vol1"));
+                }
+                create_local_library(&root.to_string_lossy(), Some(name))
+                    .await
+                    .unwrap();
+            }
+            let ids: Vec<_> = list_libraries()
+                .await
+                .unwrap()
+                .into_iter()
+                .map(|lib| lib.library_id)
+                .collect();
+            assert_eq!(ids.len(), 3);
+            let mut events = Vec::new();
+            sync_library(
+                create_sync_handle(),
+                SyncScanMode::Full,
+                true,
+                None,
+                vec![],
+                |p| events.push(p),
+            )
+            .await
+            .unwrap();
+            let done = events.pop().unwrap();
+            assert_eq!(done.phase, SyncLibraryPhaseDto::Done);
+            assert_eq!(done.current_library_id, None);
+            assert_eq!(done.queued_library_ids, Some(vec![]));
+            let mut active = None;
+            let mut transitions = 0;
+            for event in &events {
+                if let Some(queue) = &event.queued_library_ids {
+                    active = Some(&ids[transitions]);
+                    transitions += 1;
+                    assert_eq!(queue, &ids[transitions..]);
+                }
+                assert_eq!(event.current_library_id.as_ref(), active);
+            }
+            assert_eq!(transitions, 3);
+
+            let handle = create_sync_handle();
+            let mut started = Vec::new();
+            sync_library(
+                handle.clone(),
+                SyncScanMode::Full,
+                true,
+                None,
+                vec![],
+                |p| {
+                    if let Some(id) = p.current_library_id {
+                        started.push(id);
+                        cancel_sync(&handle);
+                    }
+                },
+            )
+            .await
+            .unwrap();
+            assert_eq!(started, &ids[..1]);
         });
     });
 }

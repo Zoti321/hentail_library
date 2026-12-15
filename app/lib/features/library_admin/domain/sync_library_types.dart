@@ -28,6 +28,12 @@ typedef LibrarySyncCounts = ({
 });
 
 typedef SyncLibraryProgress = ({
+  /// The Library currently being reconciled in the active sync run.
+  String? currentLibraryId,
+
+  /// Libraries remaining in the current all-Libraries run scope.
+  Set<String> queuedLibraryIds,
+
   SyncLibraryPhase phase,
   SyncLibraryRoute route,
   String? currentPath,

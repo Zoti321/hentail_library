@@ -12222,6 +12222,8 @@ impl SseDecode for crate::api::sync::SyncLibraryPhaseDto {
 impl SseDecode for crate::api::sync::SyncLibraryProgressDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_currentLibraryId = <Option<String>>::sse_decode(deserializer);
+        let mut var_queuedLibraryIds = <Option<Vec<String>>>::sse_decode(deserializer);
         let mut var_phase = <crate::api::sync::SyncLibraryPhaseDto>::sse_decode(deserializer);
         let mut var_route = <crate::api::sync::SyncLibraryRouteDto>::sse_decode(deserializer);
         let mut var_currentPath = <Option<String>>::sse_decode(deserializer);
@@ -12236,6 +12238,8 @@ impl SseDecode for crate::api::sync::SyncLibraryProgressDto {
         let mut var_thumbnailFailedCount = <Option<i32>>::sse_decode(deserializer);
         let mut var_errorMessage = <Option<String>>::sse_decode(deserializer);
         return crate::api::sync::SyncLibraryProgressDto {
+            current_library_id: var_currentLibraryId,
+            queued_library_ids: var_queuedLibraryIds,
             phase: var_phase,
             route: var_route,
             current_path: var_currentPath,
@@ -16800,6 +16804,8 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::sync::SyncLibraryPhaseDto>
 impl flutter_rust_bridge::IntoDart for crate::api::sync::SyncLibraryProgressDto {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
+            self.current_library_id.into_into_dart().into_dart(),
+            self.queued_library_ids.into_into_dart().into_dart(),
             self.phase.into_into_dart().into_dart(),
             self.route.into_into_dart().into_dart(),
             self.current_path.into_into_dart().into_dart(),
@@ -19904,6 +19910,8 @@ impl SseEncode for crate::api::sync::SyncLibraryPhaseDto {
 impl SseEncode for crate::api::sync::SyncLibraryProgressDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <Option<String>>::sse_encode(self.current_library_id, serializer);
+        <Option<Vec<String>>>::sse_encode(self.queued_library_ids, serializer);
         <crate::api::sync::SyncLibraryPhaseDto>::sse_encode(self.phase, serializer);
         <crate::api::sync::SyncLibraryRouteDto>::sse_encode(self.route, serializer);
         <Option<String>>::sse_encode(self.current_path, serializer);

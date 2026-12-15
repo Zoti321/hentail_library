@@ -468,9 +468,13 @@ class _LibraryBrowsePageHeader extends ConsumerWidget {
         return library == null ? null : localLibraryDisplayName(library);
       }),
     );
-    final bool scanning = ref.watch(
-      libraryScanActivityStateProvider.select(
-        (LibraryScanActivityState state) => state.running,
+    final sync = ref.watch(
+      librarySyncStateProvider.select(
+        (state) => (
+          running: state.running,
+          status: state.activity.statusFor(browseLibraryId),
+          all: state.targetLibraryId == null,
+        ),
       ),
     );
     final LibraryDisplayTarget target = facade.displayTarget;
@@ -486,7 +490,7 @@ class _LibraryBrowsePageHeader extends ConsumerWidget {
       overflowMenuEntries: buildLibraryOverflowEntries(
         context: context,
         ref: ref,
-        scanning: scanning,
+        sync: sync,
         showSelectionEntry: target == LibraryDisplayTarget.comics,
       ),
     );

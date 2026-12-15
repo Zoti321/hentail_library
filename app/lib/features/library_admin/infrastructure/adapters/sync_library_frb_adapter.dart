@@ -26,6 +26,7 @@ class SyncLibraryFrbAdapter implements SyncLibraryPort {
   }) async {
     final handle = rust.createSyncHandleFrb();
     _activeHandle = handle;
+    Set<String> queuedLibraryIds = const <String>{};
     try {
       final credentials = await loadRemoteCredentialsForSync(
         libraryRepository: _libraryRepository,
@@ -53,7 +54,12 @@ class SyncLibraryFrbAdapter implements SyncLibraryPort {
         if (event.phase == rust.SyncLibraryPhaseDto.failed) {
           throw LibrarySyncException(event.errorMessage ?? '漫画库同步失败');
         }
-        onProgress?.call(mapRustSyncProgress(event));
+        final progress = mapRustSyncProgress(
+          event,
+          previousQueue: queuedLibraryIds,
+        );
+        queuedLibraryIds = progress.queuedLibraryIds;
+        onProgress?.call(progress);
         if (event.phase == rust.SyncLibraryPhaseDto.done) {
           break;
         }
@@ -119,8 +125,16 @@ rust.SyncScanModeDto _mapScanMode(ScanMode mode) {
   };
 }
 
-SyncLibraryProgress mapRustSyncProgress(rust.SyncLibraryProgressDto dto) {
+SyncLibraryProgress mapRustSyncProgress(
+  rust.SyncLibraryProgressDto dto, {
+  Set<String> previousQueue = const <String>{},
+}) {
   return (
+    currentLibraryId: dto.currentLibraryId,
+    queuedLibraryIds: switch (dto.queuedLibraryIds) {
+      null => previousQueue,
+      final ids => Set<String>.unmodifiable(ids),
+    },
     phase: _mapPhase(dto.phase),
     route: _mapRoute(dto.route),
     currentPath: dto.currentPath,

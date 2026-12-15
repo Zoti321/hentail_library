@@ -58,8 +58,7 @@ class HomeLibraryManagementPanel extends HookConsumerWidget {
       libraries: ordered,
       stats: stats,
       now: now,
-      scanRunning: sync.running,
-      scanTargetLibraryId: sync.targetLibraryId,
+      activity: sync.activity,
       metadataRefreshLibraryId: refreshingLibraryId,
       includeImageSet: kImageSetLibraryUiEnabled,
     );

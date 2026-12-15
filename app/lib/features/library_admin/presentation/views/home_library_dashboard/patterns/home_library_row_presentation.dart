@@ -59,15 +59,15 @@ String? homeLibraryStatusLine(
 }) {
   if (row.scanInProgress) {
     final SyncLibraryProgress? progress =
-        sync != null &&
-            sync.running &&
-            libraryScanAppliesToLibrary(
-              targetLibraryId: sync.targetLibraryId,
-              libraryId: row.libraryId,
-            )
-        ? sync.progress
-        : null;
-    return homeLibraryScanStatusLabel(l10n, progress: progress);
+        sync?.activity.activeLibraryId == row.libraryId ? sync?.progress : null;
+    final String phase = homeLibraryScanStatusLabel(l10n, progress: progress);
+    final String? count = progress == null
+        ? null
+        : libraryScanProgressCountLine(l10n, progress);
+    return count == null ? phase : '$phase · $count';
+  }
+  if (row.syncStatus == HomeLibrarySyncStatus.queued) {
+    return l10n.librarySyncQueued;
   }
   if (row.metadataRefreshInProgress) {
     return l10n.homeLibraryMetadataRefreshInProgressHint;

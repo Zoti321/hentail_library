@@ -14,6 +14,8 @@ SyncLibraryProgress _doneWithRoots({
   return (
     phase: SyncLibraryPhase.done,
     route: SyncLibraryRoute.withRoots,
+    currentLibraryId: null,
+    queuedLibraryIds: const <String>{},
     currentPath: null,
     acceptedTotal: added + removed + (kept ?? 0) + migrated,
     counts: emptyLibrarySyncCounts(),

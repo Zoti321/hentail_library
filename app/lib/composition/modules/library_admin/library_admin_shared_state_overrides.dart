@@ -69,14 +69,6 @@ List<Override> libraryAdminSharedStateOverrides() => <Override>[
     (Ref ref) =>
         ref.watch(scanLibraryControllerProvider.select((s) => s.running)),
   ),
-  libraryScanActivityStateProvider.overrideWith((Ref ref) {
-    final ScanLibraryState scan = ref.watch(scanLibraryControllerProvider);
-    return (
-      running: scan.running,
-      scanMode: scan.scanMode,
-      targetLibraryId: scan.targetLibraryId,
-    );
-  }),
   librarySyncStateProvider.overrideWith((Ref ref) {
     final ScanLibraryState scan = ref.watch(scanLibraryControllerProvider);
     return (

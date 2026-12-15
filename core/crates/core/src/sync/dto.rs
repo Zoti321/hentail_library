@@ -37,6 +37,17 @@ pub struct LibrarySyncCountsDto {
 
 #[derive(Debug, Clone)]
 pub struct SyncLibraryProgressDto {
+    /// The Library currently being reconciled in this Library sync run.
+    ///
+    /// This is populated for in-flight per-Library events. The whole-run Done
+    /// event clears it so presentation consumers can return to idle cleanly.
+    pub current_library_id: Option<String>,
+    /// Library ids still waiting in the current all-Libraries run scope.
+    ///
+    /// The value is only sent when the active target changes. Flutter keeps
+    /// the last value between progress events so file-level progress does not
+    /// repeatedly serialize the complete run scope.
+    pub queued_library_ids: Option<Vec<String>>,
     pub phase: SyncLibraryPhaseDto,
     pub route: SyncLibraryRouteDto,
     pub current_path: Option<String>,

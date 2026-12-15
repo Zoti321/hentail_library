@@ -1,3 +1,5 @@
+import 'package:hentai_library/shared/ui/patterns/home/home_library_dashboard_models.dart';
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -58,6 +60,22 @@ class _HomeLibraryAlertCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final AppLocalizations l10n = context.l10n;
+    final status = ref.watch(
+      homeAlertSyncStatusProvider.select((lookup) => lookup(alert.libraryId)),
+    );
+    final scanButton = M3EButton(
+      onPressed: status == HomeLibrarySyncStatus.idle
+          ? () => unawaited(_syncLibrary(context, ref))
+          : null,
+      style: M3EButtonStyle.tonal,
+      size: M3EButtonSize.sm,
+      icon: const Icon(Symbols.document_scanner),
+      label: Text(switch (status) {
+        HomeLibrarySyncStatus.syncing => l10n.scanSyncing,
+        HomeLibrarySyncStatus.queued => l10n.librarySyncQueued,
+        _ => l10n.homeScanLibrary,
+      }),
+    );
     final M3EThemeData theme = M3ETheme.of(context);
     final M3EColorScheme scheme = theme.colorScheme;
     final M3ESpacing spacing = theme.spacing;
@@ -172,14 +190,15 @@ class _HomeLibraryAlertCard extends ConsumerWidget {
                       size: M3EButtonSize.sm,
                       label: Text(l10n.homeAlertDismissLater),
                     ),
-                    M3EButton(
-                      onPressed: () => unawaited(_syncLibrary(context, ref)),
-                      // Tonal: recommended action without filled-button interrupt.
-                      style: M3EButtonStyle.tonal,
-                      size: M3EButtonSize.sm,
-                      icon: const Icon(Symbols.document_scanner),
-                      label: Text(l10n.homeScanLibrary),
-                    ),
+                    if (status == HomeLibrarySyncStatus.blocked)
+                      Tooltip(
+                        message: l10n.librarySyncBlocked,
+                        triggerMode: TooltipTriggerMode.tap,
+                        waitDuration: kIconTooltipWait,
+                        child: scanButton,
+                      )
+                    else
+                      scanButton,
                   ],
                 ),
               ),

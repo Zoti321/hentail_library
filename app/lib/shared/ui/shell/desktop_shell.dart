@@ -91,6 +91,7 @@ class DesktopShellState extends State<DesktopShell> {
   int _selectedIndex = ShellNavigation.homeDestinationIndex;
   late String _selectedLibraryId = widget.initialLibraryId;
   bool _librarySecondaryOpen = false;
+  ValueNotifier<List<HomeLibraryDashboardRow>>? _pickerRows;
   int? _previousCompactDestinationIndex;
   Timer? _secondaryOpenTimer;
   Timer? _secondaryCloseTimer;
@@ -153,6 +154,18 @@ class DesktopShellState extends State<DesktopShell> {
   static const Duration _librarySecondaryCloseDelay = Duration(
     milliseconds: 240,
   );
+
+  @override
+  void didUpdateWidget(DesktopShell oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // The compact picker lives in a separate overlay route. Publish changes
+    // after the shell rebuild so an open sheet follows target transitions.
+    if (oldWidget.libraries != widget.libraries && _pickerRows != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _pickerRows?.value = widget.libraries;
+      });
+    }
+  }
 
   @override
   void dispose() {
@@ -291,7 +304,7 @@ class DesktopShellState extends State<DesktopShell> {
   ) {
     final int libraryIndex = _libraryAnchorIndex(specs);
     if (index == libraryIndex) {
-      _openLibraryPickerSheet(context);
+      unawaited(_openLibraryPickerSheet(context));
       return;
     }
     if (_isControlled) {
@@ -306,15 +319,21 @@ class DesktopShellState extends State<DesktopShell> {
     });
   }
 
-  void _openLibraryPickerSheet(BuildContext context) {
-    unawaited(
-      ShellLibraryPickerSheet.show(
+  Future<void> _openLibraryPickerSheet(BuildContext context) async {
+    if (_pickerRows != null) return;
+    final rows = ValueNotifier(widget.libraries);
+    _pickerRows = rows;
+    try {
+      await ShellLibraryPickerSheet.show(
         context,
-        libraries: widget.libraries,
+        libraries: rows,
         selectedLibraryId: _effectiveSelectedLibraryId,
         onLibrarySelected: _onLibrarySelected,
-      ),
-    );
+      );
+    } finally {
+      _pickerRows = null;
+      rows.dispose();
+    }
   }
 
   void _toggleRailExtended() {

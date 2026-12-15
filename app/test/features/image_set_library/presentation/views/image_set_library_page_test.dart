@@ -427,6 +427,30 @@ void main() {
     },
   );
 
+  testWidgets(
+    'a run with no known active target never paints this gallery busy',
+    (tester) async {
+      await _pumpPage(
+        tester,
+        _overrides(
+          _Probe(),
+          sync: (
+            running: true,
+            cancelled: false,
+            targetLibraryId: null,
+            error: null,
+            progress: null,
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(
+        find.byKey(const ValueKey<String>('imageSetSyncProgress')),
+        findsNothing,
+      );
+    },
+  );
+
   testWidgets('shows sync progress when library sync is running', (
     WidgetTester tester,
   ) async {

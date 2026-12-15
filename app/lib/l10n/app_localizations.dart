@@ -2425,6 +2425,24 @@ abstract class AppLocalizations {
   /// **'正在扫描…'**
   String get libraryScanning;
 
+  /// No description provided for @librarySyncQueued.
+  ///
+  /// In zh, this message translates to:
+  /// **'排队等待同步'**
+  String get librarySyncQueued;
+
+  /// No description provided for @librarySyncBlocked.
+  ///
+  /// In zh, this message translates to:
+  /// **'其他库正在同步，请稍后再试'**
+  String get librarySyncBlocked;
+
+  /// No description provided for @libraryCancelSyncRun.
+  ///
+  /// In zh, this message translates to:
+  /// **'取消全部同步'**
+  String get libraryCancelSyncRun;
+
   /// No description provided for @libraryCancelScan.
   ///
   /// In zh, this message translates to:

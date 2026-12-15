@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hentai_library/features/library_admin/presentation/views/library_sync_menu.dart';
 import 'package:hentai_library/l10n/app_localizations.dart';
 import 'package:hentai_library/design-system/design_system.dart';
 import 'package:hentai_library/shared/ui/patterns/home/home_library_dashboard_models.dart';
@@ -21,7 +22,28 @@ class HomeLibraryRowMoreMenu extends StatelessWidget {
   Widget build(BuildContext context) {
     final M3EColorScheme scheme = M3ETheme.of(context).colorScheme;
     final bool menuEnabled = onAction != null;
-    final bool scanEnabled = menuEnabled && !row.busy;
+    M3EMenuNode scanEntry(
+      String label,
+      Widget leading,
+      HomeLibraryManagementAction action,
+    ) {
+      if (row.syncLocked) {
+        return disabledLibrarySyncEntry(
+          label: label,
+          leading: leading,
+          reason: row.scanInProgress
+              ? l10n.scanSyncing
+              : l10n.librarySyncBlocked,
+        );
+      }
+      final bool enabled = menuEnabled && !row.metadataRefreshInProgress;
+      return M3EMenuEntry(
+        label: label,
+        leading: leading,
+        enabled: enabled,
+        onPressed: enabled ? () => onAction?.call(action) : null,
+      );
+    }
 
     void emit(HomeLibraryManagementAction action) {
       onAction?.call(action);
@@ -31,24 +53,18 @@ class HomeLibraryRowMoreMenu extends StatelessWidget {
     final bool imageSetCatalog =
         row.catalogKind == HomeLibraryCatalogKind.imageSet;
     // Image set sync ignores ScanMode in core; expose a single scan entry only.
-    final List<M3EMenuEntry> entries = <M3EMenuEntry>[
+    final List<M3EMenuNode> entries = <M3EMenuNode>[
       if (comicCatalog || imageSetCatalog)
-        M3EMenuEntry(
-          label: l10n.sidebarScanLibrary,
-          leading: const Icon(LucideIcons.scanSearch),
-          enabled: scanEnabled,
-          onPressed: scanEnabled
-              ? () => emit(HomeLibraryManagementAction.scan)
-              : null,
+        scanEntry(
+          l10n.sidebarScanLibrary,
+          const Icon(LucideIcons.scanSearch),
+          HomeLibraryManagementAction.scan,
         ),
       if (comicCatalog)
-        M3EMenuEntry(
-          label: l10n.sidebarDeepScanLibrary,
-          leading: const Icon(LucideIcons.radar),
-          enabled: scanEnabled,
-          onPressed: scanEnabled
-              ? () => emit(HomeLibraryManagementAction.deepScan)
-              : null,
+        scanEntry(
+          l10n.sidebarDeepScanLibrary,
+          const Icon(LucideIcons.radar),
+          HomeLibraryManagementAction.deepScan,
         ),
       if (comicCatalog)
         M3EMenuEntry(

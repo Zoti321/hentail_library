@@ -70,7 +70,7 @@ class ScanLibraryController extends _$ScanLibraryController {
       silent: silent,
       fromStartup: fromStartup,
       scanMode: mode,
-      // syncAll leaves target null so observers treat it as library-wide.
+      // The Library sync run scope stays fixed as progress changes targets.
       targetLibraryId: syncAll ? null : targetLibraryId,
       error: null,
       progress: null,

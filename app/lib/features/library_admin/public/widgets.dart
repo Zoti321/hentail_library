@@ -10,3 +10,5 @@ export 'package:hentai_library/features/library_admin/presentation/views/library
     show LibraryCreateLayoutWizardDialog, showLibraryCreateLayoutWizard;
 export 'package:hentai_library/features/library_admin/presentation/views/sync_plan/sync_plan_review_dialog.dart'
     show SyncPlanReviewDialog, showSyncPlanReviewDialog;
+export 'package:hentai_library/features/library_admin/presentation/views/library_sync_menu.dart'
+    show disabledLibrarySyncEntry;

@@ -11714,22 +11714,24 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   SyncLibraryProgressDto dco_decode_sync_library_progress_dto(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 13)
-      throw Exception('unexpected arr length: expect 13 but see ${arr.length}');
+    if (arr.length != 15)
+      throw Exception('unexpected arr length: expect 15 but see ${arr.length}');
     return SyncLibraryProgressDto(
-      phase: dco_decode_sync_library_phase_dto(arr[0]),
-      route: dco_decode_sync_library_route_dto(arr[1]),
-      currentPath: dco_decode_opt_String(arr[2]),
-      acceptedTotal: dco_decode_i_32(arr[3]),
-      counts: dco_decode_library_sync_counts_dto(arr[4]),
-      removedCount: dco_decode_opt_box_autoadd_i_32(arr[5]),
-      addedCount: dco_decode_opt_box_autoadd_i_32(arr[6]),
-      keptCount: dco_decode_opt_box_autoadd_i_32(arr[7]),
-      migratedCount: dco_decode_opt_box_autoadd_i_32(arr[8]),
-      thumbnailTotal: dco_decode_opt_box_autoadd_i_32(arr[9]),
-      thumbnailDone: dco_decode_opt_box_autoadd_i_32(arr[10]),
-      thumbnailFailedCount: dco_decode_opt_box_autoadd_i_32(arr[11]),
-      errorMessage: dco_decode_opt_String(arr[12]),
+      currentLibraryId: dco_decode_opt_String(arr[0]),
+      queuedLibraryIds: dco_decode_opt_list_String(arr[1]),
+      phase: dco_decode_sync_library_phase_dto(arr[2]),
+      route: dco_decode_sync_library_route_dto(arr[3]),
+      currentPath: dco_decode_opt_String(arr[4]),
+      acceptedTotal: dco_decode_i_32(arr[5]),
+      counts: dco_decode_library_sync_counts_dto(arr[6]),
+      removedCount: dco_decode_opt_box_autoadd_i_32(arr[7]),
+      addedCount: dco_decode_opt_box_autoadd_i_32(arr[8]),
+      keptCount: dco_decode_opt_box_autoadd_i_32(arr[9]),
+      migratedCount: dco_decode_opt_box_autoadd_i_32(arr[10]),
+      thumbnailTotal: dco_decode_opt_box_autoadd_i_32(arr[11]),
+      thumbnailDone: dco_decode_opt_box_autoadd_i_32(arr[12]),
+      thumbnailFailedCount: dco_decode_opt_box_autoadd_i_32(arr[13]),
+      errorMessage: dco_decode_opt_String(arr[14]),
     );
   }
 
@@ -15642,6 +15644,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     SseDeserializer deserializer,
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_currentLibraryId = sse_decode_opt_String(deserializer);
+    var var_queuedLibraryIds = sse_decode_opt_list_String(deserializer);
     var var_phase = sse_decode_sync_library_phase_dto(deserializer);
     var var_route = sse_decode_sync_library_route_dto(deserializer);
     var var_currentPath = sse_decode_opt_String(deserializer);
@@ -15658,6 +15662,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     );
     var var_errorMessage = sse_decode_opt_String(deserializer);
     return SyncLibraryProgressDto(
+      currentLibraryId: var_currentLibraryId,
+      queuedLibraryIds: var_queuedLibraryIds,
       phase: var_phase,
       route: var_route,
       currentPath: var_currentPath,
@@ -19205,6 +19211,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     SseSerializer serializer,
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_opt_String(self.currentLibraryId, serializer);
+    sse_encode_opt_list_String(self.queuedLibraryIds, serializer);
     sse_encode_sync_library_phase_dto(self.phase, serializer);
     sse_encode_sync_library_route_dto(self.route, serializer);
     sse_encode_opt_String(self.currentPath, serializer);

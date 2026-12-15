@@ -48,6 +48,8 @@ const LocalLibrary _comicLibrary = (
 SyncLibraryProgress _doneProgress({required int added}) => (
   phase: SyncLibraryPhase.done,
   route: SyncLibraryRoute.withRoots,
+  currentLibraryId: null,
+  queuedLibraryIds: const <String>{},
   currentPath: null,
   acceptedTotal: added,
   counts: emptyLibrarySyncCounts(),

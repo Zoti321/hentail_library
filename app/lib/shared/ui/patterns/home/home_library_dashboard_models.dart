@@ -15,6 +15,9 @@ enum HomeLibraryManagementAction {
 
 enum HomeLibraryRowHint { none, syncWarning, unreachable }
 
+/// A blocked row looks idle while another Library holds the sync command.
+enum HomeLibrarySyncStatus { idle, blocked, syncing, queued }
+
 class HomeLibraryDashboardRow {
   const HomeLibraryDashboardRow({
     required this.libraryId,
@@ -26,7 +29,7 @@ class HomeLibraryDashboardRow {
     this.lastSyncedAt,
     this.hint = HomeLibraryRowHint.none,
     this.staleDays,
-    this.scanInProgress = false,
+    this.syncStatus = HomeLibrarySyncStatus.idle,
     this.metadataRefreshInProgress = false,
   });
 
@@ -41,7 +44,10 @@ class HomeLibraryDashboardRow {
 
   /// `hint == syncWarning` 时的「已超过 N 天」；无上次成功同步时可为 null。
   final int? staleDays;
-  final bool scanInProgress;
+  final HomeLibrarySyncStatus syncStatus;
+
+  bool get scanInProgress => syncStatus == HomeLibrarySyncStatus.syncing;
+  bool get syncLocked => syncStatus != HomeLibrarySyncStatus.idle;
   final bool metadataRefreshInProgress;
 
   bool get busy => scanInProgress || metadataRefreshInProgress;
@@ -56,7 +62,7 @@ class HomeLibraryDashboardRow {
     DateTime? lastSyncedAt,
     HomeLibraryRowHint? hint,
     int? staleDays,
-    bool? scanInProgress,
+    HomeLibrarySyncStatus? syncStatus,
     bool? metadataRefreshInProgress,
   }) {
     return HomeLibraryDashboardRow(
@@ -69,7 +75,7 @@ class HomeLibraryDashboardRow {
       lastSyncedAt: lastSyncedAt ?? this.lastSyncedAt,
       hint: hint ?? this.hint,
       staleDays: staleDays ?? this.staleDays,
-      scanInProgress: scanInProgress ?? this.scanInProgress,
+      syncStatus: syncStatus ?? this.syncStatus,
       metadataRefreshInProgress:
           metadataRefreshInProgress ?? this.metadataRefreshInProgress,
     );

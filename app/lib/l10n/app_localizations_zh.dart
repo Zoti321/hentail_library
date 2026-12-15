@@ -1320,6 +1320,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get libraryScanning => '正在扫描…';
 
   @override
+  String get librarySyncQueued => '排队等待同步';
+
+  @override
+  String get librarySyncBlocked => '其他库正在同步，请稍后再试';
+
+  @override
+  String get libraryCancelSyncRun => '取消全部同步';
+
+  @override
   String get libraryCancelScan => '取消扫描';
 
   @override

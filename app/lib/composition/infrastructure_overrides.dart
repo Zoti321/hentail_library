@@ -99,6 +99,7 @@ List<Override> infrastructureOverrides() => <Override>[
     (Ref ref) => createReadingHistoryRepository(),
   ),
   homePageRepoProvider.overrideWith((Ref ref) => createHomePageRepository()),
+  homeAlertSyncStatusProvider.overrideWith(createHomeAlertSyncStatus),
   homeScanLibraryCommandProvider.overrideWith(createHomeScanLibraryCommand),
   nativeReaderPortProvider.overrideWith(createNativeReaderPort),
   comicTrashNativeReaderPortProvider.overrideWith(

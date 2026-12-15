@@ -138,6 +138,8 @@ Future<void> _pumpLibraryPage(
   required List<ComicBrowseViewObject> comics,
   List<SeriesBrowseViewObject> series = const <SeriesBrowseViewObject>[],
   CatalogSelectionState? selection,
+  String? syncTarget,
+  VoidCallback? onCancel,
 }) async {
   configureTestView(tester, const Size(900, 800));
 
@@ -178,10 +180,15 @@ Future<void> _pumpLibraryPage(
         ),
       ),
       librariesStateProvider.overrideWithValue(_currentLibrary),
-      libraryScanActivityStateProvider.overrideWithValue((
-        running: false,
-        scanMode: ScanMode.incremental,
-        targetLibraryId: null,
+      browseLibraryIdProvider.overrideWithValue('lib-a'),
+      if (onCancel != null)
+        cancelLibraryScanCommandProvider.overrideWithValue(onCancel),
+      librarySyncStateProvider.overrideWithValue((
+        running: syncTarget != null,
+        cancelled: false,
+        error: null,
+        progress: null,
+        targetLibraryId: syncTarget,
       )),
       if (selection != null)
         catalogSelectionProvider.overrideWith(
@@ -212,7 +219,11 @@ void main() {
             for (final entry in buildLibraryOverflowEntries(
               context: context,
               ref: ref,
-              scanning: false,
+              sync: (
+                running: false,
+                status: LibrarySyncRowStatus.idle,
+                all: false,
+              ),
               showSelectionEntry: true,
             ).whereType<M3EMenuEntry>())
               Text(entry.label),
@@ -223,6 +234,44 @@ void main() {
     expect(find.text(l10n.comicCollectionOverflowEntry), findsNothing);
     expect(find.text(l10n.libraryScan), findsOneWidget);
     expect(find.text(l10n.catalogSelectionEnter), findsOneWidget);
+  });
+
+  testWidgets(
+    'another library keeps refresh and selection, blocked scan explains on tap',
+    (tester) async {
+      await _pumpLibraryPage(
+        tester,
+        target: LibraryDisplayTarget.comics,
+        comics: const [],
+        syncTarget: 'lib-b',
+      );
+      await tester.tap(find.byIcon(Icons.more_vert).first);
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.libraryCancelScan), findsNothing);
+      expect(find.text(l10n.libraryRefresh), findsOneWidget);
+      expect(find.text(l10n.catalogSelectionEnter), findsOneWidget);
+      await tester.tap(find.text(l10n.libraryScan));
+      await tester.pump(const Duration(milliseconds: 250));
+      expect(find.text('其他库正在同步，请稍后再试'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 3));
+    },
+  );
+
+  testWidgets('the active library can cancel the sync run', (tester) async {
+    var cancelled = false;
+    await _pumpLibraryPage(
+      tester,
+      target: LibraryDisplayTarget.comics,
+      comics: const [],
+      syncTarget: 'lib-a',
+      onCancel: () => cancelled = true,
+    );
+    await tester.tap(find.byIcon(Icons.more_vert).first);
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.libraryScan), findsNothing);
+    await tester.tap(find.text(l10n.libraryCancelScan));
+    await tester.pumpAndSettle();
+    expect(cancelled, isTrue);
   });
 
   testWidgets('comics tab renders MD3E comic cards from the real catalog', (

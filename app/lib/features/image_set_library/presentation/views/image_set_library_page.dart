@@ -118,13 +118,9 @@ class _ImageSetLibraryPageState extends ConsumerState<ImageSetLibraryPage> {
     final M3EThemeData theme = M3ETheme.of(context);
     final double horizontalInset = PageLayoutSpec.of(context).horizontalInset;
     final LibrarySyncState syncState = ref.watch(librarySyncStateProvider);
-    final bool busy = () {
-      if (!syncState.running) {
-        return false;
-      }
-      final String? targetId = syncState.targetLibraryId;
-      return targetId == null || targetId == widget.libraryId;
-    }();
+    final LibrarySyncRowStatus status = syncState.activity.statusFor(
+      widget.libraryId,
+    );
     final AsyncValue<ImageSetBrowsePreferences> prefsAsync = ref.watch(
       imageSetBrowsePreferencesProvider,
     );
@@ -156,6 +152,15 @@ class _ImageSetLibraryPageState extends ConsumerState<ImageSetLibraryPage> {
                   libraryId: widget.libraryId,
                 ),
                 overflowMenuEntries: <M3EMenuNode>[
+                  if (status == LibrarySyncRowStatus.syncing)
+                    M3EMenuEntry(
+                      label: syncState.targetLibraryId == null
+                          ? l10n.libraryCancelSyncRun
+                          : l10n.libraryCancelScan,
+                      leading: const Icon(Icons.close),
+                      onPressed: () =>
+                          ref.read(cancelLibraryScanCommandProvider)(),
+                    ),
                   M3EMenuEntry(
                     label: context.l10n.ingestTitle,
                     leading: const Icon(Icons.archive_outlined),
@@ -164,7 +169,15 @@ class _ImageSetLibraryPageState extends ConsumerState<ImageSetLibraryPage> {
                 ],
               ),
             ),
-            if (busy) ...<Widget>[
+            if (status == LibrarySyncRowStatus.queued)
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: horizontalInset),
+                child: Text(
+                  l10n.librarySyncQueued,
+                  style: theme.typeScale.bodySmall,
+                ),
+              ),
+            if (status == LibrarySyncRowStatus.syncing) ...<Widget>[
               Padding(
                 padding: EdgeInsets.symmetric(horizontal: horizontalInset),
                 child: Column(

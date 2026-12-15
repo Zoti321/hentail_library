@@ -1,3 +1,4 @@
+import 'package:hentai_library/shared/ui/patterns/home/home_library_dashboard_models.dart';
 import 'package:hentai_library/design-system/design_system.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -39,6 +40,37 @@ Future<void> _hoverLibraryRailDestination(WidgetTester tester) async {
 }
 
 void main() {
+  testWidgets('open compact picker follows Library sync transitions', (
+    tester,
+  ) async {
+    configureTestView(tester, const Size(390, 768));
+    final status = ValueNotifier(HomeLibrarySyncStatus.queued);
+    addTearDown(status.dispose);
+    await pumpApp(
+      tester,
+      home: ValueListenableBuilder(
+        valueListenable: status,
+        builder: (context, value, child) => DesktopShell(
+          width: 390,
+          height: 768,
+          libraries: [
+            LabLibraryCatalog.libraries().first.copyWith(syncStatus: value),
+          ],
+        ),
+      ),
+    );
+    await tester.tap(find.text('漫画库'));
+    await tester.pumpAndSettle();
+    expect(find.text('排队等待同步'), findsOneWidget);
+    status.value = HomeLibrarySyncStatus.syncing;
+    await tester.pumpAndSettle();
+    expect(find.text('排队等待同步'), findsNothing);
+    expect(find.text('同步中…'), findsOneWidget);
+    status.value = HomeLibrarySyncStatus.idle;
+    await tester.pumpAndSettle();
+    expect(find.text('同步中…'), findsNothing);
+  });
+
   testWidgets('Snackbar follows content when rail and window change', (
     WidgetTester tester,
   ) async {

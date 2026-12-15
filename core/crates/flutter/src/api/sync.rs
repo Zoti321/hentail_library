@@ -60,6 +60,8 @@ pub struct LibrarySyncCountsDto {
 
 #[derive(Debug, Clone)]
 pub struct SyncLibraryProgressDto {
+    pub current_library_id: Option<String>,
+    pub queued_library_ids: Option<Vec<String>>,
     pub phase: SyncLibraryPhaseDto,
     pub route: SyncLibraryRouteDto,
     pub current_path: Option<String>,
@@ -285,6 +287,8 @@ fn map_scan_mode(mode: SyncScanModeDto) -> CoreScanMode {
 
 fn map_progress(p: CoreProgress) -> SyncLibraryProgressDto {
     SyncLibraryProgressDto {
+        current_library_id: p.current_library_id,
+        queued_library_ids: p.queued_library_ids,
         phase: map_phase(p.phase),
         route: map_route(p.route),
         current_path: p.current_path,
@@ -313,6 +317,8 @@ fn map_progress(p: CoreProgress) -> SyncLibraryProgressDto {
 
 fn failed_progress(message: String) -> SyncLibraryProgressDto {
     SyncLibraryProgressDto {
+        current_library_id: None,
+        queued_library_ids: Some(Vec::new()),
         phase: SyncLibraryPhaseDto::Failed,
         route: SyncLibraryRouteDto::WithRoots,
         current_path: None,

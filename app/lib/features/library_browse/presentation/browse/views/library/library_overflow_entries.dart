@@ -13,14 +13,14 @@ import 'package:hentai_library/features/library_admin/public.dart';
 List<M3EMenuNode> buildLibraryOverflowEntries({
   required BuildContext context,
   required WidgetRef ref,
-  required bool scanning,
+  required ({bool running, LibrarySyncRowStatus status, bool all}) sync,
   required bool showSelectionEntry,
 }) {
   final AppLocalizations l10n = context.l10n;
-  if (scanning) {
+  if (sync.status == LibrarySyncRowStatus.syncing) {
     return <M3EMenuNode>[
       M3EMenuEntry(
-        label: l10n.libraryCancelScan,
+        label: sync.all ? l10n.libraryCancelSyncRun : l10n.libraryCancelScan,
         leading: const Icon(Icons.close),
         onPressed: () => ref.read(cancelLibraryScanCommandProvider)(),
       ),
@@ -38,6 +38,27 @@ List<M3EMenuNode> buildLibraryOverflowEntries({
         .findById(browseLibraryId);
     return library != null && isComicLibrary(library);
   }();
+  M3EMenuNode scanEntry(ScanMode mode, String label, IconData icon) {
+    if (sync.running) {
+      return disabledLibrarySyncEntry(
+        label: label,
+        leading: Icon(icon),
+        reason: sync.status == LibrarySyncRowStatus.queued
+            ? l10n.librarySyncQueued
+            : l10n.librarySyncBlocked,
+      );
+    }
+    return M3EMenuEntry(
+      label: label,
+      leading: Icon(icon),
+      onPressed: () => ref.read(startLibraryScanCommandProvider)(
+        mode: mode,
+        silent: true,
+        targetLibraryId: browseLibraryId,
+      ),
+    );
+  }
+
   return <M3EMenuNode>[
     M3EMenuEntry(
       label: l10n.libraryRefresh,
@@ -63,22 +84,7 @@ List<M3EMenuNode> buildLibraryOverflowEntries({
           );
         },
       ),
-    M3EMenuEntry(
-      label: l10n.libraryScan,
-      leading: const Icon(Icons.manage_search),
-      onPressed: () => ref.read(startLibraryScanCommandProvider)(
-        silent: true,
-        targetLibraryId: browseLibraryId,
-      ),
-    ),
-    M3EMenuEntry(
-      label: l10n.libraryDeepScan,
-      leading: const Icon(Icons.travel_explore),
-      onPressed: () => ref.read(startLibraryScanCommandProvider)(
-        mode: ScanMode.full,
-        silent: true,
-        targetLibraryId: browseLibraryId,
-      ),
-    ),
+    scanEntry(ScanMode.incremental, l10n.libraryScan, Icons.manage_search),
+    scanEntry(ScanMode.full, l10n.libraryDeepScan, Icons.travel_explore),
   ];
 }

@@ -28,6 +28,8 @@ void main() {
           progress: (
             phase: SyncLibraryPhase.done,
             route: SyncLibraryRoute.withRoots,
+            currentLibraryId: null,
+            queuedLibraryIds: const <String>{},
             currentPath: null,
             acceptedTotal: 0,
             counts: emptyLibrarySyncCounts(),
