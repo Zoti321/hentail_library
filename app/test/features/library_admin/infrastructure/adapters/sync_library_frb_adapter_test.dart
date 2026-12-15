@@ -81,6 +81,7 @@ class _SyncApi implements RustLibApi {
     required rust.SyncScanModeDto scanMode,
     required bool syncAll,
     String? targetLibraryId,
+    String? planId,
     required List<rust.RemoteLibraryCredentialDto> credentials,
   }) {
     started.add(handle);

@@ -53,6 +53,7 @@ class ScanLibraryController extends _$ScanLibraryController {
     ScanMode mode = ScanMode.incremental,
     bool syncAll = false,
     String? targetLibraryId,
+    String? planId,
     bool silent = false,
     bool fromStartup = false,
     bool promptStorageAccess = true,
@@ -85,6 +86,7 @@ class ScanLibraryController extends _$ScanLibraryController {
           mode: mode,
           syncAll: syncAll,
           targetLibraryId: targetLibraryId,
+          planId: planId,
           isCancelled: () => !_isCurrentRun(run),
           onProgress: (SyncLibraryProgress progress) {
             if (_isCurrentRun(run)) {

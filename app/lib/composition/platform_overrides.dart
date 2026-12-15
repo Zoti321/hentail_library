@@ -29,6 +29,8 @@ import 'package:hentai_library/features/app_settings/presentation/providers/inst
 import 'package:hentai_library/features/comic_metadata/infrastructure/services/tag_dictionary/dio_tag_dictionary_download_gateway.dart';
 import 'package:hentai_library/features/comic_metadata/presentation/providers/download_providers.dart';
 import 'package:hentai_library/features/library_admin/infrastructure/adapters/sync_library_frb_adapter.dart';
+import 'package:hentai_library/features/library_admin/application/library_sync_exception.dart';
+import 'package:hentai_library/features/library_admin/presentation/view_models/scan_library_controller.dart';
 import 'package:hentai_library/features/library_admin/infrastructure/adapters/library_sync_plan_frb_adapter.dart';
 import 'package:hentai_library/features/library_admin/infrastructure/adapters/metadata_refresh_frb_adapter.dart';
 import 'package:hentai_library/features/library_admin/infrastructure/adapters/comic_metadata_bulk_patch_frb_adapter.dart';
@@ -102,12 +104,36 @@ List<Override> platformOverrides() => <Override>[
     (ref) => DioTagDictionaryDownloadGateway(),
   ),
   syncLibraryPortProvider.overrideWith(
-    (ref) =>
-        SyncLibraryFrbAdapter(libraryRepository: ref.read(libraryRepoProvider)),
+    (ref) => SyncLibraryFrbAdapter(
+      libraryRepository: ref.read(libraryRepoProvider),
+      onSyncStarting: (id) =>
+          ref.read(librarySyncPlanPortProvider).invalidate(id),
+    ),
   ),
-  librarySyncPlanPortProvider.overrideWithValue(
-    const LibrarySyncPlanFrbAdapter(),
-  ),
+  librarySyncPlanPortProvider.overrideWith((ref) {
+    final plans = LibrarySyncPlanFrbAdapter(
+      repository: ref.read(libraryRepoProvider),
+      applyReviewed: (key) async {
+        if (ref.read(scanLibraryControllerProvider).running) {
+          throw LibrarySyncException('sync_plan_busy');
+        }
+        await ref
+            .read(scanLibraryControllerProvider.notifier)
+            .start(
+              mode: key.mode,
+              targetLibraryId: key.libraryId,
+              planId: key.id,
+              silent: true,
+              promptStorageAccess: false,
+            );
+        if (!ref.mounted) return;
+        final error = ref.read(scanLibraryControllerProvider).error;
+        if (error != null) throw LibrarySyncException(error);
+      },
+    );
+    ref.onDispose(plans.dispose);
+    return plans;
+  }),
   syncPlanCoverPreviewProvider.overrideWithValue(previewSyncPlanCover),
   localFilesystemAccessProvider.overrideWithValue(ensureLocalFilesystemAccess),
   localLibraryRootReadableProvider.overrideWithValue(

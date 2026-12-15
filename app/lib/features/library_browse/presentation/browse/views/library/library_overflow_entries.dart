@@ -51,11 +51,13 @@ List<M3EMenuNode> buildLibraryOverflowEntries({
     return M3EMenuEntry(
       label: label,
       leading: Icon(icon),
-      onPressed: () => ref.read(startLibraryScanCommandProvider)(
-        mode: mode,
-        silent: true,
-        targetLibraryId: browseLibraryId,
-      ),
+      onPressed: () async {
+        if (browseLibraryId != null) {
+          await ref
+              .read(libraryManagementCommandsProvider)
+              .scanLibrary(context, browseLibraryId, mode: mode);
+        }
+      },
     );
   }
 

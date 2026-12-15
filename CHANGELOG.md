@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- 手动扫描单个漫画库时，可在后台生成同步计划，从首页重新打开或放弃。确认后复用扫描结果，若文件或目录记录已变更会提示重新扫描。
 - 系列详情支持在当前分页内拖拽或使用键盘调整漫画顺序，并安全处理并发变更与保存失败。
 
 ### Changed

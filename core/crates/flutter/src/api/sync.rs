@@ -1,9 +1,8 @@
 use hentai_core::{
     self, cancel_sync as core_cancel_sync, confirm_path_migration as core_confirm_path_migration,
     create_sync_handle as core_create_sync_handle,
-    preview_library_sync_plan as core_preview_library_sync_plan,
     reject_path_migration as core_reject_path_migration,
-    set_remote_library_credentials as core_set_remote_credentials,
+    set_remote_library_credentials as core_set_remote_credentials, sync::artifact,
     sync_library as core_sync_library, LibrarySyncCandidatePlanDto as CoreCandidatePlan,
     RemoteLibraryCredential as CoreRemoteCredential, SyncHandle as CoreHandle,
     SyncLibraryPhaseDto as CorePhase, SyncLibraryProgressDto as CoreProgress,
@@ -161,37 +160,81 @@ pub async fn sync_library_frb(
     sync_all: bool,
     target_library_id: Option<String>,
     credentials: Vec<RemoteLibraryCredentialDto>,
+    plan_id: Option<String>,
     sink: crate::frb_generated::StreamSink<SyncLibraryProgressDto>,
 ) {
-    let core_credentials = credentials
+    let core_credentials: Vec<_> = credentials
         .into_iter()
         .map(|c| CoreRemoteCredential {
             library_id: c.library_id,
             password: c.password,
         })
         .collect();
-    if let Err(error) = core_sync_library(
-        handle.inner,
-        map_scan_mode(scan_mode),
-        sync_all,
-        target_library_id.as_deref(),
-        core_credentials,
-        |progress| {
-            let _ = sink.add(map_progress(progress));
-        },
-    )
-    .await
-    {
+    let emit = |progress| {
+        let _ = sink.add(map_progress(progress));
+    };
+    let result = if let Some(id) = plan_id {
+        let Some(library) = target_library_id.as_deref().filter(|_| !sync_all) else {
+            let _ = sink.add(failed_progress("sync_plan_stale".to_owned()));
+            return;
+        };
+        let password = core_credentials
+            .iter()
+            .find(|c| c.library_id == library)
+            .map(|c| c.password.as_str());
+        artifact::apply_library_sync_plan(
+            library,
+            &id,
+            map_scan_mode(scan_mode),
+            handle.inner,
+            password,
+            emit,
+        )
+        .await
+    } else {
+        core_sync_library(
+            handle.inner,
+            map_scan_mode(scan_mode),
+            sync_all,
+            target_library_id.as_deref(),
+            core_credentials,
+            emit,
+        )
+        .await
+    };
+    if let Err(error) = result {
         let dto = HentaiErrorDto::from(error);
         let _ = sink.add(failed_progress(dto.message));
     }
 }
 
+#[flutter_rust_bridge::frb(sync)]
+pub fn start_library_sync_plan_frb(library_id: String, scan_mode: SyncScanModeDto) -> String {
+    artifact::start_library_sync_plan(&library_id, map_scan_mode(scan_mode))
+}
+
+#[flutter_rust_bridge::frb(sync)]
+pub fn discard_library_sync_plan_frb(library_id: String, plan_id: String) {
+    artifact::discard_library_sync_plan(&library_id, &plan_id);
+}
+
 #[flutter_rust_bridge::frb]
-pub async fn preview_library_sync_plan_frb(
+pub async fn generate_library_sync_plan_frb(
     library_id: String,
+    plan_id: String,
+    password: Option<String>,
+) -> Result<(), HentaiErrorDto> {
+    artifact::generate_library_sync_plan(&library_id, &plan_id, password.as_deref())
+        .await
+        .map_err(HentaiErrorDto::from)
+}
+
+#[flutter_rust_bridge::frb]
+pub async fn read_library_sync_plan_frb(
+    library_id: String,
+    plan_id: String,
 ) -> Result<LibrarySyncCandidatePlanDto, HentaiErrorDto> {
-    core_preview_library_sync_plan(&library_id)
+    artifact::read_library_sync_plan(&library_id, &plan_id)
         .await
         .map(map_candidate_plan)
         .map_err(HentaiErrorDto::from)

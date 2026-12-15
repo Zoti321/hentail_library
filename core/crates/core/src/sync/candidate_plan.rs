@@ -7,14 +7,14 @@ use sea_orm::{ConnectionTrait, DatabaseConnection, Statement};
 use crate::comic::now_ms;
 use crate::db::{connection, map_db_err};
 use crate::error::HentaiError;
-use crate::library::{find_library_by_id, is_image_set_catalog, list_libraries, LibraryDto};
+use crate::library::{list_libraries, LibraryDto};
 use crate::library_write::with_library_write;
 use crate::path_migration::ComicMigrationPair;
 use crate::resource::{local_access, normalize_roots, WebDavResourceAccess};
 
 use super::dto::SyncScanMode;
 use super::fingerprint;
-use super::handle::{create_sync_handle, SyncHandle};
+use super::handle::SyncHandle;
 use super::plan::{
     build_scan_replace_plan_with_analysis, dedupe_scanned, load_existing_comics_map,
     ComicScanReplacePlan, ContentDigestMigrationAnalysis, DigestMigrationBucket,
@@ -71,28 +71,22 @@ pub struct LibrarySyncCandidatePlanDto {
 pub async fn preview_library_sync_plan(
     library_id: &str,
 ) -> Result<LibrarySyncCandidatePlanDto, HentaiError> {
-    with_library_write(|| preview_library_sync_plan_locked(library_id)).await
+    let id = super::artifact::start_library_sync_plan(library_id, SyncScanMode::Incremental);
+    let password = crate::library::remote_password_for(library_id);
+    super::artifact::generate_library_sync_plan(library_id, &id, password.as_deref()).await?;
+    super::artifact::read_library_sync_plan(library_id, &id).await
 }
 
-async fn preview_library_sync_plan_locked(
+pub(super) async fn review_items(
+    db: &DatabaseConnection,
     library_id: &str,
+    items: &[ScanItem],
 ) -> Result<LibrarySyncCandidatePlanDto, HentaiError> {
-    let db = connection()?;
-    let Some(library) = find_library_by_id(library_id).await? else {
-        return Err(HentaiError::validation("库不存在"));
-    };
-    if is_image_set_catalog(&library.catalog_kind) {
-        return Err(HentaiError::validation("仅漫画库支持同步候选计划"));
-    }
-    let handle = create_sync_handle();
-    let scan_items =
-        scan_comic_library_items(&db, &library, SyncScanMode::Incremental, &handle, None).await?;
     let (plan, analysis) =
-        build_scan_replace_plan_with_analysis(&db, scan_items.clone(), library_id).await?;
-    let unique = dedupe_scanned(scan_items);
-    sync_ambiguous_candidate_rows(&db, library_id, &analysis.ambiguous_buckets).await?;
-    let existing_by_id = load_existing_comics_map(&db).await?;
-    build_candidate_plan_dto(library_id, &plan, &analysis, &unique, &existing_by_id, &db).await
+        build_scan_replace_plan_with_analysis(db, items.to_vec(), library_id).await?;
+    let unique = dedupe_scanned(items.to_vec());
+    let existing_by_id = load_existing_comics_map(db).await?;
+    build_candidate_plan_dto(library_id, &plan, &analysis, &unique, &existing_by_id, db).await
 }
 
 /// Mark an ambiguous path-migration candidate as confirmed (perfect matching).
@@ -561,7 +555,7 @@ async fn load_candidate_rows(
     .collect()
 }
 
-async fn load_candidate_status_map(
+pub(super) async fn load_candidate_status_map(
     db: &DatabaseConnection,
     library_id: &str,
 ) -> Result<HashMap<(String, String), String>, HentaiError> {

@@ -1448,6 +1448,29 @@ class AppLocalizationsEn extends AppLocalizations {
   String get syncPlanReviewLoading => 'Building sync plan…';
 
   @override
+  String get syncPlanBackground => 'Continue in background';
+
+  @override
+  String get syncPlanCancel => 'Cancel generation';
+
+  @override
+  String get syncPlanReady => 'Sync plan ready. Tap to review';
+
+  @override
+  String get syncPlanDiscard => 'Discard sync plan';
+
+  @override
+  String get syncPlanEmpty => 'No changes to sync';
+
+  @override
+  String get syncPlanStale =>
+      'This sync plan is out of date. Scan again to regenerate it.';
+
+  @override
+  String get syncPlanReopen =>
+      'You can reopen this plan from the library list on Home.';
+
+  @override
   String get syncPlanReviewAdds => 'To add';
 
   @override

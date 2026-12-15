@@ -2497,6 +2497,48 @@ abstract class AppLocalizations {
   /// **'正在生成同步计划…'**
   String get syncPlanReviewLoading;
 
+  /// No description provided for @syncPlanBackground.
+  ///
+  /// In zh, this message translates to:
+  /// **'在后台继续'**
+  String get syncPlanBackground;
+
+  /// No description provided for @syncPlanCancel.
+  ///
+  /// In zh, this message translates to:
+  /// **'取消生成'**
+  String get syncPlanCancel;
+
+  /// No description provided for @syncPlanReady.
+  ///
+  /// In zh, this message translates to:
+  /// **'同步计划已就绪，点击查看'**
+  String get syncPlanReady;
+
+  /// No description provided for @syncPlanDiscard.
+  ///
+  /// In zh, this message translates to:
+  /// **'放弃同步计划'**
+  String get syncPlanDiscard;
+
+  /// No description provided for @syncPlanEmpty.
+  ///
+  /// In zh, this message translates to:
+  /// **'没有需要同步的变化'**
+  String get syncPlanEmpty;
+
+  /// No description provided for @syncPlanStale.
+  ///
+  /// In zh, this message translates to:
+  /// **'同步计划已失效，请重新扫描。'**
+  String get syncPlanStale;
+
+  /// No description provided for @syncPlanReopen.
+  ///
+  /// In zh, this message translates to:
+  /// **'可在首页的漫画库列表查看同步计划。'**
+  String get syncPlanReopen;
+
   /// No description provided for @syncPlanReviewAdds.
   ///
   /// In zh, this message translates to:

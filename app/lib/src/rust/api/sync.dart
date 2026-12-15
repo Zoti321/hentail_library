@@ -32,18 +32,48 @@ Stream<SyncLibraryProgressDto> syncLibraryFrb({
   required bool syncAll,
   String? targetLibraryId,
   required List<RemoteLibraryCredentialDto> credentials,
+  String? planId,
 }) => RustLib.instance.api.crateApiSyncSyncLibraryFrb(
   handle: handle,
   scanMode: scanMode,
   syncAll: syncAll,
   targetLibraryId: targetLibraryId,
   credentials: credentials,
+  planId: planId,
 );
 
-Future<LibrarySyncCandidatePlanDto> previewLibrarySyncPlanFrb({
+String startLibrarySyncPlanFrb({
   required String libraryId,
-}) => RustLib.instance.api.crateApiSyncPreviewLibrarySyncPlanFrb(
+  required SyncScanModeDto scanMode,
+}) => RustLib.instance.api.crateApiSyncStartLibrarySyncPlanFrb(
   libraryId: libraryId,
+  scanMode: scanMode,
+);
+
+void discardLibrarySyncPlanFrb({
+  required String libraryId,
+  required String planId,
+}) => RustLib.instance.api.crateApiSyncDiscardLibrarySyncPlanFrb(
+  libraryId: libraryId,
+  planId: planId,
+);
+
+Future<void> generateLibrarySyncPlanFrb({
+  required String libraryId,
+  required String planId,
+  String? password,
+}) => RustLib.instance.api.crateApiSyncGenerateLibrarySyncPlanFrb(
+  libraryId: libraryId,
+  planId: planId,
+  password: password,
+);
+
+Future<LibrarySyncCandidatePlanDto> readLibrarySyncPlanFrb({
+  required String libraryId,
+  required String planId,
+}) => RustLib.instance.api.crateApiSyncReadLibrarySyncPlanFrb(
+  libraryId: libraryId,
+  planId: planId,
 );
 
 Future<void> confirmPathMigrationFrb({

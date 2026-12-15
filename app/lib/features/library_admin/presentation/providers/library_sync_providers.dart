@@ -11,6 +11,9 @@ final Provider<SyncLibraryPort> syncLibraryPortProvider = requiredProvider(
 );
 final Provider<LibrarySyncPlanPort> librarySyncPlanPortProvider =
     requiredProvider('librarySyncPlanPortProvider');
+final librarySyncPlanStatusesProvider = StreamProvider<List<SyncPlanStatus>>(
+  (ref) => ref.watch(librarySyncPlanPortProvider).watch(),
+);
 final Provider<SyncPlanCoverPreview> syncPlanCoverPreviewProvider =
     requiredProvider('syncPlanCoverPreviewProvider');
 final Provider<Future<void> Function()> localFilesystemAccessProvider =

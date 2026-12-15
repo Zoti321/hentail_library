@@ -18,6 +18,7 @@ class SyncLibraryUseCase {
     ScanMode mode = ScanMode.incremental,
     bool syncAll = false,
     String? targetLibraryId,
+    String? planId,
     required bool Function() isCancelled,
     void Function(SyncLibraryProgress progress)? onProgress,
     bool promptStorageAccess = true,
@@ -32,6 +33,7 @@ class SyncLibraryUseCase {
       scanMode: mode,
       syncAll: syncAll,
       targetLibraryId: targetLibraryId,
+      planId: planId,
       isCancelled: isCancelled,
       onProgress: onProgress,
     );

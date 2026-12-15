@@ -29,6 +29,7 @@ class _ScriptedSyncAdapter implements SyncLibraryPort {
     ScanMode scanMode = ScanMode.incremental,
     bool syncAll = false,
     String? targetLibraryId,
+    String? planId,
     required bool Function() isCancelled,
     void Function(SyncLibraryProgress progress)? onProgress,
   }) {

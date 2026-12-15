@@ -1357,6 +1357,27 @@ class AppLocalizationsZh extends AppLocalizations {
   String get syncPlanReviewLoading => '正在生成同步计划…';
 
   @override
+  String get syncPlanBackground => '在后台继续';
+
+  @override
+  String get syncPlanCancel => '取消生成';
+
+  @override
+  String get syncPlanReady => '同步计划已就绪，点击查看';
+
+  @override
+  String get syncPlanDiscard => '放弃同步计划';
+
+  @override
+  String get syncPlanEmpty => '没有需要同步的变化';
+
+  @override
+  String get syncPlanStale => '同步计划已失效，请重新扫描。';
+
+  @override
+  String get syncPlanReopen => '可在首页的漫画库列表查看同步计划。';
+
+  @override
   String get syncPlanReviewAdds => '将新增';
 
   @override

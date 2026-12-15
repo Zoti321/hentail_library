@@ -10,7 +10,11 @@ import 'package:hentai_library/src/rust/api/sync.dart' as rust;
 
 /// Library sync 经 Rust FRB 执行；Dart 负责凭证注入与进度映射。
 class SyncLibraryFrbAdapter implements SyncLibraryPort {
-  SyncLibraryFrbAdapter({required this._libraryRepository});
+  SyncLibraryFrbAdapter({
+    required this._libraryRepository,
+    this.onSyncStarting,
+  });
+  final void Function(String?)? onSyncStarting;
 
   final LibraryRepository _libraryRepository;
 
@@ -21,9 +25,11 @@ class SyncLibraryFrbAdapter implements SyncLibraryPort {
     ScanMode scanMode = ScanMode.incremental,
     bool syncAll = false,
     String? targetLibraryId,
+    String? planId,
     required bool Function() isCancelled,
     void Function(SyncLibraryProgress progress)? onProgress,
   }) async {
+    if (planId == null) onSyncStarting?.call(syncAll ? null : targetLibraryId);
     final handle = rust.createSyncHandleFrb();
     _activeHandle = handle;
     Set<String> queuedLibraryIds = const <String>{};
@@ -40,10 +46,11 @@ class SyncLibraryFrbAdapter implements SyncLibraryPort {
       await for (final rust.SyncLibraryProgressDto event in guardFrbStream(
         () => rust.syncLibraryFrb(
           handle: handle,
-          scanMode: _mapScanMode(scanMode),
+          scanMode: mapScanMode(scanMode),
           syncAll: syncAll,
           targetLibraryId: targetLibraryId,
           credentials: credentials,
+          planId: planId,
         ),
         fallbackMessage: '漫画库同步失败',
       )) {
@@ -118,7 +125,7 @@ Future<List<rust.RemoteLibraryCredentialDto>> loadRemoteCredentialsForSync({
   return out;
 }
 
-rust.SyncScanModeDto _mapScanMode(ScanMode mode) {
+rust.SyncScanModeDto mapScanMode(ScanMode mode) {
   return switch (mode) {
     ScanMode.incremental => rust.SyncScanModeDto.incremental,
     ScanMode.full => rust.SyncScanModeDto.full,

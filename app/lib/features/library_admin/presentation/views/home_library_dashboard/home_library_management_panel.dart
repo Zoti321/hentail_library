@@ -3,6 +3,11 @@ import 'package:hentai_library/features/library_admin/presentation/contracts/lib
 
 import 'dart:async';
 
+import 'package:hentai_library/features/library_admin/domain/library_sync_plan_port.dart';
+import 'package:hentai_library/features/library_admin/presentation/providers/library_sync_providers.dart';
+import 'package:hentai_library/features/library_admin/presentation/views/sync_plan/sync_plan_review_flow.dart';
+import 'package:hentai_library/shared/ui/l10n/app_localizations_x.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hentai_library/features/library_admin/presentation/views/home_library_dashboard/patterns/home_library_list_order.dart';
@@ -95,17 +100,85 @@ class HomeLibraryManagementPanel extends HookConsumerWidget {
       libraryManagementCommandsProvider,
     );
 
-    return HomeLibraryManagementSection(
-      libraries: rows,
-      onLibraryOpen: (String libraryId) =>
-          unawaited(management.openLibrary(context, libraryId)),
-      onLibraryAction: handleAction,
-      onAddLocalLibrary: () => unawaited(management.addLocalLibrary(context)),
-      onAddImageSetLibrary: kImageSetLibraryUiEnabled
-          ? () => unawaited(management.addImageSetLibrary(context))
-          : null,
-      onAddRemoteLibrary: () => unawaited(management.addRemoteLibrary(context)),
-      onLibrariesReorder: handleReorder,
+    final statuses =
+        ref.watch(librarySyncPlanStatusesProvider).asData?.value ??
+        const <SyncPlanStatus>[];
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (final status in statuses)
+          if (status.phase != SyncPlanPhase.cancelled &&
+              libraryById.containsKey(status.key.libraryId))
+            _PlanEntry(
+              status: status,
+              library: libraryById[status.key.libraryId]!,
+              blocked: sync.running,
+            ),
+        HomeLibraryManagementSection(
+          libraries: rows,
+          onLibraryOpen: (String libraryId) =>
+              unawaited(management.openLibrary(context, libraryId)),
+          onLibraryAction: handleAction,
+          onAddLocalLibrary: () =>
+              unawaited(management.addLocalLibrary(context)),
+          onAddImageSetLibrary: kImageSetLibraryUiEnabled
+              ? () => unawaited(management.addImageSetLibrary(context))
+              : null,
+          onAddRemoteLibrary: () =>
+              unawaited(management.addRemoteLibrary(context)),
+          onLibrariesReorder: handleReorder,
+        ),
+      ],
+    );
+  }
+}
+
+class _PlanEntry extends ConsumerWidget {
+  const _PlanEntry({
+    required this.status,
+    required this.library,
+    required this.blocked,
+  });
+  final SyncPlanStatus status;
+  final LocalLibrary library;
+  final bool blocked;
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final plan = status.key;
+    final generating = status.phase == SyncPlanPhase.generating;
+    final mode = plan.mode == ScanMode.full
+        ? l10n.libraryDeepScan
+        : l10n.libraryScan;
+    final label = switch (status.phase) {
+      SyncPlanPhase.generating => l10n.syncPlanReviewLoading,
+      SyncPlanPhase.ready => l10n.syncPlanReady,
+      SyncPlanPhase.failed =>
+        '${syncPlanError(context, status.message!)} · ${l10n.commonRetry}',
+      SyncPlanPhase.cancelled => '',
+    };
+    return ListTile(
+      title: Text('${localLibraryDisplayName(library)} · $mode'),
+      subtitle: Text(label),
+      onTap: blocked || generating
+          ? null
+          : () => ref
+                .read(libraryManagementCommandsProvider)
+                .scanLibrary(context, plan.libraryId, mode: plan.mode),
+      trailing: IconButton(
+        tooltip: generating ? l10n.syncPlanCancel : l10n.syncPlanDiscard,
+        icon: const Icon(Icons.close),
+        onPressed: blocked
+            ? null
+            : () {
+                final port = ref.read(librarySyncPlanPortProvider);
+                if (generating) {
+                  port.cancel(plan);
+                } else {
+                  port.discard(plan);
+                }
+              },
+      ),
     );
   }
 }

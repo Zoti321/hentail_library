@@ -181,12 +181,12 @@ async fn load_catalog_location_keys(
         .collect())
 }
 
-enum ProbeEnumerateOutcome {
+pub(crate) enum ProbeEnumerateOutcome {
     Ok(Vec<EnumeratedResource>),
     Unreachable(String),
 }
 
-fn probe_enumerate(
+pub(crate) fn probe_enumerate(
     library: &LibraryDto,
     password: Option<&str>,
     exclude_roots: &[String],
