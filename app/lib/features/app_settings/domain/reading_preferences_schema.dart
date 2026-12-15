@@ -15,6 +15,7 @@ typedef ReadingPreferencesRecord = ({
   String pageReadingDirectionId,
   String autoPlayModeId,
   int autoPlayIntervalSeconds,
+  int autoScrollSecondsPerScreen,
   int webtoonSideMarginPercent,
   bool webtoonPageGapEnabled,
 });
@@ -82,6 +83,15 @@ abstract final class ReadingPreferenceSchema {
   static const int defaultAutoPlayIntervalSeconds = 5;
   static const int minAutoPlayIntervalSeconds = 1;
   static const int maxAutoPlayIntervalSeconds = 60;
+
+  static const int defaultAutoScrollSecondsPerScreen = 10;
+  static const int minAutoScrollSecondsPerScreen = 2;
+  static const int maxAutoScrollSecondsPerScreen = 60;
+
+  static int clampAutoScrollSecondsPerScreen(int seconds) => seconds.clamp(
+    minAutoScrollSecondsPerScreen,
+    maxAutoScrollSecondsPerScreen,
+  );
 
   /// 条漫侧边留白：两侧合计占视口宽度百分比。
   static const int defaultWebtoonSideMarginPercent = 0;

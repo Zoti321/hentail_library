@@ -9,6 +9,45 @@ import 'package:riverpod/misc.dart' show Override;
 import '../../../support/fakes/settings_test_fakes.dart';
 
 void main() {
+  test('old and malformed settings keep paged values and default the pace', () {
+    for (final Object? raw in <Object?>[null, 'fast', 1.5]) {
+      final AppSetting settings = AppSetting.fromJson(<String, dynamic>{
+        'autoScrollSecondsPerScreen': ?raw,
+        'readerAutoPlayIntervalSeconds': 17,
+        'autoPlayMode': 'seriesLoop',
+      });
+      expect(settings.autoScrollSecondsPerScreen, 10);
+      expect(settings.readerAutoPlayIntervalSeconds, 17);
+      expect(settings.autoPlayModeId, 'seriesLoop');
+    }
+  });
+
+  test(
+    'auto-scroll pace survives reload independently of page timing',
+    () async {
+      final repo = MemoryAppSettingRepository(roundTripJsonOnSave: true);
+      ProviderContainer create() => ProviderContainer.test(
+        overrides: <Override>[
+          appSettingRepositoryProvider.overrideWithValue(repo),
+        ],
+      );
+      final container = create();
+      await container.read(settingsProvider.future);
+      final prefs = container.read(readingPreferencesControllerProvider);
+      await prefs.setAutoScrollSecondsPerScreen(0);
+      expect((await repo.load()).autoScrollSecondsPerScreen, 2);
+      await prefs.setAutoScrollSecondsPerScreen(100);
+      expect((await repo.load()).autoScrollSecondsPerScreen, 60);
+      await prefs.setAutoPlayIntervalSeconds(7);
+      await prefs.setAutoPlayModeId('seriesLoop');
+      expect((await repo.load()).autoScrollSecondsPerScreen, 60);
+      await prefs.setAutoScrollSecondsPerScreen(13);
+      final loaded = await create().read(settingsProvider.future);
+      expect(loaded.autoScrollSecondsPerScreen, 13);
+      expect(loaded.readerAutoPlayIntervalSeconds, 7);
+      expect(loaded.autoPlayModeId, 'seriesLoop');
+    },
+  );
   test('AppSetting defaults autoPlayModeId to comicOnce', () {
     expect(
       AppSetting().autoPlayModeId,

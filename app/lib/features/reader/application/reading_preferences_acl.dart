@@ -31,6 +31,10 @@ abstract final class ReadingPreferencesAcl {
             ReadingPreferenceSchema.clampAutoPlayIntervalSeconds(
               record.autoPlayIntervalSeconds,
             ),
+        autoScrollSecondsPerScreen:
+            ReadingPreferenceSchema.clampAutoScrollSecondsPerScreen(
+              record.autoScrollSecondsPerScreen,
+            ),
         webtoonSideMarginPercent:
             ReadingPreferenceSchema.clampWebtoonSideMarginPercent(
               record.webtoonSideMarginPercent,
@@ -70,6 +74,7 @@ abstract final class ReadingPreferencesAcl {
         AutoPlayMode.seriesLoop => ReadingPreferenceSchema.autoPlaySeriesLoopId,
       },
       autoPlayIntervalSeconds: value.autoPlayIntervalSeconds,
+      autoScrollSecondsPerScreen: value.autoScrollSecondsPerScreen,
       webtoonSideMarginPercent: value.webtoonSideMarginPercent,
       webtoonPageGapEnabled: value.webtoonPageGapEnabled,
     );

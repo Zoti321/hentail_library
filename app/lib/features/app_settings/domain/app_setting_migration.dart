@@ -33,6 +33,10 @@ Map<String, dynamic> migrateAppSettingJson(Map<String, dynamic> json) {
     migrated['autoPlayMode'],
   );
 
+  if (migrated['autoScrollSecondsPerScreen'] is! int) {
+    migrated.remove('autoScrollSecondsPerScreen');
+  }
+
   migrated.remove('readerIsVertical');
   migrated.remove('readerDimLevel');
   migrated.remove('readerAutoPlayEnabled');

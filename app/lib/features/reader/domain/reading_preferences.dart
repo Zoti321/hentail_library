@@ -15,6 +15,7 @@ class ReadingPreferences {
     required this.pageReadingDirection,
     required this.autoPlayMode,
     required this.autoPlayIntervalSeconds,
+    required this.autoScrollSecondsPerScreen,
     required this.webtoonSideMarginPercent,
     required this.webtoonPageGapEnabled,
   });
@@ -26,6 +27,8 @@ class ReadingPreferences {
       pageReadingDirection = kDefaultPageReadingDirection,
       autoPlayMode = kDefaultAutoPlayMode,
       autoPlayIntervalSeconds = kReaderAutoPlayIntervalDefault,
+      autoScrollSecondsPerScreen =
+          ReadingPreferenceSchema.defaultAutoScrollSecondsPerScreen,
       webtoonSideMarginPercent =
           ReadingPreferenceSchema.defaultWebtoonSideMarginPercent,
       webtoonPageGapEnabled =
@@ -36,6 +39,7 @@ class ReadingPreferences {
   final PageReadingDirection pageReadingDirection;
   final AutoPlayMode autoPlayMode;
   final int autoPlayIntervalSeconds;
+  final int autoScrollSecondsPerScreen;
   final int webtoonSideMarginPercent;
   final bool webtoonPageGapEnabled;
 
@@ -45,6 +49,7 @@ class ReadingPreferences {
     PageReadingDirection? pageReadingDirection,
     AutoPlayMode? autoPlayMode,
     int? autoPlayIntervalSeconds,
+    int? autoScrollSecondsPerScreen,
     int? webtoonSideMarginPercent,
     bool? webtoonPageGapEnabled,
   }) {
@@ -55,6 +60,8 @@ class ReadingPreferences {
       autoPlayMode: autoPlayMode ?? this.autoPlayMode,
       autoPlayIntervalSeconds:
           autoPlayIntervalSeconds ?? this.autoPlayIntervalSeconds,
+      autoScrollSecondsPerScreen:
+          autoScrollSecondsPerScreen ?? this.autoScrollSecondsPerScreen,
       webtoonSideMarginPercent:
           webtoonSideMarginPercent ?? this.webtoonSideMarginPercent,
       webtoonPageGapEnabled:
@@ -70,6 +77,7 @@ class ReadingPreferences {
         other.pageReadingDirection == pageReadingDirection &&
         other.autoPlayMode == autoPlayMode &&
         other.autoPlayIntervalSeconds == autoPlayIntervalSeconds &&
+        other.autoScrollSecondsPerScreen == autoScrollSecondsPerScreen &&
         other.webtoonSideMarginPercent == webtoonSideMarginPercent &&
         other.webtoonPageGapEnabled == webtoonPageGapEnabled;
   }
@@ -81,6 +89,7 @@ class ReadingPreferences {
     pageReadingDirection,
     autoPlayMode,
     autoPlayIntervalSeconds,
+    autoScrollSecondsPerScreen,
     webtoonSideMarginPercent,
     webtoonPageGapEnabled,
   );
@@ -92,6 +101,7 @@ class ReadingPreferences {
       'pageReadingDirection: $pageReadingDirection, '
       'autoPlayMode: $autoPlayMode, '
       'autoPlayIntervalSeconds: $autoPlayIntervalSeconds, '
+      'autoScrollSecondsPerScreen: $autoScrollSecondsPerScreen, '
       'webtoonSideMarginPercent: $webtoonSideMarginPercent, '
       'webtoonPageGapEnabled: $webtoonPageGapEnabled)';
 }

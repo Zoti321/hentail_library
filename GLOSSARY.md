@@ -487,5 +487,8 @@ _Avoid_: scroll quality reduction, idle quality boost, page-image viewport `cach
 **Page image copy**: Copy a page bitmap from a Read session to the system clipboard, distinct from Comic covers/thumbnails or saving/exporting files.
 _Avoid_: share image, export page, save image.
 
-**Auto-play mode**: Persisted application preference for end-spread behavior after a full interval: single Comic, Comic loop, Series play, Series loop (default: single Comic). The enabled switch is session-only. Series capability derives from Series reading context and does not create a new session model.
+**Auto-scroll**: Continuous downward movement in Scroll layout from the current position to the bottom of the last image. Readers choose a pace in seconds per screen independently of Paged layout and start movement for the current Read session only.
+_Avoid_: automatic page turn, Auto-play mode.
+
+**Auto-play mode**: Persisted application preference for Paged layout end-spread behavior after a full interval: single Comic, Comic loop, Series play, Series loop (default: single Comic). The enabled switch is session-only. Series capability derives from Series reading context and does not create a new session model.
 _Avoid_: single/Series session modes, Series read.
