@@ -646,6 +646,8 @@
   "libraryFilterCount": "{count, plural, =1{1 filter} other{{count} filters}}",
   "libraryMoreConditions": "{count} more",
   "libraryClearFiltersKeepKeyword": "Clear filters and keep search term",
+  "libraryFilterSaveFailed": "Could not save filter settings. Try again.",
+  "libraryRandomSeriesExpired": "The library has changed. Refresh to reshuffle the series.",
   "libraryClearAgeWarning": "Also removes the age restriction",
   "libraryIncludeSelection": "Include {value}",
   "libraryExcludeSelection": "Exclude {value}",

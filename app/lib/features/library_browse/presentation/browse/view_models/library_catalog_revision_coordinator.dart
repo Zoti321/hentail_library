@@ -106,7 +106,7 @@ class LibraryCatalogRevisionCoordinator
     final int revision = ref.read(libraryRevisionStateProvider).revision;
     return LibraryCatalogRevisionSnapshot(
       activeRevision: revision,
-      inactiveRevision: 0,
+      inactiveRevision: revision,
     );
   }
 
@@ -180,12 +180,19 @@ class LibraryCatalogRevisionCoordinator
     state = state.copyWith(inactiveRevision: state.activeRevision);
   }
 
-  /// 路由注入 browse 库 id（含 null→有值）时强制两侧 catalog 重载。
+  /// Library identity already changes the query key. Only event revisions are valid here.
   void _onBrowseLibraryScopeChanged() {
     _inactiveRefreshTimer?.cancel();
     _inactiveRefreshTimer = null;
-    final int bumped = state.activeRevision + 1;
-    state = state.copyWith(activeRevision: bumped, inactiveRevision: bumped);
+    _syncThrottleTimer?.cancel();
+    _syncThrottleTimer = null;
+    _pendingActiveRevision = null;
+    _lastActivePushAt = null;
+    final revision = ref.read(libraryRevisionStateProvider).revision;
+    state = LibraryCatalogRevisionSnapshot(
+      activeRevision: revision,
+      inactiveRevision: revision,
+    );
   }
 }
 

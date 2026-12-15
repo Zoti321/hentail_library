@@ -1,4 +1,6 @@
+import 'package:hentai_library/features/library_browse/presentation/browse/views/library/library_filter_reset_actions.dart';
 import 'package:hentai_library/features/library_admin/public.dart';
+import 'package:hentai_library/features/series/public/library_series_browse_rules.dart';
 import 'package:hentai_library/features/library_browse/domain/browse/library_age_restriction_filter.dart';
 import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_tab_filter_sort_providers.dart';
 import 'package:hentai_library/shared/presentation/providers/browse_library_scope_providers.dart';
@@ -89,14 +91,25 @@ class LibraryCatalogContent extends ConsumerWidget {
     };
 
     final failed = catalog.hasError && !catalog.isLoading;
+    // Random order only changes on explicit refresh. Never show invalidated rows.
+    final expiredRandom =
+        target == LibraryDisplayTarget.series &&
+        pagination == null &&
+        catalog.hasValue &&
+        !catalog.isLoading &&
+        !failed &&
+        ref.watch(librarySeriesTabSortOptionProvider).field ==
+            LibrarySeriesSortField.random;
     final List<Widget> catalogSlivers = <Widget>[
-      if (failed)
+      if (failed || expiredRandom)
         _CatalogFailureSliver(
+          expiredRandom: expiredRandom,
           target: target,
           keyword: keyword,
           hasSnapshot: pagination != null,
         ),
-      if (pagination == null && !failed) const _LibraryLoadingSliver(),
+      if (pagination == null && !failed && !expiredRandom)
+        const _LibraryLoadingSliver(),
       if (pagination != null)
         ..._catalogBodySlivers(
           context,
@@ -354,17 +367,21 @@ class _CatalogFailureSliver extends ConsumerWidget {
   const _CatalogFailureSliver({
     required this.target,
     required this.keyword,
+    required this.expiredRandom,
     required this.hasSnapshot,
   });
   final LibraryDisplayTarget target;
   final String keyword;
+  final bool expiredRandom;
   final bool hasSnapshot;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final comics = target == LibraryDisplayTarget.comics;
-    final message = hasSnapshot
+    final message = expiredRandom
+        ? l10n.libraryRandomSeriesExpired
+        : hasSnapshot
         ? l10n.libraryShowingPrevious
         : keyword.isNotEmpty
         ? l10n.librarySearchFailed
@@ -384,7 +401,9 @@ class _CatalogFailureSliver extends ConsumerWidget {
               child: Text(message, textAlign: TextAlign.center),
             ),
             ActionChip(
-              label: Text(l10n.commonRetry),
+              label: Text(
+                expiredRandom ? l10n.libraryRefresh : l10n.commonRetry,
+              ),
               onPressed: () {
                 if (comics) {
                   if (!ref
@@ -489,15 +508,9 @@ class _LibraryEmptySliver extends ConsumerWidget {
                         .clearActiveKeyword(),
                   ),
                 if (filtered)
-                  ActionChip(
-                    label: Text(
-                      keyword.isEmpty
-                          ? l10n.libraryClearFilters
-                          : l10n.libraryClearFiltersKeepKeyword,
-                    ),
-                    onPressed: () => ref
-                        .read(libraryPageFacadeProvider.notifier)
-                        .clearFilters(),
+                  LibraryFilterResetActions.suggestion(
+                    key: ValueKey((id, target, keyword)),
+                    keyword: keyword,
                   ),
                 if (keyword.isNotEmpty)
                   for (final replacement in replacements)

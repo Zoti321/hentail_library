@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart'
     show ProviderSubscription;
-
 import 'package:hentai_library/features/reader/domain/reader_page_payload.dart';
 import 'package:hentai_library/features/reader/domain/page_prefetch_window.dart';
 import 'package:hentai_library/features/reader/presentation/view_models/read_session_page_data.dart';
@@ -20,7 +19,8 @@ class ReaderPrefetchNotifier extends _$ReaderPrefetchNotifier {
 
   /// 会话内被 UI/预热触达过的页（1-based）；含 PageView 预建邻页。
   final Map<String, Set<int>> _touchedPages = <String, Set<int>>{};
-  final _retained = <(String, int), ProviderSubscription<Object?>>{};
+  final _retained =
+      <(String, int), ProviderSubscription<AsyncValue<ReaderPagePayload>>>{};
   int _nextGeneration = 0;
 
   @override
@@ -37,7 +37,7 @@ class ReaderPrefetchNotifier extends _$ReaderPrefetchNotifier {
     return next;
   }
 
-  /// PageView / 视口触达某页时登记，供窗口外失效覆盖「从未进过 warm window」的 keepAlive。
+  /// PageView / 视口触达某页时登记，供窗口外清理缓存。
   void notePageTouched({required String comicId, required int pageOneBased}) {
     if (pageOneBased < 1) {
       return;
@@ -93,7 +93,7 @@ class ReaderPrefetchNotifier extends _$ReaderPrefetchNotifier {
     )) {
       return false;
     }
-    // Drop keepAlive FilePaths + path→bytes for pages Rust will evict
+    // Release retained FilePaths + path→bytes for pages Rust will evict
     //（含 PageView 触达、却从未进入 previousWindow 的页）。
     // Never invalidate the landing/center page — mode-switch window bumps must
     // not blank the page the user is looking at.
@@ -106,12 +106,11 @@ class ReaderPrefetchNotifier extends _$ReaderPrefetchNotifier {
       if (pageOneBased == pinnedCenter) {
         continue;
       }
-      _forgetPathBytesForPage(
+      _releasePage(
         comicId: comicId,
         pageOneBased: pageOneBased,
         imageList: imageList,
       );
-      _retained.remove((comicId, pageOneBased - 1))?.close();
     }
     _lastWarmWindows[comicId] = Set<int>.of(targets);
     final int generation = bumpGeneration(comicId);
@@ -137,19 +136,18 @@ class ReaderPrefetchNotifier extends _$ReaderPrefetchNotifier {
       return false;
     }
     // Prefetch 末尾会 evict；邻页可能在 await 期间被 PageView load 后又被删盘。
-    // 再扫一遍窗口外触达页的 keepAlive，避免卡在失效 FilePath。
+    // 再扫一遍窗口外触达页的缓存，避免卡在失效 FilePath。
     final Set<int> staleAfterEvict = (_touchedPages[comicId] ?? const <int>{})
         .difference(targets);
     for (final int pageOneBased in staleAfterEvict) {
       if (pageOneBased == pinnedCenter) {
         continue;
       }
-      _forgetPathBytesForPage(
+      _releasePage(
         comicId: comicId,
         pageOneBased: pageOneBased,
         imageList: imageList,
       );
-      _retained.remove((comicId, pageOneBased - 1))?.close();
     }
     return true;
   }
@@ -161,14 +159,12 @@ class ReaderPrefetchNotifier extends _$ReaderPrefetchNotifier {
       sessionKey: sessionKey,
       pageIndex: pageIndex,
     );
-    _retained.putIfAbsent((
-      sessionKey,
-      pageIndex,
-    ), () => ref.listen(provider, (_, _) {}));
+    final key = (sessionKey, pageIndex);
+    _retained.putIfAbsent(key, () => ref.listen(provider, (_, _) {}));
     return ref.read(provider.future);
   }
 
-  void _forgetPathBytesForPage({
+  void _releasePage({
     required String comicId,
     required int pageOneBased,
     required List<ReaderPageImageData> imageList,
@@ -179,12 +175,10 @@ class ReaderPrefetchNotifier extends _$ReaderPrefetchNotifier {
         removeReaderPathBytes(imageData.file.path);
       }
     }
-    final provider = sessionReaderPageProvider(
-      sessionKey: comicId,
-      pageIndex: pageOneBased - 1,
-    );
-    if (!_retained.containsKey((comicId, pageOneBased - 1))) return;
-    final ReaderPagePayload? page = ref.read(provider).asData?.value;
+    final subscription = _retained.remove((comicId, pageOneBased - 1));
+    if (subscription == null) return;
+    final ReaderPagePayload? page = subscription.read().asData?.value;
+    subscription.close();
     if (page is ReaderPageFilePath) {
       removeReaderPathBytes(page.path);
     }

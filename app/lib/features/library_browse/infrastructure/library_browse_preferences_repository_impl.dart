@@ -63,8 +63,14 @@ class LibraryBrowsePreferencesRepositoryImpl
 
   Future<void> _removeKeys(String libraryId, List<String> keys) async {
     final prefs = await _scoped(libraryId);
-    for (final key in keys) {
-      await prefs.remove(key);
+    try {
+      for (final key in keys) {
+        await prefs.remove(key);
+      }
+    } catch (_) {
+      // A rejected removal still mutates the SharedPreferences memory cache.
+      await (await SharedPreferences.getInstance()).reload();
+      rethrow;
     }
   }
 
@@ -186,8 +192,13 @@ class LibraryBrowsePreferencesRepositoryImpl
   }
 
   @override
-  Future<void> resetComicFilters(String libraryId) =>
-      _removeKeys(libraryId, _comicFilterKeys);
+  Future<void> resetComicFilters(
+    String libraryId, {
+    bool keepGroupingAndSort = false,
+  }) => _removeKeys(libraryId, [
+    if (!keepGroupingAndSort) ..._comicLayoutKeys,
+    ..._comicFilterKeys,
+  ]);
 
   @override
   Future<void> saveComicTags(
@@ -275,8 +286,13 @@ class LibraryBrowsePreferencesRepositoryImpl
   }
 
   @override
-  Future<void> resetSeriesFilters(String libraryId) =>
-      _removeKeys(libraryId, _seriesFilterKeys);
+  Future<void> resetSeriesFilters(
+    String libraryId, {
+    bool keepGroupingAndSort = false,
+  }) => _removeKeys(libraryId, [
+    if (!keepGroupingAndSort) ..._seriesLayoutKeys,
+    ..._seriesFilterKeys,
+  ]);
 
   @override
   Future<LibraryTabPageSizeSettings> loadPageSizes(String libraryId) async {

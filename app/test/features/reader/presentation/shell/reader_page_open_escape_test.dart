@@ -187,8 +187,9 @@ Future<void> _pumpFrames(WidgetTester tester, {int frames = 24}) async {
 Future<void> _pumpReaderHost(
   WidgetTester tester, {
   required List<Override> overrides,
+  Locale locale = const Locale('zh'),
 }) async {
-  final config = localizedTestAppConfig();
+  final config = localizedTestAppConfig(locale: locale);
   await tester.pumpWidget(
     ProviderScope(
       overrides: overrides,
@@ -229,12 +230,15 @@ Future<void> _openStrip(
   String zoomMode = 'fitWidth',
   String mode = 'webtoon',
   int resume = 1,
+  Locale locale = const Locale('zh'),
+  Size size = const Size(900, 600),
   ReaderPageImageData Function(int)? imageAt,
   List<Override> overrides = const [],
 }) async {
-  configureTestView(tester, const Size(900, 600));
+  configureTestView(tester, size);
   await _pumpReaderHost(
     tester,
+    locale: locale,
     overrides: <Override>[
       ..._baseOverrides(
         open: () async => OpenedReadSession(
@@ -412,6 +416,53 @@ void main() {
       expect(loads, [1, 10]);
     },
   );
+
+  testWidgets('compact keyboard retry lets the reader leave the failed page', (
+    tester,
+  ) async {
+    final pending = Completer<ReaderPagePayload>();
+    int loads = 0;
+    tester.platformDispatcher.textScaleFactorTestValue = 1.8;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await _openStrip(
+      tester,
+      mode: 'paged',
+      count: 2,
+      size: const Size(390, 844),
+      locale: const Locale('en'),
+      zoomMode: 'fitScreen',
+      imageAt: (i) =>
+          ReaderArchivePageImageData(comicId: _source.sessionKey, pageIndex: i),
+      overrides: [
+        sessionReaderPageProvider(
+          sessionKey: _source.sessionKey,
+          pageIndex: 0,
+        ).overrideWith((ref) async {
+          loads++;
+          if (loads == 1) return ReaderPageBytes(Uint8List(0));
+          return pending.future;
+        }),
+      ],
+    );
+    expect(find.bySemanticsLabel('Page 1 failed to load'), findsOneWidget);
+    expect(find.text('Retry this page').hitTestable(), findsOneWidget);
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pump();
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await _pumpFrames(tester);
+    expect(loads, 2);
+    expect(find.bySemanticsLabel('Loading page 1'), findsOneWidget);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await _pumpFrames(tester);
+    pending.completeError(StateError('too late'));
+    await _pumpFrames(tester);
+    expect(
+      tester.widget<ReaderLayout>(find.byType(ReaderLayout)).currentPage,
+      2,
+    );
+    expect(find.text('Page 1 failed to load').hitTestable(), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('a single image that fits the viewport stays still and stops', (
     tester,

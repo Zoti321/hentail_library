@@ -2539,6 +2539,18 @@ abstract class AppLocalizations {
   /// **'清除筛选，保留搜索词'**
   String get libraryClearFiltersKeepKeyword;
 
+  /// No description provided for @libraryFilterSaveFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'筛选设置保存失败，请重试'**
+  String get libraryFilterSaveFailed;
+
+  /// No description provided for @libraryRandomSeriesExpired.
+  ///
+  /// In zh, this message translates to:
+  /// **'库内容已更新，刷新以重新随机排列系列'**
+  String get libraryRandomSeriesExpired;
+
   /// No description provided for @libraryClearAgeWarning.
   ///
   /// In zh, this message translates to:

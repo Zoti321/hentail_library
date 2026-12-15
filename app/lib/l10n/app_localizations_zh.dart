@@ -1385,6 +1385,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get libraryClearFiltersKeepKeyword => '清除筛选，保留搜索词';
 
   @override
+  String get libraryFilterSaveFailed => '筛选设置保存失败，请重试';
+
+  @override
+  String get libraryRandomSeriesExpired => '库内容已更新，刷新以重新随机排列系列';
+
+  @override
   String get libraryClearAgeWarning => '同时解除年龄限制';
 
   @override

@@ -1,3 +1,5 @@
+import 'package:hentai_library/shared/presentation/providers/browse_library_scope_providers.dart';
+import 'package:hentai_library/features/library_browse/presentation/browse/views/library/library_filter_reset_actions.dart';
 import 'package:hentai_library/shared/domain/models/enums.dart';
 import 'package:hentai_library/features/library_browse/presentation/browse/views/library/library_filter_details.dart';
 import 'package:flutter/material.dart';
@@ -130,22 +132,12 @@ class LibraryFilterSortContent extends ConsumerWidget {
                       ],
                     ),
                   if (isCustomized)
-                    Wrap(
-                      children: [
-                        if (count > 0)
-                          TextButton(
-                            onPressed: ref
-                                .read(libraryPageFacadeProvider.notifier)
-                                .clearFilters,
-                            child: Text(l10n.libraryClearFilters),
-                          ),
-                        TextButton(
-                          onPressed: () => ref
-                              .read(libraryPageFacadeProvider.notifier)
-                              .resetFilters(),
-                          child: Text(l10n.libraryResetAllFilters),
-                        ),
-                      ],
+                    LibraryFilterResetActions.panel(
+                      key: ValueKey((
+                        ref.watch(browseLibraryIdProvider),
+                        target,
+                      )),
+                      canClear: count > 0,
                     ),
                 ],
               ),

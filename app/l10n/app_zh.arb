@@ -654,6 +654,8 @@
     }
   },
   "libraryClearFiltersKeepKeyword": "清除筛选，保留搜索词",
+  "libraryFilterSaveFailed": "筛选设置保存失败，请重试",
+  "libraryRandomSeriesExpired": "库内容已更新，刷新以重新随机排列系列",
   "libraryClearAgeWarning": "同时解除年龄限制",
   "libraryIncludeSelection": "包含 {value}",
   "@libraryIncludeSelection": {

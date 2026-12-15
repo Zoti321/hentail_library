@@ -1487,6 +1487,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'Clear filters and keep search term';
 
   @override
+  String get libraryFilterSaveFailed =>
+      'Could not save filter settings. Try again.';
+
+  @override
+  String get libraryRandomSeriesExpired =>
+      'The library has changed. Refresh to reshuffle the series.';
+
+  @override
   String get libraryClearAgeWarning => 'Also removes the age restriction';
 
   @override

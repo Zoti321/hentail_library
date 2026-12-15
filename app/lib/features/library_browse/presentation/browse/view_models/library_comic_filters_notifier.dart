@@ -250,14 +250,14 @@ class LibraryComicFiltersNotifier extends _$LibraryComicFiltersNotifier {
     }
   }
 
-  Future<void> removeMetadataPick(
+  Future<void> removeMetadataPicks(
     LibraryMetadataFacet facet,
-    String name,
+    Set<String> names,
   ) async {
     LibraryMetadataFilterSelection remove(
       LibraryMetadataFilterSelection current,
     ) => LibraryMetadataFilterSelection(
-      picks: {...current.picks}..remove(name),
+      picks: {...current.picks}..removeWhere((key, _) => names.contains(key)),
       includeMode: current.includeMode,
     );
     switch (facet) {
@@ -278,31 +278,44 @@ class LibraryComicFiltersNotifier extends _$LibraryComicFiltersNotifier {
     }
   }
 
-  Future<void> clearFilters() async {
-    final current = await future;
-    final next = LibraryComicBrowsePreferences.defaults.copyWith(
-      grouping: current.grouping,
-      sortOption: current.sortOption,
-    );
-    if (next == current) return;
-    _apply(next);
-    if (libraryId case final id?) {
-      await Future.wait([
-        _preferences.saveComicAgeRestriction(id, next.ageRestriction),
-        _preferences.saveComicMediaTypes(id, next.mediaTypeFilter),
-        _preferences.saveComicTags(id, next.tagFilter),
-        _preferences.saveComicAuthors(id, next.authorFilter),
-        _preferences.saveNeedsMetadataOnly(id, next.needsMetadataOnly),
-      ]);
-    }
-  }
+  Future<void> clearFilters() => _reset(keepGroupingAndSort: true);
 
-  Future<void> resetAll() async {
-    await future;
+  Future<void> resetAll() => _reset(keepGroupingAndSort: false);
+
+  Future<void> _reset({required bool keepGroupingAndSort}) async {
+    final current = await future;
     if (libraryId case final id?) {
-      await _preferences.resetComicFilters(id);
+      final preferences = _preferences;
+      try {
+        await preferences.resetComicFilters(
+          id,
+          keepGroupingAndSort: keepGroupingAndSort,
+        );
+      } catch (_) {
+        // A multi-key reset may have persisted only some of the removals.
+        final saved = await preferences.loadComicFilters(id);
+        if (ref.mounted && identical(state.value, current)) {
+          _apply(
+            saved.copyWith(
+              languageFilter: current.languageFilter,
+              parodyFilter: current.parodyFilter,
+              characterFilter: current.characterFilter,
+            ),
+          );
+        }
+        rethrow;
+      }
     }
-    _apply(LibraryComicBrowsePreferences.defaults);
+    if (!ref.mounted || !identical(state.value, current)) return;
+    final defaults = LibraryComicBrowsePreferences.defaults;
+    _apply(
+      keepGroupingAndSort
+          ? defaults.copyWith(
+              grouping: current.grouping,
+              sortOption: current.sortOption,
+            )
+          : defaults,
+    );
   }
 }
 

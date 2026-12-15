@@ -159,6 +159,32 @@ void main() {
     expect(repo.fetchCount, 1);
   });
 
+  test('inactive series totals expire before the delayed refresh', () async {
+    final repo = _CountingSeriesRepo();
+    final container = ProviderContainer.test(
+      overrides: [
+        ...featureStateOverrides(),
+        ...bootstrapCompositionOverrides(),
+        ...idleRevisionThrottleOverrides(),
+        seriesRepoProvider.overrideWithValue(repo),
+        libraryRevisionProvider.overrideWith(_ControllableLibraryRevision.new),
+        librarySeriesTabSortOptionProvider.overrideWithValue(
+          const LibrarySeriesSortOption(field: LibrarySeriesSortField.name),
+        ),
+      ],
+    );
+    await container.read(librarySeriesCatalogControllerProvider.future);
+    expect(container.read(libraryDisplayedSeriesCountProvider), 0);
+    revisionNotifier(container).bumpRevision();
+    expect(container.read(libraryDisplayedSeriesCountProvider), isNull);
+    expect(repo.fetchCount, 1);
+    container
+        .read(libraryQueryIntentProvider.notifier)
+        .setDisplayTarget(LibraryDisplayTarget.series);
+    await container.read(librarySeriesCatalogControllerProvider.future);
+    expect(container.read(libraryDisplayedSeriesCountProvider), 0);
+  });
+
   test('revision bump still refetches deterministic sort catalog', () async {
     final _CountingSeriesRepo repo = _CountingSeriesRepo();
     final ProviderContainer container = ProviderContainer(

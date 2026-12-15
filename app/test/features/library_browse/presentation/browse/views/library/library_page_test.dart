@@ -1,5 +1,8 @@
 import 'dart:async';
 
+import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_tab_filter_sort_providers.dart';
+import 'package:hentai_library/features/series/public/library_series_browse_rules.dart';
+
 import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_query_intent_notifier.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
@@ -102,7 +105,8 @@ class _FixedComicsCatalog extends LibraryComicsCatalogController {
 }
 
 class _FixedSeriesCatalog extends LibrarySeriesCatalogController {
-  _FixedSeriesCatalog(this._state, this.beforeLoad);
+  _FixedSeriesCatalog(this._state, this.beforeLoad, this.readRevision);
+  final int Function()? readRevision;
   final Future<void> Function()? beforeLoad;
 
   final LibrarySeriesCatalogState _state;
@@ -120,8 +124,15 @@ class _FixedSeriesCatalog extends LibrarySeriesCatalogController {
         filterQuery: keyword,
       );
     }
+    final revision = readRevision?.call();
     if (beforeLoad != null) await beforeLoad!();
-    return _state;
+    if (revision == null) return _state;
+    return LibrarySeriesCatalogState(
+      items: _state.items,
+      pagination: _state.pagination,
+      filterQuery: keyword,
+      revision: revision,
+    );
   }
 }
 
@@ -189,6 +200,7 @@ Future<void> _pumpLibraryPage(
   LibraryManagementCommands? management,
   Future<void> Function()? beforeComics,
   Future<void> Function()? beforeSeries,
+  int Function()? randomSeriesRevision,
   double width = 900,
 }) async {
   configureTestView(tester, Size(width, 800));
@@ -226,8 +238,17 @@ Future<void> _pumpLibraryPage(
             filterQuery: '',
           ),
           beforeSeries,
+          randomSeriesRevision,
         ),
       ),
+      if (randomSeriesRevision != null) ...[
+        libraryRevisionStateProvider.overrideWithValue(
+          const LibraryRevisionState(revision: 2, hasReceivedFirstEmit: true),
+        ),
+        librarySeriesTabSortOptionProvider.overrideWithValue(
+          const LibrarySeriesSortOption(field: LibrarySeriesSortField.random),
+        ),
+      ],
       librariesStateProvider.overrideWithValue(_currentLibrary),
       browseLibraryIdProvider.overrideWithValue('lib-a'),
       if (management != null)
@@ -342,6 +363,28 @@ void main() {
       },
     );
   }
+
+  testWidgets('late random series require explicit refresh before display', (
+    tester,
+  ) async {
+    var requests = 0;
+    await _pumpLibraryPage(
+      tester,
+      target: LibraryDisplayTarget.series,
+      comics: [],
+      series: [_seriesViewObject('s', 'Series A')],
+      randomSeriesRevision: () => ++requests,
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Series A'), findsNothing);
+    expect(find.text(l10n.libraryRandomSeriesExpired), findsOneWidget);
+    expect(requests, 1);
+    await tester.tap(find.text(l10n.libraryRefresh));
+    await tester.pumpAndSettle();
+    expect(find.text('Series A'), findsOneWidget);
+    expect(find.text(l10n.libraryRandomSeriesExpired), findsNothing);
+    expect(requests, 2);
+  });
 
   testWidgets('refresh failure retains usable results until retry succeeds', (
     tester,

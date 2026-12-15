@@ -135,21 +135,29 @@ class LibraryFilterDetails {
       final labels = facet == LibraryMetadataFacet.author
           ? ref.watch(libraryFilterAuthorLabelsProvider)
           : null;
-      if (labels != null &&
-          selection.picks.keys.any((id) => !labels.containsKey(id))) {
-        add(group, summary, notifier.clearAuthor);
-        return;
+      void addPicks(Set<String> keys, String Function(String) describe) {
+        final missing = <String>{};
+        for (final key in keys) {
+          final name = labels == null ? key : labels[key];
+          if (name == null) {
+            missing.add(key);
+            continue;
+          }
+          picks.add((
+            label: '$group · ${describe(name)}',
+            remove: () => notifier.removeMetadataPicks(facet, {key}),
+          ));
+        }
+        if (missing.isNotEmpty) {
+          picks.add((
+            label: '$group · ${describe(missing.length.toString())}',
+            remove: () => notifier.removeMetadataPicks(facet, missing),
+          ));
+        }
       }
-      for (final key in [...included, ...excluded]) {
-        final name = labels?[key] ?? key;
-        final value = included.contains(key)
-            ? l10n.libraryIncludeSelection(name)
-            : l10n.libraryExcludeSelection(name);
-        picks.add((
-          label: '$group · $value',
-          remove: () => notifier.removeMetadataPick(facet, key),
-        ));
-      }
+
+      addPicks(included, l10n.libraryIncludeSelection);
+      addPicks(excluded, l10n.libraryExcludeSelection);
     }
 
     metadata(

@@ -484,8 +484,9 @@ class _LibraryFilterAccordionState extends State<LibraryFilterAccordion> {
                       ),
                     ),
                   ),
-                  if (_summary case final summary?)
-                    Flexible(
+                  if (_summary case final summary?) ...[
+                    const SizedBox(width: 8),
+                    Expanded(
                       child: Text(
                         summary,
                         textAlign: TextAlign.end,
@@ -494,6 +495,7 @@ class _LibraryFilterAccordionState extends State<LibraryFilterAccordion> {
                         ),
                       ),
                     ),
+                  ],
                   const SizedBox(width: 8),
                   AnimatedRotation(
                     turns: _expanded ? 0.5 : 0,

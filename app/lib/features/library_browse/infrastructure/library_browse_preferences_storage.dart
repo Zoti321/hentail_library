@@ -77,7 +77,6 @@ const String _comicsPageSizeStorageKey = 'library_page_size_comics';
 const String _seriesPageSizeStorageKey = 'library_page_size_series';
 
 const _comicFilterKeys = [
-  _ageStorageKey,
   _mediaTypeStorageKey,
   _tagIncludeStorageKey,
   _tagExcludeStorageKey,
@@ -85,21 +84,27 @@ const _comicFilterKeys = [
   _authorIncludeStorageKey,
   _authorExcludeStorageKey,
   _authorIncludeModeStorageKey,
-  _sortStorageKey,
   LibraryNeedsMetadataOnly.storageKey,
-  LibraryComicGrouping.storageKey,
+  _ageStorageKey,
 ];
 
+const _comicLayoutKeys = [LibraryComicGrouping.storageKey, _sortStorageKey];
+
 const _seriesFilterKeys = [
-  kLibrarySeriesAgeRestrictionStorageKey,
   LibrarySerializationStatusFilter.storageKey,
+  kLibrarySeriesAgeRestrictionStorageKey,
+];
+
+const _seriesLayoutKeys = [
   LibrarySeriesGrouping.storageKey,
   _seriesSortStorageKey,
 ];
 
 const _browseKeys = [
   ..._comicFilterKeys,
+  ..._comicLayoutKeys,
   ..._seriesFilterKeys,
+  ..._seriesLayoutKeys,
   _comicsPageSizeStorageKey,
   _seriesPageSizeStorageKey,
 ];

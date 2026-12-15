@@ -14,6 +14,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- 目录查询、首页统计和库提醒加载失败时，可在对应区域重试。隐藏提醒后立即收起，保存失败时恢复仍有效的提醒。
+- 漫画和系列目录显示生效的筛选条件，可逐项移除。清除筛选时保留搜索词、分组和排序。
+- 阅读器会标明加载失败的页码，可在原处重试该页。
 - 漫画库和图集库各自记住筛选、分组、排序和每页数量。升级时已有库沿用原设置，新建库使用默认值。
 - 公开应用品牌更名为 Eromi（曾用名 Hentai Library）；安装身份与 App data profile 行为保持不变。
 

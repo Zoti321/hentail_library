@@ -189,7 +189,8 @@ class _ReaderPageTileState extends ConsumerState<ReaderPageTile> {
                 ),
               ),
               SizedBox(height: context.tokens.spacing.md),
-              M3EButton.text(
+              M3EButton(
+                style: M3EButtonStyle.filled,
                 onPressed: () {
                   if (nonce != _reloadNonce || _reloadScheduled) return;
                   // A manual retry makes one attempt, even after a decode failure.
@@ -197,7 +198,7 @@ class _ReaderPageTileState extends ConsumerState<ReaderPageTile> {
                   _reloadScheduled = true;
                   unawaited(_reload(path));
                 },
-                child: Text(context.l10n.readerRetryPage),
+                label: Text(context.l10n.readerRetryPage),
               ),
             ],
           ),

@@ -44,7 +44,10 @@ abstract interface class LibraryBrowsePreferencesRepository {
     LibraryComicGrouping grouping,
   );
   Future<void> saveComicSort(String libraryId, LibraryComicSortOption option);
-  Future<void> resetComicFilters(String libraryId);
+  Future<void> resetComicFilters(
+    String libraryId, {
+    bool keepGroupingAndSort = false,
+  });
 
   Future<void> saveSeriesAgeRestriction(
     String libraryId,
@@ -59,7 +62,10 @@ abstract interface class LibraryBrowsePreferencesRepository {
     LibrarySeriesGrouping grouping,
   );
   Future<void> saveSeriesSort(String libraryId, LibrarySeriesSortOption option);
-  Future<void> resetSeriesFilters(String libraryId);
+  Future<void> resetSeriesFilters(
+    String libraryId, {
+    bool keepGroupingAndSort = false,
+  });
 
   Future<LibraryTabPageSizeSettings> loadPageSizes(String libraryId);
   Future<void> savePageSize(

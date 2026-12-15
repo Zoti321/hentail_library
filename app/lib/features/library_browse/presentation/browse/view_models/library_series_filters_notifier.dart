@@ -93,31 +93,36 @@ class LibrarySeriesFiltersNotifier extends _$LibrarySeriesFiltersNotifier {
     }
   }
 
-  Future<void> clearFilters() async {
-    final current = await future;
-    final next = LibrarySeriesBrowsePreferences.defaults.copyWith(
-      grouping: current.grouping,
-      sortOption: current.sortOption,
-    );
-    if (next == current) return;
-    _apply(next);
-    if (libraryId case final id?) {
-      await Future.wait([
-        _preferences.saveSeriesAgeRestriction(id, next.ageRestriction),
-        _preferences.saveSeriesSerializationStatus(
-          id,
-          next.serializationStatusFilter,
-        ),
-      ]);
-    }
-  }
+  Future<void> clearFilters() => _reset(keepGroupingAndSort: true);
 
-  Future<void> resetAll() async {
-    await future;
+  Future<void> resetAll() => _reset(keepGroupingAndSort: false);
+
+  Future<void> _reset({required bool keepGroupingAndSort}) async {
+    final current = await future;
     if (libraryId case final id?) {
-      await _preferences.resetSeriesFilters(id);
+      final preferences = _preferences;
+      try {
+        await preferences.resetSeriesFilters(
+          id,
+          keepGroupingAndSort: keepGroupingAndSort,
+        );
+      } catch (_) {
+        // A multi-key reset may have persisted only some of the removals.
+        final saved = await preferences.loadSeriesFilters(id);
+        if (ref.mounted && identical(state.value, current)) _apply(saved);
+        rethrow;
+      }
     }
-    _apply(LibrarySeriesBrowsePreferences.defaults);
+    if (!ref.mounted || !identical(state.value, current)) return;
+    final defaults = LibrarySeriesBrowsePreferences.defaults;
+    _apply(
+      keepGroupingAndSort
+          ? defaults.copyWith(
+              grouping: current.grouping,
+              sortOption: current.sortOption,
+            )
+          : defaults,
+    );
   }
 
   void _apply(LibrarySeriesBrowsePreferences updated) {

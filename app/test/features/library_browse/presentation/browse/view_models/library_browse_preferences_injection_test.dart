@@ -194,7 +194,10 @@ class _Preferences implements LibraryBrowsePreferencesRepository {
   }
 
   @override
-  Future<void> resetComicFilters(String libraryId) async {
+  Future<void> resetComicFilters(
+    String libraryId, {
+    bool keepGroupingAndSort = false,
+  }) async {
     calls.add('reset comics');
     if (failReset) throw StateError('storage unavailable');
   }

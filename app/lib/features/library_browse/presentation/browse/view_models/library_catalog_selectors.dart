@@ -110,6 +110,14 @@ final libraryFilterQueryProvider = Provider<String>((Ref ref) {
   );
 });
 
+// Check the source revision even while a tab's refresh is deferred or throttled.
+bool _isCurrentRevision(Ref ref, int? revision) =>
+    revision == null ||
+    revision ==
+        ref.watch(
+          libraryRevisionStateProvider.select((state) => state.revision),
+        );
+
 /// Keep rows, counts, selection and pagination on the same request.
 final libraryVisibleComicsProvider = Provider<LibraryComicsCatalogState?>((
   ref,
@@ -119,20 +127,14 @@ final libraryVisibleComicsProvider = Provider<LibraryComicsCatalogState?>((
     libraryQueryIntentProvider.select((intent) => intent.comicKeyword),
   );
   final snapshot = stableComicsCatalogForKeyword(result, keyword);
-  if (snapshot == null ||
-      !ref
+  if (snapshot == null || !_isCurrentRevision(ref, snapshot.revision)) {
+    return null;
+  }
+  return ref
           .read(libraryComicsCatalogControllerProvider.notifier)
-          .matches(snapshot)) {
-    return null;
-  }
-  if (snapshot.revision != null &&
-      snapshot.revision !=
-          ref.watch(
-            libraryRevisionStateProvider.select((state) => state.revision),
-          )) {
-    return null;
-  }
-  return snapshot;
+          .matches(snapshot)
+      ? snapshot
+      : null;
 });
 
 final libraryDisplayedComicCountProvider = Provider<int?>(
@@ -148,21 +150,14 @@ final libraryVisibleSeriesProvider = Provider<LibrarySeriesCatalogState?>((
     libraryQueryIntentProvider.select((intent) => intent.seriesKeyword),
   );
   final snapshot = stableSeriesCatalogForKeyword(result, keyword);
-  if (snapshot == null ||
-      !ref
+  if (snapshot == null || !_isCurrentRevision(ref, snapshot.revision)) {
+    return null;
+  }
+  return ref
           .read(librarySeriesCatalogControllerProvider.notifier)
-          .matches(snapshot)) {
-    return null;
-  }
-  if (snapshot.revision != null &&
-      (result.isLoading || result.hasError) &&
-      snapshot.revision !=
-          ref.watch(
-            libraryRevisionStateProvider.select((state) => state.revision),
-          )) {
-    return null;
-  }
-  return snapshot;
+          .matches(snapshot)
+      ? snapshot
+      : null;
 });
 
 final libraryDisplayedSeriesCountProvider = Provider<int?>(

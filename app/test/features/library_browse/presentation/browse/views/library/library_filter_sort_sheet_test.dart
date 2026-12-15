@@ -10,6 +10,8 @@ import 'package:hentai_library/features/comic/public.dart';
 import 'package:hentai_library/features/comic_metadata/public.dart';
 import 'package:hentai_library/features/library_browse/domain/browse/library_age_restriction_filter.dart';
 import 'package:hentai_library/features/library_browse/domain/browse/library_media_type_filter.dart';
+import 'package:hentai_library/features/library_browse/infrastructure/library_browse_preferences_repository_impl.dart';
+import 'package:hentai_library/features/library_browse/presentation/providers/library_browse_preferences_provider.dart';
 import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_catalog_selectors.dart';
 import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_comic_filters_notifier.dart';
 import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_filter_metadata_names_providers.dart';
@@ -21,6 +23,42 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../../../support/fakes/author_repository_test_fakes.dart';
 import '../../../../../../support/pump_localized_app.dart';
+
+class _FailingReset extends LibraryBrowsePreferencesRepositoryImpl {
+  _FailingReset() : super(authors: const EmptyAuthorRepository());
+  bool fail = true;
+
+  @override
+  Future<void> resetComicFilters(
+    String libraryId, {
+    bool keepGroupingAndSort = false,
+  }) async {
+    if (fail) {
+      // Simulate one successful removal before a later key fails.
+      await saveComicMediaTypes(
+        libraryId,
+        const LibraryMediaTypeFilterSelection(),
+      );
+      throw StateError('offline');
+    }
+    await super.resetComicFilters(
+      libraryId,
+      keepGroupingAndSort: keepGroupingAndSort,
+    );
+  }
+
+  @override
+  Future<void> resetSeriesFilters(
+    String libraryId, {
+    bool keepGroupingAndSort = false,
+  }) async {
+    if (fail) throw StateError('offline');
+    await super.resetSeriesFilters(
+      libraryId,
+      keepGroupingAndSort: keepGroupingAndSort,
+    );
+  }
+}
 
 class _Facade extends LibraryPageFacadeNotifier {
   @override
@@ -38,6 +76,8 @@ class _Facade extends LibraryPageFacadeNotifier {
 Future<ProviderContainer> _pump(
   WidgetTester tester, {
   Future<List<String>> Function()? parodies,
+  Map<String, String>? authorLabels,
+  _FailingReset? repository,
   LibraryDisplayTarget target = LibraryDisplayTarget.comics,
   Widget body = const LibraryFilterSortContent(),
 }) async {
@@ -45,10 +85,17 @@ Future<ProviderContainer> _pump(
   final container = ProviderContainer.test(
     retry: (count, error) => null,
     overrides: [
-      ...libraryBrowsePreferencesOverrides(),
+      if (repository == null)
+        ...libraryBrowsePreferencesOverrides()
+      else
+        libraryBrowsePreferencesRepositoryProvider.overrideWithValue(
+          repository,
+        ),
       authorRepoProvider.overrideWithValue(const EmptyAuthorRepository()),
       libraryPageFacadeProvider.overrideWith(_Facade.new),
       libraryDisplayTargetProvider.overrideWithValue(target),
+      if (authorLabels != null)
+        libraryFilterAuthorLabelsProvider.overrideWithValue(authorLabels),
       libraryAuthorDictionaryStateProvider.overrideWithValue(
         const AsyncData([]),
       ),
@@ -74,6 +121,92 @@ Future<ProviderContainer> _pump(
 }
 
 void main() {
+  testWidgets('missing author names do not prevent individual removal', (
+    tester,
+  ) async {
+    final container = await _pump(
+      tester,
+      authorLabels: {'10': 'Alice', '20': 'Bob'},
+    );
+    final filters = container.read(activeLibraryComicFiltersNotifierProvider);
+    for (final id in ['10', '20', '98765', '98766']) {
+      await filters.toggleAuthor(id);
+    }
+    await tester.pumpAndSettle();
+    expect(find.textContaining('9876'), findsNothing);
+    await tester.tap(find.text('作者 · 包含 Alice'));
+    await tester.pumpAndSettle();
+    expect(find.text('作者 · 包含 2'), findsOneWidget);
+    await tester.tap(find.text('作者 · 包含 2'));
+    await tester.pumpAndSettle();
+    expect(find.text('作者 · 包含 Bob'), findsOneWidget);
+    expect(
+      (await container.refresh(libraryComicFiltersProvider('a').future))
+          .authorFilter
+          .includeNames(),
+      {'20'},
+    );
+  });
+
+  testWidgets('partial clear reconciles saved fields and keeps session picks', (
+    tester,
+  ) async {
+    final repository = _FailingReset();
+    final container = await _pump(tester, repository: repository);
+    final filters = container.read(activeLibraryComicFiltersNotifierProvider);
+    await filters.setAgeRestriction(LibraryAgeRestrictionFilter.allAges);
+    await filters.toggleMediaType(LibraryMediaTypeFilterOption.pdf);
+    await filters.toggleParody('Sky');
+    await tester.pumpAndSettle();
+    expect(find.text('筛选 3 项'), findsOneWidget);
+    await tester.tap(find.text('清除筛选'));
+    await tester.pumpAndSettle();
+    expect(find.text('筛选 2 项'), findsOneWidget);
+    expect(find.text('原作 · 包含 Sky'), findsOneWidget);
+    expect(find.text('同时解除年龄限制'), findsOneWidget);
+    expect(find.text('筛选设置保存失败，请重试'), findsOneWidget);
+    repository.fail = false;
+    await tester.tap(find.text('清除筛选'));
+    await tester.pumpAndSettle();
+    expect(find.text('清除筛选'), findsNothing);
+    expect(find.text('筛选设置保存失败，请重试'), findsNothing);
+  });
+
+  for (final action in ['清除筛选', '恢复默认筛选、分组和排序']) {
+    for (final target in LibraryDisplayTarget.values) {
+      testWidgets(
+        'failed $target $action keeps age restriction and allows retry',
+        (tester) async {
+          final repository = _FailingReset();
+          final container = await _pump(
+            tester,
+            target: target,
+            repository: repository,
+          );
+          if (target == LibraryDisplayTarget.comics) {
+            await container
+                .read(activeLibraryComicFiltersNotifierProvider)
+                .setAgeRestriction(LibraryAgeRestrictionFilter.allAges);
+          } else {
+            await container
+                .read(activeLibrarySeriesFiltersNotifierProvider)
+                .setAgeRestriction(LibraryAgeRestrictionFilter.allAges);
+          }
+          await tester.pumpAndSettle();
+          await tester.tap(find.text(action));
+          await tester.pumpAndSettle();
+          expect(find.text('筛选设置保存失败，请重试'), findsOneWidget);
+          expect(find.text('同时解除年龄限制'), findsOneWidget);
+          repository.fail = false;
+          await tester.tap(find.text(action));
+          await tester.pumpAndSettle();
+          expect(find.text('筛选设置保存失败，请重试'), findsNothing);
+          expect(find.text('同时解除年龄限制'), findsNothing);
+        },
+      );
+    }
+  }
+
   testWidgets(
     'series clear keeps sort and group, restore defaults affects only series',
     (tester) async {
