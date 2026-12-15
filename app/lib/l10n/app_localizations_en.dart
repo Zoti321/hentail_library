@@ -4159,4 +4159,166 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ingestOutcomeBlockedByTrash => 'Blocked by trashed page';
+
+  @override
+  String get publicationRecognitionUnresolvedExplanation =>
+      'The date evidence is incomplete, ambiguous, invalid or cannot be saved as a complete date.';
+
+  @override
+  String get publicationRecognitionReviewedDate => 'Reviewed date';
+
+  @override
+  String get publicationRecognitionTitle => 'Publication date recognition';
+
+  @override
+  String get publicationRecognitionUnsupported =>
+      'Available for Comics in Local libraries only. Remote resources will not be read.';
+
+  @override
+  String get publicationRecognitionWholeLibrary =>
+      'Scope: all current Comics in this Library';
+
+  @override
+  String publicationRecognitionSelected(int count) {
+    return 'Scope: $count selected Comics';
+  }
+
+  @override
+  String get publicationRecognitionModelNeeded =>
+      'Offline models need preparation. Images stay on this device.';
+
+  @override
+  String get publicationRecognitionPrepare => 'Prepare models / retry';
+
+  @override
+  String get publicationRecognitionReady => 'Offline models ready';
+
+  @override
+  String get publicationRecognitionPages => 'Trailing pages per Comic';
+
+  @override
+  String get publicationRecognitionPositive => 'Enter a positive whole number';
+
+  @override
+  String get publicationRecognitionStart => 'Start recognition';
+
+  @override
+  String get publicationRecognitionRequireConfirmation =>
+      'Review before saving dates';
+
+  @override
+  String get publicationRecognitionSkipExplanation =>
+      'Turning this off applies only clear missing unlocked dates for this task. Existing or locked dates still need individual confirmation.';
+
+  @override
+  String get publicationRecognitionReports => 'Saved reports';
+
+  @override
+  String publicationRecognitionReportNumber(int number, String state) {
+    return 'Report $number · $state';
+  }
+
+  @override
+  String get publicationRecognitionRetry =>
+      'Retry failed / unfinished / changed';
+
+  @override
+  String get publicationRecognitionSelectSafe => 'Select safe empty dates';
+
+  @override
+  String get publicationRecognitionAcceptSelected => 'Save selected dates';
+
+  @override
+  String get publicationRecognitionEmpty => 'No date';
+
+  @override
+  String get publicationRecognitionLocked => 'Locked';
+
+  @override
+  String get publicationRecognitionIncomplete => 'Incomplete or invalid date';
+
+  @override
+  String publicationRecognitionPage(int number) {
+    return 'Page $number';
+  }
+
+  @override
+  String get publicationRecognitionEvidence => 'View source evidence';
+
+  @override
+  String get publicationRecognitionReview => 'Review';
+
+  @override
+  String get publicationRecognitionReject => 'Reject suggestion';
+
+  @override
+  String publicationRecognitionAttempt(int number, String outcome) {
+    return 'Attempt $number · $outcome';
+  }
+
+  @override
+  String get publicationRecognitionExisting => 'Existing date';
+
+  @override
+  String get publicationRecognitionCandidate => 'Choose a complete candidate';
+
+  @override
+  String get publicationRecognitionCorrect => 'Or correct the complete date';
+
+  @override
+  String get publicationRecognitionOverwrite =>
+      'Replace this existing or locked date';
+
+  @override
+  String get publicationRecognitionSourceUnavailable =>
+      'Source unavailable or changed; the evidence cannot be safely reopened.';
+
+  @override
+  String get publicationRecognitionNoRegions =>
+      'The recognizer did not provide text regions.';
+
+  @override
+  String get publicationRecognitionRunning => 'Recognizing';
+
+  @override
+  String get publicationRecognitionPending => 'Not started';
+
+  @override
+  String get publicationRecognitionCancelled =>
+      'Cancelled; completed results retained';
+
+  @override
+  String get publicationRecognitionInterrupted =>
+      'Interrupted; retry explicitly to continue';
+
+  @override
+  String get publicationRecognitionComplete => 'Complete';
+
+  @override
+  String get publicationRecognitionApplied => 'Saved';
+
+  @override
+  String get publicationRecognitionConsistent => 'Consistent';
+
+  @override
+  String get publicationRecognitionConflict => 'Conflicting date';
+
+  @override
+  String get publicationRecognitionUnresolved => 'Unresolved';
+
+  @override
+  String get publicationRecognitionNotFound => 'No date found';
+
+  @override
+  String get publicationRecognitionFailed => 'Failed';
+
+  @override
+  String get publicationRecognitionStale =>
+      'Changed since recognition; review again';
+
+  @override
+  String get publicationRecognitionRejected => 'Rejected';
+
+  @override
+  String get publicationRecognitionUnfinished => 'Unfinished';
 }

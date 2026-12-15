@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "license": "MIT; original synthetic text authored for this repository. Fonts are supplied separately and are not redistributed.",
+  "samples": [
+    {"id":"zh-first", "text":"星河短篇集\n初版发行：2024年2月29日\n星河合成出版", "layout":"horizontal", "expected":"eligible", "date":"2024-02-29"},
+    {"id":"ja-first", "text":"星の短編集\n初版発行：２０２３年１２月３１日\n架空出版", "layout":"horizontal", "expected":"eligible", "date":"2023-12-31"},
+    {"id":"en-first", "text":"A fictional anthology\nFirst published: 2022-06-17\nSynthetic Press", "layout":"horizontal", "expected":"eligible", "date":"2022-06-17"},
+    {"id":"ja-vertical", "text":"初版発行\n二〇二四年八月十二日", "layout":"vertical", "expected":"eligible", "date":"2024-08-12"},
+    {"id":"ja-rotated", "text":"架空短編集\n初版発行：2024年8月12日", "layout":"rotated", "expected":"eligible", "date":"2024-08-12"},
+    {"id":"zh-skew", "text":"星河短篇集\n初版发行：2021年5月6日", "layout":"skew", "expected":"eligible", "date":"2021-05-06"},
+    {"id":"en-low-resolution", "text":"First published: 2020-11-23\nSynthetic Press", "layout":"low_resolution", "expected":"eligible", "date":"2020-11-23"},
+    {"id":"zh-blurred", "text":"初版发行：2021年5月6日\n星河合成出版", "layout":"blurred", "expected":"eligible", "date":"2021-05-06"},
+    {"id":"ja-first-reprint", "text":"初版発行：2020年1月2日\n再版発行：2024年3月4日\n印刷：2024年3月1日", "layout":"horizontal", "expected":"eligible", "date":"2020-01-02"},
+    {"id":"zh-translation-only", "text":"汉化日期：2024年7月8日\n扫描日期：2024年7月9日", "layout":"horizontal", "expected":"unresolved", "date":null},
+    {"id":"en-print-only", "text":"Second printing: 2024-04-05\nSynthetic Press", "layout":"horizontal", "expected":"unresolved", "date":null},
+    {"id":"zh-conflicting", "text":"初版发行：2022年1月2日\n初版发行：2023年3月4日", "layout":"horizontal", "expected":"unresolved", "date":null},
+    {"id":"ja-partial-month", "text":"初版発行：2024年8月", "layout":"horizontal", "expected":"unresolved", "date":null},
+    {"id":"en-partial-year", "text":"First published: 2024", "layout":"horizontal", "expected":"unresolved", "date":null},
+    {"id":"en-invalid-calendar", "text":"First published: 2023-02-29", "layout":"horizontal", "expected":"unresolved", "date":null},
+    {"id":"en-unrelated-date", "text":"Office inspection: 2024-01-02\nSynthetic Press", "layout":"horizontal", "expected":"unresolved", "date":null},
+    {"id":"en-no-date", "text":"A fictional anthology\nThank you for reading\nSynthetic Press", "layout":"horizontal", "expected":"not_found", "date":null}
+  ]
+}

@@ -169,3 +169,4 @@ Accepted | Superseded by ADR-000N | Deprecated
 | [0088](./0088-checked-series-page-reorder.md) | 系列详情页重排时校验完整成员顺序 | 已采纳，取代 ADR-0006 的系列详情写入入口 |
 | [0089](./0089-library-scoped-browse-preferences.md) | 按库保存浏览偏好 | 已采纳，保留 ADR-0081 的全局浏览外壳偏好 |
 | [0090](./0090-background-library-sync-plans.md) | 后台生成并应用漫画库同步计划 | 已采纳，更新 ADR-0026 的写锁范围，保留 ADR-0073 的候选决策持久化边界 |
+| [0091](./0091-shared-offline-publication-ocr-runtime.md) | Shared offline publication OCR runtime | Accepted; extends ADR-0087 and permits implementation before completing all platform measurements |

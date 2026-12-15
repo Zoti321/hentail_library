@@ -186,6 +186,12 @@ async fn open_connection(db_file_path: &Path) -> Result<DatabaseConnection, DbEr
     seed_drift_v2_if_needed(&conn).await?;
     tracing::debug!("applying database migrations");
     Migrator::up(&conn, None).await?;
+    // Reopening reports never resumes OCR or metadata writes after process interruption.
+    conn.execute_unprepared(
+        "UPDATE publication_date_tasks SET state='Interrupted' WHERE state='Running'",
+    )
+    .await?;
+    conn.execute_unprepared("UPDATE publication_date_attempts SET queued=0 WHERE result IS NULL AND task_id IN (SELECT task_id FROM publication_date_tasks WHERE state='Interrupted')").await?;
     Ok(conn)
 }
 

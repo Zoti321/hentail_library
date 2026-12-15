@@ -2118,4 +2118,86 @@
   "ingestOutcomeSkippedCollision": "同名冲突，已跳过",
   "ingestOutcomeSkippedNonImage": "非图片，已跳过",
   "ingestOutcomeBlockedByTrash": "被回收站页面占用"
+,
+  "publicationRecognitionUnresolvedExplanation": "日期证据不完整、存在歧义、无效，或无法安全保存为完整日期。",
+  "publicationRecognitionReviewedDate": "审阅确定的日期",
+  "publicationRecognitionTitle": "识别发布日期",
+  "publicationRecognitionUnsupported": "仅支持本地漫画库，远程资源不会被读取。",
+  "publicationRecognitionWholeLibrary": "范围：此库当前的全部漫画",
+  "publicationRecognitionSelected": "范围：已选 {count} 本漫画",
+  "publicationRecognitionModelNeeded": "离线识别模型尚未就绪，页面图片始终保留在本机。",
+  "publicationRecognitionPrepare": "准备模型 / 重试",
+  "publicationRecognitionReady": "离线模型已就绪",
+  "publicationRecognitionPages": "每本漫画末尾页数",
+  "publicationRecognitionPositive": "请输入正整数",
+  "publicationRecognitionStart": "开始识别",
+  "publicationRecognitionRequireConfirmation": "确认后再保存日期",
+  "publicationRecognitionSkipExplanation": "关闭后，仅为本次任务自动填入明确且未锁定的空日期；已有或锁定日期仍需逐项确认。",
+  "publicationRecognitionReports": "已保存的报告",
+  "publicationRecognitionReportNumber": "报告 {number} · {state}",
+  "publicationRecognitionRetry": "重试失败 / 未完成 / 已更改项",
+  "publicationRecognitionSelectSafe": "选择安全的空日期项",
+  "publicationRecognitionAcceptSelected": "保存所选日期",
+  "publicationRecognitionEmpty": "无日期",
+  "publicationRecognitionLocked": "已锁定",
+  "publicationRecognitionIncomplete": "不完整或无效日期",
+  "publicationRecognitionPage": "第 {number} 页",
+  "publicationRecognitionEvidence": "查看来源证据",
+  "publicationRecognitionReview": "待确认",
+  "publicationRecognitionReject": "拒绝建议",
+  "publicationRecognitionAttempt": "第 {number} 次识别 · {outcome}",
+  "publicationRecognitionExisting": "原有日期",
+  "publicationRecognitionCandidate": "选择完整候选日期",
+  "publicationRecognitionCorrect": "或更正完整日期",
+  "publicationRecognitionOverwrite": "明确替换此项已有或锁定日期",
+  "publicationRecognitionSourceUnavailable": "来源不可用或已更改，无法安全重开证据。",
+  "publicationRecognitionNoRegions": "识别引擎未提供文字区域。",
+  "publicationRecognitionRunning": "识别中",
+  "publicationRecognitionPending": "尚未开始",
+  "publicationRecognitionCancelled": "已取消，已完成的结果保留",
+  "publicationRecognitionInterrupted": "已中断，请手动重试",
+  "publicationRecognitionComplete": "已完成",
+  "publicationRecognitionApplied": "已保存",
+  "publicationRecognitionConsistent": "一致",
+  "publicationRecognitionConflict": "日期冲突",
+  "publicationRecognitionUnresolved": "待判断",
+  "publicationRecognitionNotFound": "未发现日期",
+  "publicationRecognitionFailed": "失败",
+  "publicationRecognitionStale": "识别后已更改，请重新审阅",
+  "publicationRecognitionRejected": "已拒绝",
+  "publicationRecognitionUnfinished": "未完成",
+  "@publicationRecognitionSelected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@publicationRecognitionPage": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "@publicationRecognitionReportNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "@publicationRecognitionAttempt": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "outcome": {
+        "type": "String"
+      }
+    }
+  }
 }

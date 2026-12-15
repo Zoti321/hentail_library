@@ -1,0 +1,47 @@
+# Publication date OCR operations
+
+## Runtime and scope
+
+ADR-0087 and ADR-0091 define report/review/write behavior and the shared-model decision. `OfflineOcrEngine` is the platform adapter; Rust owns task state, immutable evidence, candidate rules and conditional metadata commits. No recognition runs automatically on import, sync, startup or report reopen.
+
+The adapter uses `onnxruntime` 1.4.1's versioned C API with CPU execution and two intra-op threads. Windows/Linux/macOS native binaries are supplied by that package; iOS uses its CocoaPods dependency. Android suppresses the package's older ARM-only JNI copies and uses a single Maven `onnxruntime-android:1.22.0` dependency for all ABIs, including x86_64. Do not restore `pickFirst` for different runtime versions. Check the actual packaged ELF `LOAD` alignment and ABI set during Android release acceptance. Observations record `OrtEnv.version`, because a Dart package version is not proof of its bundled native version.
+
+The package declares iOS 11 and macOS 10.14 minimums; application deployment targets remain authoritative. Initialization is checked before task start. Missing native libraries or an unsupported device yield an explicit failure, never an empty OCR result. Linux runtime availability and Apple runtime execution require platform verification; a Windows test does not establish their acceptance.
+
+## Models and verified setup
+
+The fixed upstream source is [nakamura196/ppocrv5-mobile-web-onnx](https://huggingface.co/nakamura196/ppocrv5-mobile-web-onnx/tree/dc7e2271c00d961a4c0a38dcebe23beb735ba33e), commit `dc7e2271c00d961a4c0a38dcebe23beb735ba33e`. It converts [PaddleOCR PP-OCRv5](https://www.paddleocr.ai/main/en/version3.x/pipeline_usage/OCR.html) mobile weights to ONNX, retaining the multilingual Chinese (simplified/traditional), Japanese and English recognizer. The model card documents conversion with paddle2onnx 2.1.0, opset 14; the downloaded model headers declare IR 7. These are compatibility inputs, not a quality guarantee.
+
+| Asset | Bytes | SHA-256 |
+| --- | ---: | --- |
+| `PP-OCRv5_mobile_det.onnx` | 4,766,440 | `6bdf743af375b13fbbeeb47a91a40063af5bfb7a7f197f6df8cb990dc827e5d6` |
+| `PP-OCRv5_mobile_rec.onnx` | 16,537,064 | `1205c2e14cc3ecaf7a57fe14736521ded32489603c40d98e36fe4212a70d8be5` |
+| `PP-OCRv5_mobile_rec.dict.json` | 110,781 | `02c0a0121c577dfa211f11de21084e3abd23478a77ea4fbdf71ee7a3e990a717` |
+
+Total downloaded model data is 21,414,285 bytes, separate from installed native-runtime/app size. The bundle provenance checksum is SHA-256 of the three lowercase asset hashes above, joined with LF and no trailing LF: `d262a9e6415859d3d7be127ee75aa4b06dac39a90bbbaa52aa04eeb7f06046ea`.
+
+Models are Apache-2.0, attributed to PaddlePaddle Authors; ONNX conversion is attributed to Satoru Nakamura. [ONNX Runtime](https://github.com/microsoft/onnxruntime/blob/main/LICENSE) and the [Dart FFI package](https://pub.dev/packages/onnxruntime/license) use MIT. Preserve notices and review licensing when replacing models/runtime; do not assume a new dictionary or conversion has the same redistribution terms.
+
+Setup is explicit. Models live under application support, in `default/publication-ocr` for release and `dev/publication-ocr` for debug/profile. An injected model root is supported for tests. Downloads use a new unpublished staging generation, fixed HTTPS URLs, byte limits and SHA-256 checks. The generation is published only after all three assets verify; an atomic `current.json` pointer selects it. Readiness rechecks every selected file and initializes both native sessions. Interrupted downloads or corrupt files cannot become ready. Failed/interrupted generations remain available for manual cleanup; no recursive cleanup is performed.
+
+Recognition has no network path. Setup requires connectivity to Hugging Face and its download redirects, but no Page bytes or OCR text are uploaded. A ready bundle can be used offline. Model changes require a new manifest version, measured compatibility and corpus checks; do not overwrite the pinned hashes to bypass an integrity failure.
+
+## Image processing and evidence
+
+Full Page image bytes are processed in a dedicated isolate. Bounds are 64 MiB encoded data, 16 million decoded pixels, a detector long edge of 1280 pixels, recognition input height 48/maximum width 1536, and at most 256 text regions. Requests beyond a bound fail explicitly. These are resource ceilings, not recognition speed or quality promises. Cancellation is cooperative between native inference calls and preserves Rust's completed report entries.
+
+The adapter applies Paddle BGR normalization, DB probability-component extraction and boundary padding, then CTC greedy decoding with the pinned character dictionary. It detects at 0/90 degrees and evaluates crop orientations; upright vertical glyph columns also have an explicit horizontal reflow route. Low-confidence or blank detected text is retained with quality warnings; Rust records those warnings as errors that disable automatic application. Exceeded processing budgets produce explicit failures instead of silently dropping evidence. Orientation confidence is internal to OCR and never authorizes metadata writes.
+
+Reported regions use original decoded Page pixels: top-left origin, x right, y down. Detection coordinates, crop scaling and 90-degree page rotation are mapped back before reporting. Therefore the observation's input dimensions describe the original raster and `input_to_page` is identity. Its `raw_text` joins actual decoded text lines; blocks retain line text, source boxes and the recognizer's backend-specific mean token score. The pipeline version in provenance identifies normalization, cropping, rotation, reflow and decoding rules. Candidate/date validation remains a separate Rust operation.
+
+## Reproducible acceptance
+
+The deterministic workflow tests inject an engine and are separate from real-model acceptance. The real adapter test is `app/test/features/publication_date_recognition/offline_ocr_engine_test.dart`. Ordinary Flutter test runs check readiness/integrity/CTC behavior without downloading or loading native models. To enable real inference, set `OCR_MODEL_SOURCE` to a directory holding the three pinned assets. On Windows, put the package's `windows` native directory on the test process PATH, then run from `app/`:
+
+```powershell
+flutter test test/features/publication_date_recognition/offline_ocr_engine_test.dart --dart-define=OCR_MODEL_SOURCE=C:/path/to/models
+```
+
+For user-authorized real-library validation, `real_library_acceptance_test.dart` accepts `OCR_LIBRARY_MANIFEST` and `OCR_MODEL_SOURCE`. Keep the manifest, source copies and resulting OCR reports outside Git. Each manifest sample supplies `sample_id`, `source_path`, `copied_path`, `resource_type`, `sha256`, `expected_published_at_ms` and `expected_date_utc`. The harness verifies that copies differ from source paths, creates a fresh database, and seeds confirmed dates only on the copies. It processes ten trailing pages through the real Flutter engine and Rust/FRB workflow, writes private measurements and asserts that report-only recognition preserves dates and locks. It reports matching candidates, mismatches and unresolved/failure outcomes without inventing a recall threshold. EPUB samples are excluded from this ground-truth comparison because website assembly timestamps are not necessarily first-publication dates; EPUB page access remains part of format support.
+
+Synthetic Chinese/Japanese, first/reprint, vertical and rotated Page fixtures under `app/test/fixtures/publication_ocr/` are CC0. Regenerate on Windows with `app/tool/generate_ocr_fixtures.ps1`; the script uses installed fonts but does not redistribute font binaries. Keep generated inputs fixed when comparing runtimes. The test prints raw observations, elapsed time and process RSS; RSS includes the Flutter test process and is not isolated native peak memory. Archive per-platform evidence with the issue/PR, recording CPU/device, OS, actual runtime version, native package sizes, offline behavior and failures. Expand the corpus with skew, low-resolution, partial/conflicting/no-date samples before making recall or false-positive claims. Five synthetic positives are not broad production-quality validation.

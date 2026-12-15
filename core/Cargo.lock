@@ -1480,6 +1480,7 @@ name = "hentai-core"
 version = "0.1.0"
 dependencies = [
  "async-trait",
+ "chrono",
  "futures",
  "image",
  "lopdf",
@@ -1511,8 +1512,11 @@ dependencies = [
 name = "hentai_flutter"
 version = "0.1.0"
 dependencies = [
+ "async-trait",
  "flutter_rust_bridge",
  "hentai-core",
+ "serde",
+ "serde_json",
  "tempfile",
  "tokio",
  "tracing",

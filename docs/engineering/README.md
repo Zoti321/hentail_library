@@ -14,3 +14,4 @@
 - [文件元数据写入](metadata-writeback.md)：独立模块、格式映射、扩展协议与验证；[RAR 写入限制](rar-metadata-writing.md)。
 
 开发起步见根目录 [README](../../README.md) 和 [贡献指南](../../CONTRIBUTING.md)，脚本用途见 [scripts/README](../../scripts/README.md)。
+- [Publication date OCR](publication-date-ocr.md): model setup, offline runtime packaging, evidence coordinates and real-engine acceptance.

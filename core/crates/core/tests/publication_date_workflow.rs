@@ -1,0 +1,681 @@
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
+mod common;
+use hentai_core::publication_date_recognition::*;
+use hentai_core::{connection, create_local_library, init_db_at_path};
+use sea_orm::{ConnectionTrait, DatabaseBackend, Statement};
+use std::collections::HashMap;
+use std::sync::{
+    atomic::{AtomicBool, Ordering},
+    Arc, Mutex,
+};
+
+fn provenance() -> OcrProvenance {
+    OcrProvenance {
+        backend: "deterministic-test".into(),
+        backend_version: "1".into(),
+        model: None,
+        model_version: None,
+        model_sha256: None,
+    }
+}
+struct Engine {
+    texts: HashMap<String, String>,
+    seen: Mutex<Vec<(String, usize)>>,
+    cancel_after: usize,
+    late: bool,
+    warning: bool,
+}
+impl Engine {
+    fn new(text: &str) -> Self {
+        Self {
+            texts: HashMap::from([("*".into(), text.into())]),
+            seen: Mutex::new(Vec::new()),
+            cancel_after: usize::MAX,
+            late: false,
+            warning: false,
+        }
+    }
+}
+#[async_trait::async_trait]
+impl OfflineOcr for Engine {
+    async fn availability(&self) -> OcrAvailability {
+        OcrAvailability::Ready(provenance())
+    }
+    async fn recognize(
+        &self,
+        mut identity: OcrRequestIdentity,
+        image: hentai_core::resource::ResourcePageImage,
+        cancel: Arc<AtomicBool>,
+    ) -> OcrPageResult {
+        let count = {
+            let mut seen = self.seen.lock().unwrap();
+            seen.push((identity.comic_id.clone(), identity.page.ordinal));
+            seen.len()
+        };
+        if count >= self.cancel_after {
+            cancel.store(true, Ordering::Release);
+        }
+        if self.late {
+            identity.attempt_id = "previous-attempt".into();
+        }
+        OcrPageResult::Recognized(
+            OcrObservation {
+                quality_warnings: if self.warning {
+                    vec!["Uncertain artwork region".into()]
+                } else {
+                    Vec::new()
+                },
+                raw_text: self
+                    .texts
+                    .get(&identity.comic_id)
+                    .or_else(|| self.texts.get("*"))
+                    .cloned(),
+                identity,
+                provenance: provenance(),
+                blocks: Vec::new(),
+                input_width: image.width,
+                input_height: image.height,
+                input_to_page: OcrImageTransform {
+                    a: 1.,
+                    b: 0.,
+                    c: 0.,
+                    d: 1.,
+                    tx: 0.,
+                    ty: 0.,
+                },
+            }
+            .into(),
+        )
+    }
+}
+async fn fixture(root: &std::path::Path, ids: &[&str], pages: usize) -> RecognitionTaskConfig {
+    init_db_at_path(root.join("report.sqlite")).await.unwrap();
+    let library = create_local_library(&root.join("library").to_string_lossy(), None)
+        .await
+        .unwrap();
+    let db = connection().unwrap();
+    for id in ids {
+        let path = root.join("library").join(id);
+        std::fs::create_dir_all(&path).unwrap();
+        for index in 0..pages {
+            image::RgbImage::new(8, 8)
+                .save(path.join(format!("{index:03}.png")))
+                .unwrap();
+        }
+        db.execute(Statement::from_sql_and_values(DatabaseBackend::Sqlite,
+            "INSERT INTO comics(comic_id,path,resource_type,resource_size,created_at,last_updated_at,library_id) VALUES (?,?,'dir',0,1,1,?)",[(*id).into(),path.to_string_lossy().into_owned().into(),library.library_id.clone().into()])).await.unwrap();
+        db.execute(Statement::from_sql_and_values(DatabaseBackend::Sqlite,"INSERT INTO comic_meta(comic_id,title,content_rating,page_count) VALUES (?,?,'unknown',?)",[(*id).into(),(*id).into(),i32::try_from(pages).unwrap().into()])).await.unwrap();
+    }
+    RecognitionTaskConfig::new("request".into(), library.library_id, None)
+}
+fn accept(report: &RecognitionReport, id: &str, key: &str) -> RecognitionDecision {
+    let entry = report
+        .entries
+        .iter()
+        .rev()
+        .find(|e| e.snapshot.comic_id == id)
+        .unwrap();
+    RecognitionDecision {
+        decision_id: key.into(),
+        task_id: report.task_id.clone(),
+        comic_id: id.into(),
+        attempt: entry.attempt,
+        action: RecognitionReviewAction::Accept { candidate_index: 0 },
+        allow_overwrite: false,
+    }
+}
+
+#[test]
+fn start_freezes_targets_deduplicates_and_defaults_to_report_only() {
+    common::with_global_db(|| {
+        let temp = tempfile::tempdir().unwrap().keep();
+        let runtime = tokio::runtime::Runtime::new().unwrap();
+        runtime.block_on(async {
+            init_db_at_path(temp.join("report.sqlite")).await.unwrap();
+            let library = create_local_library(&temp.to_string_lossy(), None).await.unwrap();
+            let db = connection().unwrap();
+            db.execute(Statement::from_sql_and_values(DatabaseBackend::Sqlite,
+                "INSERT INTO comics(comic_id,path,resource_type,resource_size,created_at,last_updated_at,library_id) VALUES ('one',?,'dir',0,1,1,?)", [temp.to_string_lossy().into_owned().into(),library.library_id.clone().into()])).await.unwrap();
+            db.execute_unprepared("INSERT INTO comic_meta(comic_id,title,content_rating,page_count) VALUES ('one','One','unknown',1)").await.unwrap();
+            let config = RecognitionTaskConfig::new("request-1".into(),library.library_id,Some(vec!["one".into(),"one".into()]));
+            let report = start_recognition_task(config.clone()).await.unwrap();
+            assert!(report.config.require_confirmation);
+            assert_eq!(report.entries.len(),1);
+            assert_eq!(report.entries[0].outcome,RecognitionOutcome::Unfinished);
+            assert_eq!(start_recognition_task(config).await.unwrap().task_id,report.task_id);
+            assert!(hentai_core::find_comic_by_id("one").await.unwrap().unwrap().published_at.is_none());
+        });
+    });
+}
+
+#[test]
+fn complete_tail_then_review_distinct_dates_idempotently_and_reopen_report() {
+    common::with_global_db(|| {
+        let root = tempfile::tempdir().unwrap().keep();
+        let rt = tokio::runtime::Runtime::new().unwrap();
+        rt.block_on(async {
+            let mut config = fixture(&root, &["a", "b"], 12).await;
+            config.trailing_pages = 2;
+            start_recognition_task(config).await.unwrap();
+            let mut engine = Engine::new("First published: 2024-02-29");
+            engine
+                .texts
+                .insert("b".into(), "初版発行 2023年8月12日".into());
+            let report = run_recognition_task("request", &engine, Arc::new(AtomicBool::new(false)))
+                .await
+                .unwrap();
+            assert_eq!(
+                *engine.seen.lock().unwrap(),
+                vec![
+                    ("b".into(), 11),
+                    ("b".into(), 10),
+                    ("a".into(), 11),
+                    ("a".into(), 10)
+                ]
+            );
+            assert_eq!(report.entries[0].outcome, RecognitionOutcome::ReviewNeeded);
+            assert!(hentai_core::find_comic_by_id("a")
+                .await
+                .unwrap()
+                .unwrap()
+                .published_at
+                .is_none());
+            let command = accept(&report, "a", "accept-a");
+            let receipt = review_recognition_entry(command.clone()).await.unwrap();
+            assert_eq!(receipt.outcome, RecognitionOutcome::Applied);
+            assert_eq!(
+                review_recognition_entry(command.clone())
+                    .await
+                    .unwrap()
+                    .outcome,
+                RecognitionOutcome::Applied
+            );
+            let mut changed = command;
+            changed.action = RecognitionReviewAction::Reject;
+            assert!(review_recognition_entry(changed).await.is_err());
+            let receipt = review_recognition_entry(accept(&report, "b", "accept-b"))
+                .await
+                .unwrap();
+            assert_eq!(receipt.outcome, RecognitionOutcome::Applied);
+            let a = hentai_core::find_comic_by_id("a").await.unwrap().unwrap();
+            let b = hentai_core::find_comic_by_id("b").await.unwrap().unwrap();
+            assert_eq!(a.published_at, Some(1_709_164_800_000));
+            assert_eq!(b.published_at, Some(1_691_798_400_000));
+            assert!(a.locks.published_at);
+            hentai_core::db::shutdown_db_async().await;
+            init_db_at_path(root.join("report.sqlite")).await.unwrap();
+            let reopened = recognition_report("request").await.unwrap();
+            assert_eq!(reopened.entries[0].outcome, RecognitionOutcome::Applied);
+            assert_eq!(
+                reopened.entries[0]
+                    .result
+                    .as_ref()
+                    .unwrap()
+                    .observations
+                    .len(),
+                2
+            );
+        });
+    });
+}
+
+#[test]
+fn skip_confirmation_protects_existing_and_locked_dates_and_preserves_embedding_intent() {
+    common::with_global_db(|| {
+        let root = tempfile::tempdir().unwrap().keep();
+        let rt = tokio::runtime::Runtime::new().unwrap();
+        rt.block_on(async {
+            let mut config = fixture(&root, &["empty", "locked", "existing", "same"], 1).await;
+            config.require_confirmation = false;
+            hentai_core::set_comic_meta_locks(
+                "locked",
+                hentai_core::SetComicMetaLocksDto {
+                    published_at: Some(true),
+                    ..Default::default()
+                },
+            )
+            .await
+            .unwrap();
+            for (id, date) in [("existing", 1_577_836_800_000), ("same", 1_709_164_800_000)] {
+                hentai_core::update_comic_user_meta(
+                    id,
+                    hentai_core::UpdateComicUserMetaDto {
+                        published_at: Some(date),
+                        ..Default::default()
+                    },
+                )
+                .await
+                .unwrap();
+            }
+            hentai_core::resource_metadata::set_enabled(&config.library_id, true)
+                .await
+                .unwrap();
+            start_recognition_task(config).await.unwrap();
+            let report = run_recognition_task(
+                "request",
+                &Engine::new("First published: 2024-02-29"),
+                Arc::new(AtomicBool::new(false)),
+            )
+            .await
+            .unwrap();
+            let outcome = |id: &str| {
+                report
+                    .entries
+                    .iter()
+                    .find(|e| e.snapshot.comic_id == id)
+                    .unwrap()
+                    .outcome
+                    .clone()
+            };
+            assert_eq!(outcome("empty"), RecognitionOutcome::Applied);
+            assert_eq!(outcome("locked"), RecognitionOutcome::ReviewNeeded);
+            assert_eq!(outcome("existing"), RecognitionOutcome::Conflict);
+            assert_eq!(outcome("same"), RecognitionOutcome::Consistent);
+            assert!(hentai_core::find_comic_by_id("locked")
+                .await
+                .unwrap()
+                .unwrap()
+                .published_at
+                .is_none());
+            assert!(
+                review_recognition_entry(accept(&report, "existing", "no-overwrite"))
+                    .await
+                    .is_err()
+            );
+            let mut explicit = accept(&report, "existing", "explicit");
+            explicit.allow_overwrite = true;
+            assert_eq!(
+                review_recognition_entry(explicit).await.unwrap().outcome,
+                RecognitionOutcome::Applied
+            );
+            assert!(hentai_core::resource_metadata::status_for_comic("empty")
+                .await
+                .unwrap()
+                .is_some());
+        });
+    });
+}
+
+#[test]
+fn stale_source_and_metadata_edits_never_write_and_busy_batch_is_fail_fast() {
+    common::with_global_db(|| {
+        let root = tempfile::tempdir().unwrap().keep();
+        let rt = tokio::runtime::Runtime::new().unwrap();
+        rt.block_on(async {
+            let config = fixture(&root, &["source", "edited", "safe", "replacement"], 1).await;
+            start_recognition_task(config).await.unwrap();
+            let report = run_recognition_task(
+                "request",
+                &Engine::new("First published: 2024-02-29"),
+                Arc::new(AtomicBool::new(false)),
+            )
+            .await
+            .unwrap();
+            assert_eq!(
+                load_recognition_evidence("request", "source", 1, 0)
+                    .await
+                    .unwrap()
+                    .page
+                    .ordinal,
+                0
+            );
+            image::RgbImage::from_pixel(8, 8, image::Rgb([255, 0, 0]))
+                .save(root.join("library/source/000.png"))
+                .unwrap();
+            assert!(load_recognition_evidence("request", "source", 1, 0)
+                .await
+                .is_err());
+            assert_eq!(
+                review_recognition_entry(accept(&report, "source", "stale-source"))
+                    .await
+                    .unwrap()
+                    .outcome,
+                RecognitionOutcome::Stale
+            );
+            hentai_core::update_comic_user_meta(
+                "edited",
+                hentai_core::UpdateComicUserMetaDto {
+                    published_at: Some(1_577_836_800_000),
+                    ..Default::default()
+                },
+            )
+            .await
+            .unwrap();
+            assert_eq!(
+                review_recognition_entry(accept(&report, "edited", "stale-edit"))
+                    .await
+                    .unwrap()
+                    .outcome,
+                RecognitionOutcome::Stale
+            );
+            // Reimport at the same identity/path must not revive an old review snapshot.
+            let db=connection().unwrap();let old=report.entries.iter().find(|e|e.snapshot.comic_id=="replacement").unwrap().snapshot.clone();
+            db.execute_unprepared("DELETE FROM comic_meta WHERE comic_id='replacement'; DELETE FROM comics WHERE comic_id='replacement'").await.unwrap();
+            db.execute(Statement::from_sql_and_values(DatabaseBackend::Sqlite,"INSERT INTO comics(comic_id,path,resource_type,resource_size,created_at,last_updated_at,library_id) VALUES('replacement',?,'dir',0,1,1,?)",[old.path.into(),old.library_id.into()])).await.unwrap();
+            db.execute_unprepared("INSERT INTO comic_meta(comic_id,title,content_rating,page_count) VALUES('replacement','replacement','unknown',1)").await.unwrap();
+            assert_eq!(review_recognition_entry(accept(&report,"replacement","stale-reimport")).await.unwrap().outcome,RecognitionOutcome::Stale);
+            let guard = hentai_core::try_acquire_library_write_lock().unwrap();
+            assert!(
+                review_recognition_entries(vec![accept(&report, "safe", "busy")])
+                    .await
+                    .is_err()
+            );
+            drop(guard);
+            let mut bad = accept(&report, "safe", "bad");
+            bad.action = RecognitionReviewAction::Correct {
+                date: "2024-02-30".into(),
+            };
+            let batch = review_recognition_entries(vec![bad, accept(&report, "safe", "safe")])
+                .await
+                .unwrap();
+            assert_eq!(batch.failures.len(), 1);
+            assert_eq!(batch.receipts[0].outcome, RecognitionOutcome::Applied);
+        });
+    });
+}
+
+#[test]
+fn cancellation_keeps_unfinished_attempts_and_retry_preserves_old_evidence() {
+    common::with_global_db(|| {
+        let root = tempfile::tempdir().unwrap().keep();
+        let rt = tokio::runtime::Runtime::new().unwrap();
+        rt.block_on(async {
+            let config = fixture(&root, &["one"], 3).await;
+            start_recognition_task(config).await.unwrap();
+            let mut engine = Engine::new("First published: 2024-02-29");
+            engine.cancel_after = 1;
+            let report = run_recognition_task("request", &engine, Arc::new(AtomicBool::new(false)))
+                .await
+                .unwrap();
+            assert_eq!(report.state, RecognitionTaskState::Cancelled);
+            assert_eq!(report.entries[0].outcome, RecognitionOutcome::Unfinished);
+            retry_recognition_entries("request", vec!["one".into()])
+                .await
+                .unwrap();
+            let mut late = Engine::new("First published: 2024-02-29");
+            late.late = true;
+            let report = run_recognition_task("request", &late, Arc::new(AtomicBool::new(false)))
+                .await
+                .unwrap();
+            assert_eq!(report.entries.len(), 2);
+            assert_eq!(report.entries[1].outcome, RecognitionOutcome::Failed);
+            retry_recognition_entries("request", vec!["one".into()])
+                .await
+                .unwrap();
+            let report = run_recognition_task(
+                "request",
+                &Engine::new("First published: 2024-02-29"),
+                Arc::new(AtomicBool::new(false)),
+            )
+            .await
+            .unwrap();
+            assert_eq!(report.entries.len(), 3);
+            assert_eq!(report.entries[1].outcome, RecognitionOutcome::Failed);
+            assert_eq!(report.entries[2].outcome, RecognitionOutcome::ReviewNeeded);
+        });
+    });
+}
+
+#[test]
+fn receipt_failure_rolls_back_metadata_and_date_aba_is_stale() {
+    common::with_global_db(|| {
+        let root = tempfile::tempdir().unwrap().keep();
+        let rt = tokio::runtime::Runtime::new().unwrap();
+        rt.block_on(async {
+            let config=fixture(&root,&["atomic","aba"],1).await;start_recognition_task(config).await.unwrap();
+            let report=run_recognition_task("request",&Engine::new("First published: 2024-02-29"),Arc::new(AtomicBool::new(false))).await.unwrap();
+            let db=connection().unwrap();
+            // Fault injection at the final durable receipt boundary simulates a failed commit.
+            db.execute_unprepared("CREATE TRIGGER fail_receipt BEFORE INSERT ON publication_date_decisions BEGIN SELECT RAISE(ABORT,'simulated receipt failure'); END;").await.unwrap();
+            let command=accept(&report,"atomic","atomic");assert!(review_recognition_entry(command.clone()).await.is_err());
+            let untouched=hentai_core::find_comic_by_id("atomic").await.unwrap().unwrap();assert!(untouched.published_at.is_none());assert!(!untouched.locks.published_at);
+            db.execute_unprepared("DROP TRIGGER fail_receipt").await.unwrap();
+            assert_eq!(review_recognition_entry(command).await.unwrap().outcome,RecognitionOutcome::Applied);
+            hentai_core::update_comic_user_meta("aba",hentai_core::UpdateComicUserMetaDto {published_at:Some(1_577_836_800_000),..Default::default()}).await.unwrap();
+            hentai_core::update_comic_user_meta("aba",hentai_core::UpdateComicUserMetaDto {published_at:Some(-1),..Default::default()}).await.unwrap();
+            hentai_core::set_comic_meta_locks("aba",hentai_core::SetComicMetaLocksDto {published_at:Some(false),..Default::default()}).await.unwrap();
+            assert_eq!(review_recognition_entry(accept(&report,"aba","aba")).await.unwrap().outcome,RecognitionOutcome::Stale);
+        });
+    });
+}
+
+struct InterruptedEngine;
+#[async_trait::async_trait]
+impl OfflineOcr for InterruptedEngine {
+    async fn availability(&self) -> OcrAvailability {
+        OcrAvailability::Ready(provenance())
+    }
+    async fn recognize(
+        &self,
+        identity: OcrRequestIdentity,
+        _: hentai_core::resource::ResourcePageImage,
+        _: Arc<AtomicBool>,
+    ) -> OcrPageResult {
+        // Simulate process loss of the database during an outstanding OCR request.
+        hentai_core::db::shutdown_db_async().await;
+        OcrPageResult::Failed {
+            identity,
+            detail: "interrupted".into(),
+        }
+    }
+}
+#[test]
+fn restart_marks_running_work_interrupted_without_automatic_resume() {
+    common::with_global_db(|| {
+        let root = tempfile::tempdir().unwrap().keep();
+        let rt = tokio::runtime::Runtime::new().unwrap();
+        rt.block_on(async {
+            let config = fixture(&root, &["one"], 1).await;
+            start_recognition_task(config).await.unwrap();
+            assert!(run_recognition_task(
+                "request",
+                &InterruptedEngine,
+                Arc::new(AtomicBool::new(false))
+            )
+            .await
+            .is_err());
+            init_db_at_path(root.join("report.sqlite")).await.unwrap();
+            let reopened = recognition_report("request").await.unwrap();
+            assert_eq!(reopened.state, RecognitionTaskState::Interrupted);
+            assert_eq!(reopened.entries[0].outcome, RecognitionOutcome::Unfinished);
+            let engine = Engine::new("First published: 2024-02-29");
+            run_recognition_task("request", &engine, Arc::new(AtomicBool::new(false)))
+                .await
+                .unwrap();
+            assert!(engine.seen.lock().unwrap().is_empty());
+            retry_recognition_entries("request", vec!["one".into()])
+                .await
+                .unwrap();
+            let report = run_recognition_task("request", &engine, Arc::new(AtomicBool::new(false)))
+                .await
+                .unwrap();
+            assert_eq!(report.entries[1].outcome, RecognitionOutcome::ReviewNeeded);
+        });
+    });
+}
+
+#[test]
+fn damaged_tail_page_prevents_auto_apply_without_hiding_readable_evidence() {
+    common::with_global_db(|| {
+        let root = tempfile::tempdir().unwrap().keep();
+        let rt = tokio::runtime::Runtime::new().unwrap();
+        rt.block_on(async {
+            let mut config = fixture(&root, &["one"], 2).await;
+            config.require_confirmation = false;
+            std::fs::write(root.join("library/one/000.png"), b"damaged").unwrap();
+            start_recognition_task(config).await.unwrap();
+            let engine = Engine::new("First published: 2024-02-29");
+            let report = run_recognition_task("request", &engine, Arc::new(AtomicBool::new(false)))
+                .await
+                .unwrap();
+            assert_eq!(report.entries[0].outcome, RecognitionOutcome::Failed);
+            assert_eq!(
+                report.entries[0]
+                    .result
+                    .as_ref()
+                    .unwrap()
+                    .observations
+                    .len(),
+                1
+            );
+            assert!(!report.entries[0].result.as_ref().unwrap().errors.is_empty());
+            assert_eq!(*engine.seen.lock().unwrap(), vec![("one".into(), 1)]);
+            assert!(hentai_core::find_comic_by_id("one")
+                .await
+                .unwrap()
+                .unwrap()
+                .published_at
+                .is_none());
+        });
+    });
+}
+
+struct WaitingEngine {
+    entered: tokio::sync::Notify,
+    release: tokio::sync::Notify,
+}
+#[async_trait::async_trait]
+impl OfflineOcr for WaitingEngine {
+    async fn availability(&self) -> OcrAvailability {
+        OcrAvailability::Ready(provenance())
+    }
+    async fn recognize(
+        &self,
+        identity: OcrRequestIdentity,
+        image: hentai_core::resource::ResourcePageImage,
+        cancel: Arc<AtomicBool>,
+    ) -> OcrPageResult {
+        self.entered.notify_one();
+        self.release.notified().await;
+        Engine::new("First published: 2024-02-29")
+            .recognize(identity, image, cancel)
+            .await
+    }
+}
+#[test]
+fn cancelled_late_callback_cannot_cancel_or_overwrite_a_new_attempt() {
+    common::with_global_db(|| {
+        let root = tempfile::tempdir().unwrap().keep();
+        let rt = tokio::runtime::Runtime::new().unwrap();
+        rt.block_on(async {
+            let config = fixture(&root, &["one"], 1).await;
+            start_recognition_task(config).await.unwrap();
+            let engine = Arc::new(WaitingEngine {
+                entered: tokio::sync::Notify::new(),
+                release: tokio::sync::Notify::new(),
+            });
+            let worker = engine.clone();
+            let run = tokio::spawn(async move {
+                run_recognition_task("request", worker.as_ref(), Arc::new(AtomicBool::new(false)))
+                    .await
+            });
+            engine.entered.notified().await;
+            cancel_recognition_task("request").await.unwrap();
+            assert!(retry_recognition_entries("request", vec!["one".into()])
+                .await
+                .is_err());
+            engine.release.notify_one();
+            let cancelled = run.await.unwrap().unwrap();
+            assert_eq!(cancelled.entries[0].outcome, RecognitionOutcome::Unfinished);
+            retry_recognition_entries("request", vec!["one".into()])
+                .await
+                .unwrap();
+            let report = run_recognition_task(
+                "request",
+                &Engine::new("First published: 2024-02-29"),
+                Arc::new(AtomicBool::new(false)),
+            )
+            .await
+            .unwrap();
+            assert_eq!(report.entries[1].outcome, RecognitionOutcome::ReviewNeeded);
+        });
+    });
+}
+
+#[test]
+fn explicit_retry_does_not_resume_unselected_unfinished_entries() {
+    common::with_global_db(|| {
+        let root = tempfile::tempdir().unwrap().keep();
+        let rt = tokio::runtime::Runtime::new().unwrap();
+        rt.block_on(async {
+            let config = fixture(&root, &["one", "two"], 1).await;
+            start_recognition_task(config).await.unwrap();
+            cancel_recognition_task("request").await.unwrap();
+            assert!(retry_recognition_entries("request", vec![]).await.is_err());
+            retry_recognition_entries("request", vec!["one".into()])
+                .await
+                .unwrap();
+            let engine = Engine::new("First published: 2024-02-29");
+            let report = run_recognition_task("request", &engine, Arc::new(AtomicBool::new(false)))
+                .await
+                .unwrap();
+            assert_eq!(*engine.seen.lock().unwrap(), vec![("one".into(), 0)]);
+            assert_eq!(
+                report
+                    .entries
+                    .iter()
+                    .find(|e| e.snapshot.comic_id == "two")
+                    .unwrap()
+                    .outcome,
+                RecognitionOutcome::Unfinished
+            );
+        });
+    });
+}
+
+#[test]
+fn quality_warning_retains_readable_date_evidence_without_automatic_write() {
+    common::with_global_db(|| {
+        let root = tempfile::tempdir().unwrap().keep();
+        let rt = tokio::runtime::Runtime::new().unwrap();
+        rt.block_on(async {
+            let mut config = fixture(&root, &["one"], 1).await;
+            config.require_confirmation = false;
+            start_recognition_task(config).await.unwrap();
+            let mut engine = Engine::new("First published: 2024-02-29");
+            engine.warning = true;
+            let report = run_recognition_task("request", &engine, Arc::new(AtomicBool::new(false)))
+                .await
+                .unwrap();
+            let entry = &report.entries[0];
+            assert_eq!(entry.outcome, RecognitionOutcome::Failed);
+            let result = entry.result.as_ref().unwrap();
+            assert_eq!(result.observations.len(), 1);
+            assert_eq!(result.extraction.automatic_date, Some(1_709_164_800_000));
+            assert_eq!(result.errors, vec!["Uncertain artwork region"]);
+            assert!(hentai_core::find_comic_by_id("one")
+                .await
+                .unwrap()
+                .unwrap()
+                .published_at
+                .is_none());
+            assert!(entry.decisions.is_empty());
+        });
+    });
+}
+
+#[test]
+fn genuine_single_comic_task_review_preserves_single_write_busy_semantics() {
+    common::with_global_db(|| {
+        let root = tempfile::tempdir().unwrap().keep();
+        let rt = tokio::runtime::Runtime::new().unwrap();
+        rt.block_on(async {
+            let config = fixture(&root, &["one"], 1).await;
+            start_recognition_task(config).await.unwrap();
+            let report = run_recognition_task(
+                "request",
+                &Engine::new("First published: 2024-02-29"),
+                Arc::new(AtomicBool::new(false)),
+            )
+            .await
+            .unwrap();
+            let guard = hentai_core::try_acquire_library_write_lock().unwrap();
+            let batch = review_recognition_entries(vec![accept(&report, "one", "single")])
+                .await
+                .unwrap();
+            assert!(batch.failures.is_empty());
+            assert_eq!(batch.receipts[0].outcome, RecognitionOutcome::Applied);
+            drop(guard);
+        });
+    });
+}

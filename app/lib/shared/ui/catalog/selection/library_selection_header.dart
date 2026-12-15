@@ -25,6 +25,7 @@ class LibrarySelectionHeader extends ConsumerWidget {
     required this.pageComicIds,
     required this.onEditMetadata,
     this.onAddToCollection,
+    this.onRecognizePublicationDate,
   });
 
   /// 当前页可见漫画 id，供「全选本页」使用。
@@ -35,6 +36,7 @@ class LibrarySelectionHeader extends ConsumerWidget {
 
   /// 加入合集（comic 库多选；可选）。
   final CatalogSelectionAddToCollectionAction? onAddToCollection;
+  final CatalogSelectionEditMetadataAction? onRecognizePublicationDate;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -84,6 +86,18 @@ class LibrarySelectionHeader extends ConsumerWidget {
               onPressed: selection.count == 0
                   ? null
                   : () => onAddToCollection!(
+                      context,
+                      ref,
+                      selection.selectedIds.toList(growable: false),
+                    ),
+            ),
+          if (onRecognizePublicationDate != null)
+            IconButton(
+              icon: const Icon(Icons.document_scanner_outlined),
+              tooltip: l10n.publicationRecognitionTitle,
+              onPressed: selection.count == 0
+                  ? null
+                  : () => onRecognizePublicationDate!(
                       context,
                       ref,
                       selection.selectedIds.toList(growable: false),

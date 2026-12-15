@@ -1,0 +1,196 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:crypto/crypto.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:image/image.dart' as img;
+import 'package:hentai_library/features/publication_date_recognition/infrastructure/offline_ocr_engine.dart';
+import 'package:hentai_library/features/publication_date_recognition/infrastructure/ocr_model_store.dart';
+import 'package:hentai_library/features/publication_date_recognition/infrastructure/paddle_image_pipeline.dart';
+
+void main() {
+  test(
+    'missing or corrupt bundle is unavailable without downloading',
+    () async {
+      final root = await Directory.systemTemp.createTemp(
+        'eromi-ocr-readiness-',
+      );
+      final engine = OfflineOcrEngine(modelRoot: root);
+      expect(
+        jsonDecode(await engine.availabilityJson()),
+        contains('ModelMissing'),
+      );
+      expect(await root.list().toList(), isEmpty);
+      final page = img.Image(width: 10, height: 10);
+      final bytes = img.encodePng(page);
+      final result = jsonDecode(
+        await engine.recognize(
+          jsonEncode({'image_sha256': sha256.convert(bytes).toString()}),
+          bytes,
+        ),
+      );
+      expect(result, contains('Failed'));
+    },
+  );
+  test('CTC collapses repeated symbols, preserves blank-separated doubles and space', () {
+    List<double> token(int n) => [
+      for (var i = 0; i < 5; i++) i == n ? 0.9 : 0.025,
+    ];
+    final result = PaddleImagePipeline.decodeCtc(
+      [token(1), token(1), token(0), token(1), token(2), token(4), token(3)],
+      ['A', 'B', 'C'],
+    );
+    expect(result.text, 'AAB C');
+    expect(result.confidence, closeTo(0.9, 0.001));
+  });
+  test('integrity checks reject changed bytes and cancelled staging never publishes', () async {
+    final root = await Directory.systemTemp.createTemp('eromi-ocr-integrity-');
+    final file = File('${root.path}/fixture');
+    await file.writeAsString('hello');
+    expect(
+      await OcrModelStore.verify(
+        file,
+        5,
+        '2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824',
+      ),
+      isTrue,
+    );
+    await file.writeAsString('jello');
+    expect(
+      await OcrModelStore.verify(
+        file,
+        5,
+        '2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824',
+      ),
+      isFalse,
+    );
+    final store = OcrModelStore(root);
+    await expectLater(store.prepare(cancelled: () => true), throwsStateError);
+    expect(await store.readyDirectory(), isNull);
+    expect(await File('${root.path}/current.json').exists(), isFalse);
+  });
+  const source = String.fromEnvironment('OCR_MODEL_SOURCE');
+  test(
+    'real offline Windows ONNX reads synthetic copyright evidence',
+    () async {
+      final root = await Directory.systemTemp.createTemp('eromi-ocr-runtime-');
+      final bundle = await Directory('${root.path}/bundle-smoke').create();
+      for (final asset in OcrModelStore.assets) {
+        await File('$source/${asset.name}')
+            .copy('${bundle.path}/${asset.name}');
+      }
+      await File('${root.path}/current.json').writeAsString(
+        jsonEncode({
+          'version': OcrModelStore.version,
+          'directory': 'bundle-smoke',
+        }),
+      );
+      final engine = OfflineOcrEngine(modelRoot: root);
+      expect(jsonDecode(await engine.availabilityJson()), contains('Ready'));
+      final image = img.Image(width: 1100, height: 220);
+      img.fill(image, color: img.ColorRgb8(255, 255, 255));
+      img.drawString(
+        image,
+        'First published 2024-06-15',
+        font: img.arial48,
+        x: 24,
+        y: 64,
+        color: img.ColorRgb8(0, 0, 0),
+      );
+      final bytes = img.encodePng(image);
+      final result = jsonDecode(
+        await engine.recognize(
+          jsonEncode({
+            'task_id': 'test',
+            'attempt_id': 'one',
+            'comic_id': 'sample',
+            'source_revision': 'synthetic',
+            'page': {'ordinal': 0, 'location': 'synthetic.png'},
+            'image_sha256': sha256.convert(bytes).toString(),
+          }),
+          bytes,
+        ),
+      ) as Map<String, dynamic>;
+      // ignore: avoid_print
+      print(jsonEncode(result));
+      expect(result, contains('Recognized'));
+      final observation = result['Recognized'] as Map<String, dynamic>;
+      expect(observation['raw_text'], contains('2024'));
+      expect(observation['raw_text'], contains('06'));
+      expect(observation['raw_text'], contains('15'));
+      expect(observation['blocks'], isNotEmpty);
+      for (final fixture in [
+        'chinese',
+        'japanese',
+        'rotated',
+        'vertical',
+        'reprint',
+      ]) {
+        final fixtureBytes = await File(
+          'test/fixtures/publication_ocr/$fixture.png',
+        ).readAsBytes();
+        final watch = Stopwatch()..start();
+        final fixtureResult = jsonDecode(
+          await engine.recognize(
+            jsonEncode({
+              'task_id': 'test',
+              'attempt_id': fixture,
+              'comic_id': 'sample',
+              'source_revision': 'synthetic',
+              'page': {'ordinal': 0, 'location': '$fixture.png'},
+              'image_sha256': sha256.convert(fixtureBytes).toString(),
+            }),
+            fixtureBytes,
+          ),
+        ) as Map<String, dynamic>;
+        // ignore: avoid_print
+        print(
+          '$fixture: ${jsonEncode({'milliseconds': watch.elapsedMilliseconds, 'process_rss_bytes': ProcessInfo.currentRss, 'result': fixtureResult})}',
+        );
+        expect(fixtureResult, contains('Recognized'), reason: fixture);
+        final text =
+            (fixtureResult['Recognized'] as Map<String, dynamic>)['raw_text']
+                as String;
+        expect(text, isNotEmpty, reason: fixture);
+        if (fixture == 'vertical') expect(text, contains('二〇二三年八月十二日'));
+        if (fixture == 'reprint') {
+          expect(text, contains('再版'));
+          expect(text, contains('2024'));
+        }
+        for (final dynamic block
+            in (fixtureResult['Recognized'] as Map<String, dynamic>)['blocks']
+                as List) {
+          final region = block['region'] as Map<String, dynamic>;
+          expect(region['left'] as num, greaterThanOrEqualTo(0));
+          expect(region['top'] as num, greaterThanOrEqualTo(0));
+          expect(
+            region['right'] as num,
+            lessThanOrEqualTo(
+              (fixtureResult['Recognized']
+                      as Map<String, dynamic>)['input_width']
+                  as num,
+            ),
+          );
+          expect(
+            region['bottom'] as num,
+            lessThanOrEqualTo(
+              (fixtureResult['Recognized']
+                      as Map<String, dynamic>)['input_height']
+                  as num,
+            ),
+          );
+        }
+
+        if (fixture == 'chinese') expect(text, contains('2024'));
+        if (fixture == 'japanese' ||
+            fixture == 'rotated' ||
+            fixture == 'reprint') {
+          expect(text, contains('2023'));
+        }
+      }
+      await engine.dispose();
+    },
+    skip: source.isEmpty,
+    timeout: const Timeout(Duration(minutes: 6)),
+  );
+}

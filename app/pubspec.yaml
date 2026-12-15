@@ -82,6 +82,8 @@ dependencies:
   shared_preferences: ^2.5.3
   super_clipboard: 0.9.1
   simple_icons: ^16.23.0
+  image: 4.8.0
+  onnxruntime: 1.4.1
 dev_dependencies:
   # Architecture gates parse every Dart directive and runtime package dependency.
   analyzer: ^13.3.0
@@ -119,6 +121,7 @@ flutter:
 
   assets:
     - assets/fonts/
+    - assets/licenses/
 
   fonts:
     - family: MI_Sans_Regular

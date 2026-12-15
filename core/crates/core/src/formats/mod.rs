@@ -51,3 +51,8 @@ pub(crate) fn map_archive_err(context: &str, err: impl std::fmt::Display) -> Hen
 pub(crate) fn map_reader_err(context: &str, err: impl std::fmt::Display) -> HentaiError {
     HentaiError::reader_invalid_content(format!("{context}: {err}"))
 }
+
+pub(crate) use rar::read_rar_entry_limited;
+pub(crate) use sevenz::read_sevenz_entry_limited;
+
+pub(crate) use pdf::read_pdf_page_limited;

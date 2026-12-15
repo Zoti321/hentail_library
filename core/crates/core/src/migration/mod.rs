@@ -52,6 +52,7 @@ mod m20261130_000049_drop_image_set_submissions;
 mod m20261201_000050_image_set_image_thumbnails;
 
 mod m20261215_000051_library_catalog_revisions;
+mod m20261215_000052_publication_date_reports;
 pub struct Migrator;
 
 #[async_trait::async_trait]
@@ -108,6 +109,7 @@ impl MigratorTrait for Migrator {
             Box::new(m20261130_000049_drop_image_set_submissions::Migration),
             Box::new(m20261201_000050_image_set_image_thumbnails::Migration),
             Box::new(m20261215_000051_library_catalog_revisions::Migration),
+            Box::new(m20261215_000052_publication_date_reports::Migration),
         ]
     }
 }

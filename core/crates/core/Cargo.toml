@@ -58,6 +58,7 @@ image = { version = "0.25", default-features = false, features = ["jpeg", "png",
 quick-xml = { version = "0.37", features = ["serialize"] }
 rayon = "1"
 regex = "1"
+chrono = { version = "0.4", default-features = false, features = ["std"] }
 sevenz-rust = "0.6"
 unrar-ng = "0.7"
 tempfile = "3"

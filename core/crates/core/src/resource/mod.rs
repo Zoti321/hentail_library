@@ -28,3 +28,9 @@ pub use parse::{
 pub use stat::{
     read_resource_size, read_resource_size_with, read_source_stat, read_source_stat_with,
 };
+
+pub mod page_backend;
+mod tail_pages;
+pub use tail_pages::{
+    resource_source_revision, LocalTailPages, PageReadLimits, ResourcePage, ResourcePageImage,
+};

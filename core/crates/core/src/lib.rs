@@ -227,3 +227,4 @@ pub use thumbnail::{
     set_comic_thumbnail_from_page, set_series_thumbnail_from_page, watch_thumbnail_events,
     ComicThumbnailDto, SeriesCoverSource, SeriesThumbnailDto, ThumbnailEvent, ThumbnailPriority,
 };
+pub mod publication_date_recognition;

@@ -88,3 +88,15 @@ tasks.named("preBuild").configure { dependsOn(syncLauncherIcons) }
 flutter {
     source = "../.."
 }
+
+// Android uses one Maven runtime for every ABI, including x86_64 emulators.
+// ORT's versioned C API14 remains backwards compatible. 1.22 supports 16 KiB
+// pages; disable the plugin's older ARM-only JNI copies rather than pickFirst.
+project(":onnxruntime").plugins.withId("com.android.library") {
+    project(":onnxruntime").extensions.configure<com.android.build.gradle.LibraryExtension> {
+        sourceSets.getByName("main").jniLibs.setSrcDirs(emptyList<String>())
+    }
+}
+dependencies {
+    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.22.0")
+}

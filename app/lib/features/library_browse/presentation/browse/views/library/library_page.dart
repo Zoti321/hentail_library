@@ -18,6 +18,7 @@ import 'package:hentai_library/features/library_browse/presentation/browse/view_
 import 'package:hentai_library/features/library_browse/presentation/browse/views/library/library_catalog_content.dart';
 import 'package:hentai_library/features/library_browse/presentation/browse/views/library/library_filter_sort_sheet.dart';
 import 'package:hentai_library/features/comic_collection/public.dart';
+import 'package:hentai_library/features/publication_date_recognition/public/widgets.dart';
 import 'package:hentai_library/features/library_browse/presentation/browse/views/library/library_overflow_entries.dart';
 import 'package:hentai_library/shared/domain/models/enums.dart';
 import 'package:hentai_library/shared/presentation/providers/browse_library_scope_providers.dart';
@@ -390,6 +391,28 @@ class _LibraryModeHeader extends ConsumerWidget {
 
     final Widget modeHeader = librarySelection
         ? LibrarySelectionHeader(
+            onRecognizePublicationDate:
+                comicLibrary &&
+                    target == LibraryDisplayTarget.comics &&
+                    browseLibraryId != null
+                ? (context, ref, ids) async {
+                    final library = ref
+                        .read(librariesStateProvider)
+                        .asData
+                        ?.value
+                        .findById(browseLibraryId);
+                    await openPublicationDateRecognition(
+                      context: context,
+                      ref: ref,
+                      libraryId: browseLibraryId,
+                      comicIds: ids,
+                      supported: library != null && isLocalLibrary(library),
+                    );
+                    if (context.mounted) {
+                      ref.read(catalogSelectionProvider.notifier).exit();
+                    }
+                  }
+                : null,
             onEditMetadata:
                 (BuildContext context, WidgetRef ref, List<String> ids) =>
                     openComicMetadataEditorForIds(

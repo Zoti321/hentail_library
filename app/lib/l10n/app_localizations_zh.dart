@@ -3957,4 +3957,155 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get ingestOutcomeBlockedByTrash => '被回收站页面占用';
+
+  @override
+  String get publicationRecognitionUnresolvedExplanation =>
+      '日期证据不完整、存在歧义、无效，或无法安全保存为完整日期。';
+
+  @override
+  String get publicationRecognitionReviewedDate => '审阅确定的日期';
+
+  @override
+  String get publicationRecognitionTitle => '识别发布日期';
+
+  @override
+  String get publicationRecognitionUnsupported => '仅支持本地漫画库，远程资源不会被读取。';
+
+  @override
+  String get publicationRecognitionWholeLibrary => '范围：此库当前的全部漫画';
+
+  @override
+  String publicationRecognitionSelected(int count) {
+    return '范围：已选 $count 本漫画';
+  }
+
+  @override
+  String get publicationRecognitionModelNeeded => '离线识别模型尚未就绪，页面图片始终保留在本机。';
+
+  @override
+  String get publicationRecognitionPrepare => '准备模型 / 重试';
+
+  @override
+  String get publicationRecognitionReady => '离线模型已就绪';
+
+  @override
+  String get publicationRecognitionPages => '每本漫画末尾页数';
+
+  @override
+  String get publicationRecognitionPositive => '请输入正整数';
+
+  @override
+  String get publicationRecognitionStart => '开始识别';
+
+  @override
+  String get publicationRecognitionRequireConfirmation => '确认后再保存日期';
+
+  @override
+  String get publicationRecognitionSkipExplanation =>
+      '关闭后，仅为本次任务自动填入明确且未锁定的空日期；已有或锁定日期仍需逐项确认。';
+
+  @override
+  String get publicationRecognitionReports => '已保存的报告';
+
+  @override
+  String publicationRecognitionReportNumber(int number, String state) {
+    return '报告 $number · $state';
+  }
+
+  @override
+  String get publicationRecognitionRetry => '重试失败 / 未完成 / 已更改项';
+
+  @override
+  String get publicationRecognitionSelectSafe => '选择安全的空日期项';
+
+  @override
+  String get publicationRecognitionAcceptSelected => '保存所选日期';
+
+  @override
+  String get publicationRecognitionEmpty => '无日期';
+
+  @override
+  String get publicationRecognitionLocked => '已锁定';
+
+  @override
+  String get publicationRecognitionIncomplete => '不完整或无效日期';
+
+  @override
+  String publicationRecognitionPage(int number) {
+    return '第 $number 页';
+  }
+
+  @override
+  String get publicationRecognitionEvidence => '查看来源证据';
+
+  @override
+  String get publicationRecognitionReview => '待确认';
+
+  @override
+  String get publicationRecognitionReject => '拒绝建议';
+
+  @override
+  String publicationRecognitionAttempt(int number, String outcome) {
+    return '第 $number 次识别 · $outcome';
+  }
+
+  @override
+  String get publicationRecognitionExisting => '原有日期';
+
+  @override
+  String get publicationRecognitionCandidate => '选择完整候选日期';
+
+  @override
+  String get publicationRecognitionCorrect => '或更正完整日期';
+
+  @override
+  String get publicationRecognitionOverwrite => '明确替换此项已有或锁定日期';
+
+  @override
+  String get publicationRecognitionSourceUnavailable => '来源不可用或已更改，无法安全重开证据。';
+
+  @override
+  String get publicationRecognitionNoRegions => '识别引擎未提供文字区域。';
+
+  @override
+  String get publicationRecognitionRunning => '识别中';
+
+  @override
+  String get publicationRecognitionPending => '尚未开始';
+
+  @override
+  String get publicationRecognitionCancelled => '已取消，已完成的结果保留';
+
+  @override
+  String get publicationRecognitionInterrupted => '已中断，请手动重试';
+
+  @override
+  String get publicationRecognitionComplete => '已完成';
+
+  @override
+  String get publicationRecognitionApplied => '已保存';
+
+  @override
+  String get publicationRecognitionConsistent => '一致';
+
+  @override
+  String get publicationRecognitionConflict => '日期冲突';
+
+  @override
+  String get publicationRecognitionUnresolved => '待判断';
+
+  @override
+  String get publicationRecognitionNotFound => '未发现日期';
+
+  @override
+  String get publicationRecognitionFailed => '失败';
+
+  @override
+  String get publicationRecognitionStale => '识别后已更改，请重新审阅';
+
+  @override
+  String get publicationRecognitionRejected => '已拒绝';
+
+  @override
+  String get publicationRecognitionUnfinished => '未完成';
 }

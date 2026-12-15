@@ -2053,4 +2053,86 @@
   "ingestOutcomeSkippedCollision": "Name collision, skipped",
   "ingestOutcomeSkippedNonImage": "Not an image, skipped",
   "ingestOutcomeBlockedByTrash": "Blocked by trashed page"
+,
+  "publicationRecognitionUnresolvedExplanation": "The date evidence is incomplete, ambiguous, invalid or cannot be saved as a complete date.",
+  "publicationRecognitionReviewedDate": "Reviewed date",
+  "publicationRecognitionTitle": "Publication date recognition",
+  "publicationRecognitionUnsupported": "Available for Comics in Local libraries only. Remote resources will not be read.",
+  "publicationRecognitionWholeLibrary": "Scope: all current Comics in this Library",
+  "publicationRecognitionSelected": "Scope: {count} selected Comics",
+  "publicationRecognitionModelNeeded": "Offline models need preparation. Images stay on this device.",
+  "publicationRecognitionPrepare": "Prepare models / retry",
+  "publicationRecognitionReady": "Offline models ready",
+  "publicationRecognitionPages": "Trailing pages per Comic",
+  "publicationRecognitionPositive": "Enter a positive whole number",
+  "publicationRecognitionStart": "Start recognition",
+  "publicationRecognitionRequireConfirmation": "Review before saving dates",
+  "publicationRecognitionSkipExplanation": "Turning this off applies only clear missing unlocked dates for this task. Existing or locked dates still need individual confirmation.",
+  "publicationRecognitionReports": "Saved reports",
+  "publicationRecognitionReportNumber": "Report {number} · {state}",
+  "publicationRecognitionRetry": "Retry failed / unfinished / changed",
+  "publicationRecognitionSelectSafe": "Select safe empty dates",
+  "publicationRecognitionAcceptSelected": "Save selected dates",
+  "publicationRecognitionEmpty": "No date",
+  "publicationRecognitionLocked": "Locked",
+  "publicationRecognitionIncomplete": "Incomplete or invalid date",
+  "publicationRecognitionPage": "Page {number}",
+  "publicationRecognitionEvidence": "View source evidence",
+  "publicationRecognitionReview": "Review",
+  "publicationRecognitionReject": "Reject suggestion",
+  "publicationRecognitionAttempt": "Attempt {number} · {outcome}",
+  "publicationRecognitionExisting": "Existing date",
+  "publicationRecognitionCandidate": "Choose a complete candidate",
+  "publicationRecognitionCorrect": "Or correct the complete date",
+  "publicationRecognitionOverwrite": "Replace this existing or locked date",
+  "publicationRecognitionSourceUnavailable": "Source unavailable or changed; the evidence cannot be safely reopened.",
+  "publicationRecognitionNoRegions": "The recognizer did not provide text regions.",
+  "publicationRecognitionRunning": "Recognizing",
+  "publicationRecognitionPending": "Not started",
+  "publicationRecognitionCancelled": "Cancelled; completed results retained",
+  "publicationRecognitionInterrupted": "Interrupted; retry explicitly to continue",
+  "publicationRecognitionComplete": "Complete",
+  "publicationRecognitionApplied": "Saved",
+  "publicationRecognitionConsistent": "Consistent",
+  "publicationRecognitionConflict": "Conflicting date",
+  "publicationRecognitionUnresolved": "Unresolved",
+  "publicationRecognitionNotFound": "No date found",
+  "publicationRecognitionFailed": "Failed",
+  "publicationRecognitionStale": "Changed since recognition; review again",
+  "publicationRecognitionRejected": "Rejected",
+  "publicationRecognitionUnfinished": "Unfinished",
+  "@publicationRecognitionSelected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@publicationRecognitionPage": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "@publicationRecognitionReportNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "@publicationRecognitionAttempt": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "outcome": {
+        "type": "String"
+      }
+    }
+  }
 }

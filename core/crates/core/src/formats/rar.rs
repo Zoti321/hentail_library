@@ -130,6 +130,13 @@ pub(crate) fn list_rar_member_names(file: &Path) -> Result<Vec<String>, HentaiEr
 }
 
 pub(crate) fn read_rar_entry(file: &Path, target_name: &str) -> Result<Vec<u8>, HentaiError> {
+    read_rar_entry_limited(file, target_name, u64::MAX)
+}
+pub(crate) fn read_rar_entry_limited(
+    file: &Path,
+    target_name: &str,
+    limit: u64,
+) -> Result<Vec<u8>, HentaiError> {
     let mut archive = Archive::new(file)
         .open_for_processing()
         .map_err(|e| map_reader_err("rar 打开失败", e))?;
@@ -148,6 +155,9 @@ pub(crate) fn read_rar_entry(file: &Path, target_name: &str) -> Result<Vec<u8>, 
         }
         let name = header.entry().filename.to_string_lossy();
         if name == target_name {
+            if header.entry().unpacked_size > limit {
+                return Err(HentaiError::validation("Page exceeds encoded byte limit"));
+            }
             let (data, _) = header
                 .read()
                 .map_err(|e| map_reader_err("rar 读取条目失败", e))?;

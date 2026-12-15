@@ -249,6 +249,14 @@ pub fn open_pdf_backend_kept(
 ///
 /// Returns an error if the resource cannot be opened, decoded, or read.
 pub fn read_pdf_page(backend: &PdfBackend, page_index: usize) -> Result<Vec<u8>, HentaiError> {
+    read_pdf_page_limited(backend, page_index, u64::MAX)
+}
+
+pub(crate) fn read_pdf_page_limited(
+    backend: &PdfBackend,
+    page_index: usize,
+    max_pixels: u64,
+) -> Result<Vec<u8>, HentaiError> {
     if page_index >= crate::util::i32_to_usize(backend.page_count) {
         return Err(HentaiError::reader_invalid_content(format!(
             "页索引越界: index={page_index} count={}",
@@ -263,6 +271,16 @@ pub fn read_pdf_page(backend: &PdfBackend, page_index: usize) -> Result<Vec<u8>,
         .pages()
         .get(crate::util::usize_to_u16(page_index))
         .map_err(|e| HentaiError::reader_invalid_content(format!("pdf 页读取失败: {e}")))?;
+    let ratio = f64::from(page.height().value) / f64::from(page.width().value);
+    let height = (1600.0 * ratio).ceil();
+    if !height.is_finite()
+        || height <= 0.0
+        || height > f64::from(u32::try_from(max_pixels / 1600).unwrap_or(u32::MAX))
+    {
+        return Err(HentaiError::validation(
+            "PDF Page exceeds recognition pixel limit",
+        ));
+    }
     let render_config = PdfRenderConfig::new()
         .set_target_width(1600)
         .rotate_if_landscape(PdfPageRenderRotation::None, true);

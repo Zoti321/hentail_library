@@ -5,6 +5,7 @@
 PR Gate、Nightly（coverage / fuzz / miri）与 Release verify 只在 GitHub Actions 运行，入口在 [`.github/scripts/`](../.github/scripts/) 与对应 workflow，不提供本地门禁包装脚本。
 
 - `setup-dev.sh`：首次开发环境初始化；组合 Rust 链接与原生依赖下载。参数见 `--help`。
+- [`ocr_benchmark/`](ocr_benchmark/README.md)：生成合成版权页并评分离线 OCR 导出结果；真实引擎比较与五平台验收分别记录，工具本身不代表平台支持通过。
 - `link-rust-builder.sh`：为 Cargokit 创建 Rust 链接；由 setup 和 `.github/actions/setup-flutter-frb` 共用。正确链接可重复执行；遇到其他已有路径会报错，需人工核对。Unix 用符号链接，Windows 用 junction。
 - `extract-changelog-section.sh`：从 `CHANGELOG.md`（Keep a Changelog）提取指定版本段落正文；`Release` 发布说明必须有该段落，缺失则失败。
 - `normalize-changelog-bullets.sh`、`strip-changelog-bullets.sh`：处理 GitHub `generate-notes` Markdown（标准输入）；后者用于 Release 正文尾部的 compare 链接等非条目部分。

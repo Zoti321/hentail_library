@@ -9,6 +9,7 @@ import 'package:hentai_library/shared/presentation/providers/browse_library_scop
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:hentai_library/features/comic_collection/public.dart';
 import 'package:hentai_library/features/library_admin/public.dart';
+import 'package:hentai_library/features/publication_date_recognition/public/widgets.dart';
 
 List<M3EMenuNode> buildLibraryOverflowEntries({
   required BuildContext context,
@@ -87,6 +88,24 @@ List<M3EMenuNode> buildLibraryOverflowEntries({
         },
       ),
     scanEntry(ScanMode.incremental, l10n.libraryScan, Icons.manage_search),
+    if (comicLibrary && browseLibraryId != null)
+      M3EMenuEntry(
+        label: l10n.publicationRecognitionTitle,
+        leading: const Icon(Icons.document_scanner_outlined),
+        onPressed: () => openPublicationDateRecognition(
+          context: context,
+          ref: ref,
+          libraryId: browseLibraryId,
+          supported:
+              ref
+                  .read(librariesStateProvider)
+                  .asData
+                  ?.value
+                  .findById(browseLibraryId)
+                  ?.kind ==
+              'local',
+        ),
+      ),
     scanEntry(ScanMode.full, l10n.libraryDeepScan, Icons.travel_explore),
   ];
 }

@@ -35,8 +35,15 @@ import 'package:hentai_library/features/library_admin/public.dart';
 import 'package:hentai_library/features/home/public.dart';
 import 'package:hentai_library/features/reading_history/public.dart';
 import 'package:riverpod/misc.dart' show Override;
+import 'package:hentai_library/composition/modules/publication_date_recognition/recognition_gateway_factory.dart';
+import 'package:hentai_library/features/publication_date_recognition/public/providers.dart';
+import 'package:hentai_library/shared/presentation/providers/domain_event_bus_providers.dart';
 
 List<Override> infrastructureOverrides() => <Override>[
+  publicationRecognitionGatewayProvider.overrideWith(
+    (ref) =>
+        createPublicationRecognitionGateway(ref.read(domainEventBusProvider)),
+  ),
   ...platformOverrides(),
   homeAlertDismissRepositoryProvider.overrideWith(
     (ref) => const HomeAlertDismissRepositoryImpl(),
