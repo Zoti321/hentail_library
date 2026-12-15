@@ -3433,6 +3433,30 @@ abstract class AppLocalizations {
   /// **'阅读模式'**
   String get readerSettingsReadingMode;
 
+  /// No description provided for @readerAutoScroll.
+  ///
+  /// In zh, this message translates to:
+  /// **'自动滚动'**
+  String get readerAutoScroll;
+
+  /// No description provided for @readerSecondsPerScreen.
+  ///
+  /// In zh, this message translates to:
+  /// **'秒/屏'**
+  String get readerSecondsPerScreen;
+
+  /// No description provided for @readerStartAutoScroll.
+  ///
+  /// In zh, this message translates to:
+  /// **'开始自动滚动'**
+  String get readerStartAutoScroll;
+
+  /// No description provided for @readerPauseAutoScroll.
+  ///
+  /// In zh, this message translates to:
+  /// **'暂停自动滚动'**
+  String get readerPauseAutoScroll;
+
   /// No description provided for @readerSettingsAutoPlay.
   ///
   /// In zh, this message translates to:

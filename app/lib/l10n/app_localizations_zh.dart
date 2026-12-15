@@ -1870,6 +1870,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get readerSettingsReadingMode => '阅读模式';
 
   @override
+  String get readerAutoScroll => '自动滚动';
+
+  @override
+  String get readerSecondsPerScreen => '秒/屏';
+
+  @override
+  String get readerStartAutoScroll => '开始自动滚动';
+
+  @override
+  String get readerPauseAutoScroll => '暂停自动滚动';
+
+  @override
   String get readerSettingsAutoPlay => '自动翻页';
 
   @override

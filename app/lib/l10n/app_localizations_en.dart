@@ -1974,6 +1974,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get readerSettingsReadingMode => 'Reading mode';
 
   @override
+  String get readerAutoScroll => 'Auto-scroll';
+
+  @override
+  String get readerSecondsPerScreen => 'sec/screen';
+
+  @override
+  String get readerStartAutoScroll => 'Start auto-scroll';
+
+  @override
+  String get readerPauseAutoScroll => 'Pause auto-scroll';
+
+  @override
   String get readerSettingsAutoPlay => 'Auto-advance';
 
   @override
