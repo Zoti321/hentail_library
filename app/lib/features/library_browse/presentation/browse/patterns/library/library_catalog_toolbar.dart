@@ -19,8 +19,8 @@ class LibraryCatalogToolbar extends StatelessWidget {
   });
 
   final LibraryDisplayTarget displayTarget;
-  final int comicCount;
-  final int seriesCount;
+  final int? comicCount;
+  final int? seriesCount;
   final ValueChanged<LibraryDisplayTarget> onDisplayTargetChanged;
 
   @override
@@ -30,9 +30,13 @@ class LibraryCatalogToolbar extends StatelessWidget {
     final M3EColorScheme scheme = theme.colorScheme;
     final M3ETypeScale type = theme.typeScale;
 
-    final String countLabel = displayTarget == LibraryDisplayTarget.comics
-        ? l10n.comicCount(comicCount)
-        : l10n.librarySeriesCount(seriesCount);
+    final comics = displayTarget == LibraryDisplayTarget.comics;
+    final count = comics ? comicCount : seriesCount;
+    final String countLabel = count == null
+        ? '—'
+        : comics
+        ? l10n.comicCount(count)
+        : l10n.librarySeriesCount(count);
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,

@@ -6,7 +6,6 @@ import 'package:hentai_library/shared/domain/models/enums.dart';
 import 'package:hentai_library/shared/domain/models/value_objects/page_jump.dart';
 import 'package:hentai_library/shared/domain/models/value_objects/paged_result.dart';
 import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_catalog_revision_coordinator.dart';
-import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_catalog_selectors.dart';
 import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_catalog_state.dart';
 import 'package:hentai_library/shared/ui/catalog/pagination/library_pagination.dart';
 import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_series_filters_notifier.dart';
@@ -27,8 +26,16 @@ class LibrarySeriesCatalogController extends _$LibrarySeriesCatalogController {
   // ignore: riverpod_lint/avoid_public_notifier_properties
   int get pageIndex => _pagination.pageIndex;
 
+  Object? _queryKey;
+
+  bool matches(LibrarySeriesCatalogState snapshot) =>
+      snapshot.queryKey == _queryKey &&
+      (snapshot.queryKey == null || snapshot.pagination.page == pageIndex);
+
   @override
   Future<LibrarySeriesCatalogState> build() async {
+    // An old snapshot is unusable until all destination preferences are known.
+    _queryKey = null;
     // A cold Library must use its own preferences from the first request.
     final libraryId = ref.watch(browseLibraryIdProvider);
     final filters = librarySeriesFiltersProvider(libraryId);
@@ -47,12 +54,14 @@ class LibrarySeriesCatalogController extends _$LibrarySeriesCatalogController {
   }
 
   void _syncPaginationWithQueryKey() {
-    _pagination.syncQueryKey((
+    final key = (
       ref.watch(librarySeriesFiltersQueryProvider),
       ref.watch(librarySeriesTabSortOptionProvider),
       ref.watch(librarySeriesTabGroupingProvider),
       ref.watch(librarySeriesTabPageSizeProvider),
-    ));
+    );
+    _pagination.syncQueryKey(key);
+    _queryKey = key;
   }
 
   Future<LibrarySeriesCatalogState> _load() async {
@@ -71,6 +80,7 @@ class LibrarySeriesCatalogController extends _$LibrarySeriesCatalogController {
       libraryRevisionStateProvider,
     );
 
+    final queryKey = _queryKey;
     final LibrarySeriesFilter filter = ref.read(
       librarySeriesFiltersQueryProvider,
     );
@@ -81,16 +91,6 @@ class LibrarySeriesCatalogController extends _$LibrarySeriesCatalogController {
         suggestions = next;
       },
     );
-    final bool? previousIsTableEmpty = state.value?.isSeriesTableEmpty;
-    final bool skipCountAll = shouldSkipTableCountAll(
-      filterQuery: filter.query,
-      filteredTotalCount: page.totalCount,
-      previousIsTableEmpty: previousIsTableEmpty,
-    );
-    final int? tableTotalCount = skipCountAll
-        ? null
-        : await ref.read(seriesRepoProvider).countAll();
-
     return LibrarySeriesCatalogState(
       items: page.items,
       pagination: LibraryPagination(
@@ -100,13 +100,8 @@ class LibrarySeriesCatalogController extends _$LibrarySeriesCatalogController {
         isLoading: false,
       ),
       filterQuery: filter.query ?? '',
-      isSeriesTableEmpty: resolveIsTableEmpty(
-        hasReceivedFirstEmit: revisionState.hasReceivedFirstEmit,
-        skippedCountAll: skipCountAll,
-        tableTotalCount: tableTotalCount,
-        filteredTotalCount: page.totalCount,
-        previousIsTableEmpty: previousIsTableEmpty,
-      ),
+      queryKey: queryKey,
+      revision: revisionState.revision,
       suggestions: suggestions,
     );
   }
@@ -123,6 +118,7 @@ class LibrarySeriesCatalogController extends _$LibrarySeriesCatalogController {
       librarySeriesTabGroupingProvider,
     );
     final int pageSize = ref.read(librarySeriesTabPageSizeProvider);
+    final buildRef = ref;
     return _pagination.fetchPage<SeriesBrowseViewObject>(
       pageSize: pageSize,
       fetch: (request) async {
@@ -134,6 +130,7 @@ class LibrarySeriesCatalogController extends _$LibrarySeriesCatalogController {
               grouping: grouping,
               sortOption: sortOption,
             );
+        if (!buildRef.mounted) throw StateError('Catalog load superseded');
         onSuggestions(<BrowseSearchSuggestion>[
           for (final s in suggestions)
             BrowseSearchSuggestion(
@@ -162,7 +159,6 @@ class LibrarySeriesCatalogController extends _$LibrarySeriesCatalogController {
   }
 
   void refresh() {
-    _pagination.refresh();
     ref.invalidateSelf();
   }
 }

@@ -116,7 +116,6 @@ void main() {
               items: <Never>[],
               pagination: _emptyPage,
               filterQuery: '',
-              isSeriesTableEmpty: true,
             ),
           ),
         ),
@@ -143,8 +142,6 @@ void main() {
                 items: const <Never>[],
                 pagination: _emptyPage,
                 filterQuery: 'zzznomatch',
-                hasReceivedFirstEmit: true,
-                isComicTableEmpty: false,
                 suggestions: const <BrowseSearchSuggestion>[
                   BrowseSearchSuggestion(
                     kind: 'replace_query',
@@ -161,7 +158,6 @@ void main() {
                 items: <Never>[],
                 pagination: _emptyPage,
                 filterQuery: '',
-                isSeriesTableEmpty: true,
               ),
             ),
           ),
@@ -170,12 +166,13 @@ void main() {
 
       expect(find.text(l10n.libraryNoMatchTitle), findsOneWidget);
       expect(find.text(l10n.libraryEmptyTitle), findsNothing);
-      expect(find.text('试试「naruto」'), findsOneWidget);
+      expect(find.text(l10n.librarySearchInstead('naruto')), findsOneWidget);
+      expect(find.text(l10n.libraryClearSearchTerm), findsOneWidget);
       expect(find.byType(M3ELoadingIndicator), findsNothing);
     },
   );
 
-  testWidgets('comics table empty shows library empty title', (
+  testWidgets('empty comics without a library scope use neutral copy', (
     WidgetTester tester,
   ) async {
     await _pumpContent(
@@ -189,8 +186,6 @@ void main() {
               items: <Never>[],
               pagination: _emptyPage,
               filterQuery: '',
-              hasReceivedFirstEmit: true,
-              isComicTableEmpty: true,
             ),
           ),
         ),
@@ -200,14 +195,13 @@ void main() {
               items: <Never>[],
               pagination: _emptyPage,
               filterQuery: '',
-              isSeriesTableEmpty: true,
             ),
           ),
         ),
       ],
     );
 
-    expect(find.text(l10n.libraryEmptyTitle), findsOneWidget);
+    expect(find.text(l10n.libraryNoVisibleComics), findsOneWidget);
     expect(find.text(l10n.libraryNoMatchTitle), findsNothing);
   });
 
@@ -225,8 +219,6 @@ void main() {
               items: <Never>[],
               pagination: _emptyPage,
               filterQuery: '',
-              hasReceivedFirstEmit: true,
-              isComicTableEmpty: true,
             ),
           ),
         ),
@@ -236,7 +228,6 @@ void main() {
               items: <Never>[],
               pagination: _emptyPage,
               filterQuery: 'zzznomatch',
-              isSeriesTableEmpty: false,
             ),
           ),
         ),
@@ -247,7 +238,7 @@ void main() {
     expect(find.text(l10n.librarySeriesEmptyTitle), findsNothing);
   });
 
-  testWidgets('series table empty shows series empty title', (
+  testWidgets('empty series without a library scope use neutral copy', (
     WidgetTester tester,
   ) async {
     await _pumpContent(
@@ -261,8 +252,6 @@ void main() {
               items: <Never>[],
               pagination: _emptyPage,
               filterQuery: '',
-              hasReceivedFirstEmit: true,
-              isComicTableEmpty: true,
             ),
           ),
         ),
@@ -272,13 +261,12 @@ void main() {
               items: <Never>[],
               pagination: _emptyPage,
               filterQuery: '',
-              isSeriesTableEmpty: true,
             ),
           ),
         ),
       ],
     );
 
-    expect(find.text(l10n.librarySeriesEmptyTitle), findsOneWidget);
+    expect(find.text(l10n.libraryNoVisibleSeries), findsOneWidget);
   });
 }

@@ -17,6 +17,8 @@ import 'package:hentai_library/features/library_browse/presentation/browse/model
 
 part 'library_comic_filters_notifier.g.dart';
 
+enum LibraryMetadataFacet { tag, author, character, parody }
+
 const ComicCatalogQueryAssembly _comicProjection = ComicCatalogQueryAssembly();
 
 final activeLibraryComicFiltersProvider = Provider(
@@ -248,7 +250,53 @@ class LibraryComicFiltersNotifier extends _$LibraryComicFiltersNotifier {
     }
   }
 
-  /// 清空当前 Library 的全部 Comics 筛选与排序（会话级维度一并清空）。
+  Future<void> removeMetadataPick(
+    LibraryMetadataFacet facet,
+    String name,
+  ) async {
+    LibraryMetadataFilterSelection remove(
+      LibraryMetadataFilterSelection current,
+    ) => LibraryMetadataFilterSelection(
+      picks: {...current.picks}..remove(name),
+      includeMode: current.includeMode,
+    );
+    switch (facet) {
+      case LibraryMetadataFacet.tag:
+      case LibraryMetadataFacet.author:
+        await _updateMetadataSelection(
+          tags: facet == LibraryMetadataFacet.tag,
+          transform: remove,
+        );
+      case LibraryMetadataFacet.character:
+        final current = await future;
+        _apply(
+          current.copyWith(characterFilter: remove(current.characterFilter)),
+        );
+      case LibraryMetadataFacet.parody:
+        final current = await future;
+        _apply(current.copyWith(parodyFilter: remove(current.parodyFilter)));
+    }
+  }
+
+  Future<void> clearFilters() async {
+    final current = await future;
+    final next = LibraryComicBrowsePreferences.defaults.copyWith(
+      grouping: current.grouping,
+      sortOption: current.sortOption,
+    );
+    if (next == current) return;
+    _apply(next);
+    if (libraryId case final id?) {
+      await Future.wait([
+        _preferences.saveComicAgeRestriction(id, next.ageRestriction),
+        _preferences.saveComicMediaTypes(id, next.mediaTypeFilter),
+        _preferences.saveComicTags(id, next.tagFilter),
+        _preferences.saveComicAuthors(id, next.authorFilter),
+        _preferences.saveNeedsMetadataOnly(id, next.needsMetadataOnly),
+      ]);
+    }
+  }
+
   Future<void> resetAll() async {
     await future;
     if (libraryId case final id?) {

@@ -1,5 +1,8 @@
 import 'dart:async';
 
+import 'package:flutter_riverpod/flutter_riverpod.dart'
+    show ProviderSubscription;
+
 import 'package:hentai_library/features/reader/domain/reader_page_payload.dart';
 import 'package:hentai_library/features/reader/domain/page_prefetch_window.dart';
 import 'package:hentai_library/features/reader/presentation/view_models/read_session_page_data.dart';
@@ -17,12 +20,14 @@ class ReaderPrefetchNotifier extends _$ReaderPrefetchNotifier {
 
   /// 会话内被 UI/预热触达过的页（1-based）；含 PageView 预建邻页。
   final Map<String, Set<int>> _touchedPages = <String, Set<int>>{};
+  final _retained = <(String, int), ProviderSubscription<Object?>>{};
   int _nextGeneration = 0;
 
   @override
   Map<String, int> build() {
     _lastWarmWindows.clear();
     _touchedPages.clear();
+    _retained.clear();
     return <String, int>{};
   }
 
@@ -44,7 +49,10 @@ class ReaderPrefetchNotifier extends _$ReaderPrefetchNotifier {
     // Invalidate Flutter-side prefetch generation before disk clear.
     bumpGeneration(comicId);
     _lastWarmWindows.remove(comicId);
-    _touchedPages.remove(comicId);
+    final touched = _touchedPages.remove(comicId);
+    for (final page in touched ?? const <int>{}) {
+      _retained.remove((comicId, page - 1))?.close();
+    }
     if (state.containsKey(comicId)) {
       state = Map<String, int>.from(state)..remove(comicId);
     }
@@ -56,7 +64,6 @@ class ReaderPrefetchNotifier extends _$ReaderPrefetchNotifier {
           .read(openReadSessionUseCaseProvider)
           .clearPageCache(sessionKey: comicId),
     );
-    ref.invalidate(comicReaderPageProvider);
   }
 
   /// Returns whether the warm window changed (callers should skip neighbor
@@ -104,9 +111,7 @@ class ReaderPrefetchNotifier extends _$ReaderPrefetchNotifier {
         pageOneBased: pageOneBased,
         imageList: imageList,
       );
-      ref.invalidate(
-        comicReaderPageProvider(comicId: comicId, pageIndex: pageOneBased - 1),
-      );
+      _retained.remove((comicId, pageOneBased - 1))?.close();
     }
     _lastWarmWindows[comicId] = Set<int>.of(targets);
     final int generation = bumpGeneration(comicId);
@@ -114,12 +119,7 @@ class ReaderPrefetchNotifier extends _$ReaderPrefetchNotifier {
     final int centerZeroBased = centerPageOneBased.clamp(1, totalPages) - 1;
     unawaited(() async {
       try {
-        await ref.read(
-          comicReaderPageProvider(
-            comicId: comicId,
-            pageIndex: centerZeroBased,
-          ).future,
-        );
+        await _warmPage(comicId, centerZeroBased);
       } on Object {
         // 预热失败由页面自身错误态处理。
       }
@@ -149,11 +149,23 @@ class ReaderPrefetchNotifier extends _$ReaderPrefetchNotifier {
         pageOneBased: pageOneBased,
         imageList: imageList,
       );
-      ref.invalidate(
-        comicReaderPageProvider(comicId: comicId, pageIndex: pageOneBased - 1),
-      );
+      _retained.remove((comicId, pageOneBased - 1))?.close();
     }
     return true;
+  }
+
+  // Closing the window must release its pages without reloading still-visible
+  // tiles while the route is animating out. Riverpod closes listeners on dispose.
+  Future<ReaderPagePayload> _warmPage(String sessionKey, int pageIndex) {
+    final provider = sessionReaderPageProvider(
+      sessionKey: sessionKey,
+      pageIndex: pageIndex,
+    );
+    _retained.putIfAbsent((
+      sessionKey,
+      pageIndex,
+    ), () => ref.listen(provider, (_, _) {}));
+    return ref.read(provider.future);
   }
 
   void _forgetPathBytesForPage({
@@ -167,10 +179,12 @@ class ReaderPrefetchNotifier extends _$ReaderPrefetchNotifier {
         removeReaderPathBytes(imageData.file.path);
       }
     }
-    final AsyncValue<ReaderPagePayload> pageAsync = ref.read(
-      comicReaderPageProvider(comicId: comicId, pageIndex: pageOneBased - 1),
+    final provider = sessionReaderPageProvider(
+      sessionKey: comicId,
+      pageIndex: pageOneBased - 1,
     );
-    final ReaderPagePayload? page = pageAsync.asData?.value;
+    if (!_retained.containsKey((comicId, pageOneBased - 1))) return;
+    final ReaderPagePayload? page = ref.read(provider).asData?.value;
     if (page is ReaderPageFilePath) {
       removeReaderPathBytes(page.path);
     }
@@ -242,12 +256,13 @@ class ReaderPrefetchNotifier extends _$ReaderPrefetchNotifier {
     if (imageData is! ReaderArchivePageImageData) {
       return;
     }
-    final ReaderPagePayload page = await ref.read(
-      comicReaderPageProvider(
-        comicId: imageData.comicId,
-        pageIndex: imageData.pageIndex,
-      ).future,
-    );
+    final ReaderPagePayload page;
+    try {
+      page = await _warmPage(comicId, imageData.pageIndex);
+    } on Object {
+      // A failed neighbor is handled by its tile when it becomes visible.
+      return;
+    }
     if (!_isPrecacheStillValid(
           comicId: comicId,
           generation: generation,

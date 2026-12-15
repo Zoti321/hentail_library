@@ -15,6 +15,16 @@ final libraryFilterTagNamesProvider = Provider<AsyncValue<List<String>>>((
       );
 });
 
+final libraryFilterAuthorLabelsProvider = Provider<Map<String, String>>((ref) {
+  final authors =
+      ref.watch(libraryAuthorDictionaryStateProvider).value ?? const <Author>[];
+  return {
+    for (final author in authors)
+      if (author.id != null && author.name.trim().isNotEmpty)
+        '${author.id}': author.name,
+  };
+});
+
 /// 作者筛选的候选值为作者 id（显示名由筛选 UI 的 labelFor 解析）。
 final libraryFilterAuthorNamesProvider = Provider<AsyncValue<List<String>>>((
   Ref ref,

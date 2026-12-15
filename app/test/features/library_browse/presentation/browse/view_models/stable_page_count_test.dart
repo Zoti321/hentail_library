@@ -18,8 +18,6 @@ LibraryComicsCatalogState _catalog({
       isLoading: false,
     ),
     filterQuery: filterQuery,
-    hasReceivedFirstEmit: true,
-    isComicTableEmpty: false,
   );
 }
 
@@ -135,67 +133,6 @@ void main() {
         ),
       ),
       isFalse,
-    );
-  });
-
-  test(
-    'shouldSkipTableCountAll only for keyword loads with known emptiness',
-    () {
-      expect(
-        shouldSkipTableCountAll(
-          filterQuery: null,
-          filteredTotalCount: 0,
-          previousIsTableEmpty: false,
-        ),
-        isFalse,
-      );
-      expect(
-        shouldSkipTableCountAll(
-          filterQuery: 'foo',
-          filteredTotalCount: 3,
-          previousIsTableEmpty: null,
-        ),
-        isTrue,
-      );
-      expect(
-        shouldSkipTableCountAll(
-          filterQuery: 'foo',
-          filteredTotalCount: 0,
-          previousIsTableEmpty: false,
-        ),
-        isTrue,
-      );
-      expect(
-        shouldSkipTableCountAll(
-          filterQuery: 'foo',
-          filteredTotalCount: 0,
-          previousIsTableEmpty: null,
-        ),
-        isFalse,
-      );
-    },
-  );
-
-  test('resolveIsTableEmpty preserves previous when countAll skipped', () {
-    expect(
-      resolveIsTableEmpty(
-        hasReceivedFirstEmit: true,
-        skippedCountAll: true,
-        tableTotalCount: null,
-        filteredTotalCount: 0,
-        previousIsTableEmpty: false,
-      ),
-      isFalse,
-    );
-    expect(
-      resolveIsTableEmpty(
-        hasReceivedFirstEmit: true,
-        skippedCountAll: false,
-        tableTotalCount: 0,
-        filteredTotalCount: 0,
-        previousIsTableEmpty: null,
-      ),
-      isTrue,
     );
   });
 

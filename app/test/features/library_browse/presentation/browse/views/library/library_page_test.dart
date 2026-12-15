@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_query_intent_notifier.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -53,10 +56,10 @@ SeriesBrowseViewObject _seriesViewObject(String id, String name) {
   return (id: id, name: name, volumeCount: 0, searchSnippet: null);
 }
 
-const LibraryPagination _onePage = LibraryPagination(
+LibraryPagination _onePage(int count) => LibraryPagination(
   page: 1,
   totalPages: 1,
-  totalCount: 2,
+  totalCount: count,
   isLoading: false,
 );
 
@@ -75,21 +78,51 @@ class _FakeFacade extends LibraryPageFacadeNotifier {
 }
 
 class _FixedComicsCatalog extends LibraryComicsCatalogController {
-  _FixedComicsCatalog(this._state);
+  _FixedComicsCatalog(this._state, this.beforeLoad);
+  final Future<void> Function()? beforeLoad;
 
   final LibraryComicsCatalogState _state;
 
   @override
-  Future<LibraryComicsCatalogState> build() async => _state;
+  Future<LibraryComicsCatalogState> build() async {
+    final keyword = ref.watch(
+      libraryQueryIntentProvider.select((intent) => intent.comicKeyword),
+    );
+    if (keyword.isNotEmpty) {
+      if (beforeLoad != null) await beforeLoad!();
+      return LibraryComicsCatalogState(
+        items: const [],
+        pagination: _onePage(0),
+        filterQuery: keyword,
+      );
+    }
+    if (beforeLoad != null) await beforeLoad!();
+    return _state;
+  }
 }
 
 class _FixedSeriesCatalog extends LibrarySeriesCatalogController {
-  _FixedSeriesCatalog(this._state);
+  _FixedSeriesCatalog(this._state, this.beforeLoad);
+  final Future<void> Function()? beforeLoad;
 
   final LibrarySeriesCatalogState _state;
 
   @override
-  Future<LibrarySeriesCatalogState> build() async => _state;
+  Future<LibrarySeriesCatalogState> build() async {
+    final keyword = ref.watch(
+      libraryQueryIntentProvider.select((intent) => intent.seriesKeyword),
+    );
+    if (keyword.isNotEmpty) {
+      if (beforeLoad != null) await beforeLoad!();
+      return LibrarySeriesCatalogState(
+        items: const [],
+        pagination: _onePage(0),
+        filterQuery: keyword,
+      );
+    }
+    if (beforeLoad != null) await beforeLoad!();
+    return _state;
+  }
 }
 
 const LocalLibrary _libraryA = (
@@ -154,8 +187,11 @@ Future<void> _pumpLibraryPage(
   String? syncTarget,
   VoidCallback? onCancel,
   LibraryManagementCommands? management,
+  Future<void> Function()? beforeComics,
+  Future<void> Function()? beforeSeries,
+  double width = 900,
 }) async {
-  configureTestView(tester, const Size(900, 800));
+  configureTestView(tester, Size(width, 800));
 
   final List<Override> coverOverrides = <Override>[
     for (final ComicBrowseViewObject comic in comics)
@@ -176,21 +212,20 @@ Future<void> _pumpLibraryPage(
         () => _FixedComicsCatalog(
           LibraryComicsCatalogState(
             items: comics,
-            pagination: _onePage,
+            pagination: _onePage(comics.length),
             filterQuery: '',
-            hasReceivedFirstEmit: true,
-            isComicTableEmpty: comics.isEmpty,
           ),
+          beforeComics,
         ),
       ),
       librarySeriesCatalogControllerProvider.overrideWith(
         () => _FixedSeriesCatalog(
           LibrarySeriesCatalogState(
             items: series,
-            pagination: _onePage,
+            pagination: _onePage(series.length),
             filterQuery: '',
-            isSeriesTableEmpty: series.isEmpty,
           ),
+          beforeSeries,
         ),
       ),
       librariesStateProvider.overrideWithValue(_currentLibrary),
@@ -219,6 +254,156 @@ Future<void> _pumpLibraryPage(
 
 void main() {
   final AppLocalizationsZh l10n = AppLocalizationsZh();
+
+  for (final target in LibraryDisplayTarget.values) {
+    testWidgets(
+      '$target load failure has no false count and retries in place',
+      (tester) async {
+        var fails = true;
+        Future<void> load() async {
+          if (fails) throw StateError('unavailable');
+        }
+
+        final comics = target == LibraryDisplayTarget.comics;
+        await _pumpLibraryPage(
+          tester,
+          target: target,
+          width: comics ? 390 : 1200,
+          beforeComics: comics ? load : null,
+          beforeSeries: comics ? null : load,
+          comics: [_comicViewObject('a', 'Comic A')],
+          series: [_seriesViewObject('s', 'Series A')],
+        );
+        await tester.pump();
+        expect(
+          find.text(comics ? l10n.comicCount(0) : l10n.librarySeriesCount(0)),
+          findsNothing,
+        );
+        expect(find.text(comics ? '漫画列表加载失败' : '系列列表加载失败'), findsOneWidget);
+        fails = false;
+        await tester.tap(find.text(l10n.commonRetry));
+        await tester.pumpAndSettle();
+        expect(find.text(comics ? 'Comic A' : 'Series A'), findsOneWidget);
+        expect(find.text(l10n.commonRetry), findsNothing);
+      },
+    );
+  }
+
+  for (final target in LibraryDisplayTarget.values) {
+    testWidgets(
+      '$target search retry keeps the term and only shows zero on success',
+      (tester) async {
+        var attempts = 0;
+        final pending = Completer<void>();
+        Future<void> load() async {
+          attempts++;
+          if (attempts == 2) throw StateError('unavailable');
+          if (attempts == 3) await pending.future;
+        }
+
+        final comics = target == LibraryDisplayTarget.comics;
+        await _pumpLibraryPage(
+          tester,
+          target: target,
+          width: comics ? 390 : 1200,
+          beforeComics: comics ? load : null,
+          beforeSeries: comics ? null : load,
+          comics: [_comicViewObject('a', 'Comic A')],
+          series: [_seriesViewObject('s', 'Series A')],
+        );
+        await tester.pumpAndSettle();
+        final scope = ProviderScope.containerOf(
+          tester.element(find.byType(LibraryPage)),
+          listen: false,
+        );
+        scope
+            .read(libraryQueryIntentProvider.notifier)
+            .setDisplayTarget(target);
+        await tester.enterText(find.byType(EditableText).first, '星河');
+        await tester.testTextInput.receiveAction(TextInputAction.search);
+        await tester.pump();
+        await tester.pump();
+        expect(find.text(l10n.librarySearchFailed), findsOneWidget);
+        expect(find.text(l10n.filterResultCount(0)), findsNothing);
+        expect(find.text(l10n.libraryNoMatchTitle), findsNothing);
+        await tester.tap(find.text(l10n.commonRetry));
+        await tester.tap(find.text(l10n.commonRetry));
+        await tester.pump();
+        expect(attempts, 3);
+        expect(find.text('星河'), findsOneWidget);
+        pending.complete();
+        await tester.pumpAndSettle();
+        expect(find.text(l10n.libraryNoMatchTitle), findsOneWidget);
+        expect(find.text(l10n.filterResultCount(0)), findsOneWidget);
+        await tester.tap(find.text(l10n.libraryClearSearchTerm));
+        await tester.pumpAndSettle();
+        expect(find.text('星河'), findsNothing);
+        expect(find.text(comics ? 'Comic A' : 'Series A'), findsOneWidget);
+      },
+    );
+  }
+
+  testWidgets('refresh failure retains usable results until retry succeeds', (
+    tester,
+  ) async {
+    var fails = false;
+    await _pumpLibraryPage(
+      tester,
+      target: LibraryDisplayTarget.comics,
+      comics: [_comicViewObject('a', 'Comic A')],
+      beforeComics: () async {
+        if (fails) throw StateError('offline');
+      },
+    );
+    await tester.pumpAndSettle();
+    fails = true;
+    ProviderScope.containerOf(
+      tester.element(find.byType(LibraryPage)),
+      listen: false,
+    ).invalidate(libraryComicsCatalogControllerProvider);
+    await tester.pump();
+    await tester.pump();
+    expect(find.text(l10n.libraryShowingPrevious), findsOneWidget);
+    expect(find.text('Comic A'), findsOneWidget);
+    fails = false;
+    await tester.tap(find.text(l10n.commonRetry));
+    await tester.pumpAndSettle();
+    expect(find.text('Comic A'), findsOneWidget);
+    expect(find.text(l10n.libraryShowingPrevious), findsNothing);
+  });
+
+  testWidgets('empty comics can start an incremental sync for this library', (
+    tester,
+  ) async {
+    final commands = _ScanCommands();
+    await _pumpLibraryPage(
+      tester,
+      target: LibraryDisplayTarget.comics,
+      comics: [],
+      management: commands,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l10n.librarySyncThisLibrary));
+    expect(commands.requests, [('lib-a', ScanMode.incremental)]);
+  });
+
+  testWidgets(
+    'empty library explains a blocked sync without issuing a command',
+    (tester) async {
+      final commands = _ScanCommands();
+      await _pumpLibraryPage(
+        tester,
+        target: LibraryDisplayTarget.comics,
+        comics: [],
+        management: commands,
+        syncTarget: 'lib-b',
+      );
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.librarySyncThisLibrary), findsNothing);
+      await tester.tap(find.text(l10n.librarySyncBlocked));
+      expect(commands.requests, isEmpty);
+    },
+  );
 
   testWidgets('comic library menu hides collections and keeps scan actions', (
     tester,
@@ -258,7 +443,7 @@ void main() {
       await _pumpLibraryPage(
         tester,
         target: LibraryDisplayTarget.comics,
-        comics: const [],
+        comics: [_comicViewObject('a', 'Comic A')],
         syncTarget: 'lib-b',
       );
       await tester.tap(find.byIcon(Icons.more_vert).first);

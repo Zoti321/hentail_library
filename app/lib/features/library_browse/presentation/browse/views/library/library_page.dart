@@ -1,3 +1,4 @@
+import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_tab_filter_sort_providers.dart';
 import 'package:flutter/material.dart';
 import 'package:hentai_library/shared/application/product_ui_flags.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,11 +12,9 @@ import 'package:hentai_library/features/library_browse/presentation/browse/patte
 import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_catalog_inactive_subscription.dart';
 import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_catalog_selectors.dart';
 import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_catalog_state.dart';
-import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_comics_catalog_controller.dart';
 import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_page_facade_notifier.dart';
 import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_query_intent.dart';
 import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_query_intent_notifier.dart';
-import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_series_catalog_controller.dart';
 import 'package:hentai_library/features/library_browse/presentation/browse/views/library/library_catalog_content.dart';
 import 'package:hentai_library/features/library_browse/presentation/browse/views/library/library_filter_sort_sheet.dart';
 import 'package:hentai_library/features/comic_collection/public.dart';
@@ -284,24 +283,10 @@ class _LibraryTabScrollViewState extends ConsumerState<_LibraryTabScrollView> {
         libraryDisplayedSeriesCountProvider,
       ),
     };
-    final bool catalogPending = switch (widget.target) {
-      LibraryDisplayTarget.comics => catalogAsyncIsPending(
-        ref.watch(libraryComicsCatalogControllerProvider),
-      ),
-      LibraryDisplayTarget.series => catalogAsyncIsPending(
-        ref.watch(librarySeriesCatalogControllerProvider),
-      ),
-    };
-    final bool hasSearchQuery = keyword.isNotEmpty;
-    // 有关键词时：结算后才显示结果数（含 0）；重载中不闪旧全量。
-    final String? matchCountLabel = !hasSearchQuery
+    final String? matchCountLabel =
+        keyword.isEmpty || settledResultCount == null
         ? null
-        : settledResultCount != null
-        ? context.l10n.filterResultCount(settledResultCount)
-        : catalogPending
-        ? null
-        : context.l10n.filterResultCount(0);
-
+        : context.l10n.filterResultCount(settledResultCount);
     return CustomScrollView(
       controller: widget.scrollController,
       physics: const AlwaysScrollableScrollPhysics(),
@@ -353,6 +338,12 @@ class _LibraryTabScrollViewState extends ConsumerState<_LibraryTabScrollView> {
                 ),
               ],
             ),
+          ),
+        ),
+        SliverPadding(
+          padding: EdgeInsets.symmetric(horizontal: horizontal),
+          sliver: SliverToBoxAdapter(
+            child: LibraryFilterSummary(target: widget.target),
           ),
         ),
         LibraryCatalogContent(
@@ -421,16 +412,9 @@ class _LibraryModeHeader extends ConsumerWidget {
                       )
                 : null,
             pageComicIds: () {
-              final String keyword = ref.watch(
-                libraryQueryIntentProvider.select(
-                  (LibraryQueryIntent intent) => intent.comicKeyword,
-                ),
+              final LibraryComicsCatalogState? catalog = ref.watch(
+                libraryVisibleComicsProvider,
               );
-              final LibraryComicsCatalogState? catalog =
-                  stableComicsCatalogForKeyword(
-                    ref.watch(libraryComicsCatalogControllerProvider),
-                    keyword,
-                  );
               return <String>[
                 for (final ComicBrowseViewObject item
                     in catalog?.items ?? const <ComicBrowseViewObject>[])
@@ -479,9 +463,11 @@ class _LibraryBrowsePageHeader extends ConsumerWidget {
     );
     final LibraryDisplayTarget target = facade.displayTarget;
 
+    final filterCount = ref.watch(libraryFilterCountProvider(target));
     return LibraryPageHeader(
       title: libraryName,
-      filterSortActive: facade.isFilterSortCustomized,
+      filterSortActive: filterCount > 0,
+      filterCount: filterCount,
       pageSize: target == LibraryDisplayTarget.comics
           ? facade.comicsPageSize
           : facade.seriesPageSize,
@@ -510,13 +496,13 @@ class _LibraryCatalogToolbarSlot extends ConsumerWidget {
         (LibraryPageFacadeState state) => state.displayTarget,
       ),
     );
-    final int comicCount =
+    final int? comicCount =
         target == LibraryDisplayTarget.comics || warmPeerCounts
-        ? (ref.watch(libraryDisplayedComicCountProvider) ?? 0)
+        ? ref.watch(libraryDisplayedComicCountProvider)
         : 0;
-    final int seriesCount =
+    final int? seriesCount =
         target == LibraryDisplayTarget.series || warmPeerCounts
-        ? (ref.watch(libraryDisplayedSeriesCountProvider) ?? 0)
+        ? ref.watch(libraryDisplayedSeriesCountProvider)
         : 0;
 
     return LibraryCatalogToolbar(

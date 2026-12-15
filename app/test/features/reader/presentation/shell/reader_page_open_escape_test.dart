@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/gestures.dart';
@@ -23,6 +24,7 @@ import 'package:hentai_library/features/reader/domain/read_session_source.dart';
 import 'package:hentai_library/features/reader/domain/read_session_subject.dart';
 import 'package:hentai_library/features/reader/domain/reader_comic_ref.dart';
 import 'package:hentai_library/features/reader/domain/reader_page_payload.dart';
+import 'package:hentai_library/features/reader/presentation/image/reader_image_cache.dart';
 import 'package:hentai_library/features/reader/presentation/providers/reader_dependencies.dart';
 import 'package:hentai_library/features/reader/presentation/providers/session_providers.dart';
 import 'package:hentai_library/features/reader/presentation/shell/reader_open_error_panel.dart';
@@ -225,6 +227,10 @@ Future<void> _openStrip(
   WidgetTester tester, {
   int count = 1,
   String zoomMode = 'fitWidth',
+  String mode = 'webtoon',
+  int resume = 1,
+  ReaderPageImageData Function(int)? imageAt,
+  List<Override> overrides = const [],
 }) async {
   configureTestView(tester, const Size(900, 600));
   await _pumpReaderHost(
@@ -243,13 +249,13 @@ Future<void> _openStrip(
             count,
             (int i) => ReadSessionDirPage(filePath: '', pageIndex: i),
           ),
-          resumePageIndex: 1,
+          resumePageIndex: resume,
         ),
       ),
       appSettingRepositoryProvider.overrideWithValue(
         MemoryAppSettingRepository(
           initial: AppSetting(
-            readingModeId: 'webtoon',
+            readingModeId: mode,
             zoomModeId: zoomMode,
             autoPlayModeId: 'seriesLoop',
             readerAutoPlayIntervalSeconds: 1,
@@ -260,12 +266,15 @@ Future<void> _openStrip(
       comicImagesProvider(comicId: _source.sessionKey).overrideWith(
         (ref) async => List.generate(
           count,
-          (int i) => ReaderDirPageImageData(File(''), pageIndex: i),
+          imageAt ?? (int i) => ReaderDirPageImageData(File(''), pageIndex: i),
         ),
       ),
+      ...overrides,
     ],
   );
-  expect(find.byType(ReaderZoomContinuousItem), findsWidgets);
+  if (mode == 'webtoon') {
+    expect(find.byType(ReaderZoomContinuousItem), findsWidgets);
+  }
 }
 
 Future<void> _space(WidgetTester tester) async {
@@ -275,6 +284,135 @@ Future<void> _space(WidgetTester tester) async {
 }
 
 void main() {
+  testWidgets('missing archive page stops retrying and retries in place', (
+    tester,
+  ) async {
+    int loads = 0;
+    Completer<ReaderPagePayload>? retry;
+    await _openStrip(
+      tester,
+      count: 12,
+      resume: 12,
+      zoomMode: 'fitScreen',
+      imageAt: (i) =>
+          ReaderArchivePageImageData(comicId: _source.sessionKey, pageIndex: i),
+      overrides: [
+        sessionReaderPageProvider(
+          sessionKey: _source.sessionKey,
+          pageIndex: 11,
+        ).overrideWith((ref) async {
+          loads++;
+          return retry?.future ?? const ReaderPageFilePath('missing-12');
+        }),
+      ],
+    );
+    await _pumpFrames(tester, frames: 40);
+    expect(find.text('第 12 页加载失败'), findsOneWidget);
+    expect(loads, 9);
+    final item = find.byType(ReaderZoomContinuousItem).last;
+    final rect = tester.getRect(item);
+    final button = find.text('重试此页').hitTestable();
+    retry = Completer<ReaderPagePayload>();
+    await tester.tap(button);
+    await _pumpFrames(tester);
+    expect(loads, 10);
+    expect(button, findsNothing);
+    expect(find.bySemanticsLabel('返回上一页'), findsNothing);
+    expect(tester.getRect(item), rect);
+    retry.completeError(StateError('still unavailable'));
+    await _pumpFrames(tester);
+    expect(button, findsOneWidget);
+    expect(loads, 10);
+    retry = Completer<ReaderPagePayload>();
+    await tester.tap(button);
+    await _pumpFrames(tester);
+    expect(loads, 11);
+    await tester.binding.handlePopRoute();
+    await _pumpFrames(tester);
+    expect(loads, 11);
+    expect(find.byType(ReaderPage), findsNothing);
+    final previous = retry;
+    retry = Completer<ReaderPagePayload>();
+    await tester.tap(find.text('open-reader'));
+    await _pumpFrames(tester);
+    expect(loads, 12);
+    previous.complete(ReaderPageBytes(Uint8List(0)));
+    await _pumpFrames(tester);
+    expect(button, findsNothing);
+    expect(find.bySemanticsLabel('正在加载第 12 页'), findsOneWidget);
+    retry.complete(ReaderPageBytes(Uint8List(0)));
+    await _pumpFrames(tester);
+    expect(button, findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
+    'a failed spread page retries without turning or losing its peer',
+    (tester) async {
+      final bytes = base64Decode(
+        'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=',
+      );
+      // Decode the real PNG outside the widget test's fake clock.
+      await tester.runAsync(() async {
+        final stream = ReaderPageDecodeImageProvider(memoryBytes: bytes)
+            .resolve(ImageConfiguration.empty);
+        final decoded = Completer<void>();
+        final listener = ImageStreamListener((info, _) {
+          info.dispose();
+          decoded.complete();
+        }, onError: decoded.completeError);
+        stream.addListener(listener);
+        await decoded.future;
+        stream.removeListener(listener);
+      });
+      addTearDown(clearReaderImageCache);
+      final retry = Completer<ReaderPagePayload>();
+      final loads = [0, 0];
+      await _openStrip(
+        tester,
+        count: 4,
+        mode: 'dualPage',
+        zoomMode: 'fitScreen',
+        imageAt: (i) => ReaderArchivePageImageData(
+          comicId: _source.sessionKey,
+          pageIndex: i,
+        ),
+        overrides: [
+          for (int i = 0; i < 4; i++)
+            sessionReaderPageProvider(
+              sessionKey: _source.sessionKey,
+              pageIndex: i,
+            ).overrideWith((ref) async {
+              if (i < 2) loads[i]++;
+              if (i == 1) {
+                if (loads[i] <= 9) throw const FormatException('unavailable');
+                return retry.future;
+              }
+              return ReaderPageBytes(bytes);
+            }),
+        ],
+      );
+      await _pumpFrames(tester, frames: 40);
+      expect(find.text('第 2 页加载失败'), findsOneWidget);
+      expect(find.bySemanticsLabel('正在加载第 1 页'), findsNothing);
+      expect(loads, [1, 9]);
+      await tester.tap(find.text('重试此页'));
+      await _pumpFrames(tester);
+      expect(find.bySemanticsLabel('正在加载第 2 页'), findsOneWidget);
+      expect(find.bySemanticsLabel('返回上一页'), findsNothing);
+      expect(loads, [1, 10]);
+      retry.complete(ReaderPageBytes(bytes));
+      await _pumpFrames(tester);
+      expect(find.text('重试此页'), findsNothing);
+      expect(find.bySemanticsLabel('正在加载第 2 页'), findsNothing);
+      expect(
+        tester.widget<ReaderLayout>(find.byType(ReaderLayout)).currentPage,
+        1,
+      );
+      expect(loads, [1, 10]);
+    },
+  );
+
   testWidgets('a single image that fits the viewport stays still and stops', (
     tester,
   ) async {

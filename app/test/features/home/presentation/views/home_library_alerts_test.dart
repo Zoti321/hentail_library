@@ -1,3 +1,6 @@
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:hentai_library/features/home/infrastructure/repositories/home_alert_dismiss_repository_impl.dart';
+import 'package:hentai_library/features/home/presentation/providers/home_alert_dismiss_repository_provider.dart';
 import 'package:hentai_library/shared/ui/patterns/home/home_library_dashboard_models.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,6 +14,7 @@ import 'package:hentai_library/l10n/app_localizations.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 
 void main() {
+  setUp(() => SharedPreferences.setMockInitialValues({}));
   testWidgets('only the active alert shows sync and blocked taps explain why', (
     tester,
   ) async {
@@ -19,6 +23,9 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          homeAlertDismissRepositoryProvider.overrideWithValue(
+            const HomeAlertDismissRepositoryImpl(),
+          ),
           homeScanLibraryCommandProvider.overrideWithValue((context, id) async {
             calls++;
           }),
@@ -67,6 +74,9 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          homeAlertDismissRepositoryProvider.overrideWithValue(
+            const HomeAlertDismissRepositoryImpl(),
+          ),
           homeAlertSyncStatusProvider.overrideWithValue(
             (_) => HomeLibrarySyncStatus.idle,
           ),
@@ -111,6 +121,9 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          homeAlertDismissRepositoryProvider.overrideWithValue(
+            const HomeAlertDismissRepositoryImpl(),
+          ),
           homeAlertSyncStatusProvider.overrideWithValue(
             (_) => HomeLibrarySyncStatus.idle,
           ),
@@ -143,7 +156,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final Finder later = find.text('稍后');
+    final Finder later = find.text('隐藏此提醒');
     final Finder scan = find.text('扫描漫画库');
     expect(later, findsOneWidget);
     expect(scan, findsOneWidget);

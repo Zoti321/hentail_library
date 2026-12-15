@@ -1,4 +1,7 @@
-import 'dart:async';
+import 'package:hentai_library/features/library_admin/public.dart';
+import 'package:hentai_library/features/library_browse/domain/browse/library_age_restriction_filter.dart';
+import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_tab_filter_sort_providers.dart';
+import 'package:hentai_library/shared/presentation/providers/browse_library_scope_providers.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -59,19 +62,21 @@ class LibraryCatalogContent extends ConsumerWidget {
         },
       ),
     );
-    final AsyncValue<LibraryComicsCatalogState> comicsAsync = ref.watch(
-      libraryComicsCatalogControllerProvider,
-    );
-    final AsyncValue<LibrarySeriesCatalogState> seriesAsync = ref.watch(
-      librarySeriesCatalogControllerProvider,
-    );
+    final catalog = switch (target) {
+      LibraryDisplayTarget.comics => ref.watch(
+        libraryComicsCatalogControllerProvider,
+      ),
+      LibraryDisplayTarget.series => ref.watch(
+        librarySeriesCatalogControllerProvider,
+      ),
+    };
     final LibraryComicsCatalogState? comicsCatalog =
         target == LibraryDisplayTarget.comics
-        ? stableComicsCatalogForKeyword(comicsAsync, keyword)
+        ? ref.watch(libraryVisibleComicsProvider)
         : null;
     final LibrarySeriesCatalogState? seriesCatalog =
         target == LibraryDisplayTarget.series
-        ? stableSeriesCatalogForKeyword(seriesAsync, keyword)
+        ? ref.watch(libraryVisibleSeriesProvider)
         : null;
     final Map<String, int> readPages = target == LibraryDisplayTarget.comics
         ? (ref.watch(comicReadPageIndexByIdProvider).value ??
@@ -83,19 +88,28 @@ class LibraryCatalogContent extends ConsumerWidget {
       LibraryDisplayTarget.series => seriesCatalog?.pagination,
     };
 
-    final List<Widget> catalogSlivers = _catalogBodySlivers(
-      context,
-      ref,
-      target: target,
-      keyword: keyword,
-      comicsCatalog: comicsCatalog,
-      seriesCatalog: seriesCatalog,
-      comicsAsync: comicsAsync,
-      seriesAsync: seriesAsync,
-      selection: selection,
-      viewMode: viewMode,
-      readPages: readPages,
-    );
+    final failed = catalog.hasError && !catalog.isLoading;
+    final List<Widget> catalogSlivers = <Widget>[
+      if (failed)
+        _CatalogFailureSliver(
+          target: target,
+          keyword: keyword,
+          hasSnapshot: pagination != null,
+        ),
+      if (pagination == null && !failed) const _LibraryLoadingSliver(),
+      if (pagination != null)
+        ..._catalogBodySlivers(
+          context,
+          ref,
+          target: target,
+          keyword: keyword,
+          comicsCatalog: comicsCatalog,
+          seriesCatalog: seriesCatalog,
+          selection: selection,
+          viewMode: viewMode,
+          readPages: readPages,
+        ),
+    ];
 
     return SliverMainAxisGroup(
       slivers: <Widget>[
@@ -152,8 +166,6 @@ class LibraryCatalogContent extends ConsumerWidget {
     required CatalogViewMode viewMode,
     required LibraryComicsCatalogState? comicsCatalog,
     required LibrarySeriesCatalogState? seriesCatalog,
-    required AsyncValue<LibraryComicsCatalogState> comicsAsync,
-    required AsyncValue<LibrarySeriesCatalogState> seriesAsync,
     required CatalogSelectionState selection,
     required Map<String, int> readPages,
   }) {
@@ -161,24 +173,13 @@ class LibraryCatalogContent extends ConsumerWidget {
     final bool librarySelection = selection.isLibraryBrowseSelection;
     switch (target) {
       case LibraryDisplayTarget.comics:
-        if (comicsCatalog == null) {
-          return <Widget>[
-            _PendingCatalogSliver<LibraryComicsCatalogState>(
-              l10n: l10n,
-              keyword: keyword,
-              catalogAsync: comicsAsync,
-            ),
-          ];
-        }
-        if (comicsCatalog.items.isEmpty) {
+        if (comicsCatalog!.items.isEmpty) {
           return <Widget>[
             _LibraryEmptySliver(
-              title: comicsCatalog.isComicTableEmpty
-                  ? l10n.libraryEmptyTitle
-                  : l10n.libraryNoMatchTitle,
-              suggestions: comicsCatalog.isComicTableEmpty
-                  ? const <BrowseSearchSuggestion>[]
-                  : comicsCatalog.suggestions,
+              target: target,
+              keyword: keyword,
+              total: comicsCatalog.displayedCount,
+              suggestions: comicsCatalog.suggestions,
             ),
           ];
         }
@@ -267,24 +268,13 @@ class LibraryCatalogContent extends ConsumerWidget {
           ),
         ];
       case LibraryDisplayTarget.series:
-        if (seriesCatalog == null) {
-          return <Widget>[
-            _PendingCatalogSliver<LibrarySeriesCatalogState>(
-              l10n: l10n,
-              keyword: keyword,
-              catalogAsync: seriesAsync,
-            ),
-          ];
-        }
-        if (seriesCatalog.items.isEmpty) {
+        if (seriesCatalog!.items.isEmpty) {
           return <Widget>[
             _LibraryEmptySliver(
-              title: seriesCatalog.isSeriesTableEmpty
-                  ? l10n.librarySeriesEmptyTitle
-                  : l10n.libraryNoMatchTitle,
-              suggestions: seriesCatalog.isSeriesTableEmpty
-                  ? const <BrowseSearchSuggestion>[]
-                  : seriesCatalog.suggestions,
+              target: target,
+              keyword: keyword,
+              total: seriesCatalog.displayedCount,
+              suggestions: seriesCatalog.suggestions,
             ),
           ];
         }
@@ -360,27 +350,59 @@ class LibraryCatalogContent extends ConsumerWidget {
   }
 }
 
-/// 无可用快照时：仍在加载 → 居中进度；已结算（含 error）且有关键词 → 无匹配空态。
-class _PendingCatalogSliver<T> extends StatelessWidget {
-  const _PendingCatalogSliver({
-    required this.l10n,
+class _CatalogFailureSliver extends ConsumerWidget {
+  const _CatalogFailureSliver({
+    required this.target,
     required this.keyword,
-    required this.catalogAsync,
+    required this.hasSnapshot,
   });
-
-  final AppLocalizations l10n;
+  final LibraryDisplayTarget target;
   final String keyword;
-  final AsyncValue<T> catalogAsync;
+  final bool hasSnapshot;
 
   @override
-  Widget build(BuildContext context) {
-    if (catalogAsyncIsPending(catalogAsync)) {
-      return const _LibraryLoadingSliver();
-    }
-    if (keyword.isNotEmpty) {
-      return _LibraryEmptySliver(title: l10n.libraryNoMatchTitle);
-    }
-    return const _LibraryLoadingSliver();
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final comics = target == LibraryDisplayTarget.comics;
+    final message = hasSnapshot
+        ? l10n.libraryShowingPrevious
+        : keyword.isNotEmpty
+        ? l10n.librarySearchFailed
+        : comics
+        ? l10n.libraryComicsLoadFailed
+        : l10n.librarySeriesLoadFailed;
+    return SliverToBoxAdapter(
+      child: Padding(
+        padding: EdgeInsets.symmetric(vertical: hasSnapshot ? 8 : 48),
+        child: Wrap(
+          alignment: WrapAlignment.center,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 16,
+          children: [
+            Semantics(
+              liveRegion: true,
+              child: Text(message, textAlign: TextAlign.center),
+            ),
+            ActionChip(
+              label: Text(l10n.commonRetry),
+              onPressed: () {
+                if (comics) {
+                  if (!ref
+                      .read(libraryComicsCatalogControllerProvider)
+                      .isLoading) {
+                    ref.invalidate(libraryComicsCatalogControllerProvider);
+                  }
+                } else if (!ref
+                    .read(librarySeriesCatalogControllerProvider)
+                    .isLoading) {
+                  ref.invalidate(librarySeriesCatalogControllerProvider);
+                }
+              },
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }
 
@@ -406,59 +428,125 @@ class _LibraryLoadingSliver extends StatelessWidget {
 
 class _LibraryEmptySliver extends ConsumerWidget {
   const _LibraryEmptySliver({
-    required this.title,
-    this.suggestions = const <BrowseSearchSuggestion>[],
+    required this.target,
+    required this.keyword,
+    required this.total,
+    required this.suggestions,
   });
 
-  final String title;
+  final LibraryDisplayTarget target;
+  final String keyword;
+  final int total;
   final List<BrowseSearchSuggestion> suggestions;
-
-  void _applySuggestion(WidgetRef ref, BrowseSearchSuggestion suggestion) {
-    if (suggestion.kind == 'clear_facets') {
-      unawaited(
-        ref
-            .read(libraryPageFacadeProvider.notifier)
-            .resetFilters(clearKeyword: false),
-      );
-      return;
-    }
-    final String? next = suggestion.replacementQuery;
-    if (next != null) {
-      ref.read(libraryPageFacadeProvider.notifier).commitKeyword(next);
-    }
-  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final ColorScheme scheme = Theme.of(context).colorScheme;
+    final l10n = context.l10n;
+    final filtered = ref.watch(libraryFilterCountProvider(target)) > 0;
+    final limited = filtered || keyword.isNotEmpty;
+    final comics = target == LibraryDisplayTarget.comics;
+    final id = ref.watch(browseLibraryIdProvider);
+    final empty = total == 0 && id != null;
+    final title = limited
+        ? l10n.libraryNoMatchTitle
+        : empty
+        ? (comics ? l10n.libraryEmptyTitle : l10n.librarySeriesEmptyTitle)
+        : (comics ? l10n.libraryNoVisibleComics : l10n.libraryNoVisibleSeries);
+    final replacements = <String>{
+      for (final suggestion in suggestions)
+        if (suggestion.replacementQuery?.trim() case final String word
+            when word.isNotEmpty && word != keyword)
+          word,
+    };
+    final warnAge =
+        filtered &&
+        ref.watch(libraryActiveAgeRestrictionFilterProvider) !=
+            LibraryAgeRestrictionFilter.unrestricted;
     return SliverToBoxAdapter(
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 64, horizontal: 24),
+        padding: const EdgeInsets.symmetric(vertical: 48, horizontal: 12),
         child: Column(
-          children: <Widget>[
+          children: [
             Text(
               title,
               textAlign: TextAlign.center,
-              style: TextStyle(color: scheme.onSurfaceVariant),
-            ),
-            if (suggestions.isNotEmpty) ...<Widget>[
-              const SizedBox(height: 16),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                alignment: WrapAlignment.center,
-                children: <Widget>[
-                  for (final BrowseSearchSuggestion s in suggestions)
-                    ActionChip(
-                      label: Text(s.label),
-                      onPressed: () => _applySuggestion(ref, s),
-                    ),
-                ],
+              style: TextStyle(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
-            ],
+            ),
+            const SizedBox(height: 16),
+            if (warnAge) Text(l10n.libraryClearAgeWarning),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              alignment: WrapAlignment.center,
+              children: [
+                if (keyword.isNotEmpty)
+                  ActionChip(
+                    label: Text(l10n.libraryClearSearchTerm),
+                    onPressed: () => ref
+                        .read(libraryPageFacadeProvider.notifier)
+                        .clearActiveKeyword(),
+                  ),
+                if (filtered)
+                  ActionChip(
+                    label: Text(
+                      keyword.isEmpty
+                          ? l10n.libraryClearFilters
+                          : l10n.libraryClearFiltersKeepKeyword,
+                    ),
+                    onPressed: () => ref
+                        .read(libraryPageFacadeProvider.notifier)
+                        .clearFilters(),
+                  ),
+                if (keyword.isNotEmpty)
+                  for (final replacement in replacements)
+                    ActionChip(
+                      label: Text(l10n.librarySearchInstead(replacement)),
+                      onPressed: () => ref
+                          .read(libraryPageFacadeProvider.notifier)
+                          .commitKeyword(replacement),
+                    ),
+                if (!limited && !comics)
+                  ActionChip(
+                    label: Text(l10n.libraryViewComics),
+                    onPressed: () => ref
+                        .read(libraryPageFacadeProvider.notifier)
+                        .selectDisplayTarget(LibraryDisplayTarget.comics),
+                  ),
+                if (!limited && comics && empty)
+                  _SyncLibraryAction(libraryId: id),
+              ],
+            ),
           ],
         ),
       ),
+    );
+  }
+}
+
+class _SyncLibraryAction extends ConsumerWidget {
+  const _SyncLibraryAction({required this.libraryId});
+  final String libraryId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final sync = ref.watch(librarySyncStateProvider);
+    final label = !sync.running
+        ? l10n.librarySyncThisLibrary
+        : switch (sync.activity.statusFor(libraryId)) {
+            LibrarySyncRowStatus.syncing => l10n.librarySyncInProgress,
+            LibrarySyncRowStatus.queued => l10n.librarySyncQueued,
+            _ => l10n.librarySyncBlocked,
+          };
+    return ActionChip(
+      label: Text(label),
+      onPressed: sync.running
+          ? null
+          : () => ref
+                .read(libraryManagementCommandsProvider)
+                .scanLibrary(context, libraryId),
     );
   }
 }

@@ -1010,6 +1010,72 @@ abstract class AppLocalizations {
   /// **'系列由扫描结果自动生成，添加路径并扫描后即可出现'**
   String get librarySeriesEmptyHint;
 
+  /// No description provided for @libraryComicsLoadFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'漫画列表加载失败'**
+  String get libraryComicsLoadFailed;
+
+  /// No description provided for @librarySeriesLoadFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'系列列表加载失败'**
+  String get librarySeriesLoadFailed;
+
+  /// No description provided for @librarySearchFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'搜索失败，已保留搜索条件'**
+  String get librarySearchFailed;
+
+  /// No description provided for @libraryShowingPrevious.
+  ///
+  /// In zh, this message translates to:
+  /// **'更新失败，正在显示上次结果'**
+  String get libraryShowingPrevious;
+
+  /// No description provided for @librarySyncThisLibrary.
+  ///
+  /// In zh, this message translates to:
+  /// **'同步此库'**
+  String get librarySyncThisLibrary;
+
+  /// No description provided for @libraryViewComics.
+  ///
+  /// In zh, this message translates to:
+  /// **'查看漫画'**
+  String get libraryViewComics;
+
+  /// No description provided for @libraryClearSearchTerm.
+  ///
+  /// In zh, this message translates to:
+  /// **'清空搜索词'**
+  String get libraryClearSearchTerm;
+
+  /// No description provided for @librarySearchInstead.
+  ///
+  /// In zh, this message translates to:
+  /// **'搜索「{query}」'**
+  String librarySearchInstead(String query);
+
+  /// No description provided for @libraryNoVisibleComics.
+  ///
+  /// In zh, this message translates to:
+  /// **'当前暂无可显示的漫画'**
+  String get libraryNoVisibleComics;
+
+  /// No description provided for @libraryNoVisibleSeries.
+  ///
+  /// In zh, this message translates to:
+  /// **'当前暂无可显示的系列'**
+  String get libraryNoVisibleSeries;
+
+  /// No description provided for @librarySyncInProgress.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在同步此库'**
+  String get librarySyncInProgress;
+
   /// No description provided for @libraryNoMatchTitle.
   ///
   /// In zh, this message translates to:
@@ -1412,11 +1478,77 @@ abstract class AppLocalizations {
   /// **'查看全部'**
   String get homeViewAllHistory;
 
-  /// No description provided for @homeAlertDismissLater.
+  /// No description provided for @homeStatsUnavailable.
   ///
   /// In zh, this message translates to:
-  /// **'稍后'**
-  String get homeAlertDismissLater;
+  /// **'统计暂不可用'**
+  String get homeStatsUnavailable;
+
+  /// No description provided for @homeStatsPrevious.
+  ///
+  /// In zh, this message translates to:
+  /// **'上次统计'**
+  String get homeStatsPrevious;
+
+  /// No description provided for @homeAlertsUnavailable.
+  ///
+  /// In zh, this message translates to:
+  /// **'库提醒暂不可用'**
+  String get homeAlertsUnavailable;
+
+  /// No description provided for @homeAlertsLoading.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在读取库提醒…'**
+  String get homeAlertsLoading;
+
+  /// No description provided for @homeAlertHide.
+  ///
+  /// In zh, this message translates to:
+  /// **'隐藏此提醒'**
+  String get homeAlertHide;
+
+  /// No description provided for @homeAlertHideHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'内容变化后会再次提示'**
+  String get homeAlertHideHint;
+
+  /// No description provided for @homeAlertHideFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'未能隐藏「{libraryName}」的提醒'**
+  String homeAlertHideFailed(String libraryName);
+
+  /// No description provided for @homeAlertDetails.
+  ///
+  /// In zh, this message translates to:
+  /// **'查看详情'**
+  String get homeAlertDetails;
+
+  /// No description provided for @homeAlertCollapse.
+  ///
+  /// In zh, this message translates to:
+  /// **'收起详情'**
+  String get homeAlertCollapse;
+
+  /// No description provided for @homeAlertTimeout.
+  ///
+  /// In zh, this message translates to:
+  /// **'连接超时，请检查网络后重试。'**
+  String get homeAlertTimeout;
+
+  /// No description provided for @homeAlertAccess.
+  ///
+  /// In zh, this message translates to:
+  /// **'访问被拒绝，请检查库的访问权限。'**
+  String get homeAlertAccess;
+
+  /// No description provided for @homeAlertUnknown.
+  ///
+  /// In zh, this message translates to:
+  /// **'同步未完成，请检查库路径和连接设置。'**
+  String get homeAlertUnknown;
 
   /// No description provided for @homeAlertRemoteUnreachable.
   ///
@@ -2389,6 +2521,78 @@ abstract class AppLocalizations {
   /// **'筛选、分组与排序'**
   String get libraryFilterSortTooltip;
 
+  /// No description provided for @libraryFilterCount.
+  ///
+  /// In zh, this message translates to:
+  /// **'筛选 {count} 项'**
+  String libraryFilterCount(int count);
+
+  /// No description provided for @libraryMoreConditions.
+  ///
+  /// In zh, this message translates to:
+  /// **'另有 {count} 项'**
+  String libraryMoreConditions(int count);
+
+  /// No description provided for @libraryClearFiltersKeepKeyword.
+  ///
+  /// In zh, this message translates to:
+  /// **'清除筛选，保留搜索词'**
+  String get libraryClearFiltersKeepKeyword;
+
+  /// No description provided for @libraryClearAgeWarning.
+  ///
+  /// In zh, this message translates to:
+  /// **'同时解除年龄限制'**
+  String get libraryClearAgeWarning;
+
+  /// No description provided for @libraryIncludeSelection.
+  ///
+  /// In zh, this message translates to:
+  /// **'包含 {value}'**
+  String libraryIncludeSelection(String value);
+
+  /// No description provided for @libraryExcludeSelection.
+  ///
+  /// In zh, this message translates to:
+  /// **'排除 {value}'**
+  String libraryExcludeSelection(String value);
+
+  /// No description provided for @libraryRemoveSelection.
+  ///
+  /// In zh, this message translates to:
+  /// **'移除{value}'**
+  String libraryRemoveSelection(String value);
+
+  /// No description provided for @libraryFilterDictionaryEmpty.
+  ///
+  /// In zh, this message translates to:
+  /// **'暂无{group}'**
+  String libraryFilterDictionaryEmpty(String group);
+
+  /// No description provided for @libraryFilterDictionaryFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'{group}加载失败'**
+  String libraryFilterDictionaryFailed(String group);
+
+  /// No description provided for @libraryReloadDictionary.
+  ///
+  /// In zh, this message translates to:
+  /// **'重新加载{group}'**
+  String libraryReloadDictionary(String group);
+
+  /// No description provided for @librarySortAscending.
+  ///
+  /// In zh, this message translates to:
+  /// **'升序'**
+  String get librarySortAscending;
+
+  /// No description provided for @librarySortDescending.
+  ///
+  /// In zh, this message translates to:
+  /// **'降序'**
+  String get librarySortDescending;
+
   /// No description provided for @libraryFilterSortSemantic.
   ///
   /// In zh, this message translates to:
@@ -2782,7 +2986,7 @@ abstract class AppLocalizations {
   /// No description provided for @libraryResetAllFilters.
   ///
   /// In zh, this message translates to:
-  /// **'恢复默认'**
+  /// **'恢复默认筛选、分组和排序'**
   String get libraryResetAllFilters;
 
   /// No description provided for @libraryComingSoon.
@@ -3840,6 +4044,24 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'无法加载页面列表。'**
   String get readerViewportPagesFailed;
+
+  /// No description provided for @readerPageLoading.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在加载第 {page} 页'**
+  String readerPageLoading(int page);
+
+  /// No description provided for @readerPageLoadFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'第 {page} 页加载失败'**
+  String readerPageLoadFailed(int page);
+
+  /// No description provided for @readerRetryPage.
+  ///
+  /// In zh, this message translates to:
+  /// **'重试此页'**
+  String get readerRetryPage;
 
   /// No description provided for @metadataTabAuthors.
   ///

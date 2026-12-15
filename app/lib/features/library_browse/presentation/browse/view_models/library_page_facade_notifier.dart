@@ -106,6 +106,13 @@ class LibraryPageFacadeNotifier extends _$LibraryPageFacadeNotifier {
     ref.read(libraryQueryIntentProvider.notifier).clearKeyword();
   }
 
+  Future<void> clearFilters() => switch (state.displayTarget) {
+    LibraryDisplayTarget.comics =>
+      ref.read(activeLibraryComicFiltersNotifierProvider).clearFilters(),
+    LibraryDisplayTarget.series =>
+      ref.read(activeLibrarySeriesFiltersNotifierProvider).clearFilters(),
+  };
+
   /// 重置当前 Tab 的筛选与排序；[clearKeyword] 为 true 时同时清空关键词。
   Future<void> resetFilters({bool clearKeyword = false}) async {
     final LibraryQueryIntentNotifier intent = ref.read(

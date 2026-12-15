@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_catalog_selectors.dart';
 import 'package:hentai_library/features/library_browse/domain/browse/library_age_restriction_filter.dart';
 import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_series_catalog_controller.dart';
 import 'package:hentai_library/features/library_browse/presentation/providers/library_browse_preferences_provider.dart';
@@ -40,6 +43,7 @@ class _FakeLibraryRevision extends LibraryRevisionNotifier {
 }
 
 class _FakeComicRepo implements ComicCatalogRepository {
+  Completer<void>? delayedPage;
   int browseFetchCount = 0;
   final requests = <(String?, bool, int)>[];
   int countAllCallCount = 0;
@@ -80,6 +84,7 @@ class _FakeComicRepo implements ComicCatalogRepository {
       request.pageSize,
     ));
     browseFetchCount++;
+    if (request.page == 3 && delayedPage != null) await delayedPage!.future;
     capturedBrowseQueries.add(filter.query);
     return (
       page: PagedResult<ComicBrowseViewObject>(
@@ -249,6 +254,52 @@ void main() {
     },
   );
 
+  test(
+    'previous counts survive refresh but never a new library or page',
+    () async {
+      final container = createContainer();
+      addTearDown(container.dispose);
+      await container.read(libraryComicsCatalogControllerProvider.future);
+      final controller = container.read(
+        libraryComicsCatalogControllerProvider.notifier,
+      );
+      controller.setPage(2);
+      expect(container.read(libraryDisplayedComicCountProvider), isNull);
+      await container.read(libraryComicsCatalogControllerProvider.future);
+      controller.refresh();
+      expect(container.read(libraryDisplayedComicCountProvider), 0);
+      final refreshed = await container.read(
+        libraryComicsCatalogControllerProvider.future,
+      );
+      expect(refreshed.pagination.page, 2);
+      container.read(browseLibraryIdProvider.notifier).setId('b');
+      expect(container.read(libraryDisplayedComicCountProvider), isNull);
+      await container.read(libraryComicsCatalogControllerProvider.future);
+      expect(container.read(libraryDisplayedComicCountProvider), 0);
+    },
+  );
+
+  test('a superseded response cannot rewind the next page request', () async {
+    final container = createContainer();
+    addTearDown(container.dispose);
+    await container.read(libraryComicsCatalogControllerProvider.future);
+    final controller = container.read(
+      libraryComicsCatalogControllerProvider.notifier,
+    );
+    comicRepo.delayedPage = Completer<void>();
+    controller.setPage(3);
+    expect(container.read(libraryDisplayedComicCountProvider), isNull);
+    controller.setPage(4);
+    await container.read(libraryComicsCatalogControllerProvider.future);
+    comicRepo.delayedPage!.complete();
+    await container.pump();
+    controller.refresh();
+    final result = await container.read(
+      libraryComicsCatalogControllerProvider.future,
+    );
+    expect(result.pagination.page, 4);
+  });
+
   test('page index resets when comics sort changes', () async {
     final ProviderContainer container = createContainer();
     addTearDown(container.dispose);
@@ -340,36 +391,19 @@ void main() {
     },
   );
 
-  test(
-    'commitKeyword skips countAll when table emptiness already known',
-    () async {
-      final ProviderContainer container = createContainer();
-      addTearDown(container.dispose);
+  test('scoped browsing and search never depend on global counts', () async {
+    final ProviderContainer container = createContainer();
+    addTearDown(container.dispose);
 
-      await container.read(libraryComicFiltersProvider('a').future);
-      await container.read(libraryComicsCatalogControllerProvider.future);
-      expect(comicRepo.countAllCallCount, 1);
-      expect(
-        container
-            .read(libraryComicsCatalogControllerProvider)
-            .value!
-            .isComicTableEmpty,
-        isFalse,
-      );
+    await container.read(libraryComicFiltersProvider('a').future);
+    await container.read(libraryComicsCatalogControllerProvider.future);
+    expect(comicRepo.countAllCallCount, 0);
 
-      container
-          .read(libraryQueryIntentProvider.notifier)
-          .commitKeyword('zzznomatch');
-      await container.read(libraryComicsCatalogControllerProvider.future);
+    container
+        .read(libraryQueryIntentProvider.notifier)
+        .commitKeyword('zzznomatch');
+    await container.read(libraryComicsCatalogControllerProvider.future);
 
-      expect(comicRepo.countAllCallCount, 1);
-      expect(
-        container
-            .read(libraryComicsCatalogControllerProvider)
-            .value!
-            .isComicTableEmpty,
-        isFalse,
-      );
-    },
-  );
+    expect(comicRepo.countAllCallCount, 0);
+  });
 }

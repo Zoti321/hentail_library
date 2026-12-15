@@ -237,6 +237,18 @@
   "libraryEmptyHint": "请先在「选中路径」中添加路径并扫描",
   "librarySeriesEmptyTitle": "暂无系列",
   "librarySeriesEmptyHint": "系列由扫描结果自动生成，添加路径并扫描后即可出现",
+  "libraryComicsLoadFailed": "漫画列表加载失败",
+  "librarySeriesLoadFailed": "系列列表加载失败",
+  "librarySearchFailed": "搜索失败，已保留搜索条件",
+  "libraryShowingPrevious": "更新失败，正在显示上次结果",
+  "librarySyncThisLibrary": "同步此库",
+  "libraryViewComics": "查看漫画",
+  "libraryClearSearchTerm": "清空搜索词",
+  "librarySearchInstead": "搜索「{query}」",
+  "libraryNoVisibleComics": "当前暂无可显示的漫画",
+  "libraryNoVisibleSeries": "当前暂无可显示的系列",
+  "librarySyncInProgress": "正在同步此库",
+  "@librarySearchInstead": {"placeholders": {"query": {"type": "String"}}},
   "libraryNoMatchTitle": "没有匹配结果",
   "libraryNoMatchFilterHintComics": "当前筛选条件下没有漫画",
   "libraryNoMatchFilterHintSeries": "当前筛选条件下没有系列",
@@ -318,7 +330,19 @@
   "homeEmptyHint": "添加本地或远程 Library 后即可在侧栏对该库执行 Library sync。",
   "homeRecentlyAdded": "最近入库",
   "homeViewAllHistory": "查看全部",
-  "homeAlertDismissLater": "稍后",
+  "homeStatsUnavailable": "统计暂不可用",
+  "homeStatsPrevious": "上次统计",
+  "homeAlertsUnavailable": "库提醒暂不可用",
+  "homeAlertsLoading": "正在读取库提醒…",
+  "homeAlertHide": "隐藏此提醒",
+  "homeAlertHideHint": "内容变化后会再次提示",
+  "homeAlertHideFailed": "未能隐藏「{libraryName}」的提醒",
+  "@homeAlertHideFailed": {"placeholders": {"libraryName": {"type": "String"}}},
+  "homeAlertDetails": "查看详情",
+  "homeAlertCollapse": "收起详情",
+  "homeAlertTimeout": "连接超时，请检查网络后重试。",
+  "homeAlertAccess": "访问被拒绝，请检查库的访问权限。",
+  "homeAlertUnknown": "同步未完成，请检查库路径和连接设置。",
   "homeAlertRemoteUnreachable": "{libraryName} 无法连接，建议检查网络或凭证",
   "@homeAlertRemoteUnreachable": {
     "placeholders": {
@@ -613,6 +637,74 @@
   "librarySearchHint": "搜索…",
   "librarySearchKeywordEmpty": "关键词不能为空",
   "libraryFilterSortTooltip": "筛选、分组与排序",
+  "libraryFilterCount": "筛选 {count} 项",
+  "@libraryFilterCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryMoreConditions": "另有 {count} 项",
+  "@libraryMoreConditions": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryClearFiltersKeepKeyword": "清除筛选，保留搜索词",
+  "libraryClearAgeWarning": "同时解除年龄限制",
+  "libraryIncludeSelection": "包含 {value}",
+  "@libraryIncludeSelection": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryExcludeSelection": "排除 {value}",
+  "@libraryExcludeSelection": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryRemoveSelection": "移除{value}",
+  "@libraryRemoveSelection": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryFilterDictionaryEmpty": "暂无{group}",
+  "@libraryFilterDictionaryEmpty": {
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryFilterDictionaryFailed": "{group}加载失败",
+  "@libraryFilterDictionaryFailed": {
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryReloadDictionary": "重新加载{group}",
+  "@libraryReloadDictionary": {
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "librarySortAscending": "升序",
+  "librarySortDescending": "降序",
   "libraryFilterSortSemantic": "打开筛选、分组与排序",
   "libraryPageSizeTooltip": "每页数量",
   "libraryPageSizeSemantic": "设置每页数量",
@@ -685,7 +777,7 @@
   "libraryMetadataFilterEmpty": "无匹配项",
   "libraryMetadataFilterIncludeAny": "满足任一",
   "libraryMetadataFilterIncludeAll": "满足全部",
-  "libraryResetAllFilters": "恢复默认",
+  "libraryResetAllFilters": "恢复默认筛选、分组和排序",
   "libraryComingSoon": "即将推出",
   "libraryComicSortTitle": "标题",
   "libraryComicSortCreatedAt": "添加时间",
@@ -1007,6 +1099,11 @@
   "readerOpenLoadFailed": "打开阅读失败。",
   "readerOpenBackToDetail": "返回详情",
   "readerViewportPagesFailed": "无法加载页面列表。",
+  "readerPageLoading": "正在加载第 {page} 页",
+  "@readerPageLoading": {"placeholders": {"page": {"type": "int"}}},
+  "readerPageLoadFailed": "第 {page} 页加载失败",
+  "@readerPageLoadFailed": {"placeholders": {"page": {"type": "int"}}},
+  "readerRetryPage": "重试此页",
   "metadataTabAuthors": "作者",
   "metadataTabTags": "标签",
   "metadataTabParodies": "原作",

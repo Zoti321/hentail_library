@@ -1,3 +1,5 @@
+import 'package:hentai_library/features/home/domain/home_alert_dismissal.dart';
+import 'package:hentai_library/features/home/presentation/views/home/patterns/home_retry_notice.dart';
 import 'package:hentai_library/shared/ui/patterns/home/home_library_dashboard_models.dart';
 
 import 'dart:async';
@@ -28,37 +30,66 @@ class HomeLibraryAlertStack extends ConsumerWidget {
     final AsyncValue<List<HomeLibraryAlert>> alertsAsync = ref.watch(
       homeLibraryAlertsStreamProvider,
     );
-    return alertsAsync.when(
-      data: (List<HomeLibraryAlert> alerts) {
-        if (alerts.isEmpty) {
-          return const SizedBox.shrink();
-        }
-        final double gap = PageLayoutSpec.of(context).listItemGap;
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: alerts
-              .map(
-                (HomeLibraryAlert alert) => Padding(
-                  padding: EdgeInsets.only(bottom: gap),
-                  child: _HomeLibraryAlertCard(alert: alert),
-                ),
-              )
-              .toList(growable: false),
-        );
-      },
-      loading: () => const SizedBox.shrink(),
-      error: (_, _) => const SizedBox.shrink(),
+    if (alertsAsync.hasError) {
+      return HomeRetryNotice(
+        message: context.l10n.homeAlertsUnavailable,
+        onRetry: () => ref.invalidate(homeLibraryAlertsStreamProvider),
+      );
+    }
+    if (alertsAsync.isLoading) return Text(context.l10n.homeAlertsLoading);
+    final alerts = alertsAsync.requireValue;
+    if (alerts.isEmpty) return const SizedBox.shrink();
+    final dismissed = ref.watch(homeAlertDismissStoreProvider);
+    if (dismissed.hasError) {
+      return HomeRetryNotice(
+        message: context.l10n.homeAlertsUnavailable,
+        onRetry: () => ref.invalidate(homeAlertDismissStoreProvider),
+      );
+    }
+    final entries = dismissed.value;
+    if (entries == null) return Text(context.l10n.homeAlertsLoading);
+    final hides = ref.watch(homeAlertHidesProvider);
+    final gap = PageLayoutSpec.of(context).listItemGap;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final alert in filterDismissedHomeAlerts(
+          alerts: alerts,
+          dismissed: entries,
+        ))
+          if (hides[alert.identity] != HideStatus.saving)
+            Padding(
+              key: ObjectKey(alert),
+              padding: EdgeInsets.only(bottom: gap),
+              child: _HomeLibraryAlertCard(
+                alert: alert,
+                failed: hides[alert.identity] == HideStatus.failed,
+              ),
+            ),
+      ],
     );
   }
 }
 
-class _HomeLibraryAlertCard extends ConsumerWidget {
-  const _HomeLibraryAlertCard({required this.alert});
+class _HomeLibraryAlertCard extends ConsumerStatefulWidget {
+  const _HomeLibraryAlertCard({required this.alert, required this.failed});
 
   final HomeLibraryAlert alert;
+  final bool failed;
+  @override
+  ConsumerState<_HomeLibraryAlertCard> createState() =>
+      _HomeLibraryAlertCardState();
+}
+
+class _HomeLibraryAlertCardState extends ConsumerState<_HomeLibraryAlertCard> {
+  bool expanded = false;
+  HomeLibraryAlert get alert => widget.alert;
+
+  void _hide() =>
+      unawaited(ref.read(homeAlertHidesProvider.notifier).hide(alert));
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
     final status = ref.watch(
       homeAlertSyncStatusProvider.select((lookup) => lookup(alert.libraryId)),
@@ -152,20 +183,30 @@ class _HomeLibraryAlertCard extends ConsumerWidget {
                             height: 1.4,
                           ),
                         ),
-                        if (alert.lastErrorMessage case final String detail
-                            when detail.isNotEmpty &&
-                                alert.kind == HomeLibraryAlertKind.syncFailed)
-                          Padding(
-                            padding: EdgeInsets.only(top: spacing.xs),
-                            child: Text(
-                              detail,
-                              style: theme.typeScale.labelSmall.copyWith(
-                                color: onContainer.withValues(alpha: 0.8),
+                        if (alert.kind == HomeLibraryAlertKind.syncFailed &&
+                            alert.lastErrorMessage?.isNotEmpty == true) ...[
+                          Semantics(
+                            expanded: expanded,
+                            child: M3EButton(
+                              style: M3EButtonStyle.text,
+                              size: M3EButtonSize.sm,
+                              label: Text(
+                                expanded
+                                    ? l10n.homeAlertCollapse
+                                    : l10n.homeAlertDetails,
                               ),
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
+                              onPressed: () =>
+                                  setState(() => expanded = !expanded),
                             ),
                           ),
+                          if (expanded)
+                            Text(
+                              _safeDetails(l10n, alert.lastErrorMessage!),
+                              style: theme.typeScale.bodySmall.copyWith(
+                                color: onContainer,
+                              ),
+                            ),
+                        ],
                       ],
                     ),
                   ),
@@ -173,6 +214,17 @@ class _HomeLibraryAlertCard extends ConsumerWidget {
               ),
               // M3 spacing: clear gap between body and actions (space200≈16).
               SizedBox(height: spacing.lg),
+              if (widget.failed)
+                HomeRetryNotice(
+                  message: l10n.homeAlertHideFailed(alert.displayName),
+                  onRetry: _hide,
+                )
+              else
+                Text(
+                  l10n.homeAlertHideHint,
+                  textAlign: TextAlign.end,
+                  style: theme.typeScale.bodySmall.copyWith(color: onContainer),
+                ),
               // Material Banner: dismissive left, confirming right; end-aligned.
               Align(
                 alignment: AlignmentDirectional.centerEnd,
@@ -182,14 +234,13 @@ class _HomeLibraryAlertCard extends ConsumerWidget {
                   alignment: WrapAlignment.end,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: <Widget>[
-                    M3EButton(
-                      onPressed: () => ref
-                          .read(homeAlertDismissStoreProvider.notifier)
-                          .dismiss(alert),
-                      style: M3EButtonStyle.text,
-                      size: M3EButtonSize.sm,
-                      label: Text(l10n.homeAlertDismissLater),
-                    ),
+                    if (!widget.failed)
+                      M3EButton(
+                        onPressed: _hide,
+                        style: M3EButtonStyle.text,
+                        size: M3EButtonSize.sm,
+                        label: Text(l10n.homeAlertHide),
+                      ),
                     if (status == HomeLibrarySyncStatus.blocked)
                       Tooltip(
                         message: l10n.librarySyncBlocked,
@@ -222,4 +273,21 @@ class _HomeLibraryAlertCard extends ConsumerWidget {
     }
     await dismissStore.clearDismissAfterAlertSync(alert.libraryId);
   }
+}
+
+// Platform errors can include credentials, full paths or private endpoints.
+// Only surface known categories, never the raw diagnostic text.
+String _safeDetails(AppLocalizations l10n, String message) {
+  final text = message.toLowerCase();
+  if (text.contains('timeout') ||
+      text.contains('timed out') ||
+      text.contains('超时')) {
+    return l10n.homeAlertTimeout;
+  }
+  if (text.contains('denied') ||
+      text.contains('unauthorized') ||
+      text.contains('权限')) {
+    return l10n.homeAlertAccess;
+  }
+  return l10n.homeAlertUnknown;
 }

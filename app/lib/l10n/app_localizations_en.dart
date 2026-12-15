@@ -538,6 +538,43 @@ class AppLocalizationsEn extends AppLocalizations {
       'Series are created from scan results. Add a path and scan to see them here.';
 
   @override
+  String get libraryComicsLoadFailed => 'Couldn’t load comics';
+
+  @override
+  String get librarySeriesLoadFailed => 'Couldn’t load series';
+
+  @override
+  String get librarySearchFailed =>
+      'Search failed. Your search settings are unchanged.';
+
+  @override
+  String get libraryShowingPrevious =>
+      'Update failed. Showing previous results.';
+
+  @override
+  String get librarySyncThisLibrary => 'Sync this library';
+
+  @override
+  String get libraryViewComics => 'View comics';
+
+  @override
+  String get libraryClearSearchTerm => 'Clear search term';
+
+  @override
+  String librarySearchInstead(String query) {
+    return 'Search for “$query”';
+  }
+
+  @override
+  String get libraryNoVisibleComics => 'No comics to display right now';
+
+  @override
+  String get libraryNoVisibleSeries => 'No series to display right now';
+
+  @override
+  String get librarySyncInProgress => 'Syncing this library';
+
+  @override
   String get libraryNoMatchTitle => 'No matches';
 
   @override
@@ -756,7 +793,45 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeViewAllHistory => 'View all';
 
   @override
-  String get homeAlertDismissLater => 'Later';
+  String get homeStatsUnavailable => 'Statistics temporarily unavailable';
+
+  @override
+  String get homeStatsPrevious => 'Last known statistics';
+
+  @override
+  String get homeAlertsUnavailable => 'Library alerts temporarily unavailable';
+
+  @override
+  String get homeAlertsLoading => 'Loading library alerts…';
+
+  @override
+  String get homeAlertHide => 'Hide this alert';
+
+  @override
+  String get homeAlertHideHint =>
+      'This alert will return when the content changes.';
+
+  @override
+  String homeAlertHideFailed(String libraryName) {
+    return 'Could not hide the alert for “$libraryName”';
+  }
+
+  @override
+  String get homeAlertDetails => 'View details';
+
+  @override
+  String get homeAlertCollapse => 'Hide details';
+
+  @override
+  String get homeAlertTimeout =>
+      'The connection timed out. Check your network and try again.';
+
+  @override
+  String get homeAlertAccess => 'Access denied. Check the library permissions.';
+
+  @override
+  String get homeAlertUnknown =>
+      'Sync did not finish. Check the library path and connection settings.';
 
   @override
   String homeAlertRemoteUnreachable(String libraryName) {
@@ -1392,6 +1467,65 @@ class AppLocalizationsEn extends AppLocalizations {
   String get libraryFilterSortTooltip => 'Filter, group & sort';
 
   @override
+  String libraryFilterCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count filters',
+      one: '1 filter',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String libraryMoreConditions(int count) {
+    return '$count more';
+  }
+
+  @override
+  String get libraryClearFiltersKeepKeyword =>
+      'Clear filters and keep search term';
+
+  @override
+  String get libraryClearAgeWarning => 'Also removes the age restriction';
+
+  @override
+  String libraryIncludeSelection(String value) {
+    return 'Include $value';
+  }
+
+  @override
+  String libraryExcludeSelection(String value) {
+    return 'Exclude $value';
+  }
+
+  @override
+  String libraryRemoveSelection(String value) {
+    return 'Remove $value';
+  }
+
+  @override
+  String libraryFilterDictionaryEmpty(String group) {
+    return 'No $group available';
+  }
+
+  @override
+  String libraryFilterDictionaryFailed(String group) {
+    return 'Could not load $group';
+  }
+
+  @override
+  String libraryReloadDictionary(String group) {
+    return 'Reload $group';
+  }
+
+  @override
+  String get librarySortAscending => 'Ascending';
+
+  @override
+  String get librarySortDescending => 'Descending';
+
+  @override
   String get libraryFilterSortSemantic => 'Open filter, group & sort';
 
   @override
@@ -1595,7 +1729,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get libraryMetadataFilterIncludeAll => 'Match all';
 
   @override
-  String get libraryResetAllFilters => 'Restore defaults';
+  String get libraryResetAllFilters => 'Reset filters, grouping and sort';
 
   @override
   String get libraryComingSoon => 'Coming soon';
@@ -2189,6 +2323,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get readerViewportPagesFailed => 'Could not load the page list.';
+
+  @override
+  String readerPageLoading(int page) {
+    return 'Loading page $page';
+  }
+
+  @override
+  String readerPageLoadFailed(int page) {
+    return 'Page $page failed to load';
+  }
+
+  @override
+  String get readerRetryPage => 'Retry this page';
 
   @override
   String get metadataTabAuthors => 'Authors';

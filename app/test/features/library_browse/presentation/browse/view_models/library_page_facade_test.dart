@@ -155,8 +155,6 @@ class _OverriddenComicsCatalog extends LibraryComicsCatalogController {
         isLoading: false,
       ),
       filterQuery: '',
-      hasReceivedFirstEmit: true,
-      isComicTableEmpty: false,
     );
   }
 

@@ -5,7 +5,6 @@ import 'package:hentai_library/features/library_admin/public.dart';
 import 'package:hentai_library/features/library_browse/domain/browse/library_comic_browse_preferences.dart';
 import 'package:hentai_library/features/library_browse/presentation/browse/models/comic_browse_view_object.dart';
 import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_catalog_revision_coordinator.dart';
-import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_catalog_selectors.dart';
 import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_catalog_state.dart';
 import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_comic_filters_notifier.dart';
 import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_tab_page_size_providers.dart';
@@ -26,8 +25,16 @@ class LibraryComicsCatalogController extends _$LibraryComicsCatalogController {
   // ignore: riverpod_lint/avoid_public_notifier_properties
   int get pageIndex => _pagination.pageIndex;
 
+  Object? _queryKey;
+
+  bool matches(LibraryComicsCatalogState snapshot) =>
+      snapshot.queryKey == _queryKey &&
+      (snapshot.queryKey == null || snapshot.pagination.page == pageIndex);
+
   @override
   Future<LibraryComicsCatalogState> build() async {
+    // An old snapshot is unusable until all destination preferences are known.
+    _queryKey = null;
     // A cold Library must use its own preferences from the first request.
     final libraryId = ref.watch(browseLibraryIdProvider);
     final filters = libraryComicFiltersProvider(libraryId);
@@ -55,12 +62,9 @@ class LibraryComicsCatalogController extends _$LibraryComicsCatalogController {
         .watch(activeLibraryComicFiltersProvider)
         .requireValue;
     final int pageSize = ref.watch(libraryComicsTabPageSizeProvider);
-    _pagination.syncQueryKey((
-      filter,
-      prefs.grouping,
-      prefs.sortOption,
-      pageSize,
-    ));
+    final key = (filter, prefs.grouping, prefs.sortOption, pageSize);
+    _pagination.syncQueryKey(key);
+    _queryKey = key;
   }
 
   Future<LibraryComicsCatalogState> _load() async {
@@ -73,9 +77,7 @@ class LibraryComicsCatalogController extends _$LibraryComicsCatalogController {
     final LibraryRevisionState revisionState = ref.read(
       libraryRevisionStateProvider,
     );
-    if (revisionState.streamError != null) {
-      throw revisionState.streamError!;
-    }
+    final queryKey = _queryKey;
 
     final LibraryComicFilter filter = ref.read(libraryComicFilterQueryProvider);
     var suggestions = const <BrowseSearchSuggestion>[];
@@ -85,16 +87,6 @@ class LibraryComicsCatalogController extends _$LibraryComicsCatalogController {
         suggestions = next;
       },
     );
-    final bool? previousIsTableEmpty = state.value?.isComicTableEmpty;
-    final bool skipCountAll = shouldSkipTableCountAll(
-      filterQuery: filter.query,
-      filteredTotalCount: page.totalCount,
-      previousIsTableEmpty: previousIsTableEmpty,
-    );
-    final int? tableTotalCount = skipCountAll
-        ? null
-        : await ref.read(comicCatalogRepositoryProvider).countAll();
-
     return LibraryComicsCatalogState(
       items: page.items,
       pagination: LibraryPagination(
@@ -104,14 +96,8 @@ class LibraryComicsCatalogController extends _$LibraryComicsCatalogController {
         isLoading: false,
       ),
       filterQuery: filter.query ?? '',
-      hasReceivedFirstEmit: revisionState.hasReceivedFirstEmit,
-      isComicTableEmpty: resolveIsTableEmpty(
-        hasReceivedFirstEmit: revisionState.hasReceivedFirstEmit,
-        skippedCountAll: skipCountAll,
-        tableTotalCount: tableTotalCount,
-        filteredTotalCount: page.totalCount,
-        previousIsTableEmpty: previousIsTableEmpty,
-      ),
+      queryKey: queryKey,
+      revision: revisionState.revision,
       suggestions: suggestions,
     );
   }
@@ -125,6 +111,7 @@ class LibraryComicsCatalogController extends _$LibraryComicsCatalogController {
         .read(activeLibraryComicFiltersProvider)
         .requireValue;
     final int pageSize = ref.read(libraryComicsTabPageSizeProvider);
+    final buildRef = ref;
     return _pagination.fetchPage<ComicBrowseViewObject>(
       pageSize: pageSize,
       fetch: (request) async {
@@ -136,6 +123,7 @@ class LibraryComicsCatalogController extends _$LibraryComicsCatalogController {
               grouping: filters.grouping,
               sortOption: filters.sortOption,
             );
+        if (!buildRef.mounted) throw StateError('Catalog load superseded');
         onSuggestions(suggestions);
         return page;
       },
@@ -157,7 +145,6 @@ class LibraryComicsCatalogController extends _$LibraryComicsCatalogController {
   }
 
   void refresh() {
-    _pagination.refresh();
     ref.invalidateSelf();
   }
 }

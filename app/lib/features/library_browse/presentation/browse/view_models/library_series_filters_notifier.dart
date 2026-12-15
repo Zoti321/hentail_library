@@ -93,6 +93,25 @@ class LibrarySeriesFiltersNotifier extends _$LibrarySeriesFiltersNotifier {
     }
   }
 
+  Future<void> clearFilters() async {
+    final current = await future;
+    final next = LibrarySeriesBrowsePreferences.defaults.copyWith(
+      grouping: current.grouping,
+      sortOption: current.sortOption,
+    );
+    if (next == current) return;
+    _apply(next);
+    if (libraryId case final id?) {
+      await Future.wait([
+        _preferences.saveSeriesAgeRestriction(id, next.ageRestriction),
+        _preferences.saveSeriesSerializationStatus(
+          id,
+          next.serializationStatusFilter,
+        ),
+      ]);
+    }
+  }
+
   Future<void> resetAll() async {
     await future;
     if (libraryId case final id?) {

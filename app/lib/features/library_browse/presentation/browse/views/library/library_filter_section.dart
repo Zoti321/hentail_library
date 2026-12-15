@@ -15,10 +15,9 @@ import 'package:hentai_library/features/library_browse/presentation/browse/views
 import 'package:hentai_library/features/series/public.dart';
 import 'package:hentai_library/features/library_browse/domain/browse/library_age_restriction_filter.dart';
 import 'package:hentai_library/features/library_browse/domain/browse/library_tri_state_pick.dart';
-import 'package:hentai_library/features/comic_metadata/public/providers/comic_metadata_dictionary_state_providers.dart';
+import 'package:hentai_library/features/comic_metadata/public/providers/comic_metadata_dictionary_providers.dart';
 import 'package:hentai_library/features/library_browse/domain/browse/library_media_type_filter.dart';
 import 'package:hentai_library/features/library_browse/domain/browse/library_metadata_filter_selection.dart';
-import 'package:hentai_library/features/comic_metadata/public/comic_metadata_entities.dart';
 import 'package:hentai_library/shared/domain/models/enums.dart';
 import 'package:hentai_library/features/comic/public/comic_metadata_types.dart';
 import 'package:hentai_library/design-system/design_system.dart';
@@ -86,7 +85,7 @@ class _AgeRestrictionFilterGroup extends ConsumerWidget {
       libraryActiveAgeRestrictionFilterProvider,
     );
     final AppLocalizations l10n = context.l10n;
-    return _FilterAccordion(
+    return LibraryFilterAccordion(
       title: l10n.libraryAgeRestrictionFilter,
       child: Column(
         children: <Widget>[
@@ -143,7 +142,7 @@ class _MediaTypeFilterGroup extends ConsumerWidget {
       ),
     );
     final AppLocalizations l10n = context.l10n;
-    return _FilterAccordion(
+    return LibraryFilterAccordion(
       title: l10n.libraryMediaTypeFilter,
       child: Column(
         children: <Widget>[
@@ -177,7 +176,7 @@ class _SerializationStatusFilterGroup extends ConsumerWidget {
       librarySeriesTabSerializationStatusFilterProvider,
     );
     final AppLocalizations l10n = context.l10n;
-    return _FilterAccordion(
+    return LibraryFilterAccordion(
       title: l10n.librarySerializationStatusFilter,
       child: Column(
         children: <Widget>[
@@ -222,7 +221,10 @@ class _TagFilterGroup extends ConsumerWidget {
       title: context.l10n.libraryTagFilter,
       names: names,
       selection: selection,
-      isLoading: namesAsync.isLoading && !namesAsync.hasValue,
+      isLoading: namesAsync.isLoading,
+      onRetry: namesAsync.hasError
+          ? () => ref.invalidate(allTagsProvider)
+          : null,
       onToggle: notifier.toggleTag,
       onIncludeModeChanged: notifier.setTagIncludeMode,
     );
@@ -251,30 +253,19 @@ class _AuthorFilterGroup extends ConsumerWidget {
     );
     final List<String> names = namesAsync.value ?? const <String>[];
     final notifier = ref.watch(activeLibraryComicFiltersNotifierProvider);
+    final labels = ref.watch(libraryFilterAuthorLabelsProvider);
     return _MetadataFilterGroup(
       title: context.l10n.libraryAuthorFilter,
       names: names,
       selection: selection,
-      isLoading: namesAsync.isLoading && !namesAsync.hasValue,
-      labelFor: (String id) => _labelFor(ref, id),
+      isLoading: namesAsync.isLoading,
+      onRetry: namesAsync.hasError
+          ? () => ref.invalidate(allAuthorsProvider)
+          : null,
+      labelFor: (String id) => labels[id] ?? '',
       onToggle: notifier.toggleAuthor,
       onIncludeModeChanged: notifier.setAuthorIncludeMode,
     );
-  }
-
-  String _labelFor(WidgetRef ref, String id) {
-    final List<Author> authors = ref
-        .watch(libraryAuthorDictionaryStateProvider)
-        .maybeWhen(
-          data: (List<Author> value) => value,
-          orElse: () => const <Author>[],
-        );
-    for (final Author author in authors) {
-      if ('${author.id}' == id) {
-        return author.name;
-      }
-    }
-    return id;
   }
 }
 
@@ -335,7 +326,10 @@ class _ParodyFilterGroup extends ConsumerWidget {
       title: context.l10n.libraryParodyFilter,
       names: names,
       selection: selection,
-      isLoading: parodiesAsync.isLoading && !parodiesAsync.hasValue,
+      isLoading: parodiesAsync.isLoading,
+      onRetry: parodiesAsync.hasError
+          ? () => ref.invalidate(libraryFilterParodyNamesProvider)
+          : null,
       onToggle: notifier.toggleParody,
       onIncludeModeChanged: notifier.setParodyIncludeMode,
     );
@@ -369,7 +363,10 @@ class _CharacterFilterGroup extends ConsumerWidget {
       title: context.l10n.libraryCharacterFilter,
       names: names,
       selection: selection,
-      isLoading: charactersAsync.isLoading && !charactersAsync.hasValue,
+      isLoading: charactersAsync.isLoading,
+      onRetry: charactersAsync.hasError
+          ? () => ref.invalidate(libraryFilterCharacterNamesProvider)
+          : null,
       onToggle: notifier.toggleCharacter,
       onIncludeModeChanged: notifier.setCharacterIncludeMode,
     );
@@ -394,7 +391,7 @@ class _OrganizeFilterGroup extends ConsumerWidget {
       ),
     );
     final AppLocalizations l10n = context.l10n;
-    return _FilterAccordion(
+    return LibraryFilterAccordion(
       title: l10n.libraryOrganizeFilter,
       child: _CheckboxOptionRow(
         label: l10n.libraryNeedsMetadataOnlyFilter,
@@ -407,19 +404,57 @@ class _OrganizeFilterGroup extends ConsumerWidget {
   }
 }
 
+class LibraryFilterPanelScope extends InheritedWidget {
+  const LibraryFilterPanelScope({
+    super.key,
+    required super.child,
+    required this.summaries,
+    this.initialSection,
+  });
+  final Map<String, String> summaries;
+  final String? initialSection;
+
+  @override
+  bool updateShouldNotify(LibraryFilterPanelScope oldWidget) =>
+      oldWidget.summaries != summaries ||
+      oldWidget.initialSection != initialSection;
+}
+
 /// 可折叠筛选分组：标题行 + chevron，展开时高度动画显示 [child]。
-class _FilterAccordion extends StatefulWidget {
-  const _FilterAccordion({required this.title, required this.child});
+class LibraryFilterAccordion extends StatefulWidget {
+  const LibraryFilterAccordion({
+    super.key,
+    required this.title,
+    required this.child,
+  });
 
   final String title;
   final Widget child;
 
   @override
-  State<_FilterAccordion> createState() => _FilterAccordionState();
+  State<LibraryFilterAccordion> createState() => _LibraryFilterAccordionState();
 }
 
-class _FilterAccordionState extends State<_FilterAccordion> {
+class _LibraryFilterAccordionState extends State<LibraryFilterAccordion> {
   bool _expanded = false;
+  bool _initialized = false;
+  String? _summary;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final scope = context
+        .dependOnInheritedWidgetOfExactType<LibraryFilterPanelScope>();
+    _summary = scope?.summaries[widget.title];
+    if (_initialized) return;
+    _initialized = true;
+    _expanded = scope?.initialSection == widget.title;
+    if (_expanded) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) unawaited(Scrollable.ensureVisible(context));
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -428,35 +463,50 @@ class _FilterAccordionState extends State<_FilterAccordion> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        InkWell(
-          onTap: () => setState(() => _expanded = !_expanded),
-          overlayColor: m3eStateLayerOverlay(cs.onSurface),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: kLibrarySortSectionInset,
-              vertical: 10,
-            ),
-            child: Row(
-              children: <Widget>[
-                Expanded(
-                  child: Text(
-                    widget.title,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      fontWeight: FontWeight.w500,
+        Semantics(
+          button: true,
+          expanded: _expanded,
+          child: InkWell(
+            onTap: () => setState(() => _expanded = !_expanded),
+            overlayColor: m3eStateLayerOverlay(cs.onSurface),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: kLibrarySortSectionInset,
+                vertical: 10,
+              ),
+              child: Row(
+                children: <Widget>[
+                  Expanded(
+                    child: Text(
+                      widget.title,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
                   ),
-                ),
-                AnimatedRotation(
-                  turns: _expanded ? 0.5 : 0,
-                  duration: _kFilterAccordionDuration,
-                  curve: _kFilterAccordionCurve,
-                  child: Icon(
-                    LucideIcons.chevronDown,
-                    size: 16,
-                    color: cs.onSurfaceVariant,
+                  if (_summary case final summary?)
+                    Flexible(
+                      child: Text(
+                        summary,
+                        textAlign: TextAlign.end,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: cs.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
+                  const SizedBox(width: 8),
+                  AnimatedRotation(
+                    turns: _expanded ? 0.5 : 0,
+                    duration: _kFilterAccordionDuration,
+                    curve: _kFilterAccordionCurve,
+                    child: Icon(
+                      LucideIcons.chevronDown,
+                      size: 16,
+                      color: cs.onSurfaceVariant,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
@@ -506,7 +556,12 @@ class _OptionRow extends StatelessWidget {
         ),
       ),
     );
-    return height == null ? row : SizedBox(height: height, child: row);
+    return height == null
+        ? row
+        : ConstrainedBox(
+            constraints: BoxConstraints(minHeight: height!),
+            child: row,
+          );
   }
 }
 
@@ -544,6 +599,7 @@ class _MetadataFilterGroup extends StatefulWidget {
     required this.selection,
     required this.onToggle,
     this.onIncludeModeChanged,
+    this.onRetry,
     this.isLoading = false,
     this.includeOnly = false,
     this.enablePinyinAssistedNameMatch = true,
@@ -555,6 +611,7 @@ class _MetadataFilterGroup extends StatefulWidget {
   final LibraryMetadataFilterSelection selection;
   final LibraryMetadataFilterToggle onToggle;
   final LibraryMetadataIncludeModeChanged? onIncludeModeChanged;
+  final VoidCallback? onRetry;
   final bool isLoading;
   final bool includeOnly;
 
@@ -591,7 +648,7 @@ class _MetadataFilterGroupState extends State<_MetadataFilterGroup> {
     final bool showIncludeMode =
         !widget.includeOnly && widget.onIncludeModeChanged != null;
 
-    return _FilterAccordion(
+    return LibraryFilterAccordion(
       title: widget.title,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -632,6 +689,30 @@ class _MetadataFilterGroupState extends State<_MetadataFilterGroup> {
                 ),
               ),
             )
+          else if (widget.onRetry case final retry?)
+            Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: kLibrarySortSectionInset,
+              ),
+              child: Wrap(
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Semantics(
+                    liveRegion: true,
+                    child: Text(
+                      l10n.libraryFilterDictionaryFailed(widget.title),
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: cs.error,
+                      ),
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: retry,
+                    child: Text(l10n.libraryReloadDictionary(widget.title)),
+                  ),
+                ],
+              ),
+            )
           else if (filteredNames.isEmpty)
             Padding(
               padding: const EdgeInsets.fromLTRB(
@@ -641,7 +722,9 @@ class _MetadataFilterGroupState extends State<_MetadataFilterGroup> {
                 8,
               ),
               child: Text(
-                l10n.libraryMetadataFilterEmpty,
+                widget.names.isEmpty
+                    ? l10n.libraryFilterDictionaryEmpty(widget.title)
+                    : l10n.libraryMetadataFilterEmpty,
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: cs.onSurfaceVariant,
                 ),
@@ -651,7 +734,6 @@ class _MetadataFilterGroupState extends State<_MetadataFilterGroup> {
             SizedBox(
               height: _kFilterMetadataListHeight,
               child: ListView.builder(
-                itemExtent: _kFilterOptionRowHeight,
                 itemCount: filteredNames.length,
                 itemBuilder: (BuildContext context, int index) {
                   final String name = filteredNames[index];
@@ -758,7 +840,7 @@ class _CompactMetadataSearchBarState extends State<_CompactMetadataSearchBar> {
               ? <Widget>[
                   M3EIconButton(
                     icon: const Icon(M3EIcons.close, size: 16),
-                    tooltip: 'Clear',
+                    tooltip: context.l10n.commonClear,
                     onPressed: _clear,
                     variant: M3EIconButtonVariant.standard,
                     size: M3EIconButtonSize.xs,

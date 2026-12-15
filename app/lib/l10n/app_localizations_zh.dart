@@ -512,6 +512,41 @@ class AppLocalizationsZh extends AppLocalizations {
   String get librarySeriesEmptyHint => '系列由扫描结果自动生成，添加路径并扫描后即可出现';
 
   @override
+  String get libraryComicsLoadFailed => '漫画列表加载失败';
+
+  @override
+  String get librarySeriesLoadFailed => '系列列表加载失败';
+
+  @override
+  String get librarySearchFailed => '搜索失败，已保留搜索条件';
+
+  @override
+  String get libraryShowingPrevious => '更新失败，正在显示上次结果';
+
+  @override
+  String get librarySyncThisLibrary => '同步此库';
+
+  @override
+  String get libraryViewComics => '查看漫画';
+
+  @override
+  String get libraryClearSearchTerm => '清空搜索词';
+
+  @override
+  String librarySearchInstead(String query) {
+    return '搜索「$query」';
+  }
+
+  @override
+  String get libraryNoVisibleComics => '当前暂无可显示的漫画';
+
+  @override
+  String get libraryNoVisibleSeries => '当前暂无可显示的系列';
+
+  @override
+  String get librarySyncInProgress => '正在同步此库';
+
+  @override
   String get libraryNoMatchTitle => '没有匹配结果';
 
   @override
@@ -723,7 +758,42 @@ class AppLocalizationsZh extends AppLocalizations {
   String get homeViewAllHistory => '查看全部';
 
   @override
-  String get homeAlertDismissLater => '稍后';
+  String get homeStatsUnavailable => '统计暂不可用';
+
+  @override
+  String get homeStatsPrevious => '上次统计';
+
+  @override
+  String get homeAlertsUnavailable => '库提醒暂不可用';
+
+  @override
+  String get homeAlertsLoading => '正在读取库提醒…';
+
+  @override
+  String get homeAlertHide => '隐藏此提醒';
+
+  @override
+  String get homeAlertHideHint => '内容变化后会再次提示';
+
+  @override
+  String homeAlertHideFailed(String libraryName) {
+    return '未能隐藏「$libraryName」的提醒';
+  }
+
+  @override
+  String get homeAlertDetails => '查看详情';
+
+  @override
+  String get homeAlertCollapse => '收起详情';
+
+  @override
+  String get homeAlertTimeout => '连接超时，请检查网络后重试。';
+
+  @override
+  String get homeAlertAccess => '访问被拒绝，请检查库的访问权限。';
+
+  @override
+  String get homeAlertUnknown => '同步未完成，请检查库路径和连接设置。';
 
   @override
   String homeAlertRemoteUnreachable(String libraryName) {
@@ -1302,6 +1372,58 @@ class AppLocalizationsZh extends AppLocalizations {
   String get libraryFilterSortTooltip => '筛选、分组与排序';
 
   @override
+  String libraryFilterCount(int count) {
+    return '筛选 $count 项';
+  }
+
+  @override
+  String libraryMoreConditions(int count) {
+    return '另有 $count 项';
+  }
+
+  @override
+  String get libraryClearFiltersKeepKeyword => '清除筛选，保留搜索词';
+
+  @override
+  String get libraryClearAgeWarning => '同时解除年龄限制';
+
+  @override
+  String libraryIncludeSelection(String value) {
+    return '包含 $value';
+  }
+
+  @override
+  String libraryExcludeSelection(String value) {
+    return '排除 $value';
+  }
+
+  @override
+  String libraryRemoveSelection(String value) {
+    return '移除$value';
+  }
+
+  @override
+  String libraryFilterDictionaryEmpty(String group) {
+    return '暂无$group';
+  }
+
+  @override
+  String libraryFilterDictionaryFailed(String group) {
+    return '$group加载失败';
+  }
+
+  @override
+  String libraryReloadDictionary(String group) {
+    return '重新加载$group';
+  }
+
+  @override
+  String get librarySortAscending => '升序';
+
+  @override
+  String get librarySortDescending => '降序';
+
+  @override
   String get libraryFilterSortSemantic => '打开筛选、分组与排序';
 
   @override
@@ -1501,7 +1623,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get libraryMetadataFilterIncludeAll => '满足全部';
 
   @override
-  String get libraryResetAllFilters => '恢复默认';
+  String get libraryResetAllFilters => '恢复默认筛选、分组和排序';
 
   @override
   String get libraryComingSoon => '即将推出';
@@ -2078,6 +2200,19 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get readerViewportPagesFailed => '无法加载页面列表。';
+
+  @override
+  String readerPageLoading(int page) {
+    return '正在加载第 $page 页';
+  }
+
+  @override
+  String readerPageLoadFailed(int page) {
+    return '第 $page 页加载失败';
+  }
+
+  @override
+  String get readerRetryPage => '重试此页';
 
   @override
   String get metadataTabAuthors => '作者';
