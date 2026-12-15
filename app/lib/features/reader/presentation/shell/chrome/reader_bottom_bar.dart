@@ -17,6 +17,7 @@ class ReaderBottomBar extends StatelessWidget {
     required this.onPageChanged,
     required this.onPreviousPage,
     required this.onNextPage,
+    this.autoScroll = false,
     this.autoPlayEnabled = false,
     this.autoPlayIntervalSeconds = kReaderAutoPlayIntervalDefault,
     this.onAutoPlayChanged,
@@ -27,6 +28,7 @@ class ReaderBottomBar extends StatelessWidget {
   final ValueChanged<int> onPageChanged;
   final VoidCallback? onPreviousPage;
   final VoidCallback? onNextPage;
+  final bool autoScroll;
   final bool autoPlayEnabled;
   final int autoPlayIntervalSeconds;
   final ValueChanged<bool>? onAutoPlayChanged;
@@ -34,6 +36,11 @@ class ReaderBottomBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
+    final String playbackLabel = autoScroll
+        ? (autoPlayEnabled
+              ? l10n.readerPauseAutoScroll
+              : l10n.readerStartAutoScroll)
+        : l10n.readerSettingsAutoPlay;
     final MediaQueryData media = MediaQuery.of(context);
     final double width = media.size.width;
     final bool canPrev = currentPage > 1;
@@ -59,7 +66,7 @@ class ReaderBottomBar extends StatelessWidget {
               currentPage: currentPage,
               totalPages: totalPages,
               onPageChanged: onPageChanged,
-              autoPlayEnabled: autoPlayEnabled,
+              autoPlayEnabled: autoPlayEnabled && !autoScroll,
               autoPlayIntervalSeconds: autoPlayIntervalSeconds,
             ),
             SizedBox(height: ReaderChromeMetrics.progressControlsGapOf(width)),
@@ -79,8 +86,8 @@ class ReaderBottomBar extends StatelessWidget {
                             icon: autoPlayEnabled
                                 ? Symbols.pause
                                 : Symbols.play_arrow,
-                            tooltip: l10n.readerSettingsAutoPlay,
-                            semanticLabel: l10n.readerSettingsAutoPlay,
+                            tooltip: playbackLabel,
+                            semanticLabel: playbackLabel,
                             onPressed: () =>
                                 onAutoPlayChanged!(!autoPlayEnabled),
                             filled: autoPlayEnabled,

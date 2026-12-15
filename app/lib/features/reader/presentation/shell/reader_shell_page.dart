@@ -372,7 +372,11 @@ class _ReaderReadyBody extends HookConsumerWidget {
               showControls: state?.showControls ?? false,
               currentIndex: state?.currentIndex ?? 1,
               readingMode: state?.readingMode ?? ReadingMode.paged,
-              autoPlayEnabled: state?.autoPlayEnabled ?? false,
+              autoPlayEnabled:
+                  state != null &&
+                  (state.readingMode.isWebtoon
+                      ? state.autoScrollEnabled
+                      : state.autoPlayEnabled),
             );
           }),
     );
@@ -423,7 +427,14 @@ class _ReaderReadyBody extends HookConsumerWidget {
         : null;
     final OpenReaderArgs? comicSession = routeContext.sessionOrNull;
 
+    void pauseAutoScroll() {
+      if (chrome.readingMode.isWebtoon && chrome.autoPlayEnabled) {
+        viewModel.setAutoScrollEnabled(false);
+      }
+    }
+
     Future<void> requestNextPage() async {
+      pauseAutoScroll();
       final ReaderReplaceReaderRouteIntent? intent = await viewModel
           .requestNextPage(navContext: seriesNavContext, session: comicSession);
       if (!context.mounted) {
@@ -433,6 +444,7 @@ class _ReaderReadyBody extends HookConsumerWidget {
     }
 
     Future<void> requestPrevPage() async {
+      pauseAutoScroll();
       final ReaderReplaceReaderRouteIntent? intent = await viewModel
           .requestPrevPage(navContext: seriesNavContext, session: comicSession);
       if (!context.mounted) {
@@ -441,7 +453,8 @@ class _ReaderReadyBody extends HookConsumerWidget {
       applyReaderNavigationIntent(context, intent);
     }
 
-    final bool supportsAutoPlay = chrome.readingMode.supportsAutoPlay;
+    final bool autoScroll = chrome.readingMode.isWebtoon;
+    final bool reduceMotion = reduceMotionOf(context);
     final ({int autoPlayIntervalSeconds, PageReadingDirection direction})
     prefsSlice = ref.watch(
       readingPreferencesProvider.select(
@@ -466,25 +479,32 @@ class _ReaderReadyBody extends HookConsumerWidget {
           totalPages: shell.totalPages,
           chromeVisible: chrome.showControls,
           isFullscreen: readerFullscreen,
-          autoPlayEnabled: supportsAutoPlay && chrome.autoPlayEnabled,
+          autoScroll: autoScroll,
+          autoPlayEnabled: chrome.autoPlayEnabled,
           autoPlayIntervalSeconds: prefsSlice.autoPlayIntervalSeconds,
           viewportStatus: ReaderViewportStatus.ready,
           reverseHorizontalNav: reverseHorizontalNav,
           onBack: () => unawaited(onExit()),
           onToggleFullscreen: () => unawaited(viewModel.toggleFullscreen()),
-          onPageChanged: viewModel.setIndex,
+          onPageChanged: (int page) {
+            pauseAutoScroll();
+            viewModel.setIndex(page);
+          },
           onPreviousPage: () => unawaited(requestPrevPage()),
           onNextPage: () => unawaited(requestNextPage()),
           onToggleChromeFromKeyboard: viewModel.toggleShowControls,
-          onAutoPlayChanged: supportsAutoPlay
-              ? viewModel.setAutoPlayEnabled
-              : null,
-          onOpenSettings: () => unawaited(
-            ReaderSettingsSheet.show(
-              context,
-              seriesAutoPlayModes: shell.capabilities.seriesAutoPlayModes,
-            ),
-          ),
+          onAutoPlayChanged: autoScroll
+              ? (reduceMotion ? null : viewModel.setAutoScrollEnabled)
+              : viewModel.setAutoPlayEnabled,
+          onOpenSettings: () {
+            pauseAutoScroll();
+            unawaited(
+              ReaderSettingsSheet.show(
+                context,
+                seriesAutoPlayModes: shell.capabilities.seriesAutoPlayModes,
+              ),
+            );
+          },
           onOpenSeriesCatalog: seriesNavContext == null
               ? null
               : () => _openSeriesCatalog(

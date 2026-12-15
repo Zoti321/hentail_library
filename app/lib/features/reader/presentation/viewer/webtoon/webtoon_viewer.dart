@@ -1,6 +1,9 @@
 import 'dart:math' as math;
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
+import 'package:hentai_library/design-system/design_system.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hentai_library/features/reader/domain/reading_mode.dart';
 import 'package:hentai_library/features/reader/presentation/viewer/widgets/reader_viewport_constants.dart';
@@ -233,6 +236,76 @@ class WebtoonViewer extends HookConsumerWidget {
       },
     );
 
+    final playback = readerViewModelProvider(viewKey)
+        .select((value) => value.asData?.value.autoScrollEnabled ?? false);
+    final bool playing = ref.watch(playback);
+    // A queued frame can run before the rebuild, especially on app resume.
+    final activeTicker = useRef<Ticker?>(null);
+    ref.listen(playback, (_, bool next) {
+      if (!next) activeTicker.value?.stop();
+    });
+    final scrollable = useRef<ScrollableState?>(null);
+    final pointerDown = useRef<bool>(false);
+    final bool canScroll =
+        !reduceMotionOf(context) &&
+        (ModalRoute.isCurrentOf(context) ?? true) &&
+        imageList.isNotEmpty;
+    final int seconds = displayPrefs.autoScrollSecondsPerScreen;
+    void pause() {
+      if (playing) controller.setAutoScrollEnabled(false);
+    }
+
+    useEffect(() {
+      if (!playing) return null;
+      if (!canScroll) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (context.mounted) pause();
+        });
+        return null;
+      }
+      Duration previous = Duration.zero;
+      final Ticker ticker = Ticker((Duration elapsed) {
+        final Duration delta = elapsed - previous;
+        previous = elapsed;
+        final ScrollableState? list = scrollable.value;
+        if (list == null ||
+            !list.mounted ||
+            pointerDown.value ||
+            isProgrammaticScroll.value) {
+          return;
+        }
+        final ScrollPosition position = list.position;
+        if (!position.hasContentDimensions || !position.hasViewportDimension) {
+          return;
+        }
+        // Re-read the live extent: images can change height after decoding.
+        if (position.extentAfter <= 0) {
+          pause();
+          return;
+        }
+        final double distance =
+            position.viewportDimension *
+            delta.inMicroseconds /
+            (seconds * Duration.microsecondsPerSecond);
+        if (distance > 0) {
+          position.jumpTo(
+            position.pixels + math.min(distance, position.extentAfter),
+          );
+        }
+      })..start();
+      activeTicker.value = ticker;
+      final AppLifecycleListener lifecycle = AppLifecycleListener(
+        onStateChange: (AppLifecycleState state) {
+          if (state != AppLifecycleState.resumed) pause();
+        },
+      );
+      return () {
+        lifecycle.dispose();
+        activeTicker.value = null;
+        ticker.dispose();
+      };
+    }, <Object?>[playing, canScroll, seconds, controller]);
+
     final Widget pageList = ScrollablePositionedList.builder(
       itemScrollController: itemScrollController,
       itemPositionsListener: itemPositionsListener,
@@ -277,7 +350,35 @@ class WebtoonViewer extends HookConsumerWidget {
     final Widget viewport = Center(
       child: ConstrainedBox(
         constraints: BoxConstraints(maxWidth: slotLogicalWidth),
-        child: pageList,
+        child: Listener(
+          onPointerDown: (_) => pointerDown.value = true,
+          onPointerUp: (_) => pointerDown.value = false,
+          onPointerCancel: (_) => pointerDown.value = false,
+          onPointerSignal: (PointerSignalEvent event) {
+            if (event is PointerScrollEvent) pause();
+          },
+          onPointerPanZoomStart: (_) => pause(),
+          child: NotificationListener<ScrollStartNotification>(
+            onNotification: (ScrollStartNotification notification) {
+              if (notification.dragDetails != null) pause();
+              return false;
+            },
+            child: NotificationListener<ScrollMetricsNotification>(
+              onNotification: (ScrollMetricsNotification event) {
+                // The positioned list owns its controller. Track the outer
+                // vertical scrollable, ignoring horizontal pans inside pages.
+                if (event.depth == 0 && event.metrics.axis == Axis.vertical) {
+                  scrollable.value = Scrollable.maybeOf(
+                    event.context,
+                    axis: Axis.vertical,
+                  );
+                }
+                return false;
+              },
+              child: pageList,
+            ),
+          ),
+        ),
       ),
     );
     if (resolvedPages is! ReaderViewportPagesReady) {

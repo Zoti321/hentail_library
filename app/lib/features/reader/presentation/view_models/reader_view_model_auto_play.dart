@@ -4,7 +4,17 @@ part of 'reader_view_model.dart';
 mixin _ReaderViewModelAutoPlay
     on _$ReaderViewModel, _ReaderViewModelNavigation {
   void setAutoPlayEnabled(bool value) {
-    _updateDataState((ReaderUiState s) => s.copyWith(autoPlayEnabled: value));
+    _updateDataState(
+      (ReaderUiState s) =>
+          s.copyWith(autoPlayEnabled: value && s.readingMode.isPagedFamily),
+    );
+  }
+
+  void setAutoScrollEnabled(bool value) {
+    _updateDataState(
+      (ReaderUiState s) =>
+          s.copyWith(autoScrollEnabled: value && s.readingMode.isWebtoon),
+    );
   }
 
   /// 自动播放的一拍到了。定时器留在页面。
