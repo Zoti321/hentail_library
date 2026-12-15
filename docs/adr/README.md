@@ -167,3 +167,4 @@ Accepted | Superseded by ADR-000N | Deprecated
 | [0086](./0086-remove-healthy-mode.md) | Remove Healthy mode end to end | Accepted; implementation #518; supersedes Healthy mode decisions in ADR-0058/0070/0082 |
 | [0087](./0087-publication-date-recognition-reports.md) | Publication date recognition produces a reviewable report | Accepted; spec #705 with children #706–#712; research in `docs/research/2026-12-12-offline-publication-date-ocr-design.md`; extends ADR-0007/0018/0026/0057/0075 |
 | [0088](./0088-checked-series-page-reorder.md) | 系列详情页重排时校验完整成员顺序 | 已采纳，取代 ADR-0006 的系列详情写入入口 |
+| [0089](./0089-library-scoped-browse-preferences.md) | 按库保存浏览偏好 | 已采纳，保留 ADR-0081 的全局浏览外壳偏好 |

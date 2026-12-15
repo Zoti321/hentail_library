@@ -92,15 +92,16 @@ class _ImageSetLibraryPageState extends ConsumerState<ImageSetLibraryPage> {
   }
 
   Future<void> _setPageSize(int pageSize) async {
+    final libraryId = widget.libraryId;
     final ImageSetBrowsePreferences? current = ref
-        .read(imageSetBrowsePreferencesProvider)
+        .read(imageSetBrowsePreferencesProvider(libraryId))
         .asData
         ?.value;
     if (current == null) {
       return;
     }
     final ImageSetBrowsePreferencesNotifier prefs = ref.read(
-      imageSetBrowsePreferencesProvider.notifier,
+      imageSetBrowsePreferencesProvider(libraryId).notifier,
     );
     final ImageSetCatalogPageIndexNotifier pageIndex = ref.read(
       imageSetCatalogPageIndexProvider.notifier,
@@ -109,7 +110,7 @@ class _ImageSetLibraryPageState extends ConsumerState<ImageSetLibraryPage> {
     if (!mounted) {
       return;
     }
-    pageIndex.setPage(widget.libraryId, 1);
+    pageIndex.setPage(libraryId, 1);
   }
 
   @override
@@ -122,7 +123,7 @@ class _ImageSetLibraryPageState extends ConsumerState<ImageSetLibraryPage> {
       widget.libraryId,
     );
     final AsyncValue<ImageSetBrowsePreferences> prefsAsync = ref.watch(
-      imageSetBrowsePreferencesProvider,
+      imageSetBrowsePreferencesProvider(widget.libraryId),
     );
     final AsyncValue<PagedImageSetCatalog> catalogAsync = ref.watch(
       imageSetCatalogPageProvider(widget.libraryId),

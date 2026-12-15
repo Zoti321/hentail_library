@@ -1,3 +1,5 @@
+import 'package:hentai_library/shared/presentation/providers/browse_library_scope_providers.dart';
+
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -27,20 +29,47 @@ void main() {
       ],
     );
     addTearDown(container.dispose);
+    container.read(browseLibraryIdProvider.notifier).setId('a');
   });
+
+  test(
+    'switching libraries isolates session facets and restores them on return',
+    () async {
+      final scope = container.read(browseLibraryIdProvider.notifier);
+      final a = container.read(activeLibraryComicFiltersNotifierProvider);
+      await a.toggleIncludeSet(LibraryIncludeSetKind.language, 'zh');
+      await a.toggleParody('original');
+      await a.toggleCharacter('character');
+      scope.setId('b');
+      expect(
+        await container.read(libraryComicFiltersProvider('b').future),
+        LibraryComicBrowsePreferences.defaults,
+      );
+      await container
+          .read(activeLibraryComicFiltersNotifierProvider)
+          .resetAll();
+      scope.setId('a');
+      final restored = await container.read(
+        libraryComicFiltersProvider('a').future,
+      );
+      expect(restored.languageFilter, {'zh'});
+      expect(restored.parodyFilter.isActive, isTrue);
+      expect(restored.characterFilter.isActive, isTrue);
+    },
+  );
 
   test(
     'loads both tabs and page sizes through the injected repository',
     () async {
       expect(
-        await container.read(libraryComicFiltersProvider.future),
+        await container.read(libraryComicFiltersProvider('a').future),
         preferences.comics,
       );
       expect(
-        await container.read(librarySeriesFiltersProvider.future),
+        await container.read(librarySeriesFiltersProvider('a').future),
         preferences.series,
       );
-      expect(await container.read(libraryTabPageSizeProvider.future), (
+      expect(await container.read(libraryTabPageSizeProvider('a').future), (
         comics: 20,
         series: 100,
       ));
@@ -55,8 +84,10 @@ void main() {
   test(
     'age selection stays optimistic and propagates persistence failure',
     () async {
-      await container.read(libraryComicFiltersProvider.future);
-      final notifier = container.read(libraryComicFiltersProvider.notifier);
+      await container.read(libraryComicFiltersProvider('a').future);
+      final notifier = container.read(
+        activeLibraryComicFiltersNotifierProvider,
+      );
       final gate = Completer<void>();
       preferences.pendingWrite = gate.future;
 
@@ -66,7 +97,10 @@ void main() {
       final failure = expectLater(write, throwsStateError);
       await Future<void>.delayed(Duration.zero);
       expect(
-        container.read(libraryComicFiltersProvider).requireValue.ageRestriction,
+        container
+            .read(activeLibraryComicFiltersProvider)
+            .requireValue
+            .ageRestriction,
         LibraryAgeRestrictionFilter.r18Only,
       );
       gate.completeError(StateError('storage unavailable'));
@@ -78,8 +112,10 @@ void main() {
   test(
     'session-only filters never write and failed reset preserves them',
     () async {
-      await container.read(libraryComicFiltersProvider.future);
-      final notifier = container.read(libraryComicFiltersProvider.notifier);
+      await container.read(libraryComicFiltersProvider('a').future);
+      final notifier = container.read(
+        activeLibraryComicFiltersNotifierProvider,
+      );
       await notifier.toggleIncludeSet(LibraryIncludeSetKind.language, 'zh');
       await notifier.toggleParody('original');
       await notifier.toggleCharacter('character');
@@ -88,13 +124,16 @@ void main() {
       preferences.failReset = true;
       await expectLater(notifier.resetAll(), throwsStateError);
       expect(
-        container.read(libraryComicFiltersProvider).requireValue.languageFilter,
+        container
+            .read(activeLibraryComicFiltersProvider)
+            .requireValue
+            .languageFilter,
         {'zh'},
       );
       preferences.failReset = false;
       await notifier.resetAll();
       expect(
-        container.read(libraryComicFiltersProvider).requireValue,
+        container.read(activeLibraryComicFiltersProvider).requireValue,
         LibraryComicBrowsePreferences.defaults,
       );
     },
@@ -103,11 +142,11 @@ void main() {
   test(
     'page-size changes normalize before publishing and persisting',
     () async {
-      await container.read(libraryTabPageSizeProvider.future);
+      await container.read(libraryTabPageSizeProvider('a').future);
       await container
-          .read(libraryTabPageSizeProvider.notifier)
+          .read(activeLibraryTabPageSizeNotifierProvider)
           .setPageSize(LibraryDisplayTarget.comics, 500);
-      expect(container.read(libraryTabPageSizeProvider).requireValue, (
+      expect(container.read(activeLibraryTabPageSizeProvider).requireValue, (
         comics: 200,
         series: 100,
       ));
@@ -124,25 +163,30 @@ class _Preferences implements LibraryBrowsePreferencesRepository {
   bool failReset = false;
 
   @override
-  Future<LibraryComicBrowsePreferences> loadComicFilters() async {
+  Future<LibraryComicBrowsePreferences> loadComicFilters(
+    String libraryId,
+  ) async {
     calls.add('load comics');
     return comics;
   }
 
   @override
-  Future<LibrarySeriesBrowsePreferences> loadSeriesFilters() async {
+  Future<LibrarySeriesBrowsePreferences> loadSeriesFilters(
+    String libraryId,
+  ) async {
     calls.add('load series');
     return series;
   }
 
   @override
-  Future<LibraryTabPageSizeSettings> loadPageSizes() async {
+  Future<LibraryTabPageSizeSettings> loadPageSizes(String libraryId) async {
     calls.add('load page sizes');
     return (comics: 20, series: 100);
   }
 
   @override
   Future<void> saveComicAgeRestriction(
+    String libraryId,
     LibraryAgeRestrictionFilter filter,
   ) async {
     calls.add('comic age ${filter.name}');
@@ -150,13 +194,17 @@ class _Preferences implements LibraryBrowsePreferencesRepository {
   }
 
   @override
-  Future<void> resetComicFilters() async {
+  Future<void> resetComicFilters(String libraryId) async {
     calls.add('reset comics');
     if (failReset) throw StateError('storage unavailable');
   }
 
   @override
-  Future<void> savePageSize(LibraryDisplayTarget target, int pageSize) async {
+  Future<void> savePageSize(
+    String libraryId,
+    LibraryDisplayTarget target,
+    int pageSize,
+  ) async {
     calls.add('page size ${target.name} $pageSize');
   }
 

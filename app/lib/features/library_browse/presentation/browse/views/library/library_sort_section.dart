@@ -151,8 +151,9 @@ class _ComicSortRow extends ConsumerWidget {
       isSelected: sortOption.field == field,
       isAscending: !sortOption.descending,
       comingSoon: !implemented,
-      onTap: () =>
-          ref.read(libraryComicFiltersProvider.notifier).setSortField(field),
+      onTap: () => ref
+          .read(activeLibraryComicFiltersNotifierProvider)
+          .setSortField(field),
     );
   }
 }
@@ -174,8 +175,9 @@ class _SeriesSortRow extends ConsumerWidget {
       isSelected: sortOption.field == field,
       isAscending: !sortOption.descending,
       comingSoon: !implemented,
-      onTap: () =>
-          ref.read(librarySeriesFiltersProvider.notifier).setSortField(field),
+      onTap: () => ref
+          .read(activeLibrarySeriesFiltersNotifierProvider)
+          .setSortField(field),
     );
   }
 }

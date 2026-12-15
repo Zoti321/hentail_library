@@ -111,13 +111,13 @@ class _AgeRestrictionFilterGroup extends ConsumerWidget {
       case LibraryDisplayTarget.comics:
         unawaited(
           ref
-              .read(libraryComicFiltersProvider.notifier)
+              .read(activeLibraryComicFiltersNotifierProvider)
               .toggleAgeRestrictionOption(option),
         );
       case LibraryDisplayTarget.series:
         unawaited(
           ref
-              .read(librarySeriesFiltersProvider.notifier)
+              .read(activeLibrarySeriesFiltersNotifierProvider)
               .toggleAgeRestrictionOption(option),
         );
     }
@@ -136,7 +136,7 @@ class _MediaTypeFilterGroup extends ConsumerWidget {
       return const SizedBox.shrink();
     }
     final LibraryMediaTypeFilterSelection selected = ref.watch(
-      libraryComicFiltersProvider.select(
+      activeLibraryComicFiltersProvider.select(
         (AsyncValue<LibraryComicBrowsePreferences> state) =>
             state.value?.mediaTypeFilter ??
             const LibraryMediaTypeFilterSelection(),
@@ -153,7 +153,7 @@ class _MediaTypeFilterGroup extends ConsumerWidget {
               label: l10n.libraryMediaTypeFilterLabel(option),
               selected: selected.selected.contains(option),
               onTap: () => ref
-                  .read(libraryComicFiltersProvider.notifier)
+                  .read(activeLibraryComicFiltersNotifierProvider)
                   .toggleMediaType(option),
             ),
         ],
@@ -187,7 +187,7 @@ class _SerializationStatusFilterGroup extends ConsumerWidget {
               label: l10n.librarySerializationStatusFilterLabel(option),
               selected: selected == option,
               onTap: () => ref
-                  .read(librarySeriesFiltersProvider.notifier)
+                  .read(activeLibrarySeriesFiltersNotifierProvider)
                   .toggleSerializationStatusFilterOption(option),
             ),
         ],
@@ -211,13 +211,13 @@ class _TagFilterGroup extends ConsumerWidget {
       libraryFilterTagNamesProvider,
     );
     final LibraryMetadataFilterSelection selection = ref.watch(
-      libraryComicFiltersProvider.select(
+      activeLibraryComicFiltersProvider.select(
         (AsyncValue<LibraryComicBrowsePreferences> state) =>
             state.value?.tagFilter ?? const LibraryMetadataFilterSelection(),
       ),
     );
     final List<String> names = namesAsync.value ?? const <String>[];
-    final notifier = ref.read(libraryComicFiltersProvider.notifier);
+    final notifier = ref.watch(activeLibraryComicFiltersNotifierProvider);
     return _MetadataFilterGroup(
       title: context.l10n.libraryTagFilter,
       names: names,
@@ -244,13 +244,13 @@ class _AuthorFilterGroup extends ConsumerWidget {
       libraryFilterAuthorNamesProvider,
     );
     final LibraryMetadataFilterSelection selection = ref.watch(
-      libraryComicFiltersProvider.select(
+      activeLibraryComicFiltersProvider.select(
         (AsyncValue<LibraryComicBrowsePreferences> state) =>
             state.value?.authorFilter ?? const LibraryMetadataFilterSelection(),
       ),
     );
     final List<String> names = namesAsync.value ?? const <String>[];
-    final notifier = ref.read(libraryComicFiltersProvider.notifier);
+    final notifier = ref.watch(activeLibraryComicFiltersNotifierProvider);
     return _MetadataFilterGroup(
       title: context.l10n.libraryAuthorFilter,
       names: names,
@@ -290,12 +290,12 @@ class _LanguageFilterGroup extends ConsumerWidget {
       return const SizedBox.shrink();
     }
     final Set<String> selected = ref.watch(
-      libraryComicFiltersProvider.select(
+      activeLibraryComicFiltersProvider.select(
         (AsyncValue<LibraryComicBrowsePreferences> state) =>
             state.value?.languageFilter ?? const <String>{},
       ),
     );
-    final notifier = ref.read(libraryComicFiltersProvider.notifier);
+    final notifier = ref.watch(activeLibraryComicFiltersNotifierProvider);
     return _MetadataFilterGroup(
       title: context.l10n.libraryLanguageFilter,
       names: ComicLanguageNames.closedSet,
@@ -324,13 +324,13 @@ class _ParodyFilterGroup extends ConsumerWidget {
       libraryFilterParodyNamesProvider,
     );
     final LibraryMetadataFilterSelection selection = ref.watch(
-      libraryComicFiltersProvider.select(
+      activeLibraryComicFiltersProvider.select(
         (AsyncValue<LibraryComicBrowsePreferences> state) =>
             state.value?.parodyFilter ?? const LibraryMetadataFilterSelection(),
       ),
     );
     final List<String> names = parodiesAsync.value ?? const <String>[];
-    final notifier = ref.read(libraryComicFiltersProvider.notifier);
+    final notifier = ref.watch(activeLibraryComicFiltersNotifierProvider);
     return _MetadataFilterGroup(
       title: context.l10n.libraryParodyFilter,
       names: names,
@@ -357,14 +357,14 @@ class _CharacterFilterGroup extends ConsumerWidget {
       libraryFilterCharacterNamesProvider,
     );
     final LibraryMetadataFilterSelection selection = ref.watch(
-      libraryComicFiltersProvider.select(
+      activeLibraryComicFiltersProvider.select(
         (AsyncValue<LibraryComicBrowsePreferences> state) =>
             state.value?.characterFilter ??
             const LibraryMetadataFilterSelection(),
       ),
     );
     final List<String> names = charactersAsync.value ?? const <String>[];
-    final notifier = ref.read(libraryComicFiltersProvider.notifier);
+    final notifier = ref.watch(activeLibraryComicFiltersNotifierProvider);
     return _MetadataFilterGroup(
       title: context.l10n.libraryCharacterFilter,
       names: names,
@@ -388,7 +388,7 @@ class _OrganizeFilterGroup extends ConsumerWidget {
       return const SizedBox.shrink();
     }
     final bool needsMetadataOnly = ref.watch(
-      libraryComicFiltersProvider.select(
+      activeLibraryComicFiltersProvider.select(
         (AsyncValue<LibraryComicBrowsePreferences> state) =>
             state.value?.needsMetadataOnly ?? false,
       ),
@@ -400,7 +400,7 @@ class _OrganizeFilterGroup extends ConsumerWidget {
         label: l10n.libraryNeedsMetadataOnlyFilter,
         selected: needsMetadataOnly,
         onTap: () => ref
-            .read(libraryComicFiltersProvider.notifier)
+            .read(activeLibraryComicFiltersNotifierProvider)
             .setNeedsMetadataOnly(!needsMetadataOnly),
       ),
     );

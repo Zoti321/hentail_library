@@ -1,3 +1,9 @@
+import 'package:hentai_library/features/library_admin/domain/local_library.dart';
+import 'package:hentai_library/features/image_set_library/presentation/providers/image_set_browse_providers.dart';
+import 'package:hentai_library/features/library_browse/presentation/providers/library_browse_preferences_provider.dart';
+import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_comic_filters_notifier.dart';
+import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_series_filters_notifier.dart';
+import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_tab_page_size_notifier.dart';
 import 'package:hentai_library/features/library_admin/presentation/view_models/comic_metadata_bulk_patch_controller.dart';
 import 'package:hentai_library/features/library_admin/presentation/view_models/metadata_refresh_controller.dart';
 import 'package:hentai_library/features/library_admin/presentation/view_models/scan_library_controller.dart';
@@ -11,8 +17,31 @@ import 'package:hentai_library/features/library_admin/domain/library_commands.da
 import 'package:hentai_library/shared/application/contracts/exit_library_reorder_command.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-DeleteLibraryCommand createDeleteLibraryCommand(Ref ref) =>
-    (id) => ref.read(librariesProvider.notifier).deleteLibrary(id);
+Future<void> Function(List<LocalLibrary>) createBrowsePreferencesMigration(
+  Ref ref,
+) => (libraries) async {
+  final comics = ref.read(libraryBrowsePreferencesRepositoryProvider);
+  final images = ref.read(imageSetBrowsePreferencesRepositoryProvider);
+  await comics.migrateLegacy(
+    libraries.where(isComicLibrary).map((l) => l.libraryId),
+  );
+  await images.migrateLegacy(
+    libraries.where(isImageSetLibrary).map((l) => l.libraryId),
+  );
+};
+
+DeleteLibraryCommand createDeleteLibraryCommand(Ref ref) => (id) async {
+  final comics = ref.read(libraryBrowsePreferencesRepositoryProvider);
+  final images = ref.read(imageSetBrowsePreferencesRepositoryProvider);
+  await ref.read(librariesProvider.notifier).deleteLibrary(id);
+  await Future.wait([comics.clearLibrary(id), images.reset(id)]);
+  if (!ref.mounted) return;
+  ref.invalidate(libraryComicFiltersProvider(id));
+  ref.invalidate(librarySeriesFiltersProvider(id));
+  ref.invalidate(libraryTabPageSizeProvider(id));
+  ref.invalidate(imageSetBrowsePreferencesProvider(id));
+};
+
 UpdateLibrarySidebarCommand createUpdateLibrarySidebarCommand(Ref ref) =>
     (placements) =>
         ref.read(librariesProvider.notifier).updateSidebarLayout(placements);

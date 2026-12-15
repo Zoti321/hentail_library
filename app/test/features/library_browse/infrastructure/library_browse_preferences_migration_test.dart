@@ -33,7 +33,7 @@ void main() {
       );
     });
 
-    test('双键已存在：不迁移、不覆盖、旧键保留', () async {
+    test('分栏键已存在：不迁移、不覆盖、删除旧键', () async {
       final SharedPreferences prefs = await prefsWith(<String, Object>{
         kLegacyLibraryAgeRestrictionStorageKey:
             LibraryAgeRestrictionFilter.r18Only.name,
@@ -49,8 +49,8 @@ void main() {
       );
       expect(prefs.getString(kLibrarySeriesAgeRestrictionStorageKey), isNull);
       expect(
-        prefs.getString(kLegacyLibraryAgeRestrictionStorageKey),
-        LibraryAgeRestrictionFilter.r18Only.name,
+        prefs.containsKey(kLegacyLibraryAgeRestrictionStorageKey),
+        isFalse,
       );
     });
 

@@ -116,16 +116,16 @@ class LibraryPageFacadeNotifier extends _$LibraryPageFacadeNotifier {
     }
     switch (state.displayTarget) {
       case LibraryDisplayTarget.comics:
-        await ref.read(libraryComicFiltersProvider.notifier).resetAll();
+        await ref.read(activeLibraryComicFiltersNotifierProvider).resetAll();
       case LibraryDisplayTarget.series:
-        await ref.read(librarySeriesFiltersProvider.notifier).resetAll();
+        await ref.read(activeLibrarySeriesFiltersNotifierProvider).resetAll();
     }
   }
 
   /// 作用于当前 Tab；不在可选项内的值回落为默认值。
   Future<void> setPageSize(int pageSize) {
     return ref
-        .read(libraryTabPageSizeProvider.notifier)
+        .read(activeLibraryTabPageSizeNotifierProvider)
         .setPageSize(state.displayTarget, pageSize);
   }
 

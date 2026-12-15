@@ -1,3 +1,4 @@
+import 'package:hentai_library/infrastructure/preferences/library_scoped_preferences.dart';
 import 'package:hentai_library/features/library_browse/infrastructure/preferences/library_browse_shell_preference_storage.dart';
 import 'package:hentai_library/shared/domain/models/enums.dart';
 import 'package:hentai_library/shared/domain/models/value_objects/page_request.dart';
@@ -34,16 +35,37 @@ class LibraryBrowsePreferencesRepositoryImpl
     return prefs;
   }
 
+  Future<LibraryScopedPreferences> _scoped(String libraryId) async =>
+      LibraryScopedPreferences(
+        await SharedPreferences.getInstance(),
+        libraryId,
+      );
+
   @override
-  Future<LibraryComicBrowsePreferences> loadComicFilters() async {
-    final SharedPreferences prefs = await SharedPreferences.getInstance();
+  Future<void> migrateLegacy(Iterable<String> libraryIds) async {
+    final prefs = await SharedPreferences.getInstance();
     await migrateLegacyLibraryAgeRestriction(prefs);
     await migrateLegacyLibraryComicGrouping(prefs);
+    await _migrateLegacyAuthorFilter(prefs, _authors);
+    await LibraryScopedPreferences.migrate(prefs, libraryIds, _browseKeys);
+  }
 
-    final LibraryMetadataFilterSelection authorFilter = await _loadAuthorFilter(
-      prefs,
-      _authors,
-    );
+  @override
+  Future<void> clearLibrary(String libraryId) =>
+      _removeKeys(libraryId, _browseKeys);
+
+  Future<void> _removeKeys(String libraryId, List<String> keys) async {
+    final prefs = await _scoped(libraryId);
+    for (final key in keys) {
+      await prefs.remove(key);
+    }
+  }
+
+  @override
+  Future<LibraryComicBrowsePreferences> loadComicFilters(
+    String libraryId,
+  ) async {
+    final prefs = await _scoped(libraryId);
 
     return LibraryComicBrowsePreferences(
       ageRestriction: LibraryAgeRestrictionFilter.fromStorage(
@@ -57,7 +79,11 @@ class LibraryBrowsePreferencesRepositoryImpl
         excludeNames: prefs.getStringList(_tagExcludeStorageKey),
         includeModeName: prefs.getString(_tagIncludeModeStorageKey),
       ),
-      authorFilter: authorFilter,
+      authorFilter: LibraryMetadataFilterSelection.fromStorage(
+        includeNames: prefs.getStringList(_authorIncludeStorageKey),
+        excludeNames: prefs.getStringList(_authorExcludeStorageKey),
+        includeModeName: prefs.getString(_authorIncludeModeStorageKey),
+      ),
       needsMetadataOnly: LibraryNeedsMetadataOnly.fromStorage(
         prefs.getBool(LibraryNeedsMetadataOnly.storageKey),
       ),
@@ -69,9 +95,10 @@ class LibraryBrowsePreferencesRepositoryImpl
   }
 
   @override
-  Future<LibrarySeriesBrowsePreferences> loadSeriesFilters() async {
-    final SharedPreferences prefs = await SharedPreferences.getInstance();
-    await migrateLegacyLibraryAgeRestriction(prefs);
+  Future<LibrarySeriesBrowsePreferences> loadSeriesFilters(
+    String libraryId,
+  ) async {
+    final prefs = await _scoped(libraryId);
     return LibrarySeriesBrowsePreferences(
       ageRestriction: LibraryAgeRestrictionFilter.fromStorage(
         prefs.getString(kLibrarySeriesAgeRestrictionStorageKey),
@@ -83,16 +110,17 @@ class LibraryBrowsePreferencesRepositoryImpl
         prefs.getString(LibrarySeriesGrouping.storageKey),
       ),
       sortOption: decodeLibrarySeriesSortOption(
-        prefs.getString('library_sort_series'),
+        prefs.getString(_seriesSortStorageKey),
       ),
     );
   }
 
   @override
   Future<void> saveComicAgeRestriction(
+    String libraryId,
     LibraryAgeRestrictionFilter filter,
   ) async {
-    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    final prefs = await _scoped(libraryId);
 
     if (filter == LibraryAgeRestrictionFilter.unrestricted) {
       await prefs.remove(_ageStorageKey);
@@ -103,9 +131,10 @@ class LibraryBrowsePreferencesRepositoryImpl
 
   @override
   Future<void> saveComicMediaTypes(
+    String libraryId,
     LibraryMediaTypeFilterSelection updated,
   ) async {
-    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    final prefs = await _scoped(libraryId);
     if (updated.selected.isEmpty) {
       await prefs.remove(_mediaTypeStorageKey);
     } else {
@@ -114,8 +143,8 @@ class LibraryBrowsePreferencesRepositoryImpl
   }
 
   @override
-  Future<void> saveNeedsMetadataOnly(bool enabled) async {
-    final SharedPreferences prefs = await SharedPreferences.getInstance();
+  Future<void> saveNeedsMetadataOnly(String libraryId, bool enabled) async {
+    final prefs = await _scoped(libraryId);
     if (enabled == LibraryNeedsMetadataOnly.defaultValue) {
       await prefs.remove(LibraryNeedsMetadataOnly.storageKey);
     } else {
@@ -124,8 +153,11 @@ class LibraryBrowsePreferencesRepositoryImpl
   }
 
   @override
-  Future<void> saveComicGrouping(LibraryComicGrouping grouping) async {
-    final SharedPreferences prefs = await SharedPreferences.getInstance();
+  Future<void> saveComicGrouping(
+    String libraryId,
+    LibraryComicGrouping grouping,
+  ) async {
+    final prefs = await _scoped(libraryId);
     if (grouping == LibraryComicGrouping.defaultValue) {
       await prefs.remove(LibraryComicGrouping.storageKey);
     } else {
@@ -134,8 +166,11 @@ class LibraryBrowsePreferencesRepositoryImpl
   }
 
   @override
-  Future<void> saveComicSort(LibraryComicSortOption next) async {
-    final SharedPreferences prefs = await SharedPreferences.getInstance();
+  Future<void> saveComicSort(
+    String libraryId,
+    LibraryComicSortOption next,
+  ) async {
+    final prefs = await _scoped(libraryId);
     if (_isDefaultComicSort(next)) {
       await prefs.remove(_sortStorageKey);
     } else {
@@ -144,26 +179,16 @@ class LibraryBrowsePreferencesRepositoryImpl
   }
 
   @override
-  Future<void> resetComicFilters() async {
-    final SharedPreferences prefs = await SharedPreferences.getInstance();
-    await prefs.remove(_ageStorageKey);
-    await prefs.remove(_mediaTypeStorageKey);
-    await prefs.remove(_tagIncludeStorageKey);
-    await prefs.remove(_tagExcludeStorageKey);
-    await prefs.remove(_tagIncludeModeStorageKey);
-    await prefs.remove(_authorIncludeStorageKey);
-    await prefs.remove(_authorExcludeStorageKey);
-    await prefs.remove(_authorIncludeModeStorageKey);
-    await prefs.remove(_sortStorageKey);
-    await prefs.remove(LibraryNeedsMetadataOnly.storageKey);
-    await prefs.remove(LibraryComicGrouping.storageKey);
-    await prefs.remove(LibraryComicGrouping.legacyExpandBySeriesStorageKey);
-  }
+  Future<void> resetComicFilters(String libraryId) =>
+      _removeKeys(libraryId, _comicFilterKeys);
 
   @override
-  Future<void> saveComicTags(LibraryMetadataFilterSelection selection) async {
+  Future<void> saveComicTags(
+    String libraryId,
+    LibraryMetadataFilterSelection selection,
+  ) async {
     await _writeMetadataSelection(
-      await SharedPreferences.getInstance(),
+      await _scoped(libraryId),
       selection,
       keys: _tagStorageKeys,
     );
@@ -171,10 +196,11 @@ class LibraryBrowsePreferencesRepositoryImpl
 
   @override
   Future<void> saveComicAuthors(
+    String libraryId,
     LibraryMetadataFilterSelection selection,
   ) async {
     await _writeMetadataSelection(
-      await SharedPreferences.getInstance(),
+      await _scoped(libraryId),
       selection,
       keys: _authorStorageKeys,
     );
@@ -182,9 +208,10 @@ class LibraryBrowsePreferencesRepositoryImpl
 
   @override
   Future<void> saveSeriesAgeRestriction(
+    String libraryId,
     LibraryAgeRestrictionFilter filter,
   ) async {
-    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    final prefs = await _scoped(libraryId);
     if (filter == LibraryAgeRestrictionFilter.unrestricted) {
       await prefs.remove(kLibrarySeriesAgeRestrictionStorageKey);
     } else {
@@ -197,9 +224,10 @@ class LibraryBrowsePreferencesRepositoryImpl
 
   @override
   Future<void> saveSeriesSerializationStatus(
+    String libraryId,
     LibrarySerializationStatusFilter filter,
   ) async {
-    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    final prefs = await _scoped(libraryId);
     if (filter == LibrarySerializationStatusFilter.unrestricted) {
       await prefs.remove(LibrarySerializationStatusFilter.storageKey);
     } else {
@@ -211,8 +239,11 @@ class LibraryBrowsePreferencesRepositoryImpl
   }
 
   @override
-  Future<void> saveSeriesGrouping(LibrarySeriesGrouping grouping) async {
-    final SharedPreferences prefs = await SharedPreferences.getInstance();
+  Future<void> saveSeriesGrouping(
+    String libraryId,
+    LibrarySeriesGrouping grouping,
+  ) async {
+    final prefs = await _scoped(libraryId);
     if (grouping == LibrarySeriesGrouping.defaultValue) {
       await prefs.remove(LibrarySeriesGrouping.storageKey);
     } else {
@@ -221,47 +252,45 @@ class LibraryBrowsePreferencesRepositoryImpl
   }
 
   @override
-  Future<void> saveSeriesSort(LibrarySeriesSortOption next) async {
-    final SharedPreferences prefs = await SharedPreferences.getInstance();
+  Future<void> saveSeriesSort(
+    String libraryId,
+    LibrarySeriesSortOption next,
+  ) async {
+    final prefs = await _scoped(libraryId);
     if (next == kLibraryDefaultSeriesSortOption) {
-      await prefs.remove('library_sort_series');
+      await prefs.remove(_seriesSortStorageKey);
     } else {
       await prefs.setString(
-        'library_sort_series',
+        _seriesSortStorageKey,
         encodeLibrarySeriesSortOption(next),
       );
     }
   }
 
   @override
-  Future<void> resetSeriesFilters() async {
-    final SharedPreferences prefs = await SharedPreferences.getInstance();
-    await prefs.remove(kLibrarySeriesAgeRestrictionStorageKey);
-    await prefs.remove(LibrarySerializationStatusFilter.storageKey);
-    await prefs.remove(LibrarySeriesGrouping.storageKey);
-    await prefs.remove('library_sort_series');
-  }
+  Future<void> resetSeriesFilters(String libraryId) =>
+      _removeKeys(libraryId, _seriesFilterKeys);
 
   @override
-  Future<LibraryTabPageSizeSettings> loadPageSizes() async {
-    final prefs = await SharedPreferences.getInstance();
+  Future<LibraryTabPageSizeSettings> loadPageSizes(String libraryId) async {
+    final prefs = await _scoped(libraryId);
     return (
-      comics: normalizeLibraryPageSize(
-        prefs.getInt('library_page_size_comics'),
-      ),
-      series: normalizeLibraryPageSize(
-        prefs.getInt('library_page_size_series'),
-      ),
+      comics: normalizeLibraryPageSize(prefs.getInt(_comicsPageSizeStorageKey)),
+      series: normalizeLibraryPageSize(prefs.getInt(_seriesPageSizeStorageKey)),
     );
   }
 
   @override
-  Future<void> savePageSize(LibraryDisplayTarget target, int pageSize) async {
+  Future<void> savePageSize(
+    String libraryId,
+    LibraryDisplayTarget target,
+    int pageSize,
+  ) async {
     final normalized = normalizeLibraryPageSize(pageSize);
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await _scoped(libraryId);
     final key = switch (target) {
-      LibraryDisplayTarget.comics => 'library_page_size_comics',
-      LibraryDisplayTarget.series => 'library_page_size_series',
+      LibraryDisplayTarget.comics => _comicsPageSizeStorageKey,
+      LibraryDisplayTarget.series => _seriesPageSizeStorageKey,
     };
     if (normalized == kDefaultPageSize) {
       await prefs.remove(key);
@@ -319,5 +348,4 @@ class LibraryBrowsePreferencesRepositoryImpl
       );
     }
   }
-
 }

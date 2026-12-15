@@ -103,7 +103,7 @@ class _ImageSetFilterSortBodyState
 
   Future<void> _hydrate() async {
     final ImageSetBrowsePreferences loaded = await ref.read(
-      imageSetBrowsePreferencesProvider.future,
+      imageSetBrowsePreferencesProvider(widget.libraryId).future,
     );
     if (!mounted) {
       return;
@@ -166,7 +166,7 @@ class _ImageSetFilterSortBodyState
 
   Future<void> _replace(ImageSetBrowsePreferences next) async {
     final ImageSetBrowsePreferencesNotifier prefs = ref.read(
-      imageSetBrowsePreferencesProvider.notifier,
+      imageSetBrowsePreferencesProvider(widget.libraryId).notifier,
     );
     final ImageSetCatalogPageIndexNotifier pageIndex = ref.read(
       imageSetCatalogPageIndexProvider.notifier,
@@ -195,14 +195,15 @@ class _ImageSetFilterSortBodyState
       return;
     }
     final ImageSetBrowsePreferences base = ref
-        .read(imageSetBrowsePreferencesProvider)
+        .read(imageSetBrowsePreferencesProvider(widget.libraryId))
         .requireValue;
     unawaited(_replaceFromFacets(base));
   }
 
   Future<void> _reset() async {
+    _facetDebounce?.cancel();
     final ImageSetBrowsePreferencesNotifier prefs = ref.read(
-      imageSetBrowsePreferencesProvider.notifier,
+      imageSetBrowsePreferencesProvider(widget.libraryId).notifier,
     );
     final ImageSetCatalogPageIndexNotifier pageIndex = ref.read(
       imageSetCatalogPageIndexProvider.notifier,
@@ -228,7 +229,7 @@ class _ImageSetFilterSortBodyState
     final AppLocalizations l10n = context.l10n;
     final ColorScheme cs = Theme.of(context).colorScheme;
     final AsyncValue<ImageSetBrowsePreferences> prefsAsync = ref.watch(
-      imageSetBrowsePreferencesProvider,
+      imageSetBrowsePreferencesProvider(widget.libraryId),
     );
 
     if (!_ready || prefsAsync.isLoading) {

@@ -30,30 +30,34 @@ void main() {
     'round-trips persistent comic dimensions and clears only comic keys',
     () async {
       await repository.saveComicAgeRestriction(
+        'a',
         LibraryAgeRestrictionFilter.r18Only,
       );
       await repository.saveComicMediaTypes(
+        'a',
         const LibraryMediaTypeFilterSelection({
           LibraryMediaTypeFilterOption.pdf,
         }),
       );
       final tags = const LibraryMetadataFilterSelection().withToggled('tag');
       final authors = const LibraryMetadataFilterSelection().withToggled('7');
-      await repository.saveComicTags(tags);
-      await repository.saveComicAuthors(authors);
-      await repository.saveNeedsMetadataOnly(true);
-      await repository.saveComicGrouping(LibraryComicGrouping.none);
+      await repository.saveComicTags('a', tags);
+      await repository.saveComicAuthors('a', authors);
+      await repository.saveNeedsMetadataOnly('a', true);
+      await repository.saveComicGrouping('a', LibraryComicGrouping.none);
       await repository.saveComicSort(
+        'a',
         LibraryComicSortOption(
           field: LibraryComicSortField.readAt,
           descending: true,
         ),
       );
       await repository.saveSeriesAgeRestriction(
+        'a',
         LibraryAgeRestrictionFilter.allAges,
       );
 
-      final loaded = await repository.loadComicFilters();
+      final loaded = await repository.loadComicFilters('a');
       expect(loaded.ageRestriction, LibraryAgeRestrictionFilter.r18Only);
       expect(loaded.mediaTypeFilter.selected, {
         LibraryMediaTypeFilterOption.pdf,
@@ -68,41 +72,51 @@ void main() {
       expect(loaded.parodyFilter.isActive, isFalse);
       expect(loaded.characterFilter.isActive, isFalse);
 
-      await repository.resetComicFilters();
       expect(
-        await repository.loadComicFilters(),
+        await repository.loadComicFilters('b'),
+        LibraryComicBrowsePreferences.defaults,
+      );
+      await repository.saveComicTags('b', tags);
+      await repository.resetComicFilters('a');
+      expect((await repository.loadComicFilters('b')).tagFilter, tags);
+      expect(
+        await repository.loadComicFilters('a'),
         LibraryComicBrowsePreferences.defaults,
       );
       expect(
-        (await repository.loadSeriesFilters()).ageRestriction,
+        (await repository.loadSeriesFilters('a')).ageRestriction,
         LibraryAgeRestrictionFilter.allAges,
       );
       final prefs = await SharedPreferences.getInstance();
       expect(prefs.getBool('unrelated_setting'), isTrue);
-      expect(prefs.getKeys(), {
-        'unrelated_setting',
-        kLibrarySeriesAgeRestrictionStorageKey,
-      });
+      expect(
+        prefs.containsKey(kLibrarySeriesAgeRestrictionStorageKey),
+        isFalse,
+      );
     },
   );
 
   test('round-trips series dimensions without touching comics', () async {
     await repository.saveSeriesAgeRestriction(
+      'a',
       LibraryAgeRestrictionFilter.r18Only,
     );
     await repository.saveSeriesSerializationStatus(
+      'a',
       LibrarySerializationStatusFilter.ongoing,
     );
     await repository.saveSeriesGrouping(
+      'a',
       LibrarySeriesGrouping.bySerializationStatus,
     );
     await repository.saveSeriesSort(
+      'a',
       LibrarySeriesSortOption(
         field: LibrarySeriesSortField.comicCount,
         descending: true,
       ),
     );
-    final loaded = await repository.loadSeriesFilters();
+    final loaded = await repository.loadSeriesFilters('a');
     expect(loaded.ageRestriction, LibraryAgeRestrictionFilter.r18Only);
     expect(
       loaded.serializationStatusFilter,
@@ -111,9 +125,13 @@ void main() {
     expect(loaded.grouping, LibrarySeriesGrouping.bySerializationStatus);
     expect(loaded.sortOption.field, LibrarySeriesSortField.comicCount);
     expect(loaded.sortOption.descending, isTrue);
-    await repository.resetSeriesFilters();
     expect(
-      await repository.loadSeriesFilters(),
+      await repository.loadSeriesFilters('b'),
+      LibrarySeriesBrowsePreferences.defaults,
+    );
+    await repository.resetSeriesFilters('a');
+    expect(
+      await repository.loadSeriesFilters('a'),
       LibrarySeriesBrowsePreferences.defaults,
     );
     expect((await SharedPreferences.getInstance()).getKeys(), {
@@ -131,16 +149,117 @@ void main() {
       final withAuthors = LibraryBrowsePreferencesRepositoryImpl(
         authors: _Authors(),
       );
-      final migrated = await withAuthors.loadComicFilters();
+      await withAuthors.migrateLegacy(['a', 'b']);
+      final migrated = await withAuthors.loadComicFilters('a');
       expect(migrated.authorFilter.includeNames(), ['7']);
       expect(migrated.authorFilter.excludeNames(), ['8']);
       final prefs = await SharedPreferences.getInstance();
       expect(prefs.containsKey('library_author_filter_include'), isFalse);
       expect(prefs.containsKey('library_author_filter_exclude'), isFalse);
       expect(
-        (await repository.loadComicFilters()).authorFilter,
+        (await repository.loadComicFilters('b')).authorFilter,
         migrated.authorFilter,
       );
+    },
+  );
+
+  test(
+    'seeds unopened Libraries, preserves scoped values and retires global keys',
+    () async {
+      final legacy = {
+        kLegacyLibraryAgeRestrictionStorageKey: 'r18Only',
+        LibraryComicGrouping.legacyExpandBySeriesStorageKey: false,
+        'library_tag_filter_include': ['action'],
+        'library_needs_metadata_only': true,
+        'library_sort_series': 'comicCount,true',
+        'library_page_size_comics': 100,
+        'library_page_size_series': 20,
+      };
+      SharedPreferences.setMockInitialValues(legacy);
+      await repository.savePageSize('a', LibraryDisplayTarget.comics, 200);
+      await repository.migrateLegacy(['a', 'unopened']);
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getKeys().intersection(legacy.keys.toSet()), isEmpty);
+      await repository.resetComicFilters('a');
+      await repository.migrateLegacy(['a', 'unopened', 'new']);
+      expect(
+        await repository.loadComicFilters('a'),
+        LibraryComicBrowsePreferences.defaults,
+      );
+      expect(await repository.loadPageSizes('a'), (comics: 200, series: 20));
+      final comics = await repository.loadComicFilters('unopened');
+      expect(comics.ageRestriction, LibraryAgeRestrictionFilter.r18Only);
+      expect(comics.grouping, LibraryComicGrouping.none);
+      expect(comics.tagFilter.includeNames(), {'action'});
+      expect(comics.needsMetadataOnly, isTrue);
+      final series = await repository.loadSeriesFilters('unopened');
+      expect(series.ageRestriction, LibraryAgeRestrictionFilter.r18Only);
+      expect(series.sortOption.field, LibrarySeriesSortField.comicCount);
+      expect(series.sortOption.descending, isTrue);
+      expect(await repository.loadPageSizes('unopened'), (
+        comics: 100,
+        series: 20,
+      ));
+      await prefs.setBool('library_needs_metadata_only', true);
+      expect(
+        await repository.loadComicFilters('new'),
+        LibraryComicBrowsePreferences.defaults,
+      );
+      expect(
+        await repository.loadSeriesFilters('new'),
+        LibrarySeriesBrowsePreferences.defaults,
+      );
+      expect(await repository.loadPageSizes('new'), (
+        comics: kDefaultPageSize,
+        series: kDefaultPageSize,
+      ));
+    },
+  );
+
+  test('an obsolete age filter cannot reappear after migration', () async {
+    SharedPreferences.setMockInitialValues({
+      kLegacyLibraryAgeRestrictionStorageKey: 'r18Only',
+      kLibraryComicsAgeRestrictionStorageKey: 'allAges',
+    });
+    await repository.migrateLegacy(['a']);
+    await repository.migrateLegacy(['a', 'new']);
+    expect(
+      (await repository.loadComicFilters('a')).ageRestriction,
+      LibraryAgeRestrictionFilter.allAges,
+    );
+    expect(
+      await repository.loadSeriesFilters('a'),
+      LibrarySeriesBrowsePreferences.defaults,
+    );
+    expect(
+      await repository.loadComicFilters('new'),
+      LibraryComicBrowsePreferences.defaults,
+    );
+  });
+
+  test(
+    'clears both tabs and page sizes only for the deleted Library',
+    () async {
+      await repository.savePreferLibraryRootSeries(false);
+      await repository.saveDefaultLibraryDisplayTarget(
+        LibraryDisplayTarget.series,
+      );
+      await repository.savePageSize('other', LibraryDisplayTarget.series, 100);
+      final prefs = await SharedPreferences.getInstance();
+      final retained = prefs.getKeys();
+      await repository.savePageSize('a', LibraryDisplayTarget.comics, 200);
+      await repository.savePageSize('a', LibraryDisplayTarget.series, 20);
+      await repository.saveNeedsMetadataOnly('a', true);
+      await repository.saveSeriesAgeRestriction(
+        'a',
+        LibraryAgeRestrictionFilter.r18Only,
+      );
+      await repository.clearLibrary('a');
+      expect(prefs.getKeys(), retained);
+      expect((await repository.loadPageSizes('other')).series, 100);
+      final shell = await repository.loadShellPreferences();
+      expect(shell.preferLibraryRootSeries, isFalse);
+      expect(shell.defaultLibraryDisplayTarget, LibraryDisplayTarget.series);
     },
   );
 
@@ -150,18 +269,23 @@ void main() {
       'library_page_size_series': -1,
       'unrelated_setting': true,
     });
-    expect(await repository.loadPageSizes(), (
+    await repository.migrateLegacy(['a']);
+    expect(await repository.loadPageSizes('a'), (
       comics: 200,
       series: kDefaultPageSize,
     ));
-    await repository.savePageSize(LibraryDisplayTarget.series, 100);
+    await repository.savePageSize('a', LibraryDisplayTarget.series, 100);
     await repository.savePageSize(
+      'a',
       LibraryDisplayTarget.comics,
       kDefaultPageSize,
     );
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.containsKey('library_page_size_comics'), isFalse);
-    expect(prefs.getInt('library_page_size_series'), 100);
+    expect(await repository.loadPageSizes('a'), (
+      comics: kDefaultPageSize,
+      series: 100,
+    ));
     expect(prefs.getBool('unrelated_setting'), isTrue);
   });
 }

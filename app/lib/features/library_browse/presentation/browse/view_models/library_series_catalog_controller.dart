@@ -1,3 +1,5 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_tab_page_size_notifier.dart';
 import 'package:hentai_library/features/comic/public/contracts.dart';
 import 'package:hentai_library/features/library_browse/presentation/browse/models/series_browse_view_object.dart';
 import 'package:hentai_library/shared/domain/models/enums.dart';
@@ -27,6 +29,15 @@ class LibrarySeriesCatalogController extends _$LibrarySeriesCatalogController {
 
   @override
   Future<LibrarySeriesCatalogState> build() async {
+    // Do not issue a default query while this Library's preferences load.
+    ref
+        .watch(
+          activeLibraryTabPageSizeProvider.select(
+            (v) => v.whenData((sizes) => sizes.series),
+          ),
+        )
+        .requireValue;
+    ref.watch(activeLibrarySeriesFiltersProvider).requireValue;
     _syncPaginationWithQueryKey();
     return _load();
   }

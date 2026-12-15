@@ -101,15 +101,21 @@ class _MemoryPrefs implements ImageSetBrowsePreferencesRepository {
   ImageSetBrowsePreferences value;
 
   @override
-  Future<ImageSetBrowsePreferences> load() async => value;
+  Future<void> migrateLegacy(Iterable<String> libraryIds) async {}
 
   @override
-  Future<void> save(ImageSetBrowsePreferences preferences) async {
+  Future<ImageSetBrowsePreferences> load(String libraryId) async => value;
+
+  @override
+  Future<void> save(
+    String libraryId,
+    ImageSetBrowsePreferences preferences,
+  ) async {
     value = preferences;
   }
 
   @override
-  Future<void> reset() async {
+  Future<void> reset(String libraryId) async {
     value = ImageSetBrowsePreferences.defaults;
   }
 }

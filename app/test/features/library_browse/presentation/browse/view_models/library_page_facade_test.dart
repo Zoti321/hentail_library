@@ -1,3 +1,4 @@
+import 'package:hentai_library/shared/presentation/providers/browse_library_scope_providers.dart';
 import 'package:hentai_library/composition/modules/library_browse/library_browse_preferences_overrides.dart';
 import 'package:flutter/widgets.dart';
 import 'package:hentai_library/features/comic/public/contracts.dart';
@@ -189,6 +190,7 @@ void main() {
       ],
     );
     addTearDown(container.dispose);
+    container.read(browseLibraryIdProvider.notifier).setId('a');
     container.listen(libraryPageFacadeProvider, (_, _) {});
     return container;
   }
@@ -298,9 +300,9 @@ void main() {
       final LibraryPageFacadeNotifier facade = container.read(
         libraryPageFacadeProvider.notifier,
       );
-      await container.read(libraryComicFiltersProvider.future);
+      await container.read(libraryComicFiltersProvider('a').future);
       await container
-          .read(libraryComicFiltersProvider.notifier)
+          .read(activeLibraryComicFiltersNotifierProvider)
           .setAgeRestriction(LibraryAgeRestrictionFilter.r18Only);
       facade.setKeyword('kw');
       await tester.pump(const Duration(milliseconds: 300));
@@ -323,9 +325,9 @@ void main() {
 
   test('resetFilters only touches the active tab', () async {
     final ProviderContainer container = createContainer();
-    await container.read(libraryComicFiltersProvider.future);
+    await container.read(libraryComicFiltersProvider('a').future);
     await container
-        .read(libraryComicFiltersProvider.notifier)
+        .read(activeLibraryComicFiltersNotifierProvider)
         .setAgeRestriction(LibraryAgeRestrictionFilter.r18Only);
     final LibraryPageFacadeNotifier facade = container.read(
       libraryPageFacadeProvider.notifier,
@@ -335,7 +337,8 @@ void main() {
     await facade.resetFilters();
 
     expect(
-      (await container.read(libraryComicFiltersProvider.future)).ageRestriction,
+      (await container.read(libraryComicFiltersProvider('a').future))
+          .ageRestriction,
       LibraryAgeRestrictionFilter.r18Only,
     );
   });
@@ -383,7 +386,7 @@ void main() {
 
   test('setPageSize applies to the active tab only', () async {
     final ProviderContainer container = createContainer();
-    await container.read(libraryTabPageSizeProvider.future);
+    await container.read(libraryTabPageSizeProvider('a').future);
     final LibraryPageFacadeNotifier facade = container.read(
       libraryPageFacadeProvider.notifier,
     );

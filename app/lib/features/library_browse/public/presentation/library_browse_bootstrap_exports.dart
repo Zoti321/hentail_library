@@ -2,4 +2,4 @@
 library;
 
 export 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_comic_filters_notifier.dart'
-    show libraryComicFiltersProvider;
+    show activeLibraryComicFiltersProvider;

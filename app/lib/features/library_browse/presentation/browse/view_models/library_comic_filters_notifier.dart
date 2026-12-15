@@ -19,6 +19,18 @@ part 'library_comic_filters_notifier.g.dart';
 
 const ComicCatalogQueryAssembly _comicProjection = ComicCatalogQueryAssembly();
 
+final activeLibraryComicFiltersProvider = Provider(
+  (ref) => ref.watch(
+    libraryComicFiltersProvider(ref.watch(browseLibraryIdProvider)),
+  ),
+);
+
+final activeLibraryComicFiltersNotifierProvider = Provider(
+  (ref) => ref.watch(
+    libraryComicFiltersProvider(ref.watch(browseLibraryIdProvider)).notifier,
+  ),
+);
+
 /// Comics Tab 的 Library browse preference（筛选 + 排序）唯一事实来源。
 ///
 /// 持有持久化偏好（年龄、媒体类型、标签、作者、仅待补元数据、按系列分组、排序）
@@ -29,8 +41,10 @@ class LibraryComicFiltersNotifier extends _$LibraryComicFiltersNotifier {
   LibraryBrowsePreferencesRepository get _preferences =>
       ref.read(libraryBrowsePreferencesRepositoryProvider);
   @override
-  Future<LibraryComicBrowsePreferences> build() =>
-      _preferences.loadComicFilters();
+  FutureOr<LibraryComicBrowsePreferences> build(String? libraryId) =>
+      libraryId == null
+      ? LibraryComicBrowsePreferences.defaults
+      : _preferences.loadComicFilters(libraryId);
 
   void _apply(LibraryComicBrowsePreferences updated) {
     state = AsyncData<LibraryComicBrowsePreferences>(updated);
@@ -38,7 +52,9 @@ class LibraryComicFiltersNotifier extends _$LibraryComicFiltersNotifier {
 
   Future<void> setAgeRestriction(LibraryAgeRestrictionFilter filter) async {
     _apply((await future).copyWith(ageRestriction: filter));
-    await _preferences.saveComicAgeRestriction(filter);
+    if (libraryId case final id?) {
+      await _preferences.saveComicAgeRestriction(id, filter);
+    }
   }
 
   Future<void> toggleAgeRestrictionOption(
@@ -55,7 +71,9 @@ class LibraryComicFiltersNotifier extends _$LibraryComicFiltersNotifier {
     final LibraryMediaTypeFilterSelection updated = current.mediaTypeFilter
         .withToggled(option);
     _apply(current.copyWith(mediaTypeFilter: updated));
-    await _preferences.saveComicMediaTypes(updated);
+    if (libraryId case final id?) {
+      await _preferences.saveComicMediaTypes(id, updated);
+    }
   }
 
   Future<void> clearMediaType() async {
@@ -64,9 +82,12 @@ class LibraryComicFiltersNotifier extends _$LibraryComicFiltersNotifier {
         mediaTypeFilter: const LibraryMediaTypeFilterSelection(),
       ),
     );
-    await _preferences.saveComicMediaTypes(
-      const LibraryMediaTypeFilterSelection(),
-    );
+    if (libraryId case final id?) {
+      await _preferences.saveComicMediaTypes(
+        id,
+        const LibraryMediaTypeFilterSelection(),
+      );
+    }
   }
 
   Future<void> toggleTag(String name) async {
@@ -132,9 +153,13 @@ class LibraryComicFiltersNotifier extends _$LibraryComicFiltersNotifier {
           : current.copyWith(authorFilter: updated),
     );
     if (tags) {
-      await _preferences.saveComicTags(updated);
+      if (libraryId case final id?) {
+        await _preferences.saveComicTags(id, updated);
+      }
     } else {
-      await _preferences.saveComicAuthors(updated);
+      if (libraryId case final id?) {
+        await _preferences.saveComicAuthors(id, updated);
+      }
     }
   }
 
@@ -197,12 +222,16 @@ class LibraryComicFiltersNotifier extends _$LibraryComicFiltersNotifier {
 
   Future<void> setNeedsMetadataOnly(bool enabled) async {
     _apply((await future).copyWith(needsMetadataOnly: enabled));
-    await _preferences.saveNeedsMetadataOnly(enabled);
+    if (libraryId case final id?) {
+      await _preferences.saveNeedsMetadataOnly(id, enabled);
+    }
   }
 
   Future<void> setGrouping(LibraryComicGrouping grouping) async {
     _apply((await future).copyWith(grouping: grouping));
-    await _preferences.saveComicGrouping(grouping);
+    if (libraryId case final id?) {
+      await _preferences.saveComicGrouping(id, grouping);
+    }
   }
 
   Future<void> setSortField(LibraryComicSortField field) async {
@@ -214,12 +243,17 @@ class LibraryComicFiltersNotifier extends _$LibraryComicFiltersNotifier {
             descending: field == LibraryComicSortField.readAt,
           );
     _apply((await future).copyWith(sortOption: next));
-    await _preferences.saveComicSort(next);
+    if (libraryId case final id?) {
+      await _preferences.saveComicSort(id, next);
+    }
   }
 
   /// 清空当前 Library 的全部 Comics 筛选与排序（会话级维度一并清空）。
   Future<void> resetAll() async {
-    await _preferences.resetComicFilters();
+    await future;
+    if (libraryId case final id?) {
+      await _preferences.resetComicFilters(id);
+    }
     _apply(LibraryComicBrowsePreferences.defaults);
   }
 }
@@ -228,7 +262,7 @@ class LibraryComicFiltersNotifier extends _$LibraryComicFiltersNotifier {
 final Provider<LibraryComicFilter> libraryComicFilterQueryProvider =
     Provider<LibraryComicFilter>((Ref ref) {
       final LibraryComicBrowsePreferences filters =
-          ref.watch(libraryComicFiltersProvider).value ??
+          ref.watch(activeLibraryComicFiltersProvider).value ??
           LibraryComicBrowsePreferences.defaults;
       final String keyword = ref.watch(
         libraryQueryIntentProvider.select(
@@ -255,7 +289,7 @@ final Provider<bool> libraryComicFiltersIsCustomizedProvider = Provider<bool>((
   Ref ref,
 ) {
   final LibraryComicBrowsePreferences filters =
-      ref.watch(libraryComicFiltersProvider).value ??
+      ref.watch(activeLibraryComicFiltersProvider).value ??
       LibraryComicBrowsePreferences.defaults;
   if (filters.ageRestriction != LibraryAgeRestrictionFilter.unrestricted ||
       filters.mediaTypeFilter.isActive ||

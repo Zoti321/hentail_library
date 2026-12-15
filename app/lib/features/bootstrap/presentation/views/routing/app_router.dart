@@ -248,17 +248,15 @@ class LibraryBrowsePage extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final LocalLibrary? library = ref
-        .watch(librariesStateProvider)
-        .asData
-        ?.value
-        .findById(libraryId);
+    final libraries = ref.watch(librariesStateProvider);
+    final LocalLibrary? library = libraries.value?.findById(libraryId);
+    final waitingForLibraries = libraries.isLoading && !libraries.hasValue;
     final bool imageSet = library != null && isImageSetLibrary(library);
 
     final bool imageSetUiBlocked = imageSet && !kImageSetLibraryUiEnabled;
 
     useEffect(() {
-      if (imageSetUiBlocked) {
+      if (waitingForLibraries || imageSetUiBlocked) {
         return null;
       }
       final String? scopedId = libraryId.isEmpty || imageSet ? null : libraryId;
@@ -268,7 +266,7 @@ class LibraryBrowsePage extends HookConsumerWidget {
       final _LibraryScopeClaim claim = _LibraryScopeClaim();
       unawaited(Future<void>.microtask(() => claim.claim(scope, scopedId)));
       return () => Future<void>.microtask(() => claim.release(scope));
-    }, <Object?>[libraryId, imageSet, imageSetUiBlocked]);
+    }, <Object?>[libraryId, imageSet, imageSetUiBlocked, waitingForLibraries]);
 
     useEffect(() {
       if (!imageSetUiBlocked) {
@@ -278,7 +276,7 @@ class LibraryBrowsePage extends HookConsumerWidget {
       return null;
     }, <Object?>[imageSetUiBlocked]);
 
-    if (imageSetUiBlocked) {
+    if (waitingForLibraries || imageSetUiBlocked) {
       return const SizedBox.shrink();
     }
     if (library != null && imageSet) {

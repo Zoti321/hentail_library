@@ -1,3 +1,5 @@
+import 'package:hentai_library/features/library_browse/presentation/providers/library_browse_preferences_provider.dart';
+import 'package:hentai_library/shared/presentation/providers/browse_library_scope_providers.dart';
 import 'package:hentai_library/composition/modules/library_browse/library_browse_preferences_overrides.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hentai_library/features/comic/public/contracts.dart';
@@ -37,6 +39,7 @@ class _FakeLibraryRevision extends LibraryRevisionNotifier {
 
 class _FakeComicRepo implements ComicCatalogRepository {
   int browseFetchCount = 0;
+  final requests = <(String?, bool, int)>[];
   int countAllCallCount = 0;
   int tableTotalCount = 250;
   final List<String?> capturedBrowseQueries = <String?>[];
@@ -69,6 +72,11 @@ class _FakeComicRepo implements ComicCatalogRepository {
     required LibraryComicGrouping grouping,
     required LibraryComicSortOption sortOption,
   }) async {
+    requests.add((
+      filter.libraryId,
+      filter.needsMetadataOnly,
+      request.pageSize,
+    ));
     browseFetchCount++;
     capturedBrowseQueries.add(filter.query);
     return (
@@ -151,7 +159,7 @@ void main() {
 
   ProviderContainer createContainer() {
     comicRepo = _FakeComicRepo();
-    return ProviderContainer(
+    final container = ProviderContainer(
       overrides: <Override>[
         ...libraryBrowsePreferencesOverrides(),
         ...featureStateOverrides(),
@@ -163,13 +171,31 @@ void main() {
         seriesRepoProvider.overrideWith((Ref ref) => _FakeSeriesRepo()),
       ],
     );
+    container.read(browseLibraryIdProvider.notifier).setId('a');
+    return container;
   }
+
+  test('the first query after switching uses the destination filters and page size', () async {
+    final container = createContainer();
+    addTearDown(container.dispose);
+    final repository = container.read(
+      libraryBrowsePreferencesRepositoryProvider,
+    );
+    await repository.saveNeedsMetadataOnly('b', true);
+    await repository.savePageSize('b', LibraryDisplayTarget.comics, 100);
+    await container.read(libraryComicsCatalogControllerProvider.future);
+    comicRepo.requests.clear();
+    container.read(browseLibraryIdProvider.notifier).setId('b');
+    await container.read(libraryComicsCatalogControllerProvider.future);
+    expect(comicRepo.requests, isNotEmpty);
+    expect(comicRepo.requests, everyElement(('b', true, 100)));
+  });
 
   test('page index resets when comics sort changes', () async {
     final ProviderContainer container = createContainer();
     addTearDown(container.dispose);
 
-    await container.read(libraryComicFiltersProvider.future);
+    await container.read(libraryComicFiltersProvider('a').future);
     await container.read(libraryComicsCatalogControllerProvider.future);
     final LibraryComicsCatalogController controller = container.read(
       libraryComicsCatalogControllerProvider.notifier,
@@ -179,7 +205,7 @@ void main() {
     await container.read(libraryComicsCatalogControllerProvider.future);
 
     await container
-        .read(libraryComicFiltersProvider.notifier)
+        .read(activeLibraryComicFiltersNotifierProvider)
         .setSortField(LibraryComicSortField.createdAt);
     await container.read(libraryComicsCatalogControllerProvider.future);
     expect(
@@ -192,7 +218,7 @@ void main() {
     final ProviderContainer container = createContainer();
     addTearDown(container.dispose);
 
-    await container.read(libraryComicFiltersProvider.future);
+    await container.read(libraryComicFiltersProvider('a').future);
     await container.read(libraryComicsCatalogControllerProvider.future);
     container.read(libraryComicsCatalogControllerProvider.notifier).setPage(4);
     await container.read(libraryComicsCatalogControllerProvider.future);
@@ -212,7 +238,7 @@ void main() {
       final ProviderContainer container = createContainer();
       addTearDown(container.dispose);
 
-      await container.read(libraryComicFiltersProvider.future);
+      await container.read(libraryComicFiltersProvider('a').future);
       await container.read(libraryComicsCatalogControllerProvider.future);
       container
           .read(libraryComicsCatalogControllerProvider.notifier)
@@ -220,7 +246,7 @@ void main() {
       await container.read(libraryComicsCatalogControllerProvider.future);
 
       await container
-          .read(libraryComicFiltersProvider.notifier)
+          .read(activeLibraryComicFiltersNotifierProvider)
           .setSortField(LibraryComicSortField.createdAt);
       // 变更 query key 后读取目录不应在 provider rebuild 期间抛错。
       await expectLater(
@@ -242,7 +268,7 @@ void main() {
       final ProviderContainer container = createContainer();
       addTearDown(container.dispose);
 
-      await container.read(libraryComicFiltersProvider.future);
+      await container.read(libraryComicFiltersProvider('a').future);
       await container.read(libraryComicsCatalogControllerProvider.future);
       expect(comicRepo.browseFetchCount, 1);
       expect(comicRepo.capturedBrowseQueries.single, isNull);
@@ -262,7 +288,7 @@ void main() {
       final ProviderContainer container = createContainer();
       addTearDown(container.dispose);
 
-      await container.read(libraryComicFiltersProvider.future);
+      await container.read(libraryComicFiltersProvider('a').future);
       await container.read(libraryComicsCatalogControllerProvider.future);
       expect(comicRepo.countAllCallCount, 1);
       expect(

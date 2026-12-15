@@ -14,6 +14,7 @@ class LoadLibrariesUseCase {
     required this.peekLegacyResourceFormatPayload,
     required this.peekLegacyAutoScan,
     required this.clearLegacyImportPayload,
+    this.migrateBrowsePreferences,
   });
   final LibraryRepository repository;
   final LibraryMigrationStore migrations;
@@ -21,11 +22,27 @@ class LoadLibrariesUseCase {
   peekLegacyResourceFormatPayload;
   final Future<bool?> Function() peekLegacyAutoScan;
   final Future<void> Function() clearLegacyImportPayload;
+  final Future<void> Function(List<LocalLibrary>)? migrateBrowsePreferences;
+  Future<void>? _browseMigration;
   Future<void>? _preparation;
 
   Future<LibrariesState> call() async {
     await _prepareIfNeeded();
     final List<LocalLibrary> libraries = await repository.list();
+    // Use the first successful full list, including an empty installation.
+    // Concurrent refreshes must finish seeding before exposing any Library.
+    final migrate = migrateBrowsePreferences;
+    if (migrate != null) {
+      final pending = _browseMigration ??= Future.microtask(
+        () => migrate(libraries),
+      );
+      try {
+        await pending;
+      } catch (_) {
+        if (identical(_browseMigration, pending)) _browseMigration = null;
+        rethrow;
+      }
+    }
     return LibrariesState(libraries: libraries);
   }
 

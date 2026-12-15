@@ -1,36 +1,37 @@
 part of 'library_browse_preferences_repository_impl.dart';
 
-Future<LibraryMetadataFilterSelection> _loadAuthorFilter(
+/// Resolve names once, before the global keys are copied to every Library.
+Future<void> _migrateLegacyAuthorFilter(
   SharedPreferences prefs,
   AuthorRepository authorRepository,
 ) async {
-  final List<Author> authors = await authorRepository.listAll();
-  final bool hasAuthorIdKeys =
-      prefs.containsKey(_authorIncludeStorageKey) ||
-      prefs.containsKey(_authorExcludeStorageKey);
-  final LibraryMetadataFilterSelection authorFilter =
-      migrateAuthorFilterPreference(
-        includeIds: hasAuthorIdKeys
-            ? prefs.getStringList(_authorIncludeStorageKey)
-            : null,
-        excludeIds: hasAuthorIdKeys
-            ? prefs.getStringList(_authorExcludeStorageKey)
-            : null,
-        legacyIncludeNames: prefs.getStringList(_legacyAuthorIncludeStorageKey),
-        legacyExcludeNames: prefs.getStringList(_legacyAuthorExcludeStorageKey),
-        includeModeName: prefs.getString(_authorIncludeModeStorageKey),
-        authors: authors,
-      );
-  if (!hasAuthorIdKeys &&
-      (prefs.containsKey(_legacyAuthorIncludeStorageKey) ||
-          prefs.containsKey(_legacyAuthorExcludeStorageKey))) {
-    await _writeMetadataSelection(
-      prefs,
-      authorFilter,
-      keys: _authorStorageKeys,
-    );
-    await prefs.remove(_legacyAuthorIncludeStorageKey);
-    await prefs.remove(_legacyAuthorExcludeStorageKey);
+  if (!prefs.containsKey(_legacyAuthorIncludeStorageKey) &&
+      !prefs.containsKey(_legacyAuthorExcludeStorageKey)) {
+    return;
   }
-  return authorFilter;
+  if (!prefs.containsKey(_authorIncludeStorageKey) &&
+      !prefs.containsKey(_authorExcludeStorageKey)) {
+    final selection = migrateAuthorFilterPreference(
+      includeIds: null,
+      excludeIds: null,
+      legacyIncludeNames: prefs.getStringList(_legacyAuthorIncludeStorageKey),
+      legacyExcludeNames: prefs.getStringList(_legacyAuthorExcludeStorageKey),
+      includeModeName: prefs.getString(_authorIncludeModeStorageKey),
+      authors: await authorRepository.listAll(),
+    );
+    if (selection.includeNames().isNotEmpty) {
+      await prefs.setStringList(
+        _authorIncludeStorageKey,
+        selection.includeNamesToStorage(),
+      );
+    }
+    if (selection.excludeNames().isNotEmpty) {
+      await prefs.setStringList(
+        _authorExcludeStorageKey,
+        selection.excludeNamesToStorage(),
+      );
+    }
+  }
+  await prefs.remove(_legacyAuthorIncludeStorageKey);
+  await prefs.remove(_legacyAuthorExcludeStorageKey);
 }

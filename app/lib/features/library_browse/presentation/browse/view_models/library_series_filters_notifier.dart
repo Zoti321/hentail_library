@@ -15,18 +15,34 @@ import 'package:hentai_library/features/library_browse/presentation/browse/model
 
 part 'library_series_filters_notifier.g.dart';
 
+final activeLibrarySeriesFiltersProvider = Provider(
+  (ref) => ref.watch(
+    librarySeriesFiltersProvider(ref.watch(browseLibraryIdProvider)),
+  ),
+);
+
+final activeLibrarySeriesFiltersNotifierProvider = Provider(
+  (ref) => ref.watch(
+    librarySeriesFiltersProvider(ref.watch(browseLibraryIdProvider)).notifier,
+  ),
+);
+
 @Riverpod(keepAlive: true)
 class LibrarySeriesFiltersNotifier extends _$LibrarySeriesFiltersNotifier {
   LibraryBrowsePreferencesRepository get _preferences =>
       ref.read(libraryBrowsePreferencesRepositoryProvider);
 
   @override
-  Future<LibrarySeriesBrowsePreferences> build() =>
-      _preferences.loadSeriesFilters();
+  FutureOr<LibrarySeriesBrowsePreferences> build(String? libraryId) =>
+      libraryId == null
+      ? LibrarySeriesBrowsePreferences.defaults
+      : _preferences.loadSeriesFilters(libraryId);
 
   Future<void> setAgeRestriction(LibraryAgeRestrictionFilter filter) async {
     _apply((await future).copyWith(ageRestriction: filter));
-    await _preferences.saveSeriesAgeRestriction(filter);
+    if (libraryId case final id?) {
+      await _preferences.saveSeriesAgeRestriction(id, filter);
+    }
   }
 
   Future<void> toggleAgeRestrictionOption(
@@ -42,7 +58,9 @@ class LibrarySeriesFiltersNotifier extends _$LibrarySeriesFiltersNotifier {
     LibrarySerializationStatusFilter filter,
   ) async {
     _apply((await future).copyWith(serializationStatusFilter: filter));
-    await _preferences.saveSeriesSerializationStatus(filter);
+    if (libraryId case final id?) {
+      await _preferences.saveSeriesSerializationStatus(id, filter);
+    }
   }
 
   Future<void> toggleSerializationStatusFilterOption(
@@ -59,7 +77,9 @@ class LibrarySeriesFiltersNotifier extends _$LibrarySeriesFiltersNotifier {
 
   Future<void> setGrouping(LibrarySeriesGrouping grouping) async {
     _apply((await future).copyWith(grouping: grouping));
-    await _preferences.saveSeriesGrouping(grouping);
+    if (libraryId case final id?) {
+      await _preferences.saveSeriesGrouping(id, grouping);
+    }
   }
 
   Future<void> setSortField(LibrarySeriesSortField field) async {
@@ -68,11 +88,16 @@ class LibrarySeriesFiltersNotifier extends _$LibrarySeriesFiltersNotifier {
         ? existing.copyWith(descending: !existing.descending)
         : LibrarySeriesSortOption(field: field);
     _apply((await future).copyWith(sortOption: next));
-    await _preferences.saveSeriesSort(next);
+    if (libraryId case final id?) {
+      await _preferences.saveSeriesSort(id, next);
+    }
   }
 
   Future<void> resetAll() async {
-    await _preferences.resetSeriesFilters();
+    await future;
+    if (libraryId case final id?) {
+      await _preferences.resetSeriesFilters(id);
+    }
     _apply(LibrarySeriesBrowsePreferences.defaults);
   }
 
@@ -88,7 +113,7 @@ final Provider<bool> librarySeriesFiltersIsCustomizedProvider = Provider<bool>((
   Ref ref,
 ) {
   final LibrarySeriesBrowsePreferences filters =
-      ref.watch(librarySeriesFiltersProvider).value ??
+      ref.watch(activeLibrarySeriesFiltersProvider).value ??
       LibrarySeriesBrowsePreferences.defaults;
   return filters != LibrarySeriesBrowsePreferences.defaults;
 });
@@ -96,7 +121,7 @@ final Provider<bool> librarySeriesFiltersIsCustomizedProvider = Provider<bool>((
 final Provider<LibrarySeriesFilter> librarySeriesFiltersQueryProvider =
     Provider<LibrarySeriesFilter>((Ref ref) {
       final LibrarySeriesBrowsePreferences filters =
-          ref.watch(librarySeriesFiltersProvider).value ??
+          ref.watch(activeLibrarySeriesFiltersProvider).value ??
           LibrarySeriesBrowsePreferences.defaults;
       final String keyword = ref.watch(
         libraryQueryIntentProvider.select(
@@ -123,7 +148,7 @@ final Provider<LibrarySeriesFilter> librarySeriesFiltersQueryProvider =
 final Provider<LibrarySeriesGrouping> librarySeriesTabGroupingProvider =
     Provider<LibrarySeriesGrouping>((Ref ref) {
       return ref.watch(
-        librarySeriesFiltersProvider.select(
+        activeLibrarySeriesFiltersProvider.select(
           (AsyncValue<LibrarySeriesBrowsePreferences> state) =>
               state.value?.grouping ?? LibrarySeriesGrouping.defaultValue,
         ),

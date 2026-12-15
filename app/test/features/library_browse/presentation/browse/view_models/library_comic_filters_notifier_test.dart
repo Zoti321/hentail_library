@@ -1,3 +1,4 @@
+import 'package:hentai_library/shared/presentation/providers/browse_library_scope_providers.dart';
 import 'package:hentai_library/composition/modules/library_browse/library_browse_preferences_overrides.dart';
 import 'package:hentai_library/features/library_browse/domain/browse/library_comic_browse_preferences.dart';
 
@@ -26,6 +27,7 @@ ProviderContainer _createContainer() {
     ],
   );
   addTearDown(container.dispose);
+  container.read(browseLibraryIdProvider.notifier).setId('a');
   return container;
 }
 
@@ -40,23 +42,23 @@ void main() {
     'selecting readAt for the first time defaults to descending, then toggles',
     () async {
       final ProviderContainer container = _createContainer();
-      await container.read(libraryComicFiltersProvider.future);
+      await container.read(libraryComicFiltersProvider('a').future);
 
       await container
-          .read(libraryComicFiltersProvider.notifier)
+          .read(activeLibraryComicFiltersNotifierProvider)
           .setSortField(LibraryComicSortField.readAt);
 
       LibraryComicSortOption sort = (await container.read(
-        libraryComicFiltersProvider.future,
+        libraryComicFiltersProvider('a').future,
       )).sortOption;
       expect(sort.field, LibraryComicSortField.readAt);
       expect(sort.descending, isTrue);
 
       await container
-          .read(libraryComicFiltersProvider.notifier)
+          .read(activeLibraryComicFiltersNotifierProvider)
           .setSortField(LibraryComicSortField.readAt);
 
-      sort = (await container.read(libraryComicFiltersProvider.future))
+      sort = (await container.read(libraryComicFiltersProvider('a').future))
           .sortOption;
       expect(sort.field, LibraryComicSortField.readAt);
       expect(sort.descending, isFalse);
@@ -65,14 +67,14 @@ void main() {
 
   test('selecting a non-readAt field for the first time still defaults to ascending', () async {
     final ProviderContainer container = _createContainer();
-    await container.read(libraryComicFiltersProvider.future);
+    await container.read(libraryComicFiltersProvider('a').future);
 
     await container
-        .read(libraryComicFiltersProvider.notifier)
+        .read(activeLibraryComicFiltersNotifierProvider)
         .setSortField(LibraryComicSortField.createdAt);
 
     final LibraryComicSortOption sort = (await container.read(
-      libraryComicFiltersProvider.future,
+      libraryComicFiltersProvider('a').future,
     )).sortOption;
     expect(sort.field, LibraryComicSortField.createdAt);
     expect(sort.descending, isFalse);
@@ -80,9 +82,9 @@ void main() {
 
   test('resetAll restores every comics filter and sort to defaults', () async {
     final ProviderContainer container = _createContainer();
-    await container.read(libraryComicFiltersProvider.future);
+    await container.read(libraryComicFiltersProvider('a').future);
     final LibraryComicFiltersNotifier notifier = container.read(
-      libraryComicFiltersProvider.notifier,
+      activeLibraryComicFiltersNotifierProvider,
     );
 
     await notifier.setAgeRestriction(LibraryAgeRestrictionFilter.r18Only);
@@ -99,7 +101,7 @@ void main() {
     await notifier.resetAll();
 
     final LibraryComicBrowsePreferences state = await container.read(
-      libraryComicFiltersProvider.future,
+      libraryComicFiltersProvider('a').future,
     );
     expect(state.ageRestriction, LibraryAgeRestrictionFilter.unrestricted);
     expect(state.mediaTypeFilter.isActive, isFalse);
@@ -116,9 +118,9 @@ void main() {
 
   test('preferences persist across containers', () async {
     final ProviderContainer first = _createContainer();
-    await first.read(libraryComicFiltersProvider.future);
+    await first.read(libraryComicFiltersProvider('a').future);
     final LibraryComicFiltersNotifier notifier = first.read(
-      libraryComicFiltersProvider.notifier,
+      activeLibraryComicFiltersNotifierProvider,
     );
     await notifier.setAgeRestriction(LibraryAgeRestrictionFilter.allAges);
     await notifier.toggleMediaType(LibraryMediaTypeFilterOption.epub);
@@ -129,7 +131,7 @@ void main() {
 
     final ProviderContainer second = _createContainer();
     final LibraryComicBrowsePreferences state = await second.read(
-      libraryComicFiltersProvider.future,
+      libraryComicFiltersProvider('a').future,
     );
     expect(state.ageRestriction, LibraryAgeRestrictionFilter.allAges);
     expect(state.mediaTypeFilter.selected, <LibraryMediaTypeFilterOption>{
@@ -142,26 +144,26 @@ void main() {
 
   test('session include-sets do not persist across containers', () async {
     final ProviderContainer first = _createContainer();
-    await first.read(libraryComicFiltersProvider.future);
+    await first.read(libraryComicFiltersProvider('a').future);
     await first
-        .read(libraryComicFiltersProvider.notifier)
+        .read(activeLibraryComicFiltersNotifierProvider)
         .toggleIncludeSet(LibraryIncludeSetKind.language, 'zh');
     first.dispose();
 
     final ProviderContainer second = _createContainer();
     final LibraryComicBrowsePreferences state = await second.read(
-      libraryComicFiltersProvider.future,
+      libraryComicFiltersProvider('a').future,
     );
     expect(state.languageFilter, isEmpty);
   });
 
   test('derived query filter and isCustomized reflect current state', () async {
     final ProviderContainer container = _createContainer();
-    await container.read(libraryComicFiltersProvider.future);
+    await container.read(libraryComicFiltersProvider('a').future);
     expect(container.read(libraryComicFiltersIsCustomizedProvider), isFalse);
 
     await container
-        .read(libraryComicFiltersProvider.notifier)
+        .read(activeLibraryComicFiltersNotifierProvider)
         .setAgeRestriction(LibraryAgeRestrictionFilter.r18Only);
 
     expect(container.read(libraryComicFiltersIsCustomizedProvider), isTrue);
@@ -176,16 +178,16 @@ void main() {
     'tag and author tri-state toggles survive to the query filter',
     () async {
       final ProviderContainer container = _createContainer();
-      await container.read(libraryComicFiltersProvider.future);
+      await container.read(libraryComicFiltersProvider('a').future);
       final LibraryComicFiltersNotifier notifier = container.read(
-        libraryComicFiltersProvider.notifier,
+        activeLibraryComicFiltersNotifierProvider,
       );
       await notifier.toggleTag('glasses');
       await notifier.setTagIncludeMode(LibraryMetadataIncludeMode.all);
       await notifier.toggleAuthor('42');
 
       final LibraryComicBrowsePreferences state = await container.read(
-        libraryComicFiltersProvider.future,
+        libraryComicFiltersProvider('a').future,
       );
       expect(
         state.tagFilter.pickStateFor('glasses'),
@@ -198,9 +200,9 @@ void main() {
 
   test('parody and character tri-state stay session-scoped', () async {
     final ProviderContainer first = _createContainer();
-    await first.read(libraryComicFiltersProvider.future);
+    await first.read(libraryComicFiltersProvider('a').future);
     final LibraryComicFiltersNotifier notifier = first.read(
-      libraryComicFiltersProvider.notifier,
+      activeLibraryComicFiltersNotifierProvider,
     );
     await notifier.toggleParody('Fate');
     await notifier.setParodyIncludeMode(LibraryMetadataIncludeMode.all);
@@ -208,7 +210,7 @@ void main() {
     await notifier.toggleCharacter('Saber');
 
     LibraryComicBrowsePreferences state = await first.read(
-      libraryComicFiltersProvider.future,
+      libraryComicFiltersProvider('a').future,
     );
     expect(
       state.parodyFilter.pickStateFor('Fate'),
@@ -228,7 +230,7 @@ void main() {
     first.dispose();
 
     final ProviderContainer second = _createContainer();
-    state = await second.read(libraryComicFiltersProvider.future);
+    state = await second.read(libraryComicFiltersProvider('a').future);
     expect(state.parodyFilter.isActive, isFalse);
     expect(state.characterFilter.isActive, isFalse);
   });

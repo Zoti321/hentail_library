@@ -1,3 +1,4 @@
+import 'package:hentai_library/shared/presentation/providers/browse_library_scope_providers.dart';
 import 'package:hentai_library/features/library_browse/domain/browse/library_comic_browse_preferences.dart';
 
 import 'dart:typed_data';
@@ -19,7 +20,7 @@ final authorDetailProvider = FutureProvider.autoDispose
         }
       });
       final LibraryComicBrowsePreferences filters = await ref.watch(
-        libraryComicFiltersProvider.future,
+        libraryComicFiltersProvider(ref.watch(browseLibraryIdProvider)).future,
       );
       return ref
           .read(authorRepoProvider)

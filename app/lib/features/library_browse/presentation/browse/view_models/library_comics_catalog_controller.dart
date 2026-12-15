@@ -1,3 +1,5 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_tab_page_size_notifier.dart';
 import 'package:hentai_library/features/comic/public.dart';
 import 'package:hentai_library/features/library_admin/public.dart';
 import 'package:hentai_library/features/library_browse/domain/browse/library_comic_browse_preferences.dart';
@@ -26,6 +28,14 @@ class LibraryComicsCatalogController extends _$LibraryComicsCatalogController {
 
   @override
   Future<LibraryComicsCatalogState> build() async {
+    // Do not issue a default query while this Library's preferences load.
+    ref
+        .watch(
+          activeLibraryTabPageSizeProvider.select(
+            (v) => v.whenData((sizes) => sizes.comics),
+          ),
+        )
+        .requireValue;
     _syncPaginationWithQueryKey();
     return _load();
   }
@@ -36,9 +46,9 @@ class LibraryComicsCatalogController extends _$LibraryComicsCatalogController {
     final LibraryComicFilter filter = ref.watch(
       libraryComicFilterQueryProvider,
     );
-    final LibraryComicBrowsePreferences prefs =
-        ref.watch(libraryComicFiltersProvider).value ??
-        LibraryComicBrowsePreferences.defaults;
+    final LibraryComicBrowsePreferences prefs = ref
+        .watch(activeLibraryComicFiltersProvider)
+        .requireValue;
     final int pageSize = ref.watch(libraryComicsTabPageSizeProvider);
     _pagination.syncQueryKey((
       filter,
@@ -106,9 +116,9 @@ class LibraryComicsCatalogController extends _$LibraryComicsCatalogController {
     required void Function(List<BrowseSearchSuggestion> suggestions)
     onSuggestions,
   }) {
-    final LibraryComicBrowsePreferences filters =
-        ref.read(libraryComicFiltersProvider).value ??
-        LibraryComicBrowsePreferences.defaults;
+    final LibraryComicBrowsePreferences filters = ref
+        .read(activeLibraryComicFiltersProvider)
+        .requireValue;
     final int pageSize = ref.read(libraryComicsTabPageSizeProvider);
     return _pagination.fetchPage<ComicBrowseViewObject>(
       pageSize: pageSize,

@@ -30,9 +30,11 @@ Future<void> migrateLegacyLibraryComicGrouping(SharedPreferences prefs) async {
 
 /// 旧版单键年龄限制一次性迁移到 Comics / Series 双键。
 Future<void> migrateLegacyLibraryAgeRestriction(SharedPreferences prefs) async {
+  if (!prefs.containsKey(kLegacyLibraryAgeRestrictionStorageKey)) {
+    return;
+  }
   if (!prefs.containsKey(kLibraryComicsAgeRestrictionStorageKey) &&
-      !prefs.containsKey(kLibrarySeriesAgeRestrictionStorageKey) &&
-      prefs.containsKey(kLegacyLibraryAgeRestrictionStorageKey)) {
+      !prefs.containsKey(kLibrarySeriesAgeRestrictionStorageKey)) {
     final LibraryAgeRestrictionFilter legacy =
         LibraryAgeRestrictionFilter.fromStorage(
           prefs.getString(kLegacyLibraryAgeRestrictionStorageKey),
@@ -47,8 +49,8 @@ Future<void> migrateLegacyLibraryAgeRestriction(SharedPreferences prefs) async {
         legacy.name,
       );
     }
-    await prefs.remove(kLegacyLibraryAgeRestrictionStorageKey);
   }
+  await prefs.remove(kLegacyLibraryAgeRestrictionStorageKey);
 }
 
 /// Comics Tab 筛选偏好的 SharedPreferences 键（#308 持久化侧，供主类与 mixin 共用）。
@@ -64,6 +66,37 @@ const String _authorIncludeModeStorageKey =
 const String _legacyAuthorIncludeStorageKey = 'library_author_filter_include';
 const String _legacyAuthorExcludeStorageKey = 'library_author_filter_exclude';
 const String _sortStorageKey = 'library_sort_comics';
+const String _seriesSortStorageKey = 'library_sort_series';
+const String _comicsPageSizeStorageKey = 'library_page_size_comics';
+const String _seriesPageSizeStorageKey = 'library_page_size_series';
+
+const _comicFilterKeys = [
+  _ageStorageKey,
+  _mediaTypeStorageKey,
+  _tagIncludeStorageKey,
+  _tagExcludeStorageKey,
+  _tagIncludeModeStorageKey,
+  _authorIncludeStorageKey,
+  _authorExcludeStorageKey,
+  _authorIncludeModeStorageKey,
+  _sortStorageKey,
+  LibraryNeedsMetadataOnly.storageKey,
+  LibraryComicGrouping.storageKey,
+];
+
+const _seriesFilterKeys = [
+  kLibrarySeriesAgeRestrictionStorageKey,
+  LibrarySerializationStatusFilter.storageKey,
+  LibrarySeriesGrouping.storageKey,
+  _seriesSortStorageKey,
+];
+
+const _browseKeys = [
+  ..._comicFilterKeys,
+  ..._seriesFilterKeys,
+  _comicsPageSizeStorageKey,
+  _seriesPageSizeStorageKey,
+];
 
 /// 旧版单键年龄限制偏好（#308 迁移源）；已废弃，仅一次性迁移读取。
 const String kLegacyLibraryAgeRestrictionStorageKey =
@@ -96,7 +129,7 @@ const _MetadataStorageKeys _authorStorageKeys = _MetadataStorageKeys(
 
 /// 写回元数据（标签 / 作者）筛选选择到 SharedPreferences（#308 持久化侧）。
 Future<void> _writeMetadataSelection(
-  SharedPreferences prefs,
+  LibraryScopedPreferences prefs,
   LibraryMetadataFilterSelection selection, {
   required _MetadataStorageKeys keys,
 }) async {

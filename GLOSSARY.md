@@ -257,10 +257,10 @@ _Avoid_: expand by Series, Series mode list.
 **Default library display target**: Application preference selecting Comics (default) or Series on entering Library browsing, distinct from a temporary tab change.
 _Avoid_: homepage tab, default interface.
 
-**App preference**: Application-wide preferences persisted by Dart SharedPreferences. Generic `app_settings` owns appearance/update schema and ReadingPreferences ACL primitives; Reader owns reading enums/semantics (ADR-0016/0046). Browse shell prefs live under `library_browse`; Smart facet match under `comic`; Home probe hints under `home` (ADR-0081/0082; Healthy mode removed by ADR-0086). Do not re-absorb owner toggles into `AppSetting`.
+**App preference**: Preferences persisted by Dart SharedPreferences. They can apply across the app or be keyed by Library ID. Generic `app_settings` owns appearance/update schema and ReadingPreferences ACL primitives; Reader owns reading enums/semantics (ADR-0016/0046). Browse shell prefs live under `library_browse`; Smart facet match under `comic`; Home probe hints under `home` (ADR-0081/0082; Healthy mode removed by ADR-0086). Do not re-absorb owner toggles into `AppSetting`.
 _Avoid_: Library property, settings.json, AppSetting DTO as a domain term.
 
-**Library browse preference**: Shared-across-Libraries browse state: filters, sort/group settings and page size, persisted in SharedPreferences. Author filters store stable IDs; name facets store names. Usually edited in browse, with the root-Series preference exposed in Settings.
+**Library browse preference**: App preference keyed by Library ID for Comics, Series and Image set catalog filters, grouping, sorting and page size (ADR-0089). Comics author filters store stable IDs and tag filters store names. Comics language, parody and character selections stay in memory per Library until process exit. Prefer library root series and Default library display target remain shared shell preferences (ADR-0081).
 _Avoid_: per-Library database settings, Library property.
 
 **Library property**: Configuration attached to one Library and persisted through FRB/Rust SQLite: root/display name, startup/interval sync, formats, pinning and sidebar order.

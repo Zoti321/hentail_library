@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- 漫画库和图集库各自记住筛选、分组、排序和每页数量。升级时已有库沿用原设置，新建库使用默认值。
 - 公开应用品牌更名为 Eromi（曾用名 Hentai Library）；安装身份与 App data profile 行为保持不变。
 
 ## [0.4.0] - 2026-12-05

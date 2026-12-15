@@ -30,15 +30,17 @@ class FakeLibraryBrowseShellPreferencesRepository
   }
 
   @override
-  Future<LibraryComicBrowsePreferences> loadComicFilters() async =>
-      LibraryComicBrowsePreferences.defaults;
+  Future<LibraryComicBrowsePreferences> loadComicFilters(
+    String libraryId,
+  ) async => LibraryComicBrowsePreferences.defaults;
 
   @override
-  Future<LibrarySeriesBrowsePreferences> loadSeriesFilters() async =>
-      LibrarySeriesBrowsePreferences.defaults;
+  Future<LibrarySeriesBrowsePreferences> loadSeriesFilters(
+    String libraryId,
+  ) async => LibrarySeriesBrowsePreferences.defaults;
 
   @override
-  Future<LibraryTabPageSizeSettings> loadPageSizes() async =>
+  Future<LibraryTabPageSizeSettings> loadPageSizes(String libraryId) async =>
       (comics: 20, series: 20);
 
   @override

@@ -23,7 +23,7 @@ LibraryAgeRestrictionFilter libraryActiveAgeRestrictionFilter(Ref ref) {
   final LibraryDisplayTarget target = ref.watch(libraryDisplayTargetProvider);
   return switch (target) {
     LibraryDisplayTarget.comics => ref.watch(
-      libraryComicFiltersProvider.select(
+      activeLibraryComicFiltersProvider.select(
         (AsyncValue<LibraryComicBrowsePreferences> state) =>
             state.value?.ageRestriction ??
             LibraryAgeRestrictionFilter.unrestricted,
@@ -42,7 +42,7 @@ LibraryComicSortOption libraryActiveComicSortOption(Ref ref) {
     return kLibraryDefaultSortOption;
   }
   return ref.watch(
-    libraryComicFiltersProvider.select(
+    activeLibraryComicFiltersProvider.select(
       (AsyncValue<LibraryComicBrowsePreferences> state) =>
           state.value?.sortOption ?? kLibraryDefaultSortOption,
     ),
@@ -61,7 +61,7 @@ LibrarySeriesSortOption libraryActiveSeriesSortOption(Ref ref) {
 @Riverpod(keepAlive: true)
 LibraryAgeRestrictionFilter librarySeriesTabAgeRestrictionFilter(Ref ref) {
   return ref.watch(
-    librarySeriesFiltersProvider.select(
+    activeLibrarySeriesFiltersProvider.select(
       (AsyncValue<LibrarySeriesBrowsePreferences> state) =>
           state.value?.ageRestriction ??
           LibraryAgeRestrictionFilter.unrestricted,
@@ -72,7 +72,7 @@ LibraryAgeRestrictionFilter librarySeriesTabAgeRestrictionFilter(Ref ref) {
 @Riverpod(keepAlive: true)
 LibrarySeriesSortOption librarySeriesTabSortOption(Ref ref) {
   return ref.watch(
-    librarySeriesFiltersProvider.select(
+    activeLibrarySeriesFiltersProvider.select(
       (AsyncValue<LibrarySeriesBrowsePreferences> state) =>
           state.value?.sortOption ?? kLibraryDefaultSeriesSortOption,
     ),
@@ -84,7 +84,7 @@ LibrarySerializationStatusFilter librarySeriesTabSerializationStatusFilter(
   Ref ref,
 ) {
   return ref.watch(
-    librarySeriesFiltersProvider.select(
+    activeLibrarySeriesFiltersProvider.select(
       (AsyncValue<LibrarySeriesBrowsePreferences> state) =>
           state.value?.serializationStatusFilter ??
           LibrarySerializationStatusFilter.unrestricted,

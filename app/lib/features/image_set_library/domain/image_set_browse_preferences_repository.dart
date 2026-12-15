@@ -2,9 +2,11 @@ import 'package:hentai_library/features/image_set_library/domain/image_set_catal
 
 /// Persists Image set library browse preferences (keys distinct from Comic/Series).
 abstract interface class ImageSetBrowsePreferencesRepository {
-  Future<ImageSetBrowsePreferences> load();
+  Future<void> migrateLegacy(Iterable<String> libraryIds);
 
-  Future<void> save(ImageSetBrowsePreferences preferences);
+  Future<ImageSetBrowsePreferences> load(String libraryId);
 
-  Future<void> reset();
+  Future<void> save(String libraryId, ImageSetBrowsePreferences preferences);
+
+  Future<void> reset(String libraryId);
 }
