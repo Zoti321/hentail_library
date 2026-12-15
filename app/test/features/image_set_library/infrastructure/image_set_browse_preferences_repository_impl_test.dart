@@ -114,6 +114,8 @@ void main() {
       );
       expect(prefs.containsKey('image_set_browse_carrier_shape'), isFalse);
       await prefs.setInt('image_set_browse_page_size', 100);
+      await repository.migrateLegacy(['a', 'b', 'new']);
+      expect(await repository.load('a'), ImageSetBrowsePreferences.defaults);
       expect(await repository.load('new'), ImageSetBrowsePreferences.defaults);
     },
   );

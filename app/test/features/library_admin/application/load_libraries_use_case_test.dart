@@ -48,6 +48,30 @@ class _Repository implements LibraryRepository {
 }
 
 void main() {
+  test('failed browse migration retries only surviving original Libraries without blocking the list', () async {
+    final repo = _Repository()..libraries = [_library('a'), _library('b')];
+    final attempts = <List<String>>[];
+    final useCase = LoadLibrariesUseCase(
+      repository: repo,
+      migrations: _Migrations()
+        ..completed.addAll(LibraryPreferenceMigration.values),
+      peekLegacyResourceFormatPayload: () async => null,
+      peekLegacyAutoScan: () async => null,
+      clearLegacyImportPayload: () async {},
+      migrateBrowsePreferences: (libraries) async {
+        attempts.add(libraries.map((l) => l.libraryId).toList());
+        if (attempts.length == 1) throw StateError('storage unavailable');
+      },
+    );
+    expect((await useCase()).libraries, repo.libraries);
+    repo.libraries = [_library('b'), _library('new')];
+    await useCase();
+    await useCase();
+    expect(attempts, [
+      ['a', 'b'],
+      ['b'],
+    ]);
+  });
   for (final migration in LibraryPreferenceMigration.values) {
     test(
       'checkpoint failure preserves staged input until explicit retry: $migration',

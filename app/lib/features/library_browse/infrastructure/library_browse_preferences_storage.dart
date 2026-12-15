@@ -22,10 +22,13 @@ Future<void> migrateLegacyLibraryComicGrouping(SharedPreferences prefs) async {
         ? LibraryComicGrouping.bySeries
         : LibraryComicGrouping.none;
     if (migrated != LibraryComicGrouping.defaultValue) {
-      await prefs.setString(LibraryComicGrouping.storageKey, migrated.name);
+      await checkPreferenceWrite(
+        LibraryComicGrouping.storageKey,
+        prefs.setString(LibraryComicGrouping.storageKey, migrated.name),
+      );
     }
   }
-  await prefs.remove(legacyKey);
+  await checkPreferenceWrite(legacyKey, prefs.remove(legacyKey));
 }
 
 /// 旧版单键年龄限制一次性迁移到 Comics / Series 双键。
@@ -40,17 +43,20 @@ Future<void> migrateLegacyLibraryAgeRestriction(SharedPreferences prefs) async {
           prefs.getString(kLegacyLibraryAgeRestrictionStorageKey),
         );
     if (legacy != LibraryAgeRestrictionFilter.unrestricted) {
-      await prefs.setString(
+      await checkPreferenceWrite(
         kLibraryComicsAgeRestrictionStorageKey,
-        legacy.name,
+        prefs.setString(kLibraryComicsAgeRestrictionStorageKey, legacy.name),
       );
-      await prefs.setString(
+      await checkPreferenceWrite(
         kLibrarySeriesAgeRestrictionStorageKey,
-        legacy.name,
+        prefs.setString(kLibrarySeriesAgeRestrictionStorageKey, legacy.name),
       );
     }
   }
-  await prefs.remove(kLegacyLibraryAgeRestrictionStorageKey);
+  await checkPreferenceWrite(
+    kLegacyLibraryAgeRestrictionStorageKey,
+    prefs.remove(kLegacyLibraryAgeRestrictionStorageKey),
+  );
 }
 
 /// Comics Tab 筛选偏好的 SharedPreferences 键（#308 持久化侧，供主类与 mixin 共用）。

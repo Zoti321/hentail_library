@@ -20,18 +20,30 @@ Future<void> _migrateLegacyAuthorFilter(
       authors: await authorRepository.listAll(),
     );
     if (selection.includeNames().isNotEmpty) {
-      await prefs.setStringList(
+      await checkPreferenceWrite(
         _authorIncludeStorageKey,
-        selection.includeNamesToStorage(),
+        prefs.setStringList(
+          _authorIncludeStorageKey,
+          selection.includeNamesToStorage(),
+        ),
       );
     }
     if (selection.excludeNames().isNotEmpty) {
-      await prefs.setStringList(
+      await checkPreferenceWrite(
         _authorExcludeStorageKey,
-        selection.excludeNamesToStorage(),
+        prefs.setStringList(
+          _authorExcludeStorageKey,
+          selection.excludeNamesToStorage(),
+        ),
       );
     }
   }
-  await prefs.remove(_legacyAuthorIncludeStorageKey);
-  await prefs.remove(_legacyAuthorExcludeStorageKey);
+  await checkPreferenceWrite(
+    _legacyAuthorIncludeStorageKey,
+    prefs.remove(_legacyAuthorIncludeStorageKey),
+  );
+  await checkPreferenceWrite(
+    _legacyAuthorExcludeStorageKey,
+    prefs.remove(_legacyAuthorExcludeStorageKey),
+  );
 }

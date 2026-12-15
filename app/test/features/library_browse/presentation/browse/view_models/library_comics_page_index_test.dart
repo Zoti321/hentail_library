@@ -1,3 +1,5 @@
+import 'package:hentai_library/features/library_browse/domain/browse/library_age_restriction_filter.dart';
+import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_series_catalog_controller.dart';
 import 'package:hentai_library/features/library_browse/presentation/providers/library_browse_preferences_provider.dart';
 import 'package:hentai_library/shared/presentation/providers/browse_library_scope_providers.dart';
 import 'package:hentai_library/composition/modules/library_browse/library_browse_preferences_overrides.dart';
@@ -101,6 +103,8 @@ class _FakeComicRepo implements ComicCatalogRepository {
 }
 
 class _FakeSeriesRepo implements SeriesRepository {
+  final requests = <(String?, bool, int)>[];
+
   @override
   Future<PagedResult<Series>> fetchPage({
     required PageRequest request,
@@ -129,6 +133,7 @@ class _FakeSeriesRepo implements SeriesRepository {
     required LibrarySeriesGrouping grouping,
     required LibrarySeriesSortOption sortOption,
   }) async {
+    requests.add((filter.libraryId, filter.r18Only, request.pageSize));
     return (
       page: PagedResult<SeriesBrowseViewObject>(
         items: const <SeriesBrowseViewObject>[],
@@ -156,9 +161,11 @@ void main() {
   });
 
   late _FakeComicRepo comicRepo;
+  late _FakeSeriesRepo seriesRepo;
 
   ProviderContainer createContainer() {
     comicRepo = _FakeComicRepo();
+    seriesRepo = _FakeSeriesRepo();
     final container = ProviderContainer(
       overrides: <Override>[
         ...libraryBrowsePreferencesOverrides(),
@@ -168,7 +175,7 @@ void main() {
         libraryRevisionProvider.overrideWith(_FakeLibraryRevision.new),
         authorRepoProvider.overrideWithValue(const EmptyAuthorRepository()),
         comicCatalogRepositoryProvider.overrideWith((Ref ref) => comicRepo),
-        seriesRepoProvider.overrideWith((Ref ref) => _FakeSeriesRepo()),
+        seriesRepoProvider.overrideWith((Ref ref) => seriesRepo),
       ],
     );
     container.read(browseLibraryIdProvider.notifier).setId('a');
@@ -190,6 +197,57 @@ void main() {
     expect(comicRepo.requests, isNotEmpty);
     expect(comicRepo.requests, everyElement(('b', true, 100)));
   });
+
+  test(
+    'the first Series query also uses the destination filters and page size',
+    () async {
+      final container = createContainer();
+      addTearDown(container.dispose);
+      final repository = container.read(
+        libraryBrowsePreferencesRepositoryProvider,
+      );
+      await repository.saveSeriesAgeRestriction(
+        'b',
+        LibraryAgeRestrictionFilter.r18Only,
+      );
+      await repository.savePageSize('b', LibraryDisplayTarget.series, 200);
+      await container.read(librarySeriesCatalogControllerProvider.future);
+      seriesRepo.requests.clear();
+      container.read(browseLibraryIdProvider.notifier).setId('b');
+      await container.read(librarySeriesCatalogControllerProvider.future);
+      expect(seriesRepo.requests, isNotEmpty);
+      expect(seriesRepo.requests, everyElement(('b', true, 200)));
+    },
+  );
+
+  test(
+    'returning before preferences load does not fetch either tab twice',
+    () async {
+      final container = createContainer();
+      addTearDown(container.dispose);
+      final scope = container.read(browseLibraryIdProvider.notifier);
+      await container.read(libraryComicsCatalogControllerProvider.future);
+      await container.read(librarySeriesCatalogControllerProvider.future);
+      comicRepo.requests.clear();
+      seriesRepo.requests.clear();
+      scope.setId('b');
+      expect(
+        container.read(libraryComicsCatalogControllerProvider).isLoading,
+        isTrue,
+      );
+      expect(
+        container.read(librarySeriesCatalogControllerProvider).isLoading,
+        isTrue,
+      );
+      scope.setId('a');
+      await container.read(libraryComicsCatalogControllerProvider.future);
+      await container.read(librarySeriesCatalogControllerProvider.future);
+      await container.read(libraryComicFiltersProvider('b').future);
+      await container.pump();
+      expect(comicRepo.requests.map((r) => r.$1), ['a']);
+      expect(seriesRepo.requests.map((r) => r.$1), ['a']);
+    },
+  );
 
   test('page index resets when comics sort changes', () async {
     final ProviderContainer container = createContainer();

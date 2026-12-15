@@ -1,4 +1,4 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:hentai_library/shared/presentation/providers/browse_library_scope_providers.dart';
 import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_tab_page_size_notifier.dart';
 import 'package:hentai_library/features/comic/public/contracts.dart';
 import 'package:hentai_library/features/library_browse/presentation/browse/models/series_browse_view_object.dart';
@@ -29,15 +29,19 @@ class LibrarySeriesCatalogController extends _$LibrarySeriesCatalogController {
 
   @override
   Future<LibrarySeriesCatalogState> build() async {
-    // Do not issue a default query while this Library's preferences load.
-    ref
-        .watch(
-          activeLibraryTabPageSizeProvider.select(
-            (v) => v.whenData((sizes) => sizes.series),
-          ),
-        )
-        .requireValue;
-    ref.watch(activeLibrarySeriesFiltersProvider).requireValue;
+    // A cold Library must use its own preferences from the first request.
+    final libraryId = ref.watch(browseLibraryIdProvider);
+    final filters = librarySeriesFiltersProvider(libraryId);
+    final sizes = libraryTabPageSizeProvider(libraryId);
+    if (!ref.read(filters).hasValue || !ref.read(sizes).hasValue) {
+      // The notifier survives rebuilds, but this particular Ref does not.
+      final buildRef = ref;
+      await (buildRef.watch(filters.future), buildRef.watch(sizes.future)).wait;
+      if (!buildRef.mounted ||
+          buildRef.read(browseLibraryIdProvider) != libraryId) {
+        throw StateError('Catalog load superseded');
+      }
+    }
     _syncPaginationWithQueryKey();
     return _load();
   }

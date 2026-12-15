@@ -51,13 +51,19 @@ class ImageSetBrowsePreferencesRepositoryImpl
   @override
   Future<void> migrateLegacy(Iterable<String> libraryIds) async {
     final prefs = await SharedPreferences.getInstance();
-    if (prefs.containsKey(kImageSetBrowseCarrierShapeKey)) {
-      await prefs.remove(kImageSetBrowseCarrierShapeKey);
-    }
     await LibraryScopedPreferences.migrate(
       prefs,
       libraryIds,
       kImageSetBrowsePreferenceKeys,
+      completionKey: 'image_set_browse_scoped_v1',
+      prepare: () async {
+        if (prefs.containsKey(kImageSetBrowseCarrierShapeKey)) {
+          await checkPreferenceWrite(
+            kImageSetBrowseCarrierShapeKey,
+            prefs.remove(kImageSetBrowseCarrierShapeKey),
+          );
+        }
+      },
     );
   }
 
@@ -174,7 +180,7 @@ ImageSetFacetFilter _readFacet(
   );
 }
 
-List<Future<bool>> _writeFacet(
+List<Future<void>> _writeFacet(
   LibraryScopedPreferences prefs,
   ImageSetFacetFilter filter, {
   required String anyKey,

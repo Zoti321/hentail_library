@@ -1,3 +1,5 @@
+import 'package:hentai_library/features/library_browse/infrastructure/library_browse_preferences_repository_impl.dart';
+import 'package:hentai_library/features/library_browse/domain/browse/library_comic_browse_preferences.dart';
 import 'package:hentai_library/features/library_admin/domain/library_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -46,6 +48,16 @@ class _Libraries implements LibraryRepository {
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _UnavailableComicPreferences
+    extends LibraryBrowsePreferencesRepositoryImpl {
+  const _UnavailableComicPreferences()
+    : super(authors: const EmptyAuthorRepository());
+
+  @override
+  Future<void> clearLibrary(String libraryId) async =>
+      throw StateError('storage unavailable');
 }
 
 void main() {
@@ -97,4 +109,35 @@ void main() {
     await delete('i');
     expect((await images.load('i')).pageSize, kDefaultPageSize);
   });
+  test(
+    'failed preference cleanup still drops session filters after deletion',
+    () async {
+      SharedPreferences.setMockInitialValues({});
+      final libraries = _Libraries();
+      final container = ProviderContainer(
+        overrides: [
+          ...platformOverrides(),
+          ...featureStateOverrides(),
+          ...domainEventBusOverrides(),
+          libraryBrowsePreferencesRepositoryProvider.overrideWithValue(
+            const _UnavailableComicPreferences(),
+          ),
+          libraryRepoProvider.overrideWithValue(libraries),
+        ],
+      );
+      addTearDown(container.dispose);
+      await container.read(librariesProvider.future);
+      final filters = libraryComicFiltersProvider('a');
+      await container
+          .read(filters.notifier)
+          .toggleIncludeSet(LibraryIncludeSetKind.language, 'ja');
+      expect(
+        (await container.read(filters.future)).languageFilter,
+        contains('ja'),
+      );
+      await container.read(deleteLibraryCommandProvider)('a');
+      expect(libraries.libraries.map((l) => l.libraryId), isNot(contains('a')));
+      expect((await container.read(filters.future)).languageFilter, isEmpty);
+    },
+  );
 }

@@ -201,6 +201,11 @@ void main() {
         series: 20,
       ));
       await prefs.setBool('library_needs_metadata_only', true);
+      await repository.migrateLegacy(['a', 'unopened', 'new']);
+      expect(
+        await repository.loadComicFilters('a'),
+        LibraryComicBrowsePreferences.defaults,
+      );
       expect(
         await repository.loadComicFilters('new'),
         LibraryComicBrowsePreferences.defaults,

@@ -44,10 +44,17 @@ class LibraryBrowsePreferencesRepositoryImpl
   @override
   Future<void> migrateLegacy(Iterable<String> libraryIds) async {
     final prefs = await SharedPreferences.getInstance();
-    await migrateLegacyLibraryAgeRestriction(prefs);
-    await migrateLegacyLibraryComicGrouping(prefs);
-    await _migrateLegacyAuthorFilter(prefs, _authors);
-    await LibraryScopedPreferences.migrate(prefs, libraryIds, _browseKeys);
+    await LibraryScopedPreferences.migrate(
+      prefs,
+      libraryIds,
+      _browseKeys,
+      completionKey: 'library_browse_scoped_v1',
+      prepare: () async {
+        await migrateLegacyLibraryAgeRestriction(prefs);
+        await migrateLegacyLibraryComicGrouping(prefs);
+        await _migrateLegacyAuthorFilter(prefs, _authors);
+      },
+    );
   }
 
   @override

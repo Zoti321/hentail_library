@@ -16,4 +16,4 @@ Keep Comics language, parody and character filters in memory per Library for the
 
 ## Consequences
 
-A Library property in SQLite would couple UI state to database migrations and the Rust bridge. Profile-local preferences avoid that dependency and stay on this installation. The trade-off is explicit cleanup on deletion and a migration across multiple preference writes. Retrying a partial copy preserves fields already present. Database deletion and preference cleanup cannot be one atomic transaction.
+A Library property in SQLite would couple UI state to database migrations and the Rust bridge. Profile-local preferences avoid that dependency and stay on this installation. The trade-off is explicit cleanup on deletion and a migration across multiple preference writes. Each catalog records the original IDs until migration completes. Retrying a partial copy preserves fields already present and skips new or deleted Libraries, including after a restart. Failed migration is logged and retried on refresh without blocking the Library list. Database deletion and preference cleanup cannot be one atomic transaction.

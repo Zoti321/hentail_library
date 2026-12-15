@@ -1,3 +1,4 @@
+import 'package:hentai_library/shared/application/logging/app_log.dart';
 import 'package:hentai_library/features/library_admin/domain/local_library.dart';
 import 'package:hentai_library/features/image_set_library/presentation/providers/image_set_browse_providers.dart';
 import 'package:hentai_library/features/library_browse/presentation/providers/library_browse_preferences_provider.dart';
@@ -22,19 +23,33 @@ Future<void> Function(List<LocalLibrary>) createBrowsePreferencesMigration(
 ) => (libraries) async {
   final comics = ref.read(libraryBrowsePreferencesRepositoryProvider);
   final images = ref.read(imageSetBrowsePreferencesRepositoryProvider);
-  await comics.migrateLegacy(
-    libraries.where(isComicLibrary).map((l) => l.libraryId),
-  );
-  await images.migrateLegacy(
-    libraries.where(isImageSetLibrary).map((l) => l.libraryId),
-  );
+  // Run sequentially because a failed migration reloads the shared cache.
+  try {
+    await comics.migrateLegacy(
+      libraries.where(isComicLibrary).map((l) => l.libraryId),
+    );
+  } finally {
+    await images.migrateLegacy(
+      libraries.where(isImageSetLibrary).map((l) => l.libraryId),
+    );
+  }
 };
 
 DeleteLibraryCommand createDeleteLibraryCommand(Ref ref) => (id) async {
   final comics = ref.read(libraryBrowsePreferencesRepositoryProvider);
   final images = ref.read(imageSetBrowsePreferencesRepositoryProvider);
   await ref.read(librariesProvider.notifier).deleteLibrary(id);
-  await Future.wait([comics.clearLibrary(id), images.reset(id)]);
+  try {
+    await Future.wait([comics.clearLibrary(id), images.reset(id)]);
+  } catch (error, stackTrace) {
+    // The Library is already deleted. Always discard its in-memory state.
+    logError(
+      AppLog.dataRepo('Library'),
+      'Browse preference cleanup failed',
+      error,
+      stackTrace,
+    );
+  }
   if (!ref.mounted) return;
   ref.invalidate(libraryComicFiltersProvider(id));
   ref.invalidate(librarySeriesFiltersProvider(id));
