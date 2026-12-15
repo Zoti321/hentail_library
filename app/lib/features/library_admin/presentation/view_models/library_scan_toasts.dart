@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hentai_library/features/library_admin/application/library_sync_exception.dart';
 import 'package:hentai_library/l10n/app_localizations.dart';
 import 'package:hentai_library/shared/ui/l10n/app_localizations_x.dart';
 import 'package:hentai_library/features/library_admin/domain/sync_library_types.dart';
@@ -53,7 +54,10 @@ String libraryScanCompletionMessage(
   }
   return switch (_kindFor(completion)) {
     _LibraryScanToastKind.cancelled => l10n.libraryScanCancelledToast,
-    _LibraryScanToastKind.error => completion.error!,
+    _LibraryScanToastKind.error =>
+      isStaleSyncPlan(completion.error!)
+          ? l10n.syncPlanStale
+          : completion.error!,
     _LibraryScanToastKind.warning => completion.progress!.errorMessage!,
     _LibraryScanToastKind.success => l10n.libraryScanSuccessToast(
       mode: completion.scanMode,

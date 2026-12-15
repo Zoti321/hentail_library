@@ -23,6 +23,27 @@ class _Plans extends LibrarySyncPlanSessions {
 }
 
 void main() {
+  testWidgets('ready plan expires 30 minutes after generation completes', (
+    tester,
+  ) async {
+    final plans = _Plans();
+    addTearDown(plans.dispose);
+    late List<SyncPlanStatus> statuses;
+    final subscription = plans.watch().listen((value) => statuses = value);
+    addTearDown(subscription.cancel);
+    final first = plans.ensure('a', ScanMode.incremental);
+    await tester.pump(const Duration(minutes: 2));
+    plans.jobs.single.complete();
+    await tester.pump();
+    await tester.pump(const Duration(minutes: 29));
+    expect(statuses.single.phase, SyncPlanPhase.ready);
+    expect(plans.ensure('a', ScanMode.incremental).key, first.key);
+    await tester.pump(const Duration(minutes: 1));
+    expect(statuses, isEmpty);
+    expect(plans.released, [first.key.id]);
+    expect(plans.ensure('a', ScanMode.incremental).key, isNot(first.key));
+  });
+
   test(
     'leaving keeps one generation, late completion cannot replace a new mode',
     () async {

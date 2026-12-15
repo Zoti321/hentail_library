@@ -132,6 +132,19 @@ class _FixedCatalogSelection extends CatalogSelectionNotifier {
   CatalogSelectionState build() => _state;
 }
 
+class _ScanCommands extends Fake implements LibraryManagementCommands {
+  final requests = <(String, ScanMode)>[];
+  @override
+  Future<void> scanLibrary(
+    BuildContext context,
+    String libraryId, {
+    ScanMode mode = ScanMode.incremental,
+    bool navigate = false,
+  }) async {
+    requests.add((libraryId, mode));
+  }
+}
+
 Future<void> _pumpLibraryPage(
   WidgetTester tester, {
   required LibraryDisplayTarget target,
@@ -140,6 +153,7 @@ Future<void> _pumpLibraryPage(
   CatalogSelectionState? selection,
   String? syncTarget,
   VoidCallback? onCancel,
+  LibraryManagementCommands? management,
 }) async {
   configureTestView(tester, const Size(900, 800));
 
@@ -181,6 +195,8 @@ Future<void> _pumpLibraryPage(
       ),
       librariesStateProvider.overrideWithValue(_currentLibrary),
       browseLibraryIdProvider.overrideWithValue('lib-a'),
+      if (management != null)
+        libraryManagementCommandsProvider.overrideWithValue(management),
       if (onCancel != null)
         cancelLibraryScanCommandProvider.overrideWithValue(onCancel),
       librarySyncStateProvider.overrideWithValue((
@@ -254,6 +270,29 @@ void main() {
       await tester.pump(const Duration(milliseconds: 250));
       expect(find.text('其他库正在同步，请稍后再试'), findsOneWidget);
       await tester.pump(const Duration(seconds: 3));
+    },
+  );
+
+  testWidgets(
+    'browse routes both scan modes through the manual review command',
+    (tester) async {
+      final commands = _ScanCommands();
+      await _pumpLibraryPage(
+        tester,
+        target: LibraryDisplayTarget.comics,
+        comics: const [],
+        management: commands,
+      );
+      for (final label in [l10n.libraryScan, l10n.libraryDeepScan]) {
+        await tester.tap(find.byIcon(Icons.more_vert).first);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(label));
+        await tester.pumpAndSettle();
+      }
+      expect(commands.requests, [
+        ('lib-a', ScanMode.incremental),
+        ('lib-a', ScanMode.full),
+      ]);
     },
   );
 

@@ -108,10 +108,16 @@ class _RecordingScanLibraryController extends ScanLibraryController {
     ScanMode mode = ScanMode.incremental,
     bool syncAll = false,
     String? targetLibraryId,
+    String? planId,
     bool silent = false,
     bool fromStartup = false,
     bool promptStorageAccess = true,
   }) {
+    expectSync(
+      planId,
+      isNull,
+      reason: 'Scheduled scans bypass manual plan review',
+    );
     if (state.running) {
       return _future ?? Future<void>.value();
     }

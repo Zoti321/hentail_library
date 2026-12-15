@@ -2,7 +2,7 @@
 use super::candidate_plan::{
     review_items, scan_comic_library_items, sync_ambiguous_candidates_for_plan,
 };
-use super::scanner::ScanItem;
+use super::scanner::{EnumeratedResource, ScanItem};
 use super::{
     cancel_sync, create_sync_handle, LibrarySyncCandidatePlanDto, SyncHandle, SyncLibraryPhaseDto,
     SyncLibraryProgressDto, SyncScanMode,
@@ -10,7 +10,7 @@ use super::{
 use crate::db::{connection, map_db_err};
 use crate::error::HentaiError;
 use crate::library::{find_library_by_id, is_image_set_catalog, list_libraries, LibraryDto};
-use crate::library_write::try_acquire_library_write_lock;
+use crate::library_write::with_library_write;
 use crate::probe::library_probe::{probe_enumerate, scan_item_location_key, ProbeEnumerateOutcome};
 use sea_orm::{ConnectionTrait, Statement, TransactionTrait};
 use std::collections::HashMap;
@@ -43,6 +43,7 @@ impl ReviewedPlan<'_> {
 }
 struct Artifact {
     items: Vec<ScanItem>,
+    skipped: Vec<EnumeratedResource>,
     revision: i64,
     ready: Instant,
 }
@@ -163,18 +164,23 @@ async fn discover(
     if is_image_set_catalog(&lib.catalog_kind) {
         return Err(HentaiError::validation("仅漫画库支持同步计划"));
     }
-    let items = scan_comic_library_items(&db, &lib, g.mode, &g.handle, password).await?;
+    let mut skipped = vec![];
+    let items =
+        scan_comic_library_items(&db, &lib, g.mode, &g.handle, password, &mut skipped).await?;
     let (_, analysis) =
         super::plan::build_scan_replace_plan_with_analysis(&db, items.clone(), library).await?;
-    let _guard = try_acquire_library_write_lock()?;
-    lookup(library, &g.id)?;
-    let txn = db.begin().await.map_err(|e| map_db_err(&e))?;
-    check_revision(&txn, library, revision).await?;
-    sync_ambiguous_candidates_for_plan(&txn, library, &analysis).await?;
-    lookup(library, &g.id)?;
-    txn.commit().await.map_err(|e| map_db_err(&e))?;
+    with_library_write(|| async {
+        lookup(library, &g.id)?;
+        let txn = db.begin().await.map_err(|e| map_db_err(&e))?;
+        check_revision(&txn, library, revision).await?;
+        sync_ambiguous_candidates_for_plan(&txn, library, &analysis).await?;
+        lookup(library, &g.id)?;
+        txn.commit().await.map_err(|e| map_db_err(&e))
+    })
+    .await?;
     Ok(Artifact {
         items,
+        skipped,
         revision,
         ready: Instant::now(),
     })
@@ -218,29 +224,31 @@ pub async fn apply_library_sync_plan(
     let db = connection()?;
     let lib = find_library_by_id(library).await?.ok_or_else(stale)?;
     check_revision(&db, library, data.revision).await?;
-    if !matches_observations(&lib, password, &handle, &data.items).await? {
+    if !matches_observations(&lib, password, &handle, data).await? {
         discard_library_sync_plan(library, id);
         return Err(stale());
     }
-    let _guard = try_acquire_library_write_lock()?;
-    lookup(library, id)?.artifact()?;
-    check_revision(&db, library, data.revision).await?;
     let mut scoped = |mut event: SyncLibraryProgressDto| {
         event.current_library_id = Some(library.to_owned());
         emit(event);
     };
-    let result = super::orchestrator::finish_scan_write(
-        &db,
-        &handle,
-        &lib,
-        data.items.clone(),
-        lib.kind != "remote",
-        &mut scoped,
-        Some(ReviewedPlan {
-            id,
-            revision: data.revision,
-        }),
-    )
+    let result = with_library_write(|| async {
+        lookup(library, id)?.artifact()?;
+        check_revision(&db, library, data.revision).await?;
+        super::orchestrator::finish_scan_write(
+            &db,
+            &handle,
+            &lib,
+            data.items.clone(),
+            lib.kind != "remote",
+            &mut scoped,
+            Some(ReviewedPlan {
+                id,
+                revision: data.revision,
+            }),
+        )
+        .await
+    })
     .await?;
     discard_library_sync_plan(library, id);
     if let Some(mut done) = result {
@@ -255,7 +263,7 @@ async fn matches_observations(
     lib: &LibraryDto,
     password: Option<&str>,
     handle: &SyncHandle,
-    items: &[ScanItem],
+    data: &Artifact,
 ) -> Result<bool, HentaiError> {
     let excluded = list_libraries()
         .await?
@@ -267,7 +275,8 @@ async fn matches_observations(
     else {
         return Ok(false);
     };
-    let mut baseline: HashMap<_, _> = items
+    let mut baseline: HashMap<_, _> = data
+        .items
         .iter()
         .map(|i| {
             (
@@ -276,6 +285,12 @@ async fn matches_observations(
             )
         })
         .collect();
+    baseline.extend(data.skipped.iter().map(|o| {
+        (
+            o.location_key.clone(),
+            (o.resource_type.as_str(), Some((o.modified_ms, o.size))),
+        )
+    }));
     Ok(!handle.is_cancelled()
         && current.into_iter().all(|o| {
             baseline.remove(&o.location_key)

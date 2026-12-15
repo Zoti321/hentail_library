@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hentai_library/design-system/design_system.dart';
+import 'package:hentai_library/features/home/public/providers/home_library_stats_stream.dart';
 import 'package:hentai_library/features/library_admin/domain/library_sync_plan_port.dart';
 import 'package:hentai_library/features/library_admin/presentation/providers/library_sync_providers.dart';
 import 'package:hentai_library/features/library_admin/presentation/library_management_commands.dart';
@@ -16,6 +17,7 @@ import '../../../../../support/pump_localized_app.dart';
 class _Plans extends Fake implements LibrarySyncPlanPort {
   final updates = StreamController<List<SyncPlanStatus>>.broadcast();
   final applied = <SyncPlanKey>[];
+  final cancelled = <SyncPlanKey>[];
   final discarded = <SyncPlanKey>[];
   bool empty = false;
   SyncPlanStatus? status;
@@ -46,6 +48,13 @@ class _Plans extends Fake implements LibrarySyncPlanPort {
   @override
   Future<void> apply(SyncPlanKey key) async {
     applied.add(key);
+  }
+
+  @override
+  void cancel(SyncPlanKey key) {
+    cancelled.add(key);
+    status = SyncPlanStatus(key, SyncPlanPhase.cancelled);
+    updates.add([status!]);
   }
 
   @override
@@ -85,6 +94,19 @@ void main() {
           createLibraryManagementCommands,
         ),
         librarySyncPlanPortProvider.overrideWithValue(plans),
+        homeLibraryStatsStreamProvider.overrideWith(
+          (ref) => const Stream.empty(),
+        ),
+        libraryMetadataRefreshTargetLibraryIdStateProvider.overrideWithValue(
+          null,
+        ),
+        librarySyncStateProvider.overrideWithValue((
+          running: false,
+          cancelled: false,
+          targetLibraryId: null,
+          error: null,
+          progress: null,
+        )),
         localFilesystemAccessProvider.overrideWithValue(() async {}),
         syncPlanCoverPreviewProvider.overrideWithValue(
           ({required libraryId, required comicId, required path}) async => null,
@@ -111,7 +133,7 @@ void main() {
           body: Consumer(
             builder: (context, ref, _) {
               final commands = ref.read(libraryManagementCommandsProvider);
-              return Column(
+              return ListView(
                 children: [
                   for (final id in ['local', 'remote', 'images'])
                     TextButton(
@@ -128,6 +150,7 @@ void main() {
                     onPressed: () => commands.scanAllLibraries(),
                     child: const Text('all'),
                   ),
+                  const HomeLibraryManagementPanel(),
                 ],
               );
             },
@@ -141,14 +164,15 @@ void main() {
     'leave a remote deep scan and apply the same plan when reopened',
     (tester) async {
       await mount(tester);
-      await tester.tap(find.text('remote'));
+      await tester.tap(find.widgetWithText(TextButton, 'remote'));
       await tester.pumpAndSettle();
       await tester.tap(find.text(l10n.syncPlanBackground));
       await tester.pumpAndSettle();
       plans.ready();
       await tester.pumpAndSettle();
       expect(find.text(l10n.syncPlanReviewTitle), findsNothing);
-      await tester.tap(find.text('remote'));
+      expect(plans.cancelled, isEmpty);
+      await tester.tap(find.text(l10n.syncPlanReady));
       await tester.pumpAndSettle();
       await tester.tap(find.text(l10n.syncPlanReviewConfirmSync));
       await tester.pumpAndSettle();
@@ -158,12 +182,33 @@ void main() {
       expect(scans, isEmpty);
     },
   );
+  testWidgets('Home can cancel generation or discard a ready plan', (
+    tester,
+  ) async {
+    await mount(tester);
+    final key = plans.ensure('remote', ScanMode.full).key;
+    plans.updates.add([plans.status!]);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip(l10n.syncPlanCancel));
+    await tester.pumpAndSettle();
+    expect(plans.cancelled, [key]);
+    expect(find.text(l10n.syncPlanReviewLoading), findsNothing);
+    plans.status = null;
+    final next = plans.ensure('local', ScanMode.incremental).key;
+    plans.ready();
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip(l10n.syncPlanDiscard));
+    await tester.pumpAndSettle();
+    expect(plans.discarded, [next]);
+    expect(plans.applied, isEmpty);
+    expect(scans, isEmpty);
+  });
   testWidgets('empty incremental plan closes with feedback and skips sync', (
     tester,
   ) async {
     await mount(tester);
     plans.empty = true;
-    await tester.tap(find.text('local'));
+    await tester.tap(find.widgetWithText(TextButton, 'local'));
     await tester.pumpAndSettle();
     plans.ready();
     await tester.pumpAndSettle();
@@ -174,7 +219,7 @@ void main() {
   });
   testWidgets('image set and sync-all keep direct execution', (tester) async {
     await mount(tester);
-    await tester.tap(find.text('images'));
+    await tester.tap(find.widgetWithText(TextButton, 'images'));
     await tester.tap(find.text('all'));
     await tester.pumpAndSettle();
     expect(scans, ['images', 'all']);

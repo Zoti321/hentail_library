@@ -11,6 +11,15 @@ impl MigrationTrait for Migration {
         let db = manager.get_connection();
         db.execute_unprepared("CREATE TABLE IF NOT EXISTS library_catalog_revisions (library_id TEXT PRIMARY KEY NOT NULL,revision INTEGER NOT NULL);
             INSERT OR IGNORE INTO library_catalog_revisions SELECT library_id,0 FROM libraries;").await?;
+        db.execute_unprepared(
+            "CREATE TRIGGER IF NOT EXISTS revision_author_rename
+            AFTER UPDATE OF name ON authors WHEN NEW.name <> OLD.name BEGIN
+            UPDATE library_catalog_revisions SET revision = revision + 1
+            WHERE library_id IN (SELECT c.library_id FROM comics c
+                JOIN comic_authors a ON a.comic_id = c.comic_id WHERE a.author_id = NEW.id);
+            END;",
+        )
+        .await?;
         for table in [
             "libraries",
             "comics",

@@ -20,7 +20,7 @@ use super::plan::{
     ComicScanReplacePlan, ContentDigestMigrationAnalysis, DigestMigrationBucket,
 };
 use super::remote::{scan_remote_lightweight, RemoteScanOutcome};
-use super::scanner::{scan_roots_excluding, ScanContext, ScanItem};
+use super::scanner::{scan_with_observations, EnumeratedResource, ScanContext, ScanItem};
 
 #[derive(Debug, Clone)]
 pub struct SyncPlanComicRefDto {
@@ -190,6 +190,7 @@ pub(crate) async fn scan_comic_library_items(
     scan_mode: SyncScanMode,
     handle: &SyncHandle,
     password: Option<&str>,
+    skipped: &mut Vec<EnumeratedResource>,
 ) -> Result<Vec<ScanItem>, HentaiError> {
     if library.kind == "remote" {
         let password = password
@@ -254,13 +255,19 @@ pub(crate) async fn scan_comic_library_items(
         existing_by_id,
         thumbnail_stats,
     };
-    let mut scan_items = scan_roots_excluding(
-        &roots,
+    let locations: Vec<_> = roots
+        .iter()
+        .map(|r| r.to_string_lossy().into_owned())
+        .collect();
+    let mut scan_items = scan_with_observations(
+        local_access(),
+        &locations,
         &exclude_roots,
         &ctx,
         handle,
         force_full_parse,
         &library.enabled_resource_format_categories,
+        Some(skipped),
     )?;
     for item in &mut scan_items {
         item.comic.library_id.clone_from(&library.library_id);

@@ -128,7 +128,7 @@ List<Override> platformOverrides() => <Override>[
             );
         if (!ref.mounted) return;
         final error = ref.read(scanLibraryControllerProvider).error;
-        if (error != null) throw LibrarySyncException(error);
+        if (error != null) throw ReportedSyncFailure(error);
       },
     );
     ref.onDispose(plans.dispose);

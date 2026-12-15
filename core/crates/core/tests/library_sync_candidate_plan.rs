@@ -291,6 +291,7 @@ fn a_reviewed_plan_is_single_use_and_does_not_reparse_the_archive() {
         let folder = root.join("library");
         let file = folder.join("new.cbz");
         common::write_cbz(&file, 2);
+        common::write_cbz(&folder.join("no-pages.zip"), 0);
         tokio::runtime::Runtime::new().unwrap().block_on(async {
             init_db_at_path(&root.join("db.sqlite")).await.unwrap();
             let lib = create_local_library(&folder.to_string_lossy(), None)
@@ -370,6 +371,7 @@ fn plans_refuse_supersession_external_drift_and_library_scoped_writes() {
                 &comic_id_from_path(&a.to_string_lossy()),
                 UpdateComicUserMetaDto {
                     title: Some("edited".into()),
+                    authors: Some(vec!["Old name".into()]),
                     ..Default::default()
                 },
             )
@@ -386,6 +388,10 @@ fn plans_refuse_supersession_external_drift_and_library_scoped_writes() {
                     .unwrap()
                     .is_none()
             );
+            let key = start_library_sync_plan(id, mode);
+            generate_library_sync_plan(id, &key, None).await.unwrap();
+            rename_author("Old name", "New name").await.unwrap();
+            assert!(read_library_sync_plan(id, &key).await.is_err());
             let key = start_library_sync_plan(id, mode);
             generate_library_sync_plan(id, &key, None).await.unwrap();
             sync(id).await;

@@ -4,3 +4,10 @@ import 'package:hentai_library/shared/application/errors/app_exception.dart';
 class LibrarySyncException extends AppException {
   LibrarySyncException(super.message, {super.cause, super.stackTrace});
 }
+
+/// A silent run already reported this failure through LibraryScanShellFeedback.
+class ReportedSyncFailure extends LibrarySyncException {
+  ReportedSyncFailure(super.message);
+}
+
+bool isStaleSyncPlan(String message) => message.contains('sync_plan_stale');

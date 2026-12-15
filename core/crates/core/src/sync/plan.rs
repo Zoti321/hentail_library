@@ -111,7 +111,9 @@ pub async fn build_scan_replace_plan_with_analysis(
     } else {
         build_thumbnail_targets(
             db,
+            library_id,
             &thumbnail_candidates,
+            &unique,
             &added_ids,
             kept_ids,
             &thumbnail_invalidated.iter().cloned().collect(),
@@ -442,11 +444,42 @@ async fn load_comics_for_library(
 
 async fn build_thumbnail_targets(
     db: &DatabaseConnection,
+    library_id: &str,
     to_upsert: &[ComicDto],
+    scanned: &HashMap<String, ScanItem>,
     added_ids: &HashSet<String>,
     kept_ids: &HashSet<String>,
     invalidated_ids: &HashSet<String>,
 ) -> Result<Vec<ComicDto>, HentaiError> {
+    use crate::entity::{comic_thumbnails::Column, comics};
+    use sea_orm::{ColumnTrait, QueryFilter, QuerySelect, QueryTrait};
+    // Reuse scan observations. Loading this projection once avoids per-Comic file and SQL
+    // access during review and while the Library writer commits a reviewed plan.
+    let rows: Vec<(String, bool, Option<i64>, Option<i64>)> = ComicThumbnails::find()
+        .select_only()
+        .columns([
+            Column::ComicId,
+            Column::IsUserSet,
+            Column::SourceModifiedMs,
+            Column::SourceSize,
+        ])
+        .filter(
+            Column::ComicId.in_subquery(
+                Comics::find()
+                    .select_only()
+                    .column(comics::Column::ComicId)
+                    .filter(comics::Column::LibraryId.eq(library_id))
+                    .into_query(),
+            ),
+        )
+        .into_tuple()
+        .all(db)
+        .await
+        .map_err(|e| map_db_err(&e))?;
+    let cached: HashMap<_, _> = rows
+        .into_iter()
+        .map(|(id, user, time, size)| (id, (user, time.zip(size))))
+        .collect();
     let mut targets = Vec::new();
     for comic in to_upsert {
         if !can_generate_thumbnail(&comic.resource_type) {
@@ -457,7 +490,16 @@ async fn build_thumbnail_targets(
             targets.push(comic.clone());
             continue;
         }
-        if kept_ids.contains(id) && needs_thumbnail_generation(db, comic).await? {
+        if !kept_ids.contains(id) {
+            continue;
+        }
+        let needs_generation = if let Some(stat) = scanned[id].observed_stat {
+            !matches!(cached.get(id), Some((true, _)))
+                && cached.get(id).and_then(|(_, s)| *s) != Some(stat)
+        } else {
+            needs_thumbnail_generation(db, comic).await?
+        };
+        if needs_generation {
             targets.push(comic.clone());
         }
     }

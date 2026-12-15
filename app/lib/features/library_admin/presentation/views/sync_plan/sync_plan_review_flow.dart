@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:hentai_library/features/library_admin/application/library_sync_exception.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hentai_library/design-system/design_system.dart';
 import 'package:hentai_library/features/library_admin/domain/library_scan_mode.dart';
@@ -89,17 +90,17 @@ Future<void> reviewSyncPlanAndScan({
     if (confirmed) await port.apply(key);
   } on Object catch (error) {
     final message = appErrorMessage(error);
-    if (current != null && message.contains('sync_plan_stale')) {
+    if (current != null && isStaleSyncPlan(message)) {
       port.discard(current);
     }
-    if (context.mounted) {
+    if (context.mounted && error is! ReportedSyncFailure) {
       showAppSnackbar(context, message: syncPlanError(context, message));
     }
   }
 }
 
 String syncPlanError(BuildContext context, String message) {
-  if (message.contains('sync_plan_stale')) return context.l10n.syncPlanStale;
+  if (isStaleSyncPlan(message)) return context.l10n.syncPlanStale;
   if (message.contains('sync_plan_busy')) {
     return context.l10n.librarySyncBlocked;
   }
