@@ -2169,5 +2169,7 @@
         "type": "String"
       }
     }
-  }
+  },
+  "publicationRecognitionProcessedPages": "Pages processed in this run: {count}",
+  "@publicationRecognitionProcessedPages": {"placeholders": {"count": {"type": "int"}}}
 }

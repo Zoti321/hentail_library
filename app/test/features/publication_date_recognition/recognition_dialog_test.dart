@@ -13,6 +13,7 @@ class FakeRecognitionGateway implements PublicationRecognitionGateway {
   bool isReady = true;
   Object? readinessError;
   int runs = 0, preparations = 0;
+  int? processedPages;
   final starts = <({int pages, bool confirm, List<String>? ids})>[];
   List<RecognitionReport> saved = [];
   final reviews = <RecognitionReview>[];
@@ -64,6 +65,7 @@ class FakeRecognitionGateway implements PublicationRecognitionGateway {
       libraryId: report.libraryId,
       state: 'Complete',
       entries: report.entries,
+      processedPages: processedPages,
     );
   }
 
@@ -166,6 +168,22 @@ void main() {
       expect(gateway.starts.single.confirm, isTrue);
       expect(gateway.starts.single.ids, ['comic-a', 'comic-b']);
       expect(gateway.runs, 1);
+    },
+  );
+  testWidgets(
+    'task shows current-run processed pages without inventing reopened progress',
+    (tester) async {
+      final gateway = FakeRecognitionGateway()..processedPages = 3;
+      await open(tester, gateway);
+      expect(find.text('Pages processed in this run: 3'), findsNothing);
+      await tester.tap(find.text('Start recognition'));
+      await tester.pumpAndSettle();
+      expect(find.text('Pages processed in this run: 3'), findsOneWidget);
+      await tester.tap(find.byType(DropdownButtonFormField<String>));
+      await tester.pumpAndSettle();
+      await tester.tap(find.textContaining('Report 1').last);
+      await tester.pumpAndSettle();
+      expect(find.text('Pages processed in this run: 3'), findsNothing);
     },
   );
   testWidgets('invalid page counts disable start and do not create work', (

@@ -4157,4 +4157,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String publicationRecognitionDownloading(String received, String total) {
     return '正在下载模型：$received / $total MiB';
   }
+
+  @override
+  String publicationRecognitionProcessedPages(int count) {
+    return '本次已处理页数：$count';
+  }
 }

@@ -408,6 +408,8 @@ class _RecognitionDialogState extends State<PublicationDateRecognitionDialog> {
                             entries.length,
                           ),
                         ),
+                        if (report.processedPages case final int pages)
+                          Text(l.publicationRecognitionProcessedPages(pages)),
                         Wrap(
                           spacing: 12,
                           runSpacing: 4,

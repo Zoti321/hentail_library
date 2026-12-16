@@ -7379,6 +7379,12 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'正在下载模型：{received} / {total} MiB'**
   String publicationRecognitionDownloading(String received, String total);
+
+  /// No description provided for @publicationRecognitionProcessedPages.
+  ///
+  /// In zh, this message translates to:
+  /// **'本次已处理页数：{count}'**
+  String publicationRecognitionProcessedPages(int count);
 }
 
 class _AppLocalizationsDelegate

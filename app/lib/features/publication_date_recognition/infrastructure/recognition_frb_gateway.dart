@@ -93,6 +93,7 @@ class FrbPublicationRecognitionGateway
     ) as Map<String, dynamic>;
     _reportReceipts(baseline, notify: false);
     bool completed = false;
+    var processedPages = 0;
     try {
       await for (final event in native.runPublicationDateRecognitionFrb(
         taskId: report.id,
@@ -111,17 +112,22 @@ class FrbPublicationRecognitionGateway
               },
             });
           }
-          await native.submitPublicationDateOcrFrb(resultJson: response);
+          if (await native.submitPublicationDateOcrFrb(resultJson: response)) {
+            processedPages++;
+          }
           final progress = await native.publicationDateReportFrb(
             taskId: report.id,
           );
           _reportReceipts(jsonDecode(progress) as Map<String, dynamic>);
-          yield decodeRecognitionReport(progress);
+          yield decodeRecognitionReport(
+            progress,
+            processedPages: processedPages,
+          );
         }
         if (event.reportJson case final String result) {
           _reportReceipts(jsonDecode(result) as Map<String, dynamic>);
           completed = true;
-          yield decodeRecognitionReport(result);
+          yield decodeRecognitionReport(result, processedPages: processedPages);
         }
       }
     } finally {
@@ -229,13 +235,14 @@ class FrbPublicationRecognitionGateway
       );
 }
 
-RecognitionReport decodeRecognitionReport(String text) {
+RecognitionReport decodeRecognitionReport(String text, {int? processedPages}) {
   final data = jsonDecode(text) as Map<String, dynamic>;
   final config = data['config'] as Map<String, dynamic>;
   return RecognitionReport(
     id: data['task_id'] as String,
     libraryId: config['library_id'] as String,
     state: data['state'] as String,
+    processedPages: processedPages,
     entries: [
       for (final value in data['entries'] as List<dynamic>)
         _entry(value as Map<String, dynamic>),

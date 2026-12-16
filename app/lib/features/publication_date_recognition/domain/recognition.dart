@@ -113,10 +113,14 @@ class RecognitionReport {
     required this.libraryId,
     required this.state,
     required this.entries,
+    this.processedPages,
   });
   final String id;
   final String libraryId;
   final String state;
+
+  /// Transient accepted OCR responses in this run; never inferred from history.
+  final int? processedPages;
 
   /// Complete immutable history. UI selects the newest attempt per Comic.
   final List<RecognitionEntry> entries;

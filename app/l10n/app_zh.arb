@@ -2234,5 +2234,7 @@
         "type": "String"
       }
     }
-  }
+  },
+  "publicationRecognitionProcessedPages": "本次已处理页数：{count}",
+  "@publicationRecognitionProcessedPages": {"placeholders": {"count": {"type": "int"}}}
 }

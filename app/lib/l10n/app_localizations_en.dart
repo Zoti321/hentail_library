@@ -4379,4 +4379,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String publicationRecognitionDownloading(String received, String total) {
     return 'Downloading models: $received / $total MiB';
   }
+
+  @override
+  String publicationRecognitionProcessedPages(int count) {
+    return 'Pages processed in this run: $count';
+  }
 }
