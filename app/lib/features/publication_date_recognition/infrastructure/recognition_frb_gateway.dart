@@ -9,7 +9,7 @@ import '../domain/recognition.dart';
 import 'offline_ocr_engine.dart';
 
 class FrbPublicationRecognitionGateway
-    implements PublicationRecognitionGateway {
+    implements PublicationRecognitionGateway, PublicationModelPreparation {
   FrbPublicationRecognitionGateway(this.engine, {this.onApplied});
   final OfflineOcrEngine engine;
   final void Function(Set<String>)? onApplied;
@@ -17,6 +17,8 @@ class FrbPublicationRecognitionGateway
   int _sequence = 0;
   final _decisionKeys = <String, String>{};
   final _pendingStarts = <String, String>{};
+  Future<void> dispose() => engine.dispose();
+
   @override
   Future<({String libraryId, bool supported})> scopeForComic(
     String comicId,
@@ -47,6 +49,9 @@ class FrbPublicationRecognitionGateway
 
   @override
   Future<void> prepare() => engine.prepare();
+  @override
+  Future<void> prepareWithProgress(void Function(int, int?) onProgress) =>
+      engine.prepare(onProgress: onProgress);
   @override
   Future<List<RecognitionReport>> reports() async {
     final reports = await native.listPublicationDateReportsFrb();
@@ -242,6 +247,7 @@ RecognitionEntry _entry(Map<String, dynamic> data) {
   final snapshot = data['snapshot'] as Map<String, dynamic>;
   final result = data['result'] as Map<String, dynamic>?;
   final extraction = result?['extraction'] as Map<String, dynamic>?;
+  final assessment = data['assessment'] as Map<String, dynamic>?;
   final rawCandidates = extraction?['candidates'] as List<dynamic>? ?? [];
   final old = snapshot['published_at'] as int?;
   int? safe;
@@ -282,6 +288,28 @@ RecognitionEntry _entry(Map<String, dynamic> data) {
   }
   return RecognitionEntry(
     reviewedDate: reviewedDate,
+    extraction: assessment?['extraction'] as String?,
+    execution:
+        assessment?['execution'] as String? ??
+        (result == null
+            ? 'Pending'
+            : data['outcome'] == 'Failed'
+            ? 'Failed'
+            : 'Complete'),
+    autoApplyEligible: assessment?['auto_apply_eligible'] as bool?,
+    autoApplyBlockers:
+        (assessment?['auto_apply_blockers'] as List<dynamic>? ?? [])
+            .cast<String>(),
+    warnings: [
+      for (final value in assessment?['warnings'] as List<dynamic>? ?? [])
+        RecognitionWarning(
+          page:
+              ((value as Map<String, dynamic>)['page']
+                      as Map<String, dynamic>)['ordinal']
+                  as int,
+          detail: value['detail'] as String,
+        ),
+    ],
     unresolvedReason: extraction?['unresolved_reason'] as String?,
     comicId: snapshot['comic_id'] as String,
     path: snapshot['path'] as String,
@@ -301,7 +329,9 @@ RecognitionEntry _entry(Map<String, dynamic> data) {
         _evidence(value as Map<String, dynamic>),
     ],
     errors: [
-      for (final error in result?['errors'] as List<dynamic>? ?? [])
+      for (final error
+          in (assessment?['errors'] ?? result?['errors']) as List<dynamic>? ??
+              [])
         error as String,
       for (final decision in data['decisions'] as List<dynamic>)
         if ((decision as Map<String, dynamic>)['error'] case final String error)

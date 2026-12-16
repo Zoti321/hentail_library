@@ -4108,4 +4108,53 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get publicationRecognitionUnfinished => '未完成';
+
+  @override
+  String get publicationRecognitionDateFound => '已识别日期，待确认';
+
+  @override
+  String get publicationRecognitionWarnings => '证据警告';
+
+  @override
+  String get publicationRecognitionAutoBlocked => '不可自动填充';
+
+  @override
+  String get publicationRecognitionScanComplete => '已检查指定页范围';
+
+  @override
+  String get publicationRecognitionScanPartial => '部分页面未能完成检查';
+
+  @override
+  String get publicationRecognitionScanFailed => '页面识别未能完成';
+
+  @override
+  String get publicationRecognitionFirstUnclear => '首发语义需要确认';
+
+  @override
+  String get publicationRecognitionQualityBlock => '证据包含不确定文字';
+
+  @override
+  String get publicationRecognitionSourceBlock => '部分来源页面不可用或读取失败';
+
+  @override
+  String get publicationRecognitionExistingBlock => '已有日期需逐项授权';
+
+  @override
+  String get publicationRecognitionLockedBlock => '日期字段已锁定';
+
+  @override
+  String get publicationRecognitionUnfinishedBlock => '指定范围尚未完成';
+
+  @override
+  String get publicationRecognitionExecution => '页面检查';
+
+  @override
+  String publicationRecognitionProgress(int done, int total) {
+    return '已完成漫画：$done / $total';
+  }
+
+  @override
+  String publicationRecognitionDownloading(String received, String total) {
+    return '正在下载模型：$received / $total MiB';
+  }
 }

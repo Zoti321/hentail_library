@@ -64,6 +64,9 @@ pub struct RecognitionSnapshot {
 }
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct RecognitionAttemptResult {
+    /// Zero identifies legacy reports which merged OCR warnings into errors.
+    #[serde(default)]
+    pub classification_version: u32,
     pub provenance: super::OcrProvenance,
     pub rule_version: String,
     pub observations: Vec<OcrObservation>,
@@ -71,6 +74,175 @@ pub struct RecognitionAttemptResult {
     pub extraction: super::dates::DateExtraction,
     pub outcome: RecognitionOutcome,
     pub errors: Vec<String>,
+}
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub enum RecognitionExecution {
+    Pending,
+    Complete,
+    Partial,
+    Failed,
+}
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub enum RecognitionExtraction {
+    CandidatesFound,
+    Unresolved,
+    NotFound,
+}
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub enum AutoApplyBlocker {
+    Unfinished,
+    ExecutionErrors,
+    QualityWarnings,
+    MissingCompleteFirstPublicationDate,
+    ExistingDate,
+    FieldLocked,
+}
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct RecognitionWarning {
+    pub page: crate::resource::ResourcePage,
+    pub detail: String,
+}
+/// Versioned read projection; never rewrites the evidence or historical decisions.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct RecognitionAssessment {
+    pub version: u32,
+    pub execution: RecognitionExecution,
+    pub extraction: RecognitionExtraction,
+    pub outcome: RecognitionOutcome,
+    pub warnings: Vec<RecognitionWarning>,
+    pub errors: Vec<String>,
+    pub auto_apply_eligible: bool,
+    pub auto_apply_blockers: Vec<AutoApplyBlocker>,
+}
+
+fn candidate_outcome(
+    snapshot: &RecognitionSnapshot,
+    observations: &[OcrObservation],
+    extraction: &super::dates::DateExtraction,
+    errors: &[String],
+) -> RecognitionOutcome {
+    let dates = extraction
+        .candidates
+        .iter()
+        .filter(|candidate| candidate.status != super::dates::CandidateStatus::Excluded)
+        .filter_map(|candidate| candidate.timestamp_ms)
+        .collect::<BTreeSet<_>>();
+    if dates.len() == 1 {
+        let date = dates.first().copied();
+        if snapshot.published_at.is_some() {
+            if snapshot.published_at.and_then(super::dates::timestamp_date)
+                == date.and_then(super::dates::timestamp_date)
+            {
+                RecognitionOutcome::Consistent
+            } else {
+                RecognitionOutcome::Conflict
+            }
+        } else {
+            RecognitionOutcome::ReviewNeeded
+        }
+    } else if !dates.is_empty() {
+        RecognitionOutcome::ReviewNeeded
+    } else if !errors.is_empty() {
+        RecognitionOutcome::Failed
+    } else if extraction.candidates.is_empty()
+        && observations
+            .iter()
+            .any(|observation| observation.raw_text.is_some() || !observation.blocks.is_empty())
+    {
+        RecognitionOutcome::NotFound
+    } else {
+        RecognitionOutcome::Unresolved
+    }
+}
+
+fn assess(
+    snapshot: &RecognitionSnapshot,
+    result: Option<&RecognitionAttemptResult>,
+) -> RecognitionAssessment {
+    let mut assessment = RecognitionAssessment {
+        version: 2,
+        execution: RecognitionExecution::Pending,
+        extraction: RecognitionExtraction::Unresolved,
+        outcome: RecognitionOutcome::Unfinished,
+        warnings: Vec::new(),
+        errors: Vec::new(),
+        auto_apply_eligible: false,
+        auto_apply_blockers: Vec::new(),
+    };
+    let Some(result) = result else {
+        assessment
+            .auto_apply_blockers
+            .push(AutoApplyBlocker::Unfinished);
+        return assessment;
+    };
+    assessment.warnings = result
+        .observations
+        .iter()
+        .flat_map(|observation| {
+            observation
+                .quality_warnings
+                .iter()
+                .map(|detail| RecognitionWarning {
+                    page: observation.identity.page.clone(),
+                    detail: detail.clone(),
+                })
+        })
+        .collect();
+    assessment.errors.clone_from(&result.errors);
+    if result.classification_version == 0 {
+        // Legacy writers copied every quality warning into errors. Remove only
+        // one exact corresponding occurrence; all other diagnostics stay hard.
+        for warning in &assessment.warnings {
+            if let Some(index) = assessment
+                .errors
+                .iter()
+                .position(|error| error == &warning.detail)
+            {
+                assessment.errors.remove(index);
+            }
+        }
+    }
+    assessment.execution = if assessment.errors.is_empty() {
+        RecognitionExecution::Complete
+    } else if result.observations.is_empty() {
+        RecognitionExecution::Failed
+    } else {
+        RecognitionExecution::Partial
+    };
+    assessment.extraction = if result.extraction.candidates.iter().any(|candidate| {
+        candidate.timestamp_ms.is_some()
+            && candidate.status != super::dates::CandidateStatus::Excluded
+    }) {
+        RecognitionExtraction::CandidatesFound
+    } else if result.extraction.candidates.is_empty() {
+        RecognitionExtraction::NotFound
+    } else {
+        RecognitionExtraction::Unresolved
+    };
+    assessment.outcome = candidate_outcome(
+        snapshot,
+        &result.observations,
+        &result.extraction,
+        &assessment.errors,
+    );
+    let blockers = &mut assessment.auto_apply_blockers;
+    if !assessment.errors.is_empty() {
+        blockers.push(AutoApplyBlocker::ExecutionErrors);
+    }
+    if !assessment.warnings.is_empty() {
+        blockers.push(AutoApplyBlocker::QualityWarnings);
+    }
+    if result.extraction.automatic_date.is_none() {
+        blockers.push(AutoApplyBlocker::MissingCompleteFirstPublicationDate);
+    }
+    if snapshot.published_at.is_some() {
+        blockers.push(AutoApplyBlocker::ExistingDate);
+    }
+    if snapshot.date_locked {
+        blockers.push(AutoApplyBlocker::FieldLocked);
+    }
+    assessment.auto_apply_eligible = blockers.is_empty();
+    assessment
 }
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum RecognitionReviewAction {
@@ -146,6 +318,7 @@ impl Drop for ActiveRun {
 }
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct RecognitionEntry {
+    pub assessment: RecognitionAssessment,
     pub snapshot: RecognitionSnapshot,
     pub attempt: i64,
     pub result: Option<RecognitionAttemptResult>,
@@ -316,12 +489,12 @@ pub async fn recognition_report(task_id: &str) -> Result<RecognitionReport, Hent
             .map(|r| decode::<RecognitionAttemptResult>(&r))
             .transpose()?;
         let decisions=db.query_all(sql("SELECT decision,outcome,error FROM publication_date_decisions WHERE task_id=? AND comic_id=? AND attempt=? ORDER BY rowid",[task_id.into(),snap.comic_id.clone().into(),attempt.into()])).await.map_err(|e|map_db_err(&e))?.into_iter().map(|r|Ok(RecognitionReceipt {decision:decode(&r.try_get::<String>("","decision").map_err(|e|map_db_err(&e))?)?,outcome:decode(&r.try_get::<String>("","outcome").map_err(|e|map_db_err(&e))?)?,error:r.try_get("","error").map_err(|e|map_db_err(&e))?})).collect::<Result<Vec<_>,HentaiError>>()?;
+        let assessment = assess(&snap, result.as_ref());
         let outcome = decisions
             .last()
-            .map(|r| r.outcome.clone())
-            .or_else(|| result.as_ref().map(|r| r.outcome.clone()))
-            .unwrap_or(RecognitionOutcome::Unfinished);
+            .map_or_else(|| assessment.outcome.clone(), |r| r.outcome.clone());
         entries.push(RecognitionEntry {
+            assessment,
             snapshot: snap,
             attempt,
             result,
@@ -459,7 +632,7 @@ async fn collect_observations(
                                 if let Err(error) = observation.validate() {
                                     errors.push(error.to_string());
                                 } else {
-                                    errors.extend(observation.quality_warnings.iter().cloned());
+                                    // Quality diagnostics remain attached to their immutable observation.
                                     observations.push(*observation);
                                 }
                             }
@@ -493,31 +666,9 @@ fn classify_attempt(
     extraction: &super::dates::DateExtraction,
     errors: &[String],
 ) -> RecognitionOutcome {
-    if !errors.is_empty() {
-        RecognitionOutcome::Failed
-    } else if let Some(date) = extraction.automatic_date {
-        if entry
-            .snapshot
-            .published_at
-            .and_then(super::dates::timestamp_date)
-            == super::dates::timestamp_date(date)
-        {
-            RecognitionOutcome::Consistent
-        } else if entry.snapshot.published_at.is_some() {
-            RecognitionOutcome::Conflict
-        } else {
-            RecognitionOutcome::ReviewNeeded
-        }
-    } else if extraction.candidates.is_empty()
-        && observations
-            .iter()
-            .any(|o| o.raw_text.is_some() || !o.blocks.is_empty())
-    {
-        RecognitionOutcome::NotFound
-    } else {
-        RecognitionOutcome::Unresolved
-    }
+    candidate_outcome(&entry.snapshot, observations, extraction, errors)
 }
+
 fn attempt_result(
     provenance: super::OcrProvenance,
     observations: Vec<OcrObservation>,
@@ -527,6 +678,7 @@ fn attempt_result(
     outcome: RecognitionOutcome,
 ) -> RecognitionAttemptResult {
     RecognitionAttemptResult {
+        classification_version: 2,
         provenance,
         rule_version: super::dates::RULE_VERSION.into(),
         observations,
@@ -545,7 +697,7 @@ async fn automatically_apply(
 ) -> Result<(), HentaiError> {
     if changed == 1
         && !report.config.require_confirmation
-        && result.outcome == RecognitionOutcome::ReviewNeeded
+        && assess(&entry.snapshot, Some(result)).auto_apply_eligible
         && !entry.snapshot.date_locked
     {
         if let Some(index) = result
@@ -693,6 +845,9 @@ pub async fn retry_recognition_entries(
         if !matches!(
             entry.outcome,
             RecognitionOutcome::Failed | RecognitionOutcome::Unfinished | RecognitionOutcome::Stale
+        ) && !matches!(
+            entry.assessment.execution,
+            RecognitionExecution::Partial | RecognitionExecution::Failed
         ) {
             return Err(HentaiError::validation(
                 "Only failed, stale or unfinished entries may be retried",

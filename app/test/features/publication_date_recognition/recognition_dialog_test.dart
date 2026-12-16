@@ -91,6 +91,17 @@ class FakeRecognitionGateway implements PublicationRecognitionGateway {
   ) async => throw StateError('Source changed');
 }
 
+class ProgressRecognitionGateway extends FakeRecognitionGateway
+    implements PublicationModelPreparation {
+  final finish = Completer<void>();
+  @override
+  Future<void> prepareWithProgress(void Function(int, int?) onProgress) async {
+    onProgress(1048576, 2097152);
+    await finish.future;
+    isReady = true;
+  }
+}
+
 Future<void> open(
   WidgetTester tester,
   FakeRecognitionGateway gateway, {
@@ -269,6 +280,100 @@ void main() {
       expect(gateway.runs, 0);
     },
   );
+  testWidgets(
+    'recognized date with warnings remains manually reviewable without a rescan',
+    (tester) async {
+      const entry = RecognitionEntry(
+        comicId: 'warned',
+        path: 'warned.cbz',
+        attempt: 1,
+        outcome: 'ReviewNeeded',
+        oldDate: null,
+        locked: false,
+        candidates: [
+          RecognitionCandidate(
+            index: 0,
+            date: '2025-06-01',
+            text: 'Publication date 2025/06/01',
+            status: 'Ambiguous',
+          ),
+        ],
+        evidence: [],
+        errors: [],
+        safeCandidate: null,
+        execution: 'Complete',
+        warnings: [
+          RecognitionWarning(page: 0, detail: 'Uncertain illustration text'),
+        ],
+        autoApplyEligible: false,
+        autoApplyBlockers: [
+          'QualityWarnings',
+          'MissingCompleteFirstPublicationDate',
+        ],
+      );
+      final gateway = FakeRecognitionGateway()
+        ..saved = [
+          const RecognitionReport(
+            id: 'old',
+            libraryId: 'library',
+            state: 'Complete',
+            entries: [entry],
+          ),
+        ];
+      await open(tester, gateway);
+      await tester.tap(find.byType(DropdownButtonFormField<String>));
+      await tester.pumpAndSettle();
+      await tester.tap(find.textContaining('Report 1').last);
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('warned.cbz'));
+      await tester.tap(find.text('warned.cbz'));
+      await tester.pumpAndSettle();
+      expect(
+        find.textContaining('Date recognized; confirmation required'),
+        findsWidgets,
+      );
+      expect(find.text('2025-06-01'), findsOneWidget);
+      expect(find.text('Uncertain illustration text'), findsNothing);
+      final review = find.widgetWithText(TextButton, 'Review');
+      await tester.ensureVisible(review);
+      await tester.tap(review);
+      await tester.pumpAndSettle();
+      final confirm = find.widgetWithText(FilledButton, 'Confirm');
+      expect(tester.widget<FilledButton>(confirm).onPressed, isNull);
+      await tester.tap(find.byType(DropdownButtonFormField<int>));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('2025-06-01').last);
+      await tester.pumpAndSettle();
+      await tester.tap(confirm);
+      await tester.pumpAndSettle();
+      expect(gateway.reviews.single.candidate, 0);
+      expect(gateway.runs, 0);
+      expect(entry.safeToAccept, isFalse);
+      expect(entry.needsRetry, isFalse);
+    },
+  );
+  testWidgets(
+    'model preparation reports byte progress until readiness is verified',
+    (tester) async {
+      final gateway = ProgressRecognitionGateway()..isReady = false;
+      await open(tester, gateway);
+      await tester.tap(find.text('Prepare models / retry'));
+      await tester.pump();
+      expect(find.text('Downloading models: 1.0 / 2.0 MiB'), findsOneWidget);
+      expect(
+        tester
+            .widget<FilledButton>(
+              find.widgetWithText(FilledButton, 'Start recognition'),
+            )
+            .onPressed,
+        isNull,
+      );
+      gateway.finish.complete();
+      await tester.pumpAndSettle();
+      expect(find.text('Offline models ready'), findsOneWidget);
+    },
+  );
+
   testWidgets('locked corrections require individual overwrite permission', (
     tester,
   ) async {
@@ -322,6 +427,36 @@ void main() {
     await tester.pumpAndSettle();
     expect(gateway.reviews.single.overwrite, isTrue);
     expect(gateway.reviews.single.correctedDate, '2024-02-29');
+  });
+  test('same-date grouping retains the eligible evidence index', () {
+    const entry = RecognitionEntry(
+      comicId: 'same-date',
+      path: 'same-date.cbz',
+      attempt: 1,
+      outcome: 'ReviewNeeded',
+      oldDate: null,
+      locked: false,
+      candidates: [
+        RecognitionCandidate(
+          index: 0,
+          date: '2025-06-01',
+          text: 'Printing 2025-06-01',
+          status: 'Excluded',
+        ),
+        RecognitionCandidate(
+          index: 1,
+          date: '2025-06-01',
+          text: 'First published 2025-06-01',
+          status: 'FirstPublication',
+        ),
+      ],
+      evidence: [],
+      errors: [],
+      safeCandidate: 1,
+      autoApplyEligible: true,
+    );
+    expect(entry.distinctCandidates.single.index, 1);
+    expect(entry.safeToAccept, isTrue);
   });
   test('bulk review only authorizes safe empty latest attempts', () {
     RecognitionEntry entry(

@@ -14,6 +14,7 @@ void main() {
     'real offline publication OCR initializes and recognizes zh ja rotated vertical',
     (tester) async {
       final engine = OfflineOcrEngine();
+      addTearDown(engine.dispose);
       await tester.runAsync(() async {
         await engine.prepare();
         expect(jsonDecode(await engine.availabilityJson()), contains('Ready'));

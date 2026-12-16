@@ -3,6 +3,30 @@ use hentai_core::publication_date_recognition::dates::{
 };
 
 #[test]
+fn contact_identifiers_do_not_become_date_candidates_or_block_valid_publication() {
+    for identifier in [
+        "@oku_1225",
+        "okusanta1225@gmail.com",
+        "@artist_2025_06_01",
+        "https://example.com/archive/2025/06/01",
+        "member.php?id=191346",
+    ] {
+        let text = format!("First published: 2024-02-29\n{identifier}");
+        let result = extract_date_text(&[(0, &text)]);
+        assert_eq!(result.candidates.len(), 1, "{identifier}");
+        assert_eq!(
+            result.automatic_date,
+            Some(1_709_164_800_000),
+            "{identifier}"
+        );
+    }
+    let incomplete = extract_date_text(&[(0, "初版発行 2024年\n連絡先 @artist_1225")]);
+    assert_eq!(incomplete.candidates.len(), 1);
+    assert_eq!(incomplete.candidates[0].precision, DatePrecision::Year);
+    assert_eq!(incomplete.automatic_date, None);
+}
+
+#[test]
 fn first_edition_is_distinct_from_reprint() {
     let result = extract_date_text(&[(0, "初版発行 ２０２４年２月２９日\n再版発行 2025年3月1日")]);
     assert_eq!(result.automatic_date, Some(1_709_164_800_000));

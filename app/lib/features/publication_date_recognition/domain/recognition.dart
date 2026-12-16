@@ -26,6 +26,12 @@ class RecognitionEvidence {
   final List<({double left, double top, double right, double bottom})> regions;
 }
 
+class RecognitionWarning {
+  const RecognitionWarning({required this.page, required this.detail});
+  final int page;
+  final String detail;
+}
+
 class RecognitionEntry {
   const RecognitionEntry({
     required this.comicId,
@@ -40,6 +46,11 @@ class RecognitionEntry {
     required this.safeCandidate,
     this.reviewedDate,
     this.unresolvedReason,
+    this.execution = 'Complete',
+    this.extraction,
+    this.warnings = const [],
+    this.autoApplyEligible,
+    this.autoApplyBlockers = const [],
   });
   final String comicId;
   final String path;
@@ -56,7 +67,39 @@ class RecognitionEntry {
   /// This is separate from the immutable machine candidates and old snapshot.
   final String? reviewedDate;
   final String? unresolvedReason;
+  final String execution;
+  final String? extraction;
+  final List<RecognitionWarning> warnings;
+  final bool? autoApplyEligible;
+  final List<String> autoApplyBlockers;
+  bool get needsRetry =>
+      outcome == 'Stale' ||
+      execution == 'Partial' ||
+      execution == 'Failed' ||
+      execution == 'Pending' ||
+      outcome == 'Unfinished' ||
+      outcome == 'Failed';
+
+  /// Aggregate identical dates while retaining the original index used to review.
+  List<RecognitionCandidate> get distinctCandidates {
+    final representatives = <String, RecognitionCandidate>{};
+    for (final candidate in candidates) {
+      final date = candidate.date;
+      if (date == null) continue;
+      representatives.putIfAbsent(date, () => candidate);
+      // The selected evidence index must remain present in the review menu.
+      if (candidate.index == safeCandidate) representatives[date] = candidate;
+    }
+    return [
+      for (final candidate in candidates)
+        if (candidate.date == null ||
+            identical(representatives[candidate.date], candidate))
+          candidate,
+    ];
+  }
+
   bool get safeToAccept =>
+      (autoApplyEligible ?? (warnings.isEmpty && errors.isEmpty)) &&
       outcome == 'ReviewNeeded' &&
       oldDate == null &&
       !locked &&
@@ -124,4 +167,12 @@ abstract interface class PublicationRecognitionGateway {
     List<RecognitionReview> decisions,
   );
   Future<Uint8List> evidence(String taskId, RecognitionEntry entry, int page);
+}
+
+/// Optional byte progress for explicit model setup; ordinary gateway fakes need
+/// only implement the workflow contract.
+abstract interface class PublicationModelPreparation {
+  Future<void> prepareWithProgress(
+    void Function(int received, int? total) onProgress,
+  );
 }

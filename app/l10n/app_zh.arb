@@ -2199,5 +2199,40 @@
         "type": "String"
       }
     }
+  },
+  "publicationRecognitionDateFound": "已识别日期，待确认",
+  "publicationRecognitionWarnings": "证据警告",
+  "publicationRecognitionAutoBlocked": "不可自动填充",
+  "publicationRecognitionScanComplete": "已检查指定页范围",
+  "publicationRecognitionScanPartial": "部分页面未能完成检查",
+  "publicationRecognitionScanFailed": "页面识别未能完成",
+  "publicationRecognitionFirstUnclear": "首发语义需要确认",
+  "publicationRecognitionQualityBlock": "证据包含不确定文字",
+  "publicationRecognitionSourceBlock": "部分来源页面不可用或读取失败",
+  "publicationRecognitionExistingBlock": "已有日期需逐项授权",
+  "publicationRecognitionLockedBlock": "日期字段已锁定",
+  "publicationRecognitionUnfinishedBlock": "指定范围尚未完成",
+  "publicationRecognitionExecution": "页面检查",
+  "publicationRecognitionProgress": "已完成漫画：{done} / {total}",
+  "publicationRecognitionDownloading": "正在下载模型：{received} / {total} MiB",
+  "@publicationRecognitionProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "@publicationRecognitionDownloading": {
+    "placeholders": {
+      "received": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
   }
 }

@@ -7289,6 +7289,96 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'未完成'**
   String get publicationRecognitionUnfinished;
+
+  /// No description provided for @publicationRecognitionDateFound.
+  ///
+  /// In zh, this message translates to:
+  /// **'已识别日期，待确认'**
+  String get publicationRecognitionDateFound;
+
+  /// No description provided for @publicationRecognitionWarnings.
+  ///
+  /// In zh, this message translates to:
+  /// **'证据警告'**
+  String get publicationRecognitionWarnings;
+
+  /// No description provided for @publicationRecognitionAutoBlocked.
+  ///
+  /// In zh, this message translates to:
+  /// **'不可自动填充'**
+  String get publicationRecognitionAutoBlocked;
+
+  /// No description provided for @publicationRecognitionScanComplete.
+  ///
+  /// In zh, this message translates to:
+  /// **'已检查指定页范围'**
+  String get publicationRecognitionScanComplete;
+
+  /// No description provided for @publicationRecognitionScanPartial.
+  ///
+  /// In zh, this message translates to:
+  /// **'部分页面未能完成检查'**
+  String get publicationRecognitionScanPartial;
+
+  /// No description provided for @publicationRecognitionScanFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'页面识别未能完成'**
+  String get publicationRecognitionScanFailed;
+
+  /// No description provided for @publicationRecognitionFirstUnclear.
+  ///
+  /// In zh, this message translates to:
+  /// **'首发语义需要确认'**
+  String get publicationRecognitionFirstUnclear;
+
+  /// No description provided for @publicationRecognitionQualityBlock.
+  ///
+  /// In zh, this message translates to:
+  /// **'证据包含不确定文字'**
+  String get publicationRecognitionQualityBlock;
+
+  /// No description provided for @publicationRecognitionSourceBlock.
+  ///
+  /// In zh, this message translates to:
+  /// **'部分来源页面不可用或读取失败'**
+  String get publicationRecognitionSourceBlock;
+
+  /// No description provided for @publicationRecognitionExistingBlock.
+  ///
+  /// In zh, this message translates to:
+  /// **'已有日期需逐项授权'**
+  String get publicationRecognitionExistingBlock;
+
+  /// No description provided for @publicationRecognitionLockedBlock.
+  ///
+  /// In zh, this message translates to:
+  /// **'日期字段已锁定'**
+  String get publicationRecognitionLockedBlock;
+
+  /// No description provided for @publicationRecognitionUnfinishedBlock.
+  ///
+  /// In zh, this message translates to:
+  /// **'指定范围尚未完成'**
+  String get publicationRecognitionUnfinishedBlock;
+
+  /// No description provided for @publicationRecognitionExecution.
+  ///
+  /// In zh, this message translates to:
+  /// **'页面检查'**
+  String get publicationRecognitionExecution;
+
+  /// No description provided for @publicationRecognitionProgress.
+  ///
+  /// In zh, this message translates to:
+  /// **'已完成漫画：{done} / {total}'**
+  String publicationRecognitionProgress(int done, int total);
+
+  /// No description provided for @publicationRecognitionDownloading.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在下载模型：{received} / {total} MiB'**
+  String publicationRecognitionDownloading(String received, String total);
 }
 
 class _AppLocalizationsDelegate

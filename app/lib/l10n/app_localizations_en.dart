@@ -4321,4 +4321,62 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get publicationRecognitionUnfinished => 'Unfinished';
+
+  @override
+  String get publicationRecognitionDateFound =>
+      'Date recognized; confirmation required';
+
+  @override
+  String get publicationRecognitionWarnings => 'Evidence warnings';
+
+  @override
+  String get publicationRecognitionAutoBlocked =>
+      'Automatic filling is unavailable';
+
+  @override
+  String get publicationRecognitionScanComplete => 'Requested pages inspected';
+
+  @override
+  String get publicationRecognitionScanPartial =>
+      'Some pages could not be inspected';
+
+  @override
+  String get publicationRecognitionScanFailed =>
+      'Page recognition could not complete';
+
+  @override
+  String get publicationRecognitionFirstUnclear =>
+      'First-publication context needs confirmation';
+
+  @override
+  String get publicationRecognitionQualityBlock =>
+      'Evidence contains uncertain text';
+
+  @override
+  String get publicationRecognitionSourceBlock =>
+      'Some source pages are unavailable or failed';
+
+  @override
+  String get publicationRecognitionExistingBlock =>
+      'An existing date requires individual permission';
+
+  @override
+  String get publicationRecognitionLockedBlock => 'The date field is locked';
+
+  @override
+  String get publicationRecognitionUnfinishedBlock =>
+      'The requested scan is unfinished';
+
+  @override
+  String get publicationRecognitionExecution => 'Page inspection';
+
+  @override
+  String publicationRecognitionProgress(int done, int total) {
+    return 'Completed Comics: $done / $total';
+  }
+
+  @override
+  String publicationRecognitionDownloading(String received, String total) {
+    return 'Downloading models: $received / $total MiB';
+  }
 }

@@ -508,7 +508,12 @@ fn damaged_tail_page_prevents_auto_apply_without_hiding_readable_evidence() {
             let report = run_recognition_task("request", &engine, Arc::new(AtomicBool::new(false)))
                 .await
                 .unwrap();
-            assert_eq!(report.entries[0].outcome, RecognitionOutcome::Failed);
+            assert_eq!(report.entries[0].outcome, RecognitionOutcome::ReviewNeeded);
+            assert_eq!(
+                report.entries[0].assessment.execution,
+                RecognitionExecution::Partial
+            );
+            assert!(!report.entries[0].assessment.auto_apply_eligible);
             assert_eq!(
                 report.entries[0]
                     .result
@@ -526,6 +531,16 @@ fn damaged_tail_page_prevents_auto_apply_without_hiding_readable_evidence() {
                 .unwrap()
                 .published_at
                 .is_none());
+            let retried = retry_recognition_entries("request", vec!["one".into()])
+                .await
+                .unwrap();
+            assert_eq!(retried.entries.len(), 2);
+            assert_eq!(
+                retried.entries[0].assessment.execution,
+                RecognitionExecution::Partial
+            );
+            assert_eq!(retried.entries[1].attempt, 2);
+            assert_eq!(retried.entries[1].outcome, RecognitionOutcome::Unfinished);
         });
     });
 }
@@ -638,11 +653,22 @@ fn quality_warning_retains_readable_date_evidence_without_automatic_write() {
                 .await
                 .unwrap();
             let entry = &report.entries[0];
-            assert_eq!(entry.outcome, RecognitionOutcome::Failed);
+            assert_eq!(entry.outcome, RecognitionOutcome::ReviewNeeded);
             let result = entry.result.as_ref().unwrap();
             assert_eq!(result.observations.len(), 1);
             assert_eq!(result.extraction.automatic_date, Some(1_709_164_800_000));
-            assert_eq!(result.errors, vec!["Uncertain artwork region"]);
+            assert!(result.errors.is_empty());
+            assert_eq!(entry.assessment.execution, RecognitionExecution::Complete);
+            assert_eq!(
+                entry.assessment.extraction,
+                RecognitionExtraction::CandidatesFound
+            );
+            assert_eq!(entry.assessment.warnings[0].page.ordinal, 0);
+            assert!(!entry.assessment.auto_apply_eligible);
+            assert!(entry
+                .assessment
+                .auto_apply_blockers
+                .contains(&AutoApplyBlocker::QualityWarnings));
             assert!(hentai_core::find_comic_by_id("one")
                 .await
                 .unwrap()
@@ -650,6 +676,13 @@ fn quality_warning_retains_readable_date_evidence_without_automatic_write() {
                 .published_at
                 .is_none());
             assert!(entry.decisions.is_empty());
+            assert!(retry_recognition_entries("request", vec!["one".into()])
+                .await
+                .is_err());
+            assert_eq!(
+                recognition_report("request").await.unwrap().entries.len(),
+                1
+            );
         });
     });
 }
@@ -676,6 +709,62 @@ fn genuine_single_comic_task_review_preserves_single_write_busy_semantics() {
             assert!(batch.failures.is_empty());
             assert_eq!(batch.receipts[0].outcome, RecognitionOutcome::Applied);
             drop(guard);
+        });
+    });
+}
+
+#[test]
+fn complete_manual_candidates_are_reviewable_and_legacy_evidence_is_immutable() {
+    common::with_global_db(|| {
+        let root = tempfile::tempdir().unwrap().keep();
+        let rt = tokio::runtime::Runtime::new().unwrap();
+        rt.block_on(async {
+            let mut config = fixture(&root, &["one", "two", "three"], 1).await;
+            config.require_confirmation = false;
+            start_recognition_task(config).await.unwrap();
+            let mut engine = Engine::new("");
+            engine.texts = HashMap::from([
+                ("one".into(), "発行年月日 2025/06/01".into()),
+                ("two".into(), "2022/8/14".into()),
+                ("three".into(), "2024/12/29 コミックマーケット105発行".into()),
+            ]);
+            engine.warning = true;
+            let report = run_recognition_task("request", &engine, Arc::new(AtomicBool::new(false))).await.unwrap();
+            for entry in &report.entries {
+                assert_eq!(entry.outcome, RecognitionOutcome::ReviewNeeded);
+                assert_eq!(entry.assessment.extraction, RecognitionExtraction::CandidatesFound);
+                assert!(!entry.assessment.auto_apply_eligible);
+                assert!(entry.decisions.is_empty());
+            }
+            let mut legacy = serde_json::to_value(report.entries[0].result.as_ref().unwrap()).unwrap();
+            legacy.as_object_mut().unwrap().remove("classification_version");
+            legacy["outcome"] = serde_json::json!("Failed");
+            legacy["errors"] = serde_json::json!(["Uncertain artwork region"]);
+            let legacy_text = legacy.to_string();
+            connection().unwrap().execute(Statement::from_sql_and_values(DatabaseBackend::Sqlite,
+                "UPDATE publication_date_attempts SET result=? WHERE task_id='request' AND comic_id='one'", [legacy_text.clone().into()])).await.unwrap();
+            let reopened = recognition_report("request").await.unwrap();
+            let entry = &reopened.entries[0];
+            assert_eq!(entry.outcome, RecognitionOutcome::ReviewNeeded);
+            assert_eq!(entry.assessment.execution, RecognitionExecution::Complete);
+            assert_eq!(entry.result.as_ref().unwrap().outcome, RecognitionOutcome::Failed);
+            assert_eq!(entry.result.as_ref().unwrap().errors, vec!["Uncertain artwork region"]);
+            assert!(!entry.assessment.auto_apply_eligible);
+            assert!(entry.assessment.errors.is_empty());
+            legacy = serde_json::to_value(report.entries.iter().find(|entry| entry.snapshot.comic_id == "two").unwrap().result.as_ref().unwrap()).unwrap();
+            legacy.as_object_mut().unwrap().remove("classification_version");
+            legacy["outcome"] = serde_json::json!("Failed");
+            legacy["errors"] = serde_json::json!(["Uncertain artwork region", "Source validation failed"]);
+            connection().unwrap().execute(Statement::from_sql_and_values(DatabaseBackend::Sqlite,
+                "UPDATE publication_date_attempts SET result=? WHERE task_id='request' AND comic_id='two'", [legacy.to_string().into()])).await.unwrap();
+            let mixed = recognition_report("request").await.unwrap();
+            let mixed_entry = mixed.entries.iter().find(|entry| entry.snapshot.comic_id == "two").unwrap();
+            assert_eq!(mixed_entry.assessment.execution, RecognitionExecution::Partial);
+            assert_eq!(mixed_entry.assessment.errors, vec!["Source validation failed"]);
+            assert!(!mixed_entry.assessment.auto_apply_eligible);
+            // A manual explicit decision still works without rerunning OCR.
+            let receipt = review_recognition_entry(accept(&reopened, "one", "manual-warning")).await.unwrap();
+            assert_eq!(receipt.outcome, RecognitionOutcome::Applied);
         });
     });
 }

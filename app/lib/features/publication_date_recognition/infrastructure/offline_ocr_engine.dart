@@ -32,7 +32,15 @@ class OfflineOcrEngine {
   }
   static bool _licensesRegistered = false;
   Directory? _root;
-  SendPort? _cancelPort;
+  Future<_OcrWorker>? _worker;
+  String? _workerDirectory;
+  bool _disposed = false;
+  int _request = 0;
+  Completer<void>? _active;
+  Map<String, int> _lastTimings = const {};
+
+  /// Measured microseconds for the last request; diagnostics never affect eligibility.
+  Map<String, int> get lastTimings => _lastTimings;
   bool _cancelled = false;
   bool _busy = false;
   bool _downloading = false;
@@ -47,7 +55,35 @@ class OfflineOcrEngine {
       ),
     ),
   );
+  Future<_OcrWorker> _ensureWorker(String directory) async {
+    if (_disposed) throw StateError('OCR engine is disposed');
+    if (_workerDirectory != directory) {
+      final previous = _worker;
+      _worker = null;
+      _workerDirectory = directory;
+      if (previous != null) await (await previous).dispose();
+    }
+    final worker = _worker ??= _OcrWorker.start(directory);
+    try {
+      final ready = await worker;
+      if (ready.closed.isCompleted) {
+        await ready.dispose();
+        if (identical(_worker, worker)) _worker = null;
+        return await _ensureWorker(directory);
+      }
+      return ready;
+    } on Object {
+      if (identical(_worker, worker)) _worker = null;
+      rethrow;
+    }
+  }
+
   Future<String> availabilityJson() async {
+    if (_disposed) {
+      return jsonEncode({
+        'Failed': {'detail': 'OCR engine is disposed'},
+      });
+    }
     if (_downloading) {
       return jsonEncode({
         'Downloading': {
@@ -70,8 +106,8 @@ class OfflineOcrEngine {
           },
         });
       }
-      final version = await Isolate.run(() => _probe(directory.path));
-      return jsonEncode({'Ready': _provenance(version)});
+      final worker = await _ensureWorker(directory.path);
+      return jsonEncode({'Ready': _provenance(worker.version)});
     } on Object catch (error) {
       return jsonEncode({
         'Failed': {'detail': error.toString()},
@@ -80,6 +116,7 @@ class OfflineOcrEngine {
   }
 
   Future<void> prepare({void Function(int, int?)? onProgress}) async {
+    if (_disposed) throw StateError('OCR engine is disposed');
     if (_downloading) throw StateError('Model setup is already running');
     _cancelled = false;
     _downloading = true;
@@ -103,24 +140,48 @@ class OfflineOcrEngine {
 
   void cancel() {
     _cancelled = true;
-    _cancelPort?.send(true);
+    final worker = _worker;
+    final request = _request;
+    if (worker != null) {
+      unawaited(
+        worker.then((value) => value.cancel(request), onError: (Object _) {}),
+      );
+    }
   }
 
   Future<void> dispose() async {
+    _disposed = true;
     cancel();
+    await _active?.future;
+    final worker = _worker;
+    _worker = null;
+    if (worker != null) {
+      try {
+        await (await worker).dispose();
+      } on Object {
+        /* Initialization already reported its failure. */
+      }
+    }
   }
 
   Future<String> recognize(String requestJson, Uint8List imageBytes) async {
     final identity = jsonDecode(requestJson) as Map<String, dynamic>;
-    if (_busy) {
+    if (_busy || _disposed) {
       return jsonEncode({
-        'Failed': {'identity': identity, 'detail': 'OCR adapter is busy'},
+        'Failed': {
+          'identity': identity,
+          'detail': _disposed
+              ? 'OCR engine is disposed'
+              : 'OCR adapter is busy',
+        },
       });
     }
     _busy = true;
     _cancelled = false;
-    final receive = ReceivePort();
-    Isolate? worker;
+    final active = _active = Completer<void>();
+    final request = ++_request;
+    final watch = Stopwatch()..start();
+    final timings = <String, int>{};
     try {
       if (imageBytes.length > 64 * 1024 * 1024) {
         throw StateError('Page exceeds encoded image limit');
@@ -128,38 +189,25 @@ class OfflineOcrEngine {
       if (sha256.convert(imageBytes).toString() != identity['image_sha256']) {
         throw StateError('Page bytes do not match request identity');
       }
+      timings['image_hash_us'] = watch.elapsedMicroseconds;
+      watch.reset();
       final directory = await (await _store()).readyDirectory();
+      timings['model_integrity_us'] = watch.elapsedMicroseconds;
       if (directory == null) {
         throw StateError(
           'OCR model bundle is not ready; complete model setup first',
         );
       }
+      watch.reset();
       final raster = await OcrPageRaster.prepare(imageBytes);
+      timings['raster_us'] = watch.elapsedMicroseconds;
+      watch.reset();
+      final worker = await _ensureWorker(directory.path);
+      timings['worker_ready_us'] = watch.elapsedMicroseconds;
       if (_cancelled) throw StateError('OCR cancelled');
-      worker = await Isolate.spawn(
-        _recognizeWorker,
-        (
-          receive.sendPort,
-          directory.path,
-          identity,
-          raster.bytes,
-          raster.scaleX,
-          raster.scaleY,
-        ),
-        onError: receive.sendPort,
-        onExit: receive.sendPort,
-      );
-      await for (final message in receive) {
-        if (message is SendPort) {
-          _cancelPort = message;
-          if (_cancelled) message.send(true);
-        } else if (message is String) {
-          return message;
-        } else {
-          throw StateError('OCR worker exited unexpectedly: $message');
-        }
-      }
-      throw StateError('OCR worker exited without a result');
+      final response = await worker.recognize(request, identity, raster);
+      timings.addAll(response.timings);
+      return response.json;
     } on Object catch (error) {
       return jsonEncode({
         _cancelled ? 'Cancelled' : 'Failed': {
@@ -168,10 +216,10 @@ class OfflineOcrEngine {
         },
       });
     } finally {
-      receive.close();
-      worker?.kill();
-      _cancelPort = null;
+      _lastTimings = Map.unmodifiable(timings);
       _busy = false;
+      active.complete();
+      if (identical(_active, active)) _active = null;
     }
   }
 }
@@ -193,7 +241,103 @@ OrtSession _session(
       .readAsBytesSync(),
   options,
 );
-String _probe(String directory) {
+
+class _OcrResponse {
+  const _OcrResponse(this.json, this.timings);
+  final String json;
+  final Map<String, int> timings;
+}
+
+class _OcrWorker {
+  _OcrWorker(
+    this.port,
+    this.isolate,
+    this.receive,
+    this.version,
+    this.subscription,
+  );
+  final SendPort port;
+  final Isolate isolate;
+  final ReceivePort receive;
+  final String version;
+  final StreamSubscription<dynamic> subscription;
+  Completer<_OcrResponse>? pending;
+  int? request;
+  final closed = Completer<void>();
+
+  static Future<_OcrWorker> start(String directory) async {
+    final receive = ReceivePort();
+    final ready = Completer<(SendPort, String)>();
+    _OcrWorker? worker;
+    final subscription = receive.listen((dynamic message) {
+      if (message is (SendPort, String)) {
+        ready.complete(message);
+      } else if (message is (int, String, Map<String, int>)) {
+        if (worker?.request == message.$1) {
+          worker?.pending?.complete(_OcrResponse(message.$2, message.$3));
+        }
+      } else if (message == 'closed') {
+        if (worker != null && !worker.closed.isCompleted) {
+          worker.closed.complete();
+        }
+      } else {
+        final error = StateError('OCR worker exited unexpectedly: $message');
+        if (!ready.isCompleted) ready.completeError(error);
+        final pending = worker?.pending;
+        if (pending != null && !pending.isCompleted) {
+          pending.completeError(error);
+        }
+        if (worker != null && !worker.closed.isCompleted) {
+          worker.closed.complete();
+        }
+      }
+    });
+    Isolate? isolate;
+    try {
+      isolate = await Isolate.spawn(
+        _workerMain,
+        (receive.sendPort, directory),
+        onError: receive.sendPort,
+        onExit: receive.sendPort,
+      );
+      final (port, version) = await ready.future;
+      return worker = _OcrWorker(port, isolate, receive, version, subscription);
+    } on Object {
+      isolate?.kill();
+      await subscription.cancel();
+      receive.close();
+      rethrow;
+    }
+  }
+
+  Future<_OcrResponse> recognize(
+    int id,
+    Map<String, dynamic> identity,
+    OcrPageRaster raster,
+  ) async {
+    final response = pending = Completer<_OcrResponse>();
+    request = id;
+    port.send((id, identity, raster.bytes, raster.scaleX, raster.scaleY));
+    try {
+      return await response.future;
+    } finally {
+      pending = null;
+      request = null;
+    }
+  }
+
+  void cancel(int id) => port.send(('cancel', id));
+  Future<void> dispose() async {
+    if (!closed.isCompleted) port.send('dispose');
+    await closed.future;
+    await subscription.cancel();
+    receive.close();
+  }
+}
+
+void _workerMain((SendPort, String) args) {
+  final (send, directory) = args;
+  final receive = ReceivePort();
   final options = OrtSessionOptions()
     ..setIntraOpNumThreads(2)
     ..setInterOpNumThreads(1);
@@ -201,31 +345,80 @@ String _probe(String directory) {
   try {
     detector = _session(directory, 0, options);
     recognizer = _session(directory, 1, options);
-    return OrtEnv.version;
-  } finally {
+    final dictionary = (jsonDecode(
+      File(p.join(directory, OcrModelStore.assets[2].name)).readAsStringSync(),
+    ) as List).cast<String>();
+    final det = detector, rec = recognizer;
+    var busy = false, cancelled = false, closing = false;
+    int? current;
+    void close() {
+      recognizer?.release();
+      detector?.release();
+      options.release();
+      OrtEnv.instance.release();
+      receive.close();
+      send.send('closed');
+    }
+
+    receive.listen((dynamic message) async {
+      if (message == 'dispose') {
+        closing = true;
+        cancelled = true;
+        if (!busy) close();
+      } else if (message is (String, int) && message.$1 == 'cancel') {
+        if (current == message.$2) cancelled = true;
+      } else if (message
+          is (int, Map<String, dynamic>, Uint8List, double, double)) {
+        if (busy || closing) return;
+        busy = true;
+        cancelled = false;
+        current = message.$1;
+        final response = await _recognizePage(
+          det,
+          rec,
+          dictionary,
+          message.$2,
+          message.$3,
+          message.$4,
+          message.$5,
+          () => cancelled,
+        );
+        send.send((message.$1, response.json, response.timings));
+        busy = false;
+        current = null;
+        if (closing) close();
+      }
+    });
+    send.send((receive.sendPort, OrtEnv.version));
+  } on Object catch (error) {
     recognizer?.release();
     detector?.release();
     options.release();
     OrtEnv.instance.release();
+    receive.close();
+    send.send(error.toString());
   }
 }
 
-Future<void> _recognizeWorker(
-  (SendPort, String, Map<String, dynamic>, Uint8List, double, double) args,
+Future<_OcrResponse> _recognizePage(
+  OrtSession detector,
+  OrtSession recognizer,
+  List<String> dictionary,
+  Map<String, dynamic> identity,
+  Uint8List bytes,
+  double scaleX,
+  double scaleY,
+  bool Function() cancelled,
 ) async {
-  final (send, directory, identity, bytes, scaleX, scaleY) = args;
-  final receive = ReceivePort();
-  var cancelled = false;
-  receive.listen((_) => cancelled = true);
-  send.send(receive.sendPort);
-  String? resultJson;
-  OrtSessionOptions? options;
-  OrtSession? detector, recognizer;
+  final timings = <String, int>{};
+  final watch = Stopwatch()..start();
+  var detectionUs = 0, recognitionUs = 0;
   Future<void> checkCancel() async {
     await Future<void>.delayed(Duration.zero);
-    if (cancelled) throw StateError('OCR cancelled');
+    if (cancelled()) throw StateError('OCR cancelled');
   }
 
+  String resultJson;
   try {
     await checkCancel();
     final decoder = img.findDecoderForData(bytes);
@@ -237,21 +430,16 @@ Future<void> _recognizeWorker(
     if (page == null || page.width * page.height > 16000000) {
       throw StateError('Invalid Page or decode pixel limit exceeded');
     }
-    options = OrtSessionOptions()
-      ..setIntraOpNumThreads(2)
-      ..setInterOpNumThreads(1);
-    detector = _session(directory, 0, options);
-    recognizer = _session(directory, 1, options);
-    final dictionary = (jsonDecode(
-      File(p.join(directory, OcrModelStore.assets[2].name)).readAsStringSync(),
-    ) as List).cast<String>();
+    timings['decode_us'] = watch.elapsedMicroseconds;
     final blocks = <Map<String, Object?>>[];
     final qualityWarnings = <String>[];
     for (final angle in [0, 90]) {
       await checkCancel();
       final oriented = angle == 0 ? page : img.copyRotate(page, angle: 90);
       final detection = PaddleImagePipeline.detectionImage(oriented);
+      final stage = Stopwatch()..start();
       final map = _run(detector, detection, true);
+      detectionUs += stage.elapsedMicroseconds;
       final rows = ((map as List).first as List).first as List;
       final boxes = PaddleImagePipeline.detectionBoxes(
         rows,
@@ -280,7 +468,9 @@ Future<void> _recognizeWorker(
           // An alternate rotated crop may be too wide; it is not a truncation of the requested Page range.
           if (48 * sample.width / sample.height > 1536) continue;
           final input = PaddleImagePipeline.recognitionImage(sample);
+          final stage = Stopwatch()..start();
           final raw = _run(recognizer, input, false) as List;
+          recognitionUs += stage.elapsedMicroseconds;
           final result = PaddleImagePipeline.decodeCtc(
             raw.first as List,
             dictionary,
@@ -343,19 +533,16 @@ Future<void> _recognizeWorker(
     });
   } on Object catch (error) {
     resultJson = jsonEncode({
-      cancelled ? 'Cancelled' : 'Failed': {
+      cancelled() ? 'Cancelled' : 'Failed': {
         'identity': identity,
-        if (!cancelled) 'detail': error.toString(),
+        if (!cancelled()) 'detail': error.toString(),
       },
     });
-  } finally {
-    recognizer?.release();
-    detector?.release();
-    options?.release();
-    if (options != null) OrtEnv.instance.release();
-    receive.close();
   }
-  send.send(resultJson);
+  timings['detection_us'] = detectionUs;
+  timings['recognition_us'] = recognitionUs;
+  timings['page_total_us'] = watch.elapsedMicroseconds;
+  return _OcrResponse(resultJson, timings);
 }
 
 Object? _run(OrtSession session, img.Image image, bool detection) {

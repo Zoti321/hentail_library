@@ -7,7 +7,7 @@ use std::sync::LazyLock;
 use super::OcrObservation;
 use crate::HentaiError;
 
-pub const RULE_VERSION: &str = "first-publication-v2";
+pub const RULE_VERSION: &str = "first-publication-v3";
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum DatePrecision {
@@ -66,6 +66,24 @@ fn normalize_line(text: &str) -> String {
         })
         .collect::<String>()
         .to_lowercase()
+}
+
+fn identifier_at(line: &str, start: usize, end: usize) -> bool {
+    let left = line[..start]
+        .rfind(|ch: char| ch.is_whitespace() || "()[]{}<>「」【】".contains(ch))
+        .map_or(0, |index| {
+            index + line[index..].chars().next().map_or(0, char::len_utf8)
+        });
+    let right = line[end..]
+        .find(|ch: char| ch.is_whitespace() || "()[]{}<>「」【】".contains(ch))
+        .map_or(line.len(), |index| end + index);
+    let token = &line[left..right];
+    token.contains('@')
+        || token.contains("://")
+        || token.starts_with("www.")
+        || token.contains('?')
+        || token.contains('=')
+        || token.contains('_')
 }
 
 fn japanese_digit(ch: char) -> Option<u32> {
@@ -210,6 +228,9 @@ pub fn extract_date_text(text: &[(usize, &str)]) -> DateExtraction {
                 let Some(matched) = capture.get(0) else {
                     continue;
                 };
+                if identifier_at(&line, matched.start(), matched.end()) {
+                    continue;
+                }
                 let component = |name| capture.name(name).map(|part| part.as_str());
                 let year =
                     calendar_number(&capture["year"]).and_then(|year| i32::try_from(year).ok());

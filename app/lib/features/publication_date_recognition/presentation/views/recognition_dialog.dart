@@ -101,6 +101,7 @@ class _RecognitionDialogState extends State<PublicationDateRecognitionDialog> {
   final _selected = <String>{};
   bool _confirm = true, _ready = false, _busy = false, _running = false;
   String? _error;
+  int? _downloaded, _downloadTotal;
   List<RecognitionReport> _reports = [];
   RecognitionReport? _report;
   @override
@@ -171,6 +172,39 @@ class _RecognitionDialogState extends State<PublicationDateRecognitionDialog> {
     }
     await _load();
   }
+
+  Future<void> _prepare() => _perform(() async {
+    setState(() {
+      _downloaded = 0;
+      _downloadTotal = null;
+    });
+    try {
+      final gateway = widget.gateway;
+      if (gateway is PublicationModelPreparation) {
+        await (gateway as PublicationModelPreparation).prepareWithProgress((
+          received,
+          total,
+        ) {
+          if (mounted) {
+            setState(() {
+              _downloaded = received;
+              _downloadTotal = total;
+            });
+          }
+        });
+      } else {
+        await gateway.prepare();
+      }
+      await _load();
+    } finally {
+      if (mounted) {
+        setState(() {
+          _downloaded = null;
+          _downloadTotal = null;
+        });
+      }
+    }
+  });
 
   Future<void> _start() => _perform(() async {
     final report = await widget.gateway.start(
@@ -271,13 +305,15 @@ class _RecognitionDialogState extends State<PublicationDateRecognitionDialog> {
                       const SizedBox(height: 12),
                       if (!_ready) ...[
                         Text(l.publicationRecognitionModelNeeded),
+                        if (_downloaded != null && _downloadTotal != null)
+                          Text(
+                            l.publicationRecognitionDownloading(
+                              (_downloaded! / 1048576).toStringAsFixed(1),
+                              (_downloadTotal! / 1048576).toStringAsFixed(1),
+                            ),
+                          ),
                         FilledButton(
-                          onPressed: _busy
-                              ? null
-                              : () => _perform(() async {
-                                  await widget.gateway.prepare();
-                                  await _load();
-                                }),
+                          onPressed: _busy ? null : _prepare,
                           child: Text(l.publicationRecognitionPrepare),
                         ),
                       ] else
@@ -364,6 +400,14 @@ class _RecognitionDialogState extends State<PublicationDateRecognitionDialog> {
                           _state(l, report.state),
                           style: Theme.of(context).textTheme.titleMedium,
                         ),
+                        Text(
+                          l.publicationRecognitionProgress(
+                            entries
+                                .where((e) => e.execution != 'Pending')
+                                .length,
+                            entries.length,
+                          ),
+                        ),
                         Wrap(
                           spacing: 12,
                           runSpacing: 4,
@@ -386,13 +430,7 @@ class _RecognitionDialogState extends State<PublicationDateRecognitionDialog> {
                                     ? null
                                     : () => _perform(() async {
                                         final ids = entries
-                                            .where(
-                                              (e) => [
-                                                'Failed',
-                                                'Unfinished',
-                                                'Stale',
-                                              ].contains(e.outcome),
-                                            )
+                                            .where((e) => e.needsRetry)
                                             .map((e) => e.comicId)
                                             .toList();
                                         if (ids.isNotEmpty) {
@@ -466,38 +504,9 @@ class _RecognitionDialogState extends State<PublicationDateRecognitionDialog> {
             )
           : null,
       children: [
-        if (entry.unresolvedReason != null)
-          ListTile(
-            title: Text(switch (entry.unresolvedReason) {
-              'No supported date evidence' => l.publicationRecognitionNotFound,
-              'Conflicting first-publication dates' =>
-                l.publicationRecognitionConflict,
-              _ => l.publicationRecognitionUnresolvedExplanation,
-            }),
-          ),
-        if (entry.reviewedDate case final String date)
-          ListTile(
-            title: Text(l.publicationRecognitionReviewedDate),
-            subtitle: SelectableText(date),
-          ),
-        for (final candidate in entry.candidates)
-          ListTile(
-            title: Text(candidate.date ?? l.publicationRecognitionIncomplete),
-            subtitle: SelectableText(candidate.text),
-          ),
-        for (final error in entry.errors) SelectableText(error),
-        for (final evidence in entry.evidence)
-          ListTile(
-            title: Text(l.publicationRecognitionPage(evidence.page + 1)),
-            subtitle: SelectableText(evidence.text),
-            trailing: IconButton(
-              tooltip: l.publicationRecognitionEvidence,
-              onPressed: _busy
-                  ? null
-                  : () => _showEvidence(report, entry, evidence),
-              icon: const Icon(Icons.image_search),
-            ),
-          ),
+        if (entry.extraction == 'CandidatesFound' &&
+            entry.outcome != 'ReviewNeeded')
+          ListTile(title: Text(l.publicationRecognitionDateFound)),
         if (![
           'Applied',
           'Consistent',
@@ -520,6 +529,67 @@ class _RecognitionDialogState extends State<PublicationDateRecognitionDialog> {
                 child: Text(l.publicationRecognitionReject),
               ),
             ],
+          ),
+        if (entry.unresolvedReason != null)
+          ListTile(
+            title: Text(switch (entry.unresolvedReason) {
+              'No supported date evidence' => l.publicationRecognitionNotFound,
+              'Conflicting first-publication dates' =>
+                l.publicationRecognitionConflict,
+              _ => l.publicationRecognitionUnresolvedExplanation,
+            }),
+          ),
+        if (entry.reviewedDate case final String date)
+          ListTile(
+            title: Text(l.publicationRecognitionReviewedDate),
+            subtitle: SelectableText(date),
+          ),
+        ListTile(
+          title: Text(l.publicationRecognitionExecution),
+          subtitle: Text(switch (entry.execution) {
+            'Complete' => l.publicationRecognitionScanComplete,
+            'Partial' => l.publicationRecognitionScanPartial,
+            'Failed' => l.publicationRecognitionScanFailed,
+            _ => l.publicationRecognitionUnfinished,
+          }),
+        ),
+        if (entry.autoApplyBlockers.isNotEmpty &&
+            !['Applied', 'Rejected'].contains(entry.outcome))
+          ExpansionTile(
+            title: Text(l.publicationRecognitionAutoBlocked),
+            children: [
+              for (final reason in entry.autoApplyBlockers)
+                ListTile(title: Text(_blocker(l, reason))),
+            ],
+          ),
+        for (final candidate in entry.distinctCandidates)
+          ListTile(
+            title: Text(candidate.date ?? l.publicationRecognitionIncomplete),
+            subtitle: SelectableText(candidate.text),
+          ),
+        for (final error in entry.errors) SelectableText(error),
+        if (entry.warnings.isNotEmpty)
+          ExpansionTile(
+            title: Text(l.publicationRecognitionWarnings),
+            children: [
+              for (final warning in entry.warnings)
+                ListTile(
+                  title: Text(l.publicationRecognitionPage(warning.page + 1)),
+                  subtitle: SelectableText(warning.detail),
+                ),
+            ],
+          ),
+        for (final evidence in entry.evidence)
+          ListTile(
+            title: Text(l.publicationRecognitionPage(evidence.page + 1)),
+            subtitle: SelectableText(evidence.text),
+            trailing: IconButton(
+              tooltip: l.publicationRecognitionEvidence,
+              onPressed: _busy
+                  ? null
+                  : () => _showEvidence(report, entry, evidence),
+              icon: const Icon(Icons.image_search),
+            ),
           ),
         for (final old in report.entries.where(
           (e) => e.comicId == entry.comicId && e.attempt != entry.attempt,
@@ -573,7 +643,7 @@ class _RecognitionDialogState extends State<PublicationDateRecognitionDialog> {
                     labelText: l.publicationRecognitionCandidate,
                   ),
                   items: [
-                    for (final value in entry.candidates)
+                    for (final value in entry.distinctCandidates)
                       if (value.date != null)
                         DropdownMenuItem(
                           value: value.index,
@@ -685,6 +755,14 @@ String _state(AppLocalizations l, String state) => switch (state) {
   'Complete' => l.publicationRecognitionComplete,
   _ => l.publicationRecognitionFailed,
 };
+String _blocker(AppLocalizations l, String reason) => switch (reason) {
+  'MissingCompleteFirstPublicationDate' => l.publicationRecognitionFirstUnclear,
+  'QualityWarnings' => l.publicationRecognitionQualityBlock,
+  'ExecutionErrors' => l.publicationRecognitionSourceBlock,
+  'ExistingDate' => l.publicationRecognitionExistingBlock,
+  'FieldLocked' => l.publicationRecognitionLockedBlock,
+  _ => l.publicationRecognitionUnfinishedBlock,
+};
 String _outcome(AppLocalizations l, String outcome) => switch (outcome) {
   'Applied' => l.publicationRecognitionApplied,
   'Consistent' => l.publicationRecognitionConsistent,
@@ -694,7 +772,7 @@ String _outcome(AppLocalizations l, String outcome) => switch (outcome) {
   'Failed' => l.publicationRecognitionFailed,
   'Stale' => l.publicationRecognitionStale,
   'Rejected' => l.publicationRecognitionRejected,
-  'ReviewNeeded' => l.publicationRecognitionReview,
+  'ReviewNeeded' => l.publicationRecognitionDateFound,
   _ => l.publicationRecognitionUnfinished,
 };
 

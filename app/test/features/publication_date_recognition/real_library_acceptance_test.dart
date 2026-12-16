@@ -20,6 +20,7 @@ void main() {
   const modelSource = String.fromEnvironment('OCR_MODEL_SOURCE');
   const outputRoot = String.fromEnvironment('OCR_LIBRARY_OUTPUT');
   const existingRun = String.fromEnvironment('OCR_LIBRARY_EXISTING_RUN');
+  const verifyReview = bool.fromEnvironment('OCR_LIBRARY_VERIFY_REVIEW');
   test(
     'real copied Library produces reviewable evidence without changing confirmed dates',
     () async {
@@ -68,12 +69,14 @@ void main() {
           rawPath: sample['copied_path'] as String,
         );
         expect(await findComicByIdFrb(comicId: comicId), isNotNull);
-        updateComicUserMetaFrb(
-          comicId: comicId,
-          meta: UpdateComicUserMetaFrbDto(
-            publishedAt: sample['expected_published_at_ms'] as int,
-          ),
-        );
+        if (!verifyReview) {
+          updateComicUserMetaFrb(
+            comicId: comicId,
+            meta: UpdateComicUserMetaFrbDto(
+              publishedAt: sample['expected_published_at_ms'] as int,
+            ),
+          );
+        }
         expected[comicId] = sample;
       }
       final modelRoot = await Directory(p.join(run.path, 'models')).create();
@@ -170,9 +173,52 @@ void main() {
           'candidate_count': (extraction?['candidates'] as List?)?.length ?? 0,
         });
         final after = (await findComicByIdFrb(comicId: id))!;
-        expect(after.publishedAt, sample['expected_published_at_ms']);
-        expect(after.locks.publishedAt, isTrue);
+        expect(
+          after.publishedAt,
+          verifyReview ? null : sample['expected_published_at_ms'],
+        );
+        expect(after.locks.publishedAt, !verifyReview);
         expect(entry['decisions'], isEmpty);
+        if (verifyReview) {
+          final candidates =
+              (extraction?['candidates'] as List<dynamic>?) ?? [];
+          final candidate = candidates.indexWhere(
+            (dynamic value) =>
+                (value as Map<String, dynamic>)['normalized_date'] ==
+                sample['expected_date_utc'],
+          );
+          expect(
+            candidate,
+            greaterThanOrEqualTo(0),
+            reason: sample['sample_id'] as String,
+          );
+          expect(entry['outcome'], 'ReviewNeeded');
+          final decision = jsonEncode([
+            {
+              'decision_id': 'manual-$id',
+              'task_id': taskId,
+              'comic_id': id,
+              'attempt': entry['attempt'],
+              'allow_overwrite': false,
+              'action': {
+                'Accept': {'candidate_index': candidate},
+              },
+            },
+          ]);
+          final applied = await reviewPublicationDateRecognitionFrb(
+            decisionsJson: decision,
+          );
+          final repeated = await reviewPublicationDateRecognitionFrb(
+            decisionsJson: decision,
+          );
+          expect(jsonDecode(repeated), jsonDecode(applied));
+          final receipt = jsonDecode(applied) as Map<String, dynamic>;
+          expect(receipt['failures'], isEmpty);
+          expect((receipt['receipts'] as List).single['outcome'], 'Applied');
+          final saved = (await findComicByIdFrb(comicId: id))!;
+          expect(saved.publishedAt, sample['expected_published_at_ms']);
+          expect(saved.locks.publishedAt, isTrue);
+        }
       }
       final summary = {
         'platform': Platform.operatingSystem,
@@ -185,6 +231,7 @@ void main() {
         'comparisons': comparisons,
         'report_path': p.join(run.path, 'report.json'),
         'metadata_preserved': true,
+        'manual_review_verified': verifyReview,
       };
       final summaryPath = p.join(run.path, 'summary.json');
       await File(summaryPath)

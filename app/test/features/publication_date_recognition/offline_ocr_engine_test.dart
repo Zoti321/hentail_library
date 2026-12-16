@@ -9,6 +9,19 @@ import 'package:hentai_library/features/publication_date_recognition/infrastruct
 import 'package:hentai_library/features/publication_date_recognition/infrastructure/paddle_image_pipeline.dart';
 
 void main() {
+  test('disposed engines reject new work rather than reinitializing', () async {
+    final root = await Directory.systemTemp.createTemp('eromi-ocr-dispose-');
+    final engine = OfflineOcrEngine(modelRoot: root);
+    await engine.dispose();
+    expect(jsonDecode(await engine.availabilityJson()), contains('Failed'));
+    final result = jsonDecode(
+      await engine.recognize(
+        '{}',
+        img.encodePng(img.Image(width: 1, height: 1)),
+      ),
+    );
+    expect(result, contains('Failed'));
+  });
   test(
     'missing or corrupt bundle is unavailable without downloading',
     () async {
@@ -16,6 +29,7 @@ void main() {
         'eromi-ocr-readiness-',
       );
       final engine = OfflineOcrEngine(modelRoot: root);
+      addTearDown(engine.dispose);
       expect(
         jsonDecode(await engine.availabilityJson()),
         contains('ModelMissing'),
@@ -86,7 +100,10 @@ void main() {
         }),
       );
       final engine = OfflineOcrEngine(modelRoot: root);
+      final readinessWatch = Stopwatch()..start();
       expect(jsonDecode(await engine.availabilityJson()), contains('Ready'));
+      // ignore: avoid_print
+      print('Native model readiness: ${readinessWatch.elapsedMilliseconds}ms');
       final image = img.Image(width: 1100, height: 220);
       img.fill(image, color: img.ColorRgb8(255, 255, 255));
       img.drawString(
@@ -119,6 +136,29 @@ void main() {
       expect(observation['raw_text'], contains('06'));
       expect(observation['raw_text'], contains('15'));
       expect(observation['blocks'], isNotEmpty);
+      final cancelled = engine.recognize(
+        jsonEncode({
+          'attempt_id': 'cancelled',
+          'image_sha256': sha256.convert(bytes).toString(),
+        }),
+        bytes,
+      );
+      engine.cancel();
+      expect(jsonDecode(await cancelled), contains('Cancelled'));
+      final afterCancellation = jsonDecode(
+        await engine.recognize(
+          jsonEncode({
+            'attempt_id': 'after-cancellation',
+            'image_sha256': sha256.convert(bytes).toString(),
+          }),
+          bytes,
+        ),
+      ) as Map<String, dynamic>;
+      expect(afterCancellation, contains('Recognized'));
+      expect(
+        (afterCancellation['Recognized'] as Map<String, dynamic>)['identity'],
+        containsPair('attempt_id', 'after-cancellation'),
+      );
       for (final fixture in [
         'chinese',
         'japanese',
@@ -145,7 +185,7 @@ void main() {
         ) as Map<String, dynamic>;
         // ignore: avoid_print
         print(
-          '$fixture: ${jsonEncode({'milliseconds': watch.elapsedMilliseconds, 'process_rss_bytes': ProcessInfo.currentRss, 'result': fixtureResult})}',
+          '$fixture: ${jsonEncode({'milliseconds': watch.elapsedMilliseconds, 'stages_us': engine.lastTimings, 'process_rss_bytes': ProcessInfo.currentRss, 'result': fixtureResult})}',
         );
         expect(fixtureResult, contains('Recognized'), reason: fixture);
         final text =
@@ -188,7 +228,16 @@ void main() {
           expect(text, contains('2023'));
         }
       }
+      final pendingAtDispose = engine.recognize(
+        jsonEncode({
+          'attempt_id': 'dispose-active',
+          'image_sha256': sha256.convert(bytes).toString(),
+        }),
+        bytes,
+      );
       await engine.dispose();
+      expect(jsonDecode(await pendingAtDispose), contains('Cancelled'));
+      expect(jsonDecode(await engine.availabilityJson()), contains('Failed'));
     },
     skip: source.isEmpty,
     timeout: const Timeout(Duration(minutes: 6)),

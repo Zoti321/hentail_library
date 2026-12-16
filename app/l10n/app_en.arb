@@ -2134,5 +2134,40 @@
         "type": "String"
       }
     }
+  },
+  "publicationRecognitionDateFound": "Date recognized; confirmation required",
+  "publicationRecognitionWarnings": "Evidence warnings",
+  "publicationRecognitionAutoBlocked": "Automatic filling is unavailable",
+  "publicationRecognitionScanComplete": "Requested pages inspected",
+  "publicationRecognitionScanPartial": "Some pages could not be inspected",
+  "publicationRecognitionScanFailed": "Page recognition could not complete",
+  "publicationRecognitionFirstUnclear": "First-publication context needs confirmation",
+  "publicationRecognitionQualityBlock": "Evidence contains uncertain text",
+  "publicationRecognitionSourceBlock": "Some source pages are unavailable or failed",
+  "publicationRecognitionExistingBlock": "An existing date requires individual permission",
+  "publicationRecognitionLockedBlock": "The date field is locked",
+  "publicationRecognitionUnfinishedBlock": "The requested scan is unfinished",
+  "publicationRecognitionExecution": "Page inspection",
+  "publicationRecognitionProgress": "Completed Comics: {done} / {total}",
+  "publicationRecognitionDownloading": "Downloading models: {received} / {total} MiB",
+  "@publicationRecognitionProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "@publicationRecognitionDownloading": {
+    "placeholders": {
+      "received": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
   }
 }
