@@ -15,6 +15,7 @@ import 'package:path_provider/path_provider.dart';
 
 import 'ocr_model_store.dart';
 import 'ocr_page_raster.dart';
+import 'ort_float_tensor.dart';
 import 'paddle_image_pipeline.dart';
 
 /// Offline PP-OCRv5 detector/recognizer. Native inference and pixel work execute
@@ -438,14 +439,25 @@ Future<_OcrResponse> _recognizePage(
       final oriented = angle == 0 ? page : img.copyRotate(page, angle: 90);
       final detection = PaddleImagePipeline.detectionImage(oriented);
       final stage = Stopwatch()..start();
-      final map = _run(detector, detection, true);
+      final boxes = _run(detector, detection, true, (values, shape) {
+        if (shape.length != 4 || shape[0] != 1 || shape[1] != 1) {
+          throw StateError('Unexpected detector output shape');
+        }
+        final rows = List<Float32List>.generate(
+          shape[2],
+          (row) => Float32List.sublistView(
+            values,
+            row * shape[3],
+            (row + 1) * shape[3],
+          ),
+        );
+        return PaddleImagePipeline.detectionBoxes(
+          rows,
+          oriented.width,
+          oriented.height,
+        );
+      });
       detectionUs += stage.elapsedMicroseconds;
-      final rows = ((map as List).first as List).first as List;
-      final boxes = PaddleImagePipeline.detectionBoxes(
-        rows,
-        oriented.width,
-        oriented.height,
-      );
       for (final box in boxes) {
         await checkCancel();
         final crop = img.copyCrop(
@@ -469,12 +481,23 @@ Future<_OcrResponse> _recognizePage(
           if (48 * sample.width / sample.height > 1536) continue;
           final input = PaddleImagePipeline.recognitionImage(sample);
           final stage = Stopwatch()..start();
-          final raw = _run(recognizer, input, false) as List;
+          final result = _run(recognizer, input, false, (values, shape) {
+            if (shape.length != 3 ||
+                shape[0] != 1 ||
+                shape[2] != dictionary.length + 2) {
+              throw StateError('Unexpected recognizer output shape');
+            }
+            final steps = List<Float32List>.generate(
+              shape[1],
+              (step) => Float32List.sublistView(
+                values,
+                step * shape[2],
+                (step + 1) * shape[2],
+              ),
+            );
+            return PaddleImagePipeline.decodeCtc(steps, dictionary);
+          });
           recognitionUs += stage.elapsedMicroseconds;
-          final result = PaddleImagePipeline.decodeCtc(
-            raw.first as List,
-            dictionary,
-          );
           if (result.confidence > best.confidence) best = result;
         }
         if (best.text.trim().isEmpty) {
@@ -545,7 +568,12 @@ Future<_OcrResponse> _recognizePage(
   return _OcrResponse(resultJson, timings);
 }
 
-Object? _run(OrtSession session, img.Image image, bool detection) {
+T _run<T>(
+  OrtSession session,
+  img.Image image,
+  bool detection,
+  T Function(Float32List values, List<int> shape) consume,
+) {
   final input = OrtValueTensor.createTensorWithDataList(
     PaddleImagePipeline.tensor(image, detection: detection),
     [1, 3, image.height, image.width],
@@ -554,7 +582,9 @@ Object? _run(OrtSession session, img.Image image, bool detection) {
   List<OrtValue?>? output;
   try {
     output = session.run(options, {session.inputNames.first: input});
-    return output.first?.value;
+    final tensor = output.first;
+    if (tensor == null) throw StateError('Missing OCR output tensor');
+    return OrtFloatTensor.read(tensor, consume);
   } finally {
     for (final value in output ?? <OrtValue?>[]) {
       value?.release();

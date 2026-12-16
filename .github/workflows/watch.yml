@@ -1,4 +1,4 @@
-# Watch：平台级冒烟，不挡 PR。各平台跑 PDF Reader integration_test（直调 FRB，无全 UI E2E）。
+# Watch：平台级冒烟，不挡 PR。各平台验证 PDF Reader、真实离线 OCR 与报告确认流程。
 # 触发：手动 workflow_dispatch；或由 release.yml 以 workflow_call 并行调用（失败不挡发布）。
 name: Watch
 
@@ -10,10 +10,12 @@ env:
   FLUTTER_VERSION: "3.47.8"
   FRB_CODEGEN_VERSION: "2.13.0"
   INTEGRATION_TEST: integration_test/pdf_reader_smoke_test.dart
+  OCR_ENGINE_TEST: integration_test/publication_ocr_engine_test.dart
+  OCR_WORKFLOW_TEST: integration_test/publication_date_workflow_smoke_test.dart
 
 jobs:
   watch-platform-android-pdf:
-    name: watch · android pdf smoke
+    name: watch · android reader and OCR smoke
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -47,7 +49,7 @@ jobs:
       - name: Setup Android SDK licenses
         run: yes | flutter doctor --android-licenses
 
-      - name: Run Android PDF smoke test
+      - name: Run Android Reader and OCR smoke tests
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
@@ -56,14 +58,12 @@ jobs:
           disable-animations: true
           working-directory: app
           script: >-
-            flutter drive
-            --driver=test_driver/integration_test.dart
-            --target=${{ env.INTEGRATION_TEST }}
-            -d emulator-5554
-            --timeout 600
+            flutter drive --driver=test_driver/integration_test.dart --target=${{ env.INTEGRATION_TEST }} -d emulator-5554 --timeout 600 &&
+            flutter drive --driver=test_driver/integration_test.dart --target=${{ env.OCR_ENGINE_TEST }} -d emulator-5554 --timeout 600 &&
+            flutter drive --driver=test_driver/integration_test.dart --target=${{ env.OCR_WORKFLOW_TEST }} -d emulator-5554 --timeout 600
 
   watch-platform-ios-pdf:
-    name: watch · ios pdf smoke
+    name: watch · ios reader and OCR smoke
     runs-on: macos-latest
     timeout-minutes: 60
     steps:
@@ -84,7 +84,7 @@ jobs:
           bash "${GITHUB_WORKSPACE}/core/vendor/fetch-native-deps.sh" --ios
           test -f "${GITHUB_WORKSPACE}/core/vendor/ios-simulator-arm64/libpdfium.dylib"
 
-      - name: Run iOS PDF smoke test
+      - name: Run iOS Reader and OCR smoke tests
         working-directory: app
         run: |
           set -euo pipefail
@@ -103,10 +103,12 @@ jobs:
           xcrun simctl boot "$SIM_ID" 2>/dev/null || true
           open -a Simulator
           flutter build ios --simulator --debug
-          flutter test ${{ env.INTEGRATION_TEST }} -d "$SIM_ID" --timeout 10m
+          for smoke_test in "${{ env.INTEGRATION_TEST }}" "${{ env.OCR_ENGINE_TEST }}" "${{ env.OCR_WORKFLOW_TEST }}"; do
+            flutter test "$smoke_test" -d "$SIM_ID" --timeout 10m
+          done
 
   watch-platform-windows-pdf:
-    name: watch · windows pdf smoke
+    name: watch · windows reader and OCR smoke
     runs-on: windows-latest
     timeout-minutes: 60
     steps:
@@ -120,12 +122,16 @@ jobs:
           frb-codegen-version: ${{ env.FRB_CODEGEN_VERSION }}
           run-build-runner: "true"
 
-      - name: Run Windows PDF smoke test
+      - name: Run Windows Reader and OCR smoke tests
         working-directory: app
-        run: flutter test ${{ env.INTEGRATION_TEST }} -d windows --timeout 10m
+        run: |
+          foreach ($smokeTest in @($env:INTEGRATION_TEST, $env:OCR_ENGINE_TEST, $env:OCR_WORKFLOW_TEST)) {
+            flutter test $smokeTest -d windows --timeout 10m
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
 
   watch-platform-macos-pdf:
-    name: watch · macos pdf smoke
+    name: watch · macos reader and OCR smoke
     runs-on: macos-latest
     timeout-minutes: 60
     steps:
@@ -139,12 +145,16 @@ jobs:
           frb-codegen-version: ${{ env.FRB_CODEGEN_VERSION }}
           run-build-runner: "true"
 
-      - name: Run macOS PDF smoke test
+      - name: Run macOS Reader and OCR smoke tests
         working-directory: app
-        run: flutter test ${{ env.INTEGRATION_TEST }} -d macos --timeout 10m
+        run: |
+          set -euo pipefail
+          for smoke_test in "${{ env.INTEGRATION_TEST }}" "${{ env.OCR_ENGINE_TEST }}" "${{ env.OCR_WORKFLOW_TEST }}"; do
+            flutter test "$smoke_test" -d macos --timeout 10m
+          done
 
   watch-platform-linux-pdf:
-    name: watch · linux pdf smoke
+    name: watch · linux reader and OCR smoke
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -166,6 +176,10 @@ jobs:
           frb-codegen-version: ${{ env.FRB_CODEGEN_VERSION }}
           run-build-runner: "true"
 
-      - name: Run Linux PDF smoke test
+      - name: Run Linux Reader and OCR smoke tests
         working-directory: app
-        run: xvfb-run -a flutter test ${{ env.INTEGRATION_TEST }} -d linux --timeout 10m
+        run: |
+          set -euo pipefail
+          for smoke_test in "${{ env.INTEGRATION_TEST }}" "${{ env.OCR_ENGINE_TEST }}" "${{ env.OCR_WORKFLOW_TEST }}"; do
+            xvfb-run -a flutter test "$smoke_test" -d linux --timeout 10m
+          done
