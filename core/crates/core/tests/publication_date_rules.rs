@@ -126,3 +126,56 @@ fn explicit_dates_have_canonical_utc_calendar_round_trips() {
         assert!(validate_date(text).is_err(), "{text}");
     }
 }
+
+#[test]
+fn whitespace_calendar_date_is_retained_only_for_explicit_review() {
+    let result = extract_date_text(&[(4, "2017  12  31")]);
+    assert_eq!(result.automatic_date, None);
+    assert_eq!(result.candidates.len(), 1);
+    let candidate = &result.candidates[0];
+    assert_eq!(candidate.normalized_date.as_deref(), Some("2017-12-31"));
+    assert_eq!(candidate.precision, DatePrecision::Day);
+    assert_eq!(candidate.status, CandidateStatus::Ambiguous);
+    assert_eq!(candidate.raw_text, "2017  12  31");
+    assert_eq!(candidate.observation_index, 4);
+}
+
+#[test]
+fn spacing_never_authorizes_or_invents_a_complete_publication_date() {
+    for text in [
+        "初版発行 2017 12 31",
+        "First published: 2017\t12\t31",
+        "２０１７　１２　３１",
+    ] {
+        let result = extract_date_text(&[(0, text)]);
+        assert_eq!(result.automatic_date, None, "{text}");
+        assert_eq!(
+            result.candidates[0].normalized_date.as_deref(),
+            Some("2017-12-31"),
+            "{text}"
+        );
+        assert_eq!(
+            result.candidates[0].status,
+            CandidateStatus::Ambiguous,
+            "{text}"
+        );
+    }
+    for text in [
+        "2017 12",
+        "2017\n12\n31",
+        "2017 2 29",
+        "2017 12/31",
+        "2017 12 031",
+        "2017 13 01",
+    ] {
+        let result = extract_date_text(&[(0, text)]);
+        assert_eq!(result.automatic_date, None, "{text}");
+        assert!(
+            result
+                .candidates
+                .iter()
+                .all(|candidate| candidate.normalized_date.is_none()),
+            "{text}"
+        );
+    }
+}

@@ -14,6 +14,7 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
 import 'ocr_model_store.dart';
+import 'ocr_page_raster.dart';
 import 'paddle_image_pipeline.dart';
 
 /// Offline PP-OCRv5 detector/recognizer. Native inference and pixel work execute
@@ -133,9 +134,18 @@ class OfflineOcrEngine {
           'OCR model bundle is not ready; complete model setup first',
         );
       }
+      final raster = await OcrPageRaster.prepare(imageBytes);
+      if (_cancelled) throw StateError('OCR cancelled');
       worker = await Isolate.spawn(
         _recognizeWorker,
-        (receive.sendPort, directory.path, identity, imageBytes),
+        (
+          receive.sendPort,
+          directory.path,
+          identity,
+          raster.bytes,
+          raster.scaleX,
+          raster.scaleY,
+        ),
         onError: receive.sendPort,
         onExit: receive.sendPort,
       );
@@ -168,7 +178,7 @@ class OfflineOcrEngine {
 
 Map<String, Object?> _provenance(String runtimeVersion) => {
   'backend': 'PaddleOCR/ONNX Runtime CPU',
-  'backend_version': 'onnxruntime-$runtimeVersion; eromi-db-ctc-v1',
+  'backend_version': 'onnxruntime-$runtimeVersion; eromi-db-ctc-v2',
   'model': 'PP-OCRv5_mobile_det+PP-OCRv5_mobile_rec; zh/ja/en',
   'model_version': OcrModelStore.revision,
   'model_sha256':
@@ -201,9 +211,9 @@ String _probe(String directory) {
 }
 
 Future<void> _recognizeWorker(
-  (SendPort, String, Map<String, dynamic>, Uint8List) args,
+  (SendPort, String, Map<String, dynamic>, Uint8List, double, double) args,
 ) async {
-  final (send, directory, identity, bytes) = args;
+  final (send, directory, identity, bytes, scaleX, scaleY) = args;
   final receive = ReceivePort();
   var cancelled = false;
   receive.listen((_) => cancelled = true);
@@ -321,7 +331,14 @@ Future<void> _recognizeWorker(
         'quality_warnings': qualityWarnings,
         'input_width': page.width,
         'input_height': page.height,
-        'input_to_page': {'a': 1, 'b': 0, 'c': 0, 'd': 1, 'tx': 0, 'ty': 0},
+        'input_to_page': {
+          'a': scaleX,
+          'b': 0,
+          'c': 0,
+          'd': scaleY,
+          'tx': 0,
+          'ty': 0,
+        },
       },
     });
   } on Object catch (error) {

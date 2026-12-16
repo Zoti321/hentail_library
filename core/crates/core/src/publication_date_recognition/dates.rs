@@ -7,7 +7,7 @@ use std::sync::LazyLock;
 use super::OcrObservation;
 use crate::HentaiError;
 
-pub const RULE_VERSION: &str = "first-publication-v1";
+pub const RULE_VERSION: &str = "first-publication-v2";
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum DatePrecision {
@@ -53,7 +53,7 @@ static DATE: LazyLock<Regex> = LazyLock::new(date_expression);
     reason = "This constant regular expression is checked by the public date-rule tests"
 )]
 fn date_expression() -> Regex {
-    Regex::new(r"(?P<year>[0-9]{4}|[〇零一二三四五六七八九]{4})(?:\s*(?P<first>年|[-./])\s*(?P<month>[0-9]{1,3}|[〇零一二三四五六七八九十]{1,3})(?:\s*(?P<second>月|[-./])\s*(?P<day>[0-9]{1,3}|[〇零一二三四五六七八九十]{1,3})\s*(?P<end>日)?)?月?)?").expect("fixed date expression")
+    Regex::new(r"(?P<year>[0-9]{4}|[〇零一二三四五六七八九]{4})(?:\s*(?P<first>年|[-./]|[ \t]+)\s*(?P<month>[0-9]{1,3}|[〇零一二三四五六七八九十]{1,3})(?:\s*(?P<second>月|[-./]|[ \t]+)\s*(?P<day>[0-9]{1,3}|[〇零一二三四五六七八九十]{1,3})\s*(?P<end>日)?)?月?)?").expect("fixed date expression")
 }
 
 fn normalize_line(text: &str) -> String {
@@ -230,6 +230,11 @@ pub fn extract_date_text(text: &[(usize, &str)]) -> DateExtraction {
                         ch.is_ascii_alphanumeric()
                             || matches!(ch, '-' | '/' | '.' | '年' | '月' | '日')
                     });
+                // Colophons sometimes separate Y/M/D with whitespace only. Keep
+                // complete calendar evidence for review, but do not automatically
+                // promote unlabeled numbers to a first-publication date.
+                let spaced = component("first").is_some_and(|value| value.trim().is_empty())
+                    && component("second").is_some_and(|value| value.trim().is_empty());
                 let format = match (component("first"), component("second"), component("end")) {
                     (Some("年"), Some("月"), Some("日")) => {
                         !matched.as_str().ends_with('月')
@@ -239,6 +244,10 @@ pub fn extract_date_text(text: &[(usize, &str)]) -> DateExtraction {
                     (Some(a), Some(b), None) if a == b && ["-", "/", "."].contains(&a) => {
                         !matched.as_str().ends_with('月')
                             && component("month").is_some_and(|m| m.is_ascii() && m.len() <= 2)
+                            && component("day").is_some_and(|d| d.is_ascii() && d.len() <= 2)
+                    }
+                    (Some(_), Some(_), None) if spaced => {
+                        component("month").is_some_and(|m| m.is_ascii() && m.len() <= 2)
                             && component("day").is_some_and(|d| d.is_ascii() && d.len() <= 2)
                     }
                     _ => false,
@@ -255,7 +264,7 @@ pub fn extract_date_text(text: &[(usize, &str)]) -> DateExtraction {
                     .map(|date| date.and_utc().timestamp_millis());
                 let status = if excluded && !first {
                     CandidateStatus::Excluded
-                } else if excluded || uncertain || !first {
+                } else if excluded || uncertain || !first || spaced {
                     CandidateStatus::Ambiguous
                 } else if matches!(precision, DatePrecision::Day) && valid.is_none() {
                     CandidateStatus::Invalid
