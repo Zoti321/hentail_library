@@ -297,6 +297,130 @@ fn skip_confirmation_protects_existing_and_locked_dates_and_preserves_embedding_
 }
 
 #[test]
+// Keep scan, review and embedding assertions in the same Resource lifecycle.
+#[allow(clippy::too_many_lines)]
+fn accepted_ocr_date_embeds_once_while_scan_and_rejection_preserve_resources() {
+    common::with_global_db(|| {
+        let root = tempfile::tempdir().unwrap().keep();
+        let rt = tokio::runtime::Runtime::new().unwrap();
+        rt.block_on(async {
+            use hentai_core::resource_metadata::{process_next, set_enabled, status_for_comic};
+
+            let config = fixture(&root, &["accepted", "rejected"], 1).await;
+            set_enabled(&config.library_id, true).await.unwrap();
+            // Opt-in itself schedules all Comics. Complete that work so the OCR
+            // assertions cannot accidentally observe the initial embedding job.
+            assert!(process_next().await.unwrap());
+            assert!(process_next().await.unwrap());
+            assert!(!process_next().await.unwrap());
+            let accepted_before = status_for_comic("accepted").await.unwrap().unwrap();
+            let rejected_before = status_for_comic("rejected").await.unwrap().unwrap();
+            assert_eq!(accepted_before.state, "completed");
+            assert_eq!(rejected_before.state, "completed");
+            let accepted_dir = root.join("library/accepted");
+            let rejected_dir = root.join("library/rejected");
+            let image_before = std::fs::read(accepted_dir.join("000.png")).unwrap();
+            let accepted_xml_before = std::fs::read(accepted_dir.join("ComicInfo.xml")).unwrap();
+            let rejected_xml_before = std::fs::read(rejected_dir.join("ComicInfo.xml")).unwrap();
+
+            start_recognition_task(config).await.unwrap();
+            let report = run_recognition_task(
+                "request",
+                &Engine::new("First published: 2024-02-29"),
+                Arc::new(AtomicBool::new(false)),
+            )
+            .await
+            .unwrap();
+            assert!(report
+                .entries
+                .iter()
+                .all(|entry| entry.outcome == RecognitionOutcome::ReviewNeeded));
+            assert_eq!(
+                status_for_comic("accepted").await.unwrap().unwrap(),
+                accepted_before
+            );
+            assert_eq!(
+                status_for_comic("rejected").await.unwrap().unwrap(),
+                rejected_before
+            );
+            assert!(!process_next().await.unwrap());
+            assert_eq!(
+                std::fs::read(accepted_dir.join("ComicInfo.xml")).unwrap(),
+                accepted_xml_before
+            );
+
+            let mut reject = accept(&report, "rejected", "reject-date");
+            reject.action = RecognitionReviewAction::Reject;
+            review_recognition_entry(reject).await.unwrap();
+            assert_eq!(
+                status_for_comic("rejected").await.unwrap().unwrap(),
+                rejected_before
+            );
+            assert!(!process_next().await.unwrap());
+            assert_eq!(
+                std::fs::read(rejected_dir.join("ComicInfo.xml")).unwrap(),
+                rejected_xml_before
+            );
+            assert!(hentai_core::find_comic_by_id("rejected")
+                .await
+                .unwrap()
+                .unwrap()
+                .published_at
+                .is_none());
+
+            let command = accept(&report, "accepted", "accept-date");
+            assert_eq!(
+                review_recognition_entry(command.clone())
+                    .await
+                    .unwrap()
+                    .outcome,
+                RecognitionOutcome::Applied
+            );
+            let pending = status_for_comic("accepted").await.unwrap().unwrap();
+            assert_eq!(pending.state, "pending");
+            assert_eq!(pending.revision, accepted_before.revision + 1);
+            assert!(process_next().await.unwrap());
+            assert!(!process_next().await.unwrap());
+            let completed = status_for_comic("accepted").await.unwrap().unwrap();
+            assert_eq!(completed.state, "completed", "{:?}", completed.error);
+            assert_eq!(completed.applied_revision, pending.revision);
+            let parsed = hentai_core::resource::parse_directory(&accepted_dir)
+                .unwrap()
+                .unwrap();
+            assert_eq!(
+                hentai_core::resource::parsed_to_comic(&parsed).published_at,
+                Some(1_709_164_800_000)
+            );
+            let comic = hentai_core::find_comic_by_id("accepted")
+                .await
+                .unwrap()
+                .unwrap();
+            assert_eq!(comic.published_at, Some(1_709_164_800_000));
+            assert!(comic.locks.published_at);
+            assert_eq!(
+                std::fs::read(accepted_dir.join("000.png")).unwrap(),
+                image_before
+            );
+
+            let embedded = std::fs::read(accepted_dir.join("ComicInfo.xml")).unwrap();
+            assert_eq!(
+                review_recognition_entry(command).await.unwrap().outcome,
+                RecognitionOutcome::Applied
+            );
+            assert_eq!(
+                status_for_comic("accepted").await.unwrap().unwrap(),
+                completed
+            );
+            assert!(!process_next().await.unwrap());
+            assert_eq!(
+                std::fs::read(accepted_dir.join("ComicInfo.xml")).unwrap(),
+                embedded
+            );
+        });
+    });
+}
+
+#[test]
 fn stale_source_and_metadata_edits_never_write_and_busy_batch_is_fail_fast() {
     common::with_global_db(|| {
         let root = tempfile::tempdir().unwrap().keep();
@@ -523,7 +647,7 @@ fn damaged_tail_page_prevents_auto_apply_without_hiding_readable_evidence() {
                     .len(),
                 1
             );
-            assert!(!report.entries[0].result.as_ref().unwrap().errors.is_empty());
+            assert_ne!(report.entries[0].result.as_ref().unwrap().errors, Vec::<String>::new());
             assert_eq!(*engine.seen.lock().unwrap(), vec![("one".into(), 1)]);
             assert!(hentai_core::find_comic_by_id("one")
                 .await
@@ -657,7 +781,7 @@ fn quality_warning_retains_readable_date_evidence_without_automatic_write() {
             let result = entry.result.as_ref().unwrap();
             assert_eq!(result.observations.len(), 1);
             assert_eq!(result.extraction.automatic_date, Some(1_709_164_800_000));
-            assert!(result.errors.is_empty());
+            assert_eq!(result.errors, Vec::<String>::new());
             assert_eq!(entry.assessment.execution, RecognitionExecution::Complete);
             assert_eq!(
                 entry.assessment.extraction,
@@ -750,7 +874,7 @@ fn complete_manual_candidates_are_reviewable_and_legacy_evidence_is_immutable() 
             assert_eq!(entry.result.as_ref().unwrap().outcome, RecognitionOutcome::Failed);
             assert_eq!(entry.result.as_ref().unwrap().errors, vec!["Uncertain artwork region"]);
             assert!(!entry.assessment.auto_apply_eligible);
-            assert!(entry.assessment.errors.is_empty());
+            assert_eq!(entry.assessment.errors, Vec::<String>::new());
             legacy = serde_json::to_value(report.entries.iter().find(|entry| entry.snapshot.comic_id == "two").unwrap().result.as_ref().unwrap()).unwrap();
             legacy.as_object_mut().unwrap().remove("classification_version");
             legacy["outcome"] = serde_json::json!("Failed");
