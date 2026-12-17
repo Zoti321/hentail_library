@@ -8,8 +8,17 @@ import 'package:hentai_library/src/rust/api/publication_date_recognition.dart'
 import '../domain/recognition.dart';
 import 'offline_ocr_engine.dart';
 
+class _RecognitionRun {
+  _RecognitionRun(this.id);
+  final String id;
+  bool cancelled = false;
+}
+
 class FrbPublicationRecognitionGateway
-    implements PublicationRecognitionGateway, PublicationModelPreparation {
+    implements
+        PublicationRecognitionGateway,
+        PublicationModelPreparation,
+        PublicationModelPreparationCancellation {
   FrbPublicationRecognitionGateway(this.engine, {this.onApplied});
   final OfflineOcrEngine engine;
   final void Function(Set<String>)? onApplied;
@@ -17,7 +26,21 @@ class FrbPublicationRecognitionGateway
   int _sequence = 0;
   final _decisionKeys = <String, String>{};
   final _pendingStarts = <String, String>{};
-  Future<void> dispose() => engine.dispose();
+  _RecognitionRun? _activeRun;
+  bool _disposed = false;
+  Future<void>? _disposal;
+
+  Future<void> dispose() => _disposal ??= _dispose();
+
+  Future<void> _dispose() async {
+    _disposed = true;
+    try {
+      final run = _activeRun;
+      if (run != null) await cancel(run.id);
+    } finally {
+      await engine.dispose();
+    }
+  }
 
   @override
   Future<({String libraryId, bool supported})> scopeForComic(
@@ -52,6 +75,8 @@ class FrbPublicationRecognitionGateway
   @override
   Future<void> prepareWithProgress(void Function(int, int?) onProgress) =>
       engine.prepare(onProgress: onProgress);
+  @override
+  void cancelPreparation() => engine.cancel();
   @override
   Future<List<RecognitionReport>> reports() async {
     final reports = await native.listPublicationDateReportsFrb();
@@ -88,19 +113,27 @@ class FrbPublicationRecognitionGateway
   );
   @override
   Stream<RecognitionReport> run(RecognitionReport report) async* {
-    final baseline = jsonDecode(
-      await native.publicationDateReportFrb(taskId: report.id),
-    ) as Map<String, dynamic>;
-    _reportReceipts(baseline, notify: false);
+    if (_disposed) throw StateError('OCR gateway is disposed');
+    if (_activeRun != null) throw StateError('OCR task is already running');
+    final run = _activeRun = _RecognitionRun(report.id);
     bool completed = false;
     var processedPages = 0;
     try {
+      final baseline = jsonDecode(
+        await native.publicationDateReportFrb(taskId: report.id),
+      ) as Map<String, dynamic>;
+      _reportReceipts(baseline, notify: false);
+      final availability = await engine.availabilityJson();
+      if (run.cancelled || _disposed) return;
       await for (final event in native.runPublicationDateRecognitionFrb(
         taskId: report.id,
-        availabilityJson: await engine.availabilityJson(),
+        availabilityJson: availability,
       )) {
         final request = event.requestJson;
         if (request != null) {
+          // A queued transport event can arrive after native cancellation. Do
+          // not let recognize() reset the engine's cancellation for that event.
+          if (run.cancelled || _disposed) continue;
           String response;
           try {
             response = await engine.recognize(request, event.imageBytes);
@@ -131,8 +164,10 @@ class FrbPublicationRecognitionGateway
         }
       }
     } finally {
-      if (!completed) {
-        await cancel(report.id);
+      try {
+        if (!completed && !run.cancelled) await cancel(report.id);
+      } finally {
+        if (identical(_activeRun, run)) _activeRun = null;
       }
     }
   }
@@ -155,14 +190,18 @@ class FrbPublicationRecognitionGateway
         ids.add(decision['comic_id'] as String);
       }
     }
-    if (notify && ids.isNotEmpty) {
+    if (notify && !_disposed && ids.isNotEmpty) {
       onApplied?.call(ids);
     }
   }
 
   @override
   Future<void> cancel(String id) async {
-    engine.cancel();
+    final run = _activeRun;
+    if (run != null && run.id == id) {
+      run.cancelled = true;
+      engine.cancel();
+    }
     await native.cancelPublicationDateRecognitionFrb(taskId: id);
   }
 

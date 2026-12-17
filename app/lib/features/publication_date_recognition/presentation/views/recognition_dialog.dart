@@ -100,6 +100,7 @@ class _RecognitionDialogState extends State<PublicationDateRecognitionDialog> {
   final _pages = TextEditingController(text: '10');
   final _selected = <String>{};
   bool _confirm = true, _ready = false, _busy = false, _running = false;
+  bool _preparing = false;
   String? _error;
   int? _downloaded, _downloadTotal;
   List<RecognitionReport> _reports = [];
@@ -112,6 +113,7 @@ class _RecognitionDialogState extends State<PublicationDateRecognitionDialog> {
 
   @override
   void dispose() {
+    if (_preparing) _cancelPreparation();
     final report = _report;
     if (_running && report != null) {
       // Route removal must release the native OCR waiter even when it bypasses
@@ -175,6 +177,7 @@ class _RecognitionDialogState extends State<PublicationDateRecognitionDialog> {
 
   Future<void> _prepare() => _perform(() async {
     setState(() {
+      _preparing = true;
       _downloaded = 0;
       _downloadTotal = null;
     });
@@ -199,12 +202,20 @@ class _RecognitionDialogState extends State<PublicationDateRecognitionDialog> {
     } finally {
       if (mounted) {
         setState(() {
+          _preparing = false;
           _downloaded = null;
           _downloadTotal = null;
         });
       }
     }
   });
+
+  void _cancelPreparation() {
+    final gateway = widget.gateway;
+    if (gateway is PublicationModelPreparationCancellation) {
+      (gateway as PublicationModelPreparationCancellation).cancelPreparation();
+    }
+  }
 
   Future<void> _start() => _perform(() async {
     final report = await widget.gateway.start(
@@ -316,6 +327,13 @@ class _RecognitionDialogState extends State<PublicationDateRecognitionDialog> {
                           onPressed: _busy ? null : _prepare,
                           child: Text(l.publicationRecognitionPrepare),
                         ),
+                        if (_preparing &&
+                            widget.gateway
+                                is PublicationModelPreparationCancellation)
+                          TextButton(
+                            onPressed: _cancelPreparation,
+                            child: Text(l.commonCancel),
+                          ),
                       ] else
                         Text(l.publicationRecognitionReady),
                       Row(

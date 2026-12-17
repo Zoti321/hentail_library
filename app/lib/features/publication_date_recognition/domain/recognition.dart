@@ -180,3 +180,8 @@ abstract interface class PublicationModelPreparation {
     void Function(int received, int? total) onProgress,
   );
 }
+
+/// Optional cancellation of explicit model setup, independent of a report task.
+abstract interface class PublicationModelPreparationCancellation {
+  void cancelPreparation();
+}

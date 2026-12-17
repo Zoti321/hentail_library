@@ -10,9 +10,13 @@ import 'package:hentai_library/shared/presentation/providers/domain_event_bus_pr
 FrbPublicationRecognitionGateway createPublicationRecognitionGateway(Ref ref) {
   final events = ref.read(domainEventBusProvider);
   final engine = OfflineOcrEngine();
+  final gateway = FrbPublicationRecognitionGateway(
+    engine,
+    onApplied: (_) => events.publish(const ComicMetadataPersisted()),
+  );
   ref.onDispose(() {
     unawaited(
-      engine.dispose().catchError((Object error, StackTrace stack) {
+      gateway.dispose().catchError((Object error, StackTrace stack) {
         logError(
           AppLog.dataRepo('publicationOcr'),
           'OCR disposal failed',
@@ -22,8 +26,5 @@ FrbPublicationRecognitionGateway createPublicationRecognitionGateway(Ref ref) {
       }),
     );
   });
-  return FrbPublicationRecognitionGateway(
-    engine,
-    onApplied: (_) => events.publish(const ComicMetadataPersisted()),
-  );
+  return gateway;
 }
