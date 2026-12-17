@@ -199,9 +199,11 @@ class OfflineOcrEngine {
           'OCR model bundle is not ready; complete model setup first',
         );
       }
+      if (_cancelled) throw StateError('OCR cancelled');
       watch.reset();
       final raster = await OcrPageRaster.prepare(imageBytes);
       timings['raster_us'] = watch.elapsedMicroseconds;
+      if (_cancelled) throw StateError('OCR cancelled');
       watch.reset();
       final worker = await _ensureWorker(directory.path);
       timings['worker_ready_us'] = watch.elapsedMicroseconds;
@@ -468,15 +470,17 @@ Future<_OcrResponse> _recognizePage(
           height: box.height,
         );
         ({String text, double confidence}) best = (text: '', confidence: 0);
-        final vertical = PaddleImagePipeline.verticalLine(crop);
-        final crops = [
-          crop,
-          for (final rotation in [90, 180, 270])
-            img.copyRotate(crop, angle: rotation),
-          ?vertical,
-        ];
-        for (final sample in crops) {
+        // Materialize one alternate at a time: a detected region can cover most
+        // of a Page, so retaining every full-size rotation multiplies peak memory.
+        // The final null angle retains the same upright vertical reflow attempt.
+        for (final rotation in const <int?>[0, 90, 180, 270, null]) {
           await checkCancel();
+          final sample = rotation == null
+              ? PaddleImagePipeline.verticalLine(crop)
+              : rotation == 0
+              ? crop
+              : img.copyRotate(crop, angle: rotation);
+          if (sample == null) continue;
           // An alternate rotated crop may be too wide; it is not a truncation of the requested Page range.
           if (48 * sample.width / sample.height > 1536) continue;
           final input = PaddleImagePipeline.recognitionImage(sample);
