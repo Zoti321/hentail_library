@@ -7,6 +7,12 @@ import 'package:image/image.dart' as img;
 import 'package:hentai_library/features/publication_date_recognition/infrastructure/offline_ocr_engine.dart';
 import 'package:hentai_library/features/publication_date_recognition/infrastructure/ocr_model_store.dart';
 import 'package:hentai_library/features/publication_date_recognition/infrastructure/paddle_image_pipeline.dart';
+import 'package:hentai_library/src/rust/api/comic.dart';
+import 'package:hentai_library/src/rust/api/library.dart';
+import 'package:hentai_library/src/rust/api/publication_date_recognition.dart';
+import 'package:hentai_library/src/rust/api/sync.dart';
+
+import '../../frb_wire/frb_wire_harness.dart';
 
 void main() {
   test('disposed engines reject new work rather than reinitializing', () async {
@@ -84,6 +90,153 @@ void main() {
     expect(await File('${root.path}/current.json').exists(), isFalse);
   });
   const source = String.fromEnvironment('OCR_MODEL_SOURCE');
+  test(
+    'real offline negative corpus does not invent complete publication dates',
+    () async {
+      final root = await Directory.systemTemp.createTemp('eromi-ocr-negative-');
+      final resources = await Directory('${root.path}/resources').create();
+      // These original synthetic strings are not copied from user material.
+      const samples = {
+        'no-date': 'All rights reserved',
+        'contact-digits': 'contact2024-06-15@example.org',
+        'partial-date': 'First published 2024-06',
+      };
+      final paths = <String, String>{};
+      for (final sample in samples.entries) {
+        final book = await Directory('${resources.path}/${sample.key}')
+            .create();
+        final image = img.Image(width: 1200, height: 180);
+        img.fill(image, color: img.ColorRgb8(255, 255, 255));
+        img.drawString(
+          image,
+          sample.value,
+          font: img.arial48,
+          x: 24,
+          y: 56,
+          color: img.ColorRgb8(0, 0, 0),
+        );
+        await File('${book.path}/001.png').writeAsBytes(img.encodePng(image));
+        paths[sample.key] = book.path;
+      }
+      await initRustLibForWireTest();
+      initDbFrb(appDataDir: root.path, dbFileName: 'negative');
+      final library = createLocalLibraryFrb(rootPath: resources.path);
+      await syncLibraryFrb(
+        handle: createSyncHandleFrb(),
+        scanMode: SyncScanModeDto.full,
+        syncAll: false,
+        targetLibraryId: library.libraryId,
+        credentials: [],
+      ).drain<void>();
+      final ids = {
+        for (final entry in paths.entries)
+          comicIdFromPathFrb(rawPath: entry.value): entry.key,
+      };
+      final modelRoot = await Directory('${root.path}/models').create();
+      final bundle = await Directory('${modelRoot.path}/bundle-negative')
+          .create();
+      for (final asset in OcrModelStore.assets) {
+        await File('$source/${asset.name}')
+            .copy('${bundle.path}/${asset.name}');
+      }
+      await File('${modelRoot.path}/current.json').writeAsString(
+        jsonEncode({
+          'version': OcrModelStore.version,
+          'directory': 'bundle-negative',
+        }),
+      );
+      final engine = OfflineOcrEngine(modelRoot: modelRoot);
+      addTearDown(engine.dispose);
+      final availability = await engine.availabilityJson();
+      expect(jsonDecode(availability), contains('Ready'));
+      const task = 'synthetic-negative-corpus';
+      await startPublicationDateRecognitionFrb(
+        configJson: jsonEncode({
+          'request_id': task,
+          'library_id': library.libraryId,
+          'comic_ids': ids.keys.toList(),
+          'trailing_pages': 10,
+          'require_confirmation': false,
+        }),
+      );
+      Map<String, dynamic>? report;
+      final observations = <String, Map<String, dynamic>>{};
+      await for (final event in runPublicationDateRecognitionFrb(
+        taskId: task,
+        availabilityJson: availability,
+      )) {
+        if (event.requestJson != null) {
+          final response = await engine.recognize(
+            event.requestJson!,
+            event.imageBytes,
+          );
+          final result = jsonDecode(response) as Map<String, dynamic>;
+          expect(result, contains('Recognized'));
+          final observation = result['Recognized'] as Map<String, dynamic>;
+          final identity = observation['identity'] as Map<String, dynamic>;
+          final name = ids[identity['comic_id']]!;
+          observations[name] = observation;
+          // Check the dangerous text was actually read, so dropping all text
+          // cannot make a false-positive acceptance test pass.
+          final text = observation['raw_text'] as String;
+          expect(
+            text,
+            contains(switch (name) {
+              'contact-digits' => '2024-06-15',
+              'partial-date' => '2024-06',
+              _ => 'rights',
+            }),
+          );
+          expect(
+            await submitPublicationDateOcrFrb(resultJson: response),
+            isTrue,
+          );
+        }
+        if (event.reportJson != null) {
+          report = jsonDecode(event.reportJson!) as Map<String, dynamic>;
+        }
+      }
+      expect(observations.keys, unorderedEquals(samples.keys));
+      expect(report, isNotNull);
+      expect(report!['state'], 'Complete');
+      final entries = (report['entries'] as List).cast<Map<String, dynamic>>();
+      expect(entries, hasLength(3));
+      for (final entry in entries) {
+        final snapshot = entry['snapshot'] as Map<String, dynamic>;
+        final id = snapshot['comic_id'] as String;
+        final name = ids[id]!;
+        final result = entry['result'] as Map<String, dynamic>;
+        final extraction = result['extraction'] as Map<String, dynamic>;
+        final candidates = (extraction['candidates'] as List)
+            .cast<Map<String, dynamic>>();
+        expect(extraction['automatic_date'], isNull, reason: name);
+        expect(
+          candidates.where((candidate) => candidate['normalized_date'] != null),
+          isEmpty,
+          reason: name,
+        );
+        if (name == 'partial-date') {
+          expect(entry['outcome'], 'Unresolved');
+          expect(candidates, hasLength(1));
+          expect(candidates.single['precision'], 'Month');
+          expect(candidates.single['timestamp_ms'], isNull);
+        } else {
+          expect(entry['outcome'], 'NotFound', reason: name);
+          expect(candidates, isEmpty, reason: name);
+        }
+        expect(entry['decisions'], isEmpty, reason: name);
+        final comic = (await findComicByIdFrb(comicId: id))!;
+        expect(comic.publishedAt, isNull, reason: name);
+        expect(comic.locks.publishedAt, isFalse, reason: name);
+        // ignore: avoid_print
+        print(
+          'Synthetic negative $name: ${jsonEncode({'text': observations[name]!['raw_text'], 'outcome': entry['outcome'], 'extraction': extraction})}',
+        );
+      }
+    },
+    skip: source.isEmpty || !const bool.fromEnvironment('OCR_NEGATIVE_CORPUS'),
+    timeout: const Timeout(Duration(minutes: 6)),
+  );
   test(
     'real offline Windows ONNX reads synthetic copyright evidence',
     () async {
