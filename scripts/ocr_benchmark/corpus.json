@@ -18,6 +18,7 @@
     {"id":"en-partial-year", "text":"First published: 2024", "layout":"horizontal", "expected":"unresolved", "date":null},
     {"id":"en-invalid-calendar", "text":"First published: 2023-02-29", "layout":"horizontal", "expected":"unresolved", "date":null},
     {"id":"en-unrelated-date", "text":"Office inspection: 2024-01-02\nSynthetic Press", "layout":"horizontal", "expected":"unresolved", "date":null},
-    {"id":"en-no-date", "text":"A fictional anthology\nThank you for reading\nSynthetic Press", "layout":"horizontal", "expected":"not_found", "date":null}
+    {"id":"en-no-date", "text":"A fictional anthology\nThank you for reading\nSynthetic Press", "layout":"horizontal", "expected":"not_found", "date":null},
+    {"id":"en-contact-date", "text":"Contact: contact2024-06-15@example.org\nAll rights reserved", "layout":"horizontal", "expected":"not_found", "date":null}
   ]
 }
