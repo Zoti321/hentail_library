@@ -1,3 +1,5 @@
+import 'package:material_3_expressive/material_3_expressive.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_page_facade_notifier.dart';
@@ -6,14 +8,14 @@ import 'package:hentai_library/shared/ui/l10n/app_localizations_x.dart';
 /// Shared by the panel and the no-results suggestions. Keep failures next to
 /// the original action, including on a full-screen sheet.
 class LibraryFilterResetActions extends ConsumerStatefulWidget {
-  const LibraryFilterResetActions.panel({super.key, required this.canClear})
+  const LibraryFilterResetActions.panel({super.key, required this.enabled})
     : keyword = null;
   const LibraryFilterResetActions.suggestion({
     super.key,
     required String this.keyword,
-  }) : canClear = true;
+  }) : enabled = true;
 
-  final bool canClear;
+  final bool enabled;
   final String? keyword;
 
   @override
@@ -66,16 +68,27 @@ class _LibraryFilterResetActionsState
             onPressed: _saving ? null : _save,
           )
         else
-          Wrap(
+          Row(
             children: [
-              if (widget.canClear)
-                TextButton(
-                  onPressed: _saving ? null : _save,
-                  child: Text(l10n.libraryClearFilters),
+              Expanded(
+                child: Text(
+                  l10n.libraryFilterSection,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
                 ),
-              TextButton(
-                onPressed: _saving ? null : () => _save(resetAll: true),
-                child: Text(l10n.libraryResetAllFilters),
+              ),
+              M3EIconButton(
+                icon: const Icon(Symbols.settings_backup_restore, size: 20),
+                tooltip: l10n.libraryResetAllFilters,
+                semanticLabel: l10n.libraryResetAllFilters,
+                onPressed: widget.enabled && !_saving
+                    ? () => _save(resetAll: true)
+                    : null,
+                variant: M3EIconButtonVariant.standard,
+                size: M3EIconButtonSize.sm,
               ),
             ],
           ),

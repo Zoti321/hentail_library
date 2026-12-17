@@ -1,7 +1,3 @@
-import 'package:hentai_library/shared/presentation/providers/browse_library_scope_providers.dart';
-import 'package:hentai_library/features/library_browse/presentation/browse/views/library/library_filter_reset_actions.dart';
-import 'package:hentai_library/shared/domain/models/enums.dart';
-import 'package:hentai_library/features/library_browse/presentation/browse/views/library/library_filter_details.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hentai_library/l10n/app_localizations.dart';
@@ -12,8 +8,8 @@ import 'package:hentai_library/features/library_browse/presentation/browse/views
 import 'package:hentai_library/features/library_browse/presentation/browse/views/library/library_sort_section.dart';
 import 'package:hentai_library/design-system/design_system.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
-import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_tab_filter_sort_providers.dart';
-import 'package:hentai_library/features/library_browse/domain/browse/library_age_restriction_filter.dart';
+import 'package:hentai_library/shared/presentation/providers/browse_library_scope_providers.dart';
+import 'package:hentai_library/features/library_browse/presentation/browse/views/library/library_filter_reset_actions.dart';
 
 /// 库页筛选排序面板（MD3E）：compact / medium 为底部 sheet（全屏展开），expanded+ 为侧边 sheet。
 ///
@@ -21,7 +17,7 @@ import 'package:hentai_library/features/library_browse/domain/browse/library_age
 abstract final class LibraryFilterSortSheet {
   LibraryFilterSortSheet._();
 
-  static Future<void> show(BuildContext context, {String? initialSection}) {
+  static Future<void> show(BuildContext context) {
     final double viewportWidth = MediaQuery.sizeOf(context).width;
     final AppLocalizations l10n = context.l10n;
     final OverlayRouteScopeSnapshot scope = OverlayRouteScopeSnapshot.capture(
@@ -31,10 +27,7 @@ abstract final class LibraryFilterSortSheet {
     final String title = l10n.libraryFilterSortTooltip;
     final Widget body = OverlayRouteScope(
       scope: scope,
-      child: M3ETheme(
-        data: m3e,
-        child: LibraryFilterSortContent(initialSection: initialSection),
-      ),
+      child: M3ETheme(data: m3e, child: const LibraryFilterSortContent()),
     );
 
     if (libraryFilterSortPrefersBottomSheetForViewport(viewportWidth)) {
@@ -69,129 +62,70 @@ abstract final class LibraryFilterSortSheet {
 
 /// 筛选排序面板正文：重置按钮 + 筛选 / 分组 / 排序三区（不含外层滚动与 Drawer 外壳）。
 class LibraryFilterSortContent extends ConsumerWidget {
-  const LibraryFilterSortContent({super.key, this.initialSection});
-  final String? initialSection;
+  const LibraryFilterSortContent({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final ColorScheme cs = Theme.of(context).colorScheme;
-    final target = ref.watch(
-      libraryPageFacadeProvider.select((state) => state.displayTarget),
-    );
-    final count = ref.watch(libraryFilterCountProvider(target));
-    final ageRestricted =
-        ref.watch(libraryActiveAgeRestrictionFilterProvider) !=
-        LibraryAgeRestrictionFilter.unrestricted;
     final bool isCustomized = ref.watch(
       libraryPageFacadeProvider.select(
         (LibraryPageFacadeState state) => state.isFilterSortCustomized,
       ),
     );
     final AppLocalizations l10n = context.l10n;
-    final details = LibraryFilterDetails(l10n, ref, target, panel: true);
-    return LibraryFilterPanelScope(
-      initialSection: initialSection,
-      summaries: details.summaries,
-      child: Padding(
-        padding: const EdgeInsets.only(bottom: 24),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: kLibrarySortSectionInset,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    count > 0
-                        ? l10n.libraryFilterCount(count)
-                        : l10n.libraryFilterSection,
-                    style: Theme.of(context).textTheme.labelLarge,
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: kLibrarySortSectionInset,
+            ),
+            child: LibraryFilterResetActions.panel(
+              key: ValueKey((
+                ref.watch(browseLibraryIdProvider),
+                ref.watch(
+                  libraryPageFacadeProvider.select(
+                    (state) => state.displayTarget,
                   ),
-                  if (ageRestricted)
-                    Text(
-                      l10n.libraryClearAgeWarning,
-                      style: TextStyle(color: cs.error),
-                    ),
-                  if (details.picks.isNotEmpty)
-                    Wrap(
-                      spacing: 6,
-                      children: [
-                        for (final pick in details.picks)
-                          ActionChip(
-                            avatar: const Icon(Icons.close, size: 16),
-                            label: Text(
-                              pick.label,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                            tooltip: l10n.libraryRemoveSelection(pick.label),
-                            onPressed: pick.remove,
-                          ),
-                      ],
-                    ),
-                  if (isCustomized)
-                    LibraryFilterResetActions.panel(
-                      key: ValueKey((
-                        ref.watch(browseLibraryIdProvider),
-                        target,
-                      )),
-                      canClear: count > 0,
-                    ),
-                ],
+                ),
+              )),
+              enabled: isCustomized,
+            ),
+          ),
+          const SizedBox(height: 8),
+          const LibraryFilterSection(),
+          const SizedBox(height: 24),
+          Padding(
+            padding: const EdgeInsets.only(left: kLibrarySortSectionInset),
+            child: Text(
+              l10n.libraryGroupSection,
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: cs.onSurfaceVariant,
               ),
             ),
-            const SizedBox(height: 8),
-            const LibraryFilterSection(),
-            LibraryFilterAccordion(
-              title: l10n.libraryGroupSection,
-              child: const LibraryGroupingSection(),
+          ),
+          const SizedBox(height: 8),
+          const LibraryGroupingSection(),
+          const SizedBox(height: 24),
+          Padding(
+            padding: const EdgeInsets.only(left: kLibrarySortSectionInset),
+            child: Text(
+              l10n.librarySortSection,
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: cs.onSurfaceVariant,
+              ),
             ),
-            LibraryFilterAccordion(
-              title: l10n.librarySortSection,
-              child: const LibrarySortSection(),
-            ),
-          ],
-        ),
+          ),
+          const SizedBox(height: 8),
+          const LibrarySortSection(),
+        ],
       ),
-    );
-  }
-}
-
-class LibraryFilterSummary extends ConsumerWidget {
-  const LibraryFilterSummary({super.key, required this.target});
-  final LibraryDisplayTarget target;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final details = LibraryFilterDetails(context.l10n, ref, target);
-    final entries = details.summaries.entries;
-    if (entries.isEmpty) return const SizedBox.shrink();
-    final compact = libraryFilterSortPrefersBottomSheetForViewport(
-      MediaQuery.sizeOf(context).width,
-    );
-    final limit = compact ? 2 : entries.length;
-    return Wrap(
-      spacing: 6,
-      children: [
-        for (final entry in entries.take(limit))
-          ActionChip(
-            label: Text(
-              '${entry.key} · ${entry.value}',
-              overflow: TextOverflow.ellipsis,
-            ),
-            onPressed: () =>
-                LibraryFilterSortSheet.show(context, initialSection: entry.key),
-          ),
-        if (entries.length > limit)
-          ActionChip(
-            label: Text(
-              context.l10n.libraryMoreConditions(entries.length - limit),
-            ),
-            onPressed: () => LibraryFilterSortSheet.show(context),
-          ),
-      ],
     );
   }
 }

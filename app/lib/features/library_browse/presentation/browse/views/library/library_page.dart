@@ -341,12 +341,6 @@ class _LibraryTabScrollViewState extends ConsumerState<_LibraryTabScrollView> {
             ),
           ),
         ),
-        SliverPadding(
-          padding: EdgeInsets.symmetric(horizontal: horizontal),
-          sliver: SliverToBoxAdapter(
-            child: LibraryFilterSummary(target: widget.target),
-          ),
-        ),
         LibraryCatalogContent(
           target: widget.target,
           viewMode: widget.viewMode,

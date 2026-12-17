@@ -404,22 +404,6 @@ class _OrganizeFilterGroup extends ConsumerWidget {
   }
 }
 
-class LibraryFilterPanelScope extends InheritedWidget {
-  const LibraryFilterPanelScope({
-    super.key,
-    required super.child,
-    required this.summaries,
-    this.initialSection,
-  });
-  final Map<String, String> summaries;
-  final String? initialSection;
-
-  @override
-  bool updateShouldNotify(LibraryFilterPanelScope oldWidget) =>
-      oldWidget.summaries != summaries ||
-      oldWidget.initialSection != initialSection;
-}
-
 /// 可折叠筛选分组：标题行 + chevron，展开时高度动画显示 [child]。
 class LibraryFilterAccordion extends StatefulWidget {
   const LibraryFilterAccordion({
@@ -437,25 +421,6 @@ class LibraryFilterAccordion extends StatefulWidget {
 
 class _LibraryFilterAccordionState extends State<LibraryFilterAccordion> {
   bool _expanded = false;
-  bool _initialized = false;
-  String? _summary;
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final scope = context
-        .dependOnInheritedWidgetOfExactType<LibraryFilterPanelScope>();
-    _summary = scope?.summaries[widget.title];
-    if (_initialized) return;
-    _initialized = true;
-    _expanded = scope?.initialSection == widget.title;
-    if (_expanded) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) unawaited(Scrollable.ensureVisible(context));
-      });
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
@@ -484,18 +449,6 @@ class _LibraryFilterAccordionState extends State<LibraryFilterAccordion> {
                       ),
                     ),
                   ),
-                  if (_summary case final summary?) ...[
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        summary,
-                        textAlign: TextAlign.end,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: cs.onSurfaceVariant,
-                        ),
-                      ),
-                    ),
-                  ],
                   const SizedBox(width: 8),
                   AnimatedRotation(
                     turns: _expanded ? 0.5 : 0,
