@@ -23,9 +23,13 @@ void main() {
   testWidgets('native OCR report can be reviewed, saved and reopened', (
     tester,
   ) async {
-    final engine = OfflineOcrEngine();
-    final gateway = FrbPublicationRecognitionGateway(engine);
-    addTearDown(gateway.dispose);
+    var engine = OfflineOcrEngine();
+    var gateway = FrbPublicationRecognitionGateway(engine);
+    final previousHttpOverrides = HttpOverrides.current;
+    addTearDown(() async {
+      HttpOverrides.global = previousHttpOverrides;
+      await gateway.dispose();
+    });
     late RecognitionReport report;
     late String comicId;
     await tester.runAsync(() async {
@@ -59,6 +63,13 @@ void main() {
       comicId = comicIdFromPathFrb(rawPath: book.path);
       expect((await findComicByIdFrb(comicId: comicId))!.publishedAt, isNull);
       await gateway.prepare();
+      expect(await gateway.ready(), isTrue);
+      // Reopen persisted models without an existing worker or any HTTP client.
+      // Keep this installation: a driver reinstall may clear application data.
+      await gateway.dispose();
+      HttpOverrides.global = _RejectNetwork();
+      engine = OfflineOcrEngine();
+      gateway = FrbPublicationRecognitionGateway(engine);
       expect(await gateway.ready(), isTrue);
       final task = await gateway.start(
         libraryId: library.libraryId,
@@ -136,4 +147,11 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pumpAndSettle();
   }, timeout: const Timeout(Duration(minutes: 10)));
+}
+
+class _RejectNetwork extends HttpOverrides {
+  @override
+  HttpClient createHttpClient(SecurityContext? context) {
+    throw StateError('Prepared OCR workflow must not create an HTTP client');
+  }
 }
