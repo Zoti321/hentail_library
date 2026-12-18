@@ -21,6 +21,16 @@ Current build declarations are distinct from executed-device evidence:
 Recheck resolved manifests when updating Flutter, the runtime or plugins. Named
 device results do not prove every OS version or ABI permitted by declarations.
 
+Desktop PDF access must remain relocatable alongside OCR's other Local formats.
+Linux bundles the matching vendored `libpdfium.so` under the executable's `lib/`
+directory; Windows loads its packaged adjacent `pdfium.dll`. A present but
+unloadable packaged library fails explicitly, including broken links or path
+access errors. Cargo/development executables without a packaged library retain
+the compile-time vendor fallback. Validate actual copied bundles with that vendor
+library unavailable, and verify that a corrupt packaged copy fails even when the
+development vendor library is available. Ordinary PNG OCR smoke alone does not
+exercise this dependency or prove portable PDF support.
+
 The FRB cdylib build script explicitly requests 16 KiB maximum/common ELF page
 alignment on Android for all profiles. Cargokit invokes NDK clang directly, so
 CMake flexible-page options alone do not configure this Rust library. Inspect

@@ -13,7 +13,23 @@ apply_cargokit(${PROJECT_NAME} ../rust hentai_flutter "")
 # List of absolute paths to libraries that should be bundled with the plugin.
 # This list could contain prebuilt libraries, or libraries created by an
 # external build triggered from this build file.
+get_filename_component(PLUGIN_ROOT "${CMAKE_CURRENT_LIST_DIR}/.." REALPATH)
+if(FLUTTER_TARGET_PLATFORM STREQUAL "linux-arm64")
+  set(PDFIUM_PLATFORM "linux-aarch64")
+else()
+  set(PDFIUM_PLATFORM "linux-x86_64")
+endif()
+if(DEFINED ENV{HENTAI_VENDOR_DIR})
+  set(PDFIUM_DIR "$ENV{HENTAI_VENDOR_DIR}")
+else()
+  get_filename_component(PDFIUM_DIR "${PLUGIN_ROOT}/../../core/vendor/${PDFIUM_PLATFORM}" REALPATH)
+endif()
+set(PDFIUM_LIBRARY "${PDFIUM_DIR}/libpdfium.so")
+if(NOT EXISTS "${PDFIUM_LIBRARY}")
+  message(FATAL_ERROR "Missing vendored PDFium: ${PDFIUM_LIBRARY}. Prepare core/vendor dependencies before building.")
+endif()
 set(hentai_flutter_bundled_libraries
   "${${PROJECT_NAME}_cargokit_lib}"
+  "${PDFIUM_LIBRARY}"
   PARENT_SCOPE
 )

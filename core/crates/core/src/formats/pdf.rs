@@ -35,6 +35,28 @@ fn bind_pdfium() -> Result<Pdfium, HentaiError> {
         }
         #[cfg(not(any(target_os = "android", target_os = "ios")))]
         {
+            #[cfg(any(target_os = "linux", target_os = "windows"))]
+            if let Ok(exe) = std::env::current_exe() {
+                if let Some(dir) = exe.parent() {
+                    #[cfg(target_os = "linux")]
+                    let bundled = dir.join("lib/libpdfium.so");
+                    #[cfg(target_os = "windows")]
+                    let bundled = dir.join("pdfium.dll");
+                    let bundled_present = match std::fs::symlink_metadata(&bundled) {
+                        Ok(_) => true,
+                        Err(error) if error.kind() == std::io::ErrorKind::NotFound => false,
+                        Err(error) => return Err(map_archive_err("pdfium 路径检查失败", error)),
+                    };
+                    if bundled_present {
+                        // The relocatable desktop bundle owns its runtime.
+                        // A broken packaged library must not silently bind the
+                        // build machine's vendored copy instead.
+                        let bindings = Pdfium::bind_to_library(bundled)
+                            .map_err(|e| map_archive_err("pdfium 绑定失败", e))?;
+                        return Ok(Pdfium::new(bindings));
+                    }
+                }
+            }
             #[cfg(target_os = "macos")]
             if let Ok(exe) = std::env::current_exe() {
                 if let Some(dir) = exe.parent().filter(|dir| dir.ends_with("Contents/MacOS")) {
