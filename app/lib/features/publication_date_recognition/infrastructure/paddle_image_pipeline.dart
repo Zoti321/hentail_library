@@ -3,6 +3,8 @@ import 'dart:typed_data';
 
 import 'package:image/image.dart' as img;
 
+import 'ocr_processing_budget.dart';
+
 class OcrBox {
   const OcrBox(this.left, this.top, this.right, this.bottom);
   final int left, top, right, bottom;
@@ -38,7 +40,10 @@ class PaddleImagePipeline {
   }
 
   static img.Image detectionImage(img.Image page) {
-    final scale = math.min(1.0, 1280 / math.max(page.width, page.height));
+    final scale = math.min(
+      1.0,
+      OcrProcessingBudget.detectorSide / math.max(page.width, page.height),
+    );
     final width = math.max(32, (page.width * scale / 32).round() * 32);
     final height = math.max(32, (page.height * scale / 32).round() * 32);
     return img.copyResize(
@@ -50,19 +55,24 @@ class PaddleImagePipeline {
   }
 
   static img.Image recognitionImage(img.Image crop) {
-    final naturalWidth = (48 * crop.width / crop.height).ceil();
-    if (naturalWidth > 1536) {
+    final naturalWidth =
+        (OcrProcessingBudget.recognitionHeight * crop.width / crop.height)
+            .ceil();
+    if (naturalWidth > OcrProcessingBudget.recognitionWidth) {
       throw StateError('Text line exceeds bounded OCR width');
     }
     final width = math.max(32, naturalWidth);
-    final image = img.Image(width: width, height: 48);
+    final image = img.Image(
+      width: width,
+      height: OcrProcessingBudget.recognitionHeight,
+    );
     img.fill(image, color: img.ColorRgb8(127, 127, 127));
     img.compositeImage(
       image,
       img.copyResize(
         crop,
         width: naturalWidth,
-        height: 48,
+        height: OcrProcessingBudget.recognitionHeight,
         interpolation: img.Interpolation.linear,
       ),
     );
@@ -79,7 +89,8 @@ class PaddleImagePipeline {
     final height = rows.length;
     if (height == 0) return [];
     final width = (rows.first as List).length;
-    if (width * height > 1280 * 1280) {
+    if (width * height >
+        OcrProcessingBudget.detectorSide * OcrProcessingBudget.detectorSide) {
       throw StateError('Unexpected detector output dimensions');
     }
     final visited = Uint8List(width * height);
@@ -89,7 +100,10 @@ class PaddleImagePipeline {
     for (var y = 0; y < height; y++) {
       for (var x = 0; x < width; x++) {
         final seed = y * width + x;
-        if (visited[seed] != 0 || score(x, y) < 0.3) continue;
+        if (visited[seed] != 0 ||
+            score(x, y) < OcrProcessingBudget.detectorThreshold) {
+          continue;
+        }
         var head = 0, tail = 1;
         queue[0] = seed;
         visited[seed] = 1;
@@ -108,7 +122,8 @@ class PaddleImagePipeline {
               final nx = cx + dx, ny = cy + dy;
               if (nx < 0 || ny < 0 || nx >= width || ny >= height) continue;
               final ni = ny * width + nx;
-              if (visited[ni] == 0 && score(nx, ny) >= 0.3) {
+              if (visited[ni] == 0 &&
+                  score(nx, ny) >= OcrProcessingBudget.detectorThreshold) {
                 visited[ni] = 1;
                 queue[tail++] = ni;
               }
@@ -116,7 +131,7 @@ class PaddleImagePipeline {
           }
         }
         if (count < 6 ||
-            sum / count < 0.6 ||
+            sum / count < OcrProcessingBudget.boxThreshold ||
             maxX - minX < 2 ||
             maxY - minY < 2) {
           continue;
@@ -142,7 +157,7 @@ class PaddleImagePipeline {
           pageHeight,
         );
         result.add(OcrBox(left, top, right, bottom));
-        if (result.length > 256) {
+        if (result.length > OcrProcessingBudget.regions) {
           throw StateError(
             'Page exceeds 256 OCR regions; review a smaller page',
           );
@@ -209,7 +224,10 @@ class PaddleImagePipeline {
     }
     if (start != null) segments.add((start, crop.height));
     if (segments.length < 2 || segments.length > 64) return null;
-    final result = img.Image(width: 48 * segments.length, height: 48);
+    final result = img.Image(
+      width: 48 * segments.length,
+      height: OcrProcessingBudget.recognitionHeight,
+    );
     img.fill(result, color: img.ColorRgb8(255, 255, 255));
     for (var i = 0; i < segments.length; i++) {
       final (top, bottom) = segments[i];

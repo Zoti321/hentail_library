@@ -17,6 +17,7 @@ import 'ocr_model_store.dart';
 import 'ocr_page_raster.dart';
 import 'ort_float_tensor.dart';
 import 'paddle_image_pipeline.dart';
+import 'ocr_processing_budget.dart';
 
 /// Offline PP-OCRv5 detector/recognizer. Native inference and pixel work execute
 /// in a dedicated isolate; the UI only exchanges bounded image bytes and evidence.
@@ -47,6 +48,7 @@ class OfflineOcrEngine {
   bool _downloading = false;
   int _downloaded = 0;
   String? _setupError;
+  OcrModelStore? _preparationStore;
   Future<OcrModelStore> _store() async => OcrModelStore(
     _root ??= Directory(
       p.join(
@@ -124,7 +126,8 @@ class OfflineOcrEngine {
     _downloaded = 0;
     _setupError = null;
     try {
-      await (await _store()).prepare(
+      final store = _preparationStore = await _store();
+      await store.prepare(
         onProgress: (received, total) {
           _downloaded = received;
           onProgress?.call(received, total);
@@ -135,12 +138,14 @@ class OfflineOcrEngine {
       _setupError = error.toString();
       rethrow;
     } finally {
+      _preparationStore = null;
       _downloading = false;
     }
   }
 
   void cancel() {
     _cancelled = true;
+    _preparationStore?.cancelPreparation();
     final worker = _worker;
     final request = _request;
     if (worker != null) {
@@ -184,7 +189,7 @@ class OfflineOcrEngine {
     final watch = Stopwatch()..start();
     final timings = <String, int>{};
     try {
-      if (imageBytes.length > 64 * 1024 * 1024) {
+      if (imageBytes.length > OcrProcessingBudget.encodedBytes) {
         throw StateError('Page exceeds encoded image limit');
       }
       if (sha256.convert(imageBytes).toString() != identity['image_sha256']) {
@@ -426,17 +431,19 @@ Future<_OcrResponse> _recognizePage(
     await checkCancel();
     final decoder = img.findDecoderForData(bytes);
     final info = decoder?.startDecode(bytes);
-    if (info == null || info.width * info.height > 16000000) {
+    if (info == null ||
+        info.width * info.height > OcrProcessingBudget.decodedPixels) {
       throw StateError('Invalid Page or decode pixel limit exceeded');
     }
     final page = decoder!.decodeFrame(0);
-    if (page == null || page.width * page.height > 16000000) {
+    if (page == null ||
+        page.width * page.height > OcrProcessingBudget.decodedPixels) {
       throw StateError('Invalid Page or decode pixel limit exceeded');
     }
     timings['decode_us'] = watch.elapsedMicroseconds;
     final blocks = <Map<String, Object?>>[];
     final qualityWarnings = <String>[];
-    for (final angle in [0, 90]) {
+    for (final angle in OcrProcessingBudget.pageAngles) {
       await checkCancel();
       final oriented = angle == 0 ? page : img.copyRotate(page, angle: 90);
       final detection = PaddleImagePipeline.detectionImage(oriented);
@@ -473,7 +480,7 @@ Future<_OcrResponse> _recognizePage(
         // Materialize one alternate at a time: a detected region can cover most
         // of a Page, so retaining every full-size rotation multiplies peak memory.
         // The final null angle retains the same upright vertical reflow attempt.
-        for (final rotation in const <int?>[0, 90, 180, 270, null]) {
+        for (final rotation in OcrProcessingBudget.cropAngles) {
           await checkCancel();
           final sample = rotation == null
               ? PaddleImagePipeline.verticalLine(crop)
@@ -482,7 +489,12 @@ Future<_OcrResponse> _recognizePage(
               : img.copyRotate(crop, angle: rotation);
           if (sample == null) continue;
           // An alternate rotated crop may be too wide; it is not a truncation of the requested Page range.
-          if (48 * sample.width / sample.height > 1536) continue;
+          if (OcrProcessingBudget.recognitionHeight *
+                  sample.width /
+                  sample.height >
+              OcrProcessingBudget.recognitionWidth) {
+            continue;
+          }
           final input = PaddleImagePipeline.recognitionImage(sample);
           final stage = Stopwatch()..start();
           final result = _run(recognizer, input, false, (values, shape) {
@@ -508,7 +520,7 @@ Future<_OcrResponse> _recognizePage(
           qualityWarnings.add(
             'Detected text region is unreadable; manual inspection required',
           );
-        } else if (best.confidence < 0.60) {
+        } else if (best.confidence < OcrProcessingBudget.confidenceWarning) {
           qualityWarnings.add(
             'Uncertain OCR text: manual inspection required (${best.text})',
           );

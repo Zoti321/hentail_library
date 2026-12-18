@@ -140,8 +140,9 @@ can exceed one. Confidence is not calibrated across backends and is not scored a
 a probability. Mean/nearest-rank P95 latency and sampled process RSS are descriptive
 statistics of this run, not service-level guarantees.
 
-`compare` rejects different image manifests, declared processing budgets or repeat budgets and pairs samples
-by ID/repetition. It preserves both score/provenance records and reports latency
+`compare` rejects different image manifests, declared processing budgets or repeat
+budgets. The runner exports numeric limits and rotation policies shared with the
+production runtime (`OcrProcessingBudget`). Comparison pairs samples by ID/repetition. It preserves both score/provenance records and reports latency
 deltas and semantic changes. Equal images alone do not control device load or
 build mode; review those labels and per-sample differences before claiming gains.
 No additional backend abstraction is required until an alternative exists: another

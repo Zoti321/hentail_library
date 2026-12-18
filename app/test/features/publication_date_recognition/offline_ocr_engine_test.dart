@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -14,7 +15,57 @@ import 'package:hentai_library/src/rust/api/sync.dart';
 
 import '../../frb_wire/frb_wire_harness.dart';
 
+class _LocalDownloadClient implements HttpClient {
+  _LocalDownloadClient(this.client, this.port);
+  final HttpClient client;
+  final int port;
+  @override
+  set connectionTimeout(Duration? value) => client.connectionTimeout = value;
+  @override
+  Future<HttpClientRequest> getUrl(Uri url) =>
+      client.getUrl(Uri.parse('http://127.0.0.1:$port${url.path}'));
+  @override
+  void close({bool force = false}) => client.close(force: force);
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
 void main() {
+  for (final sendHeaders in [false, true]) {
+    test(
+      'setup cancellation interrupts stalled ${sendHeaders ? 'body' : 'headers'}',
+      () async {
+        final root = await Directory.systemTemp.createTemp(
+          'eromi-ocr-stalled-',
+        );
+        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+        final arrived = Completer<void>();
+        final subscription = server.listen((request) async {
+          if (sendHeaders) {
+            request.response.contentLength = 100;
+            request.response.add([1]);
+            await request.response.flush();
+          }
+          arrived.complete();
+        });
+        final engine = OfflineOcrEngine(modelRoot: root);
+        final client = HttpClient()..findProxy = (_) => 'DIRECT';
+        addTearDown(() async {
+          await engine.dispose();
+          await server.close(force: true);
+          await subscription.cancel();
+        });
+        await HttpOverrides.runZoned(() async {
+          final preparation = engine.prepare();
+          final failed = expectLater(preparation, throwsA(isA<Exception>()));
+          await arrived.future.timeout(const Duration(seconds: 5));
+          engine.cancel();
+          await failed.timeout(const Duration(seconds: 5));
+          expect(await File('${root.path}/current.json').exists(), isFalse);
+        }, createHttpClient: (_) => _LocalDownloadClient(client, server.port));
+      },
+    );
+  }
   test('disposed engines reject new work rather than reinitializing', () async {
     final root = await Directory.systemTemp.createTemp('eromi-ocr-dispose-');
     final engine = OfflineOcrEngine(modelRoot: root);

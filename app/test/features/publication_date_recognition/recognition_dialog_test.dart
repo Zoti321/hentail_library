@@ -104,6 +104,18 @@ class ProgressRecognitionGateway extends FakeRecognitionGateway
   }
 }
 
+class CancellablePreparationGateway extends ProgressRecognitionGateway
+    implements PublicationModelPreparationCancellation {
+  int cancellations = 0;
+  @override
+  void cancelPreparation() {
+    cancellations++;
+    if (!finish.isCompleted) {
+      finish.completeError(StateError('Setup cancelled'));
+    }
+  }
+}
+
 Future<void> open(
   WidgetTester tester,
   FakeRecognitionGateway gateway, {
@@ -123,6 +135,29 @@ Future<void> open(
 }
 
 void main() {
+  for (final removeRoute in [false, true]) {
+    testWidgets(
+      'model setup cancels on ${removeRoute ? 'route removal' : 'Cancel'}',
+      (tester) async {
+        final gateway = CancellablePreparationGateway()..isReady = false;
+        await open(tester, gateway);
+        await tester.tap(find.text('Prepare models / retry'));
+        await tester.pump();
+        if (removeRoute) {
+          await tester.pumpWidget(const SizedBox.shrink());
+        } else {
+          await tester.tap(find.text('Cancel'));
+        }
+        await tester.pumpAndSettle();
+        expect(gateway.cancellations, 1);
+        expect(gateway.starts, isEmpty);
+        if (!removeRoute) {
+          expect(find.textContaining('Setup cancelled'), findsOneWidget);
+          expect(find.text('Prepare models / retry'), findsOneWidget);
+        }
+      },
+    );
+  }
   testWidgets('root dialog preserves the launching subtree locale', (
     tester,
   ) async {

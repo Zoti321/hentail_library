@@ -8,6 +8,10 @@ import 'package:path/path.dart' as p;
 class OcrModelStore {
   OcrModelStore(this.root);
   final Directory root;
+  HttpClient? _downloadClient;
+
+  /// Interrupt pending headers and stalled bodies as well as chunk processing.
+  void cancelPreparation() => _downloadClient?.close(force: true);
   static const version = 'ppocrv5-mobile-dc7e2271-v1';
   static const revision = 'dc7e2271c00d961a4c0a38dcebe23beb735ba33e';
   static const assets = <({String name, int size, String sha256})>[
@@ -79,6 +83,7 @@ class OcrModelStore {
     await staging.create();
     final client = HttpClient()
       ..connectionTimeout = const Duration(seconds: 30);
+    _downloadClient = client;
     var received = 0;
     try {
       for (final asset in assets) {
@@ -142,6 +147,7 @@ class OcrModelStore {
       );
       await pointer.rename(p.join(root.path, 'current.json'));
     } finally {
+      if (identical(_downloadClient, client)) _downloadClient = null;
       client.close(force: true);
     }
   }

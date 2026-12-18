@@ -4,6 +4,8 @@ import 'dart:ui' as ui;
 
 import 'package:image/image.dart' as img;
 
+import 'ocr_processing_budget.dart';
+
 /// Bounded recognition raster, with a reversible mapping to source Page pixels.
 class OcrPageRaster {
   const OcrPageRaster._(
@@ -20,7 +22,7 @@ class OcrPageRaster {
   double get scaleY => originalHeight / height;
 
   static Future<OcrPageRaster> prepare(Uint8List bytes) async {
-    if (bytes.length > 64 * 1024 * 1024) {
+    if (bytes.length > OcrProcessingBudget.encodedBytes) {
       throw StateError('Page exceeds encoded image limit');
     }
     final decoder = img.findDecoderForData(bytes);
@@ -28,7 +30,7 @@ class OcrPageRaster {
     if (info == null ||
         info.width <= 0 ||
         info.height <= 0 ||
-        info.width * info.height > 100000000) {
+        info.width * info.height > OcrProcessingBudget.sourcePixels) {
       throw StateError('Invalid Page or source pixel limit exceeded');
     }
     final orientation = decoder is img.JpegDecoder
@@ -37,7 +39,7 @@ class OcrPageRaster {
     final swapped = orientation != null && orientation >= 5 && orientation <= 8;
     final originalWidth = swapped ? info.height : info.width;
     final originalHeight = swapped ? info.width : info.height;
-    if (info.width * info.height <= 16000000) {
+    if (info.width * info.height <= OcrProcessingBudget.decodedPixels) {
       return OcrPageRaster._(
         bytes,
         originalWidth,
@@ -48,7 +50,8 @@ class OcrPageRaster {
     }
     // Native decoding can subsample JPEGs before the Dart image decoder allocates
     // the full raster. Keep oversized sources out of the recognition isolate.
-    final scale = 3072 / math.max(info.width, info.height);
+    final scale =
+        OcrProcessingBudget.rasterSide / math.max(info.width, info.height);
     final width = math.max(1, (originalWidth * scale).round());
     final height = math.max(1, (originalHeight * scale).round());
     final codec = await ui.instantiateImageCodec(
