@@ -8,6 +8,19 @@ The adapter uses `onnxruntime` 1.4.1's versioned C API with CPU execution and tw
 
 The package declares iOS 11 and macOS 10.14 minimums; application deployment targets remain authoritative. Initialization is checked before task start. Missing native libraries or an unsupported device yield an explicit failure, never an empty OCR result. Linux runtime availability and Apple runtime execution require platform verification; a Windows test does not establish their acceptance.
 
+Current build declarations are distinct from executed-device evidence:
+
+| Platform | Application/runtime declaration |
+| --- | --- |
+| Android | Pinned Flutter 3.47.8 defaults: minimum API 24, compile/target API 36, NDK 28.2.13676358. The resolved ONNX 1.22.0 AAR also requires API 24; the older Dart plugin's API 21 declaration is not the final application floor. |
+| iOS | Application deployment target 13.0; the ONNX pod's 11.0 declaration does not lower it. Runtime execution is explicitly deferred. |
+| macOS | Application deployment target 10.15; the ONNX package's 10.14 declaration does not lower it. Runtime execution is explicitly deferred. |
+| Windows | x64 native runner and packaged ONNX DLL; this integration declares no additional numeric Windows version floor. |
+| Linux | GTK 3 native runner and packaged ONNX shared library; no universal distribution/glibc minimum is declared. |
+
+Recheck resolved manifests when updating Flutter, the runtime or plugins. Named
+device results do not prove every OS version or ABI permitted by declarations.
+
 The FRB cdylib build script explicitly requests 16 KiB maximum/common ELF page
 alignment on Android for all profiles. Cargokit invokes NDK clang directly, so
 CMake flexible-page options alone do not configure this Rust library. Inspect
