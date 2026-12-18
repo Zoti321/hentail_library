@@ -8,6 +8,12 @@ The adapter uses `onnxruntime` 1.4.1's versioned C API with CPU execution and tw
 
 The package declares iOS 11 and macOS 10.14 minimums; application deployment targets remain authoritative. Initialization is checked before task start. Missing native libraries or an unsupported device yield an explicit failure, never an empty OCR result. Linux runtime availability and Apple runtime execution require platform verification; a Windows test does not establish their acceptance.
 
+The FRB cdylib build script explicitly requests 16 KiB maximum/common ELF page
+alignment on Android for all profiles. Cargokit invokes NDK clang directly, so
+CMake flexible-page options alone do not configure this Rust library. Inspect
+every packaged 64-bit native library and the ZIP payload offsets independently;
+linker settings are not evidence of device execution or whole-APK compatibility.
+
 ## Report assessment and review
 
 The public report includes an assessment version alongside each immutable attempt. Execution (`Pending`, `Complete`, `Partial`, `Failed`), extraction (`CandidatesFound`, `Unresolved`, `NotFound`), Page-associated quality warnings, hard execution errors and automatic-apply blockers are separate facts. A complete calendar candidate remains reviewable when unrelated text has quality warnings; this is successful candidate extraction, not a failed OCR task. Quality warnings, incomplete or failed reads and uncertain first-publication context still block automatic application.
