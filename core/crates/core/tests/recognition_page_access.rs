@@ -188,6 +188,76 @@ fn ocr_geometry_and_request_identity_round_trip_without_fabricated_fields() {
 }
 
 #[test]
+fn valid_rar4_rar5_and_cbr_tail_pages_decode_without_source_or_reader_changes() {
+    use sha2::{Digest, Sha256};
+    let root = tempfile::tempdir().unwrap().keep();
+    image::RgbImage::new(2, 2)
+        .save(root.join("active.png"))
+        .unwrap();
+    let active = "rar-tail-independent-reader";
+    hentai_core::reader::open_reader(active, root.to_str().unwrap(), "dir").unwrap();
+    let reader_before = hentai_core::reader::session_path_and_type(active).unwrap();
+    let cancel = AtomicBool::new(false);
+    for version in [4, 5] {
+        let fixture = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../tests/fixtures/comics")
+            .join(format!("image-rar{version}.rar"));
+        let original = std::fs::read(&fixture).unwrap();
+        for extension in ["rar", "cbr"] {
+            let path = root.join(format!("image-rar{version}.{extension}"));
+            std::fs::copy(&fixture, &path).unwrap();
+            let mut pages = LocalTailPages::open(
+                path.to_str().unwrap(),
+                extension,
+                2,
+                PageReadLimits::default(),
+                &cancel,
+            )
+            .unwrap();
+            // Members are physically 10, 2, 1: the neutral reader must sort
+            // naturally, then inspect exactly the last two Pages in reverse.
+            assert_eq!(pages.page_ordinals(), vec![2, 1]);
+            for (ordinal, name, dimensions, rgb, digest) in [
+                (
+                    2,
+                    "10.png",
+                    (8, 10),
+                    [0, 0, 255],
+                    "ba94ef86701b82db6c78d10895a42b4761e11168081ca60a5c1dfd7ac3f4c8e0",
+                ),
+                (
+                    1,
+                    "2.png",
+                    (6, 8),
+                    [0, 255, 0],
+                    "49a812470402ab78c092fc4f35066c9eb0f4ee3c73a73475c24a69ed159e7517",
+                ),
+            ] {
+                let page = pages.read_next(&cancel).unwrap().unwrap();
+                assert_eq!(page.page.ordinal, ordinal);
+                assert_eq!(page.page.location, name);
+                assert_eq!((page.width, page.height), dimensions);
+                assert_eq!(page.image_sha256, digest);
+                assert_eq!(format!("{:x}", Sha256::digest(&page.encoded_bytes)), digest);
+                let decoded = image::load_from_memory(&page.encoded_bytes)
+                    .unwrap()
+                    .to_rgb8();
+                assert_eq!(decoded.dimensions(), dimensions);
+                assert!(decoded.pixels().all(|pixel| pixel.0 == rgb));
+            }
+            assert!(pages.read_next(&cancel).unwrap().is_none());
+            pages.revalidate(&cancel).unwrap();
+            assert_eq!(std::fs::read(&path).unwrap(), original);
+            assert_eq!(
+                hentai_core::reader::session_path_and_type(active).unwrap(),
+                reader_before
+            );
+        }
+    }
+    hentai_core::reader::close_reader(active);
+}
+
+#[test]
 fn neutral_format_paths_cover_sevenz_epub_pdf_and_damaged_rar_images() {
     use std::io::Write;
     let root = tempfile::tempdir().unwrap().keep();
