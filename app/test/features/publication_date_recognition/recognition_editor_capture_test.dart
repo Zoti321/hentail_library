@@ -124,11 +124,6 @@ void main() {
       final assist = find.byType(PublicationDateRecognitionAssist);
       if (size.width < 600) await tester.ensureVisible(assist);
       await tester.pumpAndSettle();
-      // Restore the normal top position after locating the assistant.
-      if (size.width >= 600) {
-        await tester.ensureVisible(find.text('夏日短篇集'));
-        await tester.pumpAndSettle();
-      }
       Future<void> capture(String state) async {
         final renderBoundary =
             boundary.currentContext!.findRenderObject()!
@@ -150,6 +145,10 @@ void main() {
       await tester.pumpAndSettle();
       await capture('result');
       expect(find.text('2024-06-15'), findsOneWidget);
+      await tester.tap(find.text('使用此日期'));
+      await tester.pumpAndSettle();
+      await capture('selected');
+      expect(find.textContaining('2024-06-15'), findsNWidgets(2));
     }, skip: output.isEmpty);
   }
 }
