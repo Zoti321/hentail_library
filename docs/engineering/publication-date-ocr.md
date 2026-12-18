@@ -147,6 +147,21 @@ background inference, process-death recovery or a 16 KiB device. Missing host
 actions time out rather than synthesizing lifecycle events. Merely adding this
 target does not establish a platform pass; retain actual logs with issue evidence.
 
+For a fresh-process prepared-offline check, build
+`integration_test/publication_ocr_offline_restart_test.dart` once with
+`OCR_OFFLINE_RESTART=true` and
+`INTEGRATION_TEST_SHOULD_REPORT_RESULTS_TO_NATIVE=false`. Install once and launch
+directly. The first launch records `prepared.json` and `result.json` under
+application support `ocr-offline-restart-acceptance` after models verify.
+Force-stop the test app, disable device networks, record the actual routing and
+connectivity state, create `verify-offline` in that artifact directory and relaunch
+the same APK without reinstalling. The second process requires a different PID
+and identical runtime/model provenance, performs no setup, denies Dart HTTP client
+creation and runs real OCR plus a report on isolated synthetic resources.
+Read `result.json` for `PASSED` or `FAILED`; host network-state evidence is
+required alongside it. File/control markers alone are not offline proof, and a
+missing prepared bundle must fail rather than download during verification.
+
 The Rust `publication_date_workflow` tests own recognition-to-embedding correctness. Drain initial Library opt-in work before measuring recognition effects: an existing writeback status alone does not prove recognition scheduled a write. Report creation and rejection must preserve the source and completed writeback status. Acceptance must schedule the ordinary executor, round-trip the accepted date through Resource metadata, preserve Page bytes and avoid new work when the same decision is replayed.
 
 Synthetic Chinese/Japanese, first/reprint, vertical and rotated Page fixtures under `app/test/fixtures/publication_ocr/` are CC0. Regenerate on Windows with `app/tool/generate_ocr_fixtures.ps1`; the script uses installed fonts but does not redistribute font binaries. Keep generated inputs fixed when comparing runtimes. The native test has six unique inputs: one generated English image and five PNG fixtures. It prints raw observations, elapsed time and process RSS; RSS includes the Flutter test process and is not isolated native peak memory. Archive per-platform evidence with the issue/PR, recording CPU/device, OS, actual runtime version, native package sizes, offline behavior and failures. Expand the corpus with skew, low-resolution, partial/conflicting/no-date samples before making recall or false-positive claims. Six synthetic positives are not broad production-quality validation.
