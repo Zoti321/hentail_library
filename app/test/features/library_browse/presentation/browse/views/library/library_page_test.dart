@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:hentai_library/shared/presentation/providers/library_reorder_providers.dart';
+
 import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_tab_filter_sort_providers.dart';
 import 'package:hentai_library/features/series/public/library_series_browse_rules.dart';
 
@@ -34,8 +36,30 @@ import 'package:hentai_library/shared/ui/models/comic_cover_state.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:riverpod/misc.dart' show Override;
 import 'package:hentai_library/features/library_admin/public.dart';
+import 'package:hentai_library/features/publication_date_recognition/public.dart';
 
 import '../../../../../../support/pump_localized_app.dart';
+import '../../../../../../features/publication_date_recognition/recognition_dialog_test.dart'
+    show FakeRecognitionGateway;
+
+class _ScopeRecognitionGateway extends FakeRecognitionGateway {
+  final libraryIds = <String>[];
+  @override
+  Future<RecognitionReport> start({
+    required String libraryId,
+    List<String>? comicIds,
+    required int trailingPages,
+    required bool requireConfirmation,
+  }) {
+    libraryIds.add(libraryId);
+    return super.start(
+      libraryId: libraryId,
+      comicIds: comicIds,
+      trailingPages: trailingPages,
+      requireConfirmation: requireConfirmation,
+    );
+  }
+}
 
 Comic _comic(String id, String title) {
   final DateTime now = DateTime.utc(2026, 1, 1);
@@ -202,6 +226,7 @@ Future<void> _pumpLibraryPage(
   Future<void> Function()? beforeSeries,
   int Function()? randomSeriesRevision,
   double width = 900,
+  PublicationRecognitionGateway? recognitionGateway,
 }) async {
   configureTestView(tester, Size(width, 800));
 
@@ -217,6 +242,13 @@ Future<void> _pumpLibraryPage(
     tester,
     home: const Scaffold(body: LibraryPage()),
     overrides: <Override>[
+      if (recognitionGateway != null) ...[
+        exitLibraryReorderCommandProvider.overrideWithValue(() {}),
+        libraryReorderActiveStateProvider.overrideWithValue(false),
+        publicationRecognitionGatewayProvider.overrideWithValue(
+          recognitionGateway,
+        ),
+      ],
       libraryPageFacadeProvider.overrideWith(
         () => _FakeFacade(_facade(target)),
       ),
@@ -275,6 +307,87 @@ Future<void> _pumpLibraryPage(
 
 void main() {
   final AppLocalizationsZh l10n = AppLocalizationsZh();
+
+  testWidgets('production Library menu opens whole-library recognition scope', (
+    tester,
+  ) async {
+    final gateway = _ScopeRecognitionGateway();
+    await _pumpLibraryPage(
+      tester,
+      target: LibraryDisplayTarget.comics,
+      comics: [_comicViewObject('c1', 'Comic one')],
+      recognitionGateway: gateway,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.more_vert).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l10n.publicationRecognitionTitle));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l10n.publicationRecognitionStart));
+    await tester.pumpAndSettle();
+    expect(gateway.libraryIds, ['lib-a']);
+    expect(
+      gateway.starts.single.ids,
+      isNull,
+      reason: 'Whole Library, not only visible page',
+    );
+    expect(gateway.starts.single.confirm, isTrue);
+    expect(gateway.starts.single.pages, 10);
+    await tester.tap(find.byTooltip(l10n.commonClose));
+    await tester.pumpAndSettle();
+    expect(find.byType(PublicationDateRecognitionDialog), findsNothing);
+    expect(find.byType(LibraryPage), findsOneWidget);
+  });
+
+  testWidgets(
+    'production multi-select freezes selected IDs and exits after recognition closes',
+    (tester) async {
+      final gateway = _ScopeRecognitionGateway();
+      await _pumpLibraryPage(
+        tester,
+        target: LibraryDisplayTarget.comics,
+        comics: [
+          _comicViewObject('c1', 'Comic one'),
+          _comicViewObject('c2', 'Comic two'),
+        ],
+        recognitionGateway: gateway,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byIcon(Icons.more_vert).first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(l10n.catalogSelectionEnter));
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widget<IconButton>(
+              find.widgetWithIcon(IconButton, Icons.document_scanner_outlined),
+            )
+            .onPressed,
+        isNull,
+      );
+      await tester.tap(find.text(l10n.catalogSelectionSelectPage));
+      await tester.pumpAndSettle();
+      final scope = ProviderScope.containerOf(
+        tester.element(find.byType(LibraryPage)),
+        listen: false,
+      );
+      expect(scope.read(catalogSelectionProvider).selectedIds, {'c1', 'c2'});
+      await tester.tap(find.byTooltip(l10n.publicationRecognitionTitle));
+      await tester.pumpAndSettle();
+      scope.read(catalogSelectionProvider.notifier).clearSelection();
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(l10n.publicationRecognitionStart));
+      await tester.pumpAndSettle();
+      expect(gateway.libraryIds, ['lib-a']);
+      expect(gateway.starts.single.ids, unorderedEquals(['c1', 'c2']));
+      expect(gateway.starts.single.confirm, isTrue);
+      await tester.tap(find.byTooltip(l10n.commonClose));
+      await tester.pumpAndSettle();
+      expect(scope.read(catalogSelectionProvider).active, isFalse);
+      expect(scope.read(catalogSelectionProvider).selectedIds, isEmpty);
+      expect(find.byType(LibrarySelectionHeader), findsNothing);
+    },
+  );
 
   for (final target in LibraryDisplayTarget.values) {
     testWidgets(
