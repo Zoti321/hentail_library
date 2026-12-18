@@ -83,6 +83,7 @@ void main() {
         home: Scaffold(
           body: PublicationDateRecognitionAssist(
             comicId: 'comic',
+            draftDate: '',
             onDateSelected: (_) => fail('No date selected'),
           ),
         ),
@@ -129,6 +130,8 @@ void main() {
       final boundaryKey = GlobalKey();
       final gateway = _CandidateGateway();
       DateTime? selected;
+      final draftDate = ValueNotifier('');
+      addTearDown(draftDate.dispose);
       await pumpLocalizedApp(
         tester,
         locale: const Locale('en'),
@@ -144,9 +147,19 @@ void main() {
                   .copyWith(textScaler: TextScaler.linear(1.3)),
               child: Scaffold(
                 body: SingleChildScrollView(
-                  child: PublicationDateRecognitionAssist(
-                    comicId: 'comic',
-                    onDateSelected: (date) => selected = date,
+                  child: ValueListenableBuilder<String>(
+                    valueListenable: draftDate,
+                    builder: (_, value, _) => PublicationDateRecognitionAssist(
+                      comicId: 'comic',
+                      draftDate: value,
+                      onDateSelected: (date) {
+                        selected = date;
+                        draftDate.value = date.toIso8601String().substring(
+                          0,
+                          10,
+                        );
+                      },
+                    ),
                   ),
                 ),
               ),
@@ -179,6 +192,13 @@ void main() {
       expect(gateway.reviews, isEmpty);
       expect(gateway.preparations, 0);
       expect(find.byType(AlertDialog), findsNothing);
+      // Manual correction or clearing must not retain stale OCR feedback.
+      draftDate.value = '2024-06-16';
+      await tester.pumpAndSettle();
+      expect(find.text('Date added to draft · 2024-06-15'), findsNothing);
+      draftDate.value = '';
+      await tester.pumpAndSettle();
+      expect(find.text('Date added to draft · 2024-06-15'), findsNothing);
       if (capture.isNotEmpty) {
         await tester.runAsync(() async {
           final boundary =

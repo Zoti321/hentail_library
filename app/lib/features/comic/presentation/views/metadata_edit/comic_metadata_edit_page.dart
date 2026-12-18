@@ -91,6 +91,7 @@ class ComicMetadataEditViewState
       body: ComicMetadataEditForm(
         publishedDateAssist: PublicationDateRecognitionAssist(
           comicId: widget.comic.comicId,
+          draftDate: session.draft.publishedLabel,
           onDateSelected: (date) {
             final current = ref.read(
               comicMetadataEditSessionProvider(widget.comic),

@@ -18,9 +18,11 @@ class PublicationDateRecognitionAssist extends ConsumerStatefulWidget {
   const PublicationDateRecognitionAssist({
     super.key,
     required this.comicId,
+    required this.draftDate,
     required this.onDateSelected,
   });
   final String comicId;
+  final String draftDate;
   final ValueChanged<DateTime> onDateSelected;
   @override
   ConsumerState<PublicationDateRecognitionAssist> createState() =>
@@ -184,7 +186,9 @@ class _AssistState extends ConsumerState<PublicationDateRecognitionAssist> {
             style: M3EButtonStyle.text,
             label: Text(l.publicationRecognitionAssist),
           ),
-        if (!_expanded && _selectedDate != null)
+        if (!_expanded &&
+            _selectedDate != null &&
+            _selectedDate == widget.draftDate)
           Text(
             '${l.publicationRecognitionDraftAdded} · $_selectedDate',
             style: theme.textTheme.bodySmall,

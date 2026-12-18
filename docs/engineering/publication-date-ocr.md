@@ -27,11 +27,14 @@ management dialog; [Material sheets guidance](https://m2.material.io/components/
 describes this relationship between supporting and primary content.
 Use existing M3E buttons, theme spacing and typography. Keep the date assistant
 subordinate to the editor: one lightweight entry, a compact action row, and scan
-options disclosed on request. Results show date and classification beside the
+options disclosed on request, following [progressive disclosure](https://www.nngroup.com/articles/progressive-disclosure/).
+Results show date and classification beside the
 use action; supporting text, partial dates and source images share one evidence
 disclosure. Avoid nested cards, repeated headings and independent candidate
 scroll areas inside the form. Selecting a date collapses the assistant and shows
-draft feedback. Inspect the complete production editor in compact and wide
+draft feedback only while that date remains in the current draft. Manual edits
+or clearing the input must not leave a stale selection message.
+Inspect the complete production editor in compact and wide
 layouts; an isolated component screenshot does not establish contextual UX.
 
 In this context, recognition always requires confirmation. Choosing a complete
