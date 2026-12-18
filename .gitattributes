@@ -1,4 +1,5 @@
 # Preserve the exact bytes recorded in the Eromi source and output manifests.
+*.sh text eol=lf
 static/branding/**/*.svg text eol=lf
 static/branding/**/*.xml text eol=lf
 static/branding/**/*.json text eol=lf
