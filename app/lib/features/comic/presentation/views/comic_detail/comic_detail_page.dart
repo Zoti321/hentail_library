@@ -13,7 +13,6 @@ import 'package:hentai_library/features/comic/presentation/views/comic_detail/co
 import 'package:hentai_library/features/comic/presentation/views/comic_detail/comic_detail_entry.dart';
 import 'package:hentai_library/features/comic/presentation/views/comic_detail/comic_detail_layout.dart';
 import 'package:hentai_library/design-system/design_system.dart';
-import 'package:hentai_library/features/publication_date_recognition/public/widgets.dart';
 import 'package:hentai_library/features/library_admin/public/providers/library_admin_state_providers.dart';
 import 'package:hentai_library/shared/presentation/providers/app_navigator_provider.dart';
 import 'package:hentai_library/features/comic/domain/comic.dart';
@@ -133,12 +132,6 @@ class _ComicDetailContent extends ConsumerWidget {
       ),
       onEdit: () => showComicMetadataEdit(context: context, comic: comic),
       moreMenuEntries: <M3EMenuNode>[
-        M3EMenuEntry(
-          label: l10n.publicationRecognitionTitle,
-          leading: const Icon(Icons.document_scanner_outlined),
-          onPressed: () =>
-              openComicPublicationDateRecognition(context, ref, comic.comicId),
-        ),
         M3EMenuEntry(
           label: l10n.refreshMetadata,
           leading: const Icon(LucideIcons.refreshCw),

@@ -7385,6 +7385,42 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'本次已处理页数：{count}'**
   String publicationRecognitionProcessedPages(int count);
+
+  /// No description provided for @publicationRecognitionAssist.
+  ///
+  /// In zh, this message translates to:
+  /// **'从版权页识别'**
+  String get publicationRecognitionAssist;
+
+  /// No description provided for @publicationRecognitionDraftOnly.
+  ///
+  /// In zh, this message translates to:
+  /// **'选择日期仅填入当前草稿，保存元数据后才会生效。'**
+  String get publicationRecognitionDraftOnly;
+
+  /// No description provided for @publicationRecognitionUseDate.
+  ///
+  /// In zh, this message translates to:
+  /// **'使用此日期'**
+  String get publicationRecognitionUseDate;
+
+  /// No description provided for @publicationRecognitionFirstCandidate.
+  ///
+  /// In zh, this message translates to:
+  /// **'初版日期证据'**
+  String get publicationRecognitionFirstCandidate;
+
+  /// No description provided for @publicationRecognitionExcludedCandidate.
+  ///
+  /// In zh, this message translates to:
+  /// **'其他日期，不作为初版证据'**
+  String get publicationRecognitionExcludedCandidate;
+
+  /// No description provided for @publicationRecognitionUncertainCandidate.
+  ///
+  /// In zh, this message translates to:
+  /// **'日期尚不确定，请核对原页'**
+  String get publicationRecognitionUncertainCandidate;
 }
 
 class _AppLocalizationsDelegate

@@ -4384,4 +4384,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String publicationRecognitionProcessedPages(int count) {
     return 'Pages processed in this run: $count';
   }
+
+  @override
+  String get publicationRecognitionAssist => 'Recognize from copyright pages';
+
+  @override
+  String get publicationRecognitionDraftOnly =>
+      'Choose a date to fill this draft. Save the metadata to apply it.';
+
+  @override
+  String get publicationRecognitionUseDate => 'Use this date';
+
+  @override
+  String get publicationRecognitionFirstCandidate =>
+      'First-publication evidence';
+
+  @override
+  String get publicationRecognitionExcludedCandidate =>
+      'Secondary date — not first-publication evidence';
+
+  @override
+  String get publicationRecognitionUncertainCandidate =>
+      'Uncertain date — inspect the source';
 }

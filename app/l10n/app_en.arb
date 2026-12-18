@@ -2171,5 +2171,11 @@
     }
   },
   "publicationRecognitionProcessedPages": "Pages processed in this run: {count}",
-  "@publicationRecognitionProcessedPages": {"placeholders": {"count": {"type": "int"}}}
+  "@publicationRecognitionProcessedPages": {"placeholders": {"count": {"type": "int"}}},
+  "publicationRecognitionAssist": "Recognize from copyright pages",
+  "publicationRecognitionDraftOnly": "Choose a date to fill this draft. Save the metadata to apply it.",
+  "publicationRecognitionUseDate": "Use this date",
+  "publicationRecognitionFirstCandidate": "First-publication evidence",
+  "publicationRecognitionExcludedCandidate": "Secondary date — not first-publication evidence",
+  "publicationRecognitionUncertainCandidate": "Uncertain date — inspect the source"
 }

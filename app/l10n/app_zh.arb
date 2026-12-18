@@ -2236,5 +2236,11 @@
     }
   },
   "publicationRecognitionProcessedPages": "本次已处理页数：{count}",
-  "@publicationRecognitionProcessedPages": {"placeholders": {"count": {"type": "int"}}}
+  "@publicationRecognitionProcessedPages": {"placeholders": {"count": {"type": "int"}}},
+  "publicationRecognitionAssist": "从版权页识别",
+  "publicationRecognitionDraftOnly": "选择日期仅填入当前草稿，保存元数据后才会生效。",
+  "publicationRecognitionUseDate": "使用此日期",
+  "publicationRecognitionFirstCandidate": "初版日期证据",
+  "publicationRecognitionExcludedCandidate": "其他日期，不作为初版证据",
+  "publicationRecognitionUncertainCandidate": "日期尚不确定，请核对原页"
 }

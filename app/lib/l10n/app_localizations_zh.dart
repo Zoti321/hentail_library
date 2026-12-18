@@ -4162,4 +4162,22 @@ class AppLocalizationsZh extends AppLocalizations {
   String publicationRecognitionProcessedPages(int count) {
     return '本次已处理页数：$count';
   }
+
+  @override
+  String get publicationRecognitionAssist => '从版权页识别';
+
+  @override
+  String get publicationRecognitionDraftOnly => '选择日期仅填入当前草稿，保存元数据后才会生效。';
+
+  @override
+  String get publicationRecognitionUseDate => '使用此日期';
+
+  @override
+  String get publicationRecognitionFirstCandidate => '初版日期证据';
+
+  @override
+  String get publicationRecognitionExcludedCandidate => '其他日期，不作为初版证据';
+
+  @override
+  String get publicationRecognitionUncertainCandidate => '日期尚不确定，请核对原页';
 }

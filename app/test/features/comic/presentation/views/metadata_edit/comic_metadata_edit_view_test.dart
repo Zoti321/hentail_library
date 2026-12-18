@@ -5,6 +5,7 @@ import 'package:hentai_library/features/comic/domain/comic.dart';
 import 'package:hentai_library/shared/domain/models/enums.dart';
 import 'package:hentai_library/features/comic/presentation/patterns/metadata_edit/comic_metadata_edit_form.dart';
 import 'package:hentai_library/l10n/app_localizations.dart';
+import 'package:hentai_library/features/publication_date_recognition/public.dart';
 
 import '../../../../../support/pump_localized_app.dart';
 
@@ -71,6 +72,19 @@ void main() {
           .languages,
       isEmpty,
     );
+    // Recognition selection edits only the date on the latest form draft,
+    // retaining changes made after the assistant was first built.
+    final assist = tester.widget<PublicationDateRecognitionAssist>(
+      find.byType(PublicationDateRecognitionAssist),
+    );
+    assist.onDateSelected(DateTime.utc(2024, 2, 29));
+    await tester.pumpAndSettle();
+    final selectedDraft = tester
+        .widget<ComicMetadataEditForm>(find.byType(ComicMetadataEditForm))
+        .draft;
+    expect(selectedDraft.publishedLabel, '2024-02-29');
+    expect(selectedDraft.title, 'Language');
+    expect(selectedDraft.languages, isEmpty);
   });
 
   testWidgets('comic metadata edit view shows comic title field', (

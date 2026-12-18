@@ -26,6 +26,7 @@ class ComicMetadataEditForm extends StatefulWidget {
     required this.onLockChanged,
     required this.smartFacetScope,
     this.titleError,
+    this.publishedDateAssist,
   });
 
   final ComicMetadataEditDraft draft;
@@ -34,6 +35,7 @@ class ComicMetadataEditForm extends StatefulWidget {
   final ComicMetadataLockChanged onLockChanged;
   final ComicMetadataSmartFacetScope smartFacetScope;
   final String? titleError;
+  final Widget? publishedDateAssist;
 
   @override
   State<ComicMetadataEditForm> createState() => _ComicMetadataEditFormState();
@@ -60,6 +62,7 @@ class _ComicMetadataEditFormState extends State<ComicMetadataEditForm> {
         (
           label: l10n.dialogEditMetadataTabGeneral,
           body: _GeneralFields(
+            publishedDateAssist: widget.publishedDateAssist,
             draft: draft,
             titleError: widget.titleError,
             gap: gap,
@@ -118,9 +121,11 @@ class _GeneralFields extends StatelessWidget {
     required this.onLanguageAdded,
     required this.onLanguageRemoved,
     required this.onSortOrderChanged,
+    this.publishedDateAssist,
   });
 
   final ComicMetadataEditDraft draft;
+  final Widget? publishedDateAssist;
   final String? titleError;
   final double gap;
   final ValueChanged<String> onSortOrderChanged;
@@ -157,6 +162,7 @@ class _GeneralFields extends StatelessWidget {
           value: draft.publishedLabel,
           onChanged: onPublishedChanged,
         ),
+        ?publishedDateAssist,
         SizedBox(height: gap),
         ContentSection.group(
           title: l10n.formAgeRestrictionLabel,

@@ -16,6 +16,23 @@ linker settings are not evidence of device execution or whole-APK compatibility.
 
 ## Report assessment and review
 
+### Single-Comic metadata editing
+
+Offer recognition beside the publication-date input in the metadata editor.
+Expand its supporting controls inline, preserving the calendar and clear actions.
+This follows the [Material text-field anatomy](https://github.com/material-components/material-components-android/blob/master/docs/components/TextField.md)
+and the principle that [dialogs serve a focused task](https://m3.material.io/components/dialogs/).
+Supplementary content complements the editor rather than opening a second task
+management dialog; [Material sheets guidance](https://m2.material.io/components/sheets-bottom/web)
+describes this relationship between supporting and primary content.
+Use existing M3E buttons, grouped surfaces, theme spacing and typography.
+
+In this context, recognition always requires confirmation. Choosing a complete
+candidate updates only the editor's current draft, retaining other edits.
+The editor's ordinary Save commits the date; Cancel discards the draft.
+Model preparation remains explicit and recognition is cancellable. The batch
+report workflow retains its separate persistence, review and write controls.
+
 The public report includes an assessment version alongside each immutable attempt. Execution (`Pending`, `Complete`, `Partial`, `Failed`), extraction (`CandidatesFound`, `Unresolved`, `NotFound`), Page-associated quality warnings, hard execution errors and automatic-apply blockers are separate facts. A complete calendar candidate remains reviewable when unrelated text has quality warnings; this is successful candidate extraction, not a failed OCR task. Quality warnings, incomplete or failed reads and uncertain first-publication context still block automatic application.
 
 Historical attempts remain unchanged. The versioned read projection recognizes legacy writers that copied quality warnings into their error lists, removing only corresponding exact occurrences from the projected hard-error list. Other errors remain hard errors. Recorded review/apply receipts retain their own outcome and never become a new metadata write merely because the report is opened. Retry is for unfinished, failed, partial or stale work; completed warning-only evidence can be reviewed without repeating OCR.
