@@ -3,7 +3,9 @@ use super::{OcrAvailability, OcrObservation, OcrPageResult, OcrRequestIdentity, 
 use crate::db::{connection, map_db_err};
 use crate::error::HentaiError;
 use crate::resource::{LocalTailPages, PageReadLimits};
-use sea_orm::{ConnectionTrait, DatabaseBackend, Statement, TransactionTrait, Value};
+use sea_orm::{
+    ConnectionTrait, DatabaseBackend, DatabaseTransaction, Statement, TransactionTrait, Value,
+};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeSet, HashMap};
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -352,6 +354,23 @@ async fn execute(
         .map_err(|e| map_db_err(&e))?
         .rows_affected())
 }
+async fn begin_recognition_write() -> Result<DatabaseTransaction, HentaiError> {
+    let txn = connection()?.begin().await.map_err(|e| map_db_err(&e))?;
+    // SeaORM's SQLite transaction API starts DEFERRED and does not expose
+    // BEGIN IMMEDIATE. Make the first statement a write to reserve the writer
+    // before snapshot reads; otherwise a concurrent thumbnail/sync writer can
+    // cause SQLITE_BUSY when this read transaction later upgrades. WHERE 0
+    // changes no rows and fires no row triggers. Call only for short report or
+    // conditional metadata transactions, never Page I/O or OCR.
+    // See sqlite.org/lang_transaction.html, sections 2.1 and 2.2.
+    execute(
+        &txn,
+        "UPDATE publication_date_tasks SET task_id=task_id WHERE 0",
+        vec![],
+    )
+    .await?;
+    Ok(txn)
+}
 async fn snapshot(
     db: &impl ConnectionTrait,
     id: &str,
@@ -392,8 +411,7 @@ pub async fn start_recognition_task(
         ids.sort();
         ids.dedup();
     }
-    let db = connection()?;
-    let txn = db.begin().await.map_err(|e| map_db_err(&e))?;
+    let txn = begin_recognition_write().await?;
     if let Some(row) = txn
         .query_one(sql(
             "SELECT config FROM publication_date_tasks WHERE task_id=?",
@@ -1087,7 +1105,7 @@ async fn review_entry(
     } else {
         None
     };
-    let txn = db.begin().await.map_err(|e| map_db_err(&e))?;
+    let txn = begin_recognition_write().await?;
     if let Some(receipt) = existing_receipt(&txn, &decision).await? {
         txn.commit().await.map_err(|e| map_db_err(&e))?;
         return Ok(receipt);

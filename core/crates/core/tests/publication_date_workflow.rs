@@ -236,6 +236,19 @@ struct HeldRecognition {
     release: tokio::sync::Notify,
 }
 
+async fn sync_ocr_test_library(library_id: &str) {
+    hentai_core::sync_library(
+        hentai_core::create_sync_handle(),
+        hentai_core::SyncScanMode::Full,
+        false,
+        Some(library_id),
+        vec![],
+        |_| {},
+    )
+    .await
+    .unwrap();
+}
+
 #[async_trait::async_trait]
 impl OfflineOcr for HeldRecognition {
     async fn availability(&self) -> OcrAvailability {
@@ -255,6 +268,115 @@ impl OfflineOcr for HeldRecognition {
 }
 
 #[test]
+fn task_capture_waits_for_an_existing_sqlite_writer_before_reading_snapshot() {
+    common::with_global_db(|| {
+        let root = tempfile::tempdir().unwrap().keep();
+        tokio::runtime::Runtime::new().unwrap().block_on(async {
+            let config = fixture(&root, &["one"], 1).await;
+            let database = root.join("report.sqlite");
+            let (held_sender, held_receiver) = tokio::sync::oneshot::channel();
+            let (release_sender, release_receiver) = std::sync::mpsc::channel();
+            let writer = tokio::task::spawn_blocking(move || {
+                let connection = rusqlite::Connection::open(database).unwrap();
+                connection.execute_batch("BEGIN IMMEDIATE").unwrap();
+                held_sender.send(()).unwrap();
+                release_receiver
+                    .recv_timeout(std::time::Duration::from_secs(10))
+                    .unwrap();
+                connection.execute_batch("COMMIT").unwrap();
+            });
+            held_receiver.await.unwrap();
+            let mut start = tokio::spawn(start_recognition_task(config));
+            // A RESERVED writer still permits reads. A deferred read-first
+            // capture therefore fails its later upgrade instead of waiting.
+            let early =
+                tokio::time::timeout(std::time::Duration::from_millis(200), &mut start).await;
+            release_sender.send(()).unwrap();
+            writer.await.unwrap();
+            let waited = early.is_err();
+            let captured = match early {
+                Ok(result) => result.unwrap().unwrap(),
+                Err(_) => start.await.unwrap().unwrap(),
+            };
+            assert!(
+                waited,
+                "Task capture must reserve the writer before snapshot reads"
+            );
+            assert_eq!(captured.state, RecognitionTaskState::Pending);
+            assert_eq!(captured.entries.len(), 1);
+            assert_eq!(captured.entries[0].snapshot.comic_id, "one");
+            assert_eq!(
+                recognition_report("request").await.unwrap().entries.len(),
+                1
+            );
+            let comic = hentai_core::find_comic_by_id("one").await.unwrap().unwrap();
+            assert!(comic.published_at.is_none());
+            assert!(!comic.locks.published_at);
+        });
+    });
+}
+
+#[test]
+fn conditional_review_waits_for_an_existing_sqlite_writer_without_losing_receipt() {
+    common::with_global_db(|| {
+        let root = tempfile::tempdir().unwrap().keep();
+        tokio::runtime::Runtime::new().unwrap().block_on(async {
+            let config = fixture(&root, &["one"], 1).await;
+            start_recognition_task(config).await.unwrap();
+            let report = run_recognition_task(
+                "request",
+                &Engine::new("First published: 2024-02-29"),
+                Arc::new(AtomicBool::new(false)),
+            )
+            .await
+            .unwrap();
+            let command = accept(&report, "one", "reserved-writer-review");
+            let database = root.join("report.sqlite");
+            let (held_sender, held_receiver) = tokio::sync::oneshot::channel();
+            let (release_sender, release_receiver) = std::sync::mpsc::channel();
+            let writer = tokio::task::spawn_blocking(move || {
+                let connection = rusqlite::Connection::open(database).unwrap();
+                connection.execute_batch("BEGIN IMMEDIATE").unwrap();
+                held_sender.send(()).unwrap();
+                release_receiver
+                    .recv_timeout(std::time::Duration::from_secs(10))
+                    .unwrap();
+                connection.execute_batch("COMMIT").unwrap();
+            });
+            held_receiver.await.unwrap();
+            let mut review = tokio::spawn(review_recognition_entry(command.clone()));
+            let early =
+                tokio::time::timeout(std::time::Duration::from_millis(200), &mut review).await;
+            release_sender.send(()).unwrap();
+            writer.await.unwrap();
+            let waited = early.is_err();
+            let receipt = match early {
+                Ok(result) => result.unwrap().unwrap(),
+                Err(_) => review.await.unwrap().unwrap(),
+            };
+            assert!(
+                waited,
+                "Conditional review must acquire the writer before reading its commit snapshot"
+            );
+            assert_eq!(receipt.outcome, RecognitionOutcome::Applied);
+            let comic = hentai_core::find_comic_by_id("one").await.unwrap().unwrap();
+            assert_eq!(comic.published_at, Some(1_709_164_800_000));
+            assert!(comic.locks.published_at);
+            assert_eq!(
+                review_recognition_entry(command).await.unwrap().outcome,
+                RecognitionOutcome::Applied
+            );
+            assert_eq!(
+                recognition_report("request").await.unwrap().entries[0]
+                    .decisions
+                    .len(),
+                1
+            );
+        });
+    });
+}
+
+#[test]
 fn whole_library_task_excludes_comic_imported_while_ocr_is_running() {
     common::with_global_db(|| {
         let root = tempfile::tempdir().unwrap().keep();
@@ -269,17 +391,7 @@ fn whole_library_task_excludes_comic_imported_while_ocr_is_running() {
             let library = create_local_library(&library_root.to_string_lossy(), None)
                 .await
                 .unwrap();
-            let sync = || {
-                hentai_core::sync_library(
-                    hentai_core::create_sync_handle(),
-                    hentai_core::SyncScanMode::Full,
-                    false,
-                    Some(library.library_id.as_str()),
-                    vec![],
-                    |_| {},
-                )
-            };
-            sync().await.unwrap();
+            sync_ocr_test_library(&library.library_id).await;
             let original_id = hentai_core::resource::comic_id_for_path(&original.to_string_lossy());
             let config = RecognitionTaskConfig::new(
                 "frozen-import".into(),
@@ -320,10 +432,12 @@ fn whole_library_task_excludes_comic_imported_while_ocr_is_running() {
                 .unwrap();
             // Import through ordinary production Library sync while OCR is
             // outstanding, rather than inserting a report snapshot in a fixture.
-            tokio::time::timeout(std::time::Duration::from_secs(10), sync())
-                .await
-                .unwrap()
-                .unwrap();
+            tokio::time::timeout(
+                std::time::Duration::from_secs(10),
+                sync_ocr_test_library(&library.library_id),
+            )
+            .await
+            .unwrap();
             let late_id = hentai_core::resource::comic_id_for_path(&late.to_string_lossy());
             assert!(hentai_core::find_comic_by_id(&late_id)
                 .await
@@ -338,19 +452,15 @@ fn whole_library_task_excludes_comic_imported_while_ocr_is_running() {
             assert_eq!(report.state, RecognitionTaskState::Complete);
             assert_eq!(report.entries.len(), 1);
             assert_eq!(report.entries[0].snapshot.comic_id, original_id);
-            assert!(engine
-                .engine
-                .seen
-                .lock()
-                .unwrap()
-                .iter()
-                .all(|(id, _)| id == &original_id));
-            assert!(hentai_core::find_comic_by_id(&late_id)
+            assert_eq!(
+                *engine.engine.seen.lock().unwrap(),
+                vec![(original_id.clone(), 0)]
+            );
+            let imported = hentai_core::find_comic_by_id(&late_id)
                 .await
                 .unwrap()
-                .unwrap()
-                .published_at
-                .is_none());
+                .unwrap();
+            assert!(imported.published_at.is_none());
             let next = start_recognition_task(RecognitionTaskConfig::new(
                 "next-library-task".into(),
                 library.library_id,

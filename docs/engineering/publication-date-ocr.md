@@ -62,6 +62,14 @@ Historical attempts remain unchanged. The versioned read projection recognizes l
 
 The eligibility shown in a report describes its scanned snapshot. Every actual commit still rechecks source evidence, current Comic identity, date, field lock and cancellation. Existing or locked values need explicit per-entry permission. Contact identifiers and URLs are excluded from date candidates; independent partial dates and conflicting calendar evidence remain available for review.
 
+Task capture and conditional review reserve SQLite's writer before reading their
+transaction snapshots. This prevents a deferred read-to-write upgrade from
+failing against ordinary sync/thumbnail writers. The first statement changes no
+rows; the reservation covers only the short capture or commit transaction.
+Source verification and OCR remain outside it. Existing receipts are rechecked
+inside the transaction, and metadata plus the applied receipt still commit
+atomically.
+
 Each engine retains one dedicated isolate and its detector/recognizer sessions after readiness. Pages run serially through that worker; a changed verified bundle replaces the worker. Cancellation messages carry the request identity so an earlier cancellation cannot affect the next Page. Disposal cancels active work, awaits the native call's cooperative completion, and releases both sessions and the runtime. A failed worker is discarded before retry. Composition must dispose the concrete gateway with its provider container.
 
 The concrete gateway owns at most one active report run. Cancellation marks that run before cancelling the native waiter; queued requests from that run cannot restart inference. Gateway disposal cancels the native task before releasing the engine and suppresses late application notifications. Model preparation has a separate optional cancellation capability exposed by the preparation UI, including route disposal. Cancellation closes the active download client to interrupt pending response headers and stalled response bodies; image processing and native inference stop cooperatively at their cancellation checkpoints. Backgrounding alone does not silently change a task's policy.
