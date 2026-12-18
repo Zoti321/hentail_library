@@ -16,6 +16,8 @@ import 'package:hentai_library/src/rust/frb_generated.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:path/path.dart' as p;
 
+import 'support/process_memory_measurement.dart';
+
 /// Explicit opt-in measurement, excluded from ordinary unit tests and Watch.
 /// Paths refer to the target device, not necessarily the invoking computer.
 void main() {
@@ -255,6 +257,7 @@ Future<void> _benchmark() async {
       'measurement': 'production OCR + Rust report; readiness separately timed; no writeback',
       'cold_scope': 'new worker/session per sample; process, OS file cache and Rust DB retained',
       'memory_scope': 'whole-process RSS sampled every 20ms plus endpoints; not native-only or OS peak',
+      'memory_measurement_source': processRssMeasurementSource,
       'model_bytes': OcrModelStore.totalBytes,
       'package_bytes': packageBytes > 0 ? packageBytes : null,
       'native_bytes': nativeBytes > 0 ? nativeBytes : null,
@@ -271,25 +274,42 @@ class _NoNetwork extends HttpOverrides {
 }
 
 class _RssSampler {
+  _RssSampler() {
+    _peak = _baseline.bytes;
+  }
+
   Timer? _timer;
-  final int _baseline = ProcessInfo.currentRss;
-  int _peak = 0;
+  final ProcessRssReading _baseline = readProcessRss();
+  int? _peak;
+  int _unavailableSamples = 0;
+  String? _lastError;
   void start() {
     _sample();
     _timer = Timer.periodic(const Duration(milliseconds: 20), (_) => _sample());
   }
 
-  void _sample() {
-    final value = ProcessInfo.currentRss;
-    if (value > _peak) _peak = value;
+  ProcessRssReading _sample() {
+    final reading = readProcessRss();
+    final bytes = reading.bytes;
+    if (bytes != null) {
+      if (_peak == null || bytes > _peak!) _peak = bytes;
+    } else {
+      _unavailableSamples++;
+      _lastError = reading.unavailableReason;
+    }
+    return reading;
   }
 
-  Map<String, int> snapshot() {
-    _sample();
+  Map<String, Object?> snapshot() {
+    final endpoint = _sample();
     return {
-      'baseline_bytes': _baseline,
+      'baseline_bytes': _baseline.bytes,
       'sampled_peak_bytes': _peak,
-      'endpoint_bytes': ProcessInfo.currentRss,
+      'endpoint_bytes': endpoint.bytes,
+      'measurement_source': processRssMeasurementSource,
+      'unavailable_samples': _unavailableSamples,
+      'baseline_unavailable_reason': _baseline.unavailableReason,
+      'last_unavailable_reason': _lastError,
     };
   }
 

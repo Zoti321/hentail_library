@@ -90,12 +90,35 @@ contain text and device-local paths and must remain in the authorized location.
 Failed attempts have null stage/readiness times when the stage did not complete;
 their wall-time includes attempted readiness and is labeled separately in scoring.
 
-Memory records sample `ProcessInfo.currentRss` every 20 ms plus request endpoints.
+Memory records sample every 20 ms plus request endpoints. Linux and Android read
+`VmRSS` from `/proc/self/status`, converting its kernel `kB` field to bytes by
+multiplying by 1024. Other platforms use `ProcessInfo.currentRss`. Each record
+exports `measurement_source`, unavailable sample count and diagnostic text;
+unavailable values stay null rather than becoming zero or silently switching
+sources. Scores retain unavailable-record counts separately from recognition
+failures and omit null values from memory distributions.
 They describe the **whole Flutter process**, including VM, native sessions, Rust
 and image/report allocations. Sampling can miss transient peaks and is delayed by
 blocked Dart execution. It is neither native-only memory nor an OS-certified peak;
 baseline and endpoint are retained to expose process growth. For a memory limit
 decision, collect an external platform profiler trace and record its scope.
+
+The source matters on Android x86_64 16 KiB emulation. [Dart 3.13.7's Linux/Android
+implementation](https://github.com/dart-lang/sdk/blob/3.13.7/runtime/bin/process_linux.cc#L913-L928)
+multiplies `/proc/self/statm` resident pages by `getpagesize()`.
+[AOSP's kernel test correction](https://android.googlesource.com/platform/external/ltp/+/8591f6582fa0ac8cbf93ada274f0456e327af533)
+documents that this emulator mode can report 16 KiB to userspace while retaining
+4 KiB kernel pages. This can inflate that Dart RSS reading fourfold. The
+[`/proc` interface documentation](https://man7.org/linux/man-pages/man5/proc_pid_statm.5.html)
+also warns that fast RSS counters are approximate; reading a labelled `VmRSS`
+field avoids the page-unit mismatch but does not make it an exact physical peak.
+
+Preserve historical raw artifacts and annotate any affected RSS series as
+unreliable; do not rewrite it or retroactively divide every value by four.
+Recognition and latency records remain independently interpretable. A separately
+recorded `/proc/<pid>/status` `VmHWM` describes the kernel-reported process-lifetime
+RSS high-water mark, including setup and earlier work, not a per-input peak or
+native-only memory measurement.
 
 Runtime/backend/model provenance comes from the actual ready engine, with Dart/OS
 versions and caller-supplied build/revision labels. Model byte size is the pinned

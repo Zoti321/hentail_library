@@ -200,7 +200,10 @@ def score_repeated(results, images_path):
             "latency_ms": optional_distribution([row["latency_ms"] for row in measured if row["classification"] != "failed"]),
             "failed_attempt_latency_ms": optional_distribution([row["latency_ms"] for row in measured if row["classification"] == "failed"]),
             "readiness_us": optional_distribution([row["readiness_us"] for row in measured if row["readiness_us"] is not None]),
-            "sampled_process_rss_bytes": distribution([row["rss"]["sampled_peak_bytes"] for row in measured]),
+            "sampled_process_rss_bytes": optional_distribution([
+                row["rss"]["sampled_peak_bytes"] for row in measured
+                if row["rss"]["sampled_peak_bytes"] is not None]),
+            "rss_unavailable_records": sum(row["rss"]["sampled_peak_bytes"] is None for row in measured),
         }
     return {"schema_version": 2, "provenance": {key: value for key, value in results.items() if key != "results"},
             "phases": phases, "samples": rows}

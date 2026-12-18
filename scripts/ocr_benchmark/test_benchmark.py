@@ -134,6 +134,24 @@ class RepeatedScoreTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Exactly one cold"):
             benchmark.score_repeated(self.result, self.images)
 
+    def test_unavailable_memory_stays_null_and_does_not_change_recognition_score(self):
+        self.result["memory_measurement_source"] = "/proc/self/status VmRSS (kB x 1024)"
+        for row in self.result["results"]:
+            if row["phase"] == "cold_worker":
+                row["rss"] = {"sampled_peak_bytes": None, "unavailable_samples": 4,
+                              "last_unavailable_reason": "unreadable /proc/self/status"}
+        scored = benchmark.score_repeated(self.result, self.images)
+        cold = scored["phases"]["cold_worker"]
+        self.assertIsNone(cold["sampled_process_rss_bytes"])
+        self.assertEqual(cold["rss_unavailable_records"], len(benchmark.read_json(CORPUS)["samples"]))
+        self.assertEqual(cold["candidate_hit"], 9)
+        self.assertEqual(cold["failed"], 0)
+        warm = scored["phases"]["warm_worker"]
+        self.assertEqual(warm["sampled_process_rss_bytes"]["mean"], 1000)
+        self.assertEqual(warm["rss_unavailable_records"], 0)
+        self.assertEqual(scored["provenance"]["memory_measurement_source"],
+                         self.result["memory_measurement_source"])
+
     def test_comparison_rejects_changed_numeric_budget(self):
         left, right = self.root / "left.json", self.root / "right.json"
         benchmark.write_json(left, self.result)
