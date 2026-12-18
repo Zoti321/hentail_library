@@ -117,6 +117,22 @@ contain the verified `current.json` and bundle directory, not loose ONNX files.
 
 For the host process boundary, run `flutter test test/features/publication_date_recognition/publication_process_recovery_test.dart --dart-define=OCR_PROCESS_RECOVERY=true` from `app/`, with the host Rust library built. The controller kills a child test process only after a real OCR request and its Running report have been persisted. A fresh child verifies Interrupted state, no implicit resume or metadata write, and preservation of the original attempt when retry is explicitly requested. This test uses synthetic resources and transport availability, not model inference; it does not establish mobile operating-system lifecycle behavior.
 
+For actual mobile foreground/background callbacks, the opt-in integration target
+`integration_test/publication_ocr_lifecycle_test.dart` accepts
+`--dart-define=OCR_OS_LIFECYCLE=true` and an optional device-local `OCR_MODEL_ROOT`.
+After the console marker `OCR_LIFECYCLE_BACKGROUND_READY`, background the running
+app and reopen the same Activity without force-stop or reinstall. On Android,
+use `adb shell input keyevent KEYCODE_HOME`, then
+`adb shell am start -n com.zoti321.hentailibrary/.MainActivity`.
+The test requires observed `paused` then `resumed` callbacks. It holds the first
+real OCR response at the transport boundary during this interval, then explicitly
+cancels, retries two Pages and checks the persisted attempt and unchanged date/lock.
+`OCR_LIFECYCLE_COMPLETE` records observed states. The held response avoids a fast
+device finishing before host actions; this is not evidence of uninterrupted
+background inference, process-death recovery or a 16 KiB device. Missing host
+actions time out rather than synthesizing lifecycle events. Merely adding this
+target does not establish a platform pass; retain actual logs with issue evidence.
+
 The Rust `publication_date_workflow` tests own recognition-to-embedding correctness. Drain initial Library opt-in work before measuring recognition effects: an existing writeback status alone does not prove recognition scheduled a write. Report creation and rejection must preserve the source and completed writeback status. Acceptance must schedule the ordinary executor, round-trip the accepted date through Resource metadata, preserve Page bytes and avoid new work when the same decision is replayed.
 
 Synthetic Chinese/Japanese, first/reprint, vertical and rotated Page fixtures under `app/test/fixtures/publication_ocr/` are CC0. Regenerate on Windows with `app/tool/generate_ocr_fixtures.ps1`; the script uses installed fonts but does not redistribute font binaries. Keep generated inputs fixed when comparing runtimes. The native test has six unique inputs: one generated English image and five PNG fixtures. It prints raw observations, elapsed time and process RSS; RSS includes the Flutter test process and is not isolated native peak memory. Archive per-platform evidence with the issue/PR, recording CPU/device, OS, actual runtime version, native package sizes, offline behavior and failures. Expand the corpus with skew, low-resolution, partial/conflicting/no-date samples before making recall or false-positive claims. Six synthetic positives are not broad production-quality validation.
