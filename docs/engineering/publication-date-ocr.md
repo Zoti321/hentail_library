@@ -165,6 +165,25 @@ Read `result.json` for `PASSED` or `FAILED`; host network-state evidence is
 required alongside it. File/control markers alone are not offline proof, and a
 missing prepared bundle must fail rather than download during verification.
 
+For actual mobile task/report recovery across process death, build
+`integration_test/publication_ocr_process_death_test.dart` once with
+`OCR_PROCESS_DEATH=true` and
+`INTEGRATION_TEST_SHOULD_REPORT_RESULTS_TO_NATIVE=false`, then install once.
+The first launch prepares models, recognizes an explicit first-publication Page
+and commits its date through the production automatic workflow. It then starts
+a second Comic task and holds its outstanding OCR request. After the durable
+`OCR_PROCESS_DEATH_READY_TO_KILL` marker, force-stop the app, create
+`verify-recovery` under application support `ocr-process-death-acceptance` and
+relaunch the same APK without reinstalling. The second process opens the same
+isolated database through production initialization, verifies `Interrupted`
+state, preserved completed date/lock/receipt and no automatic resume, then
+explicitly retries the unfinished Comic with actual OCR. The original attempt
+must remain unchanged, and confirmation keeps the retried date empty. Inspect
+`result.json` for `PASSED`/`FAILED` and retain host force-stop/PID evidence.
+The held request is a controlled transport boundary, not a claim that the OS
+killed a native inference call. This target does not establish offline isolation
+or Apple runtime success; those require their separate host/platform evidence.
+
 The Rust `publication_date_workflow` tests own recognition-to-embedding correctness. Drain initial Library opt-in work before measuring recognition effects: an existing writeback status alone does not prove recognition scheduled a write. Report creation and rejection must preserve the source and completed writeback status. Acceptance must schedule the ordinary executor, round-trip the accepted date through Resource metadata, preserve Page bytes and avoid new work when the same decision is replayed.
 
 Synthetic Chinese/Japanese, first/reprint, vertical and rotated Page fixtures under `app/test/fixtures/publication_ocr/` are CC0. Regenerate on Windows with `app/tool/generate_ocr_fixtures.ps1`; the script uses installed fonts but does not redistribute font binaries. Keep generated inputs fixed when comparing runtimes. The native test has six unique inputs: one generated English image and five PNG fixtures. It prints raw observations, elapsed time and process RSS; RSS includes the Flutter test process and is not isolated native peak memory. Archive per-platform evidence with the issue/PR, recording CPU/device, OS, actual runtime version, native package sizes, offline behavior and failures. Expand the corpus with skew, low-resolution, partial/conflicting/no-date samples before making recall or false-positive claims. Six synthetic positives are not broad production-quality validation.
