@@ -1,3 +1,4 @@
+import com.flutter.gradle.FlutterPluginConstants
 import java.io.FileInputStream
 import java.util.Properties
 
@@ -62,6 +63,28 @@ android {
                     // Local release builds without key.properties still use debug keys.
                     signingConfigs.getByName("debug")
                 }
+        }
+    }
+}
+
+// Match dependency JNI libraries to the Flutter engines actually selected by
+// this invocation. Flutter's default filter includes all supported ABIs even
+// when --target-platform selects only one; an AAR must not advertise an ABI
+// without a matching Flutter/FRB application. Reuse this SDK's own mapping.
+val selectedFlutterAbis =
+    (providers.gradleProperty("target-platform").orNull?.split(",")
+        ?: FlutterPluginConstants.DEFAULT_PLATFORMS).map { platform ->
+        FlutterPluginConstants.PLATFORM_ARCH_MAP[platform]
+            ?: throw GradleException("Unsupported Flutter target-platform: $platform")
+    }.toSet()
+
+androidComponents {
+    finalizeDsl { extension ->
+        // AGP rejects ndk.abiFilters combined with per-ABI splits. Flutter
+        // already limits each split to its selected target platforms.
+        if (!extension.splits.abi.isEnable) {
+            extension.defaultConfig.ndk.abiFilters.clear()
+            extension.defaultConfig.ndk.abiFilters.addAll(selectedFlutterAbis)
         }
     }
 }

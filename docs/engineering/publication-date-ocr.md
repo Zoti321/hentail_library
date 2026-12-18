@@ -37,6 +37,14 @@ CMake flexible-page options alone do not configure this Rust library. Inspect
 every packaged 64-bit native library and the ZIP payload offsets independently;
 linker settings are not evidence of device execution or whole-APK compatibility.
 
+For unsplit APKs, dependency JNI filters follow the Flutter SDK's selected
+`target-platform` mapping. A single-architecture build must not retain runtime
+libraries for another ABI without that ABI's Flutter and FRB application.
+Default universal builds use the SDK's default ABI set; per-ABI splits retain
+Flutter's split configuration. The pinned SDK supports `android-arm`,
+`android-arm64` and `android-x64`, not `android-x86`. Check actual package entries
+after building; ABI configuration alone is not distribution acceptance.
+
 ## Report assessment and review
 
 ### Single-Comic metadata editing
