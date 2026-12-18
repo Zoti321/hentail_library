@@ -29,6 +29,19 @@ class OfflineOcrEngine {
         yield LicenseEntryWithLineBreaks([
           'PP-OCRv5 (PaddlePaddle; ONNX conversion Satoru Nakamura)',
         ], await rootBundle.loadString('assets/licenses/ppocrv5.txt'));
+        // The wrapper's MIT notice does not cover the native runtime itself.
+        // Keep both shipped runtime versions' upstream notices available even
+        // before inference initializes or on a platform with deferred testing.
+        for (final version in ['1.15.1', '1.22.0']) {
+          for (final file in ['LICENSE.txt', 'ThirdPartyNotices.txt']) {
+            yield LicenseEntryWithLineBreaks(
+              ['ONNX Runtime $version (native runtime)'],
+              await rootBundle.loadString(
+                'assets/licenses/onnxruntime-$version-$file',
+              ),
+            );
+          }
+        }
       });
     }
   }

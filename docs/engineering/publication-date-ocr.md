@@ -102,6 +102,28 @@ Total downloaded model data is 21,414,285 bytes, separate from installed native-
 
 Models are Apache-2.0, attributed to PaddlePaddle Authors; ONNX conversion is attributed to Satoru Nakamura. [ONNX Runtime](https://github.com/microsoft/onnxruntime/blob/main/LICENSE) and the [Dart FFI package](https://pub.dev/packages/onnxruntime/license) use MIT. Preserve notices and review licensing when replacing models/runtime; do not assume a new dictionary or conversion has the same redistribution terms.
 
+Native runtime attribution is separate from the Dart wrapper's license.
+`assets/licenses/` bundles the following unmodified upstream files; the existing
+pubspec directory asset includes them in every platform bundle. `OfflineOcrEngine`
+registers each native version's license and third-party notices with Flutter's
+license registry beside the model notice. Both versions are included to keep the
+attribution available before runtime initialization; listing a version does not
+claim that every optional dependency in its upstream notices is enabled locally.
+
+| Asset basename | Upstream source | SHA-256 |
+| --- | --- | --- |
+| `onnxruntime-1.15.1-LICENSE.txt` | [v1.15.1 LICENSE](https://raw.githubusercontent.com/microsoft/onnxruntime/v1.15.1/LICENSE) | `2f07c72751aed99790b8a4869cf2311df85a860b22ded05fa22803587a48922c` |
+| `onnxruntime-1.15.1-ThirdPartyNotices.txt` | [v1.15.1 notices](https://raw.githubusercontent.com/microsoft/onnxruntime/v1.15.1/ThirdPartyNotices.txt) | `e2f0c1fa97141c2fb91484bb9016ed0a558534bab537c90ee12ce471412aa4d0` |
+| `onnxruntime-1.22.0-LICENSE.txt` | [v1.22.0 LICENSE](https://raw.githubusercontent.com/microsoft/onnxruntime/v1.22.0/LICENSE) | `2f07c72751aed99790b8a4869cf2311df85a860b22ded05fa22803587a48922c` |
+| `onnxruntime-1.22.0-ThirdPartyNotices.txt` | [v1.22.0 notices](https://raw.githubusercontent.com/microsoft/onnxruntime/v1.22.0/ThirdPartyNotices.txt) | `e9e90971a8e75a9a8ac0c6412e29c1202d079998389915aa485f46c816c3b4cc` |
+
+The two MIT files are byte-identical; third-party notices differ and must remain
+versioned. LF Git attributes preserve these exact upstream bytes on Windows.
+When updating the bundled desktop/iOS or Android runtime, fetch its tagged
+Microsoft license and complete notices verbatim, update these hashes and registry
+labels, and verify both asset loading and license export. Retain the wrapper's
+independent MIT attribution; it is not a substitute for native runtime notices.
+
 Setup is explicit. Models live under application support, in `default/publication-ocr` for release and `dev/publication-ocr` for debug/profile. An injected model root is supported for tests. Downloads use a new unpublished staging generation, fixed HTTPS URLs, byte limits and SHA-256 checks. The generation is published only after all three assets verify; an atomic `current.json` pointer selects it. Readiness rechecks every selected file and initializes both native sessions. Interrupted downloads or corrupt files cannot become ready. Failed/interrupted generations remain available for manual cleanup; no recursive cleanup is performed.
 
 Model setup requires Android's `INTERNET` permission in the main manifest and
