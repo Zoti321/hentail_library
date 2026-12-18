@@ -92,6 +92,15 @@ Crop orientations and vertical reflow images are materialized one at a time in t
 
 Reported regions use recognition-raster pixels: top-left origin, x right, y down. Crop scaling and 90-degree rotation are mapped back to that raster before reporting; `input_to_page` records the horizontal/vertical scale to the original Page, or identity when no source reduction was needed. Its `raw_text` joins actual decoded text lines; blocks retain line text, boxes and the recognizer's backend-specific mean token score. The pipeline version in provenance identifies normalization, cropping, rotation, reflow and decoding rules. Candidate/date validation remains a separate Rust operation.
 
+For real-model geometry acceptance, run the opt-in target
+`integration_test/publication_ocr_geometry_test.dart` on a native Flutter device
+with `OCR_GEOMETRY=true` and optionally `OCR_MODEL_ROOT` pointing to an existing
+verified store. It checks off-center, 90-degree rotated and reduced large Pages
+against synthetic ink bounds computed from the original pixels. Actual date text,
+mapped coverage and region size must pass; a whole-Page box is insufficient.
+This target verifies engine observation geometry, not the review viewer or Rust
+candidate linkage. Keep actual execution logs separately from target existence.
+
 ## Reproducible acceptance
 
 Use the [benchmark procedure](publication-date-ocr-benchmark.md) for fixed-corpus repeated measurements and native package inventories. Implementation changes and acceptance evidence are separate: record the source revision and leave newly changed paths unverified until their checks have actually run.
