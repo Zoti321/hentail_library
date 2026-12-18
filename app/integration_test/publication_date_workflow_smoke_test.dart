@@ -3,6 +3,8 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
+import 'package:hentai_library/design-system/design_system.dart';
 import 'package:hentai_library/features/publication_date_recognition/infrastructure/offline_ocr_engine.dart';
 import 'package:hentai_library/features/publication_date_recognition/infrastructure/recognition_frb_gateway.dart';
 import 'package:hentai_library/features/publication_date_recognition/public.dart';
@@ -37,6 +39,7 @@ void main() {
     late RecognitionReport report;
     late String comicId;
     late String firstEditionId;
+    late String draftOnlyId;
     late String libraryId;
     await tester.runAsync(() async {
       final root = await Directory.systemTemp.createTemp('eromi-ocr-workflow-');
@@ -67,6 +70,10 @@ void main() {
       );
       await File('${firstEdition.path}/001.png')
           .writeAsBytes(img.encodePng(firstImage));
+      final draftOnly = await Directory('${resources.path}/draft-only')
+          .create();
+      await File('${draftOnly.path}/001.png')
+          .writeAsBytes(img.encodePng(firstImage));
       await RustLib.init();
       initDbFrb(appDataDir: root.path, dbFileName: 'isolated');
       final library = createLocalLibraryFrb(
@@ -83,6 +90,7 @@ void main() {
       ).drain<void>();
       comicId = comicIdFromPathFrb(rawPath: book.path);
       firstEditionId = comicIdFromPathFrb(rawPath: firstEdition.path);
+      draftOnlyId = comicIdFromPathFrb(rawPath: draftOnly.path);
       expect((await findComicByIdFrb(comicId: comicId))!.publishedAt, isNull);
       if (modelRoot.isEmpty) {
         await gateway.prepare();
@@ -221,6 +229,81 @@ void main() {
     });
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pumpAndSettle();
+    // Exercise the contextual editor action with real native inference on an
+    // untouched Comic. Selection changes only this local draft; removing the
+    // editor without Save must leave the database date and lock unchanged.
+    late Set<String> previousReports;
+    await tester.runAsync(() async {
+      previousReports = (await gateway.reports()).map((r) => r.id).toSet();
+      final untouched = (await findComicByIdFrb(comicId: draftOnlyId))!;
+      expect(untouched.publishedAt, isNull);
+      expect(untouched.locks.publishedAt, isFalse);
+    });
+    DateTime? draftDate;
+    await pumpLocalizedApp(
+      tester,
+      locale: const Locale('en'),
+      overrides: [
+        publicationRecognitionGatewayProvider.overrideWithValue(gateway),
+      ],
+      home: M3ETheme(
+        data: assembleAppTheme(Brightness.light).m3e,
+        child: Scaffold(
+          body: SingleChildScrollView(
+            child: PublicationDateRecognitionAssist(
+              comicId: draftOnlyId,
+              onDateSelected: (date) => draftDate = date,
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Recognize from copyright pages'));
+    // Native model verification and OCR do not schedule continuous Flutter
+    // frames. Wait with a wall-clock budget, pumping between asynchronous work.
+    Future<void> waitFor(bool Function() condition) async {
+      final deadline = DateTime.now().add(const Duration(minutes: 3));
+      while (!condition() && DateTime.now().isBefore(deadline)) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 100)),
+        );
+        await tester.pump();
+      }
+      expect(condition(), isTrue);
+    }
+
+    await tester.pump();
+    await waitFor(
+      () =>
+          find.text('Start recognition').evaluate().isNotEmpty &&
+          find.byType(LinearProgressIndicator).evaluate().isEmpty,
+    );
+    await tester.tap(find.text('Start recognition'));
+    await tester.pump();
+    await waitFor(() => find.text('Use this date').evaluate().isNotEmpty);
+    expect(draftDate, isNull);
+    expect(find.text('2022-06-17'), findsOneWidget);
+    await tester.ensureVisible(find.text('Use this date').first);
+    await tester.tap(find.text('Use this date').first);
+    await tester.pump();
+    expect(draftDate, DateTime(2022, 6, 17));
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpAndSettle();
+    await tester.runAsync(() async {
+      final untouched = (await findComicByIdFrb(comicId: draftOnlyId))!;
+      expect(untouched.publishedAt, isNull);
+      expect(untouched.locks.publishedAt, isFalse);
+      final newReport = (await gateway.reports())
+          .where((r) => !previousReports.contains(r.id))
+          .single;
+      expect(newReport.latestEntries.single.comicId, draftOnlyId);
+      expect(newReport.latestEntries.single.outcome, 'ReviewNeeded');
+      final wire = jsonDecode(
+        await publicationDateReportFrb(taskId: newReport.id),
+      ) as Map<String, dynamic>;
+      expect((wire['entries'] as List).single['decisions'], isEmpty);
+    });
   }, timeout: const Timeout(Duration(minutes: 10)));
 }
 
