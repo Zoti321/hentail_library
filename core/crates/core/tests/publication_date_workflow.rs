@@ -230,6 +230,231 @@ fn start_freezes_targets_deduplicates_and_defaults_to_report_only() {
     });
 }
 
+struct HeldRecognition {
+    engine: Engine,
+    entered: tokio::sync::Notify,
+    release: tokio::sync::Notify,
+}
+
+#[async_trait::async_trait]
+impl OfflineOcr for HeldRecognition {
+    async fn availability(&self) -> OcrAvailability {
+        self.engine.availability().await
+    }
+
+    async fn recognize(
+        &self,
+        identity: OcrRequestIdentity,
+        image: hentai_core::resource::ResourcePageImage,
+        cancel: Arc<AtomicBool>,
+    ) -> OcrPageResult {
+        self.entered.notify_one();
+        self.release.notified().await;
+        self.engine.recognize(identity, image, cancel).await
+    }
+}
+
+#[test]
+fn whole_library_task_excludes_comic_imported_while_ocr_is_running() {
+    common::with_global_db(|| {
+        let root = tempfile::tempdir().unwrap().keep();
+        tokio::runtime::Runtime::new().unwrap().block_on(async {
+            init_db_at_path(root.join("report.sqlite")).await.unwrap();
+            let library_root = root.join("library");
+            let original = library_root.join("original");
+            std::fs::create_dir_all(&original).unwrap();
+            image::RgbImage::new(8, 8)
+                .save(original.join("001.png"))
+                .unwrap();
+            let library = create_local_library(&library_root.to_string_lossy(), None)
+                .await
+                .unwrap();
+            let sync = || {
+                hentai_core::sync_library(
+                    hentai_core::create_sync_handle(),
+                    hentai_core::SyncScanMode::Full,
+                    false,
+                    Some(library.library_id.as_str()),
+                    vec![],
+                    |_| {},
+                )
+            };
+            sync().await.unwrap();
+            let original_id = hentai_core::resource::comic_id_for_path(&original.to_string_lossy());
+            let config = RecognitionTaskConfig::new(
+                "frozen-import".into(),
+                library.library_id.clone(),
+                None,
+            );
+            let captured = start_recognition_task(config).await.unwrap();
+            assert_eq!(captured.entries.len(), 1);
+            assert_eq!(captured.entries[0].snapshot.comic_id, original_id);
+            let engine = Arc::new(HeldRecognition {
+                engine: Engine::new("First published: 2024-02-29"),
+                entered: tokio::sync::Notify::new(),
+                release: tokio::sync::Notify::new(),
+            });
+            let running_engine = engine.clone();
+            let run = tokio::spawn(async move {
+                run_recognition_task(
+                    "frozen-import",
+                    running_engine.as_ref(),
+                    Arc::new(AtomicBool::new(false)),
+                )
+                .await
+            });
+            tokio::time::timeout(
+                std::time::Duration::from_secs(10),
+                engine.entered.notified(),
+            )
+            .await
+            .unwrap();
+            assert_eq!(
+                recognition_report("frozen-import").await.unwrap().state,
+                RecognitionTaskState::Running
+            );
+            let late = library_root.join("late-import");
+            std::fs::create_dir(&late).unwrap();
+            image::RgbImage::new(8, 8)
+                .save(late.join("001.png"))
+                .unwrap();
+            // Import through ordinary production Library sync while OCR is
+            // outstanding, rather than inserting a report snapshot in a fixture.
+            tokio::time::timeout(std::time::Duration::from_secs(10), sync())
+                .await
+                .unwrap()
+                .unwrap();
+            let late_id = hentai_core::resource::comic_id_for_path(&late.to_string_lossy());
+            assert!(hentai_core::find_comic_by_id(&late_id)
+                .await
+                .unwrap()
+                .is_some());
+            engine.release.notify_one();
+            let report = tokio::time::timeout(std::time::Duration::from_secs(10), run)
+                .await
+                .unwrap()
+                .unwrap()
+                .unwrap();
+            assert_eq!(report.state, RecognitionTaskState::Complete);
+            assert_eq!(report.entries.len(), 1);
+            assert_eq!(report.entries[0].snapshot.comic_id, original_id);
+            assert!(engine
+                .engine
+                .seen
+                .lock()
+                .unwrap()
+                .iter()
+                .all(|(id, _)| id == &original_id));
+            assert!(hentai_core::find_comic_by_id(&late_id)
+                .await
+                .unwrap()
+                .unwrap()
+                .published_at
+                .is_none());
+            let next = start_recognition_task(RecognitionTaskConfig::new(
+                "next-library-task".into(),
+                library.library_id,
+                None,
+            ))
+            .await
+            .unwrap();
+            assert_eq!(next.entries.len(), 2);
+            assert!(next
+                .entries
+                .iter()
+                .any(|entry| entry.snapshot.comic_id == late_id));
+        });
+    });
+}
+
+#[test]
+fn report_only_ocr_preserves_active_reader_and_persisted_history_progress() {
+    common::with_global_db(|| {
+        let root = tempfile::tempdir().unwrap().keep();
+        tokio::runtime::Runtime::new().unwrap().block_on(async {
+            let config = fixture(&root, &["reading", "unread"], 4).await;
+            let read_at = hentai_core::now_ms();
+            hentai_core::record_reading(&hentai_core::ReadingHistoryDto {
+                comic_id: "reading".into(),
+                title: "reading".into(),
+                last_read_time_ms: read_at,
+                page_index: Some(2),
+                page_count: Some(4),
+            })
+            .await
+            .unwrap();
+            let before = hentai_core::get_reading_by_comic_id("reading")
+                .await
+                .unwrap()
+                .unwrap();
+            assert!(hentai_core::get_reading_by_comic_id("unread")
+                .await
+                .unwrap()
+                .is_none());
+            let path = root.join("library/reading");
+            let active = "reading";
+            hentai_core::reader::open_reader(active, &path.to_string_lossy(), "dir").unwrap();
+            let reader_before = hentai_core::reader::session_path_and_type(active).unwrap();
+            start_recognition_task(config).await.unwrap();
+            let report = run_recognition_task(
+                "request",
+                &Engine::new("First published: 2024-02-29"),
+                Arc::new(AtomicBool::new(false)),
+            )
+            .await
+            .unwrap();
+            assert_eq!(report.state, RecognitionTaskState::Complete);
+            assert!(report
+                .entries
+                .iter()
+                .all(|entry| entry.outcome == RecognitionOutcome::ReviewNeeded));
+            let after = hentai_core::get_reading_by_comic_id("reading")
+                .await
+                .unwrap()
+                .unwrap();
+            assert_eq!(after.comic_id, before.comic_id);
+            assert_eq!(after.title, before.title);
+            assert_eq!(after.last_read_time_ms, before.last_read_time_ms);
+            assert_eq!(after.page_index, before.page_index);
+            assert_eq!(after.page_count, before.page_count);
+            assert_eq!(after.last_read_time_ms, read_at);
+            assert_eq!(after.page_index, Some(2));
+            assert!(hentai_core::get_reading_by_comic_id("unread")
+                .await
+                .unwrap()
+                .is_none());
+            assert_eq!(
+                hentai_core::reader::session_path_and_type(active).unwrap(),
+                reader_before
+            );
+            assert_eq!(
+                hentai_core::find_comic_by_id("reading")
+                    .await
+                    .unwrap()
+                    .unwrap()
+                    .last_read_time_ms,
+                Some(read_at)
+            );
+            assert!(hentai_core::find_comic_by_id("unread")
+                .await
+                .unwrap()
+                .unwrap()
+                .last_read_time_ms
+                .is_none());
+            // The original Reader handle remains usable after OCR's independent
+            // page enumeration and byte access have finished.
+            let session = hentai_core::ReaderSessionRead::capture(active).unwrap();
+            let pages = hentai_core::load_page_list(&session).unwrap();
+            assert_eq!(pages.page_count, 4);
+            assert_eq!(
+                std::fs::read(&pages.dir_page_paths[2]).unwrap(),
+                std::fs::read(path.join("002.png")).unwrap()
+            );
+            hentai_core::reader::close_reader(active);
+        });
+    });
+}
+
 #[test]
 fn complete_tail_then_review_distinct_dates_idempotently_and_reopen_report() {
     common::with_global_db(|| {
