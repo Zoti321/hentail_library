@@ -101,6 +101,16 @@ mapped coverage and region size must pass; a whole-Page box is insufficient.
 This target verifies engine observation geometry, not the review viewer or Rust
 candidate linkage. Keep actual execution logs separately from target existence.
 
+Run `integration_test/publication_ocr_model_recovery_test.dart` with
+`OCR_MODEL_RECOVERY=true` to exercise setup and integrity recovery using fresh
+isolated storage and two actual downloads of the pinned bundle. The target
+injects an HTTP-creation failure, retries preparation, corrupts one real model
+byte without changing its size, requires readiness rejection, downloads a new
+verified generation and recognizes a synthetic date after repair and reopening.
+It retains old generations and rejects current-isolate HTTP creation on the last
+recognition. This is not OS-wide network isolation; execution must be recorded
+on each available platform separately.
+
 ## Reproducible acceptance
 
 Use the [benchmark procedure](publication-date-ocr-benchmark.md) for fixed-corpus repeated measurements and native package inventories. Implementation changes and acceptance evidence are separate: record the source revision and leave newly changed paths unverified until their checks have actually run.
