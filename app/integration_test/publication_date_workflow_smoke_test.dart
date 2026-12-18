@@ -23,7 +23,11 @@ void main() {
   testWidgets('native OCR report can be reviewed, saved and reopened', (
     tester,
   ) async {
-    var engine = OfflineOcrEngine();
+    const modelRoot = String.fromEnvironment('OCR_MODEL_ROOT');
+    OfflineOcrEngine newEngine() => OfflineOcrEngine(
+      modelRoot: modelRoot.isEmpty ? null : Directory(modelRoot),
+    );
+    var engine = newEngine();
     var gateway = FrbPublicationRecognitionGateway(engine);
     final previousHttpOverrides = HttpOverrides.current;
     addTearDown(() async {
@@ -32,6 +36,8 @@ void main() {
     });
     late RecognitionReport report;
     late String comicId;
+    late String firstEditionId;
+    late String libraryId;
     await tester.runAsync(() async {
       final root = await Directory.systemTemp.createTemp('eromi-ocr-workflow-');
       final resources = await Directory('${root.path}/resources').create();
@@ -47,12 +53,27 @@ void main() {
         color: img.ColorRgb8(0, 0, 0),
       );
       await File('${book.path}/001.png').writeAsBytes(img.encodePng(image));
+      final firstEdition = await Directory('${resources.path}/first-edition')
+          .create();
+      final firstImage = img.Image(width: 1100, height: 220);
+      img.fill(firstImage, color: img.ColorRgb8(255, 255, 255));
+      img.drawString(
+        firstImage,
+        'First published: 2022-06-17',
+        font: img.arial48,
+        x: 24,
+        y: 64,
+        color: img.ColorRgb8(0, 0, 0),
+      );
+      await File('${firstEdition.path}/001.png')
+          .writeAsBytes(img.encodePng(firstImage));
       await RustLib.init();
       initDbFrb(appDataDir: root.path, dbFileName: 'isolated');
       final library = createLocalLibraryFrb(
         rootPath: resources.path,
         name: 'Synthetic acceptance',
       );
+      libraryId = library.libraryId;
       await syncLibraryFrb(
         handle: createSyncHandleFrb(),
         scanMode: SyncScanModeDto.full,
@@ -61,14 +82,17 @@ void main() {
         credentials: [],
       ).drain<void>();
       comicId = comicIdFromPathFrb(rawPath: book.path);
+      firstEditionId = comicIdFromPathFrb(rawPath: firstEdition.path);
       expect((await findComicByIdFrb(comicId: comicId))!.publishedAt, isNull);
-      await gateway.prepare();
+      if (modelRoot.isEmpty) {
+        await gateway.prepare();
+      }
       expect(await gateway.ready(), isTrue);
       // Reopen persisted models without an existing worker or any HTTP client.
       // Keep this installation: a driver reinstall may clear application data.
       await gateway.dispose();
       HttpOverrides.global = _RejectNetwork();
-      engine = OfflineOcrEngine();
+      engine = newEngine();
       gateway = FrbPublicationRecognitionGateway(engine);
       expect(await gateway.ready(), isTrue);
       final task = await gateway.start(
@@ -143,6 +167,57 @@ void main() {
         await publicationDateReportFrb(taskId: report.id),
       ) as Map<String, dynamic>;
       expect((wire['entries'] as List).single['decisions'], hasLength(1));
+      // This uses a second untouched Comic and actual OCR, so default report-only
+      // behavior and explicit automatic filling see the same first-edition image.
+      final confirmationTask = await gateway.start(
+        libraryId: libraryId,
+        comicIds: [firstEditionId],
+        trailingPages: 10,
+        requireConfirmation: true,
+      );
+      final confirmationReport = await gateway.run(confirmationTask).last;
+      expect(confirmationReport.latestEntries.single.safeToAccept, isTrue);
+      var firstComic = (await findComicByIdFrb(comicId: firstEditionId))!;
+      expect(firstComic.publishedAt, isNull);
+      expect(firstComic.locks.publishedAt, isFalse);
+      final automaticTask = await gateway.start(
+        libraryId: libraryId,
+        comicIds: [firstEditionId],
+        trailingPages: 10,
+        requireConfirmation: false,
+      );
+      final automatic = await gateway.run(automaticTask).last;
+      expect(automatic.latestEntries.single.outcome, 'Applied');
+      final expectedDate = DateTime.utc(2022, 6, 17).millisecondsSinceEpoch;
+      firstComic = (await findComicByIdFrb(comicId: firstEditionId))!;
+      expect(firstComic.publishedAt, expectedDate);
+      expect(firstComic.locks.publishedAt, isTrue);
+      final appliedWire = jsonDecode(
+        await publicationDateReportFrb(taskId: automatic.id),
+      ) as Map<String, dynamic>;
+      expect(
+        (appliedWire['entries'] as List).single['decisions'],
+        hasLength(1),
+      );
+      // A fresh gateway and worker reopen the persisted report; rerunning a
+      // terminal task must not create another automatic decision/write.
+      await gateway.dispose();
+      engine = newEngine();
+      gateway = FrbPublicationRecognitionGateway(engine);
+      final restored = await gateway.refresh(automatic.id);
+      expect(restored.latestEntries.single.outcome, 'Applied');
+      final rerun = await gateway.run(restored).last;
+      expect(rerun.latestEntries.single.outcome, 'Applied');
+      final reopenedWire = jsonDecode(
+        await publicationDateReportFrb(taskId: automatic.id),
+      ) as Map<String, dynamic>;
+      expect(
+        (reopenedWire['entries'] as List).single['decisions'],
+        hasLength(1),
+      );
+      firstComic = (await findComicByIdFrb(comicId: firstEditionId))!;
+      expect(firstComic.publishedAt, expectedDate);
+      expect(firstComic.locks.publishedAt, isTrue);
     });
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pumpAndSettle();

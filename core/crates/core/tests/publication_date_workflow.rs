@@ -126,6 +126,88 @@ fn accept(report: &RecognitionReport, id: &str, key: &str) -> RecognitionDecisio
 }
 
 #[test]
+#[allow(clippy::too_many_lines)]
+fn reviewed_ocr_dates_embed_in_zip_cbz_and_epub_without_changing_pages() {
+    common::with_global_db(|| {
+        use hentai_core::resource_metadata::{process_next, set_enabled, status_for_comic};
+        use std::io::{Read, Write};
+        let root = tempfile::tempdir().unwrap().keep();
+        tokio::runtime::Runtime::new().unwrap().block_on(async {
+            let ids = ["zip", "cbz", "epub2", "epub3"];
+            let config = fixture(&root, &ids, 1).await;
+            let mut paths = Vec::new();
+            for id in ids {
+                let extension = if id.starts_with("epub") { "epub" } else { id };
+                let path = root.join("library").join(format!("{id}.{extension}"));
+                let mut writer = zip::ZipWriter::new(std::fs::File::create(&path).unwrap());
+                let options = zip::write::SimpleFileOptions::default()
+                    .compression_method(zip::CompressionMethod::Stored);
+                if extension == "epub" {
+                    let version = if id == "epub2" { "2.0" } else { "3.0" };
+                    for (member, text) in [
+                        ("mimetype", "application/epub+zip".to_owned()),
+                        ("META-INF/container.xml", "<container><rootfiles><rootfile full-path='book.opf'/></rootfiles></container>".to_owned()),
+                        ("book.opf", format!("<package xmlns='http://www.idpf.org/2007/opf' version='{version}' unique-identifier='uid'><metadata xmlns:dc='http://purl.org/dc/elements/1.1/'><dc:identifier id='uid'>preserved-id</dc:identifier><dc:title>Synthetic</dc:title><dc:language>en</dc:language></metadata><manifest><item id='page' href='001.png' media-type='image/png'/></manifest><spine><itemref idref='page'/></spine></package>")),
+                    ] {
+                        writer.start_file(member, options).unwrap();
+                        writer.write_all(text.as_bytes()).unwrap();
+                    }
+                }
+                let image = std::fs::read(root.join("library").join(id).join("000.png")).unwrap();
+                writer.start_file("001.png", options).unwrap();
+                writer.write_all(&image).unwrap();
+                writer.start_file("preserved.txt", options).unwrap();
+                writer.write_all(b"unrelated original member").unwrap();
+                writer.finish().unwrap();
+                connection().unwrap().execute(Statement::from_sql_and_values(DatabaseBackend::Sqlite,
+                    "UPDATE comics SET path=?,resource_type=? WHERE comic_id=?",
+                    [path.to_string_lossy().into_owned().into(), extension.into(), id.into()])).await.unwrap();
+                paths.push((id, path, image));
+            }
+            set_enabled(&config.library_id, true).await.unwrap();
+            for _ in &paths { assert!(process_next().await.unwrap()); }
+            assert!(!process_next().await.unwrap());
+            let originals: Vec<_> = paths.iter().map(|(_, path, _)| std::fs::read(path).unwrap()).collect();
+            start_recognition_task(config).await.unwrap();
+            let report = run_recognition_task("request", &Engine::new("First published: 2024-02-29"),
+                Arc::new(AtomicBool::new(false))).await.unwrap();
+            assert_eq!(report.entries.len(), 4);
+            for (index, (id, path, image)) in paths.iter().enumerate() {
+                assert_eq!(std::fs::read(path).unwrap(), originals[index], "report must not write source");
+                let before = status_for_comic(id).await.unwrap().unwrap();
+                let command = accept(&report, id, &format!("accept-{id}"));
+                assert_eq!(review_recognition_entry(command.clone()).await.unwrap().outcome, RecognitionOutcome::Applied);
+                let pending = status_for_comic(id).await.unwrap().unwrap();
+                assert_eq!(pending.state, "pending");
+                assert_eq!(pending.revision, before.revision + 1);
+                assert!(process_next().await.unwrap());
+                assert!(!process_next().await.unwrap());
+                let completed = status_for_comic(id).await.unwrap().unwrap();
+                assert_eq!(completed.state, "completed", "{:?}", completed.error);
+                assert_eq!(completed.applied_revision, pending.revision);
+                let parsed = hentai_core::resource::parse_file(path).unwrap().unwrap();
+                assert_eq!(hentai_core::resource::parsed_to_comic(&parsed).published_at, Some(1_709_164_800_000));
+                let comic = hentai_core::find_comic_by_id(id).await.unwrap().unwrap();
+                assert_eq!(comic.published_at, Some(1_709_164_800_000));
+                assert!(comic.locks.published_at);
+                let embedded = std::fs::read(path).unwrap();
+                let mut archive = zip::ZipArchive::new(std::io::Cursor::new(&embedded)).unwrap();
+                let mut actual_image = Vec::new();
+                archive.by_name("001.png").unwrap().read_to_end(&mut actual_image).unwrap();
+                assert_eq!(&actual_image, image);
+                let mut original = String::new();
+                archive.by_name("preserved.txt").unwrap().read_to_string(&mut original).unwrap();
+                assert_eq!(original, "unrelated original member");
+                assert_eq!(review_recognition_entry(command).await.unwrap().outcome, RecognitionOutcome::Applied);
+                assert_eq!(status_for_comic(id).await.unwrap().unwrap(), completed);
+                assert!(!process_next().await.unwrap());
+                assert_eq!(std::fs::read(path).unwrap(), embedded, "replay must not rewrite archive");
+            }
+        });
+    });
+}
+
+#[test]
 fn start_freezes_targets_deduplicates_and_defaults_to_report_only() {
     common::with_global_db(|| {
         let temp = tempfile::tempdir().unwrap().keep();
