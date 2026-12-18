@@ -250,9 +250,12 @@ void main() {
         data: assembleAppTheme(Brightness.light).m3e,
         child: Scaffold(
           body: SingleChildScrollView(
-            child: PublicationDateRecognitionAssist(
-              comicId: draftOnlyId,
-              onDateSelected: (date) => draftDate = date,
+            child: StatefulBuilder(
+              builder: (_, setDraftState) => PublicationDateRecognitionAssist(
+                comicId: draftOnlyId,
+                draftDate: draftDate?.toIso8601String().substring(0, 10) ?? '',
+                onDateSelected: (date) => setDraftState(() => draftDate = date),
+              ),
             ),
           ),
         ),
@@ -288,6 +291,7 @@ void main() {
     await tester.tap(find.text('Use this date').first);
     await tester.pump();
     expect(draftDate, DateTime(2022, 6, 17));
+    expect(find.text('Date added to draft · 2022-06-17'), findsOneWidget);
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pumpAndSettle();
     await tester.runAsync(() async {
