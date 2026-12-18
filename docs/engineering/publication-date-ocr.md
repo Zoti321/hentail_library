@@ -63,6 +63,13 @@ Models are Apache-2.0, attributed to PaddlePaddle Authors; ONNX conversion is at
 
 Setup is explicit. Models live under application support, in `default/publication-ocr` for release and `dev/publication-ocr` for debug/profile. An injected model root is supported for tests. Downloads use a new unpublished staging generation, fixed HTTPS URLs, byte limits and SHA-256 checks. The generation is published only after all three assets verify; an atomic `current.json` pointer selects it. Readiness rechecks every selected file and initializes both native sessions. Interrupted downloads or corrupt files cannot become ready. Failed/interrupted generations remain available for manual cleanup; no recursive cleanup is performed.
 
+Model setup requires Android's `INTERNET` permission in the main manifest and
+the macOS sandbox `com.apple.security.network.client` entitlement in both release
+and debug/profile. Debug tooling permissions alone do not authorize outbound
+connections in a distributed app. These capabilities allow explicit model setup
+and existing remote Library operations; recognition still has no page-upload or
+network-inference path. Entitlement declarations are not Apple runtime evidence.
+
 Recognition has no network path. Setup requires connectivity to Hugging Face and its download redirects, but no Page bytes or OCR text are uploaded. A ready bundle can be used offline. Model changes require a new manifest version, measured compatibility and corpus checks; do not overwrite the pinned hashes to bypass an integrity failure.
 
 ## Image processing and evidence
