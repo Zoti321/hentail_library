@@ -2242,5 +2242,9 @@
   "publicationRecognitionUseDate": "使用此日期",
   "publicationRecognitionFirstCandidate": "初版日期证据",
   "publicationRecognitionExcludedCandidate": "其他日期，不作为初版证据",
-  "publicationRecognitionUncertainCandidate": "日期尚不确定，请核对原页"
+  "publicationRecognitionUncertainCandidate": "日期尚不确定，请核对原页",
+  "publicationRecognitionOptions": "识别选项",
+  "publicationRecognitionDraftAdded": "日期已填入草稿",
+  "publicationRecognitionInlineSummary": "末尾 {count} 页 · 保存元数据后生效",
+  "@publicationRecognitionInlineSummary": {"placeholders":{"count":{"type":"String"}}}
 }

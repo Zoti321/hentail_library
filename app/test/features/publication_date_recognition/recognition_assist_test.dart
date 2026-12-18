@@ -165,21 +165,17 @@ void main() {
       expect(gateway.starts.single.ids, ['comic']);
       expect(selected, isNull);
       expect(find.text('First-publication evidence'), findsOneWidget);
-      expect(find.text('Uncertain date — inspect the source'), findsOneWidget);
-      expect(
-        tester
-            .widget<M3EButton>(
-              find.ancestor(
-                of: find.text('Use this date').last,
-                matching: find.byType(M3EButton),
-              ),
-            )
-            .onPressed,
-        isNull,
-      );
+      expect(find.text('2024-06'), findsNothing);
+      expect(find.text('Use this date'), findsOneWidget);
+      await tester.tap(find.text('View source evidence'));
+      await tester.pumpAndSettle();
+      expect(find.text('2024-06'), findsOneWidget);
+      expect(find.text('Use this date'), findsOneWidget);
       await tester.tap(find.text('Use this date').first);
       await tester.pumpAndSettle();
       expect(selected, DateTime(2024, 6, 15));
+      expect(find.text('Date added to draft · 2024-06-15'), findsOneWidget);
+      expect(find.text('Use this date'), findsNothing);
       expect(gateway.reviews, isEmpty);
       expect(gateway.preparations, 0);
       expect(find.byType(AlertDialog), findsNothing);

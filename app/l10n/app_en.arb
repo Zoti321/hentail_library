@@ -2177,5 +2177,9 @@
   "publicationRecognitionUseDate": "Use this date",
   "publicationRecognitionFirstCandidate": "First-publication evidence",
   "publicationRecognitionExcludedCandidate": "Secondary date — not first-publication evidence",
-  "publicationRecognitionUncertainCandidate": "Uncertain date — inspect the source"
+  "publicationRecognitionUncertainCandidate": "Uncertain date — inspect the source",
+  "publicationRecognitionOptions": "Scan options",
+  "publicationRecognitionDraftAdded": "Date added to draft",
+  "publicationRecognitionInlineSummary": "Last {count} pages · saved when you save metadata",
+  "@publicationRecognitionInlineSummary": {"placeholders":{"count":{"type":"String"}}}
 }

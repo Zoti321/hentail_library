@@ -136,248 +136,265 @@ class _AssistState extends ConsumerState<PublicationDateRecognitionAssist> {
     }
   });
 
+  bool _options = false;
+  String? _selectedDate;
+
+  Future<void> _prepare() => _perform((gateway) async {
+    _preparing = true;
+    _downloaded = null;
+    _downloadTotal = null;
+    if (gateway is PublicationModelPreparation) {
+      await (gateway as PublicationModelPreparation).prepareWithProgress((
+        received,
+        total,
+      ) {
+        if (mounted) {
+          setState(() {
+            _downloaded = received;
+            _downloadTotal = total;
+          });
+        }
+      });
+    } else {
+      await gateway.prepare();
+    }
+    if (!mounted || _cancelled) return;
+    final ready = await gateway.ready();
+    if (mounted) setState(() => _ready = ready);
+  });
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final validPages = validRecognitionPageCount(_pages.text);
+    final theme = Theme.of(context);
     final spacing = M3ETheme.of(context).spacing;
     final entry = _report?.latestEntries.firstOrNull;
+    final validPages = validRecognitionPageCount(_pages.text);
+    String status(RecognitionCandidate candidate) => switch (candidate.status) {
+      'FirstPublication' => l.publicationRecognitionFirstCandidate,
+      'Excluded' => l.publicationRecognitionExcludedCandidate,
+      _ => l.publicationRecognitionUncertainCandidate,
+    };
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        M3EButton(
-          onPressed: _busy ? null : _open,
-          style: M3EButtonStyle.tonal,
-          label: Text(l.publicationRecognitionAssist),
-        ),
-        if (_expanded)
-          ContentSection(
-            title: l.publicationRecognitionAssist,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(l.publicationRecognitionDraftOnly),
-                SizedBox(height: spacing.sm),
-                if (_error != null)
-                  Text(
-                    _error!,
-                    style: TextStyle(
-                      color: Theme.of(context).colorScheme.error,
-                    ),
-                  ),
-                if (_busy) const LinearProgressIndicator(),
-                if (_preparing && _downloaded != null && _downloadTotal != null)
-                  Text(
-                    l.publicationRecognitionDownloading(
-                      (_downloaded! / 1048576).toStringAsFixed(1),
-                      (_downloadTotal! / 1048576).toStringAsFixed(1),
-                    ),
-                  ),
-                if (!_ready && _supported)
-                  M3EButton(
-                    onPressed: _busy
-                        ? null
-                        : () => _perform((gateway) async {
-                            _preparing = true;
-                            _downloaded = null;
-                            _downloadTotal = null;
-                            if (gateway is PublicationModelPreparation) {
-                              await (gateway as PublicationModelPreparation)
-                                  .prepareWithProgress((received, total) {
-                                    if (mounted) {
-                                      setState(() {
-                                        _downloaded = received;
-                                        _downloadTotal = total;
-                                      });
-                                    }
-                                  });
-                            } else {
-                              await gateway.prepare();
-                            }
-                            if (!mounted || _cancelled) return;
-                            final ready = await gateway.ready();
-                            if (mounted) setState(() => _ready = ready);
-                          }),
-                    style: M3EButtonStyle.tonal,
-                    label: Text(l.publicationRecognitionPrepare),
-                  ),
-                OutlinedTextField(
-                  label: l.publicationRecognitionPages,
-                  controller: _pages,
-                  enabled: !_busy,
-                  keyboardType: TextInputType.number,
-                  errorText: validPages
+        if (!_expanded)
+          M3EButton(
+            onPressed: _open,
+            style: M3EButtonStyle.text,
+            label: Text(l.publicationRecognitionAssist),
+          ),
+        if (!_expanded && _selectedDate != null)
+          Text(
+            '${l.publicationRecognitionDraftAdded} · $_selectedDate',
+            style: theme.textTheme.bodySmall,
+          ),
+        if (_expanded) ...[
+          Wrap(
+            spacing: spacing.sm,
+            runSpacing: spacing.sm,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              if (!_ready && _supported)
+                M3EButton(
+                  onPressed: _busy ? null : _prepare,
+                  style: M3EButtonStyle.tonal,
+                  label: Text(l.publicationRecognitionPrepare),
+                ),
+              if (_ready)
+                M3EButton(
+                  onPressed: !_supported || _busy || !validPages
                       ? null
-                      : l.publicationRecognitionPositive,
-                  onChanged: (_) => setState(() {}),
+                      : _start,
+                  style: M3EButtonStyle.tonal,
+                  label: Text(l.publicationRecognitionStart),
                 ),
-                Wrap(
-                  spacing: spacing.sm,
-                  runSpacing: spacing.sm,
-                  children: [
-                    M3EButton(
-                      onPressed: !_supported || !_ready || _busy || !validPages
-                          ? null
-                          : _start,
-                      style: M3EButtonStyle.tonal,
-                      label: Text(l.publicationRecognitionStart),
-                    ),
-                    if (_busy)
-                      M3EButton(
-                        onPressed: _cancel,
-                        style: M3EButtonStyle.text,
-                        label: Text(l.commonCancel),
-                      ),
-                  ],
+              M3EButton(
+                onPressed: _busy
+                    ? null
+                    : () => setState(() => _options = !_options),
+                style: M3EButtonStyle.text,
+                label: Text(l.publicationRecognitionOptions),
+              ),
+              M3EButton(
+                onPressed: _busy
+                    ? _cancel
+                    : () => setState(() => _expanded = false),
+                style: M3EButtonStyle.text,
+                label: Text(_busy ? l.commonCancel : l.commonClose),
+              ),
+            ],
+          ),
+          Text(
+            l.publicationRecognitionInlineSummary(_pages.text),
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+          if (_options)
+            Padding(
+              padding: EdgeInsets.symmetric(vertical: spacing.sm),
+              child: OutlinedTextField(
+                label: l.publicationRecognitionPages,
+                controller: _pages,
+                enabled: !_busy,
+                keyboardType: TextInputType.number,
+                errorText: validPages ? null : l.publicationRecognitionPositive,
+                onChanged: (_) => setState(() {}),
+              ),
+            ),
+          if (_error != null)
+            Text(_error!, style: TextStyle(color: theme.colorScheme.error)),
+          if (_busy) ...[
+            SizedBox(height: spacing.sm),
+            const LinearProgressIndicator(),
+            if (_preparing && _downloaded != null && _downloadTotal != null)
+              Text(
+                l.publicationRecognitionDownloading(
+                  (_downloaded! / 1048576).toStringAsFixed(1),
+                  (_downloadTotal! / 1048576).toStringAsFixed(1),
                 ),
-                if (entry != null && !_busy) ...[
-                  if (entry.candidates.isEmpty)
-                    Text(
-                      entry.needsRetry
-                          ? l.publicationRecognitionFailed
-                          : l.publicationRecognitionNotFound,
-                    ),
-                  if (entry.candidates.isNotEmpty &&
-                      entry.autoApplyBlockers.contains(
-                        'MissingCompleteFirstPublicationDate',
-                      ))
-                    Text(l.publicationRecognitionFirstUnclear),
-                  for (final warning in entry.warnings) Text(warning.detail),
-                  for (final error in entry.errors) Text(error),
-                  ConstrainedBox(
-                    constraints: const BoxConstraints(maxHeight: 220),
-                    child: SingleChildScrollView(
-                      child: Column(
+                style: theme.textTheme.bodySmall,
+              ),
+          ],
+          if (entry != null && !_busy) ...[
+            SizedBox(height: spacing.sm),
+            if (entry.candidates.isEmpty)
+              Text(
+                entry.needsRetry
+                    ? l.publicationRecognitionFailed
+                    : l.publicationRecognitionNotFound,
+              ),
+            if (entry.candidates.isNotEmpty &&
+                entry.autoApplyBlockers.contains(
+                  'MissingCompleteFirstPublicationDate',
+                ))
+              Text(l.publicationRecognitionFirstUnclear),
+            for (final warning in entry.warnings)
+              Text(warning.detail, style: theme.textTheme.bodySmall),
+            for (final error in entry.errors)
+              Text(error, style: theme.textTheme.bodySmall),
+            for (final candidate in entry.distinctCandidates)
+              if (candidate.date case final String date
+                  when validRecognitionCorrection(date))
+                Padding(
+                  padding: EdgeInsets.symmetric(vertical: spacing.sm),
+                  child: Wrap(
+                    spacing: spacing.sm,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          for (final candidate in entry.distinctCandidates)
-                            if (candidate.date case final String date)
-                              Padding(
-                                padding: EdgeInsets.symmetric(
-                                  vertical: spacing.sm,
-                                ),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(switch (candidate.status) {
-                                      'FirstPublication' =>
-                                        l.publicationRecognitionFirstCandidate,
-                                      'Excluded' =>
-                                        l.publicationRecognitionExcludedCandidate,
-                                      _ =>
-                                        l.publicationRecognitionUncertainCandidate,
-                                    }),
-                                    Text(
-                                      date,
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .titleSmall,
-                                    ),
-                                    Text(
-                                      candidate.text,
-                                      maxLines: 3,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                    M3EButton(
-                                      onPressed:
-                                          validRecognitionCorrection(date)
-                                          ? () => widget.onDateSelected(
-                                              DateTime.parse(date),
-                                            )
-                                          : null,
-                                      style: M3EButtonStyle.text,
-                                      label: Text(
-                                        l.publicationRecognitionUseDate,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  for (final candidate in entry.distinctCandidates)
-                    if (candidate.date == null)
-                      Padding(
-                        padding: EdgeInsets.symmetric(vertical: spacing.sm),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(l.publicationRecognitionIncomplete),
-                            Text(candidate.text),
-                          ],
-                        ),
-                      ),
-                  ExpansionTile(
-                    title: Text(l.publicationRecognitionEvidence),
-                    children: [
-                      Wrap(
-                        children: [
-                          for (final evidence in entry.evidence)
-                            M3EButton(
-                              onPressed: () => setState(
-                                () => _evidence = _gateway!.evidence(
-                                  _report!.id,
-                                  entry,
-                                  evidence.page,
-                                ),
-                              ),
-                              style: M3EButtonStyle.text,
-                              label: Text(
-                                l.publicationRecognitionPage(evidence.page + 1),
-                              ),
+                          Text(date, style: theme.textTheme.titleMedium),
+                          Text(
+                            status(candidate),
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: theme.colorScheme.onSurfaceVariant,
                             ),
+                          ),
                         ],
                       ),
-                      if (_evidence case final future?)
-                        FutureBuilder<Uint8List>(
-                          key: ObjectKey(future),
-                          future: future,
-                          builder: (context, snapshot) {
-                            if (snapshot.hasError) {
-                              return Text(
-                                l.publicationRecognitionSourceUnavailable,
-                              );
-                            }
-                            if (snapshot.data case final bytes?) {
-                              return SizedBox(
-                                height: 180,
-                                child: InteractiveViewer(
-                                  maxScale: 8,
-                                  child: Image.memory(
-                                    bytes,
-                                    height: 180,
-                                    fit: BoxFit.contain,
-                                    errorBuilder: (_, _, _) => Text(
-                                      l.publicationRecognitionSourceUnavailable,
-                                    ),
-                                  ),
-                                ),
-                              );
-                            }
-                            return const LinearProgressIndicator();
-                          },
-                        ),
-                      ConstrainedBox(
-                        constraints: const BoxConstraints(maxHeight: 180),
-                        child: SingleChildScrollView(
-                          child: SelectableText(
-                            entry.evidence
-                                .map(
-                                  (e) =>
-                                      '${l.publicationRecognitionPage(e.page + 1)}\n${e.text}',
-                                )
-                                .join('\n\n'),
-                          ),
-                        ),
+                      M3EButton(
+                        onPressed: () {
+                          widget.onDateSelected(DateTime.parse(date));
+                          setState(() {
+                            _selectedDate = date;
+                            _expanded = false;
+                          });
+                        },
+                        style: M3EButtonStyle.text,
+                        label: Text(l.publicationRecognitionUseDate),
                       ),
                     ],
                   ),
+                ),
+            Material(
+              type: MaterialType.transparency,
+              child: ExpansionTile(
+                tilePadding: EdgeInsets.zero,
+                title: Text(
+                  l.publicationRecognitionEvidence,
+                  style: theme.textTheme.bodyMedium,
+                ),
+                children: [
+                  for (final candidate in entry.distinctCandidates)
+                    Padding(
+                      padding: EdgeInsets.symmetric(vertical: spacing.sm),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            candidate.date ??
+                                l.publicationRecognitionIncomplete,
+                          ),
+                          Text(
+                            status(candidate),
+                            style: theme.textTheme.bodySmall,
+                          ),
+                          Text(candidate.text),
+                        ],
+                      ),
+                    ),
+                  Wrap(
+                    children: [
+                      for (final evidence in entry.evidence)
+                        M3EButton(
+                          onPressed: () => setState(
+                            () => _evidence = _gateway!.evidence(
+                              _report!.id,
+                              entry,
+                              evidence.page,
+                            ),
+                          ),
+                          style: M3EButtonStyle.text,
+                          label: Text(
+                            l.publicationRecognitionPage(evidence.page + 1),
+                          ),
+                        ),
+                    ],
+                  ),
+                  if (_evidence case final future?)
+                    FutureBuilder<Uint8List>(
+                      key: ObjectKey(future),
+                      future: future,
+                      builder: (context, snapshot) {
+                        if (snapshot.hasError) {
+                          return Text(
+                            l.publicationRecognitionSourceUnavailable,
+                          );
+                        }
+                        if (snapshot.data case final bytes?) {
+                          return SizedBox(
+                            height: 240,
+                            child: InteractiveViewer(
+                              maxScale: 8,
+                              child: Image.memory(
+                                bytes,
+                                fit: BoxFit.contain,
+                                errorBuilder: (_, _, _) => Text(
+                                  l.publicationRecognitionSourceUnavailable,
+                                ),
+                              ),
+                            ),
+                          );
+                        }
+                        return const LinearProgressIndicator();
+                      },
+                    ),
+                  SelectableText(
+                    entry.evidence
+                        .map(
+                          (e) =>
+                              '${l.publicationRecognitionPage(e.page + 1)}\n${e.text}',
+                        )
+                        .join('\n\n'),
+                  ),
                 ],
-              ],
+              ),
             ),
-          ),
+          ],
+        ],
       ],
     );
   }

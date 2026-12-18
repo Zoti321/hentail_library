@@ -25,7 +25,14 @@ and the principle that [dialogs serve a focused task](https://m3.material.io/com
 Supplementary content complements the editor rather than opening a second task
 management dialog; [Material sheets guidance](https://m2.material.io/components/sheets-bottom/web)
 describes this relationship between supporting and primary content.
-Use existing M3E buttons, grouped surfaces, theme spacing and typography.
+Use existing M3E buttons, theme spacing and typography. Keep the date assistant
+subordinate to the editor: one lightweight entry, a compact action row, and scan
+options disclosed on request. Results show date and classification beside the
+use action; supporting text, partial dates and source images share one evidence
+disclosure. Avoid nested cards, repeated headings and independent candidate
+scroll areas inside the form. Selecting a date collapses the assistant and shows
+draft feedback. Inspect the complete production editor in compact and wide
+layouts; an isolated component screenshot does not establish contextual UX.
 
 In this context, recognition always requires confirmation. Choosing a complete
 candidate updates only the editor's current draft, retaining other edits.

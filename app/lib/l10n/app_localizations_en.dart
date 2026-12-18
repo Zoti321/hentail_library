@@ -4406,4 +4406,15 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get publicationRecognitionUncertainCandidate =>
       'Uncertain date — inspect the source';
+
+  @override
+  String get publicationRecognitionOptions => 'Scan options';
+
+  @override
+  String get publicationRecognitionDraftAdded => 'Date added to draft';
+
+  @override
+  String publicationRecognitionInlineSummary(String count) {
+    return 'Last $count pages · saved when you save metadata';
+  }
 }

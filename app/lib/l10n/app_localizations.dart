@@ -7421,6 +7421,24 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'日期尚不确定，请核对原页'**
   String get publicationRecognitionUncertainCandidate;
+
+  /// No description provided for @publicationRecognitionOptions.
+  ///
+  /// In zh, this message translates to:
+  /// **'识别选项'**
+  String get publicationRecognitionOptions;
+
+  /// No description provided for @publicationRecognitionDraftAdded.
+  ///
+  /// In zh, this message translates to:
+  /// **'日期已填入草稿'**
+  String get publicationRecognitionDraftAdded;
+
+  /// No description provided for @publicationRecognitionInlineSummary.
+  ///
+  /// In zh, this message translates to:
+  /// **'末尾 {count} 页 · 保存元数据后生效'**
+  String publicationRecognitionInlineSummary(String count);
 }
 
 class _AppLocalizationsDelegate

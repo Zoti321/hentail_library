@@ -4180,4 +4180,15 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get publicationRecognitionUncertainCandidate => '日期尚不确定，请核对原页';
+
+  @override
+  String get publicationRecognitionOptions => '识别选项';
+
+  @override
+  String get publicationRecognitionDraftAdded => '日期已填入草稿';
+
+  @override
+  String publicationRecognitionInlineSummary(String count) {
+    return '末尾 $count 页 · 保存元数据后生效';
+  }
 }
