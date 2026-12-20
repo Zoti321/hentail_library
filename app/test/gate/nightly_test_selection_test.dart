@@ -52,6 +52,46 @@ void main() {
     expect(violations(source), isEmpty);
   });
 
+  test('Nightly installs and verifies the explicitly selected fuzz tool', () {
+    final workflow = loadYaml(source) as YamlMap;
+    final jobs = workflow['jobs'] as YamlMap;
+    final steps = ((jobs['nightly-rust-fuzz'] as YamlMap)['steps'] as YamlList)
+        .cast<YamlMap>();
+    final install = steps.singleWhere(
+      (step) => step['name'] == 'Install cargo-fuzz',
+    );
+    expect(install['uses'], 'taiki-e/install-action@v2');
+    expect((install['with'] as YamlMap)['tool'], 'cargo-fuzz');
+    final commands = steps.map((step) => step['run']).toList();
+    final verifyIndex = commands.indexOf('cargo +nightly fuzz --version');
+    expect(verifyIndex, greaterThanOrEqualTo(0));
+    expect(
+      verifyIndex,
+      lessThan(commands.indexOf('bash .github/scripts/run-rust-fuzz.sh')),
+    );
+  });
+
+  test('Miri selects only the bounded pure unit-test modules', () {
+    final script = File('../.github/scripts/run-rust-miri.sh')
+        .readAsStringSync();
+    final filters = RegExp(r'TEST_FILTERS=\(([^)]+)\)')
+        .firstMatch(script)!
+        .group(1)!
+        .split(RegExp(r'\s+'));
+    expect(filters, [
+      'util::browse_query::tests::',
+      'util::html_entities::tests::',
+      'util::natural_sort::tests::',
+    ]);
+    expect(script, contains(r'--lib "$test_filter"'));
+    for (final filter in filters) {
+      final module = filter.split('::')[1];
+      final moduleSource = File('../core/crates/core/src/util/$module.rs')
+          .readAsStringSync();
+      expect(moduleSource, contains('#[test]'), reason: filter);
+    }
+  });
+
   for (final command in [
     'flutter test test/ui --coverage',
     'flutter test',

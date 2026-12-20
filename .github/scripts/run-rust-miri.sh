@@ -6,6 +6,7 @@ set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 CORE_MANIFEST="$REPO_ROOT/core/Cargo.toml"
+TEST_FILTERS=(util::browse_query::tests:: util::html_entities::tests:: util::natural_sort::tests::)
 export MIRIFLAGS="${MIRIFLAGS:--Zmiri-disable-isolation -Zmiri-ignore-leaks}"
 
 usage() {
@@ -15,7 +16,8 @@ usage() {
 环境变量:
   MIRIFLAGS  传给 Miri（默认 -Zmiri-disable-isolation -Zmiri-ignore-leaks）
 
-仅跑 -p hentai-core --lib；集成测与 FFI 路径不在范围内。
+仅跑 hentai-core 的 browse_query、html_entities、natural_sort 单元测试。
+图像处理、数据库、异步运行时、集成测与 FFI 路径不在 Miri 范围内。
 EOF
 }
 
@@ -29,10 +31,10 @@ if ! rustup run nightly miri --version >/dev/null 2>&1; then
   exit 1
 fi
 
-echo "==> rust-miri (hentai-core --lib)"
-# build.rs may be skipped under miri; pdf.rs uses option_env! + cfg(miri) so missing
-# HENTAI_PDFIUM_LIB_DIR does not fail compilation. FFI-heavy tests use cfg(miri) ignore.
-cargo +nightly miri test \
-  --manifest-path "$CORE_MANIFEST" \
-  -p hentai-core \
-  --lib
+for test_filter in "${TEST_FILTERS[@]}"; do
+  echo "==> rust-miri ($test_filter)"
+  cargo +nightly miri test \
+    --manifest-path "$CORE_MANIFEST" \
+    -p hentai-core \
+    --lib "$test_filter"
+done

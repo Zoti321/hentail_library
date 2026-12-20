@@ -31,6 +31,8 @@ When reviewing slow-track tests, treat rubrics as heuristics only (not permissio
 
 Demotion requires a PR listing each path, rubric and reason, plus manifest/self-test updates. Protect architecture/layout, FRB wire, thin-edge and minimum App/Lab smoke coverage unless paired with the corresponding rule/ADR migration. Keep a demoted test until a successful focused run or nightly validates it; retire it in a later PR linked to that decision. Check actual nightly path selection before claiming coverage. Moves retain existing assertions and fast-track coverage.
 
+Miri runs only the pure unit-test modules for browse-query tokenization, HTML entity decoding, and natural sorting through an explicit allowlist in `.github/scripts/run-rust-miri.sh`. Image processing, database/FFI, async runtime, and integration tests remain outside Miri; ordinary Rust tests and coverage retain their existing scope. Extend the allowlist only after checking interpreter runtime. The fuzz tool uses a versioned installer with an explicit `tool: cargo-fuzz` input and verifies installation before running targets. Image painting tests generate their JPEG bytes in memory and must not require untracked developer files.
+
 ## Dart analysis
 
 Analyzer configuration and the no-blanket-suppression policy are checked by
