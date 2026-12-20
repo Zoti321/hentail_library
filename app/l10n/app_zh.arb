@@ -2246,5 +2246,6 @@
   "publicationRecognitionOptions": "识别选项",
   "publicationRecognitionDraftAdded": "日期已填入草稿",
   "publicationRecognitionInlineSummary": "末尾 {count} 页 · 保存元数据后生效",
-  "@publicationRecognitionInlineSummary": {"placeholders":{"count":{"type":"String"}}}
+  "@publicationRecognitionInlineSummary": {"placeholders":{"count":{"type":"String"}}},
+  "publicationRecognitionRecognizeAgain": "重新识别"
 }

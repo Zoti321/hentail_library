@@ -277,18 +277,10 @@ void main() {
     }
 
     await tester.pump();
-    await waitFor(
-      () =>
-          find.text('Start recognition').evaluate().isNotEmpty &&
-          find.byType(LinearProgressIndicator).evaluate().isEmpty,
-    );
-    await tester.tap(find.text('Start recognition'));
-    await tester.pump();
-    await waitFor(() => find.text('Use this date').evaluate().isNotEmpty);
+    await waitFor(() => find.text('2022-06-17').evaluate().isNotEmpty);
     expect(draftDate, isNull);
-    expect(find.text('2022-06-17'), findsOneWidget);
-    await tester.ensureVisible(find.text('Use this date').first);
-    await tester.tap(find.text('Use this date').first);
+    await tester.ensureVisible(find.text('2022-06-17'));
+    await tester.tap(find.text('2022-06-17'));
     await tester.pump();
     expect(draftDate, DateTime(2022, 6, 17));
     expect(find.text('Date added to draft · 2022-06-17'), findsOneWidget);

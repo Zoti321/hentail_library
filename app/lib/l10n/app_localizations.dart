@@ -7439,6 +7439,12 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'末尾 {count} 页 · 保存元数据后生效'**
   String publicationRecognitionInlineSummary(String count);
+
+  /// No description provided for @publicationRecognitionRecognizeAgain.
+  ///
+  /// In zh, this message translates to:
+  /// **'重新识别'**
+  String get publicationRecognitionRecognizeAgain;
 }
 
 class _AppLocalizationsDelegate

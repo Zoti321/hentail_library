@@ -49,30 +49,32 @@ after building; ABI configuration alone is not distribution acceptance.
 
 ### Single-Comic metadata editing
 
-Offer recognition beside the publication-date input in the metadata editor.
-Expand its supporting controls inline, preserving the calendar and clear actions.
-This follows the [Material text-field anatomy](https://github.com/material-components/material-components-android/blob/master/docs/components/TextField.md)
-and the principle that [dialogs serve a focused task](https://m3.material.io/components/dialogs/).
-Supplementary content complements the editor rather than opening a second task
-management dialog; [Material sheets guidance](https://m2.material.io/components/sheets-bottom/web)
-describes this relationship between supporting and primary content.
-Use existing M3E buttons, theme spacing and typography. Keep the date assistant
-subordinate to the editor: one lightweight entry, a compact action row, and scan
-options disclosed on request, following [progressive disclosure](https://www.nngroup.com/articles/progressive-disclosure/).
-Results show date and classification beside the
-use action; supporting text, partial dates and source images share one evidence
-disclosure. Avoid nested cards, repeated headings and independent candidate
-scroll areas inside the form. Selecting a date collapses the assistant and shows
-draft feedback only while that date remains in the current draft. Manual edits
-or clearing the input must not leave a stale selection message.
-Inspect the complete production editor in compact and wide
-layouts; an isolated component screenshot does not establish contextual UX.
+Use one recognition action beside the publication-date field. A click performs
+readiness checking, downloads/verifies missing models if necessary, and starts
+recognition of ten trailing Pages. Show one in-button progress indicator throughout;
+users do not manage model setup, scan options, raw OCR or per-token warnings here.
+First use still requires network access for model delivery; Page images remain local.
 
-In this context, recognition always requires confirmation. Choosing a complete
-candidate updates only the editor's current draft, retaining other edits.
-The editor's ordinary Save commits the date; Cancel discards the draft.
-Model preparation remains explicit and recognition is cancellable. The batch
-report workflow retains its separate persistence, review and write controls.
+Show only distinct, complete, non-excluded date choices, or a concise localized
+empty/failure/unsupported message. Never choose arbitrarily between dates. A date
+choice changes only the current draft; ordinary Save commits and Cancel discards it.
+Batch reports retain detailed evidence and strict automatic-write protections.
+
+The profile-scoped per-Comic session survives editor dismissal and tab navigation.
+In-flight work continues, with no implicit metadata save. Reopening restores its
+loading/result state without starting again. Completed results expire after 30
+minutes; users can explicitly recognize again before then. This is an in-memory
+session cache, not process-death continuation or a claim that a changed Resource
+was rescanned. Profiles dispose sessions and cancel outstanding work. Cache expiry
+never starts work or changes a draft. Selecting cached results still requires an
+explicit user action and ordinary Save.
+
+Use M3E buttons, theme spacing, an emphasized size transition, and bypass size
+animation under reduced motion. Keep the progress indicator associated with its
+action and give it a localized semantic label. Do not present implementation
+exceptions. Follow [Material progress guidance](https://material-web.dev/components/progress/)
+and [progressive disclosure](https://www.nngroup.com/articles/progressive-disclosure/):
+this contextual assistant serves date entry, while batch reports own detailed review.
 
 The public report includes an assessment version alongside each immutable attempt. Execution (`Pending`, `Complete`, `Partial`, `Failed`), extraction (`CandidatesFound`, `Unresolved`, `NotFound`), Page-associated quality warnings, hard execution errors and automatic-apply blockers are separate facts. A complete calendar candidate remains reviewable when unrelated text has quality warnings; this is successful candidate extraction, not a failed OCR task. Quality warnings, incomplete or failed reads and uncertain first-publication context still block automatic application.
 
@@ -132,7 +134,7 @@ Microsoft license and complete notices verbatim, update these hashes and registr
 labels, and verify both asset loading and license export. Retain the wrapper's
 independent MIT attribution; it is not a substitute for native runtime notices.
 
-Setup is explicit. Models live under application support, in `default/publication-ocr` for release and `dev/publication-ocr` for debug/profile. An injected model root is supported for tests. Downloads use a new unpublished staging generation, fixed HTTPS URLs, byte limits and SHA-256 checks. The generation is published only after all three assets verify; an atomic `current.json` pointer selects it. Readiness rechecks every selected file and initializes both native sessions. Interrupted downloads or corrupt files cannot become ready. Failed/interrupted generations remain available for manual cleanup; no recursive cleanup is performed.
+Setup is initiated by the recognition action for single-Comic assistance, or explicitly in batch reports. Models live under application support, in `default/publication-ocr` for release and `dev/publication-ocr` for debug/profile. An injected model root is supported for tests. Downloads use a new unpublished staging generation, fixed HTTPS URLs, byte limits and SHA-256 checks. The generation is published only after all three assets verify; an atomic `current.json` pointer selects it. Readiness rechecks every selected file and initializes both native sessions. Interrupted downloads or corrupt files cannot become ready. Failed/interrupted generations remain available for manual cleanup; no recursive cleanup is performed.
 
 Model setup requires Android's `INTERNET` permission in the main manifest and
 the macOS sandbox `com.apple.security.network.client` entitlement in both release

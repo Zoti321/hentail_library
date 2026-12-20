@@ -4417,4 +4417,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String publicationRecognitionInlineSummary(String count) {
     return 'Last $count pages · saved when you save metadata';
   }
+
+  @override
+  String get publicationRecognitionRecognizeAgain => 'Recognize again';
 }

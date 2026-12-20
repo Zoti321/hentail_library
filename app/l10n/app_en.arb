@@ -2181,5 +2181,6 @@
   "publicationRecognitionOptions": "Scan options",
   "publicationRecognitionDraftAdded": "Date added to draft",
   "publicationRecognitionInlineSummary": "Last {count} pages · saved when you save metadata",
-  "@publicationRecognitionInlineSummary": {"placeholders":{"count":{"type":"String"}}}
+  "@publicationRecognitionInlineSummary": {"placeholders":{"count":{"type":"String"}}},
+  "publicationRecognitionRecognizeAgain": "Recognize again"
 }

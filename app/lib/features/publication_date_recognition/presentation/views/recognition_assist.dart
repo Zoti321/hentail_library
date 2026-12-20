@@ -1,19 +1,12 @@
-import 'dart:async';
-import 'dart:typed_data';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:hentai_library/shared/ui/l10n/app_localizations_x.dart';
-
-import '../../domain/recognition.dart';
-import '../../application/recognition_review.dart';
-
 import 'package:hentai_library/design-system/design_system.dart';
 
-import '../providers/recognition_gateway_provider.dart';
+import '../providers/recognition_assist_session.dart';
 
-/// Contextual assistance for a metadata draft. Selection never writes metadata.
+/// One action prepares recognition and returns date choices for the current draft.
 class PublicationDateRecognitionAssist extends ConsumerStatefulWidget {
   const PublicationDateRecognitionAssist({
     super.key,
@@ -30,376 +23,94 @@ class PublicationDateRecognitionAssist extends ConsumerStatefulWidget {
 }
 
 class _AssistState extends ConsumerState<PublicationDateRecognitionAssist> {
-  final _pages = TextEditingController(text: '10');
-  PublicationRecognitionGateway? _gateway;
-  RecognitionReport? _report;
-  bool _expanded = false,
-      _busy = false,
-      _ready = false,
-      _preparing = false,
-      _cancelled = false;
-  String? _error;
-  int? _downloaded, _downloadTotal;
-  bool _supported = true;
-  Future<Uint8List>? _evidence;
-
-  @override
-  void dispose() {
-    _cancel();
-    _pages.dispose();
-    super.dispose();
-  }
-
-  void _cancel() {
-    _cancelled = true;
-    final gateway = _gateway;
-    if (_preparing && gateway is PublicationModelPreparationCancellation) {
-      (gateway as PublicationModelPreparationCancellation).cancelPreparation();
-    }
-    final report = _report;
-    if (_busy && !_preparing && gateway != null && report != null) {
-      unawaited(
-        gateway.cancel(report.id).catchError((Object error) {
-          if (mounted) setState(() => _error = error.toString());
-        }),
-      );
-    }
-  }
-
-  Future<void> _perform(
-    Future<void> Function(PublicationRecognitionGateway) action,
-  ) async {
-    if (_busy) return;
-    setState(() {
-      _busy = true;
-      _error = null;
-      _cancelled = false;
-    });
-    try {
-      final PublicationRecognitionGateway gateway =
-          _gateway ??
-          ref.read<PublicationRecognitionGateway>(
-            publicationRecognitionGatewayProvider,
-          );
-      _gateway = gateway;
-      await action(gateway);
-    } on Object catch (error) {
-      if (mounted) setState(() => _error = error.toString());
-    } finally {
-      if (mounted) {
-        setState(() {
-          _busy = false;
-          _preparing = false;
-        });
-      }
-    }
-  }
-
-  Future<void> _open() async {
-    setState(() => _expanded = !_expanded);
-    if (!_expanded) return;
-    await _perform((gateway) async {
-      final scope = await gateway.scopeForComic(widget.comicId);
-      if (!mounted || _cancelled) return;
-      setState(() {
-        _supported = scope.supported;
-        if (!_supported) _ready = false;
-      });
-      if (!scope.supported) {
-        throw StateError(context.l10n.publicationRecognitionUnsupported);
-      }
-      final ready = await gateway.ready();
-      if (mounted) setState(() => _ready = ready);
-    });
-  }
-
-  Future<void> _start() => _perform((gateway) async {
-    _report = null;
-    _evidence = null;
-    final scope = await gateway.scopeForComic(widget.comicId);
-    if (!mounted || _cancelled) return;
-    if (!scope.supported) {
-      throw StateError(context.l10n.publicationRecognitionUnsupported);
-    }
-    final task = await gateway.start(
-      libraryId: scope.libraryId,
-      comicIds: [widget.comicId],
-      trailingPages: int.parse(_pages.text),
-      requireConfirmation: true,
-    );
-    _report = task;
-    _evidence = null;
-    if (!mounted || _cancelled) {
-      await gateway.cancel(task.id);
-      return;
-    }
-    await for (final report in gateway.run(task)) {
-      if (mounted) setState(() => _report = report);
-    }
-  });
-
-  bool _options = false;
   String? _selectedDate;
-
-  Future<void> _prepare() => _perform((gateway) async {
-    _preparing = true;
-    _downloaded = null;
-    _downloadTotal = null;
-    if (gateway is PublicationModelPreparation) {
-      await (gateway as PublicationModelPreparation).prepareWithProgress((
-        received,
-        total,
-      ) {
-        if (mounted) {
-          setState(() {
-            _downloaded = received;
-            _downloadTotal = total;
-          });
-        }
-      });
-    } else {
-      await gateway.prepare();
-    }
-    if (!mounted || _cancelled) return;
-    final ready = await gateway.ready();
-    if (mounted) setState(() => _ready = ready);
-  });
 
   @override
   Widget build(BuildContext context) {
-    final l = context.l10n;
-    final theme = Theme.of(context);
-    final spacing = M3ETheme.of(context).spacing;
-    final entry = _report?.latestEntries.firstOrNull;
-    final validPages = validRecognitionPageCount(_pages.text);
-    String status(RecognitionCandidate candidate) => switch (candidate.status) {
-      'FirstPublication' => l.publicationRecognitionFirstCandidate,
-      'Excluded' => l.publicationRecognitionExcludedCandidate,
-      _ => l.publicationRecognitionUncertainCandidate,
-    };
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        if (!_expanded)
-          M3EButton(
-            onPressed: _open,
-            style: M3EButtonStyle.text,
-            label: Text(l.publicationRecognitionAssist),
-          ),
-        if (!_expanded &&
+    final session = ref.watch(recognitionAssistSessionProvider(widget.comicId));
+    return ListenableBuilder(
+      listenable: session,
+      builder: (context, _) {
+        final l = context.l10n;
+        final message = switch (session.outcome) {
+          'unsupported' => l.publicationRecognitionUnsupported,
+          'failed' => l.comicDetailLoadFailedRetry,
+          'empty' => l.publicationRecognitionNotFound,
+          _ => null,
+        };
+        final spacing = M3ETheme.of(context).spacing;
+        final selected =
             _selectedDate != null &&
-            _selectedDate == widget.draftDate)
-          Text(
-            '${l.publicationRecognitionDraftAdded} · $_selectedDate',
-            style: theme.textTheme.bodySmall,
-          ),
-        if (_expanded) ...[
-          Wrap(
-            spacing: spacing.sm,
-            runSpacing: spacing.sm,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              if (!_ready && _supported)
-                M3EButton(
-                  onPressed: _busy ? null : _prepare,
-                  style: M3EButtonStyle.tonal,
-                  label: Text(l.publicationRecognitionPrepare),
-                ),
-              if (_ready)
-                M3EButton(
-                  onPressed: !_supported || _busy || !validPages
-                      ? null
-                      : _start,
-                  style: M3EButtonStyle.tonal,
-                  label: Text(l.publicationRecognitionStart),
-                ),
-              M3EButton(
-                onPressed: _busy
-                    ? null
-                    : () => setState(() => _options = !_options),
-                style: M3EButtonStyle.text,
-                label: Text(l.publicationRecognitionOptions),
-              ),
-              M3EButton(
-                onPressed: _busy
-                    ? _cancel
-                    : () => setState(() => _expanded = false),
-                style: M3EButtonStyle.text,
-                label: Text(_busy ? l.commonCancel : l.commonClose),
-              ),
-            ],
-          ),
-          Text(
-            l.publicationRecognitionInlineSummary(_pages.text),
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
-          ),
-          if (_options)
-            Padding(
-              padding: EdgeInsets.symmetric(vertical: spacing.sm),
-              child: OutlinedTextField(
-                label: l.publicationRecognitionPages,
-                controller: _pages,
-                enabled: !_busy,
-                keyboardType: TextInputType.number,
-                errorText: validPages ? null : l.publicationRecognitionPositive,
-                onChanged: (_) => setState(() {}),
-              ),
-            ),
-          if (_error != null)
-            Text(_error!, style: TextStyle(color: theme.colorScheme.error)),
-          if (_busy) ...[
-            SizedBox(height: spacing.sm),
-            const LinearProgressIndicator(),
-            if (_preparing && _downloaded != null && _downloadTotal != null)
-              Text(
-                l.publicationRecognitionDownloading(
-                  (_downloaded! / 1048576).toStringAsFixed(1),
-                  (_downloadTotal! / 1048576).toStringAsFixed(1),
-                ),
-                style: theme.textTheme.bodySmall,
-              ),
-          ],
-          if (entry != null && !_busy) ...[
-            SizedBox(height: spacing.sm),
-            if (entry.candidates.isEmpty)
-              Text(
-                entry.needsRetry
-                    ? l.publicationRecognitionFailed
-                    : l.publicationRecognitionNotFound,
-              ),
-            if (entry.candidates.isNotEmpty &&
-                entry.autoApplyBlockers.contains(
-                  'MissingCompleteFirstPublicationDate',
-                ))
-              Text(l.publicationRecognitionFirstUnclear),
-            for (final warning in entry.warnings)
-              Text(warning.detail, style: theme.textTheme.bodySmall),
-            for (final error in entry.errors)
-              Text(error, style: theme.textTheme.bodySmall),
-            for (final candidate in entry.distinctCandidates)
-              if (candidate.date case final String date
-                  when validRecognitionCorrection(date))
-                Padding(
-                  padding: EdgeInsets.symmetric(vertical: spacing.sm),
-                  child: Wrap(
-                    spacing: spacing.sm,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(date, style: theme.textTheme.titleMedium),
-                          Text(
-                            status(candidate),
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: theme.colorScheme.onSurfaceVariant,
-                            ),
-                          ),
-                        ],
-                      ),
-                      M3EButton(
-                        onPressed: () {
-                          widget.onDateSelected(DateTime.parse(date));
-                          setState(() {
-                            _selectedDate = date;
-                            _expanded = false;
-                          });
-                        },
-                        style: M3EButtonStyle.text,
-                        label: Text(l.publicationRecognitionUseDate),
-                      ),
-                    ],
-                  ),
-                ),
-            Material(
-              type: MaterialType.transparency,
-              child: ExpansionTile(
-                tilePadding: EdgeInsets.zero,
-                title: Text(
-                  l.publicationRecognitionEvidence,
-                  style: theme.textTheme.bodyMedium,
-                ),
+            _selectedDate == widget.draftDate &&
+            session.dates.contains(_selectedDate);
+        final content = Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            M3EButton(
+              onPressed: session.busy ? null : session.recognize,
+              style: M3EButtonStyle.text,
+              label: Row(
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  for (final candidate in entry.distinctCandidates)
-                    Padding(
-                      padding: EdgeInsets.symmetric(vertical: spacing.sm),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            candidate.date ??
-                                l.publicationRecognitionIncomplete,
-                          ),
-                          Text(
-                            status(candidate),
-                            style: theme.textTheme.bodySmall,
-                          ),
-                          Text(candidate.text),
-                        ],
+                  if (session.busy) ...[
+                    SizedBox.square(
+                      dimension: 18,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: Theme.of(context).colorScheme.primary,
+                        semanticsLabel: l.shellLoading,
                       ),
                     ),
-                  Wrap(
-                    children: [
-                      for (final evidence in entry.evidence)
-                        M3EButton(
-                          onPressed: () => setState(
-                            () => _evidence = _gateway!.evidence(
-                              _report!.id,
-                              entry,
-                              evidence.page,
-                            ),
-                          ),
-                          style: M3EButtonStyle.text,
-                          label: Text(
-                            l.publicationRecognitionPage(evidence.page + 1),
-                          ),
-                        ),
-                    ],
-                  ),
-                  if (_evidence case final future?)
-                    FutureBuilder<Uint8List>(
-                      key: ObjectKey(future),
-                      future: future,
-                      builder: (context, snapshot) {
-                        if (snapshot.hasError) {
-                          return Text(
-                            l.publicationRecognitionSourceUnavailable,
-                          );
-                        }
-                        if (snapshot.data case final bytes?) {
-                          return SizedBox(
-                            height: 240,
-                            child: InteractiveViewer(
-                              maxScale: 8,
-                              child: Image.memory(
-                                bytes,
-                                fit: BoxFit.contain,
-                                errorBuilder: (_, _, _) => Text(
-                                  l.publicationRecognitionSourceUnavailable,
-                                ),
-                              ),
-                            ),
-                          );
-                        }
-                        return const LinearProgressIndicator();
-                      },
+                    SizedBox(width: spacing.sm),
+                  ],
+                  Flexible(
+                    child: Text(
+                      session.busy
+                          ? l.shellLoading
+                          : session.outcome != null
+                          ? l.publicationRecognitionRecognizeAgain
+                          : l.publicationRecognitionAssist,
                     ),
-                  SelectableText(
-                    entry.evidence
-                        .map(
-                          (e) =>
-                              '${l.publicationRecognitionPage(e.page + 1)}\n${e.text}',
-                        )
-                        .join('\n\n'),
                   ),
                 ],
               ),
             ),
+            if (!session.busy && !selected)
+              Wrap(
+                spacing: spacing.sm,
+                runSpacing: spacing.sm,
+                children: [
+                  for (final date in session.dates)
+                    M3EButton(
+                      onPressed: () {
+                        widget.onDateSelected(DateTime.parse(date));
+                        setState(() => _selectedDate = date);
+                      },
+                      style: M3EButtonStyle.tonal,
+                      label: Text(date),
+                    ),
+                ],
+              ),
+            if (!session.busy && (selected || message != null))
+              Semantics(
+                liveRegion: true,
+                child: Text(
+                  selected
+                      ? '${l.publicationRecognitionDraftAdded} · $_selectedDate'
+                      : message!,
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ),
           ],
-        ],
-      ],
+        );
+        if (LabMotion.reduceMotionOf(context)) return content;
+        return AnimatedSize(
+          duration: LabMotion.durationMedium,
+          curve: LabMotion.curveEmphasized,
+          alignment: Alignment.topLeft,
+          child: content,
+        );
+      },
     );
   }
 }

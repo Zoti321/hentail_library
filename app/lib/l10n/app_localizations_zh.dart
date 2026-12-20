@@ -4191,4 +4191,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String publicationRecognitionInlineSummary(String count) {
     return '末尾 $count 页 · 保存元数据后生效';
   }
+
+  @override
+  String get publicationRecognitionRecognizeAgain => '重新识别';
 }

@@ -292,7 +292,18 @@ class _RecognitionDialogState extends State<PublicationDateRecognitionDialog> {
                     ),
                   ],
                 ),
-                if (_busy) const LinearProgressIndicator(),
+                if (_busy)
+                  LinearProgressIndicator(
+                    value:
+                        _preparing &&
+                            _downloadTotal != null &&
+                            _downloadTotal! > 0
+                        ? ((_downloaded ?? 0) / _downloadTotal!).clamp(0.0, 1.0)
+                        : null,
+                    semanticsLabel: _preparing
+                        ? l.publicationRecognitionPrepare
+                        : l.publicationRecognitionStart,
+                  ),
                 if (_error case final String error)
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 8),
