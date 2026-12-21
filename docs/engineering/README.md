@@ -15,3 +15,4 @@
 
 开发起步见根目录 [README](../../README.md) 和 [贡献指南](../../CONTRIBUTING.md)，脚本用途见 [scripts/README](../../scripts/README.md)。
 - [Publication date OCR](publication-date-ocr.md): model setup, offline runtime packaging, evidence coordinates and real-engine acceptance.
+- [Installation and upgrade acceptance](install-upgrade-acceptance.md): hosted-runner package upgrades, data preservation evidence and signing blockers.

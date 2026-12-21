@@ -19,6 +19,7 @@ AppVersion={#MyAppVersion}
 AppPublisher={#MyAppPublisher}
 DefaultDirName={autopf}\{#MyAppName}
 DefaultGroupName={#MyAppDisplayName}
+UsePreviousGroup=no
 OutputDir={#OutputDir}
 OutputBaseFilename=eromi_Setup_{#MyAppVersion}_x64
 Compression=lzma2

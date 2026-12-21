@@ -1,0 +1,197 @@
+name: Install and upgrade acceptance
+
+on:
+  push:
+    branches: [main, codex/integration/dev]
+    paths:
+      - '.github/workflows/install-upgrade.yml'
+      - '.github/scripts/acceptance/**'
+      - '.github/actions/setup-flutter-frb/**'
+      - 'scripts/test_install_upgrade_acceptance.py'
+      - 'app/**'
+      - 'core/**'
+      - 'scripts/link-rust-builder.sh'
+  schedule:
+    - cron: '30 19 * * 0'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: install-upgrade-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FLUTTER_VERSION: '3.47.8'
+  FRB_CODEGEN_VERSION: '2.13.0'
+  BASELINE_TAG: v0.4.0
+  ACCEPTANCE_VERSION: '0.4.1'
+
+jobs:
+  harness-tests:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s scripts -p test_install_upgrade_acceptance.py -v
+
+  build-desktop:
+    needs: harness-tests
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: linux
+            runner: ubuntu-24.04
+          - platform: windows
+            runner: windows-2022
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v5
+      - name: Linux build dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -o Acquire::Retries=3
+          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev libstdc++-12-dev libsecret-1-dev
+      - uses: ./.github/actions/setup-flutter-frb
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          frb-codegen-version: ${{ env.FRB_CODEGEN_VERSION }}
+          run-build-runner: 'true'
+      - name: Build candidate from this commit
+        working-directory: app
+        shell: bash
+        run: flutter build ${{ matrix.platform }} --release --build-name="$ACCEPTANCE_VERSION" --build-number=4001
+      - name: Package Linux bundle
+        if: runner.os == 'Linux'
+        run: |
+          mkdir -p dist
+          tar -czf dist/candidate.tar.gz -C app/build/linux/x64/release bundle
+      - name: Build Windows installer
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          choco install innosetup -y --no-progress
+          if ($LASTEXITCODE -ne 0) { throw 'Inno Setup installation failed' }
+          $iscc = @('C:/Program Files (x86)/Inno Setup 6/ISCC.exe', 'C:/Program Files/Inno Setup 6/ISCC.exe') | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
+          if (-not $iscc) { throw 'ISCC.exe not found' }
+          & $iscc "/DMyAppVersion=$env:ACCEPTANCE_VERSION" "/DOutputDir=$env:GITHUB_WORKSPACE/dist" app/windows/packaging/installer.iss
+          if ($LASTEXITCODE -ne 0) { throw 'Installer compilation failed' }
+      - uses: actions/upload-artifact@v5
+        with:
+          name: acceptance-candidate-${{ matrix.platform }}
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 14
+
+  desktop-acceptance:
+    needs: build-desktop
+    if: ${{ !cancelled() && needs.build-desktop.result != 'skipped' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        scenario: [fresh, upgrade]
+        include:
+          - platform: linux
+            runner: ubuntu-24.04
+          - platform: windows
+            runner: windows-2022
+        platform: [linux, windows]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v5
+        with:
+          name: acceptance-candidate-${{ matrix.platform }}
+          path: candidate
+      - name: Download actual published baseline
+        if: matrix.scenario == 'upgrade'
+        shell: bash
+        run: |
+          mkdir -p baseline
+          if [ "$RUNNER_OS" = Windows ]; then
+            asset="hentai_library_Setup_0.4.0_x64.exe"
+          else
+            asset="hentai_library_0.4.0_linux_x64.tar.gz"
+          fi
+          gh release download "$BASELINE_TAG" --repo "$GITHUB_REPOSITORY" --pattern "$asset" --dir baseline
+      - name: Linux runtime dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -o Acquire::Retries=3
+          sudo apt-get install -y libgtk-3-0t64 libsecret-1-0 libglu1-mesa xvfb xauth dbus-x11
+      - name: Linux real-package acceptance
+        if: runner.os == 'Linux'
+        run: xvfb-run -a python .github/scripts/acceptance/desktop.py --scenario ${{ matrix.scenario }} --candidate candidate --baseline baseline --output evidence
+      - name: Windows real-installer acceptance
+        if: runner.os == 'Windows'
+        run: python .github/scripts/acceptance/desktop.py --scenario ${{ matrix.scenario }} --candidate candidate --baseline baseline --output evidence
+      - name: Upload evidence even on failure
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: acceptance-${{ matrix.platform }}-${{ matrix.scenario }}
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 14
+
+  android-signing-preflight:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - run: sdkmanager 'build-tools;36.0.0'
+      - name: Download actual published Android baseline
+        run: gh release download "$BASELINE_TAG" --repo "$GITHUB_REPOSITORY" --pattern 'hentai_library_0.4.0_android-arm64.apk' --dir baseline
+      - name: Check configured signing identity against baseline
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: python3 .github/scripts/acceptance/android_signing.py
+      - name: Upload public signing report
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: acceptance-android-signing
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 14
+
+  report:
+    if: always()
+    needs: [harness-tests, build-desktop, desktop-acceptance, android-signing-preflight]
+    runs-on: ubuntu-24.04
+    env:
+      RESULTS: ${{ toJSON(needs) }}
+    steps:
+      - name: Summarize acceptance scope and blockers
+        run: |
+          python3 - <<'PY'
+          import json, os
+          results = json.loads(os.environ['RESULTS'])
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as summary:
+              print('# Installation / upgrade acceptance', file=summary)
+              for name, result in results.items():
+                  print(f"- {name}: {result['result']}", file=summary)
+              print('Baseline: v0.4.0. Candidate: this workflow commit; acceptance version only.', file=summary)
+              print('Android: signing preflight only, NOT emulator acceptance. Apple, icon appearance and motion unverified.', file=summary)
+          if any(result['result'] != 'success' for result in results.values()):
+              raise SystemExit('Acceptance incomplete; inspect job summaries and evidence artifacts')
+          PY

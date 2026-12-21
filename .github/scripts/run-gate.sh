@@ -125,7 +125,8 @@ run_agent_test() {
   (cd "$REPO_ROOT/scripts" && python -m unittest \
     test_audit_agent_text.py \
     test_check_agent_text_references.py \
-    test_gate_workflow_contract.py)
+    test_gate_workflow_contract.py \
+    test_install_upgrade_acceptance.py)
 }
 
 run_step() {
