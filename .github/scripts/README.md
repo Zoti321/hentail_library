@@ -6,4 +6,4 @@ Used only by GitHub Actions workflows (`gate.yml`, `nightly.yml`, `release.yml`,
 - `run-rust-coverage.sh` — Nightly rust coverage
 - `run-rust-fuzz.sh` — Nightly timed fuzz
 - `run-rust-miri.sh` — Nightly filtered Miri
-- `acceptance/` — Real desktop install/upgrade acceptance and Android signing preflight; see [scope and safety](../../docs/engineering/install-upgrade-acceptance.md).
+- `acceptance/` — Windows/Linux/macOS package upgrades, signed Android emulator upgrades, and explicitly source-rebuilt iOS simulator migrations; see [scope and safety](../../docs/engineering/install-upgrade-acceptance.md).

@@ -41,7 +41,7 @@ def connect(support):
             yield database
 
 
-def seed(support, media, fixture):
+def seed(support, media, fixture, preferences_io=None):
     book = media / 'comics/Upgrade Sentinel'
     album = media / 'images/Album Sentinel'
     book.mkdir(parents=True)
@@ -98,17 +98,21 @@ def seed(support, media, fixture):
              '', 'file', 'image.png', 7, 100, 150),
         )
     preferences_path = support / 'shared_preferences.json'
-    preferences = read_json(preferences_path) if preferences_path.exists() else {}
+    preferences = (preferences_io.read() if preferences_io else
+                   read_json(preferences_path) if preferences_path.exists() else {})
     preferences.update({
         'flutter.app_setting_json': json.dumps(SETTINGS),
         'flutter.metadata_last_auto_backup_at_v1': 0,
         'flutter.library_sort_comics': 'title,true',
         'flutter.upgrade_acceptance_sentinel': 'must-survive',
     })
-    write_json(preferences_path, preferences)
+    if preferences_io:
+        preferences_io.write(preferences)
+    else:
+        write_json(preferences_path, preferences)
 
 
-def snapshot(support):
+def snapshot(support, preferences_io=None):
     with connect(support) as database:
         require(database.execute('PRAGMA integrity_check').fetchone()[0] == 'ok',
                 'Database integrity check failed')
@@ -131,7 +135,8 @@ def snapshot(support):
             'containsSeededComic': 'Upgrade Sentinel Comic' in decoded,
         }
     return {
-        'tables': tables, 'preferences': read_json(support / 'shared_preferences.json'),
+        'tables': tables, 'preferences': (preferences_io.read() if preferences_io else
+                                        read_json(support / 'shared_preferences.json')),
         'backups': backups,
     }
 

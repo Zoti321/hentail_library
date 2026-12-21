@@ -7,6 +7,7 @@ import importlib.util
 import io
 import json
 import os
+import plistlib
 from pathlib import Path
 import sqlite3
 import sys
@@ -32,6 +33,9 @@ data = load_module('acceptance_data', HARNESS / 'data.py')
 with patch.dict(sys.modules, {'data': data}):
     desktop = load_module('acceptance_desktop', HARNESS / 'desktop.py')
     signing = load_module('acceptance_android_signing', HARNESS / 'android_signing.py')
+with patch.dict(sys.modules, {'data': data, 'desktop': desktop}):
+    apple = load_module('acceptance_apple', HARNESS / 'apple.py')
+    android = load_module('acceptance_android', HARNESS / 'android.py')
 
 
 class DataAcceptanceTest(unittest.TestCase):
@@ -169,7 +173,7 @@ class SafetyAcceptanceTest(unittest.TestCase):
         self.assertNotIn('pull_request_target:', workflow)
         self.assertIn('contents: read', workflow)
         self.assertIn('scenario: [fresh, upgrade]', workflow)
-        self.assertIn('NOT emulator', workflow)
+        self.assertIn('skipped jobs are NOT acceptance', workflow)
         self.assertIn('if: always()', workflow)
         self.assertIn('BASELINE_TAG: v0.4.0', workflow)
 
@@ -178,6 +182,117 @@ class SafetyAcceptanceTest(unittest.TestCase):
         self.assertIn('DefaultGroupName={#MyAppDisplayName}', installer)
         self.assertIn('UsePreviousGroup=no', installer)
         self.assertIn('8FCD170B-6A2A-47A9-8FB9-89B84DABEEA5', installer)
+
+
+class NativePlatformAcceptanceTest(unittest.TestCase):
+    def test_android_preferences_round_trip_preserves_native_types(self):
+        root = Path(tempfile.mkdtemp(prefix='eromi-android-prefs-'))
+        preferences = android.Preferences(root / 'FlutterSharedPreferences.xml')
+        values = {'flutter.text': '中文<&"', 'flutter.flag': True,
+                  'flutter.timestamp': 1797774608426, 'flutter.scale': 1.5}
+        preferences.write(values)
+        self.assertEqual(preferences.read(), values)
+
+    def test_android_signature_install_rejection_never_uninstalls(self):
+        root = Path(tempfile.mkdtemp(prefix='eromi-install-reject-'))
+        rejected = subprocess.CompletedProcess([], 1, stdout=b'',
+                                               stderr=b'INSTALL_FAILED_UPDATE_INCOMPATIBLE')
+        with patch.object(android, 'adb', return_value=rejected) as mocked:
+            with self.assertRaisesRegex(RuntimeError, 'no uninstall/data-clear fallback'):
+                android.install(root / 'candidate.apk', root, 'candidate')
+        self.assertEqual(mocked.call_count, 1)
+        self.assertEqual(mocked.call_args.args[:2], ('install', '-r'))
+        self.assertIn(b'UPDATE_INCOMPATIBLE', (root / 'candidate-install.log').read_bytes())
+
+    def test_ios_preferences_preserve_non_flutter_values(self):
+        root = Path(tempfile.mkdtemp(prefix='eromi-ios-prefs-'))
+        path = root / 'Library/Preferences/com.zoti321.hentailibrary.plist'
+        path.parent.mkdir(parents=True)
+        path.write_bytes(plistlib.dumps({'AppleLanguages': ['en'], 'flutter.old': True}))
+        preferences = apple.Preferences(path, root, simulator=True)
+        preferences.write({'flutter.value': '中文<&', 'flutter.enabled': False})
+        self.assertEqual(preferences.read(), {'flutter.old': True,
+                         'flutter.value': '中文<&', 'flutter.enabled': False})
+        self.assertEqual(plistlib.loads(path.read_bytes())['AppleLanguages'], ['en'])
+
+    def test_macos_preferences_use_defaults_without_direct_cache_edits(self):
+        root = Path(tempfile.mkdtemp(prefix='eromi-macos-prefs-'))
+        preferences = apple.Preferences(root / 'native.plist', root, simulator=False)
+        raw = plistlib.dumps({'flutter.value': 17, 'AppleLanguages': ['en']})
+        result = subprocess.CompletedProcess([], 0, stdout=raw)
+        with patch.object(apple.subprocess, 'run', return_value=result):
+            self.assertEqual(preferences.read(), {'flutter.value': 17})
+        with patch.object(apple, 'command') as mocked:
+            preferences.write({'flutter.value': 17})
+        self.assertEqual(mocked.call_args.args[:2], ('defaults', 'import'))
+
+    def test_apple_bundle_identity_and_candidate_brand_are_required(self):
+        root = Path(tempfile.mkdtemp(prefix='eromi-bundle-test-'))
+        bundle = root / 'Runner.app'
+        bundle.mkdir()
+        info = {'CFBundleIdentifier': apple.BUNDLE_ID, 'CFBundleDisplayName': 'Eromi',
+                'CFBundleSupportedPlatforms': ['iPhoneSimulator']}
+        (bundle / 'Info.plist').write_bytes(plistlib.dumps(info))
+        self.assertEqual(apple.bundle_info(bundle, candidate=True), info)
+        info['CFBundleDisplayName'] = 'Legacy'
+        (bundle / 'Info.plist').write_bytes(plistlib.dumps(info))
+        with self.assertRaisesRegex(RuntimeError, 'display name'):
+            apple.bundle_info(bundle, candidate=True)
+        self.assertEqual(apple.bundle_info(bundle, candidate=False)['CFBundleDisplayName'], 'Legacy')
+        info['CFBundleIdentifier'] = 'different.application'
+        (bundle / 'Info.plist').write_bytes(plistlib.dumps(info))
+        with self.assertRaisesRegex(RuntimeError, 'bundle identity'):
+            apple.bundle_info(bundle, candidate=False)
+
+    def test_device_only_ios_package_is_not_a_simulator_baseline(self):
+        root = Path(tempfile.mkdtemp(prefix='eromi-device-bundle-'))
+        application = apple.AppleApp.__new__(apple.AppleApp)
+        application.device = 'test-device'
+        application.temporary = root
+
+        def fake_extract(*arguments):
+            archive = arguments[-1]
+            bundle = archive / 'Runner.app'
+            bundle.mkdir()
+            (bundle / 'Info.plist').write_bytes(plistlib.dumps({
+                'CFBundleIdentifier': apple.BUNDLE_ID,
+                'CFBundleSupportedPlatforms': ['iPhoneOS'],
+            }))
+
+        with patch.object(apple, 'command', side_effect=fake_extract) as mocked:
+            with self.assertRaisesRegex(RuntimeError, 'device-only app'):
+                application.install(root / 'published-device.zip', candidate=False)
+        self.assertEqual(mocked.call_count, 1)
+
+    def test_shared_seed_and_snapshot_support_native_preferences(self):
+        case = DataAcceptanceTest()
+        case.setUp()
+        root = case.root
+        native = apple.Preferences(root / 'native.plist', root, simulator=True)
+        native.write(case.before['preferences'])
+        captured = data.snapshot(case.support, native)
+        self.assertEqual(captured['tables'], case.before['tables'])
+        self.assertEqual(captured['preferences'], case.before['preferences'])
+        after = copy.deepcopy(captured)
+        after['preferences']['flutter.library.upgrade-comics.library_sort_comics'] = 'title,true'
+        self.assertEqual(data.differences(captured, after, migrated=True), [])
+
+    def test_workflow_reports_source_rebuilt_ios_and_gates_android(self):
+        workflow = (ROOT / '.github/workflows/install-upgrade.yml').read_text(encoding='utf-8')
+        self.assertIn('source-rebuilt simulator migration, NOT signed-device upgrade', workflow)
+        self.assertIn('needs: [harness-tests, android-signing-preflight]', workflow)
+        self.assertIn('acceptance-baseline-ios-simulator', workflow)
+        self.assertIn('v0.4.0^{commit}', workflow)
+        self.assertIn('platform: [macos, ios]', workflow)
+        self.assertNotIn('continue-on-error: true', workflow)
+        self.assertIn("packages: 'platform-tools build-tools;36.0.0'", workflow)
+
+    def test_codegen_excludes_external_skill_fixture_without_skipping_its_test(self):
+        configuration = (ROOT / 'app/build.yaml').read_text(encoding='utf-8')
+        self.assertIn('test/gate/path_skill_examples_test.dart', configuration)
+        self.assertTrue((ROOT / 'app/test/gate/path_skill_examples_test.dart').is_file())
+        self.assertIn('        - test/**', configuration)
+        self.assertNotIn("- '**'", configuration)
 
 
 class AndroidPreflightTest(unittest.TestCase):

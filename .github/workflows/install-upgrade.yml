@@ -156,7 +156,8 @@ jobs:
           distribution: temurin
           java-version: '17'
       - uses: android-actions/setup-android@v3
-      - run: sdkmanager 'build-tools;36.0.0'
+        with:
+          packages: 'platform-tools build-tools;36.0.0'
       - name: Download actual published Android baseline
         run: gh release download "$BASELINE_TAG" --repo "$GITHUB_REPOSITORY" --pattern 'hentai_library_0.4.0_android-arm64.apk' --dir baseline
       - name: Check configured signing identity against baseline
@@ -174,9 +175,239 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
+  build-android-candidate:
+    needs: [harness-tests, android-signing-preflight]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: ./.github/actions/setup-flutter-frb
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          frb-codegen-version: ${{ env.FRB_CODEGEN_VERSION }}
+          run-build-runner: 'true'
+          rust-targets: aarch64-linux-android,x86_64-linux-android
+      - run: bash core/vendor/fetch-native-deps.sh --android
+      - name: Configure required release signing, never debug fallback
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          python3 - <<'PY'
+          import base64, os, pathlib
+          names = ['ANDROID_KEYSTORE_BASE64', 'ANDROID_KEYSTORE_PASSWORD', 'ANDROID_KEY_ALIAS', 'ANDROID_KEY_PASSWORD']
+          if any(not os.environ.get(name) for name in names):
+              raise SystemExit('Complete release signing configuration is required')
+          key = pathlib.Path(os.environ['RUNNER_TEMP']) / 'acceptance-release.jks'
+          key.write_bytes(base64.b64decode(os.environ['ANDROID_KEYSTORE_BASE64'], validate=True))
+          key.chmod(0o600)
+          def escape(value):
+              return value.replace('\\', '\\\\').replace(' ', '\\ ').replace('\n', '\\n').replace('\r', '\\r')
+          values = {'storeFile': str(key), 'storePassword': os.environ['ANDROID_KEYSTORE_PASSWORD'],
+                    'keyAlias': os.environ['ANDROID_KEY_ALIAS'], 'keyPassword': os.environ['ANDROID_KEY_PASSWORD']}
+          path = pathlib.Path('app/android/key.properties')
+          path.write_text(''.join(f'{name}={escape(value)}\n' for name, value in values.items()))
+          path.chmod(0o600)
+          PY
+      - name: Build signed release candidate
+        working-directory: app
+        run: flutter build apk --release --target-platform android-arm64,android-x64 --build-name="$ACCEPTANCE_VERSION" --build-number=4001
+      - uses: actions/upload-artifact@v5
+        with:
+          name: acceptance-candidate-android
+          path: app/build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+          retention-days: 14
+
+  android-acceptance:
+    needs: build-android-candidate
+    strategy:
+      fail-fast: false
+      matrix:
+        scenario: [fresh, upgrade]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/download-artifact@v5
+        with:
+          name: acceptance-candidate-android
+          path: candidate
+      - name: Download actual published Android baseline
+        if: matrix.scenario == 'upgrade'
+        run: gh release download "$BASELINE_TAG" --repo "$GITHUB_REPOSITORY" --pattern 'hentai_library_0.4.0_android-arm64.apk' --dir baseline
+      - name: Enable emulator acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Real APK install and upgrade without uninstalling
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          script: python .github/scripts/acceptance/android.py --scenario ${{ matrix.scenario }} --candidate candidate --baseline baseline --output evidence
+      - name: Upload Android evidence even on failure
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: acceptance-android-${{ matrix.scenario }}
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 14
+
+  build-apple:
+    needs: harness-tests
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [macos, ios]
+    runs-on: macos-15
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/setup-flutter-frb
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          frb-codegen-version: ${{ env.FRB_CODEGEN_VERSION }}
+          run-build-runner: 'true'
+          rust-targets: aarch64-apple-ios-sim
+      - name: Fetch iOS simulator dependencies
+        if: matrix.platform == 'ios'
+        run: bash core/vendor/fetch-native-deps.sh --ios
+      - name: Build macOS candidate DMG
+        if: matrix.platform == 'macos'
+        run: |
+          cd app
+          flutter build macos --release --build-name="$ACCEPTANCE_VERSION" --build-number=4001
+          cd ..
+          mkdir -p dist
+          hdiutil create -volname Eromi -srcfolder app/build/macos/Build/Products/Release/hentai_library.app -format UDZO dist/candidate.dmg
+      - name: Build iOS simulator candidate
+        if: matrix.platform == 'ios'
+        run: |
+          cd app
+          flutter build ios --simulator --debug --build-name="$ACCEPTANCE_VERSION" --build-number=4001
+          cd ..
+          mkdir -p dist
+          ditto -c -k --keepParent app/build/ios/iphonesimulator/Runner.app dist/candidate.zip
+      - uses: actions/upload-artifact@v5
+        with:
+          name: acceptance-candidate-${{ matrix.platform }}
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 14
+
+  build-ios-simulator-baseline:
+    needs: harness-tests
+    runs-on: macos-15
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: v0.4.0
+      - uses: ./.github/actions/setup-flutter-frb
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          frb-codegen-version: ${{ env.FRB_CODEGEN_VERSION }}
+          run-build-runner: 'true'
+          rust-targets: aarch64-apple-ios-sim
+      - run: bash core/vendor/fetch-native-deps.sh --ios
+      - name: Rebuild pinned old source for simulator, not a published-device upgrade
+        run: |
+          cd app
+          flutter build ios --simulator --debug --build-name=0.4.0 --build-number=4000
+          cd ..
+          mkdir -p dist
+          ditto -c -k --keepParent app/build/ios/iphonesimulator/Runner.app dist/baseline.zip
+          python3 - <<'PY'
+          import json, pathlib, subprocess
+          commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
+          pathlib.Path('dist/provenance.json').write_text(json.dumps({
+              'tag': 'v0.4.0', 'commit': commit, 'platform': 'iphonesimulator',
+              'origin': 'source-rebuilt; not the released unsigned device ZIP'
+          }, indent=2))
+          PY
+      - uses: actions/upload-artifact@v5
+        with:
+          name: acceptance-baseline-ios-simulator
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 14
+
+  apple-acceptance:
+    needs: [build-apple, build-ios-simulator-baseline]
+    if: ${{ !cancelled() && needs.build-apple.result != 'skipped' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [macos, ios]
+        scenario: [fresh, upgrade]
+    runs-on: macos-15
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v5
+        with:
+          name: acceptance-candidate-${{ matrix.platform }}
+          path: candidate
+      - name: Download actual published macOS baseline
+        if: matrix.platform == 'macos' && matrix.scenario == 'upgrade'
+        run: gh release download "$BASELINE_TAG" --repo "$GITHUB_REPOSITORY" --pattern 'hentai_library_0.4.0_macos.dmg' --dir baseline
+      - name: Download explicitly source-rebuilt iOS simulator baseline
+        if: matrix.platform == 'ios' && matrix.scenario == 'upgrade'
+        uses: actions/download-artifact@v5
+        with:
+          name: acceptance-baseline-ios-simulator
+          path: baseline
+      - name: Verify iOS baseline provenance against pinned tag
+        if: matrix.platform == 'ios' && matrix.scenario == 'upgrade'
+        run: |
+          git fetch origin tag v0.4.0 --depth=1
+          python3 - <<'PY'
+          import json, subprocess
+          with open('baseline/provenance.json') as source:
+              provenance = json.load(source)
+          expected = subprocess.check_output(['git', 'rev-parse', 'v0.4.0^{commit}'], text=True).strip()
+          if provenance['commit'] != expected:
+              raise SystemExit('Old simulator source does not match pinned release tag')
+          PY
+      - name: Real Apple installation and data preservation
+        run: python .github/scripts/acceptance/apple.py --platform ${{ matrix.platform }} --scenario ${{ matrix.scenario }} --candidate candidate --baseline baseline --output evidence
+      - name: Upload Apple evidence even on failure
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: acceptance-${{ matrix.platform }}-${{ matrix.scenario }}
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 14
+
   report:
     if: always()
-    needs: [harness-tests, build-desktop, desktop-acceptance, android-signing-preflight]
+    needs: [harness-tests, build-desktop, desktop-acceptance, android-signing-preflight, build-android-candidate, android-acceptance, build-apple, build-ios-simulator-baseline, apple-acceptance]
     runs-on: ubuntu-24.04
     env:
       RESULTS: ${{ toJSON(needs) }}
@@ -191,7 +422,7 @@ jobs:
               for name, result in results.items():
                   print(f"- {name}: {result['result']}", file=summary)
               print('Baseline: v0.4.0. Candidate: this workflow commit; acceptance version only.', file=summary)
-              print('Android: signing preflight only, NOT emulator acceptance. Apple, icon appearance and motion unverified.', file=summary)
+              print('Android emulator upgrades require matching release signing; skipped jobs are NOT acceptance. iOS: source-rebuilt simulator migration, NOT signed-device upgrade. Native icon appearance and motion remain manual.', file=summary)
           if any(result['result'] != 'success' for result in results.values()):
               raise SystemExit('Acceptance incomplete; inspect job summaries and evidence artifacts')
           PY

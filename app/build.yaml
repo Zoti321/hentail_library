@@ -1,0 +1,17 @@
+targets:
+  $default:
+    sources:
+      include:
+        - $package$
+        - pubspec.*
+        - build.yaml
+        - lib/**
+        - bin/**
+        - test/**
+        - integration_test/**
+        - test_driver/**
+        - tool/**
+        - web/**
+        - widgetbook/**
+      exclude:
+        - test/gate/path_skill_examples_test.dart
