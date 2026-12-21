@@ -146,11 +146,10 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
-  android-signing-preflight:
+  build-android-migration:
+    needs: harness-tests
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    env:
-      GH_TOKEN: ${{ github.token }}
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-java@v6
@@ -160,34 +159,6 @@ jobs:
       - uses: android-actions/setup-android@v3
         with:
           packages: 'platform-tools build-tools;36.0.0'
-      - name: Download actual published Android baseline
-        run: gh release download "$BASELINE_TAG" --repo "$GITHUB_REPOSITORY" --pattern 'hentai_library_0.4.0_android-arm64.apk' --dir baseline
-      - name: Check configured signing identity against baseline
-        env:
-          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: python3 .github/scripts/acceptance/android_signing.py
-      - name: Upload public signing report
-        if: always()
-        uses: actions/upload-artifact@v5
-        with:
-          name: acceptance-android-signing
-          path: evidence/
-          if-no-files-found: warn
-          retention-days: 14
-
-  build-android-candidate:
-    needs: [harness-tests, android-signing-preflight]
-    runs-on: ubuntu-24.04
-    timeout-minutes: 90
-    steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: '17'
       - uses: ./.github/actions/setup-flutter-frb
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
@@ -195,41 +166,48 @@ jobs:
           run-build-runner: 'true'
           rust-targets: aarch64-linux-android,x86_64-linux-android
       - run: bash core/vendor/fetch-native-deps.sh --android
-      - name: Configure required release signing, never debug fallback
-        env:
-          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: |
-          python3 - <<'PY'
-          import base64, os, pathlib
-          names = ['ANDROID_KEYSTORE_BASE64', 'ANDROID_KEYSTORE_PASSWORD', 'ANDROID_KEY_ALIAS', 'ANDROID_KEY_PASSWORD']
-          if any(not os.environ.get(name) for name in names):
-              raise SystemExit('Complete release signing configuration is required')
-          key = pathlib.Path(os.environ['RUNNER_TEMP']) / 'acceptance-release.jks'
-          key.write_bytes(base64.b64decode(os.environ['ANDROID_KEYSTORE_BASE64'], validate=True))
-          key.chmod(0o600)
-          def escape(value):
-              return value.replace('\\', '\\\\').replace(' ', '\\ ').replace('\n', '\\n').replace('\r', '\\r')
-          values = {'storeFile': str(key), 'storePassword': os.environ['ANDROID_KEYSTORE_PASSWORD'],
-                    'keyAlias': os.environ['ANDROID_KEY_ALIAS'], 'keyPassword': os.environ['ANDROID_KEY_PASSWORD']}
-          path = pathlib.Path('app/android/key.properties')
-          path.write_text(''.join(f'{name}={escape(value)}\n' for name, value in values.items()))
-          path.chmod(0o600)
-          PY
-      - name: Build signed release candidate
+      - name: Check out pinned old source separately
+        uses: actions/checkout@v5
+        with:
+          ref: v0.4.0
+          path: android-baseline
+      - name: Prepare disposable shared test signing, never release signing
+        run: python3 .github/scripts/acceptance/android_build.py prepare
+      - name: Build current migration candidate
         working-directory: app
-        run: flutter build apk --release --target-platform android-arm64,android-x64 --build-name="$ACCEPTANCE_VERSION" --build-number=4001
+        run: flutter build apk --release --target-platform android-x64 --build-name="$ACCEPTANCE_VERSION" --build-number=4001
+      - name: Prepare pinned baseline toolchain outputs
+        working-directory: android-baseline
+        run: |
+          bash core/vendor/fetch-native-deps.sh
+          bash core/vendor/fetch-native-deps.sh --android
+          bash scripts/link-rust-builder.sh
+          cd app
+          flutter pub get --enforce-lockfile
+          RUSTC_BOOTSTRAP=1 flutter_rust_bridge_codegen generate
+          dart run build_runner build --delete-conflicting-outputs
+          dart run tool/frb_codegen_compat.dart
+      - name: Build old-source migration baseline, not the published APK
+        working-directory: android-baseline/app
+        run: flutter build apk --release --target-platform android-x64 --build-name=0.4.0 --build-number=4000
+      - name: Verify matching test certificates and record source provenance
+        run: python3 .github/scripts/acceptance/android_build.py record
       - uses: actions/upload-artifact@v5
         with:
           name: acceptance-candidate-android
-          path: app/build/app/outputs/flutter-apk/app-release.apk
+          path: dist/android-candidate/*
+          if-no-files-found: error
+          retention-days: 14
+      - uses: actions/upload-artifact@v5
+        with:
+          name: acceptance-baseline-android-source
+          path: dist/android-baseline/*
           if-no-files-found: error
           retention-days: 14
 
   android-acceptance:
-    needs: build-android-candidate
+    name: Android data migration (${{ matrix.scenario }})
+    needs: build-android-migration
     strategy:
       fail-fast: false
       matrix:
@@ -251,15 +229,21 @@ jobs:
         with:
           name: acceptance-candidate-android
           path: candidate
-      - name: Download actual published Android baseline
+      - name: Download source-rebuilt Android migration baseline
         if: matrix.scenario == 'upgrade'
-        run: gh release download "$BASELINE_TAG" --repo "$GITHUB_REPOSITORY" --pattern 'hentai_library_0.4.0_android-arm64.apk' --dir baseline
+        uses: actions/download-artifact@v5
+        with:
+          name: acceptance-baseline-android-source
+          path: baseline
+      - name: Resolve pinned baseline source for provenance verification
+        if: matrix.scenario == 'upgrade'
+        run: git fetch origin tag v0.4.0 --depth=1
       - name: Enable emulator acceleration
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      - name: Real APK install and upgrade without uninstalling
+      - name: Source-rebuilt Android data migration without uninstalling
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35
@@ -410,7 +394,7 @@ jobs:
 
   report:
     if: always()
-    needs: [harness-tests, build-desktop, desktop-acceptance, android-signing-preflight, build-android-candidate, android-acceptance, build-apple, build-ios-simulator-baseline, apple-acceptance]
+    needs: [harness-tests, build-desktop, desktop-acceptance, build-android-migration, android-acceptance, build-apple, build-ios-simulator-baseline, apple-acceptance]
     runs-on: ubuntu-24.04
     env:
       RESULTS: ${{ toJSON(needs) }}

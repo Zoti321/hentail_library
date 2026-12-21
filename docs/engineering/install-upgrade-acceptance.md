@@ -19,9 +19,9 @@ read permission is used only to collect those results.
   branch run acceptance automatically. There is no manual dispatch entry point.
 - The weekly schedule is Sunday 19:30 UTC and runs only from the default branch.
   Merge the workflow into that branch before expecting scheduled results.
-- Desktop and Android baselines use actual published `v0.4.0` release assets.
+- Desktop baselines use actual published `v0.4.0` release assets.
   A failed download is a failure, not permission to substitute an old package.
-  iOS is a separately labelled source-rebuilt simulator migration, detailed below.
+  Android and iOS are explicitly source-rebuilt data migrations, detailed below.
 - Candidates are built from the checked-out workflow commit. `0.4.1+4001` is a
   local acceptance version, not a published release. Update the baseline asset
   names, version and fixtures together when moving the baseline forward.
@@ -63,40 +63,38 @@ After two launches, checks compare every original field and row in ten business
 tables, settings, the scoped sort migration and original backup digests. Added
 schema columns are allowed; losing an original column or record is not.
 
-## Android signing gate and emulator acceptance
+## Android old-source data migration acceptance
 
-The Android job verifies the actual published APK with Android SDK `apksigner`
-and compares its public signing certificate with the certificate exported from
-the configured release keystore. It uses the same `ANDROID_KEYSTORE_BASE64`,
-`ANDROID_KEYSTORE_PASSWORD` and `ANDROID_KEY_ALIAS` secrets as Release. Private
-keystore material stays outside uploaded evidence in the disposable runner's
-temporary directory. Never paste signing secrets into issues or logs.
+Android acceptance no longer requires the lost published-APK signing key or any
+Release signing secrets. One hosted build job checks out pinned `v0.4.0` source
+in a separate directory and builds it alongside the current commit. Both Release
+APKs target x86_64 and use one randomly generated, seven-day, migration-only test
+key. The key and password remain in the disposable runner; artifacts contain only
+APKs and public provenance, never key.properties or the private key. The key is
+not a production signing identity and is not retained for future releases.
 
-Missing secrets, a mismatch or multiple APK signers fail explicitly. There is no
-debug-signing fallback, baseline re-signing, uninstall or data-clear workaround.
-The preflight alone does not prove private-key usability, emulator compatibility,
-data preservation or signing-lineage rotation. Only after it passes does the
-candidate build use all four Release signing secrets, including
-`ANDROID_KEY_PASSWORD`. Missing values fail before Gradle can fall back to debug
-signing. The candidate contains arm64 and x86_64 ABIs.
+The baseline's application, schema, preferences and native dependencies are not
+patched. Only explicit test signing configuration is added. Both APK signatures
+are verified with apksigner and must match. Provenance records the pinned old tag
+and commit, current commit, both APK hashes and public test certificate hash.
+Acceptance verifies the artifacts against that record and the fetched release
+tag before touching the emulator.
 
 Separate fresh/upgrade jobs use a disposable API 35 Google APIs x86_64 emulator.
-The upgrade baseline remains the published arm64 APK. If the system image cannot
-execute that ABI, installation or startup fails explicitly; no source-rebuilt or
-re-signed APK is substituted. Missing matching signing secrets block the build
-and emulator jobs, and the final report fails rather than treating skips as a
-pass.
+The harness installs the old-source APK, seeds synthetic records in its actual
+schema and native XML preferences, then requires the old app to read those data
+and generate a genuine metadata backup. It installs the candidate with adb
+install -r, without uninstalling or clearing data. Two candidate launches must
+preserve all ten business tables, metadata, reading progress, settings, scoped
+sort, backup digests and access to the original sample media. Root is used only
+for fixture setup and inspection, not to bypass signature checks.
 
-The harness requires emulator root to seed and inspect synthetic release-app
-data. It uses `adb install -r` without uninstalling or clearing package data.
-After stopping the app, it pulls the private files and native XML preferences,
-seeds the old schema, checkpoints SQLite and pushes the modified synthetic
-database with the app's original file owner. Only this disposable emulator is
-modified. The real old APK must generate a backup containing the sample before
-upgrade. Candidate startup and a cold app restart then check the same ten tables,
-settings, sort migration and backups. This is emulator evidence, not physical
-device, Play Store, signing-key rotation, or Android 16 KiB-page compatibility
-acceptance. Root access is for fixture setup, not bypassing APK signature checks.
+This proves the tested old-source profile can migrate under a shared test
+identity. It does NOT prove that a new production key can update the actual
+published v0.4.0 APK. Existing users with an incompatible signing identity still
+need a separately supported export/import or other migration path; this workflow
+does not certify that user-facing path. Physical devices, Play Store delivery,
+signing-key rotation and every historical schema remain outside this check.
 
 ## macOS published DMG acceptance
 
@@ -142,10 +140,8 @@ mode are still unverified. Keep those issue checklist items open.
 
 ## Evidence and remaining manual scope
 
-Android preflight checks all four signing secrets, including the private-key
-password, before starting the candidate build. Missing original release signing
-material must be supplied by a repository maintainer; never substitute a new
-key, uninstall the baseline, or mark skipped Android jobs as passed.
+Android acceptance is limited to old-source data migration, as described above;
+the original published signing key is not a requirement for this scope.
 
 The iOS dependency resolver currently requests the upstream ONNX Runtime 1.15.1
 CocoaPods C and Objective-C archives. If those pinned archives return HTTP 404,

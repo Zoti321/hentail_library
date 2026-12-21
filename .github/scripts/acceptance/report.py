@@ -26,8 +26,9 @@ def render(results, jobs, run_url):
         '',
         'Baseline: v0.4.0. Candidate: this workflow commit; acceptance version only.',
         'A failed build or skipped job is NOT installation / upgrade acceptance.',
-        'Android requires all four signing secrets and the original published signer. '
-        'See the android-signing-preflight job and acceptance-android-signing artifact.',
+        'Android is source-rebuilt data migration using a disposable shared test key. '
+        'No release signing secrets are required. This is NOT published-APK signature '
+        'continuity or a guarantee of in-place upgrades for existing installations.',
         'iOS is source-rebuilt simulator migration, NOT signed-device upgrade. '
         'The pinned ONNX Runtime 1.15.1 CocoaPods archives must remain downloadable; '
         'a missing archive is a dependency blocker, not evidence of data loss.',

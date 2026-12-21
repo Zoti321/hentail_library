@@ -10,6 +10,7 @@ import xml.etree.ElementTree as xml
 
 from data import connect, differences, require, seed, snapshot, write_json
 from desktop import hosted_runner_only, single_asset
+from android_build import SCOPE, verify_provenance
 
 
 PACKAGE = 'com.zoti321.hentailibrary'
@@ -115,20 +116,30 @@ def push_owned(local, remote):
 
 def run(arguments, report):
     hosted_runner_only()
+    report.update({'platform': 'android', 'scenario': arguments.scenario,
+                   'commit': os.environ.get('GITHUB_SHA'), 'scope': SCOPE})
     output = arguments.output.resolve()
     output.mkdir(parents=True, exist_ok=True)
+    candidate = single_asset(arguments.candidate, '*.apk')
+    candidate_provenance = verify_provenance(arguments.candidate, candidate, candidate=True)
+    report['sourceProvenance'] = candidate_provenance
+    baseline = None
+    if arguments.scenario == 'upgrade':
+        baseline = single_asset(arguments.baseline, '*.apk')
+        old_commit = subprocess.check_output(['git', 'rev-parse', 'v0.4.0^{commit}'],
+                                             text=True).strip()
+        old_provenance = verify_provenance(arguments.baseline, baseline, candidate=False,
+                                           expected_baseline=old_commit)
+        require(old_provenance == candidate_provenance,
+                'Android baseline and candidate are not from the same migration build')
     temporary = Path(tempfile.mkdtemp(prefix='eromi-android-', dir=os.environ['RUNNER_TEMP']))
     adb('root')
     adb('wait-for-device')
     require(b'uid=0' in adb('shell', 'id').stdout, 'Acceptance requires a rooted disposable emulator')
     require(adb('shell', 'pm', 'path', PACKAGE, check=False).stdout.strip() == b'',
             'Application is already installed; refusing to clear or replace test state')
-    report.update({'platform': 'android', 'scenario': arguments.scenario,
-                   'commit': os.environ.get('GITHUB_SHA'),
-                   'scope': 'published arm64 APK to configured-key candidate; emulator only'})
     before = None
     if arguments.scenario == 'upgrade':
-        baseline = single_asset(arguments.baseline, '*.apk')
         report['baselineSha256'] = hashlib.sha256(baseline.read_bytes()).hexdigest()
         install(baseline, output, 'baseline')
         launch(output, 'baseline-first-launch')
@@ -159,7 +170,6 @@ def run(arguments, report):
         require(any(item['containsSeededComic'] for item in before['backups'].values()),
                 'Actual old APK did not generate seeded metadata backup')
         write_json(output / 'before-upgrade.json', before)
-    candidate = single_asset(arguments.candidate, '*.apk')
     report['candidateSha256'] = hashlib.sha256(candidate.read_bytes()).hexdigest()
     install(candidate, output, 'candidate')
     for iteration in (1, 2):
@@ -190,7 +200,7 @@ def main():
     parser.add_argument('--baseline', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
     arguments = parser.parse_args()
-    report = {'result': 'failed'}
+    report = {'result': 'failed', 'scope': SCOPE}
     try:
         run(arguments, report)
     except Exception as error:

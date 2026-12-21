@@ -34,7 +34,9 @@ reporting = load_module('acceptance_reporting', HARNESS / 'report.py')
 with patch.dict(sys.modules, {'data': data}):
     desktop = load_module('acceptance_desktop', HARNESS / 'desktop.py')
     signing = load_module('acceptance_android_signing', HARNESS / 'android_signing.py')
-with patch.dict(sys.modules, {'data': data, 'desktop': desktop}):
+with patch.dict(sys.modules, {'data': data, 'desktop': desktop, 'android_signing': signing}):
+    android_build = load_module('acceptance_android_build', HARNESS / 'android_build.py')
+with patch.dict(sys.modules, {'data': data, 'desktop': desktop, 'android_build': android_build}):
     apple = load_module('acceptance_apple', HARNESS / 'apple.py')
     android = load_module('acceptance_android', HARNESS / 'android.py')
 
@@ -280,11 +282,19 @@ class NativePlatformAcceptanceTest(unittest.TestCase):
         after['preferences']['flutter.library.upgrade-comics.library_sort_comics'] = 'title,true'
         self.assertEqual(data.differences(captured, after, migrated=True), [])
 
-    def test_workflow_reports_source_rebuilt_ios_and_gates_android(self):
+    def test_workflow_reports_source_rebuilt_migrations_without_release_keys(self):
         workflow = (ROOT / '.github/workflows/install-upgrade.yml').read_text(encoding='utf-8')
         self.assertIn('source-rebuilt simulator migration, NOT signed-device upgrade',
                       reporting.render({}, [], 'https://example.test/run/1'))
-        self.assertIn('needs: [harness-tests, android-signing-preflight]', workflow)
+        self.assertIn('needs: build-android-migration', workflow)
+        self.assertIn('acceptance-baseline-android-source', workflow)
+        self.assertIn('path: android-baseline', workflow)
+        self.assertIn('android_build.py prepare', workflow)
+        self.assertIn('android_build.py record', workflow)
+        self.assertNotIn('secrets.ANDROID_', workflow)
+        self.assertNotIn('android-signing-preflight:', workflow)
+        self.assertNotIn('hentai_library_0.4.0_android-arm64.apk', workflow)
+        self.assertIn('NOT published-APK signature', reporting.render({}, [], 'run'))
         self.assertIn('acceptance-baseline-ios-simulator', workflow)
         self.assertIn('v0.4.0^{commit}', workflow)
         self.assertIn('platform: [macos, ios]', workflow)
@@ -297,6 +307,79 @@ class NativePlatformAcceptanceTest(unittest.TestCase):
         self.assertTrue((ROOT / 'app/test/gate/path_skill_examples_test.dart').is_file())
         self.assertIn('        - test/**', configuration)
         self.assertNotIn("- '**'", configuration)
+
+
+class AndroidMigrationBuildTest(unittest.TestCase):
+    def test_prepare_uses_one_ephemeral_key_without_release_secrets(self):
+        root = Path(tempfile.mkdtemp(prefix='eromi-migration-build-'))
+        for source in (root, root / 'android-baseline'):
+            (source / 'app/android').mkdir(parents=True)
+        temporary = root / 'runner-temp'
+        temporary.mkdir()
+        def fake_command(*arguments, **kwargs):
+            Path(arguments[3]).write_bytes(b'synthetic-test-key')
+            self.assertIn('-storepass:env', arguments)
+            self.assertIn('EROMI_MIGRATION_KEY_PASSWORD', kwargs['env'])
+        with patch.object(android_build, 'hosted_runner_only'), \
+                patch.object(android_build, 'Path', side_effect=lambda value: root / value), \
+                patch.object(android_build, 'command', side_effect=fake_command) as generated, \
+                patch.dict(os.environ, {'RUNNER_TEMP': str(temporary)}, clear=True):
+            android_build.prepare()
+        self.assertEqual(generated.call_count, 1)
+        current = (root / 'app/android/key.properties').read_text()
+        old = (root / 'android-baseline/app/android/key.properties').read_text()
+        self.assertEqual(current, old)
+        self.assertIn('keyAlias=acceptance-only\n', current)
+        self.assertEqual(len(current.splitlines()), 4)
+        self.assertNotIn('BASELINE_GRADLE', vars(android_build))
+
+    def test_prepare_rejects_non_hosted_execution(self):
+        with patch.dict(os.environ, {}, clear=True), patch.object(android_build, 'command') as command:
+            with self.assertRaises(RuntimeError):
+                android_build.prepare()
+        command.assert_not_called()
+
+    def test_record_rejects_different_test_certificates_before_upload(self):
+        outputs = [subprocess.CompletedProcess([], 0, stdout=value)
+                   for value in ('baseline\n', 'baseline\n', 'candidate\n')]
+        with patch.object(android_build, 'hosted_runner_only'), \
+                patch.object(android_build, 'command', side_effect=outputs), \
+                patch.object(android_build, 'signer', side_effect=['old-cert', 'new-cert']), \
+                patch.object(android_build.shutil, 'copy2') as copied, \
+                patch.dict(os.environ, {'GITHUB_SHA': 'candidate'}, clear=True):
+            with self.assertRaisesRegex(RuntimeError, 'same disposable test key'):
+                android_build.record()
+        copied.assert_not_called()
+
+    def test_provenance_rejects_wrong_source_commit_and_changed_apk(self):
+        root = Path(tempfile.mkdtemp(prefix='eromi-migration-provenance-'))
+        apk = root / 'app-release.apk'
+        apk.write_bytes(b'old-apk')
+        provenance = {
+            'origin': 'source-rebuilt', 'tag': 'v0.4.0', 'platform': 'android-x86_64',
+            'candidateCommit': 'candidate', 'commit': 'baseline',
+            'baselineDataCodeModified': False,
+            'baselineSha256': hashlib.sha256(apk.read_bytes()).hexdigest(),
+            'candidateSha256': hashlib.sha256(apk.read_bytes()).hexdigest(),
+        }
+        (root / 'provenance.json').write_text(json.dumps(provenance))
+        with patch.dict(os.environ, {'GITHUB_SHA': 'candidate'}, clear=True):
+            self.assertEqual(android_build.verify_provenance(root, apk, False, 'baseline'), provenance)
+            self.assertEqual(android_build.verify_provenance(root, apk, True), provenance)
+            with self.assertRaisesRegex(RuntimeError, 'pinned release tag'):
+                android_build.verify_provenance(root, apk, False, 'other-baseline')
+            apk.write_bytes(b'changed-apk')
+            with self.assertRaisesRegex(RuntimeError, 'recorded build output'):
+                android_build.verify_provenance(root, apk, False, 'baseline')
+        with patch.dict(os.environ, {'GITHUB_SHA': 'wrong-candidate'}, clear=True):
+            with self.assertRaisesRegex(RuntimeError, 'candidate commit'):
+                android_build.verify_provenance(root, apk, True)
+
+    def test_properties_escape_paths_and_reject_line_injection(self):
+        rendered = android_build.properties(Path('folder name/key.p12'), 'test-password')
+        self.assertIn('folder\\ name', rendered)
+        with self.assertRaisesRegex(RuntimeError, 'keystore path'):
+            android_build.properties(Path('key\nother=value'), 'test-password')
 
 
 class ConsolidatedReportTest(unittest.TestCase):
