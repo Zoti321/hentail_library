@@ -30,6 +30,7 @@ def load_module(name, path):
 
 
 data = load_module('acceptance_data', HARNESS / 'data.py')
+reporting = load_module('acceptance_reporting', HARNESS / 'report.py')
 with patch.dict(sys.modules, {'data': data}):
     desktop = load_module('acceptance_desktop', HARNESS / 'desktop.py')
     signing = load_module('acceptance_android_signing', HARNESS / 'android_signing.py')
@@ -173,7 +174,9 @@ class SafetyAcceptanceTest(unittest.TestCase):
         self.assertNotIn('pull_request_target:', workflow)
         self.assertIn('contents: read', workflow)
         self.assertIn('scenario: [fresh, upgrade]', workflow)
-        self.assertIn('skipped jobs are NOT acceptance', workflow)
+        self.assertIn('python3 .github/scripts/acceptance/report.py', workflow)
+        self.assertIn('NOT installation / upgrade acceptance',
+                      reporting.render({}, [], 'https://example.test/run/1'))
         self.assertIn('if: always()', workflow)
         self.assertIn('BASELINE_TAG: v0.4.0', workflow)
 
@@ -279,7 +282,8 @@ class NativePlatformAcceptanceTest(unittest.TestCase):
 
     def test_workflow_reports_source_rebuilt_ios_and_gates_android(self):
         workflow = (ROOT / '.github/workflows/install-upgrade.yml').read_text(encoding='utf-8')
-        self.assertIn('source-rebuilt simulator migration, NOT signed-device upgrade', workflow)
+        self.assertIn('source-rebuilt simulator migration, NOT signed-device upgrade',
+                      reporting.render({}, [], 'https://example.test/run/1'))
         self.assertIn('needs: [harness-tests, android-signing-preflight]', workflow)
         self.assertIn('acceptance-baseline-ios-simulator', workflow)
         self.assertIn('v0.4.0^{commit}', workflow)
@@ -295,8 +299,53 @@ class NativePlatformAcceptanceTest(unittest.TestCase):
         self.assertNotIn("- '**'", configuration)
 
 
+class ConsolidatedReportTest(unittest.TestCase):
+    def test_matrix_rows_include_failure_step_and_link(self):
+        rendered = reporting.render({'build-apple': {'result': 'failure'}}, [{
+            'name': 'build-apple (ios)', 'conclusion': 'failure',
+            'html_url': 'https://example.test/job/1', 'status': 'completed',
+            'steps': [{'name': 'Build | simulator', 'conclusion': 'failure'}],
+        }], 'https://example.test/run/1')
+        self.assertIn('[build-apple (ios)](https://example.test/job/1)', rendered)
+        self.assertIn(r'Build \| simulator', rendered)
+        self.assertIn('build-apple: failure', rendered)
+        self.assertIn('NOT installation / upgrade acceptance', rendered)
+
+    def test_failed_or_skipped_groups_still_fail_after_writing_summary(self):
+        for outcome in ('failure', 'skipped', 'cancelled'):
+            with self.subTest(outcome=outcome):
+                environment = {
+                    'RESULTS': json.dumps({'android-acceptance': {'result': outcome}}),
+                    'GITHUB_SERVER_URL': 'https://example.test',
+                    'GITHUB_REPOSITORY': 'owner/repo', 'GITHUB_RUN_ID': '123',
+                    'GITHUB_STEP_SUMMARY': 'summary.md',
+                }
+                summary = io.StringIO()
+                with patch.dict(os.environ, environment, clear=True), \
+                        patch.object(Path, 'read_text', return_value='[{"jobs": []}]'), \
+                        patch.object(Path, 'write_text') as write, \
+                        patch('builtins.open') as opened:
+                    opened.return_value.__enter__.return_value = summary
+                    with self.assertRaises(SystemExit):
+                        reporting.main()
+                write.assert_called_once()
+                self.assertIn(outcome, summary.getvalue())
+
+    def test_all_successful_groups_pass(self):
+        environment = {
+            'RESULTS': '{"desktop-acceptance": {"result": "success"}}',
+            'GITHUB_SERVER_URL': 'https://example.test',
+            'GITHUB_REPOSITORY': 'owner/repo', 'GITHUB_RUN_ID': '123',
+            'GITHUB_STEP_SUMMARY': 'summary.md',
+        }
+        with patch.dict(os.environ, environment, clear=True), \
+                patch.object(Path, 'read_text', return_value='[{"jobs": []}]'), \
+                patch.object(Path, 'write_text'), patch('builtins.open'):
+            reporting.main()
+
+
 class AndroidPreflightTest(unittest.TestCase):
-    def run_preflight(self, baseline_digest, configured=True, keytool_code=0):
+    def run_preflight(self, baseline_digest, configured=True, keytool_code=0, missing=None):
         root = Path(tempfile.mkdtemp(prefix='eromi-signing-test-'))
         environment = {
             'GITHUB_ACTIONS': 'true', 'RUNNER_ENVIRONMENT': 'github-hosted',
@@ -307,7 +356,10 @@ class AndroidPreflightTest(unittest.TestCase):
                 'ANDROID_KEYSTORE_BASE64': base64.b64encode(b'synthetic-keystore').decode(),
                 'ANDROID_KEYSTORE_PASSWORD': 'synthetic-password',
                 'ANDROID_KEY_ALIAS': 'synthetic-alias',
+                'ANDROID_KEY_PASSWORD': 'synthetic-key-password',
             })
+        if missing:
+            environment.pop(missing, None)
         results = [
             subprocess.CompletedProcess([], 0,
                 stdout='Signer #1 certificate SHA-256 digest: ' + baseline_digest),
@@ -337,6 +389,12 @@ class AndroidPreflightTest(unittest.TestCase):
         self.assertIn('differs', report['error'])
         self.assertNotIn('synthetic-password', json.dumps(report))
         self.assertNotIn('synthetic-keystore', json.dumps(report))
+
+    def test_missing_key_password_is_blocked_before_candidate_build(self):
+        report, error = self.run_preflight('ab' * 32, missing='ANDROID_KEY_PASSWORD')
+        self.assertIsNotNone(error)
+        self.assertEqual(report['result'], 'blocked')
+        self.assertIn('ANDROID_KEY_PASSWORD', report['error'])
 
     def test_matching_public_certificate_passes_only_preflight(self):
         report, error = self.run_preflight(hashlib.sha256(b'public certificate').hexdigest())

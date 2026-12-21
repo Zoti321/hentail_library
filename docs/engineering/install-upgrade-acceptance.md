@@ -7,6 +7,14 @@ must never run installers on self-hosted runners or a developer's daily profile.
 
 ## Automatic triggers and provenance
 
+Fresh installation and upgrade checks share one workflow file and one final
+report. Multiple entries in the Actions history are executions of that workflow,
+not separate installation and upgrade workflows. The run title identifies the
+branch and candidate commit. The final report lists every matrix job, its failed
+step and its log link, and retains the raw current-attempt job results alongside
+`acceptance-summary.md` in the `acceptance-report` artifact. Repository Actions
+read permission is used only to collect those results.
+
 - Relevant pushes to `main` and the existing `codex/integration/dev` integration
   branch run acceptance automatically. There is no manual dispatch entry point.
 - The weekly schedule is Sunday 19:30 UTC and runs only from the default branch.
@@ -133,6 +141,18 @@ upgrade, Keychain/access-group continuity, production entitlements and release
 mode are still unverified. Keep those issue checklist items open.
 
 ## Evidence and remaining manual scope
+
+Android preflight checks all four signing secrets, including the private-key
+password, before starting the candidate build. Missing original release signing
+material must be supplied by a repository maintainer; never substitute a new
+key, uninstall the baseline, or mark skipped Android jobs as passed.
+
+The iOS dependency resolver currently requests the upstream ONNX Runtime 1.15.1
+CocoaPods C and Objective-C archives. If those pinned archives return HTTP 404,
+both source-built simulator inputs are blocked before installation. Restore a
+verified copy of the exact upstream archives through an approved source before
+claiming acceptance. Do not silently upgrade only the baseline's native runtime
+or use a device framework in the simulator to make this check green.
 
 Always-uploaded artifacts retain reports, install/startup logs, before/after
 snapshots, differences and the synthetic app profile for 14 days. Failures are

@@ -1,4 +1,5 @@
 name: Install and upgrade acceptance
+run-name: Install + upgrade · ${{ github.ref_name }} · ${{ github.sha }}
 
 on:
   push:
@@ -15,6 +16,7 @@ on:
     - cron: '30 19 * * 0'
 
 permissions:
+  actions: read
   contents: read
 
 concurrency:
@@ -165,6 +167,7 @@ jobs:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: python3 .github/scripts/acceptance/android_signing.py
       - name: Upload public signing report
         if: always()
@@ -411,18 +414,23 @@ jobs:
     runs-on: ubuntu-24.04
     env:
       RESULTS: ${{ toJSON(needs) }}
+      GH_TOKEN: ${{ github.token }}
     steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Collect all platform and scenario results for this run
+        run: gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT/jobs?per_page=100" > acceptance-jobs.json
       - name: Summarize acceptance scope and blockers
-        run: |
-          python3 - <<'PY'
-          import json, os
-          results = json.loads(os.environ['RESULTS'])
-          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as summary:
-              print('# Installation / upgrade acceptance', file=summary)
-              for name, result in results.items():
-                  print(f"- {name}: {result['result']}", file=summary)
-              print('Baseline: v0.4.0. Candidate: this workflow commit; acceptance version only.', file=summary)
-              print('Android emulator upgrades require matching release signing; skipped jobs are NOT acceptance. iOS: source-rebuilt simulator migration, NOT signed-device upgrade. Native icon appearance and motion remain manual.', file=summary)
-          if any(result['result'] != 'success' for result in results.values()):
-              raise SystemExit('Acceptance incomplete; inspect job summaries and evidence artifacts')
-          PY
+        run: python3 .github/scripts/acceptance/report.py
+      - name: Upload single consolidated acceptance report
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: acceptance-report
+          path: |
+            acceptance-summary.md
+            acceptance-jobs.json
+          if-no-files-found: warn
+          retention-days: 14

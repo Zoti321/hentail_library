@@ -29,7 +29,8 @@ def main():
                                   text=True, capture_output=True, check=True)
         baseline_digest = certificate_digest(verified.stdout)
         report['baselineCertificateSha256'] = baseline_digest
-        for variable in ('ANDROID_KEYSTORE_BASE64', 'ANDROID_KEYSTORE_PASSWORD', 'ANDROID_KEY_ALIAS'):
+        for variable in ('ANDROID_KEYSTORE_BASE64', 'ANDROID_KEYSTORE_PASSWORD',
+                         'ANDROID_KEY_ALIAS', 'ANDROID_KEY_PASSWORD'):
             require(bool(os.environ.get(variable)),
                     'Missing signing configuration: ' + variable + '; debug fallback is not acceptance')
         secret_directory = Path(tempfile.mkdtemp(prefix='eromi-signing-', dir=os.environ['RUNNER_TEMP']))
