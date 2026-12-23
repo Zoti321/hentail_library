@@ -2,9 +2,35 @@
 
 ADR-0018 defines the test seams. Rust owns sync/read/database business truth (ADR-0002). `.github/workflows/gate.yml` owns the PR job list and SDK/codegen versions. Hard gates, Nightly coverage/fuzz/miri, and Release verify run only on GitHub Actions via [`.github/scripts/`](../../.github/scripts/).
 
+## Workflow entry points
+
+| Workflow | Trigger | Purpose |
+| --- | --- | --- |
+| CI | PR, main push, manual, reusable call | Required source verification |
+| Nightly | Daily 18:00 UTC, manual | Full coverage, fuzz and Miri |
+| Smoke | Manual, Release reusable call | Native Reader and OCR integration |
+| Acceptance | Weekly Sunday 19:30 UTC, manual | Real installation and data-preserving upgrades |
+| Build | Manual; select Android, Windows, iOS or all | Packages only; no release publication |
+| Release | v* tag, manual | Reuse CI, build all platforms, optionally publish |
+
+`CI / Required` is the only required branch-protection check. It waits for
+`CI / Rust`, `CI / Code generation`, `CI / Contracts`, `CI / Dart analysis` and
+`CI / Dart tests`, and fails for every non-success result, including cancellation
+and skipped jobs. Do not apply path filters to CI or its required aggregate.
+Rust formatting/Clippy and tests share a toolchain setup; Dart analysis and DCL
+also share one setup. Contract tests include agent text and Python CI/acceptance
+harness tests. No prior check is removed from the verification scope.
+
+Display names use `<purpose> / <operation>`; matrix jobs append platform and
+scenario. Job IDs use lowercase hyphenated names. `package-android.yml`,
+`package-windows.yml` and `package-ios.yml` are reusable implementation workflows,
+not separate manual entry points. File names of existing CI workflows remain
+stable where referenced by tests or documentation. See ADR-0092 for the topology
+and the branch-protection transition.
+
 ## Run checks
 
-There is no local gate wrapper. Rely on GitHub Actions (`Gate`, `Nightly`, `Release`) for the authoritative suite. For focused local work:
+There is no local gate wrapper. Rely on GitHub Actions (`CI`, `Nightly`, `Release`) for the authoritative suite. For focused local work:
 
 - Rust: `cargo fmt` / `cargo clippy` / `cargo nextest` under `core/` (nextest profile `ci` matches Gate).
 - Dart: `dart format`, `flutter analyze`, and `flutter test <path>` from `app/` after building the host `hentai_flutter` cdylib when FRB wire tests need it.

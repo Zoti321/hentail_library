@@ -1,0 +1,45 @@
+name: Build
+
+on:
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: Package platform
+        type: choice
+        options: [android, windows, ios, all]
+        default: android
+      version:
+        description: Semantic version without v prefix (default pubspec)
+        type: string
+        default: ''
+      target_platform:
+        description: Android ABI (ignored for other platforms)
+        type: choice
+        options: [android-arm64, android-arm, android-x64]
+        default: android-arm64
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    name: Build / Android
+    if: inputs.platform == 'android' || inputs.platform == 'all'
+    uses: ./.github/workflows/package-android.yml
+    with:
+      version: ${{ inputs.version }}
+      target_platform: ${{ inputs.target_platform }}
+    secrets: inherit
+  windows:
+    name: Build / Windows
+    if: inputs.platform == 'windows' || inputs.platform == 'all'
+    uses: ./.github/workflows/package-windows.yml
+    with:
+      version: ${{ inputs.version }}
+    secrets: inherit
+  ios:
+    name: Build / iOS
+    if: inputs.platform == 'ios' || inputs.platform == 'all'
+    uses: ./.github/workflows/package-ios.yml
+    with:
+      version: ${{ inputs.version }}

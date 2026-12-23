@@ -17,7 +17,7 @@ env:
 
 jobs:
   nightly-dart-coverage:
-    name: nightly · dart test coverage
+    name: Nightly / Dart test coverage
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -56,7 +56,7 @@ jobs:
           retention-days: 30
 
   nightly-rust-coverage:
-    name: nightly · rust coverage
+    name: Nightly / Rust coverage
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -102,7 +102,7 @@ jobs:
           retention-days: 30
 
   nightly-rust-fuzz:
-    name: nightly · rust fuzz
+    name: Nightly / Rust fuzz
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -136,7 +136,7 @@ jobs:
         run: bash .github/scripts/run-rust-fuzz.sh
 
   nightly-rust-miri:
-    name: nightly · rust miri
+    name: Nightly / Rust Miri
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:

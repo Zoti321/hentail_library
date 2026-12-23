@@ -173,7 +173,9 @@ class SafetyAcceptanceTest(unittest.TestCase):
 
     def test_workflow_keeps_acceptance_scope_explicit(self):
         workflow = (ROOT / '.github/workflows/install-upgrade.yml').read_text(encoding='utf-8')
-        self.assertNotIn('workflow_dispatch:', workflow)
+        self.assertIn('workflow_dispatch:', workflow)
+        self.assertNotIn('  push:', workflow)
+        self.assertNotIn('  pull_request:', workflow)
         self.assertNotIn('pull_request_target:', workflow)
         self.assertIn('contents: read', workflow)
         self.assertIn('scenario: [fresh, upgrade]', workflow)

@@ -170,3 +170,5 @@ Accepted | Superseded by ADR-000N | Deprecated
 | [0089](./0089-library-scoped-browse-preferences.md) | 按库保存浏览偏好 | 已采纳，保留 ADR-0081 的全局浏览外壳偏好 |
 | [0090](./0090-background-library-sync-plans.md) | 后台生成并应用漫画库同步计划 | 已采纳，更新 ADR-0026 的写锁范围，保留 ADR-0073 的候选决策持久化边界 |
 | [0091](./0091-shared-offline-publication-ocr-runtime.md) | Shared offline publication OCR runtime | Accepted; extends ADR-0087 and permits implementation before completing all platform measurements |
+
+| [0092](./0092-unified-ci-and-workflow-entry-points.md) | Unified CI and workflow entry points | Accepted; supersedes ADR-0018 topology/naming and ADR-0084 standalone job naming |

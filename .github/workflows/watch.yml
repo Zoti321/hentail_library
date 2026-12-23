@@ -1,6 +1,13 @@
 # Watch：平台级冒烟，不挡 PR。各平台验证 PDF Reader、真实离线 OCR 与报告确认流程。
 # 触发：手动 workflow_dispatch；或由 release.yml 以 workflow_call 并行调用（失败不挡发布）。
-name: Watch
+name: Smoke
+
+concurrency:
+  group: smoke-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
 
 on:
   workflow_dispatch:
@@ -15,7 +22,7 @@ env:
 
 jobs:
   watch-platform-android-pdf:
-    name: watch · android reader and OCR smoke
+    name: Smoke / Android reader and ocr smoke
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -63,7 +70,7 @@ jobs:
             flutter drive --driver=test_driver/integration_test.dart --target=${{ env.OCR_WORKFLOW_TEST }} -d emulator-5554 --timeout 600
 
   watch-platform-ios-pdf:
-    name: watch · ios reader and OCR smoke
+    name: Smoke / Ios reader and ocr smoke
     runs-on: macos-latest
     timeout-minutes: 60
     steps:
@@ -108,7 +115,7 @@ jobs:
           done
 
   watch-platform-windows-pdf:
-    name: watch · windows reader and OCR smoke
+    name: Smoke / Windows reader and ocr smoke
     runs-on: windows-latest
     timeout-minutes: 60
     steps:
@@ -131,7 +138,7 @@ jobs:
           }
 
   watch-platform-macos-pdf:
-    name: watch · macos reader and OCR smoke
+    name: Smoke / Macos reader and ocr smoke
     runs-on: macos-latest
     timeout-minutes: 60
     steps:
@@ -154,7 +161,7 @@ jobs:
           done
 
   watch-platform-linux-pdf:
-    name: watch · linux reader and OCR smoke
+    name: Smoke / Linux reader and ocr smoke
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:

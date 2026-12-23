@@ -1,15 +1,18 @@
-# Manual Build Windows：单平台手动打 Windows 安装包 + portable zip，不走 Release 拓扑（不跑 Gate、不发 GitHub Release）。
-# 触发：仅手动 workflow_dispatch。可指定版本（默认取 pubspec）。
-name: Build Windows
+name: Package / Windows
 
 on:
-  workflow_dispatch:
+  workflow_call:
     inputs:
       version:
         description: "Semantic version without v prefix (default: pubspec version)"
         required: false
         type: string
         default: ""
+    secrets:
+      WINDOWS_CODESIGN_PFX_BASE64:
+        required: false
+      WINDOWS_CODESIGN_PFX_PASSWORD:
+        required: false
 
 concurrency:
   group: build-windows-${{ github.ref }}-${{ github.run_id }}
@@ -21,7 +24,7 @@ env:
 
 jobs:
   build-windows:
-    name: build-windows
+    name: Package / Windows
     runs-on: windows-latest
     timeout-minutes: 60
     steps:
@@ -31,8 +34,8 @@ jobs:
         id: version
         shell: bash
         run: |
-          if [ -n "${{ github.event.inputs.version }}" ]; then
-            echo "name=${{ github.event.inputs.version }}" >> "$GITHUB_OUTPUT"
+          if [ -n "${{ inputs.version }}" ]; then
+            echo "name=${{ inputs.version }}" >> "$GITHUB_OUTPUT"
           else
             name="$(sed -n 's/^version:[[:space:]]*\([^+[:space:]]*\).*/\1/p' app/pubspec.yaml | head -n1)"
             if [ -z "$name" ]; then

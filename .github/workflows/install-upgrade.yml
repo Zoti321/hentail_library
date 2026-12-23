@@ -1,17 +1,8 @@
-name: Install and upgrade acceptance
-run-name: Install + upgrade · ${{ github.ref_name }} · ${{ github.sha }}
+name: Acceptance
+run-name: Acceptance / ${{ github.ref_name }} / ${{ github.run_number }}
 
 on:
-  push:
-    branches: [main, codex/integration/dev]
-    paths:
-      - '.github/workflows/install-upgrade.yml'
-      - '.github/scripts/acceptance/**'
-      - '.github/actions/setup-flutter-frb/**'
-      - 'scripts/test_install_upgrade_acceptance.py'
-      - 'app/**'
-      - 'core/**'
-      - 'scripts/link-rust-builder.sh'
+  workflow_dispatch:
   schedule:
     - cron: '30 19 * * 0'
 
@@ -31,6 +22,7 @@ env:
 
 jobs:
   harness-tests:
+    name: Acceptance / Contracts
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
@@ -40,6 +32,7 @@ jobs:
       - run: python -m unittest discover -s scripts -p test_install_upgrade_acceptance.py -v
 
   build-desktop:
+    name: Acceptance / Build / ${{ matrix.platform }}
     needs: harness-tests
     strategy:
       fail-fast: false
@@ -90,6 +83,7 @@ jobs:
           retention-days: 14
 
   desktop-acceptance:
+    name: Acceptance / Desktop / ${{ matrix.platform }} / ${{ matrix.scenario }}
     needs: build-desktop
     if: ${{ !cancelled() && needs.build-desktop.result != 'skipped' }}
     strategy:
@@ -147,6 +141,7 @@ jobs:
           retention-days: 14
 
   build-android-migration:
+    name: Acceptance / Build / Android migration
     needs: harness-tests
     runs-on: ubuntu-24.04
     timeout-minutes: 120
@@ -206,7 +201,7 @@ jobs:
           retention-days: 14
 
   android-acceptance:
-    name: Android data migration (${{ matrix.scenario }})
+    name: Acceptance / Android / ${{ matrix.scenario }}
     needs: build-android-migration
     strategy:
       fail-fast: false
@@ -261,6 +256,7 @@ jobs:
           retention-days: 14
 
   build-apple:
+    name: Acceptance / Build / ${{ matrix.platform }}
     needs: harness-tests
     strategy:
       fail-fast: false
@@ -303,6 +299,7 @@ jobs:
           retention-days: 14
 
   build-ios-simulator-baseline:
+    name: Acceptance / Build / iOS baseline
     needs: harness-tests
     runs-on: macos-15
     timeout-minutes: 90
@@ -340,6 +337,7 @@ jobs:
           retention-days: 14
 
   apple-acceptance:
+    name: Acceptance / Apple / ${{ matrix.platform }} / ${{ matrix.scenario }}
     needs: [build-apple, build-ios-simulator-baseline]
     if: ${{ !cancelled() && needs.build-apple.result != 'skipped' }}
     strategy:
@@ -393,6 +391,7 @@ jobs:
           retention-days: 14
 
   report:
+    name: Acceptance / Report
     if: always()
     needs: [harness-tests, build-desktop, desktop-acceptance, build-android-migration, android-acceptance, build-apple, build-ios-simulator-baseline, apple-acceptance]
     runs-on: ubuntu-24.04

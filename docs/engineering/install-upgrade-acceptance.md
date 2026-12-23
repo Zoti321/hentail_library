@@ -15,10 +15,12 @@ step and its log link, and retains the raw current-attempt job results alongside
 `acceptance-summary.md` in the `acceptance-report` artifact. Repository Actions
 read permission is used only to collect those results.
 
-- Relevant pushes to `main` and the existing `codex/integration/dev` integration
-  branch run acceptance automatically. There is no manual dispatch entry point.
-- The weekly schedule is Sunday 19:30 UTC and runs only from the default branch.
-  Merge the workflow into that branch before expecting scheduled results.
+- Acceptance runs only by manual `workflow_dispatch` or the weekly Sunday
+  19:30 UTC schedule on the default branch. Branch pushes and pull requests do
+  not start native builds or installer matrices. Select the candidate ref when
+  dispatching manually; the workflow never publishes a release.
+- The workflow is named `Acceptance`; job labels use `Acceptance / <operation>`.
+  It is diagnostic and is not a required merge check.
 - Desktop baselines use actual published `v0.4.0` release assets.
   A failed download is a failure, not permission to substitute an old package.
   Android and iOS are explicitly source-rebuilt data migrations, detailed below.
@@ -179,5 +181,5 @@ python -m unittest discover -s scripts -p test_install_upgrade_acceptance.py -v
 ```
 
 The production harness itself is restricted to GitHub-hosted runners. Never set
-environment flags locally to bypass that guard. No workflow is manually started
-as part of implementation or validation.
+environment flags locally to bypass that guard. Dispatch on a GitHub-hosted runner when native validation is needed; local
+harness tests do not establish native installation or upgrade acceptance.

@@ -1,9 +1,7 @@
-# Manual Build Android：单平台手动打 release APK，不走 Release 拓扑（不跑 Gate、不发 GitHub Release）。
-# 触发：仅手动 workflow_dispatch。可指定版本（默认取 pubspec）与 ABI（默认 android-arm64）。
-name: Build Android
+name: Package / Android
 
 on:
-  workflow_dispatch:
+  workflow_call:
     inputs:
       version:
         description: "Semantic version without v prefix (default: pubspec version)"
@@ -13,12 +11,17 @@ on:
       target_platform:
         description: "Flutter Android target platform"
         required: false
-        type: choice
-        options:
-          - android-arm64
-          - android-arm
-          - android-x64
+        type: string
         default: android-arm64
+    secrets:
+      ANDROID_KEYSTORE_BASE64:
+        required: false
+      ANDROID_KEYSTORE_PASSWORD:
+        required: false
+      ANDROID_KEY_ALIAS:
+        required: false
+      ANDROID_KEY_PASSWORD:
+        required: false
 
 concurrency:
   group: build-android-${{ github.ref }}-${{ github.run_id }}
@@ -30,7 +33,7 @@ env:
 
 jobs:
   build-android:
-    name: build-android
+    name: Package / Android
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
@@ -44,8 +47,8 @@ jobs:
       - name: Resolve version
         id: version
         run: |
-          if [ -n "${{ github.event.inputs.version }}" ]; then
-            echo "name=${{ github.event.inputs.version }}" >> "$GITHUB_OUTPUT"
+          if [ -n "${{ inputs.version }}" ]; then
+            echo "name=${{ inputs.version }}" >> "$GITHUB_OUTPUT"
           else
             # pubspec: version: 0.0.1+1 → take 0.0.1
             name="$(sed -n 's/^version:[[:space:]]*\([^+[:space:]]*\).*/\1/p' app/pubspec.yaml | head -n1)"
@@ -87,7 +90,7 @@ jobs:
         working-directory: app
         run: >
           flutter build apk --release
-          --target-platform ${{ github.event.inputs.target_platform }}
+          --target-platform ${{ inputs.target_platform }}
           --build-name=${{ steps.version.outputs.name }}
           --build-number=${{ github.run_number }}
 
@@ -95,7 +98,7 @@ jobs:
         id: package
         run: |
           VERSION="${{ steps.version.outputs.name }}"
-          PLATFORM="${{ github.event.inputs.target_platform }}"
+          PLATFORM="${{ inputs.target_platform }}"
           mkdir -p dist
           OUT="dist/eromi_${VERSION}_${PLATFORM}.apk"
           cp app/build/app/outputs/flutter-apk/app-release.apk "$OUT"
@@ -104,7 +107,7 @@ jobs:
 
       - uses: actions/upload-artifact@v5
         with:
-          name: android-${{ github.event.inputs.target_platform }}
+          name: android-${{ inputs.target_platform }}
           path: ${{ steps.package.outputs.path }}
           if-no-files-found: error
           retention-days: 14

@@ -37,37 +37,16 @@ env:
   FRB_CODEGEN_VERSION: "2.13.0"
 
 jobs:
-  # 与 Gate 拓扑相同：跑 .github/scripts/run-gate.sh 全部子命令（含 codegen 漂移与 FRB 线缝）。
   release-verify:
-    name: release · verify
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v5
-
-      - name: Setup Flutter FRB toolchain
-        uses: ./.github/actions/setup-flutter-frb
-        with:
-          flutter-version: ${{ env.FLUTTER_VERSION }}
-          frb-codegen-version: ${{ env.FRB_CODEGEN_VERSION }}
-          rust-components: rustfmt, clippy
-          install-frb-codegen: "true"
-          run-frb-codegen: "false"
-          run-build-runner: "false"
-
-      - name: Install cargo-nextest
-        uses: taiki-e/install-action@nextest
-
-      - name: Run full gate
-        run: bash .github/scripts/run-gate.sh
+    name: Release / Verify
+    uses: ./.github/workflows/gate.yml
 
   watch-platform-smokes:
-    name: watch · platform smokes
+    name: Release / Smoke
     uses: ./.github/workflows/watch.yml
 
   release-build-windows:
-    name: release · build windows
+    name: Release / Build Windows
     needs: release-verify
     runs-on: windows-latest
     timeout-minutes: 60
@@ -149,7 +128,7 @@ jobs:
             dist/eromi_*Setup*.exe
 
   release-build-macos:
-    name: release · build macos
+    name: Release / Build macOS
     needs: release-verify
     runs-on: macos-latest
     timeout-minutes: 60
@@ -195,7 +174,7 @@ jobs:
           path: dist/eromi_*_macos.dmg
 
   release-build-linux:
-    name: release · build linux
+    name: Release / Build Linux
     needs: release-verify
     runs-on: ubuntu-latest
     timeout-minutes: 60
@@ -257,7 +236,7 @@ jobs:
           path: dist/eromi_*_linux_x64.tar.gz
 
   release-build-android:
-    name: release · build android
+    name: Release / Build Android
     needs: release-verify
     runs-on: ubuntu-latest
     timeout-minutes: 60
@@ -330,7 +309,7 @@ jobs:
           path: dist/eromi_*_android-arm64.apk
 
   release-build-ios:
-    name: release · build ios
+    name: Release / Build iOS
     needs: release-verify
     runs-on: macos-latest
     timeout-minutes: 60
@@ -478,7 +457,7 @@ jobs:
             dist/eromi_*_ios-arm64.ipa
 
   release-publish:
-    name: release · publish
+    name: Release / Publish
     needs:
       - release-build-windows
       - release-build-macos
@@ -579,7 +558,7 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
 
   release-manual-summary:
-    name: release · manual summary
+    name: Release / Manual summary
     needs:
       - release-build-windows
       - release-build-macos
