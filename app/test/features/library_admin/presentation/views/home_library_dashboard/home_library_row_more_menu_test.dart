@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hentai_library/features/library_admin/presentation/views/home_library_dashboard/patterns/home_library_row_more_menu.dart';
@@ -47,6 +48,41 @@ Future<void> _pumpMenu(
 }
 
 void main() {
+  testWidgets('queued library explains disabled deep scan on hover', (
+    tester,
+  ) async {
+    await _pumpMenu(
+      tester,
+      row: _comicRow.copyWith(syncStatus: HomeLibrarySyncStatus.queued),
+      onAction: (_) => fail('disabled sync must not dispatch a command'),
+    );
+    await tester.tap(find.byIcon(Icons.more_vert));
+    await tester.pumpAndSettle();
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    await mouse.moveTo(tester.getCenter(find.text('深度扫描库')));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    expect(find.text('其他库正在同步，请稍后再试'), findsOneWidget);
+    await mouse.removePointer();
+  });
+
+  testWidgets('blocked sync explains on tap without dispatching a command', (
+    tester,
+  ) async {
+    final actions = <HomeLibraryManagementAction>[];
+    await _pumpMenu(
+      tester,
+      row: _comicRow.copyWith(syncStatus: HomeLibrarySyncStatus.blocked),
+      onAction: actions.add,
+    );
+    await tester.tap(find.byIcon(Icons.more_vert));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('扫描库'));
+    await tester.pump(const Duration(milliseconds: 250));
+    expect(actions, isEmpty);
+    expect(find.text('其他库正在同步，请稍后再试'), findsOneWidget);
+  });
+
   testWidgets('image set more menu exposes scan but not deepScan or metadata', (
     WidgetTester tester,
   ) async {

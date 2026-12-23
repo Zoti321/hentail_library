@@ -63,7 +63,9 @@ void main() {
 Future<void> _pumpIdleTasks(WidgetTester tester) async {
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 10));
-  await tester.pump(const Duration(seconds: 1));
+  // The initial library snapshot uses the two-second idle delay.
+  await tester.pump(const Duration(seconds: 2));
+  await tester.pump();
 }
 
 const List<HomeProbeLibrary> _sampleLibraries = <HomeProbeLibrary>[

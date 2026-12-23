@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:hentai_library/features/app_settings/presentation/providers/app_setting_repository_provider.dart';
 import 'package:hentai_library/features/app_settings/domain/app_setting.dart';
+import 'package:hentai_library/features/app_settings/domain/reading_preferences_schema.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'settings_notifier.g.dart';
@@ -141,6 +142,18 @@ class SettingsNotifier extends _$SettingsNotifier {
     if (current == null) return;
     final AppSetting newSetting = current.copyWith(autoPlayModeId: id);
     await _saveSettings(newSetting, rollbackOnError: false);
+  }
+
+  Future<void> setAutoScrollSecondsPerScreen(int seconds) async {
+    final AppSetting? current = state.asData?.value;
+    if (current == null) return;
+    await _saveSettings(
+      current.copyWith(
+        autoScrollSecondsPerScreen:
+            ReadingPreferenceSchema.clampAutoScrollSecondsPerScreen(seconds),
+      ),
+      rollbackOnError: false,
+    );
   }
 
   Future<void> setWebtoonSideMarginPercent(int value) async {

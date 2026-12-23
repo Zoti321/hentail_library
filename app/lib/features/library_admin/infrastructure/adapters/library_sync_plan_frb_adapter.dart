@@ -1,5 +1,9 @@
 import 'dart:typed_data';
 
+import 'package:hentai_library/features/library_admin/application/library_sync_plan_sessions.dart';
+import 'package:hentai_library/features/library_admin/domain/library_repository.dart';
+import 'package:hentai_library/features/library_admin/domain/library_scan_mode.dart';
+import 'package:hentai_library/features/library_admin/infrastructure/adapters/sync_library_frb_adapter.dart';
 import 'package:hentai_library/features/library_admin/domain/library_sync_candidate_plan.dart';
 import 'package:hentai_library/features/library_admin/domain/library_sync_plan_port.dart';
 import 'package:hentai_library/infrastructure/frb/frb_call_guard.dart';
@@ -16,18 +20,54 @@ Future<Uint8List?> previewSyncPlanCover({
   path: path,
 );
 
-/// FRB adapter for comic sync candidate plan preview and migration decisions.
-class LibrarySyncPlanFrbAdapter implements LibrarySyncPlanPort {
-  const LibrarySyncPlanFrbAdapter();
+class LibrarySyncPlanFrbAdapter extends LibrarySyncPlanSessions {
+  LibrarySyncPlanFrbAdapter({
+    required this.repository,
+    required this.applyReviewed,
+  });
+  final LibraryRepository repository;
+  final Future<void> Function(SyncPlanKey) applyReviewed;
 
   @override
-  Future<LibrarySyncCandidatePlan> preview({required String libraryId}) {
-    return guardFrb(
-      () async => mapLibrarySyncCandidatePlan(
-        await rust.previewLibrarySyncPlanFrb(libraryId: libraryId),
-      ),
-      fallbackMessage: '预览同步计划失败',
+  String reserve(String libraryId, ScanMode mode) =>
+      rust.startLibrarySyncPlanFrb(
+        libraryId: libraryId,
+        scanMode: mapScanMode(mode),
+      );
+  @override
+  void release(SyncPlanKey key) =>
+      rust.discardLibrarySyncPlanFrb(libraryId: key.libraryId, planId: key.id);
+  @override
+  Future<void> generate(SyncPlanKey key) async {
+    final credentials = await loadRemoteCredentialsForSync(
+      libraryRepository: repository,
+      syncAll: false,
+      targetLibraryId: key.libraryId,
     );
+    await guardFrb(
+      () => rust.generateLibrarySyncPlanFrb(
+        libraryId: key.libraryId,
+        planId: key.id,
+        password: credentials.firstOrNull?.password,
+      ),
+      fallbackMessage: '生成同步计划失败',
+    );
+  }
+
+  @override
+  Future<LibrarySyncCandidatePlan> read(SyncPlanKey key) => guardFrb(
+    () async => mapLibrarySyncCandidatePlan(
+      await rust.readLibrarySyncPlanFrb(
+        libraryId: key.libraryId,
+        planId: key.id,
+      ),
+    ),
+    fallbackMessage: '读取同步计划失败',
+  );
+  @override
+  Future<void> apply(SyncPlanKey key) async {
+    await applyReviewed(key);
+    discard(key);
   }
 
   @override

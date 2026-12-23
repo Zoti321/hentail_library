@@ -27,7 +27,7 @@ inputs:
     description: Run dart build_runner
     default: "false"
   run-pub-get:
-    description: Run flutter pub get
+    description: Resolve Flutter dependencies using the committed lockfile
     default: "true"
   rust-targets:
     description: Comma-separated extra rustup targets for dtolnay/rust-toolchain
@@ -69,6 +69,12 @@ runs:
       with:
         tool: flutter_rust_bridge_codegen@${{ inputs.frb-codegen-version }}
 
+    - name: Resolve locked Flutter dependencies
+      if: inputs.run-pub-get == 'true'
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      run: flutter pub get --enforce-lockfile
+
     - name: FRB codegen
       if: inputs.run-frb-codegen == 'true'
       shell: bash
@@ -87,9 +93,3 @@ runs:
       shell: bash
       working-directory: ${{ inputs.working-directory }}
       run: dart run tool/frb_codegen_compat.dart
-
-    - name: flutter pub get
-      if: inputs.run-pub-get == 'true'
-      shell: bash
-      working-directory: ${{ inputs.working-directory }}
-      run: flutter pub get

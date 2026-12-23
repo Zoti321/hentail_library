@@ -36,12 +36,12 @@ class _ComicsGroupingSection extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final LibraryComicGrouping selected = ref.watch(
-      libraryComicFiltersProvider.select(
+      activeLibraryComicFiltersProvider.select(
         (AsyncValue<LibraryComicBrowsePreferences> state) =>
             state.value?.grouping ?? LibraryComicGrouping.defaultValue,
       ),
     );
-    final notifier = ref.read(libraryComicFiltersProvider.notifier);
+    final notifier = ref.watch(activeLibraryComicFiltersNotifierProvider);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
@@ -68,7 +68,7 @@ class _SeriesGroupingSection extends ConsumerWidget {
     final LibrarySeriesGrouping selected = ref.watch(
       librarySeriesTabGroupingProvider,
     );
-    final notifier = ref.read(librarySeriesFiltersProvider.notifier);
+    final notifier = ref.watch(activeLibrarySeriesFiltersNotifierProvider);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[

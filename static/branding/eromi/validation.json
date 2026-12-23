@@ -1,0 +1,115 @@
+{
+  "version": "approved-v3",
+  "canonicalSource": "eromi-master-editable.svg",
+  "approval": {
+    "designVersion": "v3",
+    "canonicalSource": "eromi-master-editable.svg",
+    "referenceComparisonStatus": "Recorded before canonical promotion; the redundant historical reference was removed during authorized intermediate cleanup.",
+    "historicalReferenceRetained": false
+  },
+  "canvas": [
+    1024,
+    1024
+  ],
+  "palette": {
+    "background": "#38243F",
+    "disc": "#FCEAF0",
+    "glyph": "#38243F"
+  },
+  "disc": {
+    "cx": 512,
+    "cy": 512,
+    "radius": 388
+  },
+  "glyphScaleRelativeToInitialUpright": 0.81,
+  "glyphBounds": [
+    306.9080505371094,
+    285.9128112792969,
+    722.4703369140625,
+    735.8211669921875
+  ],
+  "contrastRatio": 12.173655541017354,
+  "selectedReferenceComparison": {
+    "meanChannelError": 0,
+    "channelsOver8Percent": 0
+  },
+  "outlineComparison": {
+    "meanChannelError": 0.006816387176513672,
+    "channelsOver8Percent": 0.018262863159179688
+  },
+  "independentLayerComparison": {
+    "meanChannelError": 0,
+    "channelsOver8Percent": 0
+  },
+  "knockoutComparison": {
+    "meanChannelError": 0.018201589584350586,
+    "channelsOver8Percent": 0.08935928344726562
+  },
+  "verifiedTransparentKanaPixels": 67516,
+  "smallSizeChecks": [
+    {
+      "size": 16,
+      "separateKanaStrokeComponents": 2,
+      "componentPixelAreas": [
+        1,
+        14
+      ]
+    },
+    {
+      "size": 24,
+      "separateKanaStrokeComponents": 2,
+      "componentPixelAreas": [
+        3,
+        36
+      ]
+    },
+    {
+      "size": 32,
+      "separateKanaStrokeComponents": 2,
+      "componentPixelAreas": [
+        10,
+        56
+      ]
+    },
+    {
+      "size": 48,
+      "separateKanaStrokeComponents": 2,
+      "componentPixelAreas": [
+        22,
+        129
+      ]
+    },
+    {
+      "size": 64,
+      "separateKanaStrokeComponents": 2,
+      "componentPixelAreas": [
+        40,
+        231
+      ]
+    },
+    {
+      "size": 128,
+      "separateKanaStrokeComponents": 2,
+      "componentPixelAreas": [
+        143,
+        931
+      ]
+    }
+  ],
+  "limitations": [
+    "Inkscape 1.4.4 native edit/save/reopen verified; other native editors and installed-device appearance are not verified.",
+    "Raster previews use a presentation mask, not platform-specific exports.",
+    "No optical redraw was introduced for smaller sizes."
+  ],
+  "sha256": {
+    "eromi-master-editable.svg": "cce5408f5f86496bf866b5dc50de3caab07c2373c16d764f98cbc1a69b34748e",
+    "eromi-master-outlined.svg": "52f084cae2a647f5e5b1be3c96c0a5aa54bcf24760d4b516808288d185558654",
+    "eromi-foreground.svg": "7eb9f7b9ee328935d0dea66f8ca4fb5ec9b01566678dcb4672bf916e6ffef8b0",
+    "eromi-monochrome.svg": "72cc436b9aa93bd67dbf5626e37cbd8444fcf8c9b37731a3e8c20a10804a149e",
+    "layers/01-background.svg": "20c18adc2076394a1a795f4b00d4573da7d54e95693fb5b2ac63c13535ba37d0",
+    "layers/02-disc.svg": "4b5744c573efdee9b3a83d05030b4767ccec882cd7e4348fcff25b397da1b3a1",
+    "layers/03-kana.svg": "eeb6f5c585f03c7dae521bdc4a9baef382e4c782ad1b3dda312b22d068171343"
+  },
+  "compatibilityReport": "compatibility/report.json",
+  "platformResourceManifest": "platforms/manifest.json"
+}

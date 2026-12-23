@@ -1,147 +1,210 @@
 import 'dart:io';
 
+import 'package:analyzer/dart/analysis/utilities.dart';
+import 'package:analyzer/dart/ast/ast.dart';
 import 'package:path/path.dart' as p;
 import 'package:test/test.dart';
 
-/// ADR-0039 领域事件门禁：
-/// - E1：`DomainEvent` 子类只允许声明在 `lib/shared/domain/events/`；
-/// - E2：`.publish(` 只允许出现在 application / infrastructure；
-/// - E4：事件契约在 shared/domain，总线实现在 infrastructure/events；
-/// - E5：`domainEventBusProvider` 只允许 `shared/presentation/providers` 与 `*/di/**` 触碰。
+import 'lib_layout_scan_helpers.dart';
+
 void main() {
-  late Directory libDir;
-
-  setUp(() {
-    libDir = Directory(p.join(Directory.current.path, 'lib'));
-  });
-
-  test('E1: DomainEvent subclasses live in shared/domain/events only', () {
-    final List<String> offenders = <String>[
-      for (final File file in _dartFiles(libDir))
-        if (!_isGenerated(file.path) &&
-            !_isEventDir(_rel(libDir, file)) &&
-            _subclassRe.hasMatch(file.readAsStringSync()))
-          _rel(libDir, file),
-    ]..sort();
-    expect(
-      offenders,
-      isEmpty,
-      reason:
-          'DomainEvent 子类必须在 lib/shared/domain/events/ 声明（ADR-0039）：\n'
-          '${offenders.join('\n')}',
-    );
-  });
-
-  test('E2: publish() only from application/ or infrastructure/ layers', () {
-    final List<String> offenders = <String>[];
-    for (final File file in _dartFiles(libDir)) {
-      if (_isGenerated(file.path)) {
-        continue;
-      }
-      final String rel = _rel(libDir, file);
-      if (!file.readAsStringSync().contains('.publish(')) {
-        continue;
-      }
-      final bool allowed =
-          rel.contains('/application/') ||
-          rel.startsWith('infrastructure/') ||
-          rel.contains('/infrastructure/') ||
-          rel.startsWith('shared/domain/events/');
-      if (!allowed) {
-        offenders.add(rel);
+  test('event declarations, publishes and bus wiring follow owner layers', () {
+    final libDir = Directory('lib');
+    final offenders = <String>[];
+    for (final file in dartFilesUnder(libDir)) {
+      if (_isGenerated(file.path)) continue;
+      final rel = libRelativePosixPath(libDir, file);
+      for (final rule in _ruleViolations(rel, file.readAsStringSync())) {
+        offenders.add('$rule: $rel');
       }
     }
-    offenders.sort();
-    expect(
-      offenders,
-      isEmpty,
-      reason:
-          '领域事件只允许由 application / infrastructure 层发布（ADR-0051），'
-          'presentation 请改调 Port 或经 ViewModel 转发：\n${offenders.join('\n')}',
-    );
+    expect(offenders..sort(), isEmpty);
   });
 
-  test('E5: domainEventBusProvider only read from di/ composition', () {
-    const String token = 'domainEventBusProvider';
-    final List<String> offenders = <String>[
-      for (final File file in _dartFiles(libDir))
-        if (!_isGenerated(file.path) &&
-            file.readAsStringSync().contains(token) &&
-            !_isDiComposition(_rel(libDir, file)))
-          _rel(libDir, file),
-    ]..sort();
-    expect(
-      offenders,
-      isEmpty,
-      reason:
-          'domainEventBusProvider 只允许在 shared/presentation/providers 声明、在 */di/** 装配（ADR-0039 §3）：\n'
-          '${offenders.join('\n')}',
-    );
-  });
+  const view = 'features/comic/presentation/views/example.dart';
 
-  test('E4: event bus implementation stays in infrastructure', () {
-    final List<String> offenders = <String>[];
-    for (final File file in _dartFiles(libDir)) {
-      if (_isGenerated(file.path)) {
-        continue;
+  test(
+    'syntax fixtures reject formatted calls and prefixed/multiple types',
+    () {
+      for (final source in [
+        'void run() { events.publish (event); }',
+        'void run() { events.publish\n(event); }',
+        'void run() { events?.publish(event); }',
+        'void run() { events..publish(event); }',
+        'class Wrong extends events.DomainEvent {}',
+        'class Wrong implements Other, DomainEventBus {}',
+      ]) {
+        expect(_ruleViolations(view, source), isNotEmpty, reason: source);
       }
-      final String rel = _rel(libDir, file);
-      for (final RegExpMatch match in _implRe.allMatches(
-        file.readAsStringSync(),
-      )) {
-        final String type = match.group(1)!;
-        final bool allowed = type == 'DomainEventPublisher'
-            ? rel == 'shared/domain/events/domain_event_bus.dart'
-            : rel.startsWith('infrastructure/events/');
-        if (!allowed) {
-          offenders.add('$rel -> $type');
+    },
+  );
+
+  test('syntax fixtures ignore comments and string contents', () {
+    expect(
+      _ruleViolations(view, r"""
+// events.publish(event); class Wrong extends DomainEvent {}
+/* class Wrong implements DomainEventBus {} */
+const sample = 'domainEventBusProvider events.publish(event)';
+"""),
+      isEmpty,
+    );
+  });
+
+  test('event subclasses remain in the event vocabulary', () {
+    for (final source in [
+      'final class E extends DomainEvent {}',
+      'class E implements Other, events.DomainEvent {}',
+      'class E = Base with M implements events.DomainEvent;',
+    ]) {
+      expect(_ruleViolations(view, source), contains('E1'));
+      expect(
+        _ruleViolations('shared/domain/events/new_event.dart', source),
+        isEmpty,
+      );
+    }
+  });
+
+  test('publisher and bus implementation locations are checked separately', () {
+    const publisher =
+        'class P implements Other, events.DomainEventPublisher {}';
+    const bus = 'class B implements Other, events.DomainEventBus {}';
+    expect(_ruleViolations(view, publisher), contains('E4'));
+    expect(_ruleViolations(view, bus), contains('E4'));
+    expect(
+      _ruleViolations('shared/domain/events/domain_event_bus.dart', publisher),
+      isEmpty,
+    );
+    expect(
+      _ruleViolations('infrastructure/events/stream_bus.dart', bus),
+      isEmpty,
+    );
+    expect(
+      _ruleViolations('infrastructure/other_bus.dart', bus),
+      contains('E4'),
+    );
+  });
+
+  test(
+    'publish is allowed only in actual application or infrastructure layers',
+    () {
+      const source = 'void run() { events.publish (event); }';
+      for (final rel in [
+        'features/comic/application/save.dart',
+        'features/comic/infrastructure/save.dart',
+        'infrastructure/events/stream_bus.dart',
+        'shared/domain/events/domain_event_bus.dart',
+      ]) {
+        expect(_ruleViolations(rel, source), isEmpty, reason: rel);
+      }
+      for (final rel in [
+        view,
+        'features/comic/domain/save.dart',
+        'features/comic/presentation/application/save.dart',
+        'features/comic/presentation/views/infrastructure/save.dart',
+      ]) {
+        expect(_ruleViolations(rel, source), contains('E2'), reason: rel);
+      }
+    },
+  );
+
+  test('bus provider declarations and accesses require composition locations', () {
+    for (final source in [
+      'final bus = ref.read(domainEventBusProvider);',
+      'final bus = ref.read(events.domainEventBusProvider);',
+      'final domainEventBusProvider = makeBus();',
+    ]) {
+      expect(_ruleViolations(view, source), contains('E5'));
+      for (final rel in [
+        'composition/overrides/events.dart',
+        'shared/presentation/providers/events.dart',
+        'features/comic/presentation/providers/events.dart',
+      ]) {
+        expect(_ruleViolations(rel, source), isEmpty, reason: rel);
+      }
+      expect(
+        _ruleViolations(
+          'features/comic/presentation/views/presentation/providers/fake.dart',
+          source,
+        ),
+        contains('E5'),
+      );
+    }
+  });
+}
+
+// This is an unresolved AST convention check. Aliased types, method tear-offs
+// and dynamically obtained publishers need semantic review; names alone cannot
+// prove that a publish follows a successful database commit.
+Set<String> _ruleViolations(String rel, String source) {
+  final result = <String>{};
+  final unit = parseString(content: source).unit;
+  for (final node in _nodes(unit)) {
+    if (node is ExtendsClause &&
+        _typeName(node.superclass) == 'DomainEvent' &&
+        !_isEventDir(rel)) {
+      result.add('E1');
+    }
+    if (node is ImplementsClause) {
+      for (final type in node.interfaces) {
+        final name = _typeName(type);
+        if (name == 'DomainEvent' && !_isEventDir(rel)) result.add('E1');
+        if ((name == 'DomainEventPublisher' &&
+                rel != 'shared/domain/events/domain_event_bus.dart') ||
+            (name == 'DomainEventBus' &&
+                !rel.startsWith('infrastructure/events/'))) {
+          result.add('E4');
         }
       }
     }
-    offenders.sort();
-    expect(
-      offenders,
-      isEmpty,
-      reason:
-          'DomainEventBus 具体实现只允许 infrastructure/events/（ADR-0039）：\n'
-          '${offenders.join('\n')}',
-    );
-  });
+    if (node is MethodInvocation &&
+        node.methodName.name == 'publish' &&
+        !_isPublishLayer(rel)) {
+      result.add('E2');
+    }
+    final usesBus =
+        (node is SimpleIdentifier && node.name == 'domainEventBusProvider') ||
+        (node is VariableDeclaration &&
+            node.name.lexeme == 'domainEventBusProvider');
+    if (usesBus && !_isDiComposition(rel)) result.add('E5');
+  }
+  return result;
 }
 
-final RegExp _subclassRe = RegExp(
-  r'^\s*(?:abstract\s+|final\s+|sealed\s+|base\s+|interface\s+|mixin\s+)*class\s+\w+[^;{]*\b(?:extends|implements)\s+DomainEvent\b',
-  multiLine: true,
-);
-final RegExp _implRe = RegExp(
-  r'\bimplements\s+(DomainEventPublisher|DomainEventBus)\b',
-);
+Iterable<AstNode> _nodes(AstNode node) sync* {
+  yield node;
+  for (final child in node.childEntities.whereType<AstNode>()) {
+    yield* _nodes(child);
+  }
+}
+
+String _typeName(NamedType type) =>
+    type.toSource().split('<').first.split('.').last.trim();
 
 bool _isEventDir(String rel) => rel.startsWith('shared/domain/events/');
 
-/// `shared/presentation/providers/**`（声明）与任意 `*/di/**`（装配）。
-bool _isDiComposition(String rel) =>
-    rel.startsWith('composition/') ||
-    rel.startsWith('shared/presentation/providers/') ||
-    (rel.startsWith('features/') && rel.contains('/presentation/providers/'));
+bool _isOwnerLayer(String rel, String layer) {
+  final parts = rel.split('/');
+  return parts.length >= 4 && parts[0] == 'features' && parts[2] == layer;
+}
+
+bool _isPublishLayer(String rel) =>
+    _isOwnerLayer(rel, 'application') ||
+    _isOwnerLayer(rel, 'infrastructure') ||
+    rel.startsWith('infrastructure/') ||
+    _isEventDir(rel);
+
+bool _isDiComposition(String rel) {
+  final parts = rel.split('/');
+  return rel.startsWith('composition/') ||
+      rel.startsWith('shared/presentation/providers/') ||
+      (parts.length >= 5 &&
+          _isOwnerLayer(rel, 'presentation') &&
+          parts[3] == 'providers');
+}
 
 bool _isGenerated(String path) {
-  final String name = p.basename(path);
+  final name = p.basename(path);
   return name.endsWith('.g.dart') ||
       name.endsWith('.freezed.dart') ||
       name.startsWith('frb_generated');
-}
-
-String _rel(Directory libDir, File file) =>
-    p.posix.joinAll(p.split(p.relative(file.path, from: libDir.path)));
-
-Iterable<File> _dartFiles(Directory root) sync* {
-  if (!root.existsSync()) {
-    return;
-  }
-  for (final FileSystemEntity entity in root.listSync(recursive: true)) {
-    if (entity is File && entity.path.endsWith('.dart')) {
-      yield entity;
-    }
-  }
 }

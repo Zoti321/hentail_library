@@ -8,7 +8,7 @@ The design system owns theme/tokens, layout/motion, keyboard/focus/accessibility
 
 Product navigation, current-Library/flyout state, selection/reorder exclusion, domain pagination/metadata locks, file images/cache and application error mapping stay in `shared/ui` or their feature owner. Reader-specific chrome belongs to Reader. Judge ownership by responsibility, not by a Comic name or consumer count.
 
-Consumers import `package:hentai_library/design-system/design_system.dart`. Each barrel export explicitly selects symbols with `show`; internal files use relative imports and do not import the barrel or re-export component chains. Keep application dependencies entirely inside the layer, including no dependency on core. The boundary scanner follows imports/exports/parts/conditional branches and third-party runtime declarations/source; missing files/packages fail rather than receiving a baseline exemption.
+The public entry and dependency contract are executable in `app/test/design-system/design_system_boundary_test.dart` and `design_system_dependency_policy_test.dart`; update those tests when the boundary changes. Consumers use `package:hentai_library/design-system/design_system.dart`.
 
 ## Localization and host effects
 
@@ -18,7 +18,7 @@ Capture OverlayRouteScopeSnapshot synchronously at the call site to preserve the
 
 ## Snackbar placement
 
-App feedback uses `showAppSnackbar` and the M3E surface in `AppSnackbarContent`. At window widths of 840 logical pixels and above, snackbars align to the bottom left of the shell content area and size to their message, capped at 560 logical pixels. The 560 cap and 16-pixel outer margin are project policy, not fixed M3 specification values. Compact and medium windows keep bottom-centered placement. `ShellContentLayout` owns a local ScaffoldMessenger and Scaffold so the snackbar follows the actual content area as the navigation rail changes width and sits above bottom navigation. Do not compute a rail offset at the call site or bypass this entry with `M3ESnackbar.show`. Reader boundary feedback keeps its canvas-local lifetime and uses the same adaptive surface.
+Snackbar placement, width caps, insets, bottom-navigation clearance and replacement/expiry behavior are executable in `app/test/design-system/components/feedback/app_snackbar_test.dart`; keep the entrypoint and test together when policy changes.
 
 The [M3 guidelines](https://m3.material.io/components/snackbar/guidelines) permit consistent bottom-left or bottom-center placement in wide layouts, recommend content-driven horizontal growth and a 40–60-character text measure, and require avoiding navigation and frequent interaction targets. In Widgetbook, use Snackbar / Adaptive shell placement to inspect short/long messages, rail expansion, and compact through extra-large viewports.
 
@@ -30,4 +30,4 @@ FacetMultiSelectField keeps matching selected candidates in catalog order and ma
 
 Hidden SpringReveal content must not accept keyboard focus, including reduced-motion rendering. Library flyout animation reuses its list subtree and builds library rows lazily. Scroll-to-top controls initialize from restored offsets, use localized semantics, and jump directly when reduced motion is enabled. Dense search fields use their allocated width and support unbounded horizontal parents. Chip fields remeasure wrapping after local layout changes. Reader progress labels grow for large text; empty and single-page sessions disable the slider while retaining a valid M3E range.
 
-Use `test/support/pump_design_system_app.dart` for independent components, without application ARB, ProviderScope or domain models. Product adapters use `pumpLocalizedApp` / existing `pumpApp`. Run affected behavior tests plus `test/design-system/design_system_boundary_test.dart` and `design_system_dependency_policy_test.dart`; check host/composition behavior when bindings change. Regenerate l10n/build_runner only when their inputs change. Follow [gate.md](gate.md) for lint, formatting and manifest promotion. Keep run-specific counts, screenshots and migration results in the PR.
+Use `test/support/pump_design_system_app.dart` for independent components and `pumpLocalizedApp` / `pumpApp` for product adapters. The hard manifest includes `test/design-system`; boundary and dependency checks are the executable source of truth. Keep visual acceptance and migration evidence in the PR.

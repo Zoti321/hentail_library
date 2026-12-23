@@ -237,6 +237,18 @@
   "libraryEmptyHint": "请先在「选中路径」中添加路径并扫描",
   "librarySeriesEmptyTitle": "暂无系列",
   "librarySeriesEmptyHint": "系列由扫描结果自动生成，添加路径并扫描后即可出现",
+  "libraryComicsLoadFailed": "漫画列表加载失败",
+  "librarySeriesLoadFailed": "系列列表加载失败",
+  "librarySearchFailed": "搜索失败，已保留搜索条件",
+  "libraryShowingPrevious": "更新失败，正在显示上次结果",
+  "librarySyncThisLibrary": "同步此库",
+  "libraryViewComics": "查看漫画",
+  "libraryClearSearchTerm": "清空搜索词",
+  "librarySearchInstead": "搜索「{query}」",
+  "libraryNoVisibleComics": "当前暂无可显示的漫画",
+  "libraryNoVisibleSeries": "当前暂无可显示的系列",
+  "librarySyncInProgress": "正在同步此库",
+  "@librarySearchInstead": {"placeholders": {"query": {"type": "String"}}},
   "libraryNoMatchTitle": "没有匹配结果",
   "libraryNoMatchFilterHintComics": "当前筛选条件下没有漫画",
   "libraryNoMatchFilterHintSeries": "当前筛选条件下没有系列",
@@ -318,7 +330,19 @@
   "homeEmptyHint": "添加本地或远程 Library 后即可在侧栏对该库执行 Library sync。",
   "homeRecentlyAdded": "最近入库",
   "homeViewAllHistory": "查看全部",
-  "homeAlertDismissLater": "稍后",
+  "homeStatsUnavailable": "统计暂不可用",
+  "homeStatsPrevious": "上次统计",
+  "homeAlertsUnavailable": "库提醒暂不可用",
+  "homeAlertsLoading": "正在读取库提醒…",
+  "homeAlertHide": "隐藏此提醒",
+  "homeAlertHideHint": "内容变化后会再次提示",
+  "homeAlertHideFailed": "未能隐藏「{libraryName}」的提醒",
+  "@homeAlertHideFailed": {"placeholders": {"libraryName": {"type": "String"}}},
+  "homeAlertDetails": "查看详情",
+  "homeAlertCollapse": "收起详情",
+  "homeAlertTimeout": "连接超时，请检查网络后重试。",
+  "homeAlertAccess": "访问被拒绝，请检查库的访问权限。",
+  "homeAlertUnknown": "同步未完成，请检查库路径和连接设置。",
   "homeAlertRemoteUnreachable": "{libraryName} 无法连接，建议检查网络或凭证",
   "@homeAlertRemoteUnreachable": {
     "placeholders": {
@@ -570,8 +594,6 @@
       }
     }
   },
-  "settingsHealthyModeLabel": "健康模式",
-  "settingsHealthyModeDescription": "在库、搜索与历史中隐藏 R18 漫画，不改动分级",
   "settingsDiagnosticModeLabel": "详细诊断",
   "settingsDiagnosticModeDescriptionEnabled": "已开启：记录更详细的 Dart 与 Rust 日志",
   "settingsDiagnosticModeDescriptionDisabled": "临时提高日志详细程度，便于排查问题",
@@ -615,12 +637,85 @@
   "librarySearchHint": "搜索…",
   "librarySearchKeywordEmpty": "关键词不能为空",
   "libraryFilterSortTooltip": "筛选、分组与排序",
+  "libraryFilterCount": "筛选 {count} 项",
+  "@libraryFilterCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryMoreConditions": "另有 {count} 项",
+  "@libraryMoreConditions": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryClearFiltersKeepKeyword": "清除筛选，保留搜索词",
+  "libraryFilterSaveFailed": "筛选设置保存失败，请重试",
+  "libraryRandomSeriesExpired": "库内容已更新，刷新以重新随机排列系列",
+  "libraryClearAgeWarning": "同时解除年龄限制",
+  "libraryIncludeSelection": "包含 {value}",
+  "@libraryIncludeSelection": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryExcludeSelection": "排除 {value}",
+  "@libraryExcludeSelection": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryRemoveSelection": "移除{value}",
+  "@libraryRemoveSelection": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryFilterDictionaryEmpty": "暂无{group}",
+  "@libraryFilterDictionaryEmpty": {
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryFilterDictionaryFailed": "{group}加载失败",
+  "@libraryFilterDictionaryFailed": {
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryReloadDictionary": "重新加载{group}",
+  "@libraryReloadDictionary": {
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "librarySortAscending": "升序",
+  "librarySortDescending": "降序",
   "libraryFilterSortSemantic": "打开筛选、分组与排序",
   "libraryPageSizeTooltip": "每页数量",
   "libraryPageSizeSemantic": "设置每页数量",
   "libraryScanCancelledToast": "已取消扫描",
   "libraryScanningDeep": "正在深度扫描…",
   "libraryScanning": "正在扫描…",
+  "librarySyncQueued": "排队等待同步",
+  "librarySyncBlocked": "其他库正在同步，请稍后再试",
+  "libraryCancelSyncRun": "取消全部同步",
   "libraryCancelScan": "取消扫描",
   "libraryMoreActions": "更多操作",
   "libraryMoreActionsSemantic": "打开更多操作",
@@ -630,6 +725,13 @@
   "syncPlanReviewTitle": "确认同步内容",
   "syncPlanReviewIntro": "同步会更新漫画库。位置变更的漫画会保留阅读记录和元数据；移除仅影响库内记录，不会删除原文件。",
   "syncPlanReviewLoading": "正在生成同步计划…",
+  "syncPlanBackground": "在后台继续",
+  "syncPlanCancel": "取消生成",
+  "syncPlanReady": "同步计划已就绪，点击查看",
+  "syncPlanDiscard": "放弃同步计划",
+  "syncPlanEmpty": "没有需要同步的变化",
+  "syncPlanStale": "同步计划已失效，请重新扫描。",
+  "syncPlanReopen": "可在首页的漫画库列表查看同步计划。",
   "syncPlanReviewAdds": "将新增",
   "syncPlanReviewRemoves": "将移除",
   "syncPlanReviewEligibleMigrations": "已匹配位置变更",
@@ -677,7 +779,7 @@
   "libraryMetadataFilterEmpty": "无匹配项",
   "libraryMetadataFilterIncludeAny": "满足任一",
   "libraryMetadataFilterIncludeAll": "满足全部",
-  "libraryResetAllFilters": "恢复默认",
+  "libraryResetAllFilters": "恢复默认筛选、分组和排序",
   "libraryComingSoon": "即将推出",
   "libraryComicSortTitle": "标题",
   "libraryComicSortCreatedAt": "添加时间",
@@ -840,6 +942,16 @@
   "formSeriesItemSortOrderHint": "例如 1 或 1.5",
   "formSeriesItemSortOrderInvalid": "请输入有效数字",
   "seriesDetailNoComics": "系列内暂无漫画",
+  "seriesReorderEnter": "调整本页顺序",
+  "seriesReorderExit": "退出排序",
+  "seriesReorderSaving": "正在保存顺序…",
+  "seriesReorderConflict": "系列内容已变化，请核对最新顺序后重试",
+  "seriesReorderRefreshFailed": "顺序已保存，刷新失败",
+  "seriesReorderEarlier": "前移",
+  "seriesReorderLater": "后移",
+  "seriesReorderSaved": "顺序已保存，本页第 {position} 位",
+  "seriesReorderLoadFailed": "无法加载系列漫画",
+  "seriesReorderActive": "调整顺序",
   "seriesReorderPersistFailed": "保存漫画顺序失败",
   "seriesDetailComicsLoadFailed": "漫画列表加载失败",
   "seriesDetailLoadFailed": "加载失败：{error}",
@@ -900,6 +1012,10 @@
   "readerSettingsTitle": "阅读设置",
   "readerSettingsGeneral": "常规",
   "readerSettingsReadingMode": "阅读模式",
+  "readerAutoScroll": "自动滚动",
+  "readerSecondsPerScreen": "秒/屏",
+  "readerStartAutoScroll": "开始自动滚动",
+  "readerPauseAutoScroll": "暂停自动滚动",
   "readerSettingsAutoPlay": "自动翻页",
   "readerSettingsAutoPlayMode": "翻页范围",
   "readerSettingsPlayInterval": "翻页间隔",
@@ -985,6 +1101,11 @@
   "readerOpenLoadFailed": "打开阅读失败。",
   "readerOpenBackToDetail": "返回详情",
   "readerViewportPagesFailed": "无法加载页面列表。",
+  "readerPageLoading": "正在加载第 {page} 页",
+  "@readerPageLoading": {"placeholders": {"page": {"type": "int"}}},
+  "readerPageLoadFailed": "第 {page} 页加载失败",
+  "@readerPageLoadFailed": {"placeholders": {"page": {"type": "int"}}},
+  "readerRetryPage": "重试此页",
   "metadataTabAuthors": "作者",
   "metadataTabTags": "标签",
   "metadataTabParodies": "原作",
@@ -1633,7 +1754,7 @@
   "mediaTitle": "媒体",
   "mediaSubtitle": "查看存储空间与维护状态。",
   "mediaCountHelp": "统计口径",
-  "mediaCountExplainer": "馆藏条目为可见的漫画或图集；资源按唯一身份去重。文件数不展开压缩包，图像页数包含资源中的图像页。统计不含漫画回收站，并遵循健康模式。资源大小仅合计已知值，未知大小不按零计算，也不代表精确磁盘占用。",
+  "mediaCountExplainer": "馆藏条目为可见的漫画或图集；资源按唯一身份去重。文件数不展开压缩包，图像页数包含资源中的图像页。统计不含漫画回收站。资源大小仅合计已知值，未知大小不按零计算，也不代表精确磁盘占用。",
   "mediaCheckHelp": "关于资源检查",
   "mediaAnalysisRefreshFailed": "资源概况更新失败，当前显示上次获取的统计。",
   "mediaAnalysisSection": "资源概览",
@@ -1997,4 +2118,134 @@
   "ingestOutcomeSkippedCollision": "同名冲突，已跳过",
   "ingestOutcomeSkippedNonImage": "非图片，已跳过",
   "ingestOutcomeBlockedByTrash": "被回收站页面占用"
+,
+  "publicationRecognitionUnresolvedExplanation": "日期证据不完整、存在歧义、无效，或无法安全保存为完整日期。",
+  "publicationRecognitionReviewedDate": "审阅确定的日期",
+  "publicationRecognitionTitle": "识别发布日期",
+  "publicationRecognitionUnsupported": "仅支持本地漫画库，远程资源不会被读取。",
+  "publicationRecognitionWholeLibrary": "范围：此库当前的全部漫画",
+  "publicationRecognitionSelected": "范围：已选 {count} 本漫画",
+  "publicationRecognitionModelNeeded": "离线识别模型尚未就绪，页面图片始终保留在本机。",
+  "publicationRecognitionPrepare": "准备模型 / 重试",
+  "publicationRecognitionReady": "离线模型已就绪",
+  "publicationRecognitionPages": "每本漫画末尾页数",
+  "publicationRecognitionPositive": "请输入正整数",
+  "publicationRecognitionStart": "开始识别",
+  "publicationRecognitionRequireConfirmation": "确认后再保存日期",
+  "publicationRecognitionSkipExplanation": "关闭后，仅为本次任务自动填入明确且未锁定的空日期；已有或锁定日期仍需逐项确认。",
+  "publicationRecognitionReports": "已保存的报告",
+  "publicationRecognitionReportNumber": "报告 {number} · {state}",
+  "publicationRecognitionRetry": "重试失败 / 未完成 / 已更改项",
+  "publicationRecognitionSelectSafe": "选择安全的空日期项",
+  "publicationRecognitionAcceptSelected": "保存所选日期",
+  "publicationRecognitionEmpty": "无日期",
+  "publicationRecognitionLocked": "已锁定",
+  "publicationRecognitionIncomplete": "不完整或无效日期",
+  "publicationRecognitionPage": "第 {number} 页",
+  "publicationRecognitionEvidence": "查看来源证据",
+  "publicationRecognitionReview": "待确认",
+  "publicationRecognitionReject": "拒绝建议",
+  "publicationRecognitionAttempt": "第 {number} 次识别 · {outcome}",
+  "publicationRecognitionExisting": "原有日期",
+  "publicationRecognitionCandidate": "选择完整候选日期",
+  "publicationRecognitionCorrect": "或更正完整日期",
+  "publicationRecognitionOverwrite": "明确替换此项已有或锁定日期",
+  "publicationRecognitionSourceUnavailable": "来源不可用或已更改，无法安全重开证据。",
+  "publicationRecognitionNoRegions": "识别引擎未提供文字区域。",
+  "publicationRecognitionRunning": "识别中",
+  "publicationRecognitionPending": "尚未开始",
+  "publicationRecognitionCancelled": "已取消，已完成的结果保留",
+  "publicationRecognitionInterrupted": "已中断，请手动重试",
+  "publicationRecognitionComplete": "已完成",
+  "publicationRecognitionApplied": "已保存",
+  "publicationRecognitionConsistent": "一致",
+  "publicationRecognitionConflict": "日期冲突",
+  "publicationRecognitionUnresolved": "待判断",
+  "publicationRecognitionNotFound": "未发现日期",
+  "publicationRecognitionFailed": "失败",
+  "publicationRecognitionStale": "识别后已更改，请重新审阅",
+  "publicationRecognitionRejected": "已拒绝",
+  "publicationRecognitionUnfinished": "未完成",
+  "@publicationRecognitionSelected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@publicationRecognitionPage": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "@publicationRecognitionReportNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "@publicationRecognitionAttempt": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "outcome": {
+        "type": "String"
+      }
+    }
+  },
+  "publicationRecognitionDateFound": "已识别日期，待确认",
+  "publicationRecognitionWarnings": "证据警告",
+  "publicationRecognitionAutoBlocked": "不可自动填充",
+  "publicationRecognitionScanComplete": "已检查指定页范围",
+  "publicationRecognitionScanPartial": "部分页面未能完成检查",
+  "publicationRecognitionScanFailed": "页面识别未能完成",
+  "publicationRecognitionFirstUnclear": "首发语义需要确认",
+  "publicationRecognitionQualityBlock": "证据包含不确定文字",
+  "publicationRecognitionSourceBlock": "部分来源页面不可用或读取失败",
+  "publicationRecognitionExistingBlock": "已有日期需逐项授权",
+  "publicationRecognitionLockedBlock": "日期字段已锁定",
+  "publicationRecognitionUnfinishedBlock": "指定范围尚未完成",
+  "publicationRecognitionExecution": "页面检查",
+  "publicationRecognitionProgress": "已完成漫画：{done} / {total}",
+  "publicationRecognitionDownloading": "正在下载模型：{received} / {total} MiB",
+  "@publicationRecognitionProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "@publicationRecognitionDownloading": {
+    "placeholders": {
+      "received": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "publicationRecognitionProcessedPages": "本次已处理页数：{count}",
+  "@publicationRecognitionProcessedPages": {"placeholders": {"count": {"type": "int"}}},
+  "publicationRecognitionAssist": "从版权页识别",
+  "publicationRecognitionDraftOnly": "选择日期仅填入当前草稿，保存元数据后才会生效。",
+  "publicationRecognitionUseDate": "使用此日期",
+  "publicationRecognitionFirstCandidate": "初版日期证据",
+  "publicationRecognitionExcludedCandidate": "其他日期，不作为初版证据",
+  "publicationRecognitionUncertainCandidate": "日期尚不确定，请核对原页",
+  "publicationRecognitionOptions": "识别选项",
+  "publicationRecognitionDraftAdded": "日期已填入草稿",
+  "publicationRecognitionInlineSummary": "末尾 {count} 页 · 保存元数据后生效",
+  "@publicationRecognitionInlineSummary": {"placeholders":{"count":{"type":"String"}}},
+  "publicationRecognitionRecognizeAgain": "重新识别"
 }

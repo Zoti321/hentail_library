@@ -15,6 +15,8 @@ void main() {
     String autoPlayModeId = ReadingPreferenceSchema.defaultAutoPlayModeId,
     int autoPlayIntervalSeconds =
         ReadingPreferenceSchema.defaultAutoPlayIntervalSeconds,
+    int autoScrollSecondsPerScreen =
+        ReadingPreferenceSchema.defaultAutoScrollSecondsPerScreen,
     int webtoonSideMarginPercent =
         ReadingPreferenceSchema.defaultWebtoonSideMarginPercent,
     bool webtoonPageGapEnabled =
@@ -25,6 +27,7 @@ void main() {
     pageReadingDirectionId: pageReadingDirectionId,
     autoPlayModeId: autoPlayModeId,
     autoPlayIntervalSeconds: autoPlayIntervalSeconds,
+    autoScrollSecondsPerScreen: autoScrollSecondsPerScreen,
     webtoonSideMarginPercent: webtoonSideMarginPercent,
     webtoonPageGapEnabled: webtoonPageGapEnabled,
   );
@@ -96,6 +99,10 @@ void main() {
         ReadingPreferenceSchema.defaultAutoPlayIntervalSeconds,
       );
       expect(
+        defaults.autoScrollSecondsPerScreen,
+        ReadingPreferenceSchema.defaultAutoScrollSecondsPerScreen,
+      );
+      expect(
         defaults.webtoonSideMarginPercent,
         ReadingPreferenceSchema.defaultWebtoonSideMarginPercent,
       );
@@ -120,6 +127,7 @@ void main() {
                   pageReadingDirection: direction,
                   autoPlayMode: autoPlay,
                   autoPlayIntervalSeconds: 12,
+                  autoScrollSecondsPerScreen: 23,
                   webtoonSideMarginPercent: 17,
                   webtoonPageGapEnabled: pageGap,
                 );

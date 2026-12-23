@@ -46,8 +46,8 @@ pub async fn process_resource_metadata_tick() -> Result<bool, HentaiErrorDto> {
 /// # Errors
 ///
 /// Returns an error if validation fails or the requested operation cannot be completed.
-pub async fn query_media_overview(show_r18: bool) -> Result<MediaOverviewDto, HentaiErrorDto> {
-    let summary = hentai_core::resource_metadata::query_media_overview(show_r18).await?;
+pub async fn query_media_overview() -> Result<MediaOverviewDto, HentaiErrorDto> {
+    let summary = hentai_core::resource_metadata::query_media_overview().await?;
     Ok(MediaOverviewDto {
         total: summary.total,
         disabled: summary.disabled,

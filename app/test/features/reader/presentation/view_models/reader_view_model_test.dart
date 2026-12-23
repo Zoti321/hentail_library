@@ -365,6 +365,13 @@ void main() {
 
       expect(_state(container, _key)?.autoPlayEnabled, isFalse);
       expect(_state(container, _key)?.readingMode, ReadingMode.webtoon);
+      expect(_state(container, _key)?.autoScrollEnabled, isFalse);
+      controller.setAutoScrollEnabled(true);
+      expect(_state(container, _key)?.autoScrollEnabled, isTrue);
+      expect(_state(container, _key)?.autoPlayEnabled, isFalse);
+      controller.setReadingMode(ReadingMode.dualPage);
+      expect(_state(container, _key)?.autoScrollEnabled, isFalse);
+      expect(_state(container, _key)?.autoPlayEnabled, isFalse);
     });
 
     test('armed autoplay carry restores on next ReaderViewModel', () async {

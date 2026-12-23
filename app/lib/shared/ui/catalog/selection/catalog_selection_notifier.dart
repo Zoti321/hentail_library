@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:hentai_library/shared/presentation/providers/library_reorder_providers.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -60,6 +62,14 @@ class CatalogSelectionNotifier extends Notifier<CatalogSelectionState> {
       host: host,
       selectedIds: const <String>{},
     );
+  }
+
+  void exitAfterLeavingSeries() {
+    if (!ref.mounted || !state.isSeriesDetailSelection) return;
+    final leaving = state;
+    scheduleMicrotask(() {
+      if (ref.mounted && identical(state, leaving)) exit();
+    });
   }
 
   void exit() {

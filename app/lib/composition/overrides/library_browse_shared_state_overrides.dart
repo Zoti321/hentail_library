@@ -11,7 +11,7 @@ List<Override> libraryBrowseSharedStateOverrides() => <Override>[
   openAuthorByNameCommandProvider.overrideWith(createOpenAuthorByNameCommand),
   libraryComicAgeRestrictionStateProvider.overrideWith(
     (Ref ref) => ref.watch(
-      libraryComicFiltersProvider.select(
+      activeLibraryComicFiltersProvider.select(
         (AsyncValue<LibraryComicBrowsePreferences> state) =>
             state.value?.ageRestriction ??
             LibraryAgeRestrictionFilter.unrestricted,

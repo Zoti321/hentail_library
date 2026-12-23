@@ -1,94 +1,20 @@
 ---
 name: flutter-setup-localization
-description: Add `flutter_localizations` and `intl` dependencies, enable "generate true" in `pubspec.yaml`, and create an `l10n.yaml` configuration file. Use when initializing localization support for a new Flutter project.
+description: Update this repository's localized messages and validate generated Flutter localizations.
 metadata:
   model: models/gemini-3.1-pro-preview
   last_modified: Tue, 21 Apr 2026 21:27:35 GMT
 ---
-# Internationalizing Flutter Applications
+# Localized messages
 
-## Contents
-- [Core Concepts](#core-concepts)
-- [Setup Workflow](#setup-workflow)
-- [Implementation Workflow](#implementation-workflow)
-- [Advanced Formatting](#advanced-formatting)
-- [Examples](#examples)
-
-## Core Concepts
-Flutter handles internationalization (i18n) and localization (l10n) via the `flutter_localizations` and `intl` packages. The standard approach uses App Resource Bundle (`.arb`) files to define localized strings, which are then compiled into a generated `AppLocalizations` class for type-safe access within the widget tree.
-
-## Setup Workflow
-
-Copy and track this checklist when initializing internationalization in a Flutter project:
-
-- [ ] **Task Progress**
-  - [ ] 1. Add dependencies to `pubspec.yaml`.
-  - [ ] 2. Enable the `generate` flag.
-  - [ ] 3. Create the `l10n.yaml` configuration file.
-  - [ ] 4. Configure `MaterialApp` or `CupertinoApp`.
-
-### 1. Add Dependencies
-Add the required localization packages to the project. Execute the following commands in the terminal:
-```bash
-flutter pub add flutter_localizations --sdk=flutter
-flutter pub add intl:any
-```
-
-Verify your `pubspec.yaml` includes the following under `dependencies`:
-```yaml
-dependencies:
-  flutter:
-    sdk: flutter
-  flutter_localizations:
-    sdk: flutter
-  intl: any
-```
-
-### 2. Enable Code Generation
-Open `pubspec.yaml` and enable the `generate` flag within the `flutter` section to automate localization tasks:
-```yaml
-flutter:
-  generate: true
-```
-
-### 3. Create Configuration File
-Create a new file named `l10n.yaml` in the root directory of the Flutter project. Define the input directory, template file, and output file:
-```yaml
-arb-dir: lib/l10n
-template-arb-file: app_en.arb
-output-localization-file: app_localizations.dart
-synthetic-package: true
-```
-
-### 4. Configure the App Entry Point
-Import the generated localizations and the `flutter_localizations` library in your `main.dart`. Inject the delegates and supported locales into your `MaterialApp` or `CupertinoApp`.
-
-```dart
-import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart'; // Adjust path if synthetic-package is false
-
-// ... inside build method
-return MaterialApp(
-  localizationsDelegates: const [
-    AppLocalizations.delegate,
-    GlobalMaterialLocalizations.delegate,
-    GlobalWidgetsLocalizations.delegate,
-    GlobalCupertinoLocalizations.delegate,
-  ],
-  supportedLocales: const [
-    Locale('en'), // English
-    Locale('es'), // Spanish
-  ],
-  home: const MyHomePage(),
-);
-```
+The existing [configuration](../../../app/l10n.yaml) and [package manifest](../../../app/pubspec.yaml) define the input template, generated output and dependencies. Host delegates are in `app/lib/features/bootstrap/presentation/views/app.dart`; product tests use `app/test/support/pump_localized_app.dart`.
 
 ## Implementation Workflow
 
 Follow this workflow when adding or modifying localized content.
 
 ### 1. Define ARB Files
-*   **If creating NEW content:** Add the base string to the template file (`lib/l10n/app_en.arb`). Include a description for context.
+*   **If creating NEW content:** Use the template selected by `app/l10n.yaml`. Include a description for context.
 *   **If EDITING existing content:** Locate the key in all supported `.arb` files and update the values.
 
 ```json
@@ -108,17 +34,13 @@ Create corresponding files for other locales (e.g., `app_es.arb`):
 ```
 
 ### 2. Generate Localization Classes
-Run the following command to trigger code generation:
-```bash
-flutter pub get
-```
-*Feedback Loop:* Run validator -> review terminal output for ARB syntax errors -> fix missing commas or mismatched placeholders -> re-run `flutter pub get`.
+Run `flutter gen-l10n` from `app/`. CI's codegen-drift job runs the same generator. `app/test/gate/localization_catalog_test.dart` checks catalog keys and string values; the generator validates JSON, ICU syntax and placeholder types.
 
 ### 3. Consume Localized Strings
 Access the localized strings in your widget tree using `AppLocalizations.of(context)`. Ensure the widget calling this is a descendant of `MaterialApp`.
 
 ```dart
-Text(AppLocalizations.of(context)!.helloWorld)
+Text(AppLocalizations.of(context).helloWorld)
 ```
 
 ## Advanced Formatting
@@ -165,46 +87,6 @@ Use the `select` syntax for conditional strings, such as gendered text.
     "gender": {
       "type": "String"
     }
-  }
-}
-```
-
-## Examples
-
-### Complete `l10n.yaml`
-```yaml
-arb-dir: lib/l10n
-template-arb-file: app_en.arb
-output-localization-file: app_localizations.dart
-synthetic-package: true
-use-escaping: true
-```
-
-### Complete Widget Implementation
-```dart
-import 'package:flutter/material.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
-
-class GreetingWidget extends StatelessWidget {
-  final String userName;
-  final int notificationCount;
-
-  const GreetingWidget({
-    super.key, 
-    required this.userName, 
-    required this.notificationCount,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-
-    return Column(
-      children: [
-        Text(l10n.hello(userName)),
-        Text(l10n.nWombats(notificationCount)),
-      ],
-    );
   }
 }
 ```

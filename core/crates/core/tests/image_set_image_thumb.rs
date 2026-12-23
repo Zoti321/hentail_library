@@ -5,31 +5,35 @@ mod common;
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use std::sync::mpsc;
+use std::sync::{mpsc, OnceLock};
 use std::time::Duration;
 
 use hentai_core::{
-    create_image_set_local_library, create_sync_handle, ensure_image_set_image_thumb,
+    connection, create_image_set_local_library, create_sync_handle, ensure_image_set_image_thumb,
     find_image_set_image_thumb, image_set_image_thumb_needs_generation, init_db_at_path,
     list_image_set_images, list_image_sets, store_image_set_image_thumb, sync_library,
     watch_image_set_image_thumb_events, ImageSetImageThumbEvent, SyncScanMode, ThumbnailPriority,
 };
 use image::{ImageBuffer, Rgb};
+use sea_orm::ConnectionTrait;
 use tempfile::TempDir;
 
 struct Fixture {
     _temp: TempDir,
-    runtime: tokio::runtime::Runtime,
+    runtime: &'static tokio::runtime::Runtime,
     root: PathBuf,
     library_id: String,
 }
 
 impl Fixture {
     fn new(db_name: &str) -> Self {
+        // The process-wide thumbnail queue starts its workers once. Keep their
+        // runtime alive across fixtures, just as the application does.
+        static RUNTIME: OnceLock<tokio::runtime::Runtime> = OnceLock::new();
         let temp = TempDir::new().expect("tempdir");
         let root = temp.path().join("pics");
         fs::create_dir_all(&root).expect("mkdir root");
-        let runtime = tokio::runtime::Runtime::new().expect("runtime");
+        let runtime = RUNTIME.get_or_init(|| tokio::runtime::Runtime::new().expect("runtime"));
         let library_id = runtime.block_on(async {
             init_db_at_path(&temp.path().join(db_name))
                 .await
@@ -83,7 +87,11 @@ fn write_solid_jpeg(path: &Path, r: u8, g: u8, b: u8) {
 fn store_preview_thumb_for_image() {
     common::with_global_db(|| {
         let fixture = Fixture::new("image_set_image_thumb_store.sqlite");
-        write_solid_jpeg(&fixture.root.join("album/a.jpg"), 10, 20, 30);
+        let path = fixture.root.join("album/a.jpg");
+        fs::create_dir_all(path.parent().expect("parent")).expect("mkdir");
+        ImageBuffer::from_pixel(1400, 900, Rgb([10_u8, 20, 30]))
+            .save(path)
+            .expect("large source image");
         fixture.sync();
         let set_id = fixture.set_id("album");
         let images = fixture
@@ -108,6 +116,9 @@ fn store_preview_thumb_for_image() {
             .expect("jpeg");
         assert_ne!(jpeg, [] as [u8; 0]);
         assert_eq!(jpeg[0..2], [0xFF, 0xD8], "JPEG SOI");
+        let decoded = image::load_from_memory(&jpeg).expect("decode preview");
+        assert_eq!(decoded.width(), 512);
+        assert_eq!(decoded.height(), 329);
 
         let found = fixture
             .runtime
@@ -122,6 +133,23 @@ fn store_preview_thumb_for_image() {
                 image,
             ))
             .expect("needs after store"));
+
+        // A full entity SELECT now fails, but the fingerprint projection must work.
+        fixture.runtime.block_on(async {
+            connection()
+                .expect("connection")
+                .execute_unprepared(
+                    "ALTER TABLE image_set_image_thumbnails RENAME COLUMN thumbnail TO unavailable_blob",
+                )
+                .await
+                .expect("hide BLOB column");
+            assert!(find_image_set_image_thumb(&image.image_set_image_id)
+                .await
+                .is_err());
+            assert!(!image_set_image_thumb_needs_generation(&fixture.library_id, image)
+                .await
+                .expect("fingerprint query without BLOB column"));
+        });
     });
 }
 

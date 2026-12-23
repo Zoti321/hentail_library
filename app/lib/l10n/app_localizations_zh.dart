@@ -512,6 +512,41 @@ class AppLocalizationsZh extends AppLocalizations {
   String get librarySeriesEmptyHint => '系列由扫描结果自动生成，添加路径并扫描后即可出现';
 
   @override
+  String get libraryComicsLoadFailed => '漫画列表加载失败';
+
+  @override
+  String get librarySeriesLoadFailed => '系列列表加载失败';
+
+  @override
+  String get librarySearchFailed => '搜索失败，已保留搜索条件';
+
+  @override
+  String get libraryShowingPrevious => '更新失败，正在显示上次结果';
+
+  @override
+  String get librarySyncThisLibrary => '同步此库';
+
+  @override
+  String get libraryViewComics => '查看漫画';
+
+  @override
+  String get libraryClearSearchTerm => '清空搜索词';
+
+  @override
+  String librarySearchInstead(String query) {
+    return '搜索「$query」';
+  }
+
+  @override
+  String get libraryNoVisibleComics => '当前暂无可显示的漫画';
+
+  @override
+  String get libraryNoVisibleSeries => '当前暂无可显示的系列';
+
+  @override
+  String get librarySyncInProgress => '正在同步此库';
+
+  @override
   String get libraryNoMatchTitle => '没有匹配结果';
 
   @override
@@ -723,7 +758,42 @@ class AppLocalizationsZh extends AppLocalizations {
   String get homeViewAllHistory => '查看全部';
 
   @override
-  String get homeAlertDismissLater => '稍后';
+  String get homeStatsUnavailable => '统计暂不可用';
+
+  @override
+  String get homeStatsPrevious => '上次统计';
+
+  @override
+  String get homeAlertsUnavailable => '库提醒暂不可用';
+
+  @override
+  String get homeAlertsLoading => '正在读取库提醒…';
+
+  @override
+  String get homeAlertHide => '隐藏此提醒';
+
+  @override
+  String get homeAlertHideHint => '内容变化后会再次提示';
+
+  @override
+  String homeAlertHideFailed(String libraryName) {
+    return '未能隐藏「$libraryName」的提醒';
+  }
+
+  @override
+  String get homeAlertDetails => '查看详情';
+
+  @override
+  String get homeAlertCollapse => '收起详情';
+
+  @override
+  String get homeAlertTimeout => '连接超时，请检查网络后重试。';
+
+  @override
+  String get homeAlertAccess => '访问被拒绝，请检查库的访问权限。';
+
+  @override
+  String get homeAlertUnknown => '同步未完成，请检查库路径和连接设置。';
 
   @override
   String homeAlertRemoteUnreachable(String libraryName) {
@@ -1203,12 +1273,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get settingsHealthyModeLabel => '健康模式';
-
-  @override
-  String get settingsHealthyModeDescription => '在库、搜索与历史中隐藏 R18 漫画，不改动分级';
-
-  @override
   String get settingsDiagnosticModeLabel => '详细诊断';
 
   @override
@@ -1308,6 +1372,64 @@ class AppLocalizationsZh extends AppLocalizations {
   String get libraryFilterSortTooltip => '筛选、分组与排序';
 
   @override
+  String libraryFilterCount(int count) {
+    return '筛选 $count 项';
+  }
+
+  @override
+  String libraryMoreConditions(int count) {
+    return '另有 $count 项';
+  }
+
+  @override
+  String get libraryClearFiltersKeepKeyword => '清除筛选，保留搜索词';
+
+  @override
+  String get libraryFilterSaveFailed => '筛选设置保存失败，请重试';
+
+  @override
+  String get libraryRandomSeriesExpired => '库内容已更新，刷新以重新随机排列系列';
+
+  @override
+  String get libraryClearAgeWarning => '同时解除年龄限制';
+
+  @override
+  String libraryIncludeSelection(String value) {
+    return '包含 $value';
+  }
+
+  @override
+  String libraryExcludeSelection(String value) {
+    return '排除 $value';
+  }
+
+  @override
+  String libraryRemoveSelection(String value) {
+    return '移除$value';
+  }
+
+  @override
+  String libraryFilterDictionaryEmpty(String group) {
+    return '暂无$group';
+  }
+
+  @override
+  String libraryFilterDictionaryFailed(String group) {
+    return '$group加载失败';
+  }
+
+  @override
+  String libraryReloadDictionary(String group) {
+    return '重新加载$group';
+  }
+
+  @override
+  String get librarySortAscending => '升序';
+
+  @override
+  String get librarySortDescending => '降序';
+
+  @override
   String get libraryFilterSortSemantic => '打开筛选、分组与排序';
 
   @override
@@ -1324,6 +1446,15 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get libraryScanning => '正在扫描…';
+
+  @override
+  String get librarySyncQueued => '排队等待同步';
+
+  @override
+  String get librarySyncBlocked => '其他库正在同步，请稍后再试';
+
+  @override
+  String get libraryCancelSyncRun => '取消全部同步';
 
   @override
   String get libraryCancelScan => '取消扫描';
@@ -1352,6 +1483,27 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get syncPlanReviewLoading => '正在生成同步计划…';
+
+  @override
+  String get syncPlanBackground => '在后台继续';
+
+  @override
+  String get syncPlanCancel => '取消生成';
+
+  @override
+  String get syncPlanReady => '同步计划已就绪，点击查看';
+
+  @override
+  String get syncPlanDiscard => '放弃同步计划';
+
+  @override
+  String get syncPlanEmpty => '没有需要同步的变化';
+
+  @override
+  String get syncPlanStale => '同步计划已失效，请重新扫描。';
+
+  @override
+  String get syncPlanReopen => '可在首页的漫画库列表查看同步计划。';
 
   @override
   String get syncPlanReviewAdds => '将新增';
@@ -1477,7 +1629,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get libraryMetadataFilterIncludeAll => '满足全部';
 
   @override
-  String get libraryResetAllFilters => '恢复默认';
+  String get libraryResetAllFilters => '恢复默认筛选、分组和排序';
 
   @override
   String get libraryComingSoon => '即将推出';
@@ -1742,6 +1894,38 @@ class AppLocalizationsZh extends AppLocalizations {
   String get seriesDetailNoComics => '系列内暂无漫画';
 
   @override
+  String get seriesReorderEnter => '调整本页顺序';
+
+  @override
+  String get seriesReorderExit => '退出排序';
+
+  @override
+  String get seriesReorderSaving => '正在保存顺序…';
+
+  @override
+  String get seriesReorderConflict => '系列内容已变化，请核对最新顺序后重试';
+
+  @override
+  String get seriesReorderRefreshFailed => '顺序已保存，刷新失败';
+
+  @override
+  String get seriesReorderEarlier => '前移';
+
+  @override
+  String get seriesReorderLater => '后移';
+
+  @override
+  String seriesReorderSaved(Object position) {
+    return '顺序已保存，本页第 $position 位';
+  }
+
+  @override
+  String get seriesReorderLoadFailed => '无法加载系列漫画';
+
+  @override
+  String get seriesReorderActive => '调整顺序';
+
+  @override
   String get seriesReorderPersistFailed => '保存漫画顺序失败';
 
   @override
@@ -1812,6 +1996,18 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get readerSettingsReadingMode => '阅读模式';
+
+  @override
+  String get readerAutoScroll => '自动滚动';
+
+  @override
+  String get readerSecondsPerScreen => '秒/屏';
+
+  @override
+  String get readerStartAutoScroll => '开始自动滚动';
+
+  @override
+  String get readerPauseAutoScroll => '暂停自动滚动';
 
   @override
   String get readerSettingsAutoPlay => '自动翻页';
@@ -2010,6 +2206,19 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get readerViewportPagesFailed => '无法加载页面列表。';
+
+  @override
+  String readerPageLoading(int page) {
+    return '正在加载第 $page 页';
+  }
+
+  @override
+  String readerPageLoadFailed(int page) {
+    return '第 $page 页加载失败';
+  }
+
+  @override
+  String get readerRetryPage => '重试此页';
 
   @override
   String get metadataTabAuthors => '作者';
@@ -3130,7 +3339,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get mediaCountExplainer =>
-      '馆藏条目为可见的漫画或图集；资源按唯一身份去重。文件数不展开压缩包，图像页数包含资源中的图像页。统计不含漫画回收站，并遵循健康模式。资源大小仅合计已知值，未知大小不按零计算，也不代表精确磁盘占用。';
+      '馆藏条目为可见的漫画或图集；资源按唯一身份去重。文件数不展开压缩包，图像页数包含资源中的图像页。统计不含漫画回收站。资源大小仅合计已知值，未知大小不按零计算，也不代表精确磁盘占用。';
 
   @override
   String get mediaCheckHelp => '关于资源检查';
@@ -3748,4 +3957,241 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get ingestOutcomeBlockedByTrash => '被回收站页面占用';
+
+  @override
+  String get publicationRecognitionUnresolvedExplanation =>
+      '日期证据不完整、存在歧义、无效，或无法安全保存为完整日期。';
+
+  @override
+  String get publicationRecognitionReviewedDate => '审阅确定的日期';
+
+  @override
+  String get publicationRecognitionTitle => '识别发布日期';
+
+  @override
+  String get publicationRecognitionUnsupported => '仅支持本地漫画库，远程资源不会被读取。';
+
+  @override
+  String get publicationRecognitionWholeLibrary => '范围：此库当前的全部漫画';
+
+  @override
+  String publicationRecognitionSelected(int count) {
+    return '范围：已选 $count 本漫画';
+  }
+
+  @override
+  String get publicationRecognitionModelNeeded => '离线识别模型尚未就绪，页面图片始终保留在本机。';
+
+  @override
+  String get publicationRecognitionPrepare => '准备模型 / 重试';
+
+  @override
+  String get publicationRecognitionReady => '离线模型已就绪';
+
+  @override
+  String get publicationRecognitionPages => '每本漫画末尾页数';
+
+  @override
+  String get publicationRecognitionPositive => '请输入正整数';
+
+  @override
+  String get publicationRecognitionStart => '开始识别';
+
+  @override
+  String get publicationRecognitionRequireConfirmation => '确认后再保存日期';
+
+  @override
+  String get publicationRecognitionSkipExplanation =>
+      '关闭后，仅为本次任务自动填入明确且未锁定的空日期；已有或锁定日期仍需逐项确认。';
+
+  @override
+  String get publicationRecognitionReports => '已保存的报告';
+
+  @override
+  String publicationRecognitionReportNumber(int number, String state) {
+    return '报告 $number · $state';
+  }
+
+  @override
+  String get publicationRecognitionRetry => '重试失败 / 未完成 / 已更改项';
+
+  @override
+  String get publicationRecognitionSelectSafe => '选择安全的空日期项';
+
+  @override
+  String get publicationRecognitionAcceptSelected => '保存所选日期';
+
+  @override
+  String get publicationRecognitionEmpty => '无日期';
+
+  @override
+  String get publicationRecognitionLocked => '已锁定';
+
+  @override
+  String get publicationRecognitionIncomplete => '不完整或无效日期';
+
+  @override
+  String publicationRecognitionPage(int number) {
+    return '第 $number 页';
+  }
+
+  @override
+  String get publicationRecognitionEvidence => '查看来源证据';
+
+  @override
+  String get publicationRecognitionReview => '待确认';
+
+  @override
+  String get publicationRecognitionReject => '拒绝建议';
+
+  @override
+  String publicationRecognitionAttempt(int number, String outcome) {
+    return '第 $number 次识别 · $outcome';
+  }
+
+  @override
+  String get publicationRecognitionExisting => '原有日期';
+
+  @override
+  String get publicationRecognitionCandidate => '选择完整候选日期';
+
+  @override
+  String get publicationRecognitionCorrect => '或更正完整日期';
+
+  @override
+  String get publicationRecognitionOverwrite => '明确替换此项已有或锁定日期';
+
+  @override
+  String get publicationRecognitionSourceUnavailable => '来源不可用或已更改，无法安全重开证据。';
+
+  @override
+  String get publicationRecognitionNoRegions => '识别引擎未提供文字区域。';
+
+  @override
+  String get publicationRecognitionRunning => '识别中';
+
+  @override
+  String get publicationRecognitionPending => '尚未开始';
+
+  @override
+  String get publicationRecognitionCancelled => '已取消，已完成的结果保留';
+
+  @override
+  String get publicationRecognitionInterrupted => '已中断，请手动重试';
+
+  @override
+  String get publicationRecognitionComplete => '已完成';
+
+  @override
+  String get publicationRecognitionApplied => '已保存';
+
+  @override
+  String get publicationRecognitionConsistent => '一致';
+
+  @override
+  String get publicationRecognitionConflict => '日期冲突';
+
+  @override
+  String get publicationRecognitionUnresolved => '待判断';
+
+  @override
+  String get publicationRecognitionNotFound => '未发现日期';
+
+  @override
+  String get publicationRecognitionFailed => '失败';
+
+  @override
+  String get publicationRecognitionStale => '识别后已更改，请重新审阅';
+
+  @override
+  String get publicationRecognitionRejected => '已拒绝';
+
+  @override
+  String get publicationRecognitionUnfinished => '未完成';
+
+  @override
+  String get publicationRecognitionDateFound => '已识别日期，待确认';
+
+  @override
+  String get publicationRecognitionWarnings => '证据警告';
+
+  @override
+  String get publicationRecognitionAutoBlocked => '不可自动填充';
+
+  @override
+  String get publicationRecognitionScanComplete => '已检查指定页范围';
+
+  @override
+  String get publicationRecognitionScanPartial => '部分页面未能完成检查';
+
+  @override
+  String get publicationRecognitionScanFailed => '页面识别未能完成';
+
+  @override
+  String get publicationRecognitionFirstUnclear => '首发语义需要确认';
+
+  @override
+  String get publicationRecognitionQualityBlock => '证据包含不确定文字';
+
+  @override
+  String get publicationRecognitionSourceBlock => '部分来源页面不可用或读取失败';
+
+  @override
+  String get publicationRecognitionExistingBlock => '已有日期需逐项授权';
+
+  @override
+  String get publicationRecognitionLockedBlock => '日期字段已锁定';
+
+  @override
+  String get publicationRecognitionUnfinishedBlock => '指定范围尚未完成';
+
+  @override
+  String get publicationRecognitionExecution => '页面检查';
+
+  @override
+  String publicationRecognitionProgress(int done, int total) {
+    return '已完成漫画：$done / $total';
+  }
+
+  @override
+  String publicationRecognitionDownloading(String received, String total) {
+    return '正在下载模型：$received / $total MiB';
+  }
+
+  @override
+  String publicationRecognitionProcessedPages(int count) {
+    return '本次已处理页数：$count';
+  }
+
+  @override
+  String get publicationRecognitionAssist => '从版权页识别';
+
+  @override
+  String get publicationRecognitionDraftOnly => '选择日期仅填入当前草稿，保存元数据后才会生效。';
+
+  @override
+  String get publicationRecognitionUseDate => '使用此日期';
+
+  @override
+  String get publicationRecognitionFirstCandidate => '初版日期证据';
+
+  @override
+  String get publicationRecognitionExcludedCandidate => '其他日期，不作为初版证据';
+
+  @override
+  String get publicationRecognitionUncertainCandidate => '日期尚不确定，请核对原页';
+
+  @override
+  String get publicationRecognitionOptions => '识别选项';
+
+  @override
+  String get publicationRecognitionDraftAdded => '日期已填入草稿';
+
+  @override
+  String publicationRecognitionInlineSummary(String count) {
+    return '末尾 $count 页 · 保存元数据后生效';
+  }
+
+  @override
+  String get publicationRecognitionRecognizeAgain => '重新识别';
 }

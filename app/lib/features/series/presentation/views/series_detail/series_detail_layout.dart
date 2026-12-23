@@ -1,3 +1,4 @@
+import 'package:hentai_library/features/series/presentation/patterns/series_detail/series_detail_comics_grid.dart';
 import 'package:flutter/material.dart';
 import 'package:hentai_library/shared/domain/models/value_objects/author_ref.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -34,6 +35,12 @@ class SeriesDetailLayout extends ConsumerStatefulWidget {
     this.moreMenuEntries,
     this.onMetadataChipTap,
     this.onComicTap,
+    this.onOpenComic,
+    this.onReorder,
+    this.saving = false,
+    this.loading = false,
+    this.error,
+    this.onRetry,
     this.onAuthorTap,
     this.scrollController,
     this.onPageSizeChanged,
@@ -46,6 +53,12 @@ class SeriesDetailLayout extends ConsumerStatefulWidget {
   final List<M3EMenuNode>? moreMenuEntries;
   final ValueChanged<String>? onMetadataChipTap;
   final ValueChanged<int>? onComicTap;
+  final ValueChanged<String>? onOpenComic;
+  final ReorderCallback? onReorder;
+  final bool saving;
+  final bool loading;
+  final String? error;
+  final VoidCallback? onRetry;
 
   /// 作者 chip 点击（生产：打开作者详情）；为空时作者 chip 走 [onMetadataChipTap]。
   final ValueChanged<AuthorRef>? onAuthorTap;
@@ -114,20 +127,29 @@ class _SeriesDetailPageState extends ConsumerState<SeriesDetailLayout> {
       }
       Scrollable.ensureVisible(
         target,
-        duration: const Duration(milliseconds: 280),
+        duration: reduceMotionOf(context)
+            ? Duration.zero
+            : const Duration(milliseconds: 280),
         curve: Curves.easeOutCubic,
         alignment: 0,
       );
     });
   }
 
+  bool get _locked =>
+      widget.saving ||
+      widget.loading ||
+      ref.read(seriesReorderModeProvider).isActiveFor(widget.seriesId);
+
   void _setPage(int page) {
+    if (_locked) return;
     final int target = page.clamp(1, widget.totalPages);
     widget.onPageChanged(target);
     _scrollToComicsSection();
   }
 
   void _setPageSize(int size) {
+    if (_locked) return;
     widget.onPageSizeChanged?.call(size);
     _scrollToComicsSection();
   }
@@ -173,7 +195,83 @@ class _SeriesDetailPageState extends ConsumerState<SeriesDetailLayout> {
         if (item.comic != null) item.comic!.comicId,
     ];
 
-    final Widget modeHeader = seriesSelection
+    final bool canReorder =
+        widget.onReorder != null &&
+        !seriesSelection &&
+        !widget.saving &&
+        !widget.loading &&
+        widget.error == null &&
+        pageComicIds.length >= 2 &&
+        pageComicIds.length == widget.entry.comics.length &&
+        pageComicIds.every((id) => id.trim().isNotEmpty) &&
+        pageComicIds.toSet().length == pageComicIds.length;
+    void enter() {
+      if (mounted && !_locked) {
+        ref.read(seriesReorderModeProvider.notifier).enter(widget.seriesId);
+      }
+    }
+
+    void exit() {
+      if (mounted &&
+          ref.read(seriesReorderModeProvider).isActiveFor(widget.seriesId)) {
+        ref.read(seriesReorderModeProvider.notifier).exit();
+      }
+    }
+
+    void move(int from, int to) {
+      if (!mounted ||
+          !canReorder ||
+          !ref.read(seriesReorderModeProvider).isActiveFor(widget.seriesId)) {
+        return;
+      }
+      widget.onReorder!(from, to);
+      exit();
+    }
+
+    final bool locked = widget.saving || seriesReorder;
+    final Widget modeHeader = locked || widget.error != null
+        ? ConstrainedBox(
+            constraints: const BoxConstraints(
+              minHeight: PinnedToolbarChromeMetrics.toolbarRowHeight,
+            ),
+            child: Row(
+              children: [
+                DetailHeaderBackButton(
+                  onBack: seriesReorder ? exit : widget.onBack,
+                ),
+                Expanded(
+                  child: Semantics(
+                    liveRegion: true,
+                    child: Text(
+                      widget.error ??
+                          (widget.saving
+                              ? l10n.seriesReorderSaving
+                              : l10n.seriesReorderActive),
+                      style: M3ETheme.of(context).typeScale.labelLarge.copyWith(
+                        color: widget.error == null
+                            ? scheme.primary
+                            : scheme.error,
+                      ),
+                    ),
+                  ),
+                ),
+                if (widget.error != null)
+                  M3EButton(
+                    style: M3EButtonStyle.text,
+                    label: Text(l10n.commonRetry),
+                    onPressed: widget.onRetry,
+                  )
+                else if (seriesReorder)
+                  M3EIconButton(
+                    icon: const Icon(Icons.close),
+                    tooltip: l10n.seriesReorderExit,
+                    semanticLabel: l10n.seriesReorderExit,
+                    onPressed: exit,
+                  ),
+              ],
+            ),
+          )
+        : seriesSelection
         ? LibrarySelectionHeader(
             pageComicIds: pageComicIds,
             onEditMetadata: ref.watch(seriesMemberSelectionActionsSlotProvider),
@@ -181,7 +279,15 @@ class _SeriesDetailPageState extends ConsumerState<SeriesDetailLayout> {
         : SeriesDetailPageHeader(
             onBack: _resolveVoid(widget.onBack),
             onEdit: _resolveVoid(widget.onEdit),
-            moreMenuEntries: _resolveMoreMenu(l10n),
+            moreMenuEntries: [
+              if (canReorder)
+                M3EMenuEntry(
+                  label: l10n.seriesReorderEnter,
+                  leading: const Icon(Symbols.swap_vert),
+                  onPressed: enter,
+                ),
+              ..._resolveMoreMenu(l10n),
+            ],
             pageSize: widget.pageSize,
             onPageSizeChanged: _setPageSize,
           );
@@ -209,10 +315,15 @@ class _SeriesDetailPageState extends ConsumerState<SeriesDetailLayout> {
               controller: _scrollController,
               physics: const AlwaysScrollableScrollPhysics(),
               slivers: <Widget>[
-                SliverPersistentHeader(
-                  pinned: true,
-                  delegate: PageHeaderDelegate(layout: layout, child: header),
-                ),
+                if (locked || widget.error != null)
+                  PinnedHeaderSliver(
+                    child: PageHeaderChrome(layout: layout, child: modeHeader),
+                  )
+                else
+                  SliverPersistentHeader(
+                    pinned: true,
+                    delegate: PageHeaderDelegate(layout: layout, child: header),
+                  ),
                 SliverPadding(
                   padding: EdgeInsets.fromLTRB(
                     horizontalPadding,
@@ -232,23 +343,29 @@ class _SeriesDetailPageState extends ConsumerState<SeriesDetailLayout> {
                   padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
                   sliver: SeriesDetailComicsSection(
                     gridSectionKey: _comicsSectionKey,
-                    seriesId: widget.seriesId,
-                    pageItems: widget.entry.comics,
+                    grid: SeriesDetailComicsGrid(
+                      seriesId: widget.seriesId,
+                      items: widget.entry.comics,
+                      locked: locked,
+                      onEnter: canReorder && !seriesReorder ? enter : null,
+                      active: seriesReorder,
+                      onExit: exit,
+                      onReorder: canReorder ? move : null,
+                      showEmpty: !widget.loading && widget.error == null,
+                      onOpenComic: widget.onOpenComic,
+                      onComicTap: (int local) => widget.onComicTap?.call(
+                        (widget.page - 1) * widget.pageSize + local,
+                      ),
+                    ),
                     page: widget.page,
-                    pageSize: widget.pageSize,
                     totalPages: widget.totalPages,
-                    paginationEnabled: !seriesReorder,
+                    paginationEnabled:
+                        !locked && !widget.loading && widget.error == null,
                     onPageChanged: _setPage,
-                    onComicTap: seriesReorder || widget.onComicTap == null
-                        ? null
-                        : (int localIndex) {
-                            final int globalIndex =
-                                (widget.page - 1) * widget.pageSize +
-                                localIndex;
-                            widget.onComicTap!(globalIndex);
-                          },
                   ),
                 ),
+                if (widget.loading && !widget.saving)
+                  const SliverToBoxAdapter(child: LinearProgressIndicator()),
               ],
             ),
             ExpressiveLibraryScrollToTopButton(

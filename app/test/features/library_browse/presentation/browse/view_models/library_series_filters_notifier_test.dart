@@ -1,3 +1,5 @@
+import 'package:hentai_library/infrastructure/preferences/library_scoped_preferences.dart';
+import 'package:hentai_library/shared/presentation/providers/browse_library_scope_providers.dart';
 import 'package:hentai_library/features/library_browse/infrastructure/library_browse_preferences_repository_impl.dart';
 import 'package:hentai_library/features/comic_metadata/public/providers/comic_metadata_repository_providers.dart';
 
@@ -39,7 +41,7 @@ void main() {
   Future<LibrarySeriesBrowsePreferences> readState(
     ProviderContainer container,
   ) {
-    return container.read(librarySeriesFiltersProvider.future);
+    return container.read(librarySeriesFiltersProvider('a').future);
   }
 
   test('未落盘时维度全部取默认值', () async {
@@ -51,6 +53,7 @@ void main() {
       ],
     );
     addTearDown(container.dispose);
+    container.read(browseLibraryIdProvider.notifier).setId('a');
 
     final LibrarySeriesBrowsePreferences state = await readState(container);
 
@@ -65,7 +68,7 @@ void main() {
   });
 
   test('筛选与分组维度写回自己的键', () async {
-    final SharedPreferences prefs = await mockPrefs();
+    final prefs = LibraryScopedPreferences(await mockPrefs(), 'a');
     final ProviderContainer container = ProviderContainer(
       overrides: <Override>[
         ...libraryBrowsePreferencesOverrides(),
@@ -73,19 +76,20 @@ void main() {
       ],
     );
     addTearDown(container.dispose);
+    container.read(browseLibraryIdProvider.notifier).setId('a');
     await readState(container);
 
     await container
-        .read(librarySeriesFiltersProvider.notifier)
+        .read(activeLibrarySeriesFiltersNotifierProvider)
         .setAgeRestriction(LibraryAgeRestrictionFilter.r18Only);
     await container
-        .read(librarySeriesFiltersProvider.notifier)
+        .read(activeLibrarySeriesFiltersNotifierProvider)
         .setSerializationStatusFilter(LibrarySerializationStatusFilter.ongoing);
     await container
-        .read(librarySeriesFiltersProvider.notifier)
+        .read(activeLibrarySeriesFiltersNotifierProvider)
         .setGrouping(LibrarySeriesGrouping.bySerializationStatus);
     await container
-        .read(librarySeriesFiltersProvider.notifier)
+        .read(activeLibrarySeriesFiltersNotifierProvider)
         .setSortField(LibrarySeriesSortField.comicCount);
 
     expect(
@@ -104,7 +108,7 @@ void main() {
   });
 
   test('resetAll 清空全部键并恢复默认', () async {
-    final SharedPreferences prefs = await mockPrefs();
+    final prefs = LibraryScopedPreferences(await mockPrefs(), 'a');
     final ProviderContainer container = ProviderContainer(
       overrides: <Override>[
         ...libraryBrowsePreferencesOverrides(),
@@ -112,19 +116,20 @@ void main() {
       ],
     );
     addTearDown(container.dispose);
+    container.read(browseLibraryIdProvider.notifier).setId('a');
     await readState(container);
 
     await container
-        .read(librarySeriesFiltersProvider.notifier)
+        .read(activeLibrarySeriesFiltersNotifierProvider)
         .setAgeRestriction(LibraryAgeRestrictionFilter.r18Only);
     await container
-        .read(librarySeriesFiltersProvider.notifier)
+        .read(activeLibrarySeriesFiltersNotifierProvider)
         .setGrouping(LibrarySeriesGrouping.bySerializationStatus);
     await container
-        .read(librarySeriesFiltersProvider.notifier)
+        .read(activeLibrarySeriesFiltersNotifierProvider)
         .setSortField(LibrarySeriesSortField.comicCount);
 
-    await container.read(librarySeriesFiltersProvider.notifier).resetAll();
+    await container.read(activeLibrarySeriesFiltersNotifierProvider).resetAll();
 
     expect(await readState(container), LibrarySeriesBrowsePreferences.defaults);
     expect(prefs.containsKey(kLibrarySeriesAgeRestrictionStorageKey), false);
@@ -146,6 +151,7 @@ void main() {
       ],
     );
     addTearDown(container.dispose);
+    container.read(browseLibraryIdProvider.notifier).setId('a');
     await readState(container);
     await container.read(libraryBrowseShellPreferencesProvider.future);
 

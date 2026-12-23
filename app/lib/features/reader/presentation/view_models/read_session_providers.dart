@@ -78,8 +78,11 @@ Future<List<ReaderPageImageData>> comicImages(
   return sessionPages(ref, source: source);
 }
 
-/// 会话内 keepAlive：翻页回看不因 autoDispose 重载；退出阅读器时由 prefetch clear invalidate。
-@Riverpod(keepAlive: true)
+// The visible tile owns the bounded archive recovery and explicit retry.
+Duration? _noPageRetry(int retryCount, Object error) => null;
+
+/// Visible tiles and the prefetch window retain the page until both release it.
+@Riverpod(retry: _noPageRetry)
 Future<ReaderPagePayload> sessionReaderPage(
   Ref ref, {
   required String sessionKey,

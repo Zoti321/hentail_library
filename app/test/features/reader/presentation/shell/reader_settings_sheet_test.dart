@@ -88,6 +88,15 @@ void main() {
     expect(find.text('页间空隙'), findsOneWidget);
     expect(find.byType(M3ESlider), findsOneWidget);
     expect(find.byType(M3ESwitch), findsOneWidget);
+    expect(find.text('自动滚动'), findsOneWidget);
+    expect(find.text('10 秒/屏'), findsOneWidget);
+    await tester.tap(find.byIcon(Symbols.add));
+    await tester.pumpAndSettle();
+    expect(find.text('11 秒/屏'), findsOneWidget);
+    await tester.tap(find.widgetWithText(M3EChip, '翻页'));
+    await tester.pumpAndSettle();
+    expect(find.text('5 秒'), findsOneWidget);
+    expect(find.text('自动滚动'), findsNothing);
   });
 
   testWidgets('expanded+ side sheet keeps title and hides close', (

@@ -106,6 +106,13 @@ class LibraryPageFacadeNotifier extends _$LibraryPageFacadeNotifier {
     ref.read(libraryQueryIntentProvider.notifier).clearKeyword();
   }
 
+  Future<void> clearFilters() => switch (state.displayTarget) {
+    LibraryDisplayTarget.comics =>
+      ref.read(activeLibraryComicFiltersNotifierProvider).clearFilters(),
+    LibraryDisplayTarget.series =>
+      ref.read(activeLibrarySeriesFiltersNotifierProvider).clearFilters(),
+  };
+
   /// 重置当前 Tab 的筛选与排序；[clearKeyword] 为 true 时同时清空关键词。
   Future<void> resetFilters({bool clearKeyword = false}) async {
     final LibraryQueryIntentNotifier intent = ref.read(
@@ -116,16 +123,16 @@ class LibraryPageFacadeNotifier extends _$LibraryPageFacadeNotifier {
     }
     switch (state.displayTarget) {
       case LibraryDisplayTarget.comics:
-        await ref.read(libraryComicFiltersProvider.notifier).resetAll();
+        await ref.read(activeLibraryComicFiltersNotifierProvider).resetAll();
       case LibraryDisplayTarget.series:
-        await ref.read(librarySeriesFiltersProvider.notifier).resetAll();
+        await ref.read(activeLibrarySeriesFiltersNotifierProvider).resetAll();
     }
   }
 
   /// 作用于当前 Tab；不在可选项内的值回落为默认值。
   Future<void> setPageSize(int pageSize) {
     return ref
-        .read(libraryTabPageSizeProvider.notifier)
+        .read(activeLibraryTabPageSizeNotifierProvider)
         .setPageSize(state.displayTarget, pageSize);
   }
 

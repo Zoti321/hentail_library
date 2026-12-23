@@ -226,6 +226,13 @@ fn names(raw: &str) -> Vec<String> {
 ///
 /// Returns an error if validation fails or the required database operation cannot be completed.
 pub fn read_comic_info(xml: &str) -> Result<MetadataSnapshot, HentaiError> {
+    read_comic_info_with_extension(xml, |snapshot, raw| Ok(snapshot.with_extension(raw)))
+}
+
+pub(crate) fn read_comic_info_with_extension(
+    xml: &str,
+    apply_extension: impl FnOnce(MetadataSnapshot, &str) -> Result<MetadataSnapshot, HentaiError>,
+) -> Result<MetadataSnapshot, HentaiError> {
     let document = parse(xml)?;
     let values: BTreeMap<_, _> = document
         .children
@@ -289,10 +296,10 @@ pub fn read_comic_info(xml: &str) -> Result<MetadataSnapshot, HentaiError> {
         parodies: Vec::new(),
         characters: names(value("Characters")),
     };
-    Ok(match values.get("@extension") {
-        Some(raw) => snapshot.with_extension(raw),
-        None => snapshot,
-    })
+    match values.get("@extension") {
+        Some(raw) => apply_extension(snapshot, raw),
+        None => Ok(snapshot),
+    }
 }
 
 /// Updates the comic info.

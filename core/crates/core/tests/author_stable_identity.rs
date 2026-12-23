@@ -321,7 +321,7 @@ fn rename_keeps_links_delete_cascades_and_filter_uses_id() {
 #[test]
 // Keep the lifecycle assertions together in their shared fixture.
 #[allow(clippy::too_many_lines)]
-fn detail_aggregation_excludes_trash_and_healthy_hidden() {
+fn detail_aggregation_excludes_trash_and_respects_rating_visibility() {
     common::with_global_db(|| {
         let temp = TempDir::new().expect("tempdir");
         let root_a = temp.path().join("lib-a");
@@ -388,22 +388,22 @@ fn detail_aggregation_excludes_trash_and_healthy_hidden() {
             trash_comics(vec!["gone".to_string()]).await.expect("trash");
 
             let id = author_id_named(&db, "Shared").await;
-            let healthy = get_author_detail(id, false)
+            let without_r18 = get_author_detail(id, false)
                 .await
                 .expect("detail")
                 .expect("found");
-            assert!(!healthy.identity.verified);
+            assert!(!without_r18.identity.verified);
             assert_eq!(
-                healthy
+                without_r18
                     .tags
                     .iter()
                     .map(|t| t.name.as_str())
                     .collect::<Vec<_>>(),
                 vec!["tag-a"]
             );
-            assert_eq!(healthy.top_comics.len(), 1);
-            assert_eq!(healthy.top_comics[0].comic_id, "vis");
-            assert_eq!(healthy.comic_count, 1);
+            assert_eq!(without_r18.top_comics.len(), 1);
+            assert_eq!(without_r18.top_comics[0].comic_id, "vis");
+            assert_eq!(without_r18.comic_count, 1);
 
             let all = get_author_detail(id, true)
                 .await

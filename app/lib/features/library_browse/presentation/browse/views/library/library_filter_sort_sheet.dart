@@ -8,7 +8,8 @@ import 'package:hentai_library/features/library_browse/presentation/browse/views
 import 'package:hentai_library/features/library_browse/presentation/browse/views/library/library_sort_section.dart';
 import 'package:hentai_library/design-system/design_system.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
-import 'package:material_symbols_icons/symbols.dart';
+import 'package:hentai_library/shared/presentation/providers/browse_library_scope_providers.dart';
+import 'package:hentai_library/features/library_browse/presentation/browse/views/library/library_filter_reset_actions.dart';
 
 /// 库页筛选排序面板（MD3E）：compact / medium 为底部 sheet（全屏展开），expanded+ 为侧边 sheet。
 ///
@@ -81,32 +82,16 @@ class LibraryFilterSortContent extends ConsumerWidget {
             padding: const EdgeInsets.symmetric(
               horizontal: kLibrarySortSectionInset,
             ),
-            child: Row(
-              children: <Widget>[
-                Expanded(
-                  child: Text(
-                    l10n.libraryFilterSection,
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: cs.onSurfaceVariant,
-                    ),
+            child: LibraryFilterResetActions.panel(
+              key: ValueKey((
+                ref.watch(browseLibraryIdProvider),
+                ref.watch(
+                  libraryPageFacadeProvider.select(
+                    (state) => state.displayTarget,
                   ),
                 ),
-                // 始终占位、无变化时禁用，避免出现/消失造成布局抖动。
-                M3EIconButton(
-                  icon: const Icon(Symbols.settings_backup_restore, size: 20),
-                  tooltip: l10n.libraryResetAllFilters,
-                  semanticLabel: l10n.libraryResetAllFilters,
-                  onPressed: isCustomized
-                      ? () => ref
-                            .read(libraryPageFacadeProvider.notifier)
-                            .resetFilters()
-                      : null,
-                  variant: M3EIconButtonVariant.standard,
-                  size: M3EIconButtonSize.sm,
-                ),
-              ],
+              )),
+              enabled: isCustomized,
             ),
           ),
           const SizedBox(height: 8),

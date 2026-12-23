@@ -36,7 +36,7 @@ metadata:
 
 ### Normalization vs. Canonicalization (`p.normalize` vs. `p.canonicalize`)
 * `p.normalize(path)` resolves `.` and `..` segments purely lexically without consulting the filesystem or standardizing case.
-* When deduplicating directory paths or comparing physical file identity across symlinks, relative roots, or case-insensitive filesystems, use `p.canonicalize(path)`.
+* `p.canonicalize(path)` normalizes absolute lexical paths and Windows ASCII case; it does not resolve symlinks. The executable distinction is covered by [path example tests](../../../app/test/gate/path_skill_examples_test.dart).
 
 ### Strip Location Specifiers & Convert URIs Safely
 * Strings formatted as `<path>:<line>-<col>` or `<path>:<line>` are not pure file paths. Passing them directly to `p.normalize` or `Uri.parse` causes bugs (on Windows, `Uri.parse` mistakes `C:` for a URI scheme and `:line` for a port).
@@ -114,18 +114,7 @@ with **Dart 3 list pattern matching**, and join using `p.posix.joinAll(...)` or
 leading root segments (`'/'` on POSIX or `r'C:\'` on Windows) do not interfere
 with relative prefix patterns:
 
-```dart
-import 'package:path/path.dart' as p;
-
-String computeWebAssetKey(String filePath, String projectRoot) {
-  final relative = p.relative(filePath, from: projectRoot);
-  final segments = p.split(relative);
-  return switch (segments) {
-    ['assets', ...] => p.posix.joinAll(segments),
-    _ => p.posix.joinAll(['assets', ...segments]),
-  };
-}
-```
+The [executable helper](examples/cross_platform_paths.dart) owns asset-key conversion. Its [boundary tests](../../../app/test/gate/path_skill_examples_test.dart) exercise both path styles; lexical containment does not prove filesystem containment across symlinks.
 
 ### Git Paths and Repository Metadata
 * Git repository tree objects, `.gitignore` pattern rules, `.gitattributes`,

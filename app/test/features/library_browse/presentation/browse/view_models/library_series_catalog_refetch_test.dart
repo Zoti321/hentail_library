@@ -159,6 +159,32 @@ void main() {
     expect(repo.fetchCount, 1);
   });
 
+  test('inactive series totals expire before the delayed refresh', () async {
+    final repo = _CountingSeriesRepo();
+    final container = ProviderContainer.test(
+      overrides: [
+        ...featureStateOverrides(),
+        ...bootstrapCompositionOverrides(),
+        ...idleRevisionThrottleOverrides(),
+        seriesRepoProvider.overrideWithValue(repo),
+        libraryRevisionProvider.overrideWith(_ControllableLibraryRevision.new),
+        librarySeriesTabSortOptionProvider.overrideWithValue(
+          const LibrarySeriesSortOption(field: LibrarySeriesSortField.name),
+        ),
+      ],
+    );
+    await container.read(librarySeriesCatalogControllerProvider.future);
+    expect(container.read(libraryDisplayedSeriesCountProvider), 0);
+    revisionNotifier(container).bumpRevision();
+    expect(container.read(libraryDisplayedSeriesCountProvider), isNull);
+    expect(repo.fetchCount, 1);
+    container
+        .read(libraryQueryIntentProvider.notifier)
+        .setDisplayTarget(LibraryDisplayTarget.series);
+    await container.read(librarySeriesCatalogControllerProvider.future);
+    expect(container.read(libraryDisplayedSeriesCountProvider), 0);
+  });
+
   test('revision bump still refetches deterministic sort catalog', () async {
     final _CountingSeriesRepo repo = _CountingSeriesRepo();
     final ProviderContainer container = ProviderContainer(
@@ -228,57 +254,37 @@ void main() {
     },
   );
 
-  test(
-    'commitKeyword skips countAll when series emptiness already known',
-    () async {
-      final _CountingSeriesRepo repo = _CountingSeriesRepo();
-      final ProviderContainer container = ProviderContainer(
-        overrides: <Override>[
-          ...featureStateOverrides(),
-          ...bootstrapCompositionOverrides(),
-          ...idleRevisionThrottleOverrides(),
-          seriesRepoProvider.overrideWith((Ref ref) => repo),
-          libraryRevisionProvider.overrideWith(
-            _ControllableLibraryRevision.new,
-          ),
-          librarySeriesTabSortOptionProvider.overrideWith(
-            (Ref ref) => const LibrarySeriesSortOption(
-              field: LibrarySeriesSortField.name,
-            ),
-          ),
-          libraryDisplayTargetProvider.overrideWithValue(
-            LibraryDisplayTarget.series,
-          ),
-        ],
-      );
-      addTearDown(container.dispose);
+  test('scoped browsing and search never depend on global counts', () async {
+    final _CountingSeriesRepo repo = _CountingSeriesRepo();
+    final ProviderContainer container = ProviderContainer(
+      overrides: <Override>[
+        ...featureStateOverrides(),
+        ...bootstrapCompositionOverrides(),
+        ...idleRevisionThrottleOverrides(),
+        seriesRepoProvider.overrideWith((Ref ref) => repo),
+        libraryRevisionProvider.overrideWith(_ControllableLibraryRevision.new),
+        librarySeriesTabSortOptionProvider.overrideWith(
+          (Ref ref) =>
+              const LibrarySeriesSortOption(field: LibrarySeriesSortField.name),
+        ),
+        libraryDisplayTargetProvider.overrideWithValue(
+          LibraryDisplayTarget.series,
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
 
-      container
-          .read(libraryQueryIntentProvider.notifier)
-          .setDisplayTarget(LibraryDisplayTarget.series);
-      await container.read(librarySeriesCatalogControllerProvider.future);
-      expect(repo.countAllCallCount, 1);
-      expect(
-        container
-            .read(librarySeriesCatalogControllerProvider)
-            .value!
-            .isSeriesTableEmpty,
-        isFalse,
-      );
+    container
+        .read(libraryQueryIntentProvider.notifier)
+        .setDisplayTarget(LibraryDisplayTarget.series);
+    await container.read(librarySeriesCatalogControllerProvider.future);
+    expect(repo.countAllCallCount, 0);
 
-      container
-          .read(libraryQueryIntentProvider.notifier)
-          .commitKeyword('zzznomatch');
-      await container.read(librarySeriesCatalogControllerProvider.future);
+    container
+        .read(libraryQueryIntentProvider.notifier)
+        .commitKeyword('zzznomatch');
+    await container.read(librarySeriesCatalogControllerProvider.future);
 
-      expect(repo.countAllCallCount, 1);
-      expect(
-        container
-            .read(librarySeriesCatalogControllerProvider)
-            .value!
-            .isSeriesTableEmpty,
-        isFalse,
-      );
-    },
-  );
+    expect(repo.countAllCallCount, 0);
+  });
 }

@@ -10,18 +10,18 @@ go_router 是实现细节，但迁 Wayfinder 后大量 feature 仍直接：
 
 - `import 'package:go_router/go_router.dart'`，在 presentation 调 `context.go/push/pushReplacement/pop`；
 - 内联 `'/comic/...'`、`'/series/...'`、`'/metadata?tab=...'` 等 location；
-- 经 `shared/di/app_router_provider.dart` 拿 `GoRouter` 具体类型。
+- 经 `shared/presentation/providers/app_router_provider.dart` 拿 `GoRouter` 具体类型。
 
 结果形成「导航与路由耦合依赖边」：
 
 - feature 同时依赖路由**框架**与**具体路径表**，换路由库或改路径会波及所有调用点；
 - 路径字面量散落，`LibrariesRoutes` / `AppNavigation` / `pageTitleForPath` 各自维护一套字符串；
-- `shared/di` 暴露 `Provider<GoRouter>`，把宿主实现泄漏为跨模块契约；
+- `shared/presentation/providers` 暴露 `Provider<GoRouter>`，把宿主实现泄漏为跨模块契约；
 - `shared/ui` 的返回/壳层组件也直接依赖 GoRouter / `GoRouterState`。
 
 ## Decision
 
-### 1. 集中式路由表：`core/constants/app_routes.dart`
+### 1. 集中式路由表：`shared/application/navigation/app_routes.dart`
 
 `AppRoutes` 是 location、`GoRoute.name`、path 谓词与 path builder 的**唯一来源**，只含纯 Dart 常量/字符串，不依赖 Flutter / go_router。
 
@@ -29,7 +29,7 @@ go_router 是实现细节，但迁 Wayfinder 后大量 feature 仍直接：
 - `LibrariesRoutes` 保留 library 语义入口，内部委托 `AppRoutes`（旧 API 不破坏）；
 - 面包屑文案直接取 `AppRoutes.comicDetailName` / `seriesDetailName`；`pageTitleForPath`、`AppNavigation.activeNavIdForPath` 与路由表同源（`ContentBreadcrumbLabels` 已于 #495 删除）。
 
-### 2. 导航契约：`shared/domain/ports/app_navigator.dart`
+### 2. 导航契约：`shared/application/contracts/app_navigator.dart`
 
 `AppNavigator` 只暴露**导航事实**与**导航意图**，纯 Dart：
 
@@ -50,7 +50,7 @@ go_router 是实现细节，但迁 Wayfinder 后大量 feature 仍直接：
 - `go_router` import 只允许出现在路由集成白名单（shrink-only）；
 - `features/**` 不得出现 `context.go/push/...`、`GoRouter.of`；
 - 导航调用不得内联 `"/xxx"` 字面量；
-- `shared/di` 不得再暴露 `GoRouter` 具体类型。
+- `shared/presentation/providers` 不得再暴露 `GoRouter` 具体类型。
 
 ## Consequences
 

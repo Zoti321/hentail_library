@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hentai_library/shared/ui/catalog/selection/catalog_selection_notifier.dart';
 
@@ -33,6 +35,14 @@ class SeriesReorderModeNotifier extends Notifier<SeriesReorderModeState> {
     }
     ref.read(catalogSelectionProvider.notifier).exit();
     state = SeriesReorderModeState(seriesId: id);
+  }
+
+  void exitAfterLeaving(String id) {
+    if (!ref.mounted || !state.isActiveFor(id)) return;
+    final leaving = state;
+    scheduleMicrotask(() {
+      if (ref.mounted && identical(state, leaving)) exit();
+    });
   }
 
   void exit() {

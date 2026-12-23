@@ -1,5 +1,9 @@
 # ADR-0009: Library pin 与 sidebar order 落在 libraries 表
 
+## Status
+
+Accepted
+
 侧栏需要 Pinned / Unpinned 与组内顺序，且 `list_libraries` 为全局列表源（Home 库列表、shell 库 flyout、切库与设置共用）。Komga 把这套存在多用户 client settings；本应用是单用户，持久化已在 Rust SQLite（ADR-0002）。决定在 `libraries` 表加 `pinned`（默认 true）与 `sidebar_order`（组内整数），新建库 append 到已固定组末尾；拖放即写，不另做 client settings / `app_prefs` / `settings.json`。本切片影响 **Home「我的漫画库」列表**与 flyout 展示顺序，不用 pin 过滤 All libraries browse。
 
 ### Considered Options

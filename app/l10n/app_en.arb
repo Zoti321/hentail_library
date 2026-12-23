@@ -237,6 +237,24 @@
   "libraryEmptyHint": "Add a path under Selected Paths and scan",
   "librarySeriesEmptyTitle": "No series yet",
   "librarySeriesEmptyHint": "Series are created from scan results. Add a path and scan to see them here.",
+  "libraryComicsLoadFailed": "Couldn’t load comics",
+  "librarySeriesLoadFailed": "Couldn’t load series",
+  "librarySearchFailed": "Search failed. Your search settings are unchanged.",
+  "libraryShowingPrevious": "Update failed. Showing previous results.",
+  "librarySyncThisLibrary": "Sync this library",
+  "libraryViewComics": "View comics",
+  "libraryClearSearchTerm": "Clear search term",
+  "librarySearchInstead": "Search for “{query}”",
+  "libraryNoVisibleComics": "No comics to display right now",
+  "libraryNoVisibleSeries": "No series to display right now",
+  "librarySyncInProgress": "Syncing this library",
+  "@librarySearchInstead": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
   "libraryNoMatchTitle": "No matches",
   "libraryNoMatchFilterHintComics": "No comics match the current filters",
   "libraryNoMatchFilterHintSeries": "No series match the current filters",
@@ -318,7 +336,19 @@
   "homeEmptyHint": "Add a local or remote Library, then run Library sync from the sidebar.",
   "homeRecentlyAdded": "Recently added",
   "homeViewAllHistory": "View all",
-  "homeAlertDismissLater": "Later",
+  "homeStatsUnavailable": "Statistics temporarily unavailable",
+  "homeStatsPrevious": "Last known statistics",
+  "homeAlertsUnavailable": "Library alerts temporarily unavailable",
+  "homeAlertsLoading": "Loading library alerts…",
+  "homeAlertHide": "Hide this alert",
+  "homeAlertHideHint": "This alert will return when the content changes.",
+  "homeAlertHideFailed": "Could not hide the alert for “{libraryName}”",
+  "@homeAlertHideFailed": {"placeholders": {"libraryName": {"type": "String"}}},
+  "homeAlertDetails": "View details",
+  "homeAlertCollapse": "Hide details",
+  "homeAlertTimeout": "The connection timed out. Check your network and try again.",
+  "homeAlertAccess": "Access denied. Check the library permissions.",
+  "homeAlertUnknown": "Sync did not finish. Check the library path and connection settings.",
   "homeAlertRemoteUnreachable": "{libraryName} is unreachable — check network or credentials",
   "@homeAlertRemoteUnreachable": {
     "placeholders": {
@@ -570,8 +600,6 @@
       }
     }
   },
-  "settingsHealthyModeLabel": "Healthy mode",
-  "settingsHealthyModeDescription": "Hide R18 comics in library, search, and history without changing ratings",
   "settingsDiagnosticModeLabel": "Verbose diagnostics",
   "settingsDiagnosticModeDescriptionEnabled": "On: Dart and Rust write more detailed logs",
   "settingsDiagnosticModeDescriptionDisabled": "Temporarily increase log detail to help diagnose issues",
@@ -615,12 +643,29 @@
   "librarySearchHint": "Search…",
   "librarySearchKeywordEmpty": "Keyword cannot be empty",
   "libraryFilterSortTooltip": "Filter, group & sort",
+  "libraryFilterCount": "{count, plural, =1{1 filter} other{{count} filters}}",
+  "libraryMoreConditions": "{count} more",
+  "libraryClearFiltersKeepKeyword": "Clear filters and keep search term",
+  "libraryFilterSaveFailed": "Could not save filter settings. Try again.",
+  "libraryRandomSeriesExpired": "The library has changed. Refresh to reshuffle the series.",
+  "libraryClearAgeWarning": "Also removes the age restriction",
+  "libraryIncludeSelection": "Include {value}",
+  "libraryExcludeSelection": "Exclude {value}",
+  "libraryRemoveSelection": "Remove {value}",
+  "libraryFilterDictionaryEmpty": "No {group} available",
+  "libraryFilterDictionaryFailed": "Could not load {group}",
+  "libraryReloadDictionary": "Reload {group}",
+  "librarySortAscending": "Ascending",
+  "librarySortDescending": "Descending",
   "libraryFilterSortSemantic": "Open filter, group & sort",
   "libraryPageSizeTooltip": "Items per page",
   "libraryPageSizeSemantic": "Set items per page",
   "libraryScanCancelledToast": "Scan cancelled",
   "libraryScanningDeep": "Deep scanning…",
   "libraryScanning": "Scanning…",
+  "librarySyncQueued": "Queued for sync",
+  "librarySyncBlocked": "Another library is syncing. Try again later.",
+  "libraryCancelSyncRun": "Cancel all syncs",
   "libraryCancelScan": "Cancel scan",
   "libraryMoreActions": "More actions",
   "libraryMoreActionsSemantic": "Open more actions",
@@ -630,6 +675,13 @@
   "syncPlanReviewTitle": "Review sync changes",
   "syncPlanReviewIntro": "Sync updates your library. Matched location changes keep reading history and metadata. Removing a comic from the library does not delete its source files.",
   "syncPlanReviewLoading": "Building sync plan…",
+  "syncPlanBackground": "Continue in background",
+  "syncPlanCancel": "Cancel generation",
+  "syncPlanReady": "Sync plan ready. Tap to review",
+  "syncPlanDiscard": "Discard sync plan",
+  "syncPlanEmpty": "No changes to sync",
+  "syncPlanStale": "This sync plan is out of date. Scan again to regenerate it.",
+  "syncPlanReopen": "You can reopen this plan from the library list on Home.",
   "syncPlanReviewAdds": "To add",
   "syncPlanReviewRemoves": "To remove",
   "syncPlanReviewEligibleMigrations": "Matched location changes",
@@ -677,7 +729,7 @@
   "libraryMetadataFilterEmpty": "No matches",
   "libraryMetadataFilterIncludeAny": "Match any",
   "libraryMetadataFilterIncludeAll": "Match all",
-  "libraryResetAllFilters": "Restore defaults",
+  "libraryResetAllFilters": "Reset filters, grouping and sort",
   "libraryComingSoon": "Coming soon",
   "libraryComicSortTitle": "Title",
   "libraryComicSortCreatedAt": "Date added",
@@ -838,6 +890,16 @@
   "formSeriesItemSortOrderHint": "e.g. 1 or 1.5",
   "formSeriesItemSortOrderInvalid": "Enter a valid number",
   "seriesDetailNoComics": "No comics in this series",
+  "seriesReorderEnter": "Reorder this page",
+  "seriesReorderExit": "Exit reorder mode",
+  "seriesReorderSaving": "Saving order…",
+  "seriesReorderConflict": "Series changed. Review the latest order and try again.",
+  "seriesReorderRefreshFailed": "Order saved. Could not refresh.",
+  "seriesReorderEarlier": "Move earlier",
+  "seriesReorderLater": "Move later",
+  "seriesReorderSaved": "Order saved at position {position} on this page",
+  "seriesReorderLoadFailed": "Could not load comics",
+  "seriesReorderActive": "Reordering",
   "seriesReorderPersistFailed": "Failed to save comic order",
   "seriesDetailComicsLoadFailed": "Failed to load comic list",
   "seriesDetailLoadFailed": "Failed to load: {error}",
@@ -898,6 +960,10 @@
   "readerSettingsTitle": "Reading settings",
   "readerSettingsGeneral": "General",
   "readerSettingsReadingMode": "Reading mode",
+  "readerAutoScroll": "Auto-scroll",
+  "readerSecondsPerScreen": "sec/screen",
+  "readerStartAutoScroll": "Start auto-scroll",
+  "readerPauseAutoScroll": "Pause auto-scroll",
   "readerSettingsAutoPlay": "Auto-advance",
   "readerSettingsAutoPlayMode": "Advance scope",
   "readerSettingsPlayInterval": "Advance interval",
@@ -983,6 +1049,11 @@
   "readerOpenLoadFailed": "Failed to open the reader.",
   "readerOpenBackToDetail": "Back to detail",
   "readerViewportPagesFailed": "Could not load the page list.",
+  "readerPageLoading": "Loading page {page}",
+  "@readerPageLoading": {"placeholders": {"page": {"type": "int"}}},
+  "readerPageLoadFailed": "Page {page} failed to load",
+  "@readerPageLoadFailed": {"placeholders": {"page": {"type": "int"}}},
+  "readerRetryPage": "Retry this page",
   "metadataTabAuthors": "Authors",
   "metadataTabTags": "Tags",
   "metadataTabParodies": "Parodies",
@@ -1617,7 +1688,7 @@
   "mediaTitle": "Media",
   "mediaSubtitle": "View storage space and maintenance status.",
   "mediaCountHelp": "How counts are calculated",
-  "mediaCountExplainer": "Catalog entries are visible Comics or Image sets. Resources are deduplicated by identity. File counts exclude archive contents; image pages include pages within resources. Counts exclude Comic trash and respect Healthy mode. Resource size sums known values only: unknown sizes are not zero, and this is not exact disk usage.",
+  "mediaCountExplainer": "Catalog entries are visible Comics or Image sets. Resources are deduplicated by identity. File counts exclude archive contents; image pages include pages within resources. Counts exclude Comic trash. Resource size sums known values only: unknown sizes are not zero, and this is not exact disk usage.",
   "mediaCheckHelp": "About resource checks",
   "mediaAnalysisRefreshFailed": "Resource overview could not be refreshed. Previously loaded statistics are shown.",
   "mediaAnalysisSection": "Resource overview",
@@ -1982,4 +2053,134 @@
   "ingestOutcomeSkippedCollision": "Name collision, skipped",
   "ingestOutcomeSkippedNonImage": "Not an image, skipped",
   "ingestOutcomeBlockedByTrash": "Blocked by trashed page"
+,
+  "publicationRecognitionUnresolvedExplanation": "The date evidence is incomplete, ambiguous, invalid or cannot be saved as a complete date.",
+  "publicationRecognitionReviewedDate": "Reviewed date",
+  "publicationRecognitionTitle": "Publication date recognition",
+  "publicationRecognitionUnsupported": "Available for Comics in Local libraries only. Remote resources will not be read.",
+  "publicationRecognitionWholeLibrary": "Scope: all current Comics in this Library",
+  "publicationRecognitionSelected": "Scope: {count} selected Comics",
+  "publicationRecognitionModelNeeded": "Offline models need preparation. Images stay on this device.",
+  "publicationRecognitionPrepare": "Prepare models / retry",
+  "publicationRecognitionReady": "Offline models ready",
+  "publicationRecognitionPages": "Trailing pages per Comic",
+  "publicationRecognitionPositive": "Enter a positive whole number",
+  "publicationRecognitionStart": "Start recognition",
+  "publicationRecognitionRequireConfirmation": "Review before saving dates",
+  "publicationRecognitionSkipExplanation": "Turning this off applies only clear missing unlocked dates for this task. Existing or locked dates still need individual confirmation.",
+  "publicationRecognitionReports": "Saved reports",
+  "publicationRecognitionReportNumber": "Report {number} · {state}",
+  "publicationRecognitionRetry": "Retry failed / unfinished / changed",
+  "publicationRecognitionSelectSafe": "Select safe empty dates",
+  "publicationRecognitionAcceptSelected": "Save selected dates",
+  "publicationRecognitionEmpty": "No date",
+  "publicationRecognitionLocked": "Locked",
+  "publicationRecognitionIncomplete": "Incomplete or invalid date",
+  "publicationRecognitionPage": "Page {number}",
+  "publicationRecognitionEvidence": "View source evidence",
+  "publicationRecognitionReview": "Review",
+  "publicationRecognitionReject": "Reject suggestion",
+  "publicationRecognitionAttempt": "Attempt {number} · {outcome}",
+  "publicationRecognitionExisting": "Existing date",
+  "publicationRecognitionCandidate": "Choose a complete candidate",
+  "publicationRecognitionCorrect": "Or correct the complete date",
+  "publicationRecognitionOverwrite": "Replace this existing or locked date",
+  "publicationRecognitionSourceUnavailable": "Source unavailable or changed; the evidence cannot be safely reopened.",
+  "publicationRecognitionNoRegions": "The recognizer did not provide text regions.",
+  "publicationRecognitionRunning": "Recognizing",
+  "publicationRecognitionPending": "Not started",
+  "publicationRecognitionCancelled": "Cancelled; completed results retained",
+  "publicationRecognitionInterrupted": "Interrupted; retry explicitly to continue",
+  "publicationRecognitionComplete": "Complete",
+  "publicationRecognitionApplied": "Saved",
+  "publicationRecognitionConsistent": "Consistent",
+  "publicationRecognitionConflict": "Conflicting date",
+  "publicationRecognitionUnresolved": "Unresolved",
+  "publicationRecognitionNotFound": "No date found",
+  "publicationRecognitionFailed": "Failed",
+  "publicationRecognitionStale": "Changed since recognition; review again",
+  "publicationRecognitionRejected": "Rejected",
+  "publicationRecognitionUnfinished": "Unfinished",
+  "@publicationRecognitionSelected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@publicationRecognitionPage": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "@publicationRecognitionReportNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "@publicationRecognitionAttempt": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "outcome": {
+        "type": "String"
+      }
+    }
+  },
+  "publicationRecognitionDateFound": "Date recognized; confirmation required",
+  "publicationRecognitionWarnings": "Evidence warnings",
+  "publicationRecognitionAutoBlocked": "Automatic filling is unavailable",
+  "publicationRecognitionScanComplete": "Requested pages inspected",
+  "publicationRecognitionScanPartial": "Some pages could not be inspected",
+  "publicationRecognitionScanFailed": "Page recognition could not complete",
+  "publicationRecognitionFirstUnclear": "First-publication context needs confirmation",
+  "publicationRecognitionQualityBlock": "Evidence contains uncertain text",
+  "publicationRecognitionSourceBlock": "Some source pages are unavailable or failed",
+  "publicationRecognitionExistingBlock": "An existing date requires individual permission",
+  "publicationRecognitionLockedBlock": "The date field is locked",
+  "publicationRecognitionUnfinishedBlock": "The requested scan is unfinished",
+  "publicationRecognitionExecution": "Page inspection",
+  "publicationRecognitionProgress": "Completed Comics: {done} / {total}",
+  "publicationRecognitionDownloading": "Downloading models: {received} / {total} MiB",
+  "@publicationRecognitionProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "@publicationRecognitionDownloading": {
+    "placeholders": {
+      "received": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "publicationRecognitionProcessedPages": "Pages processed in this run: {count}",
+  "@publicationRecognitionProcessedPages": {"placeholders": {"count": {"type": "int"}}},
+  "publicationRecognitionAssist": "Recognize from copyright pages",
+  "publicationRecognitionDraftOnly": "Choose a date to fill this draft. Save the metadata to apply it.",
+  "publicationRecognitionUseDate": "Use this date",
+  "publicationRecognitionFirstCandidate": "First-publication evidence",
+  "publicationRecognitionExcludedCandidate": "Secondary date — not first-publication evidence",
+  "publicationRecognitionUncertainCandidate": "Uncertain date — inspect the source",
+  "publicationRecognitionOptions": "Scan options",
+  "publicationRecognitionDraftAdded": "Date added to draft",
+  "publicationRecognitionInlineSummary": "Last {count} pages · saved when you save metadata",
+  "@publicationRecognitionInlineSummary": {"placeholders":{"count":{"type":"String"}}},
+  "publicationRecognitionRecognizeAgain": "Recognize again"
 }

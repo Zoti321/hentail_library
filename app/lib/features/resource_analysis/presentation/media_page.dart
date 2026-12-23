@@ -6,7 +6,6 @@ import 'package:hentai_library/design-system/design_system.dart';
 import 'package:hentai_library/features/comic_trash/public.dart';
 import 'package:hentai_library/features/image_set_library/public.dart';
 import 'package:hentai_library/features/library_admin/public/providers.dart';
-import 'package:hentai_library/features/library_browse/public.dart';
 import 'package:hentai_library/features/resource_metadata/public/contracts.dart';
 import 'package:hentai_library/features/resource_metadata/public/providers.dart';
 import 'package:hentai_library/features/resource_metadata/public/widgets.dart';
@@ -21,11 +20,10 @@ import 'package:material_symbols_icons/symbols.dart';
 import 'media_analysis_section.dart';
 import 'media_dashboard.dart';
 
-final _mediaOverviewProvider = FutureProvider.autoDispose
-    .family<MediaOverview, bool>((ref, showR18) {
-      ref.watch(writebackRevisionProvider);
-      return ref.watch(writebackGatewayProvider).overview(showR18: showR18);
-    });
+final _mediaOverviewProvider = FutureProvider.autoDispose<MediaOverview>((ref) {
+  ref.watch(writebackRevisionProvider);
+  return ref.watch(writebackGatewayProvider).overview();
+});
 
 class MediaPage extends ConsumerStatefulWidget {
   const MediaPage({super.key});
@@ -47,10 +45,7 @@ class _MediaPageState extends ConsumerState<MediaPage>
 
   void _refresh() {
     if (mounted && _active) {
-      final showR18 =
-          ref.read(ageBrowsingPreferencesProvider).asData?.value.healthyMode !=
-          true;
-      ref.invalidate(_mediaOverviewProvider(showR18));
+      ref.invalidate(_mediaOverviewProvider);
     }
   }
 
@@ -74,10 +69,7 @@ class _MediaPageState extends ConsumerState<MediaPage>
     final l10n = context.l10n;
     final theme = M3ETheme.of(context);
     final layout = PageLayoutSpec.of(context);
-    final showR18 =
-        ref.watch(ageBrowsingPreferencesProvider).asData?.value.healthyMode !=
-        true;
-    final overview = ref.watch(_mediaOverviewProvider(showR18));
+    final overview = ref.watch(_mediaOverviewProvider);
     final libraries = ref.watch(librariesProvider);
     final libraryTiles = libraries.when<List<Widget>>(
       skipLoadingOnReload: true,

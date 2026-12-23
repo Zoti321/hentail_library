@@ -22,33 +22,41 @@ Future<void> migrateLegacyLibraryComicGrouping(SharedPreferences prefs) async {
         ? LibraryComicGrouping.bySeries
         : LibraryComicGrouping.none;
     if (migrated != LibraryComicGrouping.defaultValue) {
-      await prefs.setString(LibraryComicGrouping.storageKey, migrated.name);
+      await checkPreferenceWrite(
+        LibraryComicGrouping.storageKey,
+        prefs.setString(LibraryComicGrouping.storageKey, migrated.name),
+      );
     }
   }
-  await prefs.remove(legacyKey);
+  await checkPreferenceWrite(legacyKey, prefs.remove(legacyKey));
 }
 
 /// 旧版单键年龄限制一次性迁移到 Comics / Series 双键。
 Future<void> migrateLegacyLibraryAgeRestriction(SharedPreferences prefs) async {
+  if (!prefs.containsKey(kLegacyLibraryAgeRestrictionStorageKey)) {
+    return;
+  }
   if (!prefs.containsKey(kLibraryComicsAgeRestrictionStorageKey) &&
-      !prefs.containsKey(kLibrarySeriesAgeRestrictionStorageKey) &&
-      prefs.containsKey(kLegacyLibraryAgeRestrictionStorageKey)) {
+      !prefs.containsKey(kLibrarySeriesAgeRestrictionStorageKey)) {
     final LibraryAgeRestrictionFilter legacy =
         LibraryAgeRestrictionFilter.fromStorage(
           prefs.getString(kLegacyLibraryAgeRestrictionStorageKey),
         );
     if (legacy != LibraryAgeRestrictionFilter.unrestricted) {
-      await prefs.setString(
+      await checkPreferenceWrite(
         kLibraryComicsAgeRestrictionStorageKey,
-        legacy.name,
+        prefs.setString(kLibraryComicsAgeRestrictionStorageKey, legacy.name),
       );
-      await prefs.setString(
+      await checkPreferenceWrite(
         kLibrarySeriesAgeRestrictionStorageKey,
-        legacy.name,
+        prefs.setString(kLibrarySeriesAgeRestrictionStorageKey, legacy.name),
       );
     }
-    await prefs.remove(kLegacyLibraryAgeRestrictionStorageKey);
   }
+  await checkPreferenceWrite(
+    kLegacyLibraryAgeRestrictionStorageKey,
+    prefs.remove(kLegacyLibraryAgeRestrictionStorageKey),
+  );
 }
 
 /// Comics Tab 筛选偏好的 SharedPreferences 键（#308 持久化侧，供主类与 mixin 共用）。
@@ -64,6 +72,42 @@ const String _authorIncludeModeStorageKey =
 const String _legacyAuthorIncludeStorageKey = 'library_author_filter_include';
 const String _legacyAuthorExcludeStorageKey = 'library_author_filter_exclude';
 const String _sortStorageKey = 'library_sort_comics';
+const String _seriesSortStorageKey = 'library_sort_series';
+const String _comicsPageSizeStorageKey = 'library_page_size_comics';
+const String _seriesPageSizeStorageKey = 'library_page_size_series';
+
+const _comicFilterKeys = [
+  _mediaTypeStorageKey,
+  _tagIncludeStorageKey,
+  _tagExcludeStorageKey,
+  _tagIncludeModeStorageKey,
+  _authorIncludeStorageKey,
+  _authorExcludeStorageKey,
+  _authorIncludeModeStorageKey,
+  LibraryNeedsMetadataOnly.storageKey,
+  _ageStorageKey,
+];
+
+const _comicLayoutKeys = [LibraryComicGrouping.storageKey, _sortStorageKey];
+
+const _seriesFilterKeys = [
+  LibrarySerializationStatusFilter.storageKey,
+  kLibrarySeriesAgeRestrictionStorageKey,
+];
+
+const _seriesLayoutKeys = [
+  LibrarySeriesGrouping.storageKey,
+  _seriesSortStorageKey,
+];
+
+const _browseKeys = [
+  ..._comicFilterKeys,
+  ..._comicLayoutKeys,
+  ..._seriesFilterKeys,
+  ..._seriesLayoutKeys,
+  _comicsPageSizeStorageKey,
+  _seriesPageSizeStorageKey,
+];
 
 /// 旧版单键年龄限制偏好（#308 迁移源）；已废弃，仅一次性迁移读取。
 const String kLegacyLibraryAgeRestrictionStorageKey =
@@ -96,7 +140,7 @@ const _MetadataStorageKeys _authorStorageKeys = _MetadataStorageKeys(
 
 /// 写回元数据（标签 / 作者）筛选选择到 SharedPreferences（#308 持久化侧）。
 Future<void> _writeMetadataSelection(
-  SharedPreferences prefs,
+  LibraryScopedPreferences prefs,
   LibraryMetadataFilterSelection selection, {
   required _MetadataStorageKeys keys,
 }) async {

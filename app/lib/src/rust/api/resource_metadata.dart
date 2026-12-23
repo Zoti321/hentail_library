@@ -41,10 +41,8 @@ Future<bool> processResourceMetadataTick() =>
 /// # Errors
 ///
 /// Returns an error if validation fails or the requested operation cannot be completed.
-Future<MediaOverviewDto> queryMediaOverview({required bool showR18}) => RustLib
-    .instance
-    .api
-    .crateApiResourceMetadataQueryMediaOverview(showR18: showR18);
+Future<MediaOverviewDto> queryMediaOverview() =>
+    RustLib.instance.api.crateApiResourceMetadataQueryMediaOverview();
 
 class MediaOverviewDto {
   final PlatformInt64 total;

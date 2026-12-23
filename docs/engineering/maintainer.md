@@ -28,7 +28,7 @@ Redaction shortens paths and hashes Comic IDs. Request full logs only when the p
 
 Baseline (do not redesign without evidence):
 
-- Connection pool: `max_connections(5)`, `min_connections(1)` in `core/crates/core/src/db.rs` (`open_connection`).
+- Connection pool configuration: `core/crates/core/src/db.rs` (`open_connection`).
 - Journal mode: default SQLite (not WAL). No `busy_timeout` policy change in this package.
 - ADR-0026 fail-fast library write lock and ADR-0068 same-transaction search-doc maintenance stay in force unless a superseding ADR lands after evidence.
 

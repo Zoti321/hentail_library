@@ -37,7 +37,7 @@ Accepted（2026-11-12）。修订 ADR-0027、0044、0047 的 UI 物理职责与�
 
 全应用 ARB 继续来自 `app/l10n/*.arb`，由 `app/l10n.yaml` 生成到 `lib/l10n`。设计系统不能到达这份生成库。`DesignSystemLocalizations` 依据当前 locale 提供原有 zh/en 通用组件文案，业务空态、错误和智能匹配提示由参数提供；不以英文替换中文，不把整个应用文案复制成另一份生成库。
 
-设计系统仍统一 material_ui MaterialLocalizations 的使用约定，日历保留既有固定 en 子树行为。`OverlayRouteScopeSnapshot` 同步捕获宿主本地化 delegate、locale 与主题；在根 overlay 中恢复时无需认识应用 delegate 的类型。这样既支持独立组件，也保留嵌入产品表单的应用文案与语言。
+日历固定 en 子树和 material_ui MaterialLocalizations 要求仅记录 ADR-0056 之前的决策；ADR-0056 已部分 supersede：新日期选择器使用宿主 Flutter MaterialLocalizations 与 delegates，legacy M3E 日历原语保留 material_ui bridge。OverlayRouteScopeSnapshot 同步捕获宿主本地化 delegate、locale 与主题；在根 overlay 中恢复时无需认识应用 delegate 的类型。这样既支持独立组件，也保留嵌入产品表单的应用文案与语言。
 
 ### 可执行公开接口和依赖门禁
 

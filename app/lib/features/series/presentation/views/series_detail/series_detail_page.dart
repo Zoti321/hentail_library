@@ -1,5 +1,8 @@
 import 'dart:async';
 
+import 'package:hentai_library/features/comic/public/providers/comic_detail_providers.dart';
+import 'package:hentai_library/features/series/application/reorder_series_page_items_use_case.dart';
+
 import 'package:hentai_library/shared/presentation/providers/comic_return_series_providers.dart';
 import 'package:flutter/material.dart';
 import 'package:hentai_library/shared/domain/models/value_objects/author_ref.dart';
@@ -8,8 +11,6 @@ import 'package:hentai_library/l10n/app_localizations.dart';
 import 'package:hentai_library/shared/ui/l10n/app_localizations_x.dart';
 import 'package:hentai_library/shared/presentation/providers/file_explorer_providers.dart';
 import 'package:hentai_library/features/library_admin/public.dart';
-import 'package:hentai_library/shared/presentation/providers/series_slot_providers.dart';
-import 'package:hentai_library/shared/ui/slots/series_slots.dart';
 import 'package:hentai_library/features/series/presentation/providers/series_by_id_provider.dart';
 import 'package:hentai_library/features/series/presentation/view_models/series_detail_comics_catalog_controller.dart';
 import 'package:hentai_library/features/series/presentation/view_models/series_detail_comics_catalog_state.dart';
@@ -65,7 +66,10 @@ class SeriesDetailPage extends ConsumerWidget {
                 ),
               );
             }
-            return _SeriesDetailContent(series: series);
+            return _SeriesDetailContent(
+              key: ValueKey(series.id),
+              series: series,
+            );
           },
           loading: () => const DetailLoadingStatus(),
           error: (Object error, StackTrace _) => DetailErrorStatus(
@@ -80,7 +84,7 @@ class SeriesDetailPage extends ConsumerWidget {
 }
 
 class _SeriesDetailContent extends ConsumerStatefulWidget {
-  const _SeriesDetailContent({required this.series});
+  const _SeriesDetailContent({super.key, required this.series});
 
   final Series series;
 
@@ -90,19 +94,23 @@ class _SeriesDetailContent extends ConsumerStatefulWidget {
 }
 
 class _SeriesDetailContentState extends ConsumerState<_SeriesDetailContent> {
+  late VoidCallback _clearModes;
+
   @override
   void dispose() {
-    exitCatalogSelectionFromContext(context);
-    try {
-      ProviderScope.containerOf(context)
-          .read(seriesReorderModeProvider.notifier)
-          .exit();
-    } catch (_) {}
+    _clearModes();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
+    final mode = ref.read(seriesReorderModeProvider.notifier);
+    final selection = ref.read(catalogSelectionProvider.notifier);
+    final id = widget.series.id;
+    _clearModes = () {
+      mode.exitAfterLeaving(id);
+      selection.exitAfterLeavingSeries();
+    };
     return _SeriesDetailLoaded(series: widget.series);
   }
 }
@@ -132,40 +140,19 @@ class _SeriesDetailCatalogLayout extends ConsumerWidget {
   final Series series;
   final SeriesComicsMetadata? metadata;
 
-  void _handleComicTap({
-    required WidgetRef ref,
-    required int globalIndex,
-    required int page,
-    required int pageSize,
-    required List<SeriesComicPageItem> items,
-    required String seriesId,
-  }) {
-    final int localIndex = globalIndex - (page - 1) * pageSize;
-    if (localIndex < 0 || localIndex >= items.length) {
-      return;
-    }
-    ref.read(rememberComicReturnSeriesCommandProvider)(seriesId);
-    ref
-        .read(appNavigatorProvider)
-        .pushComicDetail(items[localIndex].comic.comicId);
-  }
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final String seriesId = series.id;
-    final SeriesDetailComicsCatalogState? catalog = ref
-        .watch(seriesDetailComicsCatalogControllerProvider(seriesId))
-        .value;
-    final int pageSize = ref.watch(seriesDetailActivePageSizeProvider);
+    final provider = seriesDetailComicsCatalogControllerProvider(seriesId);
+    final query = ref.watch(provider);
+    final catalog = query.value;
+    final int pageSize =
+        catalog?.pageSize ?? ref.watch(seriesDetailActivePageSizeProvider);
     final int page = catalog?.pagination.page ?? 1;
     final int totalPages = catalog?.pagination.totalPages ?? 1;
     final List<SeriesComicPageItem> items =
         catalog?.items ?? const <SeriesComicPageItem>[];
 
-    final SeriesMemberCoverSlot memberCover = ref.watch(
-      seriesMemberCoverSlotProvider,
-    );
-    final String coverViewportScope = 'series-detail:$seriesId';
     final SeriesDetailViewObject entry = seriesDetailEntry(
       series: series,
       cover: SeriesDetailCover(seriesId: seriesId),
@@ -173,17 +160,54 @@ class _SeriesDetailCatalogLayout extends ConsumerWidget {
       pageItems: items,
       page: page,
       pageSize: pageSize,
-      comicCoverBuilder: (String comicId, int index) => memberCover(
-        SeriesMemberCoverSlotArgs(
-          comicId: comicId,
-          gridIndex: index,
-          coverViewportScope: coverViewportScope,
-        ),
-      ),
+      readPages: ref.watch(comicReadPageIndexByIdProvider).value ?? const {},
     );
     final AppLocalizations l10n = context.l10n;
+    final bool complete =
+        catalog != null &&
+        items.length ==
+            (catalog.pagination.totalCount - (page - 1) * pageSize).clamp(
+              0,
+              pageSize,
+            );
+    Future<void> reorder(int from, int to) async {
+      if (catalog == null) return;
+      final result = await ref
+          .read(provider.notifier)
+          .reorder(catalog, from, to);
+      if (!context.mounted || ModalRoute.of(context)?.isCurrent == false) {
+        return;
+      }
+      final current = ref.read(provider).value;
+      if (current?.pageSize != pageSize || current?.pagination.page != page) {
+        return;
+      }
+      final String? message = switch (result) {
+        SeriesReorderResult.changed => l10n.seriesReorderSaved(
+          to > from ? to : to + 1,
+        ),
+        SeriesReorderResult.conflict => l10n.seriesReorderConflict,
+        SeriesReorderResult.failed => l10n.seriesReorderPersistFailed,
+        SeriesReorderResult.unchanged => null,
+      };
+      if (message != null) showAppSnackbar(context, message: message);
+    }
+
+    void openComic(String id) {
+      ref.read(rememberComicReturnSeriesCommandProvider)(seriesId);
+      ref.read(appNavigatorProvider).pushComicDetail(id);
+    }
 
     return SeriesDetailLayout(
+      loading: query.isLoading,
+      saving: catalog?.saving ?? false,
+      error: switch (catalog?.failure) {
+        SeriesPageFailure.afterCommit => l10n.seriesReorderRefreshFailed,
+        SeriesPageFailure.load => l10n.seriesReorderLoadFailed,
+        null => query.hasError ? l10n.seriesReorderLoadFailed : null,
+      },
+      onRetry: () => ref.read(provider.notifier).reloadKeepingPage(),
+      onReorder: complete ? reorder : null,
       seriesId: seriesId,
       entry: entry,
       page: page,
@@ -218,14 +242,7 @@ class _SeriesDetailCatalogLayout extends ConsumerWidget {
       onAuthorTap: (AuthorRef author) => author.hasIdentity
           ? ref.read(openAuthorByIdCommandProvider)(context, author.id!)
           : ref.read(openAuthorByNameCommandProvider)(context, author.name),
-      onComicTap: (int globalIndex) => _handleComicTap(
-        ref: ref,
-        globalIndex: globalIndex,
-        page: page,
-        pageSize: pageSize,
-        items: items,
-        seriesId: seriesId,
-      ),
+      onOpenComic: openComic,
     );
   }
 }

@@ -22,7 +22,8 @@ use super::pairing::{ComicMigration, SeriesMigrationPair};
 /// [`apply_comic_rekey`] 只遍历本清单。`comics` 与 `comic_meta` 由显式 re-insert
 /// 处理，故列在 `COMIC_REKEY_VIA_REINSERT`。模块测试
 /// `comic_child_tables_cover_all_comic_id_columns` 断言 schema 中任何带 `comic_id`
-/// 列的表都被覆盖，新增子表若漏登记会红灯。
+/// 列的表都有显式策略；OCR 历史身份与版本墓碑保持原 ID，见
+/// `COMIC_IDENTITY_HISTORY_TABLES`。新增子表若漏登记会红灯。
 const COMIC_CHILD_TABLES: &[&str] = &[
     "resource_metadata_jobs",
     "comic_content_fingerprints",
@@ -63,6 +64,15 @@ pub(crate) struct ImageSetMigration {
 /// 仅守卫测试使用；生产路径不读取它。
 #[cfg(test)]
 const COMIC_REKEY_VIA_REINSERT: &[&str] = &["comics", "comic_meta"];
+
+// OCR captures/decisions retain their original identity (ADR-0087). Version
+// tombstones detect deletion/recreation and are maintained by database triggers.
+#[cfg(test)]
+const COMIC_IDENTITY_HISTORY_TABLES: &[&str] = &[
+    "publication_date_attempts",
+    "publication_date_decisions",
+    "publication_date_versions",
+];
 
 /// 批量 rekey Comic（参与调用方事务）。
 pub(crate) async fn apply_comic_rekeys<C: ConnectionTrait>(
@@ -516,10 +526,11 @@ mod tests {
         }
         for table in &with_comic_id {
             let covered = COMIC_CHILD_TABLES.contains(&table.as_str())
-                || COMIC_REKEY_VIA_REINSERT.contains(&table.as_str());
+                || COMIC_REKEY_VIA_REINSERT.contains(&table.as_str())
+                || COMIC_IDENTITY_HISTORY_TABLES.contains(&table.as_str());
             assert!(
                 covered,
-                "表 {table} 带 comic_id 列但未纳入 rekey；请加入 COMIC_CHILD_TABLES 或 COMIC_REKEY_VIA_REINSERT"
+                "表 {table} 带 comic_id 列但未声明迁移策略；请登记实时子表、显式 re-insert 或不可变历史身份"
             );
         }
     }

@@ -4,7 +4,7 @@
 
 ## Status
 
-Accepted
+Accepted；stale-sync prompt 由 ADR-0083 取代。
 
 ## Context
 

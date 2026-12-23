@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:hentai_library/shared/ui/patterns/home/home_library_dashboard_models.dart';
 import 'package:hentai_library/shared/ui/shell/shell_library_picker_row.dart';
@@ -10,7 +11,7 @@ abstract final class ShellLibraryPickerSheet {
 
   static Future<void> show(
     BuildContext context, {
-    required List<HomeLibraryDashboardRow> libraries,
+    required ValueListenable<List<HomeLibraryDashboardRow>> libraries,
     required String selectedLibraryId,
     required ValueChanged<String> onLibrarySelected,
   }) {
@@ -28,24 +29,27 @@ abstract final class ShellLibraryPickerSheet {
           scope: scope,
           child: M3ETheme(
             data: m3e,
-            child: ListView(
-              padding: EdgeInsets.fromLTRB(
-                m3e.spacing.md,
-                m3e.spacing.sm,
-                m3e.spacing.md,
-                m3e.spacing.lg,
+            child: ValueListenableBuilder(
+              valueListenable: libraries,
+              builder: (context, rows, child) => ListView(
+                padding: EdgeInsets.fromLTRB(
+                  m3e.spacing.md,
+                  m3e.spacing.sm,
+                  m3e.spacing.md,
+                  m3e.spacing.lg,
+                ),
+                children: <Widget>[
+                  for (final HomeLibraryDashboardRow row in rows)
+                    ShellLibraryPickerRow(
+                      row: row,
+                      selected: row.libraryId == selectedLibraryId,
+                      onTap: () {
+                        onLibrarySelected(row.libraryId);
+                        Navigator.of(sheetContext).maybePop();
+                      },
+                    ),
+                ],
               ),
-              children: <Widget>[
-                for (final HomeLibraryDashboardRow row in libraries)
-                  ShellLibraryPickerRow(
-                    row: row,
-                    selected: row.libraryId == selectedLibraryId,
-                    onTap: () {
-                      onLibrarySelected(row.libraryId);
-                      Navigator.of(sheetContext).maybePop();
-                    },
-                  ),
-              ],
             ),
           ),
         );

@@ -7,6 +7,7 @@
 //! - Reader sessions are cleared inside the sync orchestrator after DB writes;
 //!   Flutter must not duplicate that invalidation.
 
+pub mod artifact;
 pub mod candidate_plan;
 pub mod dto;
 pub mod handle;

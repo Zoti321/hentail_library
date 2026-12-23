@@ -53,6 +53,7 @@ class ScanLibraryController extends _$ScanLibraryController {
     ScanMode mode = ScanMode.incremental,
     bool syncAll = false,
     String? targetLibraryId,
+    String? planId,
     bool silent = false,
     bool fromStartup = false,
     bool promptStorageAccess = true,
@@ -70,7 +71,7 @@ class ScanLibraryController extends _$ScanLibraryController {
       silent: silent,
       fromStartup: fromStartup,
       scanMode: mode,
-      // syncAll leaves target null so observers treat it as library-wide.
+      // The Library sync run scope stays fixed as progress changes targets.
       targetLibraryId: syncAll ? null : targetLibraryId,
       error: null,
       progress: null,
@@ -85,6 +86,7 @@ class ScanLibraryController extends _$ScanLibraryController {
           mode: mode,
           syncAll: syncAll,
           targetLibraryId: targetLibraryId,
+          planId: planId,
           isCancelled: () => !_isCurrentRun(run),
           onProgress: (SyncLibraryProgress progress) {
             if (_isCurrentRun(run)) {

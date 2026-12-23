@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../overlays/overlay_route_scope.dart';
+import 'lab_dialog_route.dart';
 import '../scaffold/metadata_edit_form_scroll.dart';
 import '../../layout/breakpoints.dart';
 import '../../layout/metadata_edit_form_metrics.dart';
@@ -62,12 +63,22 @@ Future<T?> showAdaptiveFormDialog<T>(
   final OverlayRouteScopeSnapshot scopedTheme = scope.withM3e(themed);
 
   if (fullScreen) {
-    return M3EDialog.showFullScreen<T>(
+    return pushLabDialogRoute<T>(
       context,
-      title: title,
-      body: OverlayRouteScope(scope: scopedTheme, child: content),
-      confirmLabel: confirmLabel,
-      onConfirm: onConfirm,
+      variant: M3EDialogVariant.fullScreen,
+      barrierDismissible: false,
+      builder: (_) => OverlayRouteScope(
+        scope: scopedTheme,
+        child: Material(
+          type: MaterialType.transparency,
+          child: M3EFullScreenDialog(
+            title: title,
+            body: content,
+            confirmLabel: confirmLabel,
+            onConfirm: onConfirm,
+          ),
+        ),
+      ),
     );
   }
 

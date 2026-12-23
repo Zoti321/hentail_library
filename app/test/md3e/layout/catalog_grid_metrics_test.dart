@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart' show TextScaler;
 import 'package:hentai_library/design-system/design_system.dart';
 import 'package:test/test.dart';
 
@@ -30,6 +31,21 @@ void main() {
       spacing: spacing,
     );
     expect(layout.mainAxisExtent, greaterThan(layout.cellWidth));
+  });
+
+  test('resolve reserves more row height for large text', () {
+    final M3ESpacing spacing = buildThemeData().spacing;
+    final CatalogGridLayout standard = CatalogGridMetrics.resolve(
+      viewportWidth: 400,
+      spacing: spacing,
+    );
+    final CatalogGridLayout largeText = CatalogGridMetrics.resolve(
+      viewportWidth: 400,
+      spacing: spacing,
+      textScaler: TextScaler.linear(1.8),
+    );
+
+    expect(largeText.mainAxisExtent, greaterThan(standard.mainAxisExtent));
   });
 
   test('layout cell width matches inner viewport', () {

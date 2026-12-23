@@ -160,6 +160,29 @@ pub fn scan_roots_with(
     force_full_parse: bool,
     enabled_groups: &[ResourceFormatCategory],
 ) -> Result<Vec<ScanItem>, HentaiError> {
+    scan_with_observations(
+        access,
+        roots,
+        exclude_roots,
+        ctx,
+        handle,
+        force_full_parse,
+        enabled_groups,
+        None,
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+pub(super) fn scan_with_observations(
+    access: &dyn ResourceAccess,
+    roots: &[String],
+    exclude_roots: &[String],
+    ctx: &ScanContext,
+    handle: &SyncHandle,
+    force_full_parse: bool,
+    enabled_groups: &[ResourceFormatCategory],
+    mut skipped: Option<&mut Vec<EnumeratedResource>>,
+) -> Result<Vec<ScanItem>, HentaiError> {
     let exclude_keys: Vec<String> = exclude_roots
         .iter()
         .map(|r| crate::comic_id::normalize_path_for_key(r))
@@ -205,9 +228,22 @@ pub fn scan_roots_with(
     let parsed: Vec<Result<Option<ScanItem>, HentaiError>> =
         candidates.par_iter().map(map_one).collect();
     let mut items = Vec::new();
-    for result in parsed {
+    for (path, result) in candidates.iter().zip(parsed) {
         if let Some(item) = result? {
             items.push(item);
+        } else if let Some(observations) = skipped.as_deref_mut() {
+            // A valid archive without pages is visible to the cheap probe but not importable.
+            if handle.is_cancelled() {
+                break;
+            }
+            if let Some(observed) = enumerate_candidate(
+                access,
+                path,
+                enabled_groups,
+                crate::comic_id::normalize_path_for_key,
+            )? {
+                observations.push(observed);
+            }
         }
     }
     Ok(items)

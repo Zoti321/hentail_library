@@ -65,7 +65,7 @@ class SettingsCategoryInfo {
       SettingsCategory.reading =>
         '${l10n.readerSettingsReadingMode} · ${l10n.readerSettingsAutoPlay}',
       SettingsCategory.libraryBrowse =>
-        '${l10n.settingsHealthyModeLabel} · ${l10n.settingsPreferLibraryRootSeriesLabel}',
+        l10n.settingsPreferLibraryRootSeriesLabel,
       SettingsCategory.metadataBackup =>
         l10n.settingsMetadataBackupAutoToggleDescription,
       SettingsCategory.about =>

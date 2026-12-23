@@ -4,7 +4,9 @@ use std::path::Path;
 use crate::error::HentaiError;
 use crate::resource::access::{ResourceAccess, ResourceKind};
 use crate::resource::ParsedResource;
-use crate::resource_metadata::{read_comic_info, MetadataSnapshot};
+use crate::resource_metadata::MetadataSnapshot;
+
+use super::envelope::read_provider_comic_info;
 
 /// Overlay a valid sidecar snapshot onto a parsed file Resource (ADR-0075).
 ///
@@ -37,7 +39,7 @@ pub fn read_sidecar_metadata(
         .open_stream(&location)?
         .read_to_string(&mut xml)
         .map_err(|err| HentaiError::validation(format!("Metadata sidecar read failed: {err}")))?;
-    let snapshot = read_comic_info(&xml).map_err(|err| {
+    let snapshot = read_provider_comic_info(&xml).map_err(|err| {
         HentaiError::validation(format!("Malformed Metadata sidecar ComicInfo: {err}"))
     })?;
     Ok(Some(snapshot))

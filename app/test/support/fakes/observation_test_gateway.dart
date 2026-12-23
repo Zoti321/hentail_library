@@ -39,10 +39,7 @@ class ObservationTestGateway implements ObservationGateway {
   }
 
   @override
-  Future<List<MediaObservation>> query({
-    required bool showR18,
-    String? libraryId,
-  }) async {
+  Future<List<MediaObservation>> query({String? libraryId}) async {
     return rows
         .where(
           (MediaObservation row) =>
@@ -53,19 +50,15 @@ class ObservationTestGateway implements ObservationGateway {
 
   @override
   Future<StorageAccountingSummary> storageAccounting({
-    required bool showR18,
     String? libraryId,
   }) async => libraryAccounting[libraryId] ?? accounting;
 
   @override
-  Future<List<InventoryRow>> inventory({
-    required bool showR18,
-    String? libraryId,
-  }) async => inventoryRows;
+  Future<List<InventoryRow>> inventory({String? libraryId}) async =>
+      inventoryRows;
 
   @override
   Future<List<ReconciliationFinding>> reconciliationFindings({
-    required bool showR18,
     String? libraryId,
   }) async {
     return findings

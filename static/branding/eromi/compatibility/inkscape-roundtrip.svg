@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   width="1024"
+   height="1024"
+   viewBox="0 0 1024 1024"
+   role="img"
+   aria-labelledby="title"
+   version="1.1"
+   id="svg2"
+   sodipodi:docname="inkscape-edit-probe.svg"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <defs
+     id="defs2" />
+  <sodipodi:namedview
+     id="namedview2"
+     pagecolor="#ffffff"
+     bordercolor="#000000"
+     borderopacity="0.25"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1" />
+  <title
+     id="title">Eromi — approved editable master (v3)</title>
+  <g
+     id="background"
+     inkscape:groupmode="layer"
+     inkscape:label="01 Background">
+    <rect
+       width="1024"
+       height="1024"
+       fill="#38243F"
+       id="rect1" />
+  </g>
+  <g
+     id="disc"
+     inkscape:groupmode="layer"
+     inkscape:label="02 Disc">
+    <circle
+       cx="512"
+       cy="512"
+       r="388"
+       fill="#FCEAF0"
+       id="circle1" />
+  </g>
+  <g
+     id="kana"
+     inkscape:groupmode="layer"
+     inkscape:label="03 Kana">
+    <g
+       transform="matrix(3.4344,0,0,3.4344,56.1968,62.6768)"
+       fill="none"
+       stroke="#38243f"
+       stroke-width="18"
+       stroke-linecap="round"
+       stroke-linejoin="round"
+       id="g1">
+      <path
+         id="kana-top"
+         d="m 111,74 q 16,0 32,0" />
+      <path
+         id="kana-body"
+         d="m 84,108 q 37,0 74,0 l -76,73 34,-33 q 13,-12 25,-4 8,6 7,19 l -1,8 q -1,13 13,15 12,2 25,0" />
+    </g>
+  </g>
+  <g
+     id="guides"
+     inkscape:groupmode="layer"
+     inkscape:label="99 Guides — artwork bounds, not platform safe area"
+     style="display:none">
+    <rect
+       x="124"
+       y="124"
+       width="776"
+       height="776"
+       fill="none"
+       stroke="#0080FF"
+       stroke-width="2"
+       id="rect2" />
+    <path
+       d="M512 0V1024M0 512H1024"
+       fill="none"
+       stroke="#0080FF"
+       stroke-width="2"
+       stroke-dasharray="8 8"
+       id="path2" />
+  </g>
+</svg>

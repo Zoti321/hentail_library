@@ -18,9 +18,8 @@ const IMAGE_SET_CATALOG: &str = "image_set";
 /// Returns DB failures while loading catalog / observation rows.
 pub async fn query_reconciliation_findings(
     library_id: Option<&str>,
-    show_r18: bool,
 ) -> Result<Vec<ReconciliationFindingDto>, HentaiError> {
-    let mut findings = load_comic_findings(library_id, show_r18).await?;
+    let mut findings = load_comic_findings(library_id).await?;
     findings.extend(load_image_set_findings(library_id).await?);
     findings.sort_by(|a, b| {
         a.library_id
@@ -33,7 +32,6 @@ pub async fn query_reconciliation_findings(
 
 async fn load_comic_findings(
     library_id: Option<&str>,
-    show_r18: bool,
 ) -> Result<Vec<ReconciliationFindingDto>, HentaiError> {
     let db = connection()?;
     let mut sql = String::from(
@@ -42,7 +40,6 @@ async fn load_comic_findings(
             o.catalog_size, o.catalog_modified_ms, o.resource_key AS observed_key
         FROM comics c
         JOIN libraries l ON l.library_id = c.library_id
-        JOIN comic_meta m ON m.comic_id = c.comic_id
         LEFT JOIN media_observations o
             ON o.resource_key = 'comic:' || c.comic_id AND o.library_id = c.library_id
         WHERE c.deleted_at IS NULL
@@ -53,9 +50,6 @@ async fn load_comic_findings(
     if let Some(id) = library_id {
         sql.push_str(" AND c.library_id = ?");
         values.push(id.into());
-    }
-    if !show_r18 {
-        sql.push_str(" AND (m.content_rating IS NULL OR m.content_rating != 'r18')");
     }
     let rows = db
         .query_all(Statement::from_sql_and_values(

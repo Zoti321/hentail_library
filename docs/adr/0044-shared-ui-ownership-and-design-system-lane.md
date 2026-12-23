@@ -4,6 +4,8 @@
 
 Accepted
 
+实现跟进（2026-12-12）：Design System 层与单一公开入口现由 app/lib/design-system/ 和 design_system.dart 提供，边界及依赖测试覆盖共享分类、出边约束与公开面。P3 中 home_page_counts、reading_activity_stats、library_scan_mode 和 comic_metadata_bulk_patch 的 owner 真源现位于 reading_stats / library_admin；ADR-0045 记录了 core/l10n 解耦，旧 app/lib/core/l10n/app_localizations_x.dart 路径已不存在。P4 列出的 shared/di/data_providers.dart 与 library_state_providers.dart 旧路径也已不存在；共享系列窄契约和部分 shared domain 类型仍在使用，因此不能据此宣称所有后续所有权清理已完成。
+
 ## Context
 
 `app/lib/shared/ui/` 曾同时承担四种互不相同的职责：设计基础（主题、token、动效、布局常量）、通用控件、**单一模块**的业务组件、以及已在 `lib/` / `test/` / `widgetbook/` 无任何符号引用的死代码。

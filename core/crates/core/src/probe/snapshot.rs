@@ -58,7 +58,7 @@ pub async fn rebuild_snapshot_from_scan_items(
     library: &LibraryDto,
     scan_items: &[ScanItem],
 ) -> Result<(), HentaiError> {
-    let rows = prepare_snapshot(library_id, library, scan_items)?;
+    let rows = prepare_snapshot(library_id, library, scan_items, false)?;
     let txn = db.begin().await.map_err(|e| map_db_err(&e))?;
     replace_snapshot_in(&txn, library_id, rows).await?;
     txn.commit().await.map_err(|e| map_db_err(&e))?;
@@ -69,6 +69,7 @@ pub(crate) fn prepare_snapshot(
     library_id: &str,
     library: &LibraryDto,
     scan_items: &[ScanItem],
+    observations_checked: bool,
 ) -> Result<Vec<library_resource_snapshots::ActiveModel>, HentaiError> {
     let access: &dyn ResourceAccess = local_access();
     let mut rows = Vec::new();
@@ -77,7 +78,10 @@ pub(crate) fn prepare_snapshot(
         if location_key.is_empty() {
             continue;
         }
-        let (modified_ms, size) = if library.kind == "remote" {
+        let (modified_ms, size) = if observations_checked {
+            item.observed_stat
+                .ok_or_else(|| HentaiError::validation("sync_plan_stale"))?
+        } else if library.kind == "remote" {
             (item.comic.last_updated_at, item.comic.resource_size)
         } else {
             let stat = read_source_stat_with(access, &item.path, &item.resource_type)?

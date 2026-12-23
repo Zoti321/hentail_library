@@ -52,11 +52,20 @@ class _ReaderPageTileState extends ConsumerState<ReaderPageTile> {
   int _reloadNonce = 0;
   int _reloadAttempts = 0;
 
+  int get _pageIndex => widget.imageData.archivePageIndex;
+
   @override
   void didUpdateWidget(ReaderPageTile oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.imageData != widget.imageData ||
-        oldWidget.slotLogicalWidth != widget.slotLogicalWidth) {
+    final old = oldWidget.imageData;
+    final current = widget.imageData;
+    if (oldWidget.sessionKey != widget.sessionKey ||
+        old.archivePageIndex != _pageIndex ||
+        old.runtimeType != current.runtimeType ||
+        (old is ReaderDirPageImageData &&
+            current is ReaderDirPageImageData &&
+            old.file.path != current.file.path)) {
+      _reloadNonce++;
       _reloadScheduled = false;
       _reloadAttempts = 0;
     }
@@ -64,255 +73,153 @@ class _ReaderPageTileState extends ConsumerState<ReaderPageTile> {
 
   @override
   Widget build(BuildContext context) {
-    const Widget loadingSurface = _ReaderLoadingSurface();
-    const Widget errorPlaceholder = _ReaderImageErrorPlaceholder();
-    final ReaderPageImageData imageData = widget.imageData;
-    const FilterQuality filterQuality = kReaderPageFilterQuality;
+    final data = widget.imageData;
+    return _ReaderContextMenuRegion(
+      sessionKey: widget.sessionKey,
+      archivePageIndex: _pageIndex,
+      child: Builder(
+        builder: (BuildContext context) => data is ReaderDirPageImageData
+            ? _image(path: data.file.path)
+            : _sessionImage(),
+      ),
+    );
+  }
 
-    if (imageData is ReaderDirPageImageData) {
-      final String dirPath = imageData.file.path.trim();
-      if (dirPath.isEmpty) {
-        return _ReaderContextMenuRegion(
-          sessionKey: widget.sessionKey,
-          archivePageIndex: widget.imageData.archivePageIndex,
-          child: errorPlaceholder,
-        );
-      }
-      return _ReaderContextMenuRegion(
-        sessionKey: widget.sessionKey,
-        archivePageIndex: widget.imageData.archivePageIndex,
-        child: ReaderPageFadeIn(
-          enabled: widget.enableCrossfade,
-          child: Align(
-            alignment: widget.alignment,
-            child: AppComicImage(
-              key: ValueKey<int>(_reloadNonce),
-              filePath: imageData.file.path,
-              fit: widget.fit,
-              filterQuality: filterQuality,
-              useReaderImageCache: true,
-              readerImageProviderBuilder: buildReaderImageProvider,
-              loadingPlaceholder: loadingSurface,
-              errorPlaceholder: errorPlaceholder,
-              onImageSize: _rememberImageSize,
-            ),
-          ),
-        ),
-      );
-    }
-    final String? sessionComicId = switch (imageData) {
-      ReaderArchivePageImageData(:final String comicId) => comicId,
-      ReaderImageSetPageImageData(:final String sessionKey) => sessionKey,
-      ReaderDirPageImageData() => null,
-    };
-    final int? sessionPageIndex = switch (imageData) {
-      ReaderArchivePageImageData(:final int pageIndex) => pageIndex,
-      ReaderImageSetPageImageData(:final page) => page.index,
-      ReaderDirPageImageData() => null,
-    };
-    if (sessionComicId == null || sessionPageIndex == null) {
-      return _ReaderContextMenuRegion(
-        sessionKey: widget.sessionKey,
-        archivePageIndex: widget.imageData.archivePageIndex,
-        child: errorPlaceholder,
-      );
-    }
+  Widget _sessionImage() {
     ref
         .read(readerPrefetchNotifierProvider.notifier)
         .notePageTouched(
-          comicId: sessionComicId,
-          pageOneBased: sessionPageIndex + 1,
+          comicId: widget.sessionKey,
+          pageOneBased: _pageIndex + 1,
         );
-    final AsyncValue<ReaderPagePayload> pageAsync = ref.watch(
+    final page = ref.watch(
       sessionReaderPageProvider(
-        sessionKey: sessionComicId,
-        pageIndex: sessionPageIndex,
+        sessionKey: widget.sessionKey,
+        pageIndex: _pageIndex,
       ),
     );
-    // skipLoadingOnRefresh:false — invalidate 后必须卸掉失败态 ExtendedImage，
-    // 否则同路径 FilePath 重解压后仍卡在 LoadState.failed（slider 大跳典型）。
-    return pageAsync.when(
+    // Unmount a failed ExtendedImage even when re-extraction returns the same path.
+    return page.when(
       skipLoadingOnReload: false,
       skipLoadingOnRefresh: false,
-      loading: () => _ReaderContextMenuRegion(
-        sessionKey: widget.sessionKey,
-        archivePageIndex: widget.imageData.archivePageIndex,
-        child: loadingSurface,
-      ),
-      error: (_, StackTrace _) {
-        if (imageData is ReaderArchivePageImageData) {
-          _scheduleReaderPageReload(imageData);
-        }
-        return _ReaderContextMenuRegion(
-          sessionKey: widget.sessionKey,
-          archivePageIndex: widget.imageData.archivePageIndex,
-          child: errorPlaceholder,
-        );
-      },
-      data: (ReaderPagePayload page) {
-        final Widget content = switch (page) {
-          ReaderPageFilePath(:final String path)
-              when imageData is ReaderArchivePageImageData =>
-            _buildArchiveFilePathPage(
-              archiveData: imageData,
-              path: path,
-              loadingSurface: loadingSurface,
-              errorPlaceholder: errorPlaceholder,
-              filterQuality: filterQuality,
-            ),
-          ReaderPageFilePath() => errorPlaceholder,
-          ReaderPageBytes(:final Uint8List data) => ReaderPageFadeIn(
-            enabled: widget.enableCrossfade,
-            child: Align(
-              alignment: widget.alignment,
-              child: AppComicImage(
-                key: ValueKey<int>(_reloadNonce),
-                memoryBytes: data,
-                fit: widget.fit,
-                filterQuality: filterQuality,
-                useReaderImageCache: true,
-                readerImageProviderBuilder: buildReaderImageProvider,
-                loadingPlaceholder: loadingSurface,
-                errorPlaceholder: errorPlaceholder,
-                onImageSize: _rememberImageSize,
-              ),
-            ),
-          ),
-        };
-        return _ReaderContextMenuRegion(
-          sessionKey: widget.sessionKey,
-          archivePageIndex: widget.imageData.archivePageIndex,
-          child: content,
-        );
+      loading: () => _ReaderPageLoading(pageIndex: _pageIndex),
+      error: (_, _) => _failure(autoRetry: true),
+      data: (payload) => switch (payload) {
+        ReaderPageFilePath(:final path)
+            when widget.imageData is ReaderArchivePageImageData =>
+          isUsableReaderCacheFile(path)
+              ? _image(path: path)
+              : _failure(path: path, autoRetry: true),
+        ReaderPageFilePath() => _failure(),
+        ReaderPageBytes(:final data) => _image(bytes: data),
       },
     );
   }
 
-  void _rememberImageSize(Size size) {
-    // AppComicImage reports size in a post-frame callback; the slot may
-    // already be scrolled off and disposed.
-    if (!mounted) {
-      return;
-    }
-    ref
-        .read(readerPageAspectRatiosProvider.notifier)
-        .remember(
-          comicId: widget.sessionKey,
-          pageIndexZeroBased: widget.imageData.archivePageIndex,
-          width: size.width,
-          height: size.height,
-        );
-  }
-
-  Widget _buildArchiveFilePathPage({
-    required ReaderArchivePageImageData archiveData,
-    required String path,
-    required Widget loadingSurface,
-    required Widget errorPlaceholder,
-    required FilterQuality filterQuality,
-  }) {
-    // Disk may be gone after cache eviction while keepAlive still holds FilePath.
-    if (_reloadScheduled) {
-      return loadingSurface;
-    }
-    // 同步探测：避免先画出 error 图标再等 ExtendedImage failed 回调。
-    if (!isUsableReaderCacheFile(path)) {
-      _scheduleReaderPageReload(archiveData, stalePath: path);
-      return loadingSurface;
-    }
+  Widget _image({String? path, Uint8List? bytes}) {
+    final nonce = _reloadNonce;
     return ReaderPageFadeIn(
       enabled: widget.enableCrossfade,
       child: Align(
         alignment: widget.alignment,
         child: AppComicImage(
-          key: ValueKey<int>(_reloadNonce),
+          key: ValueKey<int>(nonce),
           filePath: path,
+          memoryBytes: bytes,
           fit: widget.fit,
-          filterQuality: filterQuality,
+          filterQuality: kReaderPageFilterQuality,
           useReaderImageCache: true,
           readerImageProviderBuilder: buildReaderImageProvider,
-          loadingPlaceholder: loadingSurface,
-          errorPlaceholder: errorPlaceholder,
-          onImageSize: _rememberImageSize,
-          onDecodeError: () =>
-              _scheduleReaderPageReload(archiveData, stalePath: path),
+          loadingPlaceholder: _ReaderPageLoading(pageIndex: _pageIndex),
+          errorPlaceholder: Builder(
+            builder: (BuildContext context) =>
+                _failure(path: path, autoRetry: path != null),
+          ),
+          onImageSize: (size) => _rememberImageSize(size, nonce),
         ),
       ),
     );
   }
 
-  void _scheduleReaderPageReload(
-    ReaderArchivePageImageData archiveData, {
-    String? stalePath,
-  }) {
-    if (_reloadScheduled || _reloadAttempts >= _kReaderPageReloadMaxAttempts) {
-      return;
-    }
-    _reloadScheduled = true;
-    _reloadAttempts += 1;
-    // onDecodeError / error when() 可能在 build 中触发 — 延后 setState/invalidate。
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      unawaited(_runReaderPageReload(archiveData, stalePath: stalePath));
-    });
-  }
-
-  Future<void> _runReaderPageReload(
-    ReaderArchivePageImageData archiveData, {
-    String? stalePath,
-  }) async {
-    try {
-      if (!mounted) {
-        return;
-      }
-      final String? path = stalePath?.trim();
-      if (path != null && path.isNotEmpty) {
-        await forgetReaderCachedFile(path);
-      }
-      if (!mounted) {
-        return;
-      }
-      setState(() {
-        _reloadNonce += 1;
+  Widget _failure({String? path, bool autoRetry = false}) {
+    if (_reloadScheduled) return _ReaderPageLoading(pageIndex: _pageIndex);
+    final nonce = _reloadNonce;
+    if (autoRetry &&
+        widget.imageData is ReaderArchivePageImageData &&
+        _reloadAttempts < _kReaderPageReloadMaxAttempts) {
+      _reloadScheduled = true;
+      _reloadAttempts++;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && nonce == _reloadNonce) unawaited(_reload(path));
       });
-      ref.invalidate(
-        comicReaderPageProvider(
-          comicId: archiveData.comicId,
-          pageIndex: archiveData.pageIndex,
-        ),
-      );
-    } finally {
-      // 允许后续 loading/error/data 再次调度重载。
-      if (mounted) {
-        _reloadScheduled = false;
-      }
+      return _ReaderPageLoading(pageIndex: _pageIndex);
     }
-  }
-}
-
-class _ReaderLoadingSurface extends StatelessWidget {
-  const _ReaderLoadingSurface();
-
-  @override
-  Widget build(BuildContext context) {
-    return ColoredBox(color: context.reader.readerPlaceholderSurface);
-  }
-}
-
-class _ReaderImageErrorPlaceholder extends StatelessWidget {
-  const _ReaderImageErrorPlaceholder();
-
-  @override
-  Widget build(BuildContext context) {
     return ColoredBox(
       color: context.reader.readerPlaceholderSurface,
       child: Center(
-        child: Icon(
-          Symbols.broken_image,
-          size: 24,
-          color: context.reader.readerTextMuted,
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Symbols.broken_image, color: context.reader.readerTextMuted),
+              SizedBox(height: context.tokens.spacing.sm),
+              Semantics(
+                liveRegion: true,
+                child: Text(
+                  context.l10n.readerPageLoadFailed(_pageIndex + 1),
+                  style: TextStyle(color: context.reader.readerTextMuted),
+                ),
+              ),
+              SizedBox(height: context.tokens.spacing.md),
+              M3EButton(
+                style: M3EButtonStyle.filled,
+                onPressed: () => _retryPage(path, nonce),
+                label: Text(context.l10n.readerRetryPage),
+              ),
+            ],
+          ),
         ),
       ),
     );
+  }
+
+  void _rememberImageSize(Size size, int nonce) {
+    if (!mounted || nonce != _reloadNonce) return;
+    ref
+        .read(readerPageAspectRatiosProvider.notifier)
+        .remember(
+          comicId: widget.sessionKey,
+          pageIndexZeroBased: _pageIndex,
+          width: size.width,
+          height: size.height,
+        );
+  }
+
+  void _retryPage(String? path, int nonce) {
+    if (nonce != _reloadNonce || _reloadScheduled) return;
+    // A manual retry makes one attempt, even after a decode failure.
+    _reloadAttempts = _kReaderPageReloadMaxAttempts;
+    _reloadScheduled = true;
+    unawaited(_reload(path));
+  }
+
+  Future<void> _reload(String? path) async {
+    final nonce = _reloadNonce;
+    if (path != null) await forgetReaderCachedFile(path);
+    if (!mounted || nonce != _reloadNonce) return;
+    setState(() {
+      _reloadNonce++;
+      _reloadScheduled = false;
+    });
+    if (widget.imageData is! ReaderDirPageImageData) {
+      ref.invalidate(
+        sessionReaderPageProvider(
+          sessionKey: widget.sessionKey,
+          pageIndex: _pageIndex,
+        ),
+      );
+    }
   }
 }
 
@@ -370,4 +277,20 @@ class _ReaderContextMenuRegion extends ConsumerWidget {
       }
     }
   }
+}
+
+class _ReaderPageLoading extends StatelessWidget {
+  const _ReaderPageLoading({required this.pageIndex});
+  final int pageIndex;
+
+  @override
+  Widget build(BuildContext context) => ColoredBox(
+    color: context.reader.readerPlaceholderSurface,
+    child: Center(
+      child: CircularProgressIndicator(
+        semanticsLabel: context.l10n.readerPageLoading(pageIndex + 1),
+        color: context.reader.readerTextMuted,
+      ),
+    ),
+  );
 }

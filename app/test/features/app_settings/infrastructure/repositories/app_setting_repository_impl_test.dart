@@ -6,7 +6,6 @@ import 'package:hentai_library/features/app_settings/infrastructure/repositories
 import 'package:hentai_library/features/app_settings/domain/app_setting.dart';
 import 'package:hentai_library/features/comic/infrastructure/migrations/comic_smart_facet_preference_migration.dart';
 import 'package:hentai_library/features/home/infrastructure/migrations/home_probe_preference_migration.dart';
-import 'package:hentai_library/features/library_browse/infrastructure/migrations/age_browsing_preference_migration.dart';
 import 'package:hentai_library/features/library_browse/infrastructure/migrations/library_browse_shell_preference_migration.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -33,14 +32,12 @@ void main() {
       'preferLibraryRootSeries': false,
       'defaultLibraryDisplayTarget': 'series',
       'smartFacetMatchEnabled': false,
-      'healthyMode': true,
       'libraryResourceProbeHintsEnabled': true,
     };
 
     Future<void> migrateOwners(SharedPreferences prefs) =>
         Future.wait(<Future<void>>[
           migrateLibraryBrowseShellPreferences(prefs),
-          migrateAgeBrowsingPreferences(prefs),
           migrateComicSmartFacetMatchPreference(prefs),
           migrateHomeProbePreferences(prefs),
         ]);
@@ -49,7 +46,6 @@ void main() {
       expect(prefs.getBool('library_prefer_library_root_series'), isFalse);
       expect(prefs.getString('library_default_display_target'), 'series');
       expect(prefs.getBool('smart_facet_match_enabled'), isFalse);
-      expect(prefs.getBool('library_healthy_mode'), isTrue);
       expect(
         prefs.getBool('home_library_resource_probe_hints_enabled'),
         isTrue,

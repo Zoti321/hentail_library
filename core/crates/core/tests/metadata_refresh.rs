@@ -82,6 +82,63 @@ async fn drop_failing_comic_meta_trigger(db: &DatabaseConnection) {
 }
 
 #[test]
+fn series_refresh_and_rebuild_preserve_unlocked_editorial_fields() {
+    common::with_global_db(|| {
+        let root = tempfile::tempdir().unwrap().keep();
+        let db_path = common::create_fixture_db(&root);
+        let runtime = tokio::runtime::Runtime::new().unwrap();
+        runtime.block_on(async {
+            init_db_at_path(&db_path).await.unwrap();
+            let db = connection().unwrap();
+            let folder = root.join("FolderSeries");
+            fs::create_dir(&folder).unwrap();
+            let cbz = folder.join("book.cbz");
+            create_cbz_with_title(&cbz, "Embedded title");
+            fs::write(
+                folder.join("book.ComicInfo.xml"),
+                "<ComicInfo><Title>Sidecar title</Title><Series>Other series</Series>\
+                 <Count>99</Count><Status>Ended</Status></ComicInfo>",
+            )
+            .unwrap();
+            upsert_path(&db, &cbz).await;
+            let series_id = series_id_from_folder_path(&folder.to_string_lossy());
+            for locked in [false, true] {
+                db.execute(Statement::from_sql_and_values(
+                    sea_orm::DatabaseBackend::Sqlite,
+                    "UPDATE series SET name='Custom', name_locked=0, \
+                     serialization_status='ongoing', total_count=7, \
+                     serialization_status_locked=?, total_count_locked=? WHERE series_id=?",
+                    [locked.into(), locked.into(), series_id.clone().into()],
+                ))
+                .await
+                .unwrap();
+                let result = refresh_series_metadata(&series_id, &create_sync_handle(), |_| {})
+                    .await
+                    .unwrap();
+                assert_eq!((result.succeeded, result.failed), (1, 0));
+                assert_eq!(
+                    find_comic_by_id(&comic_id_from_path(&cbz.to_string_lossy()))
+                        .await
+                        .unwrap()
+                        .unwrap()
+                        .title,
+                    "Sidecar title"
+                );
+                hentai_core::sync::series_rebuild::rebuild_series_from_comics(&db, None)
+                    .await
+                    .unwrap();
+                let series = find_series_by_id(&series_id).await.unwrap().unwrap();
+                assert_eq!(series.name, "FolderSeries");
+                assert_eq!(series.serialization_status, "ongoing");
+                assert_eq!(series.total_count, Some(7));
+                assert_eq!(series.locks.serialization_status, locked);
+                assert_eq!(series.locks.total_count, locked);
+            }
+        });
+    });
+}
+
+#[test]
 fn refresh_comic_metadata_overwrites_unlocked_title_from_disk() {
     common::with_global_db(|| {
         let temp = TempDir::new().expect("tempdir").keep();

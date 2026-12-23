@@ -41,9 +41,26 @@ fn full_content_match_preserves_comic_and_series_state_after_folder_move() {
             db.execute(Statement::from_sql_and_values(sea_orm::DatabaseBackend::Sqlite,
                 "INSERT INTO comic_finished_marks (comic_id, finished_at_ms) VALUES (?, 1)", [old_id.clone().into()])).await.unwrap();
             let new_folder = library_root.join("new");
+            for sql in [
+                "INSERT INTO publication_date_attempts(task_id,comic_id,attempt,snapshot) VALUES('frozen-report',?,1,'original capture')",
+                "INSERT INTO publication_date_decisions(decision_id,task_id,comic_id,attempt,decision,outcome) VALUES('receipt','frozen-report',?,1,'original decision','Skipped')",
+            ] {
+                db.execute(Statement::from_sql_and_values(sea_orm::DatabaseBackend::Sqlite, sql, [old_id.clone().into()])).await.unwrap();
+            }
             std::fs::rename(&old_folder, &new_folder).unwrap();
             let new_id = comic_id_from_path(&new_folder.join("book.cbz").to_string_lossy());
             sync(&library.library_id).await;
+            for table in ["publication_date_attempts", "publication_date_decisions"] {
+                let row = db.query_one(Statement::from_string(sea_orm::DatabaseBackend::Sqlite,
+                    format!("SELECT comic_id FROM {table} WHERE task_id='frozen-report'"))).await.unwrap().unwrap();
+                assert_eq!(row.try_get::<String>("", "comic_id").unwrap(), old_id);
+            }
+            let versions = db.query_all(Statement::from_sql_and_values(sea_orm::DatabaseBackend::Sqlite,
+                "SELECT comic_id,version FROM publication_date_versions WHERE comic_id IN (?,?)",
+                [old_id.clone().into(),new_id.clone().into()])).await.unwrap();
+            assert_eq!(versions.len(), 2, "keep old identity tombstone and new identity counter");
+            let old_version = versions.iter().find(|row| row.try_get::<String>("", "comic_id").unwrap() == old_id).unwrap();
+            assert!(old_version.try_get::<i64>("", "version").unwrap() > 0);
             assert!(find_comic_by_id(&old_id).await.unwrap().is_none());
             let comic = find_comic_by_id(&new_id).await.unwrap().unwrap();
             assert_eq!(comic.title, "My title");

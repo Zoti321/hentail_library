@@ -19,6 +19,7 @@ class ReaderLayout extends StatefulWidget {
     this.onTapZone,
     this.subtitle,
     this.isFullscreen = false,
+    this.autoScroll = false,
     this.autoPlayEnabled = false,
     this.autoPlayIntervalSeconds = kReaderAutoPlayIntervalDefault,
     this.onBack,
@@ -46,6 +47,7 @@ class ReaderLayout extends StatefulWidget {
   final int totalPages;
   final bool chromeVisible;
   final bool isFullscreen;
+  final bool autoScroll;
   final bool autoPlayEnabled;
   final int autoPlayIntervalSeconds;
   final ValueChanged<ReaderViewportTapZone>? onTapZone;
@@ -116,6 +118,7 @@ class _ReaderPageState extends State<ReaderLayout> {
               totalPages: widget.totalPages,
               isFullscreen: widget.isFullscreen,
               autoPlayEnabled: widget.autoPlayEnabled,
+              autoScroll: widget.autoScroll,
               autoPlayIntervalSeconds: widget.autoPlayIntervalSeconds,
               onBack: widget.onBack,
               onOpenSettings: widget.onOpenSettings,

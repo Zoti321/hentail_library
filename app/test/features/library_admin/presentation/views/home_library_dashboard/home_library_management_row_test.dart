@@ -1,3 +1,4 @@
+import 'package:hentai_library/shared/ui/shell/shell_library_secondary_panel.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hentai_library/design-system/design_system.dart';
@@ -60,6 +61,31 @@ Future<void> _pumpSection(
 }
 
 void main() {
+  testWidgets(
+    'library flyout shows one active row and its queue until completion',
+    (tester) async {
+      Future<void> pump(List<HomeLibraryDashboardRow> rows) => pumpApp(
+        tester,
+        home: Scaffold(
+          body: ShellLibrarySecondaryPanel(
+            libraries: rows,
+            selectedLibraryId: 'lib-a',
+            onLibrarySelected: (_) {},
+          ),
+        ),
+      );
+      await pump([
+        _rows[0].copyWith(syncStatus: HomeLibrarySyncStatus.syncing),
+        _rows[1].copyWith(syncStatus: HomeLibrarySyncStatus.queued),
+      ]);
+      expect(find.text('同步中…'), findsOneWidget);
+      expect(find.text('排队等待同步'), findsOneWidget);
+      await pump(_rows);
+      expect(find.text('同步中…'), findsNothing);
+      expect(find.text('排队等待同步'), findsNothing);
+    },
+  );
+
   group('首页库列表（设置页同款分段列表）', () {
     testWidgets('列表使用 SplitListGroup：首行上圆角、末行下圆角为外圆角', (
       WidgetTester tester,

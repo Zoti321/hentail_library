@@ -58,8 +58,7 @@ AppShellNavigationSlot buildLibraryAdminAppShellNavigationSlot(
         libraries: libraries,
         stats: stats,
         now: DateTime.now(),
-        scanRunning: sync.running,
-        scanTargetLibraryId: sync.targetLibraryId,
+        activity: sync.activity,
         metadataRefreshLibraryId: metadataRefreshLibraryId,
         includeImageSet: kImageSetLibraryUiEnabled,
       );

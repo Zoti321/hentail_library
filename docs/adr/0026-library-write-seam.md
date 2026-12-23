@@ -4,6 +4,8 @@
 
 Accepted
 
+Implementation follow-up (2026-12-12): later Image set catalog, Artwork/page, and Artwork facet mutations introduced by ADR-0079 also use the same with_library_write seam. Focused Rust mutation-gate tests cover representative set and Artwork operations; the coverage list below remains the acceptance-time Comic-centric inventory and is not a claim that every later write entry is exhaustively tested.
+
 ## Context
 
 库级写（Library sync、Metadata refresh、Metadata bulk patch、Comic trash / restore / purge、Local Library root 变更）需要全局单飞，否则会互相覆盖。ADR-0013 / ADR-0022 / ADR-0023 各自写了一遍「获取 `library_write_lock`，占用则立即失败、不排队」。

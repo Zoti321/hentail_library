@@ -64,7 +64,9 @@ class _PublishedDateTextFieldState extends State<PublishedDateTextField> {
   void didUpdateWidget(covariant PublishedDateTextField oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.value != _controller.text) {
+      _applyingDate = true;
       _controller.text = widget.value;
+      _applyingDate = false;
     }
   }
 

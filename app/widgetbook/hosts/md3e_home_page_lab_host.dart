@@ -117,7 +117,10 @@ class _Md3eHomePageLabHostState extends State<HomePageLabHost> {
         return;
       }
       _updateRow(
-        row.copyWith(scanInProgress: false, metadataRefreshInProgress: false),
+        row.copyWith(
+          syncStatus: HomeLibrarySyncStatus.idle,
+          metadataRefreshInProgress: false,
+        ),
       );
       _busyResetTimers.remove(libraryId);
     });
@@ -152,7 +155,7 @@ class _Md3eHomePageLabHostState extends State<HomePageLabHost> {
         await _openLibraryEdit(intent);
       case HomeLibraryManagementAction.scan:
       case HomeLibraryManagementAction.deepScan:
-        _updateRow(row.copyWith(scanInProgress: true));
+        _updateRow(row.copyWith(syncStatus: HomeLibrarySyncStatus.syncing));
         _scheduleBusyReset(libraryId);
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(

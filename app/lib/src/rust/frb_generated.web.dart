@@ -28,6 +28,7 @@ import 'api/named_facet/management.dart';
 import 'api/named_facet/types.dart';
 import 'api/named_facet_dictionary.dart';
 import 'api/probe.dart';
+import 'api/publication_date_recognition.dart';
 import 'api/reader.dart';
 import 'api/reading_activity.dart';
 import 'api/resource_analysis.dart';
@@ -117,6 +118,10 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   RustStreamSink<List<SeriesComicOrderEntryDto>>
   dco_decode_StreamSink_list_series_comic_order_entry_dto_Sse(dynamic raw);
+
+  @protected
+  RustStreamSink<PublicationDateOcrEventDto>
+  dco_decode_StreamSink_publication_date_ocr_event_dto_Sse(dynamic raw);
 
   @protected
   RustStreamSink<ReadingActivityStatsDto>
@@ -875,6 +880,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   dco_decode_preview_import_comic_metadata_result_dto(dynamic raw);
 
   @protected
+  PublicationDateOcrEventDto dco_decode_publication_date_ocr_event_dto(
+    dynamic raw,
+  );
+
+  @protected
   PublishedAtPatchFrbDto dco_decode_published_at_patch_frb_dto(dynamic raw);
 
   @protected
@@ -1174,6 +1184,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   RustStreamSink<List<SeriesComicOrderEntryDto>>
   sse_decode_StreamSink_list_series_comic_order_entry_dto_Sse(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  RustStreamSink<PublicationDateOcrEventDto>
+  sse_decode_StreamSink_publication_date_ocr_event_dto_Sse(
     SseDeserializer deserializer,
   );
 
@@ -2130,6 +2146,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  PublicationDateOcrEventDto sse_decode_publication_date_ocr_event_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   PublishedAtPatchFrbDto sse_decode_published_at_patch_frb_dto(
     SseDeserializer deserializer,
   );
@@ -2518,6 +2539,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_StreamSink_list_series_comic_order_entry_dto_Sse(
     RustStreamSink<List<SeriesComicOrderEntryDto>> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_StreamSink_publication_date_ocr_event_dto_Sse(
+    RustStreamSink<PublicationDateOcrEventDto> self,
     SseSerializer serializer,
   );
 
@@ -3703,6 +3730,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_preview_import_comic_metadata_result_dto(
     PreviewImportComicMetadataResultDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_publication_date_ocr_event_dto(
+    PublicationDateOcrEventDto self,
     SseSerializer serializer,
   );
 

@@ -1,3 +1,7 @@
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:hentai_library/features/home/infrastructure/repositories/home_alert_dismiss_repository_impl.dart';
+import 'package:hentai_library/features/home/presentation/providers/home_alert_dismiss_repository_provider.dart';
+import 'package:hentai_library/shared/ui/patterns/home/home_library_dashboard_models.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -10,11 +14,72 @@ import 'package:hentai_library/l10n/app_localizations.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 
 void main() {
+  setUp(() => SharedPreferences.setMockInitialValues({}));
+  testWidgets('only the active alert shows sync and blocked taps explain why', (
+    tester,
+  ) async {
+    final theme = assembleAppTheme(Brightness.light);
+    var calls = 0;
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          homeAlertDismissRepositoryProvider.overrideWithValue(
+            const HomeAlertDismissRepositoryImpl(),
+          ),
+          homeScanLibraryCommandProvider.overrideWithValue((context, id) async {
+            calls++;
+          }),
+          homeAlertSyncStatusProvider.overrideWithValue(
+            (id) => switch (id) {
+              'a' => HomeLibrarySyncStatus.syncing,
+              'b' => HomeLibrarySyncStatus.queued,
+              _ => HomeLibrarySyncStatus.blocked,
+            },
+          ),
+          homeLibraryAlertsStreamProvider.overrideWith(
+            (ref) => Stream.value([
+              for (final id in ['a', 'b', 'c'])
+                HomeLibraryAlert(
+                  libraryId: id,
+                  displayName: id,
+                  kind: HomeLibraryAlertKind.staleSync,
+                ),
+            ]),
+          ),
+        ],
+        child: M3ETheme(
+          data: theme.m3e,
+          child: MaterialApp(
+            locale: const Locale('zh'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            theme: theme.material,
+            home: const Scaffold(body: HomeLibraryAlertStack()),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('同步中…'), findsOneWidget);
+    expect(find.text('排队等待同步'), findsOneWidget);
+    await tester.tap(find.text('扫描漫画库'));
+    await tester.pump(const Duration(milliseconds: 250));
+    expect(find.text('其他库正在同步，请稍后再试'), findsOneWidget);
+    expect(calls, 0);
+    await tester.pump(const Duration(seconds: 3));
+  });
+
   testWidgets('shows pending resources copy', (WidgetTester tester) async {
     final AssembledAppTheme theme = assembleAppTheme(Brightness.light);
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          homeAlertDismissRepositoryProvider.overrideWithValue(
+            const HomeAlertDismissRepositoryImpl(),
+          ),
+          homeAlertSyncStatusProvider.overrideWithValue(
+            (_) => HomeLibrarySyncStatus.idle,
+          ),
           homeScanLibraryCommandProvider.overrideWithValue(
             (context, libraryId) async {},
           ),
@@ -56,6 +121,12 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          homeAlertDismissRepositoryProvider.overrideWithValue(
+            const HomeAlertDismissRepositoryImpl(),
+          ),
+          homeAlertSyncStatusProvider.overrideWithValue(
+            (_) => HomeLibrarySyncStatus.idle,
+          ),
           homeScanLibraryCommandProvider.overrideWithValue(
             (context, libraryId) async {},
           ),
@@ -85,7 +156,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final Finder later = find.text('稍后');
+    final Finder later = find.text('隐藏此提醒');
     final Finder scan = find.text('扫描漫画库');
     expect(later, findsOneWidget);
     expect(scan, findsOneWidget);

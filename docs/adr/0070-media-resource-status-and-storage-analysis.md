@@ -34,7 +34,7 @@ ADR-0058 made the Media page a Local Comic metadata-embedding dashboard. Users n
 
 ### Negative
 
-- Physical rename from `features/media/` and follow-on public-surface work land in implementation tickets after this ADR.
+- At ADR acceptance, the physical rename from `features/media/` and follow-on public-surface work were assigned to implementation tickets. The current Flutter module and its public surfaces are implemented under `app/lib/features/resource_analysis/`.
 - Overview quality depends on stable public contracts from `resource_metadata` and `comic_trash`.
 
 ## References

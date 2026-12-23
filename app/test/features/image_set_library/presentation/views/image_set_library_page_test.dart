@@ -182,19 +182,26 @@ class _TestAppNavigator implements AppNavigator {
 }
 
 class _MemoryPrefs implements ImageSetBrowsePreferencesRepository {
-  ImageSetBrowsePreferences value = ImageSetBrowsePreferences.defaults;
+  final _values = <String, ImageSetBrowsePreferences>{};
 
   @override
-  Future<ImageSetBrowsePreferences> load() async => value;
+  Future<void> migrateLegacy(Iterable<String> libraryIds) async {}
 
   @override
-  Future<void> save(ImageSetBrowsePreferences preferences) async {
-    value = preferences;
+  Future<ImageSetBrowsePreferences> load(String libraryId) async =>
+      _values[libraryId] ?? ImageSetBrowsePreferences.defaults;
+
+  @override
+  Future<void> save(
+    String libraryId,
+    ImageSetBrowsePreferences preferences,
+  ) async {
+    _values[libraryId] = preferences;
   }
 
   @override
-  Future<void> reset() async {
-    value = ImageSetBrowsePreferences.defaults;
+  Future<void> reset(String libraryId) async {
+    _values.remove(libraryId);
   }
 }
 
@@ -306,6 +313,29 @@ Future<void> _pumpPage(WidgetTester tester, List<Override> overrides) =>
     );
 
 void main() {
+  test('each gallery query reads its own filters and page size', () async {
+    final probe = _Probe();
+    final container = ProviderContainer.test(overrides: _overrides(probe));
+    final repository = container.read(
+      imageSetBrowsePreferencesRepositoryProvider,
+    );
+    const first = ImageSetBrowsePreferences(
+      authors: ImageSetFacetFilter(any: {'only-alpha'}),
+      pageSize: 100,
+    );
+    await repository.save('img-1', first);
+    final firstPage = await container.read(
+      imageSetCatalogPageProvider('img-1').future,
+    );
+    expect(firstPage.totalCount, 1);
+    expect(firstPage.pageSize, 100);
+    final secondPage = await container.read(
+      imageSetCatalogPageProvider('img-2').future,
+    );
+    expect(secondPage.totalCount, 2);
+    expect(secondPage.pageSize, 50);
+  });
+
   testWidgets('defaults to card grid with stored names and covers', (
     WidgetTester tester,
   ) async {
@@ -424,6 +454,30 @@ void main() {
       expect(find.text('作品一'), findsOneWidget);
       expect(find.text('1.jpg'), findsNothing);
       expect(find.text('2.png'), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'a run with no known active target never paints this gallery busy',
+    (tester) async {
+      await _pumpPage(
+        tester,
+        _overrides(
+          _Probe(),
+          sync: (
+            running: true,
+            cancelled: false,
+            targetLibraryId: null,
+            error: null,
+            progress: null,
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(
+        find.byKey(const ValueKey<String>('imageSetSyncProgress')),
+        findsNothing,
+      );
     },
   );
 

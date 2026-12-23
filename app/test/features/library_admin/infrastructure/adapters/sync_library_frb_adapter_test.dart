@@ -81,6 +81,7 @@ class _SyncApi implements RustLibApi {
     required rust.SyncScanModeDto scanMode,
     required bool syncAll,
     String? targetLibraryId,
+    String? planId,
     required List<rust.RemoteLibraryCredentialDto> credentials,
   }) {
     started.add(handle);
@@ -108,6 +109,72 @@ LocalLibrary _lib({required String id, required String kind}) => (
 );
 
 void main() {
+  test('sync-all keeps the remaining queue between target changes and clears it on done', () async {
+    final api = _SyncApi();
+    RustLib.initMock(api: api);
+    addTearDown(RustLib.dispose);
+    final adapter = SyncLibraryFrbAdapter(
+      libraryRepository: _CredRepo(libraries: [], passwords: {}),
+    );
+    final progress = <SyncLibraryProgress>[];
+    final run = adapter.call(
+      syncAll: true,
+      isCancelled: () => false,
+      onProgress: progress.add,
+    );
+    await api.streamStarted.first.future;
+    final stream = api.streams.values.single;
+    void send(String? current, [List<String>? queued]) {
+      stream.add(
+        rust.SyncLibraryProgressDto(
+          currentLibraryId: current,
+          queuedLibraryIds: queued,
+          phase: current == null
+              ? rust.SyncLibraryPhaseDto.done
+              : rust.SyncLibraryPhaseDto.scanning,
+          route: rust.SyncLibraryRouteDto.withRoots,
+          acceptedTotal: 0,
+          counts: const rust.LibrarySyncCountsDto(
+            dir: 0,
+            zip: 0,
+            cbz: 0,
+            epub: 0,
+            cbr: 0,
+            rar: 0,
+            cb7: 0,
+            sevenz: 0,
+            pdf: 0,
+          ),
+        ),
+      );
+    }
+
+    send('a', ['b', 'c']);
+    send('a');
+    send('b', ['c']);
+    send('b');
+    send('c', []);
+    send(null, []);
+    await run;
+    await stream.close();
+    expect(progress.map((p) => p.currentLibraryId), [
+      'a',
+      'a',
+      'b',
+      'b',
+      'c',
+      null,
+    ]);
+    expect(progress.map((p) => p.queuedLibraryIds), [
+      {'b', 'c'},
+      {'b', 'c'},
+      {'c'},
+      {'c'},
+      <String>{},
+      <String>{},
+    ]);
+  });
+
   test(
     'older stream cleanup cannot clear the active restarted handle',
     () async {

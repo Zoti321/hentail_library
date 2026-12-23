@@ -138,56 +138,24 @@ void main() {
       },
     );
 
-    test(
-      'browse library scope change bumps catalog revision for both tabs',
-      () {
-        expect(
-          container.read(
-            libraryCatalogWatchRevisionProvider(LibraryDisplayTarget.comics),
-          ),
-          0,
-        );
-
-        container.read(browseLibraryIdProvider.notifier).setId('lib-a');
-        expect(
-          container.read(
-            libraryCatalogWatchRevisionProvider(LibraryDisplayTarget.comics),
-          ),
-          1,
-        );
-        expect(
-          container.read(
-            libraryCatalogWatchRevisionProvider(LibraryDisplayTarget.series),
-          ),
-          1,
-        );
-
-        container
-            .read(domainEventBusProvider)
-            .publish(const LibraryCatalogChanged(CatalogChangeSource.sync));
-        expect(
-          container.read(
-            libraryCatalogWatchRevisionProvider(LibraryDisplayTarget.comics),
-          ),
-          1,
-        );
-
-        container.read(browseLibraryIdProvider.notifier).setId('lib-b');
-
-        expect(
-          container.read(
-            libraryCatalogWatchRevisionProvider(LibraryDisplayTarget.comics),
-          ),
-          2,
-        );
-        expect(
-          container.read(
-            libraryCatalogWatchRevisionProvider(LibraryDisplayTarget.series),
-          ),
-          2,
-        );
-      },
-    );
+    test('switching libraries aligns both tabs without consuming the next revision', () {
+      int revision(LibraryDisplayTarget target) =>
+          container.read(libraryCatalogWatchRevisionProvider(target));
+      void sync() => container
+          .read(domainEventBusProvider)
+          .publish(const LibraryCatalogChanged(CatalogChangeSource.sync));
+      expect(revision(LibraryDisplayTarget.comics), 0);
+      container.read(browseLibraryIdProvider.notifier).setId('lib-a');
+      expect(revision(LibraryDisplayTarget.comics), 0);
+      expect(revision(LibraryDisplayTarget.series), 0);
+      sync();
+      expect(revision(LibraryDisplayTarget.comics), 1);
+      container.read(browseLibraryIdProvider.notifier).setId('lib-b');
+      expect(revision(LibraryDisplayTarget.comics), 1);
+      expect(revision(LibraryDisplayTarget.series), 1);
+      sync();
+      expect(revision(LibraryDisplayTarget.comics), 2);
+    });
 
     test(
       'library sync running throttles active catalog revision bumps',

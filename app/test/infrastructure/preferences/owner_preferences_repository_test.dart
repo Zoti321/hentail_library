@@ -5,7 +5,6 @@ import 'package:hentai_library/features/comic/domain/comic_smart_facet_preferenc
 import 'package:hentai_library/features/comic/infrastructure/repositories/comic_smart_facet_preferences_repository_impl.dart';
 import 'package:hentai_library/features/home/domain/home_probe_preferences.dart';
 import 'package:hentai_library/features/home/infrastructure/repositories/home_probe_preferences_repository_impl.dart';
-import 'package:hentai_library/features/library_browse/domain/browse/age_browsing_preferences.dart';
 import 'package:hentai_library/features/library_browse/domain/browse/library_browse_shell_preferences.dart';
 import 'package:hentai_library/features/library_browse/infrastructure/library_browse_preferences_repository_impl.dart';
 import 'package:hentai_library/shared/domain/models/enums.dart';
@@ -33,10 +32,6 @@ void main() {
         await browse.loadShellPreferences(),
         LibraryBrowseShellPreferences.defaults,
       );
-      expect(
-        await browse.loadAgeBrowsingPreferences(),
-        AgeBrowsingPreferences.defaults,
-      );
 
       final prefs = await SharedPreferences.getInstance();
       expect(prefs.getKeys(), isEmpty);
@@ -52,7 +47,6 @@ void main() {
       await home.saveHintsEnabled(true);
       await browse.savePreferLibraryRootSeries(false);
       await browse.saveDefaultLibraryDisplayTarget(LibraryDisplayTarget.series);
-      await browse.saveHealthyMode(true);
 
       expect((await comic.load()).enabled, isFalse);
       expect((await home.load()).hintsEnabled, isTrue);
@@ -60,18 +54,15 @@ void main() {
         (await browse.loadShellPreferences()).defaultLibraryDisplayTarget,
         LibraryDisplayTarget.series,
       );
-      expect((await browse.loadAgeBrowsingPreferences()).healthyMode, isTrue);
       await browse.savePreferLibraryRootSeries(true);
       expect(
         (await browse.loadShellPreferences()).defaultLibraryDisplayTarget,
         LibraryDisplayTarget.series,
       );
-      expect((await browse.loadAgeBrowsingPreferences()).healthyMode, isTrue);
 
       await comic.saveEnabled(true);
       await home.saveHintsEnabled(HomeProbePreferences.defaultHintsEnabled);
       await browse.saveDefaultLibraryDisplayTarget(LibraryDisplayTarget.comics);
-      await browse.saveHealthyMode(false);
 
       expect(prefs.getKeys(), {'unrelated_setting'});
       expect(prefs.getBool('unrelated_setting'), isTrue);
@@ -87,7 +78,6 @@ void main() {
           'libraryResourceProbeHintsEnabled': true,
           'preferLibraryRootSeries': false,
           'defaultLibraryDisplayTarget': 'series',
-          'healthyMode': true,
         }),
       });
 
@@ -95,17 +85,12 @@ void main() {
       await home.saveHintsEnabled(HomeProbePreferences.defaultHintsEnabled);
       await browse.savePreferLibraryRootSeries(true);
       await browse.saveDefaultLibraryDisplayTarget(LibraryDisplayTarget.comics);
-      await browse.saveHealthyMode(false);
 
       expect(await comic.load(), ComicSmartFacetPreferences.defaults);
       expect(await home.load(), HomeProbePreferences.defaults);
       expect(
         await browse.loadShellPreferences(),
         LibraryBrowseShellPreferences.defaults,
-      );
-      expect(
-        await browse.loadAgeBrowsingPreferences(),
-        AgeBrowsingPreferences.defaults,
       );
     },
   );

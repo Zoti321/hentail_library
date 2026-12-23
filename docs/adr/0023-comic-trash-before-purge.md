@@ -4,6 +4,12 @@
 
 Accepted（部分取代 ADR-0012）
 
+## Current implementation
+
+The two-stage Comic flow is implemented in `core/crates/core/src/comic/trash.rs`, with coverage for browse hiding, restore preservation, sync/orphan behavior, path migration, local/remote purge, backup behavior, ordering and fail-fast locking in `core/crates/core/tests/comic_trash.rs`.
+
+The current UI exposes the trash page and confirmation flow through `features/comic_trash`; the Rust suite is the stronger evidence for storage and transaction semantics. The image-set trash flow is a later owner-specific extension documented by ADR-0072/0079 and is outside this Comic ADR’s original scope.
+
 ## Context
 
 ADR-0012 规定用户 Comic deletion 立即永久删除 Local Resource，且「不使用系统回收站，以确认对话框勾选闸门表达不可撤销」。实际使用中误删无法挽回，用户要求先进入可恢复状态，再由用户显式永久删除。

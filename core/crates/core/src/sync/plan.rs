@@ -62,7 +62,8 @@ pub async fn build_scan_replace_plan_with_analysis(
     let existing_ids: HashSet<String> = existing_by_id.keys().cloned().collect();
     let id_diff = compute_id_diff(&existing_ids, &scanned_ids);
     let stored = super::fingerprint::load_fingerprints(db, library_id).await?;
-    let analysis = analyze_content_digest_migrations(&id_diff, &stored, &unique);
+    let mut analysis = analyze_content_digest_migrations(&id_diff, &stored, &unique);
+    exclude_rejected_auto_pairs(db, library_id, &mut analysis).await?;
     let confirmed_pairs =
         load_confirmed_digest_migration_pairs(db, library_id, &id_diff, &stored, &unique).await?;
     let migration_pairs = merge_digest_migration_pairs(&analysis.auto_pairs, &confirmed_pairs);
@@ -110,7 +111,9 @@ pub async fn build_scan_replace_plan_with_analysis(
     } else {
         build_thumbnail_targets(
             db,
+            library_id,
             &thumbnail_candidates,
+            &unique,
             &added_ids,
             kept_ids,
             &thumbnail_invalidated.iter().cloned().collect(),
@@ -240,6 +243,37 @@ pub struct DigestMigrationBucket {
 pub struct ContentDigestMigrationAnalysis {
     pub auto_pairs: Vec<ComicMigrationPair>,
     pub ambiguous_buckets: Vec<DigestMigrationBucket>,
+}
+
+async fn exclude_rejected_auto_pairs(
+    db: &impl ConnectionTrait,
+    library_id: &str,
+    analysis: &mut ContentDigestMigrationAnalysis,
+) -> Result<(), HentaiError> {
+    let rejected = db
+        .query_all(Statement::from_sql_and_values(
+            db.get_database_backend(),
+            "SELECT from_comic_id, to_comic_id FROM path_migration_candidates \
+             WHERE library_id = ? AND status = 'rejected'",
+            [library_id.into()],
+        ))
+        .await
+        .map_err(|e| map_db_err(&e))?
+        .into_iter()
+        .map(|row| {
+            Ok((
+                row.try_get::<String>("", "from_comic_id")
+                    .map_err(|e| map_db_err(&e))?,
+                row.try_get::<String>("", "to_comic_id")
+                    .map_err(|e| map_db_err(&e))?,
+            ))
+        })
+        .collect::<Result<HashSet<_>, HentaiError>>()?;
+    // A user's rejection survives a formerly ambiguous bucket becoming 1:1.
+    analysis
+        .auto_pairs
+        .retain(|pair| !rejected.contains(&(pair.from_comic_id.clone(), pair.to_comic_id.clone())));
+    Ok(())
 }
 
 fn digest_migration_buckets(
@@ -410,11 +444,42 @@ async fn load_comics_for_library(
 
 async fn build_thumbnail_targets(
     db: &DatabaseConnection,
+    library_id: &str,
     to_upsert: &[ComicDto],
+    scanned: &HashMap<String, ScanItem>,
     added_ids: &HashSet<String>,
     kept_ids: &HashSet<String>,
     invalidated_ids: &HashSet<String>,
 ) -> Result<Vec<ComicDto>, HentaiError> {
+    use crate::entity::{comic_thumbnails::Column, comics};
+    use sea_orm::{ColumnTrait, QueryFilter, QuerySelect, QueryTrait};
+    // Reuse scan observations. Loading this projection once avoids per-Comic file and SQL
+    // access during review and while the Library writer commits a reviewed plan.
+    let rows: Vec<(String, bool, Option<i64>, Option<i64>)> = ComicThumbnails::find()
+        .select_only()
+        .columns([
+            Column::ComicId,
+            Column::IsUserSet,
+            Column::SourceModifiedMs,
+            Column::SourceSize,
+        ])
+        .filter(
+            Column::ComicId.in_subquery(
+                Comics::find()
+                    .select_only()
+                    .column(comics::Column::ComicId)
+                    .filter(comics::Column::LibraryId.eq(library_id))
+                    .into_query(),
+            ),
+        )
+        .into_tuple()
+        .all(db)
+        .await
+        .map_err(|e| map_db_err(&e))?;
+    let cached: HashMap<_, _> = rows
+        .into_iter()
+        .map(|(id, user, time, size)| (id, (user, time.zip(size))))
+        .collect();
     let mut targets = Vec::new();
     for comic in to_upsert {
         if !can_generate_thumbnail(&comic.resource_type) {
@@ -425,7 +490,16 @@ async fn build_thumbnail_targets(
             targets.push(comic.clone());
             continue;
         }
-        if kept_ids.contains(id) && needs_thumbnail_generation(db, comic).await? {
+        if !kept_ids.contains(id) {
+            continue;
+        }
+        let needs_generation = if let Some(stat) = scanned[id].observed_stat {
+            !matches!(cached.get(id), Some((true, _)))
+                && cached.get(id).and_then(|(_, s)| *s) != Some(stat)
+        } else {
+            needs_thumbnail_generation(db, comic).await?
+        };
+        if needs_generation {
             targets.push(comic.clone());
         }
     }

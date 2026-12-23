@@ -11,7 +11,7 @@ part 'library_tab_page_size_providers.g.dart';
 int libraryActivePageSize(Ref ref) {
   final LibraryDisplayTarget target = ref.watch(libraryDisplayTargetProvider);
   final AsyncValue<LibraryTabPageSizeSettings> settingsAsync = ref.watch(
-    libraryTabPageSizeProvider,
+    activeLibraryTabPageSizeProvider,
   );
   return settingsAsync.maybeWhen(
     data: (LibraryTabPageSizeSettings settings) =>
@@ -23,7 +23,7 @@ int libraryActivePageSize(Ref ref) {
 @Riverpod(keepAlive: true)
 int libraryComicsTabPageSize(Ref ref) {
   final AsyncValue<LibraryTabPageSizeSettings> settingsAsync = ref.watch(
-    libraryTabPageSizeProvider,
+    activeLibraryTabPageSizeProvider,
   );
   return settingsAsync.maybeWhen(
     data: (LibraryTabPageSizeSettings settings) => settings.comics,
@@ -34,7 +34,7 @@ int libraryComicsTabPageSize(Ref ref) {
 @Riverpod(keepAlive: true)
 int librarySeriesTabPageSize(Ref ref) {
   final AsyncValue<LibraryTabPageSizeSettings> settingsAsync = ref.watch(
-    libraryTabPageSizeProvider,
+    activeLibraryTabPageSizeProvider,
   );
   return settingsAsync.maybeWhen(
     data: (LibraryTabPageSizeSettings settings) => settings.series,

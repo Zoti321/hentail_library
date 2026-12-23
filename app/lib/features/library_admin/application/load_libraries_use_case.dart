@@ -1,3 +1,4 @@
+import 'package:hentai_library/shared/application/logging/app_log.dart';
 import 'package:hentai_library/features/library_admin/application/library_migration_store.dart';
 import 'package:hentai_library/features/library_admin/domain/libraries_state.dart';
 import 'package:hentai_library/features/library_admin/domain/local_library.dart';
@@ -14,6 +15,7 @@ class LoadLibrariesUseCase {
     required this.peekLegacyResourceFormatPayload,
     required this.peekLegacyAutoScan,
     required this.clearLegacyImportPayload,
+    this.migrateBrowsePreferences,
   });
   final LibraryRepository repository;
   final LibraryMigrationStore migrations;
@@ -21,12 +23,43 @@ class LoadLibrariesUseCase {
   peekLegacyResourceFormatPayload;
   final Future<bool?> Function() peekLegacyAutoScan;
   final Future<void> Function() clearLegacyImportPayload;
+  final Future<void> Function(List<LocalLibrary>)? migrateBrowsePreferences;
+  Set<String>? _retryLibraryIds;
+  Future<void>? _browseMigration;
   Future<void>? _preparation;
 
   Future<LibrariesState> call() async {
     await _prepareIfNeeded();
     final List<LocalLibrary> libraries = await repository.list();
+    // Share one attempt across refreshes, including an empty first list.
+    if (migrateBrowsePreferences != null) {
+      await (_browseMigration ??= Future<void>.microtask(
+        () => _seedBrowsePreferences(libraries),
+      ));
+    }
     return LibrariesState(libraries: libraries);
+  }
+
+  Future<void> _seedBrowsePreferences(List<LocalLibrary> libraries) async {
+    final retryIds = _retryLibraryIds;
+    try {
+      await migrateBrowsePreferences!(
+        retryIds == null
+            ? libraries
+            : libraries.where((l) => retryIds.contains(l.libraryId)).toList(),
+      );
+      _retryLibraryIds = null;
+    } catch (error, stackTrace) {
+      // A failed upgrade must not block browsing or seed newly created Libraries.
+      _retryLibraryIds ??= libraries.map((l) => l.libraryId).toSet();
+      _browseMigration = null;
+      logError(
+        AppLog.dataRepo('Library'),
+        'Browse preference migration failed',
+        error,
+        stackTrace,
+      );
+    }
   }
 
   Future<void> _prepareIfNeeded() async {

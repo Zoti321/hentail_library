@@ -37,11 +37,12 @@ class ComicCard extends StatelessWidget {
     required double coverToInfoGap,
     required double infoBottomPadding,
     bool hasSubtitle = true,
+    TextScaler textScaler = TextScaler.noScaling,
   }) {
     final double coverHeight = cardWidth * 3 / 2;
-    const double titleLineHeight = 20;
+    final double titleLineHeight = 20 * textScaler.scale(14) / 14;
     const double titleSubtitleGap = 6;
-    const double subtitleLineHeight = 16;
+    final double subtitleLineHeight = 16 * textScaler.scale(11) / 11;
     final double infoBlock =
         titleLineHeight +
         (hasSubtitle ? titleSubtitleGap + subtitleLineHeight : 0) +

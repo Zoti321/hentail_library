@@ -127,7 +127,11 @@ class _WebtoonOnlySections extends ConsumerWidget {
     }
     return const SettingsSection(
       title: _WebtoonOptionsSectionTitle(),
-      tiles: <Widget>[_WebtoonSideMarginTile(), _WebtoonPageGapTile()],
+      tiles: <Widget>[
+        _AutoPlayIntervalTile(autoScroll: true),
+        _WebtoonSideMarginTile(),
+        _WebtoonPageGapTile(),
+      ],
     );
   }
 }
@@ -327,37 +331,51 @@ class _AutoPlayModeTile extends ConsumerWidget {
 }
 
 class _AutoPlayIntervalTile extends ConsumerWidget {
-  const _AutoPlayIntervalTile();
+  const _AutoPlayIntervalTile({this.autoScroll = false});
+
+  final bool autoScroll;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final AppLocalizations l10n = context.l10n;
     final int interval = ref.watch(
       readingPreferencesProvider.select(
-        (ReadingPreferences p) => p.autoPlayIntervalSeconds,
+        (ReadingPreferences p) => autoScroll
+            ? p.autoScrollSecondsPerScreen
+            : p.autoPlayIntervalSeconds,
       ),
     );
     final ReadingPreferencesController controller = ref.read(
       readingPreferencesControllerProvider,
     );
+    final int min = autoScroll
+        ? ReadingPreferenceSchema.minAutoScrollSecondsPerScreen
+        : kReaderAutoPlayIntervalMin;
+    final int max = autoScroll
+        ? ReadingPreferenceSchema.maxAutoScrollSecondsPerScreen
+        : kReaderAutoPlayIntervalMax;
+    final String suffix = autoScroll
+        ? l10n.readerSecondsPerScreen
+        : l10n.readerSettingsSecondsSuffix;
+    final ValueChanged<int> update = autoScroll
+        ? controller.setAutoScrollSecondsPerScreen
+        : controller.setAutoPlayIntervalSeconds;
     return SettingsNavigationTile(
       leading: Symbols.timer,
-      title: Text(l10n.readerSettingsPlayInterval),
+      title: Text(
+        autoScroll ? l10n.readerAutoScroll : l10n.readerSettingsPlayInterval,
+      ),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
           IconButton(
             icon: const Icon(Symbols.remove),
-            onPressed: interval <= kReaderAutoPlayIntervalMin
-                ? null
-                : () => controller.setAutoPlayIntervalSeconds(interval - 1),
+            onPressed: interval <= min ? null : () => update(interval - 1),
           ),
-          Text('$interval ${l10n.readerSettingsSecondsSuffix}'),
+          Text('$interval $suffix'),
           IconButton(
             icon: const Icon(Symbols.add),
-            onPressed: interval >= kReaderAutoPlayIntervalMax
-                ? null
-                : () => controller.setAutoPlayIntervalSeconds(interval + 1),
+            onPressed: interval >= max ? null : () => update(interval + 1),
           ),
         ],
       ),

@@ -19,6 +19,7 @@ class LibraryPageHeader extends StatelessWidget {
     this.onPageSizeChanged,
     this.pageSizeOptions = kLibraryPageSizeOptions,
     this.filterSortActive = false,
+    this.filterCount = 0,
   });
 
   /// Defaults to [AppLocalizations.libraryTitle] when null.
@@ -29,6 +30,7 @@ class LibraryPageHeader extends StatelessWidget {
   final ValueChanged<int>? onPageSizeChanged;
   final List<int> pageSizeOptions;
   final bool filterSortActive;
+  final int filterCount;
 
   @override
   Widget build(BuildContext context) {
@@ -45,6 +47,7 @@ class LibraryPageHeader extends StatelessWidget {
         onPageSizeChanged: onPageSizeChanged,
         pageSizeOptions: pageSizeOptions,
         filterSortActive: filterSortActive,
+        filterCount: filterCount,
       ),
     );
   }
@@ -60,6 +63,7 @@ class _LibraryPageHeaderToolbar extends StatelessWidget {
     this.onPageSizeChanged,
     this.pageSizeOptions = kLibraryPageSizeOptions,
     this.filterSortActive = false,
+    this.filterCount = 0,
   });
 
   /// Defaults to [AppLocalizations.libraryTitle] when null.
@@ -71,6 +75,7 @@ class _LibraryPageHeaderToolbar extends StatelessWidget {
   final ValueChanged<int>? onPageSizeChanged;
   final List<int> pageSizeOptions;
   final bool filterSortActive;
+  final int filterCount;
 
   @override
   Widget build(BuildContext context) {
@@ -80,6 +85,7 @@ class _LibraryPageHeaderToolbar extends StatelessWidget {
     final Widget actions = _LibraryHeaderActions(
       sizeClass: sizeClass,
       filterSortActive: filterSortActive,
+      filterCount: filterCount,
       onFilterSort: onFilterSort,
       overflowMenuEntries: overflowMenuEntries,
       pageSize: pageSize,
@@ -103,6 +109,7 @@ class _LibraryHeaderActions extends StatelessWidget {
   const _LibraryHeaderActions({
     required this.sizeClass,
     required this.filterSortActive,
+    required this.filterCount,
     this.onFilterSort,
     this.overflowMenuEntries = const <M3EMenuNode>[],
     this.pageSize,
@@ -112,6 +119,7 @@ class _LibraryHeaderActions extends StatelessWidget {
 
   final WindowSizeClass sizeClass;
   final bool filterSortActive;
+  final int filterCount;
   final VoidCallback? onFilterSort;
   final List<M3EMenuNode> overflowMenuEntries;
   final int? pageSize;
@@ -159,7 +167,10 @@ class _LibraryHeaderActions extends StatelessWidget {
         _HeaderActionIcon(
           icon: Icons.filter_list,
           tooltip: l10n.libraryFilterSortTooltip,
-          semanticLabel: l10n.libraryFilterSortSemantic,
+          semanticLabel: filterCount == 0
+              ? l10n.libraryFilterSortSemantic
+              : '${l10n.libraryFilterCount(filterCount)} · ${l10n.libraryFilterSortSemantic}',
+          count: filterCount,
           color: filterColor,
           onPressed: onFilterSort,
         ),
@@ -192,6 +203,7 @@ class _HeaderActionIcon extends StatelessWidget {
     required this.icon,
     required this.tooltip,
     this.semanticLabel,
+    this.count = 0,
     this.color,
     this.onPressed,
   });
@@ -199,6 +211,7 @@ class _HeaderActionIcon extends StatelessWidget {
   final IconData icon;
   final String tooltip;
   final String? semanticLabel;
+  final int count;
   final Color? color;
   final VoidCallback? onPressed;
 
@@ -213,10 +226,14 @@ class _HeaderActionIcon extends StatelessWidget {
       waitDuration: kIconTooltipWait,
       excludeFromSemantics: true,
       child: M3EIconButton(
-        icon: Icon(
-          icon,
-          size: LibraryPageHeaderMetrics.actionIconSize,
-          color: color,
+        icon: Badge.count(
+          count: count,
+          isLabelVisible: count > 0,
+          child: Icon(
+            icon,
+            size: LibraryPageHeaderMetrics.actionIconSize,
+            color: color,
+          ),
         ),
         variant: M3EIconButtonVariant.standard,
         size: M3EIconButtonSize.sm,

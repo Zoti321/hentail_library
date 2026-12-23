@@ -39,7 +39,7 @@
 
 ### Superseded 与索引
 
-- 索引表「状态」列与正文 `## Status` **同一句话义**；父子 ADR 在双方 References 或 Decision 导读中互链。
+- 索引行的链接编号与状态类别由 [ADR 引用检查](../../scripts/check_agent_text_references.py)核验；作者维护精确取代范围及父子 ADR 的双向互链。
 - 取代关系以 **编号更大的 ADR** 为现行语义来源；读旧 ADR 时先看 Status 与实现修订。
 
 ### 避免过期快照
@@ -91,15 +91,15 @@ Accepted | Superseded by ADR-000N | Deprecated
 | [0010](./0010-windows-app-data-profile-isolation.md) | Windows 上按构建变体隔离 App data profile | Accepted |
 | [0011](./0011-tag-dictionary-no-ehtag.md) | 移除 EhTagTranslation 接入，保留通用标签字典导入 | Accepted |
 | [0012](./0012-comic-deletion-deletes-local-resource.md) | 用户 Comic deletion 删除 Local Resource；sync / 删库不删盘 | Accepted（部分被 0023 取代） |
-| [0013](./0013-path-migration.md) | Path migration：弱指纹 + Local 库根相对路径 remapping | Accepted |
+| [0013](./0013-path-migration.md) | Path migration：弱指纹 + Local 库根相对路径 remapping | Accepted；Library sync 弱指纹资格由 ADR-0054 取代 |
 | [0014](./0014-retire-saved-path-ui-and-api.md) | 退役 Saved path / Selected Paths UI 与 Path API | Accepted |
 | [0015](./0015-ios-pdf-via-vendored-pdfium.md) | iOS PDF 经 vendored pdfium 一等支持（去除 stub） | Accepted |
 | [0016](./0016-app-preferences-via-shared-preferences.md) | App preference 经 SharedPreferences 持久化（取代 settings.json） | Accepted |
 | [0017](./0017-ui-mvvm-presentation-layer.md) | Flutter UI 层 MVVM（Riverpod）命名与 View/Repository 边界 | Accepted |
 | [0018](./0018-test-seams-and-ci-tiers.md) | 测试三层缝（Rust 真值 / FRB 线缝 / Dart 薄边）与 CI tier 命名 | Accepted |
 | [0019](./0019-application-data-wipe-and-uninstall-options.md) | 应用数据清除与卸载数据选项（已废止应用内 wipe / 卸载删数据） | Accepted |
-| [0020](./0020-home-page-multi-library-entry.md) | 首页 reposition 为多库阅读入口 | Accepted |
-| [0021](./0021-library-resource-probe.md) | Library resource probe：轻量发现未入库 Resource | Accepted |
+| [0020](./0020-home-page-multi-library-entry.md) | 首页 reposition 为多库阅读入口 | Accepted；stale-sync prompt 由 ADR-0083 取代 |
+| [0021](./0021-library-resource-probe.md) | Library resource probe：轻量发现未入库 Resource | Accepted；Home probe delivery 由 ADR-0083 细化 |
 | [0022](./0022-comic-metadata-bulk-patch.md) | Comic metadata bulk patch（core 批量用户元数据写入） | Accepted |
 | [0023](./0023-comic-trash-before-purge.md) | 用户删除改为 Comic trash → Comic purge 两段式 | Accepted |
 | [0024](./0024-author-stable-identity.md) | Author 稳定身份与创作平台外链 | Accepted（形象 / alias / `platform_display_name` 被 0069 部分取代） |
@@ -162,3 +162,13 @@ Accepted | Superseded by ADR-000N | Deprecated
 | [0081](./0081-library-browse-shell-preferences-ownership.md) | Library browse shell preferences ownership (`preferLibraryRootSeries` / default display target) | Accepted; reverses AppSetting absorption of prefer-root; relates ADR-0016/0042/0046 |
 | [0082](./0082-remaining-appsetting-catalog-preferences-ownership.md) | Remaining AppSetting catalog-adjacent prefs (`smartFacetMatch` / Healthy mode / probe hints) | Accepted; completes ADR-0081 §6; schema 8; relates ADR-0016/0046/0081 |
 | [0083](./0083-home-resource-alerts-driven-by-probe.md) | Home sync prompts use detected resources instead of elapsed time | Accepted; supersedes ADR-0020 stale-sync prompt and refines ADR-0021 probe delivery |
+| [0084](./0084-agent-text-checks-have-a-dedicated-test-gate.md) | Agent-facing text checks have a dedicated test gate | Accepted; extends ADR-0018 domain taxonomy and gate topology for agent-text checks |
+| [0085](./0085-resume-comic-progress-during-series-navigation.md) | Resume Comic progress during Series navigation | Accepted; supersedes ADR-0005 target page-1 rule for normal Series switches |
+| [0086](./0086-remove-healthy-mode.md) | Remove Healthy mode end to end | Accepted; implementation #518; supersedes Healthy mode decisions in ADR-0058/0070/0082 |
+| [0087](./0087-publication-date-recognition-reports.md) | Publication date recognition produces a reviewable report | Accepted; spec #705 with children #706–#712; research in `docs/research/2026-12-12-offline-publication-date-ocr-design.md`; extends ADR-0007/0018/0026/0057/0075 |
+| [0088](./0088-checked-series-page-reorder.md) | 系列详情页重排时校验完整成员顺序 | Accepted; 取代 ADR-0006 的系列详情写入入口 |
+| [0089](./0089-library-scoped-browse-preferences.md) | 按库保存浏览偏好 | Accepted; 保留 ADR-0081 的全局浏览外壳偏好 |
+| [0090](./0090-background-library-sync-plans.md) | 后台生成并应用漫画库同步计划 | Accepted; 更新 ADR-0026 的写锁范围，保留 ADR-0073 的候选决策持久化边界 |
+| [0091](./0091-shared-offline-publication-ocr-runtime.md) | Shared offline publication OCR runtime | Accepted; extends ADR-0087 and permits implementation before completing all platform measurements |
+
+| [0092](./0092-unified-ci-and-workflow-entry-points.md) | Unified CI and workflow entry points | Accepted; supersedes ADR-0018 topology/naming and ADR-0084 standalone job naming |

@@ -100,6 +100,27 @@ void main() {
     },
   );
 
+  test('scaffold components do not read product localization directly', () {
+    final Directory scaffold = Directory(
+      p.join(layer.path, 'components', 'scaffold'),
+    );
+    final RegExp productLocalization = RegExp(r'\b(?:context|ctx)\.l10n\b');
+    final offenders = <String>[];
+    for (final File file in dartFilesUnder(scaffold)) {
+      if (productLocalization.hasMatch(file.readAsStringSync())) {
+        offenders.add(p.relative(file.path, from: lib.path));
+      }
+    }
+    expect(
+      offenders,
+      isEmpty,
+      reason:
+          'Scaffold components receive user-facing text from their host; '
+          'they must not read product-localized strings directly.\n'
+          '${offenders.join('\n')}',
+    );
+  });
+
   test('production, tests and Widgetbook consume only the public entry', () {
     final offenders = <String>[];
     final entry = File('lib/design-system/design_system.dart').absolute.uri;

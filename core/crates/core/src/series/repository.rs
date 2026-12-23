@@ -526,8 +526,10 @@ fn interpolate_reordered_values(members: &[ReorderMember]) -> Vec<f64> {
     // 首锚点之前：向下外推，保持 < 首锚点值且严格递增。
     let first = anchor_indices[0];
     let first_value = members[first].sort_order;
-    for (j, slot) in result.iter_mut().enumerate().take(first) {
-        *slot = first_value - crate::util::usize_to_f64(first - j);
+    // At large magnitudes one unit can round back to the anchor itself.
+    for j in (0..first).rev() {
+        result[j] =
+            (first_value - crate::util::usize_to_f64(first - j)).min(result[j + 1].next_down());
     }
 
     // 相邻锚点之间：线性夹缝插值。
@@ -538,9 +540,21 @@ fn interpolate_reordered_values(members: &[ReorderMember]) -> Vec<f64> {
         let right_value = members[right].sort_order;
         let count = right - left - 1;
         if count > 0 {
-            let step = (right_value - left_value) / (crate::util::usize_to_f64(count) + 1.0);
+            let span = right_value - left_value;
+            let width = crate::util::usize_to_f64(right - left);
             for t in 1..=count {
-                result[left + t] = left_value + step * crate::util::usize_to_f64(t);
+                let ratio = crate::util::usize_to_f64(t) / width;
+                let value = if span.is_finite() {
+                    left_value + span * ratio
+                } else {
+                    // Opposite signs can overflow the distance even for finite anchors.
+                    left_value * (1.0 - ratio) + right_value * ratio
+                };
+                result[left + t] = value.max(result[left + t - 1].next_up());
+            }
+            // Reserve room up to the right anchor if rounding consumed the last gap.
+            for i in (left + 1..right).rev() {
+                result[i] = result[i].min(result[i + 1].next_down());
             }
         }
     }
@@ -549,7 +563,8 @@ fn interpolate_reordered_values(members: &[ReorderMember]) -> Vec<f64> {
     if let Some(&last) = anchor_indices.last() {
         let last_value = members[last].sort_order;
         for t in 1..=(n - 1 - last) {
-            result[last + t] = last_value + crate::util::usize_to_f64(t);
+            result[last + t] =
+                (last_value + crate::util::usize_to_f64(t)).max(result[last + t - 1].next_up());
         }
     }
 
@@ -568,30 +583,70 @@ pub async fn set_series_items_order(
     series_id: &str,
     ordered_comic_ids: Vec<String>,
 ) -> Result<(), HentaiError> {
+    write_series_items_order(series_id, None, ordered_comic_ids)
+        .await
+        .map(|_| ())
+}
+
+/// Commits a full permutation only if the visible Series order still matches the
+/// caller's snapshot. Returns false for a stale snapshot or unchanged order.
+///
+/// # Errors
+/// Returns an error for malformed permutations or database failures.
+pub async fn set_series_items_order_checked(
+    series_id: &str,
+    expected_comic_ids: Vec<String>,
+    ordered_comic_ids: Vec<String>,
+) -> Result<bool, HentaiError> {
+    write_series_items_order(series_id, Some(&expected_comic_ids), ordered_comic_ids).await
+}
+
+async fn write_series_items_order(
+    series_id: &str,
+    expected: Option<&[String]>,
+    ordered_comic_ids: Vec<String>,
+) -> Result<bool, HentaiError> {
     let series_id = series_id.trim();
     if series_id.is_empty() {
         return Err(HentaiError::validation("系列标识无效".to_string()));
     }
     let db = connection()?;
 
-    let existing_rows = SeriesItems::find()
-        .filter(series_items::Column::SeriesId.eq(series_id))
-        .all(&db)
-        .await
-        .map_err(|e| map_db_err(&e))?;
-    let state: HashMap<String, (f64, bool)> = existing_rows
+    let txn = db.begin().await.map_err(|e| map_db_err(&e))?;
+    let mut query = SeriesItems::find().filter(series_items::Column::SeriesId.eq(series_id));
+    if expected.is_some() {
+        // Match the visibility and tie breaker of list_series_ordered_comic_ids.
+        query = query
+            .filter(Expr::cust(visible_comic_id_sql("series_items.comic_id")))
+            .order_by_asc(series_items::Column::SortOrder)
+            .order_by_asc(series_items::Column::ComicId);
+    }
+    let existing_rows = query.all(&txn).await.map_err(|e| map_db_err(&e))?;
+    if let Some(snapshot) = expected {
+        if existing_rows.iter().map(|row| &row.comic_id).ne(snapshot)
+            || snapshot == ordered_comic_ids
+        {
+            return Ok(false);
+        }
+    }
+    let mut state: HashMap<String, (f64, bool)> = existing_rows
         .into_iter()
         .map(|row| (row.comic_id, (row.sort_order, row.sort_order_locked)))
         .collect();
 
-    let mut seen = HashSet::new();
     let mut members: Vec<ReorderMember> = Vec::new();
     for comic_id in ordered_comic_ids {
-        let comic_id = comic_id.trim().to_string();
-        if comic_id.is_empty() || !seen.insert(comic_id.clone()) {
-            continue;
-        }
-        let Some(&(sort_order, locked)) = state.get(&comic_id) else {
+        let key = if expected.is_some() {
+            comic_id.as_str()
+        } else {
+            comic_id.trim()
+        };
+        let Some((comic_id, (sort_order, locked))) = state.remove_entry(key) else {
+            if expected.is_some() {
+                return Err(HentaiError::validation(
+                    "系列排序包含重复或无效成员".to_string(),
+                ));
+            }
             continue;
         };
         members.push(ReorderMember {
@@ -601,13 +656,22 @@ pub async fn set_series_items_order(
         });
     }
 
+    if expected.is_some() && !state.is_empty() {
+        return Err(HentaiError::validation("系列排序缺少成员".to_string()));
+    }
     if members.is_empty() {
-        return Ok(());
+        return Ok(false);
     }
 
     let values = interpolate_reordered_values(&members);
+    if values.iter().any(|value| !value.is_finite())
+        || values.windows(2).any(|pair| pair[0] >= pair[1])
+    {
+        return Err(HentaiError::validation(
+            "无法在已锁定的排序值之间分配有效序号".to_string(),
+        ));
+    }
 
-    let txn = db.begin().await.map_err(|e| map_db_err(&e))?;
     for (member, value) in members.iter().zip(values) {
         SeriesItems::update_many()
             .col_expr(
@@ -626,7 +690,7 @@ pub async fn set_series_items_order(
     }
     txn.commit().await.map_err(|e| map_db_err(&e))?;
     crate::revision::notify_committed();
-    Ok(())
+    Ok(true)
 }
 
 /// Searches the series by keyword.

@@ -193,6 +193,30 @@ class _ReaderSettingsBodyState extends ConsumerState<_ReaderSettingsBody> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
+                _AutoPlayIntervalRow(
+                  label: l10n.readerAutoScroll,
+                  interval: prefs.autoScrollSecondsPerScreen,
+                  secondsSuffix: l10n.readerSecondsPerScreen,
+                  onDecrement:
+                      prefs.autoScrollSecondsPerScreen <=
+                          ReadingPreferenceSchema.minAutoScrollSecondsPerScreen
+                      ? null
+                      : () => ref
+                            .read(readingPreferencesControllerProvider)
+                            .setAutoScrollSecondsPerScreen(
+                              prefs.autoScrollSecondsPerScreen - 1,
+                            ),
+                  onIncrement:
+                      prefs.autoScrollSecondsPerScreen >=
+                          ReadingPreferenceSchema.maxAutoScrollSecondsPerScreen
+                      ? null
+                      : () => ref
+                            .read(readingPreferencesControllerProvider)
+                            .setAutoScrollSecondsPerScreen(
+                              prefs.autoScrollSecondsPerScreen + 1,
+                            ),
+                ),
+                SizedBox(height: spacing.md),
                 _WebtoonSideMarginSlider(
                   percent: prefs.webtoonSideMarginPercent,
                   onCommit: _setWebtoonSideMarginPercent,

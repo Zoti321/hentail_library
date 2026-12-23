@@ -87,7 +87,7 @@ class _HomeLibraryRowContent extends ConsumerWidget {
     final String? statusLine = homeLibraryStatusLine(
       l10n,
       row,
-      sync: ref.watch(librarySyncStateProvider),
+      sync: row.scanInProgress ? ref.watch(librarySyncStateProvider) : null,
     );
     final String? syncLine = homeLibrarySyncLine(context, row.lastSyncedAt);
 

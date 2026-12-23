@@ -14,6 +14,35 @@ struct _MyApplication {
 
 G_DEFINE_TYPE(MyApplication, my_application, GTK_TYPE_APPLICATION)
 
+// A Flutter release bundle keeps the hicolor assets beside its executable.
+// Add that private icon root before GTK resolves the window icon so the
+// unpacked bundle works without a system-wide icon installation.
+static void configure_bundle_icon_theme() {
+  GtkIconTheme* theme = gtk_icon_theme_get_default();
+  g_autofree gchar* executable_path =
+      g_file_read_link("/proc/self/exe", nullptr);
+  if (executable_path == nullptr) {
+    return;
+  }
+
+  g_autofree gchar* executable_dir = g_path_get_dirname(executable_path);
+  g_autofree gchar* installed_icon_root =
+      g_build_filename(executable_dir, "share", "icons", nullptr);
+  if (g_file_test(installed_icon_root, G_FILE_TEST_IS_DIR)) {
+    gtk_icon_theme_prepend_search_path(theme, installed_icon_root);
+    return;
+  }
+
+  // flutter run keeps the executable in an intermediates directory while
+  // the install step places the bundle next to it under bundle/.
+  g_autofree gchar* build_icon_root =
+      g_build_filename(executable_dir, "..", "bundle", "share", "icons",
+                       nullptr);
+  if (g_file_test(build_icon_root, G_FILE_TEST_IS_DIR)) {
+    gtk_icon_theme_prepend_search_path(theme, build_icon_root);
+  }
+}
+
 // Called when first Flutter frame received.
 static void first_frame_cb(MyApplication* self, FlView* view) {
   gtk_widget_show(gtk_widget_get_toplevel(GTK_WIDGET(view)));
@@ -22,8 +51,10 @@ static void first_frame_cb(MyApplication* self, FlView* view) {
 // Implements GApplication::activate.
 static void my_application_activate(GApplication* application) {
   MyApplication* self = MY_APPLICATION(application);
+  configure_bundle_icon_theme();
   GtkWindow* window =
       GTK_WINDOW(gtk_application_window_new(GTK_APPLICATION(application)));
+  gtk_window_set_icon_name(window, "eromi");
 
   // Use a header bar when running in GNOME as this is the common style used
   // by applications and is the setup most users will be using (e.g. Ubuntu
@@ -45,11 +76,11 @@ static void my_application_activate(GApplication* application) {
   if (use_header_bar) {
     GtkHeaderBar* header_bar = GTK_HEADER_BAR(gtk_header_bar_new());
     gtk_widget_show(GTK_WIDGET(header_bar));
-    gtk_header_bar_set_title(header_bar, "Hentai Library");
+    gtk_header_bar_set_title(header_bar, "Eromi");
     gtk_header_bar_set_show_close_button(header_bar, TRUE);
     gtk_window_set_titlebar(window, GTK_WIDGET(header_bar));
   } else {
-    gtk_window_set_title(window, "Hentai Library");
+    gtk_window_set_title(window, "Eromi");
   }
 
   gtk_window_set_default_size(window, 1280, 720);
@@ -144,7 +175,6 @@ MyApplication* my_application_new() {
   // corresponding .desktop file. This ensures better integration by allowing
   // the application to be recognized beyond its binary name.
   g_set_prgname(APPLICATION_ID);
-
   return MY_APPLICATION(g_object_new(my_application_get_type(),
                                      "application-id", APPLICATION_ID, "flags",
                                      G_APPLICATION_NON_UNIQUE, nullptr));

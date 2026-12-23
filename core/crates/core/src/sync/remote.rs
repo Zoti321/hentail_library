@@ -185,7 +185,9 @@ fn register_remote_file(
         locks: ComicMetaLocks::default(),
         library_id: String::new(),
     };
-    Ok(Some(ScanItem::from_resource(comic)))
+    let mut item = ScanItem::from_resource(comic);
+    item.observed_stat = Some((stat.modified_ms, item.comic.resource_size));
+    Ok(Some(item))
 }
 
 pub(crate) fn remote_resource_type_from_location(location: &str) -> Option<&'static str> {

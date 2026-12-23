@@ -6,6 +6,7 @@ abstract class SyncLibraryPort {
     ScanMode scanMode,
     bool syncAll,
     String? targetLibraryId,
+    String? planId,
     required bool Function() isCancelled,
     void Function(SyncLibraryProgress progress)? onProgress,
   });

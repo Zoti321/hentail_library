@@ -79,7 +79,12 @@ class ProcessCommand extends Command<int> {
 
   @override
   Future<int> run() async {
-    final input = argResults!.option('input')!;
+    final String input;
+    try {
+      input = argResults!.option('input')!;
+    } on ArgumentError catch (error) {
+      usageException(error.message.toString());
+    }
     stdout.writeln('Processing $input...');
     return ExitCode.success.code;
   }

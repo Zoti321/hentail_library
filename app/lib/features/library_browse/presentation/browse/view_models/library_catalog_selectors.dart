@@ -1,3 +1,4 @@
+import 'package:hentai_library/features/library_admin/public.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hentai_library/shared/domain/models/enums.dart';
 import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_catalog_state.dart';
@@ -5,45 +6,6 @@ import 'package:hentai_library/features/library_browse/presentation/browse/view_
 import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_query_intent.dart';
 import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_query_intent_notifier.dart';
 import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_series_catalog_controller.dart';
-
-/// Whether `_load` can skip full-table [countAll] for empty-library copy.
-///
-/// Keyword reloads that already prove the table is non-empty (`filteredTotal > 0`)
-/// or that already know [previousIsTableEmpty] do not need another round-trip.
-bool shouldSkipTableCountAll({
-  required String? filterQuery,
-  required int filteredTotalCount,
-  required bool? previousIsTableEmpty,
-}) {
-  final String keyword = (filterQuery ?? '').trim();
-  if (keyword.isEmpty) {
-    return false;
-  }
-  if (filteredTotalCount > 0) {
-    return true;
-  }
-  return previousIsTableEmpty != null;
-}
-
-/// Resolve `is*TableEmpty` after a conditional [countAll].
-bool resolveIsTableEmpty({
-  required bool hasReceivedFirstEmit,
-  required bool skippedCountAll,
-  required int? tableTotalCount,
-  required int filteredTotalCount,
-  required bool? previousIsTableEmpty,
-}) {
-  if (!hasReceivedFirstEmit) {
-    return false;
-  }
-  if (!skippedCountAll) {
-    return (tableTotalCount ?? 0) == 0;
-  }
-  if (filteredTotalCount > 0) {
-    return false;
-  }
-  return previousIsTableEmpty ?? false;
-}
 
 /// Comics catalog snapshot aligned to the current comics keyword intent.
 LibraryComicsCatalogState? stableComicsCatalogForKeyword(
@@ -148,30 +110,56 @@ final libraryFilterQueryProvider = Provider<String>((Ref ref) {
   );
 });
 
-/// 与当前 comics 关键词一致的结果数；重载且快照过期时为 `null`。
-final libraryDisplayedComicCountProvider = Provider<int?>((Ref ref) {
-  final String keyword = ref.watch(
-    libraryQueryIntentProvider.select(
-      (LibraryQueryIntent intent) => intent.comicKeyword,
-    ),
+// Check the source revision even while a tab's refresh is deferred or throttled.
+bool _isCurrentRevision(Ref ref, int? revision) =>
+    revision == null ||
+    revision ==
+        ref.watch(
+          libraryRevisionStateProvider.select((state) => state.revision),
+        );
+
+/// Keep rows, counts, selection and pagination on the same request.
+final libraryVisibleComicsProvider = Provider<LibraryComicsCatalogState?>((
+  ref,
+) {
+  final result = ref.watch(libraryComicsCatalogControllerProvider);
+  final keyword = ref.watch(
+    libraryQueryIntentProvider.select((intent) => intent.comicKeyword),
   );
-  final LibraryComicsCatalogState? snapshot = stableComicsCatalogForKeyword(
-    ref.watch(libraryComicsCatalogControllerProvider),
-    keyword,
-  );
-  return snapshot?.displayedCount;
+  final snapshot = stableComicsCatalogForKeyword(result, keyword);
+  if (snapshot == null || !_isCurrentRevision(ref, snapshot.revision)) {
+    return null;
+  }
+  return ref
+          .read(libraryComicsCatalogControllerProvider.notifier)
+          .matches(snapshot)
+      ? snapshot
+      : null;
 });
 
-/// 与当前 series 关键词一致的结果数；重载且快照过期时为 `null`。
-final libraryDisplayedSeriesCountProvider = Provider<int?>((Ref ref) {
-  final String keyword = ref.watch(
-    libraryQueryIntentProvider.select(
-      (LibraryQueryIntent intent) => intent.seriesKeyword,
-    ),
+final libraryDisplayedComicCountProvider = Provider<int?>(
+  (ref) => ref.watch(libraryVisibleComicsProvider)?.displayedCount,
+);
+
+/// Keep rows, counts, selection and pagination on the same request.
+final libraryVisibleSeriesProvider = Provider<LibrarySeriesCatalogState?>((
+  ref,
+) {
+  final result = ref.watch(librarySeriesCatalogControllerProvider);
+  final keyword = ref.watch(
+    libraryQueryIntentProvider.select((intent) => intent.seriesKeyword),
   );
-  final LibrarySeriesCatalogState? snapshot = stableSeriesCatalogForKeyword(
-    ref.watch(librarySeriesCatalogControllerProvider),
-    keyword,
-  );
-  return snapshot?.displayedCount;
+  final snapshot = stableSeriesCatalogForKeyword(result, keyword);
+  if (snapshot == null || !_isCurrentRevision(ref, snapshot.revision)) {
+    return null;
+  }
+  return ref
+          .read(librarySeriesCatalogControllerProvider.notifier)
+          .matches(snapshot)
+      ? snapshot
+      : null;
 });
+
+final libraryDisplayedSeriesCountProvider = Provider<int?>(
+  (ref) => ref.watch(libraryVisibleSeriesProvider)?.displayedCount,
+);

@@ -1,7 +1,4 @@
-# Gate：PR 硬门禁。跑完整 gate-*（Rust lint/test、codegen 漂移、Dart 静态分析与 hard-manifest 测试）。
-# 入口：.github/scripts/run-gate.sh（CI-only）。详见 docs/engineering/gate.md。
-# 触发：打开/更新 PR、push 到 main，或手动 workflow_dispatch。失败挡合并。
-name: Gate
+name: CI
 
 on:
   pull_request:
@@ -9,20 +6,24 @@ on:
     branches:
       - main
   workflow_dispatch:
+  workflow_call:
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ci-${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
+
+permissions:
+  contents: read
 
 env:
   FLUTTER_VERSION: "3.47.8"
   FRB_CODEGEN_VERSION: "2.13.0"
 
 jobs:
-  gate-rust-lint:
-    name: gate · rust lint
+  ci-rust:
+    name: CI / Rust
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 40
     steps:
       - name: Checkout
         uses: actions/checkout@v5
@@ -41,32 +42,14 @@ jobs:
       - name: Check Rust formatting and Clippy
         run: bash .github/scripts/run-gate.sh rust-lint
 
-  gate-rust-test:
-    name: gate · rust test
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v5
-
-      - name: Setup Flutter FRB toolchain
-        uses: ./.github/actions/setup-flutter-frb
-        with:
-          flutter-version: ${{ env.FLUTTER_VERSION }}
-          frb-codegen-version: ${{ env.FRB_CODEGEN_VERSION }}
-          link-rust-builder: "false"
-          run-frb-codegen: "false"
-          run-build-runner: "false"
-          run-pub-get: "false"
-
       - name: Install cargo-nextest
         uses: taiki-e/install-action@nextest
 
       - name: Run Rust workspace tests
         run: bash .github/scripts/run-gate.sh rust-test
 
-  gate-codegen-drift:
-    name: gate · codegen drift
+  ci-codegen:
+    name: CI / Code generation
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -85,10 +68,25 @@ jobs:
       - name: Check codegen drift
         run: bash .github/scripts/run-gate.sh codegen-drift
 
-  gate-dart-static:
-    name: gate · dart static
+  ci-contracts:
+    name: CI / Repository checks
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Check agent-facing Markdown and audit tools
+        run: bash .github/scripts/run-gate.sh agent-test
+
+  ci-dart-analysis:
+    name: CI / Dart analysis
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - name: Checkout
         uses: actions/checkout@v5
@@ -103,26 +101,11 @@ jobs:
       - name: Check Dart formatting and analysis
         run: bash .github/scripts/run-gate.sh dart-static
 
-  gate-dart-lint:
-    name: gate · dart linter (dart_code_linter)
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v5
-
-      - name: Setup Flutter FRB toolchain
-        uses: ./.github/actions/setup-flutter-frb
-        with:
-          flutter-version: ${{ env.FLUTTER_VERSION }}
-          frb-codegen-version: ${{ env.FRB_CODEGEN_VERSION }}
-          run-build-runner: "false"
-
       - name: Run dart_code_linter rules
         run: bash .github/scripts/run-gate.sh dart-lint
 
-  gate-dart-test:
-    name: gate · dart test (hard manifest)
+  ci-dart-tests:
+    name: CI / Dart tests
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -138,3 +121,23 @@ jobs:
 
       - name: Run Dart hard-gate tests
         run: bash .github/scripts/run-gate.sh dart-test
+
+  required:
+    name: CI / Required
+    if: always()
+    needs: [ci-rust, ci-codegen, ci-contracts, ci-dart-analysis, ci-dart-tests]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require every CI job to succeed
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          python3 - <<'PY'
+          import json, os
+          results = json.loads(os.environ['RESULTS'])
+          failed = {name: job['result'] for name, job in results.items()
+                    if job['result'] != 'success'}
+          if failed:
+              raise SystemExit(f'CI incomplete: {failed}')
+          PY

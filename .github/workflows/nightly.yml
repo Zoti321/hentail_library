@@ -17,7 +17,7 @@ env:
 
 jobs:
   nightly-dart-coverage:
-    name: nightly · dart test coverage
+    name: Nightly / Dart test coverage
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -56,7 +56,7 @@ jobs:
           retention-days: 30
 
   nightly-rust-coverage:
-    name: nightly · rust coverage
+    name: Nightly / Rust coverage
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -102,7 +102,7 @@ jobs:
           retention-days: 30
 
   nightly-rust-fuzz:
-    name: nightly · rust fuzz
+    name: Nightly / Rust fuzz
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -123,7 +123,12 @@ jobs:
         run: bash "${GITHUB_WORKSPACE}/core/vendor/fetch-native-deps.sh"
 
       - name: Install cargo-fuzz
-        uses: taiki-e/install-action@cargo-fuzz
+        uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-fuzz
+
+      - name: Verify cargo-fuzz installation
+        run: cargo +nightly fuzz --version
 
       - name: Run timed fuzz targets
         env:
@@ -131,7 +136,7 @@ jobs:
         run: bash .github/scripts/run-rust-fuzz.sh
 
   nightly-rust-miri:
-    name: nightly · rust miri
+    name: Nightly / Rust Miri
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:

@@ -1,3 +1,7 @@
+import 'package:hentai_library/features/library_admin/domain/library_sync_presentation.dart';
+import 'package:hentai_library/features/library_admin/domain/sync_library_types.dart';
+import 'package:hentai_library/features/library_admin/presentation/views/home_library_dashboard/patterns/home_library_row_presentation.dart';
+import 'package:hentai_library/l10n/app_localizations_en.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hentai_library/features/home/public/home_library_stat.dart';
 import 'package:hentai_library/features/library_admin/presentation/views/home_library_dashboard/home_library_dashboard_rows.dart';
@@ -137,8 +141,11 @@ void main() {
       ],
       stats: const <HomeLibraryStat>[],
       now: _now,
-      scanRunning: true,
-      scanTargetLibraryId: 'a',
+      activity: LibrarySyncActivity.fromRun(
+        running: true,
+        targetLibraryId: 'a',
+        progress: null,
+      ),
       metadataRefreshLibraryId: 'b',
     );
 
@@ -147,5 +154,47 @@ void main() {
     expect(rows[0].metadataRefreshInProgress, isFalse);
     expect(rows[1].metadataRefreshInProgress, isTrue);
     expect(rows[1].busy, isTrue);
+  });
+
+  test('sync-all queues only remaining libraries and locks starts on finished rows', () {
+    final rows = buildHomeLibraryDashboardRows(
+      libraries: [
+        _library(id: 'a'),
+        _library(id: 'b'),
+        _library(id: 'c', catalogKind: 'image_set'),
+      ],
+      stats: const [],
+      now: _now,
+      activity: LibrarySyncActivity.fromRun(
+        running: true,
+        targetLibraryId: null,
+        progress: (
+          currentLibraryId: 'b',
+          queuedLibraryIds: const {'c'},
+          phase: SyncLibraryPhase.scanning,
+          route: SyncLibraryRoute.withRoots,
+          currentPath: null,
+          acceptedTotal: 2,
+          counts: emptyLibrarySyncCounts(),
+          removedCount: null,
+          addedCount: null,
+          keptCount: null,
+          migratedCount: null,
+          thumbnailTotal: null,
+          thumbnailDone: null,
+          thumbnailFailedCount: null,
+          errorMessage: null,
+        ),
+      ),
+    );
+    final l10n = AppLocalizationsEn();
+    expect(homeLibraryStatusLine(l10n, rows[0]), isNull);
+    expect(rows[0].busy, isFalse);
+    expect(rows[0].syncLocked, isTrue);
+    expect(
+      homeLibraryStatusLine(l10n, rows[1]),
+      l10n.homeLibraryScanInProgressHint,
+    );
+    expect(homeLibraryStatusLine(l10n, rows[2]), l10n.librarySyncQueued);
   });
 }

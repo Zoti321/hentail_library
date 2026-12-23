@@ -47,6 +47,9 @@ abstract class AppSetting with _$AppSetting {
     @JsonKey(name: 'autoPlayMode')
     String autoPlayModeId,
 
+    @Default(ReadingPreferenceSchema.defaultAutoScrollSecondsPerScreen)
+    int autoScrollSecondsPerScreen,
+
     /// 条漫侧边留白（两侧合计占视口宽百分比）。
     @Default(ReadingPreferenceSchema.defaultWebtoonSideMarginPercent)
     int webtoonSideMarginPercent,
@@ -69,12 +72,16 @@ abstract class AppSetting with _$AppSetting {
       _$AppSettingFromJson(migrateAppSettingJson(json))
           .withNormalizedReaderPreferences();
 
-  /// 阅读器相关数值字段归一化（自动播放间隔 / 条漫留白 clamp）。
+  /// 阅读器相关数值字段归一化。
   AppSetting withNormalizedReaderPreferences() {
     return copyWith(
       readerAutoPlayIntervalSeconds:
           ReadingPreferenceSchema.clampAutoPlayIntervalSeconds(
             readerAutoPlayIntervalSeconds,
+          ),
+      autoScrollSecondsPerScreen:
+          ReadingPreferenceSchema.clampAutoScrollSecondsPerScreen(
+            autoScrollSecondsPerScreen,
           ),
       webtoonSideMarginPercent:
           ReadingPreferenceSchema.clampWebtoonSideMarginPercent(

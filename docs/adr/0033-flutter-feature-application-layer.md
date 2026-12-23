@@ -10,6 +10,10 @@ Accepted
 
 > **ADR-0051 修订（2026-11-12）**：组合根迁到 `lib/composition/`；owner `data/` 迁为 `infrastructure/`；共享协作签名在 `shared/application/contracts/`，Riverpod 适配在 `shared/presentation/providers/`。内层以递归 import/export 门禁为准；下文旧目录是历史语境。
 
+## Current implementation
+
+The application-layer directory and dependency rules are enforced by the recursive Dart dependency graph and import-boundary tests. Current owner implementations use features/*/application/, infrastructure owns FRB and external adapters, and composition binds providers. The tests prove structural dependency constraints and selected public/import edges; they do not prove every use case has the ideal name or that all Rust business invariants are duplicated nowhere.
+
 ## Context
 
 Wayfinder feature 模块已有 `domain` / `data` / `presentation`，但 `*Service`、`*Coordinator` 与交互草稿混在 `domain/`，ViewModel 又承担过多用例编排。ADR-0002 将业务真值放在 Rust；Dart 侧需要一层 **无 Flutter、无 FRB** 的用例编排，且与 glossary 中的 **Application data**（应用数据目录）术语区分。

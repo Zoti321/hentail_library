@@ -4,6 +4,12 @@
 
 Accepted
 
+## Current implementation
+
+The glossary now records MD3E Cutover as complete. Production `app/lib/md3e/` is absent, the former Lab implementation lives under `app/test/md3e/` and `app/widgetbook/`, and the production theme is assembled through the design-system lane (ADR-0028/0032/0044).
+
+`app/test/gate/no_package_import_test.dart` and `app/test/gate/manifest.txt` enforce three structural boundaries: no production `md3e/` directory, no `md3e/` package imports from `features/` or `shared/`, and no production filename beginning `md3e_`. These checks do not verify every route's visual acceptance or the original local manual-test criterion.
+
 ## Context
 
 MD3E Lab（`app/lib/md3e/`，见 ADR-0030）已完成 UI 范围收口，设置页 Pilot 已接入真实 `SettingsNotifier`（单一入口，见 `GLOSSARY.md` 中 **MD3E Pilot**）。生产路由其余页面仍是 Baseline UI（ADR-0027、ADR-0028）。

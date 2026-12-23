@@ -11,8 +11,8 @@ class WritebackFrbGateway implements WritebackGateway {
   @override
   Future<bool> processNext() => rust.processResourceMetadataTick();
   @override
-  Future<MediaOverview> overview({required bool showR18}) async {
-    final summary = await rust.queryMediaOverview(showR18: showR18);
+  Future<MediaOverview> overview() async {
+    final summary = await rust.queryMediaOverview();
     return (
       total: summary.total.toInt(),
       disabled: summary.disabled.toInt(),

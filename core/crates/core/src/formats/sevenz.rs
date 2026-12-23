@@ -1,4 +1,5 @@
 use std::fs::File;
+use std::io::Read;
 use std::path::{Path, PathBuf};
 
 use sevenz_rust::{Archive, Password, SevenZReader};
@@ -118,6 +119,13 @@ pub(crate) fn list_sevenz_member_names(file: &Path) -> Result<Vec<String>, Henta
 }
 
 pub(crate) fn read_sevenz_entry(file: &Path, target_name: &str) -> Result<Vec<u8>, HentaiError> {
+    read_sevenz_entry_limited(file, target_name, u64::MAX)
+}
+pub(crate) fn read_sevenz_entry_limited(
+    file: &Path,
+    target_name: &str,
+    limit: u64,
+) -> Result<Vec<u8>, HentaiError> {
     let mut reader = SevenZReader::open(file, Password::empty())
         .map_err(|e| map_reader_err("7z 打开失败", e))?;
     let mut found = None;
@@ -128,7 +136,14 @@ pub(crate) fn read_sevenz_entry(file: &Path, target_name: &str) -> Result<Vec<u8
             }
             if entry.name() == target_name {
                 let mut buf = Vec::new();
-                data.read_to_end(&mut buf).map_err(sevenz_rust::Error::io)?;
+                data.take(limit.saturating_add(1))
+                    .read_to_end(&mut buf)
+                    .map_err(sevenz_rust::Error::io)?;
+                if buf.len() as u64 > limit {
+                    return Err(sevenz_rust::Error::io(std::io::Error::other(
+                        "Page exceeds encoded byte limit",
+                    )));
+                }
                 found = Some(buf);
                 return Ok(false);
             }

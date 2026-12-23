@@ -19,25 +19,34 @@ imageSetBrowsePreferencesRepositoryProvider = requiredProvider(
 final Provider<ImageSetCatalogPageQuery> imageSetCatalogPageQueryProvider =
     requiredProvider('imageSetCatalogPageQueryProvider');
 
-final imageSetBrowsePreferencesProvider =
-    AsyncNotifierProvider<
+final imageSetBrowsePreferencesProvider = AsyncNotifierProvider.autoDispose
+    .family<
       ImageSetBrowsePreferencesNotifier,
-      ImageSetBrowsePreferences
+      ImageSetBrowsePreferences,
+      String
     >(ImageSetBrowsePreferencesNotifier.new);
 
 class ImageSetBrowsePreferencesNotifier
     extends AsyncNotifier<ImageSetBrowsePreferences> {
+  ImageSetBrowsePreferencesNotifier(this.libraryId);
+
+  final String libraryId;
+
+  ImageSetBrowsePreferencesRepository get _repository =>
+      ref.read(imageSetBrowsePreferencesRepositoryProvider);
+
   @override
-  Future<ImageSetBrowsePreferences> build() =>
-      ref.read(imageSetBrowsePreferencesRepositoryProvider).load();
+  Future<ImageSetBrowsePreferences> build() => _repository.load(libraryId);
 
   Future<void> replace(ImageSetBrowsePreferences next) async {
     state = AsyncData<ImageSetBrowsePreferences>(next);
-    await ref.read(imageSetBrowsePreferencesRepositoryProvider).save(next);
+    await _repository.save(libraryId, next);
   }
 
   Future<void> reset() async {
-    await ref.read(imageSetBrowsePreferencesRepositoryProvider).reset();
+    final previous = state;
+    await _repository.reset(libraryId);
+    if (!ref.mounted || !identical(state, previous)) return;
     state = const AsyncData<ImageSetBrowsePreferences>(
       ImageSetBrowsePreferences.defaults,
     );
@@ -65,7 +74,7 @@ final imageSetCatalogPageProvider = FutureProvider.autoDispose
     .family<PagedImageSetCatalog, String>((Ref ref, String libraryId) async {
       ref.watch(libraryRevisionStateProvider.select((s) => s.revision));
       final ImageSetBrowsePreferences preferences = await ref.watch(
-        imageSetBrowsePreferencesProvider.future,
+        imageSetBrowsePreferencesProvider(libraryId).future,
       );
       final int page = ref.watch(
         imageSetCatalogPageIndexProvider.select(

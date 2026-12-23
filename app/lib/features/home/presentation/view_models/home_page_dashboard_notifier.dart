@@ -1,10 +1,8 @@
-import 'package:hentai_library/features/home/domain/home_alert_dismissal.dart';
 import 'package:hentai_library/shared/presentation/providers/catalog_state_providers.dart';
 
 import 'dart:async';
 
 import 'package:hentai_library/shared/domain/library/library_age_restriction_filter.dart';
-import 'package:hentai_library/features/home/presentation/view_models/home_alert_dismiss_notifier.dart';
 import 'package:hentai_library/features/home/presentation/view_models/home_probe_results_notifier.dart';
 import 'package:hentai_library/core/util/stream_throttle.dart';
 import 'package:hentai_library/features/home/domain/home_page_read_models.dart';
@@ -54,23 +52,13 @@ Stream<ReadingActivityStats> readingActivityStatsStream(Ref ref) {
 Stream<List<HomeLibraryAlert>> homeLibraryAlertsStream(Ref ref) {
   final HomePageRepository repository = ref.watch(homePageRepoProvider);
   ref.watch(libraryRevisionThrottleBusyStateProvider);
-  ref.watch(homeProbeResultsProvider);
-  final AsyncValue<Map<String, HomeAlertDismissEntry>> dismissedAsync = ref
-      .watch(homeAlertDismissStoreProvider);
   final Map<String, HomeProbeResultEntry> probeResults = ref.watch(
     homeProbeResultsProvider,
   );
   return throttleWhile(
-    repository.watchHomeLibraryAlerts().map((List<HomeLibraryAlert> alerts) {
-      final List<HomeLibraryAlert> merged = _mergeProbeAlerts(
-        alerts,
-        probeResults,
-      );
-      final Map<String, HomeAlertDismissEntry> dismissed =
-          dismissedAsync.asData?.value ??
-          const <String, HomeAlertDismissEntry>{};
-      return filterDismissedHomeAlerts(alerts: merged, dismissed: dismissed);
-    }),
+    repository.watchHomeLibraryAlerts().map(
+      (alerts) => _mergeProbeAlerts(alerts, probeResults),
+    ),
     shouldThrottle: () => ref.read(libraryRevisionThrottleBusyStateProvider),
     interval: _kHomeScanThrottleInterval,
   );

@@ -1,3 +1,11 @@
+import 'dart:async';
+
+import 'package:hentai_library/shared/presentation/providers/library_reorder_providers.dart';
+
+import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_tab_filter_sort_providers.dart';
+import 'package:hentai_library/features/series/public/library_series_browse_rules.dart';
+
+import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_query_intent_notifier.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -28,8 +36,30 @@ import 'package:hentai_library/shared/ui/models/comic_cover_state.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:riverpod/misc.dart' show Override;
 import 'package:hentai_library/features/library_admin/public.dart';
+import 'package:hentai_library/features/publication_date_recognition/public.dart';
 
 import '../../../../../../support/pump_localized_app.dart';
+import '../../../../../../support/recognition_dialog_fixtures.dart'
+    show FakeRecognitionGateway;
+
+class _ScopeRecognitionGateway extends FakeRecognitionGateway {
+  final libraryIds = <String>[];
+  @override
+  Future<RecognitionReport> start({
+    required String libraryId,
+    List<String>? comicIds,
+    required int trailingPages,
+    required bool requireConfirmation,
+  }) {
+    libraryIds.add(libraryId);
+    return super.start(
+      libraryId: libraryId,
+      comicIds: comicIds,
+      trailingPages: trailingPages,
+      requireConfirmation: requireConfirmation,
+    );
+  }
+}
 
 Comic _comic(String id, String title) {
   final DateTime now = DateTime.utc(2026, 1, 1);
@@ -53,10 +83,10 @@ SeriesBrowseViewObject _seriesViewObject(String id, String name) {
   return (id: id, name: name, volumeCount: 0, searchSnippet: null);
 }
 
-const LibraryPagination _onePage = LibraryPagination(
+LibraryPagination _onePage(int count) => LibraryPagination(
   page: 1,
   totalPages: 1,
-  totalCount: 2,
+  totalCount: count,
   isLoading: false,
 );
 
@@ -75,21 +105,59 @@ class _FakeFacade extends LibraryPageFacadeNotifier {
 }
 
 class _FixedComicsCatalog extends LibraryComicsCatalogController {
-  _FixedComicsCatalog(this._state);
+  _FixedComicsCatalog(this._state, this.beforeLoad);
+  final Future<void> Function()? beforeLoad;
 
   final LibraryComicsCatalogState _state;
 
   @override
-  Future<LibraryComicsCatalogState> build() async => _state;
+  Future<LibraryComicsCatalogState> build() async {
+    final keyword = ref.watch(
+      libraryQueryIntentProvider.select((intent) => intent.comicKeyword),
+    );
+    if (keyword.isNotEmpty) {
+      if (beforeLoad != null) await beforeLoad!();
+      return LibraryComicsCatalogState(
+        items: const [],
+        pagination: _onePage(0),
+        filterQuery: keyword,
+      );
+    }
+    if (beforeLoad != null) await beforeLoad!();
+    return _state;
+  }
 }
 
 class _FixedSeriesCatalog extends LibrarySeriesCatalogController {
-  _FixedSeriesCatalog(this._state);
+  _FixedSeriesCatalog(this._state, this.beforeLoad, this.readRevision);
+  final int Function()? readRevision;
+  final Future<void> Function()? beforeLoad;
 
   final LibrarySeriesCatalogState _state;
 
   @override
-  Future<LibrarySeriesCatalogState> build() async => _state;
+  Future<LibrarySeriesCatalogState> build() async {
+    final keyword = ref.watch(
+      libraryQueryIntentProvider.select((intent) => intent.seriesKeyword),
+    );
+    if (keyword.isNotEmpty) {
+      if (beforeLoad != null) await beforeLoad!();
+      return LibrarySeriesCatalogState(
+        items: const [],
+        pagination: _onePage(0),
+        filterQuery: keyword,
+      );
+    }
+    final revision = readRevision?.call();
+    if (beforeLoad != null) await beforeLoad!();
+    if (revision == null) return _state;
+    return LibrarySeriesCatalogState(
+      items: _state.items,
+      pagination: _state.pagination,
+      filterQuery: keyword,
+      revision: revision,
+    );
+  }
 }
 
 const LocalLibrary _libraryA = (
@@ -132,14 +200,35 @@ class _FixedCatalogSelection extends CatalogSelectionNotifier {
   CatalogSelectionState build() => _state;
 }
 
+class _ScanCommands extends Fake implements LibraryManagementCommands {
+  final requests = <(String, ScanMode)>[];
+  @override
+  Future<void> scanLibrary(
+    BuildContext context,
+    String libraryId, {
+    ScanMode mode = ScanMode.incremental,
+    bool navigate = false,
+  }) async {
+    requests.add((libraryId, mode));
+  }
+}
+
 Future<void> _pumpLibraryPage(
   WidgetTester tester, {
   required LibraryDisplayTarget target,
   required List<ComicBrowseViewObject> comics,
   List<SeriesBrowseViewObject> series = const <SeriesBrowseViewObject>[],
   CatalogSelectionState? selection,
+  String? syncTarget,
+  VoidCallback? onCancel,
+  LibraryManagementCommands? management,
+  Future<void> Function()? beforeComics,
+  Future<void> Function()? beforeSeries,
+  int Function()? randomSeriesRevision,
+  double width = 900,
+  PublicationRecognitionGateway? recognitionGateway,
 }) async {
-  configureTestView(tester, const Size(900, 800));
+  configureTestView(tester, Size(width, 800));
 
   final List<Override> coverOverrides = <Override>[
     for (final ComicBrowseViewObject comic in comics)
@@ -153,6 +242,13 @@ Future<void> _pumpLibraryPage(
     tester,
     home: const Scaffold(body: LibraryPage()),
     overrides: <Override>[
+      if (recognitionGateway != null) ...[
+        exitLibraryReorderCommandProvider.overrideWithValue(() {}),
+        libraryReorderActiveStateProvider.overrideWithValue(false),
+        publicationRecognitionGatewayProvider.overrideWithValue(
+          recognitionGateway,
+        ),
+      ],
       libraryPageFacadeProvider.overrideWith(
         () => _FakeFacade(_facade(target)),
       ),
@@ -160,28 +256,43 @@ Future<void> _pumpLibraryPage(
         () => _FixedComicsCatalog(
           LibraryComicsCatalogState(
             items: comics,
-            pagination: _onePage,
+            pagination: _onePage(comics.length),
             filterQuery: '',
-            hasReceivedFirstEmit: true,
-            isComicTableEmpty: comics.isEmpty,
           ),
+          beforeComics,
         ),
       ),
       librarySeriesCatalogControllerProvider.overrideWith(
         () => _FixedSeriesCatalog(
           LibrarySeriesCatalogState(
             items: series,
-            pagination: _onePage,
+            pagination: _onePage(series.length),
             filterQuery: '',
-            isSeriesTableEmpty: series.isEmpty,
           ),
+          beforeSeries,
+          randomSeriesRevision,
         ),
       ),
+      if (randomSeriesRevision != null) ...[
+        libraryRevisionStateProvider.overrideWithValue(
+          const LibraryRevisionState(revision: 2, hasReceivedFirstEmit: true),
+        ),
+        librarySeriesTabSortOptionProvider.overrideWithValue(
+          const LibrarySeriesSortOption(field: LibrarySeriesSortField.random),
+        ),
+      ],
       librariesStateProvider.overrideWithValue(_currentLibrary),
-      libraryScanActivityStateProvider.overrideWithValue((
-        running: false,
-        scanMode: ScanMode.incremental,
-        targetLibraryId: null,
+      browseLibraryIdProvider.overrideWithValue('lib-a'),
+      if (management != null)
+        libraryManagementCommandsProvider.overrideWithValue(management),
+      if (onCancel != null)
+        cancelLibraryScanCommandProvider.overrideWithValue(onCancel),
+      librarySyncStateProvider.overrideWithValue((
+        running: syncTarget != null,
+        cancelled: false,
+        error: null,
+        progress: null,
+        targetLibraryId: syncTarget,
       )),
       if (selection != null)
         catalogSelectionProvider.overrideWith(
@@ -196,6 +307,259 @@ Future<void> _pumpLibraryPage(
 
 void main() {
   final AppLocalizationsZh l10n = AppLocalizationsZh();
+
+  testWidgets('production Library menu opens whole-library recognition scope', (
+    tester,
+  ) async {
+    final gateway = _ScopeRecognitionGateway();
+    await _pumpLibraryPage(
+      tester,
+      target: LibraryDisplayTarget.comics,
+      comics: [_comicViewObject('c1', 'Comic one')],
+      recognitionGateway: gateway,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.more_vert).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l10n.publicationRecognitionTitle));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l10n.publicationRecognitionStart));
+    await tester.pumpAndSettle();
+    expect(gateway.libraryIds, ['lib-a']);
+    expect(
+      gateway.starts.single.ids,
+      isNull,
+      reason: 'Whole Library, not only visible page',
+    );
+    expect(gateway.starts.single.confirm, isTrue);
+    expect(gateway.starts.single.pages, 10);
+    await tester.tap(find.byTooltip(l10n.commonClose));
+    await tester.pumpAndSettle();
+    expect(find.byType(PublicationDateRecognitionDialog), findsNothing);
+    expect(find.byType(LibraryPage), findsOneWidget);
+  });
+
+  testWidgets(
+    'production multi-select freezes selected IDs and exits after recognition closes',
+    (tester) async {
+      final gateway = _ScopeRecognitionGateway();
+      await _pumpLibraryPage(
+        tester,
+        target: LibraryDisplayTarget.comics,
+        comics: [
+          _comicViewObject('c1', 'Comic one'),
+          _comicViewObject('c2', 'Comic two'),
+        ],
+        recognitionGateway: gateway,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byIcon(Icons.more_vert).first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(l10n.catalogSelectionEnter));
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widget<IconButton>(
+              find.widgetWithIcon(IconButton, Icons.document_scanner_outlined),
+            )
+            .onPressed,
+        isNull,
+      );
+      await tester.tap(find.text(l10n.catalogSelectionSelectPage));
+      await tester.pumpAndSettle();
+      final scope = ProviderScope.containerOf(
+        tester.element(find.byType(LibraryPage)),
+        listen: false,
+      );
+      expect(scope.read(catalogSelectionProvider).selectedIds, {'c1', 'c2'});
+      await tester.tap(find.byTooltip(l10n.publicationRecognitionTitle));
+      await tester.pumpAndSettle();
+      scope.read(catalogSelectionProvider.notifier).clearSelection();
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(l10n.publicationRecognitionStart));
+      await tester.pumpAndSettle();
+      expect(gateway.libraryIds, ['lib-a']);
+      expect(gateway.starts.single.ids, unorderedEquals(['c1', 'c2']));
+      expect(gateway.starts.single.confirm, isTrue);
+      await tester.tap(find.byTooltip(l10n.commonClose));
+      await tester.pumpAndSettle();
+      expect(scope.read(catalogSelectionProvider).active, isFalse);
+      expect(scope.read(catalogSelectionProvider).selectedIds, isEmpty);
+      expect(find.byType(LibrarySelectionHeader), findsNothing);
+    },
+  );
+
+  for (final target in LibraryDisplayTarget.values) {
+    testWidgets(
+      '$target load failure has no false count and retries in place',
+      (tester) async {
+        var fails = true;
+        Future<void> load() async {
+          if (fails) throw StateError('unavailable');
+        }
+
+        final comics = target == LibraryDisplayTarget.comics;
+        await _pumpLibraryPage(
+          tester,
+          target: target,
+          width: comics ? 390 : 1200,
+          beforeComics: comics ? load : null,
+          beforeSeries: comics ? null : load,
+          comics: [_comicViewObject('a', 'Comic A')],
+          series: [_seriesViewObject('s', 'Series A')],
+        );
+        await tester.pump();
+        expect(
+          find.text(comics ? l10n.comicCount(0) : l10n.librarySeriesCount(0)),
+          findsNothing,
+        );
+        expect(find.text(comics ? '漫画列表加载失败' : '系列列表加载失败'), findsOneWidget);
+        fails = false;
+        await tester.tap(find.text(l10n.commonRetry));
+        await tester.pumpAndSettle();
+        expect(find.text(comics ? 'Comic A' : 'Series A'), findsOneWidget);
+        expect(find.text(l10n.commonRetry), findsNothing);
+      },
+    );
+  }
+
+  for (final target in LibraryDisplayTarget.values) {
+    testWidgets(
+      '$target search retry keeps the term and only shows zero on success',
+      (tester) async {
+        var attempts = 0;
+        final pending = Completer<void>();
+        Future<void> load() async {
+          attempts++;
+          if (attempts == 2) throw StateError('unavailable');
+          if (attempts == 3) await pending.future;
+        }
+
+        final comics = target == LibraryDisplayTarget.comics;
+        await _pumpLibraryPage(
+          tester,
+          target: target,
+          width: comics ? 390 : 1200,
+          beforeComics: comics ? load : null,
+          beforeSeries: comics ? null : load,
+          comics: [_comicViewObject('a', 'Comic A')],
+          series: [_seriesViewObject('s', 'Series A')],
+        );
+        await tester.pumpAndSettle();
+        final scope = ProviderScope.containerOf(
+          tester.element(find.byType(LibraryPage)),
+          listen: false,
+        );
+        scope
+            .read(libraryQueryIntentProvider.notifier)
+            .setDisplayTarget(target);
+        await tester.enterText(find.byType(EditableText).first, '星河');
+        await tester.testTextInput.receiveAction(TextInputAction.search);
+        await tester.pump();
+        await tester.pump();
+        expect(find.text(l10n.librarySearchFailed), findsOneWidget);
+        expect(find.text(l10n.filterResultCount(0)), findsNothing);
+        expect(find.text(l10n.libraryNoMatchTitle), findsNothing);
+        await tester.tap(find.text(l10n.commonRetry));
+        await tester.tap(find.text(l10n.commonRetry));
+        await tester.pump();
+        expect(attempts, 3);
+        expect(find.text('星河'), findsOneWidget);
+        pending.complete();
+        await tester.pumpAndSettle();
+        expect(find.text(l10n.libraryNoMatchTitle), findsOneWidget);
+        expect(find.text(l10n.filterResultCount(0)), findsOneWidget);
+        await tester.tap(find.text(l10n.libraryClearSearchTerm));
+        await tester.pumpAndSettle();
+        expect(find.text('星河'), findsNothing);
+        expect(find.text(comics ? 'Comic A' : 'Series A'), findsOneWidget);
+      },
+    );
+  }
+
+  testWidgets('late random series require explicit refresh before display', (
+    tester,
+  ) async {
+    var requests = 0;
+    await _pumpLibraryPage(
+      tester,
+      target: LibraryDisplayTarget.series,
+      comics: [],
+      series: [_seriesViewObject('s', 'Series A')],
+      randomSeriesRevision: () => ++requests,
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Series A'), findsNothing);
+    expect(find.text(l10n.libraryRandomSeriesExpired), findsOneWidget);
+    expect(requests, 1);
+    await tester.tap(find.text(l10n.libraryRefresh));
+    await tester.pumpAndSettle();
+    expect(find.text('Series A'), findsOneWidget);
+    expect(find.text(l10n.libraryRandomSeriesExpired), findsNothing);
+    expect(requests, 2);
+  });
+
+  testWidgets('refresh failure retains usable results until retry succeeds', (
+    tester,
+  ) async {
+    var fails = false;
+    await _pumpLibraryPage(
+      tester,
+      target: LibraryDisplayTarget.comics,
+      comics: [_comicViewObject('a', 'Comic A')],
+      beforeComics: () async {
+        if (fails) throw StateError('offline');
+      },
+    );
+    await tester.pumpAndSettle();
+    fails = true;
+    ProviderScope.containerOf(
+      tester.element(find.byType(LibraryPage)),
+      listen: false,
+    ).invalidate(libraryComicsCatalogControllerProvider);
+    await tester.pump();
+    await tester.pump();
+    expect(find.text(l10n.libraryShowingPrevious), findsOneWidget);
+    expect(find.text('Comic A'), findsOneWidget);
+    fails = false;
+    await tester.tap(find.text(l10n.commonRetry));
+    await tester.pumpAndSettle();
+    expect(find.text('Comic A'), findsOneWidget);
+    expect(find.text(l10n.libraryShowingPrevious), findsNothing);
+  });
+
+  testWidgets('empty comics can start an incremental sync for this library', (
+    tester,
+  ) async {
+    final commands = _ScanCommands();
+    await _pumpLibraryPage(
+      tester,
+      target: LibraryDisplayTarget.comics,
+      comics: [],
+      management: commands,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l10n.librarySyncThisLibrary));
+    expect(commands.requests, [('lib-a', ScanMode.incremental)]);
+  });
+
+  testWidgets(
+    'empty library explains a blocked sync without issuing a command',
+    (tester) async {
+      final commands = _ScanCommands();
+      await _pumpLibraryPage(
+        tester,
+        target: LibraryDisplayTarget.comics,
+        comics: [],
+        management: commands,
+        syncTarget: 'lib-b',
+      );
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.librarySyncThisLibrary), findsNothing);
+      await tester.tap(find.text(l10n.librarySyncBlocked));
+      expect(commands.requests, isEmpty);
+    },
+  );
 
   testWidgets('comic library menu hides collections and keeps scan actions', (
     tester,
@@ -212,7 +576,11 @@ void main() {
             for (final entry in buildLibraryOverflowEntries(
               context: context,
               ref: ref,
-              scanning: false,
+              sync: (
+                running: false,
+                status: LibrarySyncRowStatus.idle,
+                all: false,
+              ),
               showSelectionEntry: true,
             ).whereType<M3EMenuEntry>())
               Text(entry.label),
@@ -223,6 +591,67 @@ void main() {
     expect(find.text(l10n.comicCollectionOverflowEntry), findsNothing);
     expect(find.text(l10n.libraryScan), findsOneWidget);
     expect(find.text(l10n.catalogSelectionEnter), findsOneWidget);
+  });
+
+  testWidgets(
+    'another library keeps refresh and selection, blocked scan explains on tap',
+    (tester) async {
+      await _pumpLibraryPage(
+        tester,
+        target: LibraryDisplayTarget.comics,
+        comics: [_comicViewObject('a', 'Comic A')],
+        syncTarget: 'lib-b',
+      );
+      await tester.tap(find.byIcon(Icons.more_vert).first);
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.libraryCancelScan), findsNothing);
+      expect(find.text(l10n.libraryRefresh), findsOneWidget);
+      expect(find.text(l10n.catalogSelectionEnter), findsOneWidget);
+      await tester.tap(find.text(l10n.libraryScan));
+      await tester.pump(const Duration(milliseconds: 250));
+      expect(find.text('其他库正在同步，请稍后再试'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 3));
+    },
+  );
+
+  testWidgets(
+    'browse routes both scan modes through the manual review command',
+    (tester) async {
+      final commands = _ScanCommands();
+      await _pumpLibraryPage(
+        tester,
+        target: LibraryDisplayTarget.comics,
+        comics: const [],
+        management: commands,
+      );
+      for (final label in [l10n.libraryScan, l10n.libraryDeepScan]) {
+        await tester.tap(find.byIcon(Icons.more_vert).first);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(label));
+        await tester.pumpAndSettle();
+      }
+      expect(commands.requests, [
+        ('lib-a', ScanMode.incremental),
+        ('lib-a', ScanMode.full),
+      ]);
+    },
+  );
+
+  testWidgets('the active library can cancel the sync run', (tester) async {
+    var cancelled = false;
+    await _pumpLibraryPage(
+      tester,
+      target: LibraryDisplayTarget.comics,
+      comics: const [],
+      syncTarget: 'lib-a',
+      onCancel: () => cancelled = true,
+    );
+    await tester.tap(find.byIcon(Icons.more_vert).first);
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.libraryScan), findsNothing);
+    await tester.tap(find.text(l10n.libraryCancelScan));
+    await tester.pumpAndSettle();
+    expect(cancelled, isTrue);
   });
 
   testWidgets('comics tab renders MD3E comic cards from the real catalog', (

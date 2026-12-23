@@ -77,7 +77,7 @@ fn queue_keeps_title_only_and_excludes_filled_metadata() {
         .await
         .unwrap();
 
-        let rows = query_needs_metadata(Some(&library_id), true).await.unwrap();
+        let rows = query_needs_metadata(Some(&library_id)).await.unwrap();
         let ids: Vec<_> = rows.iter().map(|r| r.comic_id.as_str()).collect();
         assert_eq!(ids, vec!["a-blank"]);
         assert_eq!(rows[0].library_id, library_id);
@@ -86,10 +86,9 @@ fn queue_keeps_title_only_and_excludes_filled_metadata() {
 }
 
 #[test]
-fn queue_respects_healthy_mode_trash_and_library_scope() {
+fn queue_respects_trash_rating_integrity_and_library_scope() {
     run(|db, library_id| async move {
-        // Needs metadata requires content_rating=unknown, so an R18 comic never
-        // qualifies; Healthy still applies the same show_r18 clause as other analysis APIs.
+        // Needs metadata requires content_rating=unknown, so an R18 comic never qualifies.
         insert_comic(&db, "a-blank", &library_id, "Alpha").await;
         insert_comic(&db, "b-r18-rated", &library_id, "Bravo").await;
         insert_comic(&db, "c-trashed", &library_id, "Charlie").await;
@@ -109,25 +108,16 @@ fn queue_respects_healthy_mode_trash_and_library_scope() {
             .expect("other library");
         insert_comic(&db, "d-other", &other.library_id, "Delta").await;
 
-        let healthy = query_needs_metadata(Some(&library_id), false)
-            .await
-            .unwrap();
-        let healthy_ids: Vec<_> = healthy.iter().map(|r| r.comic_id.as_str()).collect();
-        assert_eq!(healthy_ids, vec!["a-blank"]);
-        assert!(!healthy_ids.contains(&"b-r18-rated"));
-
-        let with_r18 = query_needs_metadata(Some(&library_id), true).await.unwrap();
-        let with_r18_ids: Vec<_> = with_r18.iter().map(|r| r.comic_id.as_str()).collect();
-        assert_eq!(with_r18_ids, vec!["a-blank"]);
+        let scoped = query_needs_metadata(Some(&library_id)).await.unwrap();
+        let scoped_ids: Vec<_> = scoped.iter().map(|r| r.comic_id.as_str()).collect();
+        assert_eq!(scoped_ids, vec!["a-blank"]);
         assert!(
-            !with_r18_ids.contains(&"b-r18-rated"),
+            !scoped_ids.contains(&"b-r18-rated"),
             "R18 is not Needs metadata (rating must be unknown)"
         );
-        assert!(!with_r18_ids.contains(&"c-trashed"));
+        assert!(!scoped_ids.contains(&"c-trashed"));
 
-        let scoped_other = query_needs_metadata(Some(&other.library_id), true)
-            .await
-            .unwrap();
+        let scoped_other = query_needs_metadata(Some(&other.library_id)).await.unwrap();
         assert_eq!(
             scoped_other
                 .iter()
@@ -136,7 +126,7 @@ fn queue_respects_healthy_mode_trash_and_library_scope() {
             vec!["d-other"]
         );
 
-        let all = query_needs_metadata(None, true).await.unwrap();
+        let all = query_needs_metadata(None).await.unwrap();
         let all_ids: Vec<_> = all.iter().map(|r| r.comic_id.as_str()).collect();
         assert!(all_ids.contains(&"a-blank"));
         assert!(all_ids.contains(&"d-other"));

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hentai_library/features/home/presentation/views/home/patterns/home_retry_notice.dart';
 import 'package:hentai_library/l10n/app_localizations.dart';
 import 'package:hentai_library/shared/ui/l10n/app_localizations_x.dart';
 import 'package:hentai_library/design-system/design_system.dart';
@@ -21,14 +22,18 @@ class HomeAggregateStatsSection extends StatelessWidget {
     super.key,
     required this.counts,
     required this.activityStats,
+    this.onRetryCounts,
+    this.onRetryActivity,
     this.onOpenAuthors,
     this.onOpenParodies,
     this.onOpenCharacters,
     this.onOpenTags,
   });
 
-  final HomeAggregateCounts counts;
-  final ReadingActivityStats activityStats;
+  final HomeAggregateCounts? counts;
+  final ReadingActivityStats? activityStats;
+  final VoidCallback? onRetryCounts;
+  final VoidCallback? onRetryActivity;
   final VoidCallback? onOpenAuthors;
   final VoidCallback? onOpenParodies;
   final VoidCallback? onOpenCharacters;
@@ -50,6 +55,8 @@ class HomeAggregateStatsSection extends StatelessWidget {
       ),
       sizeClass: sizeClass,
       gap: HomePageMetrics.statCardGap(sizeClass),
+      onRetryCounts: onRetryCounts,
+      onRetryActivity: onRetryActivity,
       onOpenAuthors: onOpenAuthors,
       onOpenParodies: onOpenParodies,
       onOpenCharacters: onOpenCharacters,
@@ -79,25 +86,30 @@ class _StatsScope {
     required this.numberFormat,
     required this.sizeClass,
     required this.gap,
+    required this.onRetryCounts,
+    required this.onRetryActivity,
     required this.onOpenAuthors,
     required this.onOpenParodies,
     required this.onOpenCharacters,
     required this.onOpenTags,
   });
 
-  final HomeAggregateCounts counts;
-  final ReadingActivityStats activityStats;
+  final HomeAggregateCounts? counts;
+  final ReadingActivityStats? activityStats;
   final AppLocalizations l10n;
   final _HomeStatPalette palette;
   final NumberFormat numberFormat;
   final WindowSizeClass sizeClass;
   final double gap;
+  final VoidCallback? onRetryCounts;
+  final VoidCallback? onRetryActivity;
   final VoidCallback? onOpenAuthors;
   final VoidCallback? onOpenParodies;
   final VoidCallback? onOpenCharacters;
   final VoidCallback? onOpenTags;
 
-  String formatCount(int value) => numberFormat.format(value);
+  String formatCount(int? value) =>
+      value == null ? '—' : numberFormat.format(value);
 }
 
 class _StatsGrid extends StatelessWidget {
@@ -131,8 +143,22 @@ class _PersonalCenterGrid extends StatelessWidget {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
+            if (scope.onRetryActivity case final retry?)
+              HomeRetryNotice(
+                message: scope.activityStats == null
+                    ? scope.l10n.homeStatsUnavailable
+                    : scope.l10n.homeStatsPrevious,
+                onRetry: retry,
+              ),
             _ActivityCapsule(scope: scope),
             SizedBox(height: scope.gap),
+            if (scope.onRetryCounts case final retry?)
+              HomeRetryNotice(
+                message: scope.counts == null
+                    ? scope.l10n.homeStatsUnavailable
+                    : scope.l10n.homeStatsPrevious,
+                onRetry: retry,
+              ),
             if (narrow) ...<Widget>[
               _ComicStatCard(
                 scope: scope,
@@ -205,12 +231,14 @@ class _ActivityCapsule extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = scope.l10n;
-    final ReadingActivityStats stats = scope.activityStats;
+    final ReadingActivityStats? stats = scope.activityStats;
     return HomeActivityStatsCapsule(
       title: l10n.homeActivityStatsTitle,
-      leftValue: scope.formatCount(stats.finishedCount),
+      leftValue: scope.formatCount(stats?.finishedCount),
       leftLabel: l10n.homeStatFinishedComics,
-      rightValue: formatReadingDurationForDisplay(stats.totalDuration, l10n),
+      rightValue: stats == null
+          ? '—'
+          : formatReadingDurationForDisplay(stats.totalDuration, l10n),
       rightLabel: l10n.homeStatReadingDuration,
     );
   }
@@ -227,8 +255,10 @@ class _ComicStatCard extends StatelessWidget {
     final _HomeStatPalette palette = scope.palette;
     return HomeBentoStatCard(
       label: HomePageCopy.comicsStatLabel,
-      valueText: scope.formatCount(scope.counts.comicCount),
-      caption: scope.l10n.homeComicTotal(scope.counts.comicCount),
+      valueText: scope.formatCount(scope.counts?.comicCount),
+      caption: scope.counts == null
+          ? '—'
+          : scope.l10n.homeComicTotal(scope.counts!.comicCount),
       icon: Symbols.auto_stories,
       backgroundColor: palette.comicsBackground,
       onBackgroundColor: palette.comicsForeground,
@@ -254,8 +284,10 @@ class _SeriesStatCard extends StatelessWidget {
     final _HomeStatPalette palette = scope.palette;
     return HomeBentoStatCard(
       label: scope.l10n.homeStatSeries,
-      valueText: scope.formatCount(scope.counts.seriesCount),
-      caption: scope.l10n.homeSeriesCount(scope.counts.seriesCount),
+      valueText: scope.formatCount(scope.counts?.seriesCount),
+      caption: scope.counts == null
+          ? '—'
+          : scope.l10n.homeSeriesCount(scope.counts!.seriesCount),
       icon: Symbols.collections_bookmark,
       backgroundColor: palette.seriesBackground,
       onBackgroundColor: palette.seriesForeground,
@@ -278,10 +310,12 @@ class _AuthorStatCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final _HomeStatPalette palette = scope.palette;
-    final int count = scope.counts.authorCount;
+    final int? count = scope.counts?.authorCount;
     return HomeBentoStatCard(
       label: scope.l10n.homeStatAuthors,
-      caption: count == 0
+      caption: count == null
+          ? '—'
+          : count == 0
           ? scope.l10n.homeNoAuthors
           : scope.l10n.homeAuthorCount(count),
       icon: Symbols.draw,
@@ -309,7 +343,9 @@ class _ParodyStatCard extends StatelessWidget {
     final _HomeStatPalette palette = scope.palette;
     return HomeBentoStatCard(
       label: scope.l10n.metadataTabParodies,
-      caption: scope.l10n.metadataParodyCount(scope.counts.parodyCount),
+      caption: scope.counts == null
+          ? '—'
+          : scope.l10n.metadataParodyCount(scope.counts!.parodyCount),
       icon: Symbols.theaters,
       backgroundColor: palette.parodiesBackground,
       onBackgroundColor: palette.parodiesForeground,
@@ -331,7 +367,9 @@ class _CharacterStatCard extends StatelessWidget {
     final _HomeStatPalette palette = scope.palette;
     return HomeBentoStatCard(
       label: scope.l10n.metadataTabCharacters,
-      caption: scope.l10n.metadataCharacterCount(scope.counts.characterCount),
+      caption: scope.counts == null
+          ? '—'
+          : scope.l10n.metadataCharacterCount(scope.counts!.characterCount),
       icon: Symbols.face_3,
       backgroundColor: palette.charactersBackground,
       onBackgroundColor: palette.charactersForeground,
@@ -353,7 +391,9 @@ class _TagStatCard extends StatelessWidget {
     final _HomeStatPalette palette = scope.palette;
     return HomeBentoStatCard(
       label: scope.l10n.homeStatTags,
-      caption: scope.l10n.homeTagCount(scope.counts.tagCount),
+      caption: scope.counts == null
+          ? '—'
+          : scope.l10n.homeTagCount(scope.counts!.tagCount),
       icon: Symbols.label,
       backgroundColor: palette.tagsBackground,
       onBackgroundColor: palette.tagsForeground,

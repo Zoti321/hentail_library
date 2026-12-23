@@ -70,6 +70,28 @@ pub async fn sync_library(
     .await
 }
 
+async fn sync_targets(
+    target_library_id: Option<&str>,
+    sync_all: bool,
+) -> Result<Vec<LibraryDto>, HentaiError> {
+    let targets: Vec<LibraryDto> =
+        if let Some(id) = target_library_id.map(str::trim).filter(|s| !s.is_empty()) {
+            match find_library_by_id(id).await? {
+                Some(lib) => vec![lib],
+                None => Vec::new(),
+            }
+        } else if sync_all {
+            list_libraries().await?
+        } else {
+            Vec::new()
+        };
+
+    for target in &targets {
+        super::artifact::invalidate(&target.library_id);
+    }
+    Ok(targets)
+}
+
 async fn sync_library_locked(
     handle: SyncHandle,
     scan_mode: SyncScanMode,
@@ -85,18 +107,7 @@ async fn sync_library_locked(
         .map(|c| (c.library_id, c.password))
         .collect();
 
-    let targets: Vec<LibraryDto> =
-        if let Some(id) = target_library_id.map(str::trim).filter(|s| !s.is_empty()) {
-            match find_library_by_id(id).await? {
-                Some(lib) => vec![lib],
-                None => Vec::new(),
-            }
-        } else if sync_all {
-            list_libraries().await?
-        } else {
-            Vec::new()
-        };
-
+    let targets = sync_targets(target_library_id, sync_all).await?;
     if targets.is_empty() {
         sync_noop(&mut emit);
         return Ok(());
@@ -104,17 +115,34 @@ async fn sync_library_locked(
 
     let mut last_progress: Option<SyncLibraryProgressDto> = None;
     let mut skip_warnings: Vec<String> = Vec::new();
-    for library in targets {
+    for (index, library) in targets.iter().enumerate() {
         if return_if_cancelled(&handle, "library_loop") {
+            break;
+        }
+        // Announce the Active Library sync target before any slow probe or
+        // remote connection. Send the remaining scope only once per target.
+        let mut remaining = Some(
+            targets[index + 1..]
+                .iter()
+                .map(|lib| lib.library_id.clone())
+                .collect(),
+        );
+        let mut emit_for_library = |mut event: SyncLibraryProgressDto| {
+            event.current_library_id = Some(library.library_id.clone());
+            event.queued_library_ids = remaining.take();
+            emit(event);
+        };
+        emit_scanning(&mut emit_for_library);
+        if return_if_cancelled(&handle, "target_started") {
             break;
         }
         match sync_one_library(
             &db,
             &handle,
-            &library,
+            library,
             scan_mode,
             cred_map.get(&library.library_id).map(String::as_str),
-            &mut emit,
+            &mut emit_for_library,
         )
         .await?
         {
@@ -139,6 +167,7 @@ async fn sync_library_locked(
     };
     if let Some(mut done) = last_progress {
         done.phase = SyncLibraryPhaseDto::Done;
+        done.queued_library_ids = Some(Vec::new());
         if done.error_message.is_none() {
             done.error_message = warning;
         }
@@ -237,7 +266,6 @@ async fn sync_one_library(
         existing_by_id,
         thumbnail_stats,
     };
-    emit_scanning(emit);
     let mut scan_items = scan_roots_excluding(
         &roots,
         &exclude_roots,
@@ -262,7 +290,7 @@ async fn sync_one_library(
     }
     Ok(map_finish_outcome(
         finish_scan_write(
-            db, handle, library, scan_items, /*enqueue_thumbs=*/ true, emit,
+            db, handle, library, scan_items, /*enqueue_thumbs=*/ true, emit, None,
         )
         .await?,
     ))
@@ -275,7 +303,6 @@ async fn sync_remote_library(
     password: Option<&str>,
     emit: &mut impl FnMut(SyncLibraryProgressDto),
 ) -> Result<SyncOneOutcome, HentaiError> {
-    emit_scanning(emit);
     let Some(password) = password.filter(|p| !p.is_empty()) else {
         let warning = format!("已跳过远程库（缺少凭证）: {}", library.root_path);
         tracing::warn!(library_id = %library.library_id, "{warning}");
@@ -348,7 +375,7 @@ async fn sync_remote_library(
     // ADR-0008: no thumbnail generation during remote sync.
     Ok(map_finish_outcome(
         finish_scan_write(
-            db, handle, library, scan_items, /*enqueue_thumbs=*/ false, emit,
+            db, handle, library, scan_items, /*enqueue_thumbs=*/ false, emit, None,
         )
         .await?,
     ))
@@ -433,13 +460,37 @@ fn emit_remote_skip(
     message
 }
 
-async fn finish_scan_write(
+async fn require_reviewed_pairs(
+    db: &sea_orm::DatabaseConnection,
+    library_id: &str,
+    analysis: &super::plan::ContentDigestMigrationAnalysis,
+) -> Result<(), HentaiError> {
+    let statuses = super::candidate_plan::load_candidate_status_map(db, library_id).await?;
+    for bucket in &analysis.ambiguous_buckets {
+        for from in &bucket.from_comic_ids {
+            for to in &bucket.to_comic_ids {
+                if !matches!(
+                    statuses
+                        .get(&(from.clone(), to.clone()))
+                        .map(String::as_str),
+                    Some("confirmed" | "rejected")
+                ) {
+                    return Err(HentaiError::validation("请先处理所有路径迁移候选项"));
+                }
+            }
+        }
+    }
+    Ok(())
+}
+
+pub(super) async fn finish_scan_write(
     db: &sea_orm::DatabaseConnection,
     handle: &SyncHandle,
     library: &LibraryDto,
     scan_items: Vec<ScanItem>,
     enqueue_thumbs: bool,
     emit: &mut impl FnMut(SyncLibraryProgressDto),
+    reviewed: Option<super::artifact::ReviewedPlan<'_>>,
 ) -> Result<Option<SyncLibraryProgressDto>, HentaiError> {
     finish_scan_write_with_maintenance(
         db,
@@ -448,11 +499,13 @@ async fn finish_scan_write(
         scan_items,
         enqueue_thumbs,
         emit,
+        reviewed,
         enqueue_thumbnails_low,
     )
     .await
 }
 
+#[allow(clippy::too_many_arguments)]
 async fn finish_scan_write_with_maintenance<F, Fut>(
     db: &sea_orm::DatabaseConnection,
     handle: &SyncHandle,
@@ -460,6 +513,7 @@ async fn finish_scan_write_with_maintenance<F, Fut>(
     scan_items: Vec<ScanItem>,
     enqueue_thumbs: bool,
     emit: &mut impl FnMut(SyncLibraryProgressDto),
+    reviewed: Option<super::artifact::ReviewedPlan<'_>>,
     enqueue: F,
 ) -> Result<Option<SyncLibraryProgressDto>, HentaiError>
 where
@@ -501,11 +555,17 @@ where
     if return_if_cancelled(handle, "writing_db") {
         return Ok(None);
     }
-    let rows = prepare_snapshot(library_id, library, &snapshot_items)?;
+    if reviewed.is_some() {
+        require_reviewed_pairs(db, library_id, &analysis).await?;
+        if plan.added_count == 0 && plan.removed_ids.is_empty() && plan.migrations.is_empty() {
+            return Ok(None);
+        }
+    }
+    let rows = prepare_snapshot(library_id, library, &snapshot_items, reviewed.is_some())?;
     if return_if_cancelled(handle, "snapshot_prepared") {
         return Ok(None);
     }
-    if !commit_scan_replace(db, handle, library_id, &plan, &analysis, rows).await? {
+    if !commit_scan_replace(db, handle, library_id, &plan, &analysis, rows, reviewed).await? {
         return Ok(None);
     }
     clear_reader_sessions();
@@ -587,13 +647,21 @@ async fn commit_scan_replace(
     plan: &ComicScanReplacePlan,
     analysis: &super::plan::ContentDigestMigrationAnalysis,
     rows: Vec<crate::entity::library_resource_snapshots::ActiveModel>,
+    reviewed: Option<super::artifact::ReviewedPlan<'_>>,
 ) -> Result<bool, HentaiError> {
     let txn = db.begin().await.map_err(|e| map_db_err(&e))?;
     let writes: Result<(), HentaiError> = async {
-        sync_ambiguous_candidates_for_plan(&txn, library_id, analysis).await?;
+        if let Some(reviewed) = reviewed {
+            reviewed.validate(&txn, library_id).await?;
+        } else {
+            sync_ambiguous_candidates_for_plan(&txn, library_id, analysis).await?;
+        }
         apply_scan_replace_plan_in(&txn, plan, library_id).await?;
         replace_snapshot_in(&txn, library_id, rows).await?;
         record_library_sync_success_in(&txn, library_id).await?;
+        if let Some(reviewed) = reviewed {
+            reviewed.ensure_current(library_id)?;
+        }
         Ok(())
     }
     .await;
@@ -658,6 +726,8 @@ fn progress(
     error_message: Option<String>,
 ) -> SyncLibraryProgressDto {
     SyncLibraryProgressDto {
+        current_library_id: None,
+        queued_library_ids: (phase == SyncLibraryPhaseDto::Done).then(Vec::new),
         phase,
         route,
         current_path,
@@ -726,6 +796,7 @@ mod completion_tests {
                     items,
                     true,
                     &mut |_| {},
+                    None,
                     |_| async { Err(HentaiError::validation("injected thumbnail failure")) },
                 )
                 .await

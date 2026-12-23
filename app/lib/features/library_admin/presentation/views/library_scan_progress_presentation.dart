@@ -2,14 +2,6 @@ import 'package:hentai_library/l10n/app_localizations.dart';
 import 'package:hentai_library/features/library_admin/domain/sync_library_types.dart';
 import 'package:hentai_library/features/library_admin/public/ui/l10n/library_admin_l10n.dart';
 
-/// Whether [targetLibraryId] from sync activity applies to [libraryId] (null = all).
-bool libraryScanAppliesToLibrary({
-  required String? targetLibraryId,
-  required String libraryId,
-}) {
-  return targetLibraryId == null || targetLibraryId == libraryId;
-}
-
 /// Coarse with-roots pipeline step for a compact stage indicator (0–3); null if N/A.
 int? libraryScanWithRootsStageIndex(SyncLibraryProgress progress) {
   if (progress.route != SyncLibraryRoute.withRoots) {

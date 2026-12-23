@@ -15,10 +15,11 @@ usage() {
 子命令（缺省为 all，按顺序执行）:
   rust-lint       cargo fmt --check + cargo clippy -D warnings
   rust-test       cargo nextest run（core/ workspace，--profile ci）
-  codegen-drift   FRB generate + build_runner，随后检查 git 工作区无漂移
+  codegen-drift   gen-l10n + FRB generate + build_runner，随后检查 git 工作区无漂移
   dart-static     dart format --set-exit-if-changed + flutter analyze
   dart-lint       dart_code_linter 规则门禁（app/lib + app/test，硬失败）
   dart-test       cargo build hentai_flutter（FRB 线缝用）+ flutter test ← app/test/gate/manifest.txt
+  agent-test      Markdown 引用/审查登记检查 + agent-text 工具回归测试
   all             以上全部
 EOF
 }
@@ -47,6 +48,7 @@ run_codegen_drift() {
   echo "==> gate-codegen-drift"
   (
     cd "$APP_DIR"
+    flutter gen-l10n
     RUSTC_BOOTSTRAP=1 flutter_rust_bridge_codegen generate
     dart run build_runner build --delete-conflicting-outputs
     dart run tool/frb_codegen_compat.dart
@@ -116,6 +118,17 @@ run_dart_test() {
   fi
 }
 
+run_agent_test() {
+  echo "==> gate-agent-test"
+  python scripts/check_agent_text_references.py
+  python scripts/audit_agent_text.py --check-reviews
+  (cd "$REPO_ROOT/scripts" && python -m unittest \
+    test_audit_agent_text.py \
+    test_check_agent_text_references.py \
+    test_gate_workflow_contract.py \
+    test_install_upgrade_acceptance.py)
+}
+
 run_step() {
   case "$1" in
     rust-lint) run_rust_lint ;;
@@ -124,10 +137,12 @@ run_step() {
     dart-static) run_dart_static ;;
     dart-lint) run_dart_lint ;;
     dart-test) run_dart_test ;;
+    agent-test) run_agent_test ;;
     all)
       run_rust_lint
       run_rust_test
       run_codegen_drift
+      run_agent_test
       run_dart_static
       run_dart_lint
       run_dart_test

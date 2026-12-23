@@ -74,6 +74,13 @@ abstract class SeriesRepository {
     required List<String> orderedComicIds,
   });
 
+  /// Returns false if the complete order changed since it was read.
+  Future<bool> setSeriesItemsOrderChecked({
+    required String seriesId,
+    required List<String> expectedComicIds,
+    required List<String> orderedComicIds,
+  });
+
   Future<SeriesComicsMetadata> fetchComicsMetadata(String seriesId);
 
   Future<void> updateUserMeta({

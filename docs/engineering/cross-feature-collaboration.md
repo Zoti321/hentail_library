@@ -8,7 +8,7 @@ Authority for layers, public barrels, forbidden edges and acyclicity: ADR-0034/0
 
 Keep business adapters with their feature owner (`infrastructure/repositories|mappers|adapters|services`). Existing flat layouts remain valid.
 
-Feature presentation state and internal state barrels belong under `view_models/`, including Reader's `reader_state.dart`; do not introduce a parallel `presentation/state/` entry (ADR-0017). Cross-feature consumers still use the owner's public API.
+Presentation state directory constraints are enforced by `app/test/project_layout_test.dart`; cross-feature consumers use the owner's public API.
 
 | Concern | Placement |
 |---------|-----------|
@@ -38,7 +38,7 @@ Dart `app/lib/core/` is product-independent pure Dart (no Flutter, Riverpod, `da
 
 Shared pure-Dart collaboration signatures: `shared/application/contracts/`. BuildContext signatures: `shared/ui/contracts/`. Tokens: `shared/presentation/providers/`. Domain facts: `shared/domain/events/`; bus implementation in `infrastructure/events/`.
 
-Navigation: AppNavigator and AppRoutes; go_router stays with the routing host. `openReader` preserves its Future result. Shared ComicReadQuery and Series membership/reading-context contracts bridge forbidden edges. Progress/activity stay with reading_history/reading_stats.
+Navigation contracts and routing dependencies are checked by `navigation_routing_coupling_test.dart`. `openReader` preserves its Future result. Shared ComicReadQuery and Series membership/reading-context contracts bridge forbidden edges. Progress/activity stay with reading_history/reading_stats.
 
 ## Browse, Comic and Series
 
@@ -46,7 +46,7 @@ ADR-0036: `library_browse` owns the current-Library shell, search, author detail
 
 Browse observes owner public providers one way; product modules do not read browse state back. Forbidden edges and baselines live in `module_boundary_test.dart` and gate import contracts — do not restate them here. Shared membership/reading-context contracts when an owner is unreachable. Do not hide a forbidden edge behind presentation bridges.
 
-Browse preference values and the typed preferences repository contract live under `library_browse/domain/browse`, including shell prefs (`preferLibraryRootSeries`, Default library display target; ADR-0081) and Healthy mode via `AgeBrowsingPreferences` (ADR-0082). Notifiers keep optimistic UI and transient filters; they do not touch SharedPreferences keys. Independent field writes, default-key removal and legacy migrations stay in the owner adapter. Reset failures stay visible; do not overwrite unrelated dimensions with whole-preference saves. Do not re-absorb browse shell / Healthy mode / Smart facet / Home probe prefs into Generic `AppSetting`. Shared page-size values live in `shared/domain/models/value_objects`; Series detail persists its own page size through injected commands. Rust owns catalog predicates and aggregate writes; browse assembles filter intent only. Browse keyword search is FTS5 search documents in core (ADR-0068), not a Dart-side index.
+Browse preference values and the typed preferences repository contract live under `library_browse/domain/browse`, including shell prefs (`preferLibraryRootSeries`, Default library display target; ADR-0081). Healthy mode was removed (ADR-0086). Notifiers keep optimistic UI and transient filters; they do not touch SharedPreferences keys. Independent field writes, default-key removal and legacy migrations stay in the owner adapter. Reset failures stay visible; do not overwrite unrelated dimensions with whole-preference saves. Do not re-absorb browse shell / Smart facet / Home probe prefs into Generic `AppSetting`. Shared page-size values live in `shared/domain/models/value_objects`; Series detail persists its own page size through injected commands. Rust owns catalog predicates and aggregate writes; browse assembles filter intent only. Browse keyword search is FTS5 search documents in core (ADR-0068), not a Dart-side index.
 
 ## Product seams
 

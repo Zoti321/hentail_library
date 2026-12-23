@@ -116,9 +116,7 @@ class LibrarySyncCandidatePlan {
       removes.isEmpty &&
       eligibleMigrations.isEmpty &&
       confirmedMigrations.isEmpty &&
-      ambiguousMigrations.every(
-        (SyncPlanAmbiguousBucket bucket) => bucket.pairs.isEmpty,
-      );
+      !hasPendingAmbiguous;
 
   LibrarySyncCandidatePlan withPairStatus({
     required String fromComicId,

@@ -14,5 +14,5 @@ abstract interface class WritebackGateway {
   Future<bool> isEnabled(String libraryId);
   Future<void> setEnabled(String libraryId, bool enabled);
   Future<bool> processNext();
-  Future<MediaOverview> overview({required bool showR18});
+  Future<MediaOverview> overview();
 }

@@ -14,6 +14,26 @@ void main() {
       expect(next, <String>['a', 'b', 'd', 'e', 'c', 'f']);
     });
 
+    test('rejects stale order, duplicates and invalid moves', () {
+      for (final (List<String> ids, int from, int to) in [
+        (['b', 'a'], 0, 2),
+        (['a', 'a'], 0, 2),
+        (['a', 'b'], -1, 2),
+        (['a', 'b'], 1, 3),
+      ]) {
+        expect(
+          spliceSeriesPageReorder(
+            fullOrderedIds: ['a', 'b', 'c'],
+            pageStart: 0,
+            pageItems: ids,
+            oldIndex: from,
+            newIndex: to,
+          ),
+          isNull,
+        );
+      }
+    });
+
     test('returns null when page set mismatches', () {
       final List<String>? next = spliceSeriesPageReorder(
         fullOrderedIds: <String>['a', 'b', 'c'],

@@ -32,12 +32,7 @@ Calling `dart:io`'s `exit(int code)` invokes `Platform::Exit(code)` in the C++ r
 
 **Rule**: Avoid calling `exit(code)` directly during normal execution; set `exitCode = code` or return an integer exit code from `CommandRunner<int>` (from `package:args`) and allow the asynchronous `main()` function to return naturally. Do not call `exit()` on unhandled errors; throw an unhandled `Error` or exception so the runtime unwinds cleanly and exits with a non-zero status.
 
-Standard POSIX exit codes (`/usr/include/sysexits.h`):
-* `0`: Success (`EX_OK` / `ExitCode.success.code`)
-* `64`: Command-line usage error (`EX_USAGE` / `ExitCode.usage.code`)
-* `65`: Data format error (`EX_DATAERR` / `ExitCode.data.code`)
-* `70`: Internal software crash (`EX_SOFTWARE` / `ExitCode.software.code`)
-* `78`: Configuration error (`EX_CONFIG` / `ExitCode.config.code`)
+The executable [single-command](examples/single_command_tool.dart) and [multi-command](examples/multi_command_runner.dart) examples use `package:io` exit constants. [Process regression tests](../../../app/test/gate/cli_skill_examples_test.dart) check success, usage-error status, output stream routing and spaced arguments.
 
 *Note*: Prefer importing `package:io/io.dart` and using `ExitCode` constants
 (e.g., `ExitCode.usage.code`, `ExitCode.software.code`) rather than magic
@@ -222,7 +217,7 @@ Dart 3.12+ standardizes CLI distribution around `dart run` and `dart install` (m
 * **Ephemeral Execution (JIT)**: `dart run <package>@<version> [args]` downloads and runs the CLI on demand.
 * **Global Installation (Native AOT)**: `dart install <package>` compiles the package entrypoint to a fast native standalone binary in `~/.dart/install/bin/`.
 * **Local Development**: Use `dart run <command>` (resolves via `executables:` in `pubspec.yaml`) or `dart run bin/cli.dart`.
-* **Bundling Dynamic Libraries & Code Assets**: Use `dart build cli`. Outputs bundle to `build/cli/_/bundle/`.
+* **Bundling Dynamic Libraries & Code Assets**: Use `dart build cli`; consult `dart build cli --help` for the current target-specific output directory or select it with `--output`.
 * **Standalone Executable Compilation**: Use `dart compile exe bin/cli.dart -o <output_path>`.
 
 ---

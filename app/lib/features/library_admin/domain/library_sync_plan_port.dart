@@ -1,8 +1,26 @@
 import 'package:hentai_library/features/library_admin/domain/library_sync_candidate_plan.dart';
+import 'package:hentai_library/features/library_admin/domain/library_scan_mode.dart';
 
-/// Dry-run sync plan + ambiguous path-migration decisions (ADR-0073).
+typedef SyncPlanKey = ({String libraryId, ScanMode mode, String id});
+
+enum SyncPlanPhase { generating, ready, failed, cancelled }
+
+class SyncPlanStatus {
+  const SyncPlanStatus(this.key, this.phase, {this.message});
+  final SyncPlanKey key;
+  final SyncPlanPhase phase;
+  final String? message;
+}
+
+/// Library sync plan lifecycle and durable candidate decisions (ADR-0090).
 abstract class LibrarySyncPlanPort {
-  Future<LibrarySyncCandidatePlan> preview({required String libraryId});
+  SyncPlanStatus ensure(String libraryId, ScanMode mode);
+  Stream<List<SyncPlanStatus>> watch();
+  void cancel(SyncPlanKey key);
+  void discard(SyncPlanKey key);
+  void invalidate(String? libraryId);
+  Future<LibrarySyncCandidatePlan> read(SyncPlanKey key);
+  Future<void> apply(SyncPlanKey key);
 
   Future<void> confirmPathMigration({
     required String libraryId,

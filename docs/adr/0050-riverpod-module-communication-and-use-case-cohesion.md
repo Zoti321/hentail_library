@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted（2026-11-12），已实施，验证记录见 `.scratch/module-communication/verification.md`。八项方向、完整实施计划与测试 seam 均已获用户最终确认；实施规格见 `.scratch/module-communication/plan.md`。局部修订 ADR-0033、0039、0045、0049 的跨模块 Port 表达，代码门禁随实施同步调整。
+Accepted（2026-11-12），已实施。八项方向、实施计划与测试 seam 曾由用户最终确认；离线实施计划与验证记录保存在本机 scratch 材料中，不包含于当前仓库克隆。局部修订 ADR-0033、0039、0045、0049 的跨模块 Port 表达，代码门禁随实施同步调整。
 
 > **ADR-0051 修订（2026-11-12）**：组合根迁到 `lib/composition/`；owner `data/` 迁为 `infrastructure/`；共享协作签名在 `shared/application/contracts/`，Riverpod 适配在 `shared/presentation/providers/`。内层以递归 import/export 门禁为准；下文旧目录是历史语境。
 
@@ -23,8 +23,8 @@ Accepted（2026-11-12），已实施，验证记录见 `.scratch/module-communic
 
 ## Consequences
 
-DI 只装配用例依赖和对外能力；presentation 负责交互、草稿展示、路由、mounted 和 Riverpod UI 状态。应用层协调领域能力、执行顺序与结果，data 处理真实系统访问，Rust 保持事务与业务不变式真值。
+composition/ 只装配用例依赖和对外能力；presentation 负责交互、草稿展示、路由、mounted 与 Riverpod UI 状态。application 协调用例、领域能力、执行顺序与结果；owner infrastructure 处理真实系统访问；Rust 保持事务与业务不变式真值。
 
 Comic 元数据与系列排序、Library 表单持久化与旧配置初始化、Reader 上下文准备、备份 prepare/commit 与自动备份执行，是已由代码核实的优先收敛项。剩余薄层按实际职责保留，不新增空用例。
 
-验收通过模块公开 Provider 的容器行为及纯 Dart UseCase 的注入依赖/结果进行；对写入部分成功、事件发布时机、缓存/释放和应用启动装配进行行为验证，不再为冗余 Adapter 保留镜像测试。
+验收标准覆盖模块公开 Provider 的容器行为、纯 Dart UseCase 的注入依赖/结果、写入部分成功、事件发布时机、缓存/释放和应用启动装配；现行架构、composition 与 owner 行为测试提供分项证据。该标准不是完整测试通过声明，具体范围及未覆盖边界以工程验证文档和对应 owner 测试为准。

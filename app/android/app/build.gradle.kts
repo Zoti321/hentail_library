@@ -1,3 +1,4 @@
+import com.flutter.gradle.FlutterPluginConstants
 import java.io.FileInputStream
 import java.util.Properties
 
@@ -66,23 +67,41 @@ android {
     }
 }
 
+// Match dependency JNI libraries to the Flutter engines actually selected by
+// this invocation. Flutter's default filter includes all supported ABIs even
+// when --target-platform selects only one; an AAR must not advertise an ABI
+// without a matching Flutter/FRB application. Reuse this SDK's own mapping.
+val selectedFlutterAbis =
+    (providers.gradleProperty("target-platform").orNull?.split(",")
+        ?: FlutterPluginConstants.DEFAULT_PLATFORMS).map { platform ->
+        FlutterPluginConstants.PLATFORM_ARCH_MAP[platform]
+            ?: throw GradleException("Unsupported Flutter target-platform: $platform")
+    }.toSet()
+
+androidComponents {
+    finalizeDsl { extension ->
+        // AGP rejects ndk.abiFilters combined with per-ABI splits. Flutter
+        // already limits each split to its selected target platforms.
+        if (!extension.splits.abi.isEnable) {
+            extension.defaultConfig.ndk.abiFilters.clear()
+            extension.defaultConfig.ndk.abiFilters.addAll(selectedFlutterAbis)
+        }
+    }
+}
+
 val syncLauncherIcons =
     tasks.register("syncLauncherIcons") {
+        val icons = fileTree("../../assets/icons/android") {
+            include("mipmap-*/ic_launcher*.png", "mipmap-*/ic_launcher*.xml")
+            include("drawable/eromi_launcher_*.xml", "values/eromi_icon_colors.xml")
+        }
+        val resRoot = file("src/main/res")
+        inputs.files(icons)
         doLast {
-            val appRoot = file("../../")
-            val assetsRoot = appRoot.resolve("assets/icons/android")
-            val resRoot = file("src/main/res")
-            listOf(
-                "mipmap-mdpi",
-                "mipmap-hdpi",
-                "mipmap-xhdpi",
-                "mipmap-xxhdpi",
-                "mipmap-xxxhdpi",
-            ).forEach { density ->
-                copy {
-                    from(assetsRoot.resolve("$density/ic_launcher.png"))
-                    into(resRoot.resolve(density))
-                }
+            // Overlay only launcher files. Other resources in res belong to the runner.
+            copy {
+                from(icons)
+                into(resRoot)
             }
         }
     }
@@ -91,4 +110,16 @@ tasks.named("preBuild").configure { dependsOn(syncLauncherIcons) }
 
 flutter {
     source = "../.."
+}
+
+// Android uses one Maven runtime for every ABI, including x86_64 emulators.
+// ORT's versioned C API14 remains backwards compatible. 1.22 supports 16 KiB
+// pages; disable the plugin's older ARM-only JNI copies rather than pickFirst.
+project(":onnxruntime").plugins.withId("com.android.library") {
+    project(":onnxruntime").extensions.configure<com.android.build.gradle.LibraryExtension> {
+        sourceSets.getByName("main").jniLibs.setSrcDirs(emptyList<String>())
+    }
+}
+dependencies {
+    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.22.0")
 }

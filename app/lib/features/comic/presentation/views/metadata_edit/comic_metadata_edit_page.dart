@@ -11,6 +11,7 @@ import 'package:hentai_library/features/comic/presentation/patterns/metadata_edi
 import 'package:hentai_library/features/comic/presentation/view_models/comic_metadata_edit_session_notifier.dart';
 import 'package:hentai_library/features/comic/presentation/view_models/comic_metadata_edit_ui_state.dart';
 import 'package:hentai_library/features/comic/domain/comic.dart';
+import 'package:hentai_library/features/publication_date_recognition/public.dart';
 
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
@@ -81,6 +82,16 @@ class ComicMetadataEditViewState
     );
     final AppLocalizations l10n = context.l10n;
 
+    void selectDate(DateTime date) {
+      final current = ref.read(comicMetadataEditSessionProvider(widget.comic));
+      if (current.saving) return;
+      notifier.updateDraft(
+        current.draft.copyWith(
+          publishedLabel: date.toIso8601String().substring(0, 10),
+        ),
+      );
+    }
+
     return MetadataEditSurface(
       presentation: widget.presentation,
       title: l10n.dialogEditMetadataTitle,
@@ -88,6 +99,11 @@ class ComicMetadataEditViewState
       onSave: save,
       saving: session.saving,
       body: ComicMetadataEditForm(
+        publishedDateAssist: PublicationDateRecognitionAssist(
+          comicId: widget.comic.comicId,
+          draftDate: session.draft.publishedLabel,
+          onDateSelected: selectDate,
+        ),
         draft: session.draft,
         locks: session.locks,
         onLockChanged:

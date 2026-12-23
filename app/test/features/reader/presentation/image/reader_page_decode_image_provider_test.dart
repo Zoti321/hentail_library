@@ -107,6 +107,31 @@ void main() {
     expect(info.image.height, 20);
     info.dispose();
   });
+
+  test(
+    'decode failure propagates once without a smaller-size fallback',
+    () async {
+      final bytes = await _pngBytes(width: 40, height: 20);
+      final provider = ReaderPageDecodeImageProvider(
+        memoryBytes: bytes,
+        maxEdge: 20,
+      );
+      final key = await provider.obtainKey(ImageConfiguration.empty);
+      final failure = StateError('capped decode failed');
+      var attempts = 0;
+      final stream = provider.loadImage(key, (buffer, {getTargetSize}) async {
+        attempts++;
+        final target = getTargetSize!(40, 20);
+        expect(target.width, 20);
+        expect(target.height, 10);
+        buffer.dispose();
+        throw failure;
+      });
+
+      await expectLater(stream.completed, throwsA(same(failure)));
+      expect(attempts, 1);
+    },
+  );
 }
 
 extension on ImageStreamCompleter {

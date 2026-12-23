@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hentai_library/design-system/design_system.dart';
 import 'package:hentai_library/features/library_admin/public/contracts.dart';
 import 'package:hentai_library/features/library_admin/public/providers.dart';
-import 'package:hentai_library/features/library_browse/public.dart';
 import 'package:hentai_library/features/resource_analysis/domain/observation_gateway.dart';
 import 'package:hentai_library/features/resource_analysis/presentation/observation_providers.dart';
 import 'package:hentai_library/features/resource_analysis/presentation/patterns/media_volume_storage.dart';
@@ -34,16 +33,14 @@ class MediaAnalysisOverview {
       findings.where((ReconciliationFinding f) => f.kind == kind).length;
 }
 
-final mediaAnalysisOverviewProvider = FutureProvider.autoDispose
-    .family<MediaAnalysisOverview, bool>((ref, showR18) async {
+final mediaAnalysisOverviewProvider =
+    FutureProvider.autoDispose<MediaAnalysisOverview>((ref) async {
       final ObservationGateway gateway = ref.watch(observationGatewayProvider);
       final StorageAccountingSummary accounting = await gateway
-          .storageAccounting(showR18: showR18);
+          .storageAccounting();
       final List<ReconciliationFinding> findings = await gateway
-          .reconciliationFindings(showR18: showR18);
-      final List<MediaObservation> observations = await gateway.query(
-        showR18: showR18,
-      );
+          .reconciliationFindings();
+      final List<MediaObservation> observations = await gateway.query();
       int? lastCheckedAt;
       for (final MediaObservation row in observations) {
         final int at = row.lastCheckedAt;
@@ -67,7 +64,7 @@ final mediaAnalysisOverviewProvider = FutureProvider.autoDispose
       final unavailableLibraries = <LibraryStorageSummary>[];
       for (final LocalLibrary library in scoped) {
         final StorageAccountingSummary perLibrary = await gateway
-            .storageAccounting(showR18: showR18, libraryId: library.libraryId);
+            .storageAccounting(libraryId: library.libraryId);
         final summary = LibraryStorageSummary(
           libraryId: library.libraryId,
           displayName: localLibraryDisplayName(library),
@@ -146,23 +143,13 @@ class _MediaAnalysisSectionState extends ConsumerState<MediaAnalysisSection> {
       if (!mounted) {
         return;
       }
-      final bool showR18 =
-          ref.read(ageBrowsingPreferencesProvider).asData?.value.healthyMode !=
-          true;
-      ref.invalidate(mediaAnalysisOverviewProvider(showR18));
+      ref.invalidate(mediaAnalysisOverviewProvider);
     } catch (_) {
       if (mounted) {
         setState(() => _checkError = context.l10n.mediaCheckFailed);
         // Partial Check may have written observations; refresh even on failure.
         if (checkedAny) {
-          final bool showR18 =
-              ref
-                  .read(ageBrowsingPreferencesProvider)
-                  .asData
-                  ?.value
-                  .healthyMode !=
-              true;
-          ref.invalidate(mediaAnalysisOverviewProvider(showR18));
+          ref.invalidate(mediaAnalysisOverviewProvider);
         }
       }
     } finally {
@@ -176,10 +163,7 @@ class _MediaAnalysisSectionState extends ConsumerState<MediaAnalysisSection> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = M3ETheme.of(context);
-    final bool showR18 =
-        ref.watch(ageBrowsingPreferencesProvider).asData?.value.healthyMode !=
-        true;
-    final overview = ref.watch(mediaAnalysisOverviewProvider(showR18));
+    final overview = ref.watch(mediaAnalysisOverviewProvider);
     final NumberFormat format = NumberFormat.decimalPattern(
       Localizations.localeOf(context).toLanguageTag(),
     );
@@ -210,7 +194,7 @@ class _MediaAnalysisSectionState extends ConsumerState<MediaAnalysisSection> {
             onCheck: _runCheck,
             onRetryStorage: overview.isLoading
                 ? null
-                : () => ref.invalidate(mediaAnalysisOverviewProvider(showR18)),
+                : () => ref.invalidate(mediaAnalysisOverviewProvider),
           ),
           loading: () => const Padding(
             padding: EdgeInsets.all(16),
@@ -222,8 +206,7 @@ class _MediaAnalysisSectionState extends ConsumerState<MediaAnalysisSection> {
               Text(l10n.shellLoadFailed),
               SizedBox(height: theme.spacing.md),
               M3EButton(
-                onPressed: () =>
-                    ref.invalidate(mediaAnalysisOverviewProvider(showR18)),
+                onPressed: () => ref.invalidate(mediaAnalysisOverviewProvider),
                 label: Text(l10n.commonRetry),
               ),
             ],

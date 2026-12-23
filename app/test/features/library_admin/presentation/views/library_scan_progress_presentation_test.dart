@@ -10,6 +10,8 @@ SyncLibraryProgress _progress({
   int? thumbnailDone,
 }) {
   return (
+    currentLibraryId: 'a',
+    queuedLibraryIds: const {},
     phase: phase,
     route: SyncLibraryRoute.withRoots,
     currentPath: null,
@@ -73,17 +75,6 @@ void main() {
         _progress(phase: SyncLibraryPhase.scanning, acceptedTotal: 3),
       ),
       '3 files accepted',
-    );
-  });
-
-  test('libraryScanAppliesToLibrary treats null target as sync-all', () {
-    expect(
-      libraryScanAppliesToLibrary(targetLibraryId: null, libraryId: 'a'),
-      isTrue,
-    );
-    expect(
-      libraryScanAppliesToLibrary(targetLibraryId: 'b', libraryId: 'a'),
-      isFalse,
     );
   });
 }

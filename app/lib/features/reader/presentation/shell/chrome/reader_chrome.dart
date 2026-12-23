@@ -15,6 +15,7 @@ class ReaderChrome extends StatelessWidget {
     required this.totalPages,
     this.subtitle,
     this.isFullscreen = false,
+    this.autoScroll = false,
     this.autoPlayEnabled = false,
     this.autoPlayIntervalSeconds = kReaderAutoPlayIntervalDefault,
     this.onBack,
@@ -34,6 +35,7 @@ class ReaderChrome extends StatelessWidget {
   final int currentPage;
   final int totalPages;
   final bool isFullscreen;
+  final bool autoScroll;
   final bool autoPlayEnabled;
   final int autoPlayIntervalSeconds;
   final VoidCallback? onBack;
@@ -67,6 +69,7 @@ class ReaderChrome extends StatelessWidget {
         onPreviousPage: onPreviousPage,
         onNextPage: onNextPage,
         autoPlayEnabled: autoPlayEnabled,
+        autoScroll: autoScroll,
         autoPlayIntervalSeconds: autoPlayIntervalSeconds,
         onAutoPlayChanged: onAutoPlayChanged,
       ),

@@ -1,3 +1,6 @@
+import 'package:hentai_library/shared/application/contracts/app_navigator.dart';
+import 'package:hentai_library/shared/application/product_ui_flags.dart';
+import 'package:hentai_library/shared/presentation/providers/app_navigator_provider.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -15,16 +18,30 @@ import 'package:hentai_library/features/library_admin/public/providers/library_a
 
 import '../../../../../support/pump_localized_app.dart';
 
+class _Navigator implements AppNavigator {
+  bool wentHome = false;
+  @override
+  void goHome() => wentHome = true;
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
 class _MemoryPrefs implements ImageSetBrowsePreferencesRepository {
   @override
-  Future<ImageSetBrowsePreferences> load() async =>
+  Future<ImageSetBrowsePreferences> load(String libraryId) async =>
       ImageSetBrowsePreferences.defaults;
 
   @override
-  Future<void> reset() async {}
+  Future<void> reset(String libraryId) async {}
 
   @override
-  Future<void> save(ImageSetBrowsePreferences preferences) async {}
+  Future<void> migrateLegacy(Iterable<String> libraryIds) async {}
+
+  @override
+  Future<void> save(
+    String libraryId,
+    ImageSetBrowsePreferences preferences,
+  ) async {}
 }
 
 const LocalLibrary _imageSetLibrary = (
@@ -44,9 +61,11 @@ const LocalLibrary _imageSetLibrary = (
 
 void main() {
   testWidgets(
-    'image set library opens the image set browse page instead of comic browse',
+    'image set library respects the product gate and never opens comic browse',
     (WidgetTester tester) async {
+      final navigator = _Navigator();
       final List<Override> overrides = <Override>[
+        appNavigatorProvider.overrideWithValue(navigator),
         librariesStateProvider.overrideWithValue(
           const AsyncData<LibrariesState>(
             LibrariesState(libraries: <LocalLibrary>[_imageSetLibrary]),
@@ -89,6 +108,11 @@ void main() {
       await tester.pumpWidget(app(const LibraryBrowsePage(libraryId: 'img-1')));
       await tester.pumpAndSettle();
 
+      if (!kImageSetLibraryUiEnabled) {
+        expect(navigator.wentHome, isTrue);
+        expect(find.byType(ImageSetLibraryPage), findsNothing);
+        return;
+      }
       expect(find.byType(ImageSetLibraryPage), findsOneWidget);
       expect(find.text('Gallery'), findsOneWidget);
       expect(find.text('暂无图集。同步后将显示库中发现的图集。'), findsOneWidget);

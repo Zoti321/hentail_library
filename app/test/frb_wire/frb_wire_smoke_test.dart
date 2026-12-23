@@ -47,12 +47,12 @@ void main() {
       initDbFrb(appDataDir: appDataDir.path, dbFileName: 'frb_wire');
 
       expect(await countAllComicsFrb(), 0);
-      expect(await queryMediaObservationsFrb(showR18: true), isEmpty);
-      final accounting = await queryStorageAccountingFrb(showR18: true);
+      expect(await queryMediaObservationsFrb(), isEmpty);
+      final accounting = await queryStorageAccountingFrb();
       expect(accounting.catalogEntryCount.toInt(), 0);
       expect(accounting.resourceCount.toInt(), 0);
-      expect(await queryInventoryFrb(showR18: true), isEmpty);
-      expect(await queryReconciliationFindingsFrb(showR18: true), isEmpty);
+      expect(await queryInventoryFrb(), isEmpty);
+      expect(await queryReconciliationFindingsFrb(), isEmpty);
       await expectLater(
         verifyComicResourceFrb(
           comicId: 'wire-missing-resource',

@@ -9,8 +9,8 @@ class LibraryComicsCatalogState {
     required this.items,
     required this.pagination,
     required this.filterQuery,
-    required this.hasReceivedFirstEmit,
-    required this.isComicTableEmpty,
+    this.queryKey,
+    this.revision,
     this.showPagination = true,
     this.suggestions = const <BrowseSearchSuggestion>[],
   });
@@ -18,8 +18,8 @@ class LibraryComicsCatalogState {
   final List<ComicBrowseViewObject> items;
   final LibraryPagination pagination;
   final String filterQuery;
-  final bool hasReceivedFirstEmit;
-  final bool isComicTableEmpty;
+  final Object? queryKey;
+  final int? revision;
   final bool showPagination;
   final List<BrowseSearchSuggestion> suggestions;
 
@@ -32,7 +32,8 @@ class LibrarySeriesCatalogState {
     required this.items,
     required this.pagination,
     required this.filterQuery,
-    required this.isSeriesTableEmpty,
+    this.queryKey,
+    this.revision,
     this.showPagination = true,
     this.suggestions = const <BrowseSearchSuggestion>[],
   });
@@ -40,7 +41,8 @@ class LibrarySeriesCatalogState {
   final List<SeriesBrowseViewObject> items;
   final LibraryPagination pagination;
   final String filterQuery;
-  final bool isSeriesTableEmpty;
+  final Object? queryKey;
+  final int? revision;
   final bool showPagination;
   final List<BrowseSearchSuggestion> suggestions;
 

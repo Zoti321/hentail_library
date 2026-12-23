@@ -80,6 +80,7 @@ abstract class ReaderUiState with _$ReaderUiState {
     int? totalPagesOverride,
     @Default(SeriesBoundaryPrompt.none)
     SeriesBoundaryPrompt seriesBoundaryPrompt,
+    @Default(false) bool autoScrollEnabled,
     @Default(false) bool autoPlayEnabled,
   }) = _ReaderUiState;
 
@@ -179,6 +180,7 @@ class ReaderViewModel extends _$ReaderViewModel
       return s.copyWith(
         readingMode: value,
         currentIndex: remappedIndex,
+        autoScrollEnabled: false,
         autoPlayEnabled: value.supportsAutoPlay ? s.autoPlayEnabled : false,
       );
     });
@@ -256,6 +258,9 @@ class ReaderViewModel extends _$ReaderViewModel
     required ReaderRouteContext routeContext,
     required bool canPop,
   }) async {
+    if (state.asData?.value.autoScrollEnabled == true) {
+      setAutoScrollEnabled(false);
+    }
     await ref
         .read(readerChromeNotifierProvider.notifier)
         .exitFullscreenIfNeeded();

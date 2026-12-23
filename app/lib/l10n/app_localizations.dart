@@ -1010,6 +1010,72 @@ abstract class AppLocalizations {
   /// **'系列由扫描结果自动生成，添加路径并扫描后即可出现'**
   String get librarySeriesEmptyHint;
 
+  /// No description provided for @libraryComicsLoadFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'漫画列表加载失败'**
+  String get libraryComicsLoadFailed;
+
+  /// No description provided for @librarySeriesLoadFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'系列列表加载失败'**
+  String get librarySeriesLoadFailed;
+
+  /// No description provided for @librarySearchFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'搜索失败，已保留搜索条件'**
+  String get librarySearchFailed;
+
+  /// No description provided for @libraryShowingPrevious.
+  ///
+  /// In zh, this message translates to:
+  /// **'更新失败，正在显示上次结果'**
+  String get libraryShowingPrevious;
+
+  /// No description provided for @librarySyncThisLibrary.
+  ///
+  /// In zh, this message translates to:
+  /// **'同步此库'**
+  String get librarySyncThisLibrary;
+
+  /// No description provided for @libraryViewComics.
+  ///
+  /// In zh, this message translates to:
+  /// **'查看漫画'**
+  String get libraryViewComics;
+
+  /// No description provided for @libraryClearSearchTerm.
+  ///
+  /// In zh, this message translates to:
+  /// **'清空搜索词'**
+  String get libraryClearSearchTerm;
+
+  /// No description provided for @librarySearchInstead.
+  ///
+  /// In zh, this message translates to:
+  /// **'搜索「{query}」'**
+  String librarySearchInstead(String query);
+
+  /// No description provided for @libraryNoVisibleComics.
+  ///
+  /// In zh, this message translates to:
+  /// **'当前暂无可显示的漫画'**
+  String get libraryNoVisibleComics;
+
+  /// No description provided for @libraryNoVisibleSeries.
+  ///
+  /// In zh, this message translates to:
+  /// **'当前暂无可显示的系列'**
+  String get libraryNoVisibleSeries;
+
+  /// No description provided for @librarySyncInProgress.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在同步此库'**
+  String get librarySyncInProgress;
+
   /// No description provided for @libraryNoMatchTitle.
   ///
   /// In zh, this message translates to:
@@ -1412,11 +1478,77 @@ abstract class AppLocalizations {
   /// **'查看全部'**
   String get homeViewAllHistory;
 
-  /// No description provided for @homeAlertDismissLater.
+  /// No description provided for @homeStatsUnavailable.
   ///
   /// In zh, this message translates to:
-  /// **'稍后'**
-  String get homeAlertDismissLater;
+  /// **'统计暂不可用'**
+  String get homeStatsUnavailable;
+
+  /// No description provided for @homeStatsPrevious.
+  ///
+  /// In zh, this message translates to:
+  /// **'上次统计'**
+  String get homeStatsPrevious;
+
+  /// No description provided for @homeAlertsUnavailable.
+  ///
+  /// In zh, this message translates to:
+  /// **'库提醒暂不可用'**
+  String get homeAlertsUnavailable;
+
+  /// No description provided for @homeAlertsLoading.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在读取库提醒…'**
+  String get homeAlertsLoading;
+
+  /// No description provided for @homeAlertHide.
+  ///
+  /// In zh, this message translates to:
+  /// **'隐藏此提醒'**
+  String get homeAlertHide;
+
+  /// No description provided for @homeAlertHideHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'内容变化后会再次提示'**
+  String get homeAlertHideHint;
+
+  /// No description provided for @homeAlertHideFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'未能隐藏「{libraryName}」的提醒'**
+  String homeAlertHideFailed(String libraryName);
+
+  /// No description provided for @homeAlertDetails.
+  ///
+  /// In zh, this message translates to:
+  /// **'查看详情'**
+  String get homeAlertDetails;
+
+  /// No description provided for @homeAlertCollapse.
+  ///
+  /// In zh, this message translates to:
+  /// **'收起详情'**
+  String get homeAlertCollapse;
+
+  /// No description provided for @homeAlertTimeout.
+  ///
+  /// In zh, this message translates to:
+  /// **'连接超时，请检查网络后重试。'**
+  String get homeAlertTimeout;
+
+  /// No description provided for @homeAlertAccess.
+  ///
+  /// In zh, this message translates to:
+  /// **'访问被拒绝，请检查库的访问权限。'**
+  String get homeAlertAccess;
+
+  /// No description provided for @homeAlertUnknown.
+  ///
+  /// In zh, this message translates to:
+  /// **'同步未完成，请检查库路径和连接设置。'**
+  String get homeAlertUnknown;
 
   /// No description provided for @homeAlertRemoteUnreachable.
   ///
@@ -2215,18 +2347,6 @@ abstract class AppLocalizations {
   /// **'元数据已导出至 {fileName}'**
   String settingsMetadataBackupExportSuccess(String fileName);
 
-  /// No description provided for @settingsHealthyModeLabel.
-  ///
-  /// In zh, this message translates to:
-  /// **'健康模式'**
-  String get settingsHealthyModeLabel;
-
-  /// No description provided for @settingsHealthyModeDescription.
-  ///
-  /// In zh, this message translates to:
-  /// **'在库、搜索与历史中隐藏 R18 漫画，不改动分级'**
-  String get settingsHealthyModeDescription;
-
   /// No description provided for @settingsDiagnosticModeLabel.
   ///
   /// In zh, this message translates to:
@@ -2401,6 +2521,90 @@ abstract class AppLocalizations {
   /// **'筛选、分组与排序'**
   String get libraryFilterSortTooltip;
 
+  /// No description provided for @libraryFilterCount.
+  ///
+  /// In zh, this message translates to:
+  /// **'筛选 {count} 项'**
+  String libraryFilterCount(int count);
+
+  /// No description provided for @libraryMoreConditions.
+  ///
+  /// In zh, this message translates to:
+  /// **'另有 {count} 项'**
+  String libraryMoreConditions(int count);
+
+  /// No description provided for @libraryClearFiltersKeepKeyword.
+  ///
+  /// In zh, this message translates to:
+  /// **'清除筛选，保留搜索词'**
+  String get libraryClearFiltersKeepKeyword;
+
+  /// No description provided for @libraryFilterSaveFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'筛选设置保存失败，请重试'**
+  String get libraryFilterSaveFailed;
+
+  /// No description provided for @libraryRandomSeriesExpired.
+  ///
+  /// In zh, this message translates to:
+  /// **'库内容已更新，刷新以重新随机排列系列'**
+  String get libraryRandomSeriesExpired;
+
+  /// No description provided for @libraryClearAgeWarning.
+  ///
+  /// In zh, this message translates to:
+  /// **'同时解除年龄限制'**
+  String get libraryClearAgeWarning;
+
+  /// No description provided for @libraryIncludeSelection.
+  ///
+  /// In zh, this message translates to:
+  /// **'包含 {value}'**
+  String libraryIncludeSelection(String value);
+
+  /// No description provided for @libraryExcludeSelection.
+  ///
+  /// In zh, this message translates to:
+  /// **'排除 {value}'**
+  String libraryExcludeSelection(String value);
+
+  /// No description provided for @libraryRemoveSelection.
+  ///
+  /// In zh, this message translates to:
+  /// **'移除{value}'**
+  String libraryRemoveSelection(String value);
+
+  /// No description provided for @libraryFilterDictionaryEmpty.
+  ///
+  /// In zh, this message translates to:
+  /// **'暂无{group}'**
+  String libraryFilterDictionaryEmpty(String group);
+
+  /// No description provided for @libraryFilterDictionaryFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'{group}加载失败'**
+  String libraryFilterDictionaryFailed(String group);
+
+  /// No description provided for @libraryReloadDictionary.
+  ///
+  /// In zh, this message translates to:
+  /// **'重新加载{group}'**
+  String libraryReloadDictionary(String group);
+
+  /// No description provided for @librarySortAscending.
+  ///
+  /// In zh, this message translates to:
+  /// **'升序'**
+  String get librarySortAscending;
+
+  /// No description provided for @librarySortDescending.
+  ///
+  /// In zh, this message translates to:
+  /// **'降序'**
+  String get librarySortDescending;
+
   /// No description provided for @libraryFilterSortSemantic.
   ///
   /// In zh, this message translates to:
@@ -2436,6 +2640,24 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'正在扫描…'**
   String get libraryScanning;
+
+  /// No description provided for @librarySyncQueued.
+  ///
+  /// In zh, this message translates to:
+  /// **'排队等待同步'**
+  String get librarySyncQueued;
+
+  /// No description provided for @librarySyncBlocked.
+  ///
+  /// In zh, this message translates to:
+  /// **'其他库正在同步，请稍后再试'**
+  String get librarySyncBlocked;
+
+  /// No description provided for @libraryCancelSyncRun.
+  ///
+  /// In zh, this message translates to:
+  /// **'取消全部同步'**
+  String get libraryCancelSyncRun;
 
   /// No description provided for @libraryCancelScan.
   ///
@@ -2490,6 +2712,48 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'正在生成同步计划…'**
   String get syncPlanReviewLoading;
+
+  /// No description provided for @syncPlanBackground.
+  ///
+  /// In zh, this message translates to:
+  /// **'在后台继续'**
+  String get syncPlanBackground;
+
+  /// No description provided for @syncPlanCancel.
+  ///
+  /// In zh, this message translates to:
+  /// **'取消生成'**
+  String get syncPlanCancel;
+
+  /// No description provided for @syncPlanReady.
+  ///
+  /// In zh, this message translates to:
+  /// **'同步计划已就绪，点击查看'**
+  String get syncPlanReady;
+
+  /// No description provided for @syncPlanDiscard.
+  ///
+  /// In zh, this message translates to:
+  /// **'放弃同步计划'**
+  String get syncPlanDiscard;
+
+  /// No description provided for @syncPlanEmpty.
+  ///
+  /// In zh, this message translates to:
+  /// **'没有需要同步的变化'**
+  String get syncPlanEmpty;
+
+  /// No description provided for @syncPlanStale.
+  ///
+  /// In zh, this message translates to:
+  /// **'同步计划已失效，请重新扫描。'**
+  String get syncPlanStale;
+
+  /// No description provided for @syncPlanReopen.
+  ///
+  /// In zh, this message translates to:
+  /// **'可在首页的漫画库列表查看同步计划。'**
+  String get syncPlanReopen;
 
   /// No description provided for @syncPlanReviewAdds.
   ///
@@ -2734,7 +2998,7 @@ abstract class AppLocalizations {
   /// No description provided for @libraryResetAllFilters.
   ///
   /// In zh, this message translates to:
-  /// **'恢复默认'**
+  /// **'恢复默认筛选、分组和排序'**
   String get libraryResetAllFilters;
 
   /// No description provided for @libraryComingSoon.
@@ -3211,6 +3475,66 @@ abstract class AppLocalizations {
   /// **'系列内暂无漫画'**
   String get seriesDetailNoComics;
 
+  /// No description provided for @seriesReorderEnter.
+  ///
+  /// In zh, this message translates to:
+  /// **'调整本页顺序'**
+  String get seriesReorderEnter;
+
+  /// No description provided for @seriesReorderExit.
+  ///
+  /// In zh, this message translates to:
+  /// **'退出排序'**
+  String get seriesReorderExit;
+
+  /// No description provided for @seriesReorderSaving.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在保存顺序…'**
+  String get seriesReorderSaving;
+
+  /// No description provided for @seriesReorderConflict.
+  ///
+  /// In zh, this message translates to:
+  /// **'系列内容已变化，请核对最新顺序后重试'**
+  String get seriesReorderConflict;
+
+  /// No description provided for @seriesReorderRefreshFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'顺序已保存，刷新失败'**
+  String get seriesReorderRefreshFailed;
+
+  /// No description provided for @seriesReorderEarlier.
+  ///
+  /// In zh, this message translates to:
+  /// **'前移'**
+  String get seriesReorderEarlier;
+
+  /// No description provided for @seriesReorderLater.
+  ///
+  /// In zh, this message translates to:
+  /// **'后移'**
+  String get seriesReorderLater;
+
+  /// No description provided for @seriesReorderSaved.
+  ///
+  /// In zh, this message translates to:
+  /// **'顺序已保存，本页第 {position} 位'**
+  String seriesReorderSaved(Object position);
+
+  /// No description provided for @seriesReorderLoadFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'无法加载系列漫画'**
+  String get seriesReorderLoadFailed;
+
+  /// No description provided for @seriesReorderActive.
+  ///
+  /// In zh, this message translates to:
+  /// **'调整顺序'**
+  String get seriesReorderActive;
+
   /// No description provided for @seriesReorderPersistFailed.
   ///
   /// In zh, this message translates to:
@@ -3324,6 +3648,30 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'阅读模式'**
   String get readerSettingsReadingMode;
+
+  /// No description provided for @readerAutoScroll.
+  ///
+  /// In zh, this message translates to:
+  /// **'自动滚动'**
+  String get readerAutoScroll;
+
+  /// No description provided for @readerSecondsPerScreen.
+  ///
+  /// In zh, this message translates to:
+  /// **'秒/屏'**
+  String get readerSecondsPerScreen;
+
+  /// No description provided for @readerStartAutoScroll.
+  ///
+  /// In zh, this message translates to:
+  /// **'开始自动滚动'**
+  String get readerStartAutoScroll;
+
+  /// No description provided for @readerPauseAutoScroll.
+  ///
+  /// In zh, this message translates to:
+  /// **'暂停自动滚动'**
+  String get readerPauseAutoScroll;
 
   /// No description provided for @readerSettingsAutoPlay.
   ///
@@ -3708,6 +4056,24 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'无法加载页面列表。'**
   String get readerViewportPagesFailed;
+
+  /// No description provided for @readerPageLoading.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在加载第 {page} 页'**
+  String readerPageLoading(int page);
+
+  /// No description provided for @readerPageLoadFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'第 {page} 页加载失败'**
+  String readerPageLoadFailed(int page);
+
+  /// No description provided for @readerRetryPage.
+  ///
+  /// In zh, this message translates to:
+  /// **'重试此页'**
+  String get readerRetryPage;
 
   /// No description provided for @metadataTabAuthors.
   ///
@@ -5535,7 +5901,7 @@ abstract class AppLocalizations {
   /// No description provided for @mediaCountExplainer.
   ///
   /// In zh, this message translates to:
-  /// **'馆藏条目为可见的漫画或图集；资源按唯一身份去重。文件数不展开压缩包，图像页数包含资源中的图像页。统计不含漫画回收站，并遵循健康模式。资源大小仅合计已知值，未知大小不按零计算，也不代表精确磁盘占用。'**
+  /// **'馆藏条目为可见的漫画或图集；资源按唯一身份去重。文件数不展开压缩包，图像页数包含资源中的图像页。统计不含漫画回收站。资源大小仅合计已知值，未知大小不按零计算，也不代表精确磁盘占用。'**
   String get mediaCountExplainer;
 
   /// No description provided for @mediaCheckHelp.
@@ -6641,6 +7007,444 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'被回收站页面占用'**
   String get ingestOutcomeBlockedByTrash;
+
+  /// No description provided for @publicationRecognitionUnresolvedExplanation.
+  ///
+  /// In zh, this message translates to:
+  /// **'日期证据不完整、存在歧义、无效，或无法安全保存为完整日期。'**
+  String get publicationRecognitionUnresolvedExplanation;
+
+  /// No description provided for @publicationRecognitionReviewedDate.
+  ///
+  /// In zh, this message translates to:
+  /// **'审阅确定的日期'**
+  String get publicationRecognitionReviewedDate;
+
+  /// No description provided for @publicationRecognitionTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'识别发布日期'**
+  String get publicationRecognitionTitle;
+
+  /// No description provided for @publicationRecognitionUnsupported.
+  ///
+  /// In zh, this message translates to:
+  /// **'仅支持本地漫画库，远程资源不会被读取。'**
+  String get publicationRecognitionUnsupported;
+
+  /// No description provided for @publicationRecognitionWholeLibrary.
+  ///
+  /// In zh, this message translates to:
+  /// **'范围：此库当前的全部漫画'**
+  String get publicationRecognitionWholeLibrary;
+
+  /// No description provided for @publicationRecognitionSelected.
+  ///
+  /// In zh, this message translates to:
+  /// **'范围：已选 {count} 本漫画'**
+  String publicationRecognitionSelected(int count);
+
+  /// No description provided for @publicationRecognitionModelNeeded.
+  ///
+  /// In zh, this message translates to:
+  /// **'离线识别模型尚未就绪，页面图片始终保留在本机。'**
+  String get publicationRecognitionModelNeeded;
+
+  /// No description provided for @publicationRecognitionPrepare.
+  ///
+  /// In zh, this message translates to:
+  /// **'准备模型 / 重试'**
+  String get publicationRecognitionPrepare;
+
+  /// No description provided for @publicationRecognitionReady.
+  ///
+  /// In zh, this message translates to:
+  /// **'离线模型已就绪'**
+  String get publicationRecognitionReady;
+
+  /// No description provided for @publicationRecognitionPages.
+  ///
+  /// In zh, this message translates to:
+  /// **'每本漫画末尾页数'**
+  String get publicationRecognitionPages;
+
+  /// No description provided for @publicationRecognitionPositive.
+  ///
+  /// In zh, this message translates to:
+  /// **'请输入正整数'**
+  String get publicationRecognitionPositive;
+
+  /// No description provided for @publicationRecognitionStart.
+  ///
+  /// In zh, this message translates to:
+  /// **'开始识别'**
+  String get publicationRecognitionStart;
+
+  /// No description provided for @publicationRecognitionRequireConfirmation.
+  ///
+  /// In zh, this message translates to:
+  /// **'确认后再保存日期'**
+  String get publicationRecognitionRequireConfirmation;
+
+  /// No description provided for @publicationRecognitionSkipExplanation.
+  ///
+  /// In zh, this message translates to:
+  /// **'关闭后，仅为本次任务自动填入明确且未锁定的空日期；已有或锁定日期仍需逐项确认。'**
+  String get publicationRecognitionSkipExplanation;
+
+  /// No description provided for @publicationRecognitionReports.
+  ///
+  /// In zh, this message translates to:
+  /// **'已保存的报告'**
+  String get publicationRecognitionReports;
+
+  /// No description provided for @publicationRecognitionReportNumber.
+  ///
+  /// In zh, this message translates to:
+  /// **'报告 {number} · {state}'**
+  String publicationRecognitionReportNumber(int number, String state);
+
+  /// No description provided for @publicationRecognitionRetry.
+  ///
+  /// In zh, this message translates to:
+  /// **'重试失败 / 未完成 / 已更改项'**
+  String get publicationRecognitionRetry;
+
+  /// No description provided for @publicationRecognitionSelectSafe.
+  ///
+  /// In zh, this message translates to:
+  /// **'选择安全的空日期项'**
+  String get publicationRecognitionSelectSafe;
+
+  /// No description provided for @publicationRecognitionAcceptSelected.
+  ///
+  /// In zh, this message translates to:
+  /// **'保存所选日期'**
+  String get publicationRecognitionAcceptSelected;
+
+  /// No description provided for @publicationRecognitionEmpty.
+  ///
+  /// In zh, this message translates to:
+  /// **'无日期'**
+  String get publicationRecognitionEmpty;
+
+  /// No description provided for @publicationRecognitionLocked.
+  ///
+  /// In zh, this message translates to:
+  /// **'已锁定'**
+  String get publicationRecognitionLocked;
+
+  /// No description provided for @publicationRecognitionIncomplete.
+  ///
+  /// In zh, this message translates to:
+  /// **'不完整或无效日期'**
+  String get publicationRecognitionIncomplete;
+
+  /// No description provided for @publicationRecognitionPage.
+  ///
+  /// In zh, this message translates to:
+  /// **'第 {number} 页'**
+  String publicationRecognitionPage(int number);
+
+  /// No description provided for @publicationRecognitionEvidence.
+  ///
+  /// In zh, this message translates to:
+  /// **'查看来源证据'**
+  String get publicationRecognitionEvidence;
+
+  /// No description provided for @publicationRecognitionReview.
+  ///
+  /// In zh, this message translates to:
+  /// **'待确认'**
+  String get publicationRecognitionReview;
+
+  /// No description provided for @publicationRecognitionReject.
+  ///
+  /// In zh, this message translates to:
+  /// **'拒绝建议'**
+  String get publicationRecognitionReject;
+
+  /// No description provided for @publicationRecognitionAttempt.
+  ///
+  /// In zh, this message translates to:
+  /// **'第 {number} 次识别 · {outcome}'**
+  String publicationRecognitionAttempt(int number, String outcome);
+
+  /// No description provided for @publicationRecognitionExisting.
+  ///
+  /// In zh, this message translates to:
+  /// **'原有日期'**
+  String get publicationRecognitionExisting;
+
+  /// No description provided for @publicationRecognitionCandidate.
+  ///
+  /// In zh, this message translates to:
+  /// **'选择完整候选日期'**
+  String get publicationRecognitionCandidate;
+
+  /// No description provided for @publicationRecognitionCorrect.
+  ///
+  /// In zh, this message translates to:
+  /// **'或更正完整日期'**
+  String get publicationRecognitionCorrect;
+
+  /// No description provided for @publicationRecognitionOverwrite.
+  ///
+  /// In zh, this message translates to:
+  /// **'明确替换此项已有或锁定日期'**
+  String get publicationRecognitionOverwrite;
+
+  /// No description provided for @publicationRecognitionSourceUnavailable.
+  ///
+  /// In zh, this message translates to:
+  /// **'来源不可用或已更改，无法安全重开证据。'**
+  String get publicationRecognitionSourceUnavailable;
+
+  /// No description provided for @publicationRecognitionNoRegions.
+  ///
+  /// In zh, this message translates to:
+  /// **'识别引擎未提供文字区域。'**
+  String get publicationRecognitionNoRegions;
+
+  /// No description provided for @publicationRecognitionRunning.
+  ///
+  /// In zh, this message translates to:
+  /// **'识别中'**
+  String get publicationRecognitionRunning;
+
+  /// No description provided for @publicationRecognitionPending.
+  ///
+  /// In zh, this message translates to:
+  /// **'尚未开始'**
+  String get publicationRecognitionPending;
+
+  /// No description provided for @publicationRecognitionCancelled.
+  ///
+  /// In zh, this message translates to:
+  /// **'已取消，已完成的结果保留'**
+  String get publicationRecognitionCancelled;
+
+  /// No description provided for @publicationRecognitionInterrupted.
+  ///
+  /// In zh, this message translates to:
+  /// **'已中断，请手动重试'**
+  String get publicationRecognitionInterrupted;
+
+  /// No description provided for @publicationRecognitionComplete.
+  ///
+  /// In zh, this message translates to:
+  /// **'已完成'**
+  String get publicationRecognitionComplete;
+
+  /// No description provided for @publicationRecognitionApplied.
+  ///
+  /// In zh, this message translates to:
+  /// **'已保存'**
+  String get publicationRecognitionApplied;
+
+  /// No description provided for @publicationRecognitionConsistent.
+  ///
+  /// In zh, this message translates to:
+  /// **'一致'**
+  String get publicationRecognitionConsistent;
+
+  /// No description provided for @publicationRecognitionConflict.
+  ///
+  /// In zh, this message translates to:
+  /// **'日期冲突'**
+  String get publicationRecognitionConflict;
+
+  /// No description provided for @publicationRecognitionUnresolved.
+  ///
+  /// In zh, this message translates to:
+  /// **'待判断'**
+  String get publicationRecognitionUnresolved;
+
+  /// No description provided for @publicationRecognitionNotFound.
+  ///
+  /// In zh, this message translates to:
+  /// **'未发现日期'**
+  String get publicationRecognitionNotFound;
+
+  /// No description provided for @publicationRecognitionFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'失败'**
+  String get publicationRecognitionFailed;
+
+  /// No description provided for @publicationRecognitionStale.
+  ///
+  /// In zh, this message translates to:
+  /// **'识别后已更改，请重新审阅'**
+  String get publicationRecognitionStale;
+
+  /// No description provided for @publicationRecognitionRejected.
+  ///
+  /// In zh, this message translates to:
+  /// **'已拒绝'**
+  String get publicationRecognitionRejected;
+
+  /// No description provided for @publicationRecognitionUnfinished.
+  ///
+  /// In zh, this message translates to:
+  /// **'未完成'**
+  String get publicationRecognitionUnfinished;
+
+  /// No description provided for @publicationRecognitionDateFound.
+  ///
+  /// In zh, this message translates to:
+  /// **'已识别日期，待确认'**
+  String get publicationRecognitionDateFound;
+
+  /// No description provided for @publicationRecognitionWarnings.
+  ///
+  /// In zh, this message translates to:
+  /// **'证据警告'**
+  String get publicationRecognitionWarnings;
+
+  /// No description provided for @publicationRecognitionAutoBlocked.
+  ///
+  /// In zh, this message translates to:
+  /// **'不可自动填充'**
+  String get publicationRecognitionAutoBlocked;
+
+  /// No description provided for @publicationRecognitionScanComplete.
+  ///
+  /// In zh, this message translates to:
+  /// **'已检查指定页范围'**
+  String get publicationRecognitionScanComplete;
+
+  /// No description provided for @publicationRecognitionScanPartial.
+  ///
+  /// In zh, this message translates to:
+  /// **'部分页面未能完成检查'**
+  String get publicationRecognitionScanPartial;
+
+  /// No description provided for @publicationRecognitionScanFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'页面识别未能完成'**
+  String get publicationRecognitionScanFailed;
+
+  /// No description provided for @publicationRecognitionFirstUnclear.
+  ///
+  /// In zh, this message translates to:
+  /// **'首发语义需要确认'**
+  String get publicationRecognitionFirstUnclear;
+
+  /// No description provided for @publicationRecognitionQualityBlock.
+  ///
+  /// In zh, this message translates to:
+  /// **'证据包含不确定文字'**
+  String get publicationRecognitionQualityBlock;
+
+  /// No description provided for @publicationRecognitionSourceBlock.
+  ///
+  /// In zh, this message translates to:
+  /// **'部分来源页面不可用或读取失败'**
+  String get publicationRecognitionSourceBlock;
+
+  /// No description provided for @publicationRecognitionExistingBlock.
+  ///
+  /// In zh, this message translates to:
+  /// **'已有日期需逐项授权'**
+  String get publicationRecognitionExistingBlock;
+
+  /// No description provided for @publicationRecognitionLockedBlock.
+  ///
+  /// In zh, this message translates to:
+  /// **'日期字段已锁定'**
+  String get publicationRecognitionLockedBlock;
+
+  /// No description provided for @publicationRecognitionUnfinishedBlock.
+  ///
+  /// In zh, this message translates to:
+  /// **'指定范围尚未完成'**
+  String get publicationRecognitionUnfinishedBlock;
+
+  /// No description provided for @publicationRecognitionExecution.
+  ///
+  /// In zh, this message translates to:
+  /// **'页面检查'**
+  String get publicationRecognitionExecution;
+
+  /// No description provided for @publicationRecognitionProgress.
+  ///
+  /// In zh, this message translates to:
+  /// **'已完成漫画：{done} / {total}'**
+  String publicationRecognitionProgress(int done, int total);
+
+  /// No description provided for @publicationRecognitionDownloading.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在下载模型：{received} / {total} MiB'**
+  String publicationRecognitionDownloading(String received, String total);
+
+  /// No description provided for @publicationRecognitionProcessedPages.
+  ///
+  /// In zh, this message translates to:
+  /// **'本次已处理页数：{count}'**
+  String publicationRecognitionProcessedPages(int count);
+
+  /// No description provided for @publicationRecognitionAssist.
+  ///
+  /// In zh, this message translates to:
+  /// **'从版权页识别'**
+  String get publicationRecognitionAssist;
+
+  /// No description provided for @publicationRecognitionDraftOnly.
+  ///
+  /// In zh, this message translates to:
+  /// **'选择日期仅填入当前草稿，保存元数据后才会生效。'**
+  String get publicationRecognitionDraftOnly;
+
+  /// No description provided for @publicationRecognitionUseDate.
+  ///
+  /// In zh, this message translates to:
+  /// **'使用此日期'**
+  String get publicationRecognitionUseDate;
+
+  /// No description provided for @publicationRecognitionFirstCandidate.
+  ///
+  /// In zh, this message translates to:
+  /// **'初版日期证据'**
+  String get publicationRecognitionFirstCandidate;
+
+  /// No description provided for @publicationRecognitionExcludedCandidate.
+  ///
+  /// In zh, this message translates to:
+  /// **'其他日期，不作为初版证据'**
+  String get publicationRecognitionExcludedCandidate;
+
+  /// No description provided for @publicationRecognitionUncertainCandidate.
+  ///
+  /// In zh, this message translates to:
+  /// **'日期尚不确定，请核对原页'**
+  String get publicationRecognitionUncertainCandidate;
+
+  /// No description provided for @publicationRecognitionOptions.
+  ///
+  /// In zh, this message translates to:
+  /// **'识别选项'**
+  String get publicationRecognitionOptions;
+
+  /// No description provided for @publicationRecognitionDraftAdded.
+  ///
+  /// In zh, this message translates to:
+  /// **'日期已填入草稿'**
+  String get publicationRecognitionDraftAdded;
+
+  /// No description provided for @publicationRecognitionInlineSummary.
+  ///
+  /// In zh, this message translates to:
+  /// **'末尾 {count} 页 · 保存元数据后生效'**
+  String publicationRecognitionInlineSummary(String count);
+
+  /// No description provided for @publicationRecognitionRecognizeAgain.
+  ///
+  /// In zh, this message translates to:
+  /// **'重新识别'**
+  String get publicationRecognitionRecognizeAgain;
 }
 
 class _AppLocalizationsDelegate

@@ -16,6 +16,36 @@ import 'package:hentai_library/features/series/public.dart';
 
 part 'library_tab_filter_sort_providers.g.dart';
 
+/// Count restricting dimensions once, regardless of the number of picks.
+final libraryFilterCountProvider = Provider.family<int, LibraryDisplayTarget>((
+  ref,
+  target,
+) {
+  if (target == LibraryDisplayTarget.series) {
+    final prefs =
+        ref.watch(activeLibrarySeriesFiltersProvider).value ??
+        LibrarySeriesBrowsePreferences.defaults;
+    return [
+      prefs.ageRestriction != LibraryAgeRestrictionFilter.unrestricted,
+      prefs.serializationStatusFilter !=
+          LibrarySerializationStatusFilter.unrestricted,
+    ].where((active) => active).length;
+  }
+  final prefs =
+      ref.watch(activeLibraryComicFiltersProvider).value ??
+      LibraryComicBrowsePreferences.defaults;
+  return [
+    prefs.ageRestriction != LibraryAgeRestrictionFilter.unrestricted,
+    prefs.mediaTypeFilter.isActive,
+    prefs.languageFilter.isNotEmpty,
+    prefs.needsMetadataOnly,
+    prefs.authorFilter.isActive,
+    prefs.parodyFilter.isActive,
+    prefs.characterFilter.isActive,
+    prefs.tagFilter.isActive,
+  ].where((active) => active).length;
+});
+
 /// 当前 Tab 生效的年龄限制：Comics 取自 [LibraryComicFiltersNotifier]，
 /// Series 取自 [LibrarySeriesFiltersNotifier]。
 @Riverpod(keepAlive: true)
@@ -23,7 +53,7 @@ LibraryAgeRestrictionFilter libraryActiveAgeRestrictionFilter(Ref ref) {
   final LibraryDisplayTarget target = ref.watch(libraryDisplayTargetProvider);
   return switch (target) {
     LibraryDisplayTarget.comics => ref.watch(
-      libraryComicFiltersProvider.select(
+      activeLibraryComicFiltersProvider.select(
         (AsyncValue<LibraryComicBrowsePreferences> state) =>
             state.value?.ageRestriction ??
             LibraryAgeRestrictionFilter.unrestricted,
@@ -42,7 +72,7 @@ LibraryComicSortOption libraryActiveComicSortOption(Ref ref) {
     return kLibraryDefaultSortOption;
   }
   return ref.watch(
-    libraryComicFiltersProvider.select(
+    activeLibraryComicFiltersProvider.select(
       (AsyncValue<LibraryComicBrowsePreferences> state) =>
           state.value?.sortOption ?? kLibraryDefaultSortOption,
     ),
@@ -61,7 +91,7 @@ LibrarySeriesSortOption libraryActiveSeriesSortOption(Ref ref) {
 @Riverpod(keepAlive: true)
 LibraryAgeRestrictionFilter librarySeriesTabAgeRestrictionFilter(Ref ref) {
   return ref.watch(
-    librarySeriesFiltersProvider.select(
+    activeLibrarySeriesFiltersProvider.select(
       (AsyncValue<LibrarySeriesBrowsePreferences> state) =>
           state.value?.ageRestriction ??
           LibraryAgeRestrictionFilter.unrestricted,
@@ -72,7 +102,7 @@ LibraryAgeRestrictionFilter librarySeriesTabAgeRestrictionFilter(Ref ref) {
 @Riverpod(keepAlive: true)
 LibrarySeriesSortOption librarySeriesTabSortOption(Ref ref) {
   return ref.watch(
-    librarySeriesFiltersProvider.select(
+    activeLibrarySeriesFiltersProvider.select(
       (AsyncValue<LibrarySeriesBrowsePreferences> state) =>
           state.value?.sortOption ?? kLibraryDefaultSeriesSortOption,
     ),
@@ -84,7 +114,7 @@ LibrarySerializationStatusFilter librarySeriesTabSerializationStatusFilter(
   Ref ref,
 ) {
   return ref.watch(
-    librarySeriesFiltersProvider.select(
+    activeLibrarySeriesFiltersProvider.select(
       (AsyncValue<LibrarySeriesBrowsePreferences> state) =>
           state.value?.serializationStatusFilter ??
           LibrarySerializationStatusFilter.unrestricted,

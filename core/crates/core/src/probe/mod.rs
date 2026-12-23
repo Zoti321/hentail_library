@@ -1,4 +1,4 @@
-mod library_probe;
+pub(crate) mod library_probe;
 mod snapshot;
 
 pub use library_probe::{probe_library, rebuild_snapshot_after_sync, LibraryProbeResultDto};

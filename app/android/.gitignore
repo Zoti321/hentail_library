@@ -14,4 +14,7 @@ key.properties
 **/*.jks
 
 # Synced from app/assets/icons/android/ at build time.
-app/src/main/res/mipmap-*/ic_launcher.png
+app/src/main/res/mipmap-*/ic_launcher*.png
+app/src/main/res/mipmap-*/ic_launcher*.xml
+app/src/main/res/drawable/eromi_launcher_*.xml
+app/src/main/res/values/eromi_icon_colors.xml

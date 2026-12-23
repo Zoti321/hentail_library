@@ -5,7 +5,6 @@ export 'package:hentai_library/features/library_admin/domain/comic_metadata_bulk
 export 'package:hentai_library/features/library_admin/domain/local_library.dart';
 export 'package:hentai_library/features/library_admin/domain/libraries_state.dart';
 export 'package:hentai_library/features/library_admin/domain/library_revision_state.dart';
-export 'package:hentai_library/features/library_admin/domain/library_scan_activity_state.dart';
 export 'package:hentai_library/features/library_admin/domain/metadata_refresh_types.dart';
 export 'package:hentai_library/features/library_admin/domain/resource_format_category.dart';
 export 'package:hentai_library/features/library_admin/domain/value_objects/scan_interval.dart';
@@ -14,3 +13,4 @@ export 'package:hentai_library/features/library_admin/domain/library_scan_interv
 export 'package:hentai_library/features/library_admin/domain/library_sync_candidate_plan.dart';
 export 'package:hentai_library/features/library_admin/domain/library_sync_state.dart';
 export 'package:hentai_library/features/library_admin/domain/sync_library_types.dart';
+export 'package:hentai_library/features/library_admin/domain/library_sync_presentation.dart';

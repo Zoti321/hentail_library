@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="1024" height="1024" viewBox="0 0 1024 1024" role="img" aria-labelledby="title"><title id="title">Eromi — approved editable master (v3)</title>
+<g id="background" inkscape:groupmode="layer" inkscape:label="01 Background"><rect width="1024" height="1024" fill="#38243F"/></g>
+<g id="disc" inkscape:groupmode="layer" inkscape:label="02 Disc"><circle cx="512" cy="512" r="388" fill="#FCEAF0"/></g>
+<g id="kana" inkscape:groupmode="layer" inkscape:label="03 Kana"><g transform="matrix(3.4344 0 0 3.4344 56.1968 62.6768)" fill="none" stroke="#38243F" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"><path id="kana-top" d="M111 74Q127 74 143 74"/><path id="kana-body" d="M84 108Q121 108 158 108L82 181L116 148Q129 136 141 144Q149 150 148 163L147 171Q146 184 160 186Q172 188 185 186"/></g></g>
+<g id="guides" inkscape:groupmode="layer" inkscape:label="99 Guides — artwork bounds, not platform safe area" style="display:none"><rect x="124" y="124" width="776" height="776" fill="none" stroke="#0080FF" stroke-width="2"/><path d="M512 0V1024M0 512H1024" fill="none" stroke="#0080FF" stroke-width="2" stroke-dasharray="8 8"/></g>
+</svg>

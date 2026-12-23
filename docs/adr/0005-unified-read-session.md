@@ -2,11 +2,15 @@
 
 ## Status
 
-Accepted; session-entry wording (comicId-only) partially superseded by ADR-0061. Comic progress, Series reading context and volume-switch rules remain in force.
+Accepted; session-entry wording is partially superseded by ADR-0061, and normal Series-switch target-page behavior is superseded by ADR-0085. Comic progress, Series reading context and incognito rules remain in force.
 
 > **实现修订（2026-11-09）**：Flutter Wayfinder **product module** 目录由 `features/reader/` 更名为 `features/reader/`（ADR-0038）。本文 **Read session** 会话语义不变；模块路径与跨 feature 启动口见 ADR-0038 与 `docs/engineering/domain-naming.md`。
 >
 > **实现修订（2026-11-18）**：Image set 经 `ReadSessionSource` 打开同一 Reader 模块；入口与能力组合见 ADR-0061。本文关于 Comic 进度、无痕与 Series context 的 Decision 仍适用。
+
+## Current implementation
+
+Normal Series navigation saves the current Comic's Reading history and opens the target Comic with history-based resume. Incognito sessions do not read or write history and open at page 1. The focused application tests cover the switch plan and resume rules; visual acceptance is outside these checks. ADR-0085 supersedes this ADR's original page-1 rule for normal Series switches.
 
 ## Context
 

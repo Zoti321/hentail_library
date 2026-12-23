@@ -12,6 +12,8 @@ SyncLibraryProgress _withRoots({
   return (
     phase: SyncLibraryPhase.done,
     route: SyncLibraryRoute.withRoots,
+    currentLibraryId: null,
+    queuedLibraryIds: const <String>{},
     currentPath: null,
     acceptedTotal: added + removed + migrated,
     counts: emptyLibrarySyncCounts(),
@@ -67,6 +69,20 @@ void main() {
   });
 
   group('libraryScanCompletionMessage', () {
+    test('stale plan asks for regeneration in the current locale', () {
+      expect(
+        libraryScanCompletionMessage(l10n, (
+          cancelled: false,
+          error: 'Validation: sync_plan_stale',
+          scanMode: ScanMode.full,
+          progress: null,
+          fromStartup: false,
+          imageSetCatalog: false,
+        )),
+        l10n.syncPlanStale,
+      );
+    });
+
     test('startup success keeps zeros and marks startup source', () {
       expect(
         libraryScanCompletionMessage(l10n, (

@@ -29,6 +29,7 @@ class _ScriptedSyncAdapter implements SyncLibraryPort {
     ScanMode scanMode = ScanMode.incremental,
     bool syncAll = false,
     String? targetLibraryId,
+    String? planId,
     required bool Function() isCancelled,
     void Function(SyncLibraryProgress progress)? onProgress,
   }) {
@@ -54,6 +55,8 @@ class _PendingRun {
 SyncLibraryProgress _progress(String path) => (
   phase: SyncLibraryPhase.scanning,
   route: SyncLibraryRoute.withRoots,
+  currentLibraryId: null,
+  queuedLibraryIds: const <String>{},
   currentPath: path,
   acceptedTotal: 0,
   counts: emptyLibrarySyncCounts(),

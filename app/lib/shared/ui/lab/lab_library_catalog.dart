@@ -25,7 +25,7 @@ abstract final class LabLibraryCatalog {
         comicCount: 412,
         seriesCount: 38,
         lastSyncedAt: now.subtract(const Duration(days: 2, hours: 3)),
-        scanInProgress: true,
+        syncStatus: HomeLibrarySyncStatus.syncing,
       ),
       HomeLibraryDashboardRow(
         libraryId: 'lab-remote-nas',

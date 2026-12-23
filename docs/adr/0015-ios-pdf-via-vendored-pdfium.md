@@ -22,7 +22,7 @@ PDF 在桌面与 Android 均由 vendored **pdfium**（`bblanchon/pdfium-binaries
 
 iOS 与桌面/Android **共用** `pdf.rs`，删除 `mobile_pdf.rs` stub；`pdfium-render` 改为无条件依赖。
 
-- **Vendor 管线**：`manifest.json` 增加 `ios-device-arm64` / `ios-simulator-arm64` / `ios-simulator-x64` 三产物（pin 至同一 `chromium/7825`）；`fetch-native-deps.{sh,ps1}` 新增 `--ios`。
+- **Vendor 管线**：`manifest.json` 增加 `ios-device-arm64` / `ios-simulator-arm64` / `ios-simulator-x64` 三产物（pin 至同一 `chromium/7825`）；`fetch-native-deps.sh` 新增 `--ios`。
 - **build.rs**：移除 `apple-ios` 提前 return；对 iOS 目标解析 vendor 目录并校验 `libpdfium.dylib` 存在（fail-fast），但不写编译期链接标志或 `HENTAI_PDFIUM_LIB_DIR`（host 路径在设备上无意义），运行时改用 bundle 路径绑定。
 - **打包**：`app/ios/Podfile` 的 `post_install` 向 Runner 注入 `[HL] Embed pdfium dylib` script phase，调 `app/rust_builder/ios/embed_pdfium.sh`，按 `EFFECTIVE_PLATFORM_NAME` / `ARCHS` 从 `core/vendor/ios-{device-arm64,simulator-arm64,simulator-x64}/` 选片并拷入 App bundle 的 `Frameworks/`；缺产物时 fail-fast 提示先跑 `fetch-native-deps.sh --ios`。Runner 启用 `use_frameworks! :linkage => :dynamic`。
 - **运行时绑定**：`pdf.rs` iOS 分支按 `current_exe()` 旁的 `Frameworks/libpdfium.dylib` `dlopen`，回退 leaf 名。

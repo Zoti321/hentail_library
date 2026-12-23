@@ -491,6 +491,18 @@ pub fn set_series_items_order_frb(
         .map_err(HentaiErrorDto::from)
 }
 
+/// Returns true only when the supplied snapshot matched and the new order was committed.
+#[flutter_rust_bridge::frb]
+pub async fn set_series_items_order_checked_frb(
+    series_id: String,
+    expected_comic_ids: Vec<String>,
+    ordered_comic_ids: Vec<String>,
+) -> Result<bool, HentaiErrorDto> {
+    hentai_core::set_series_items_order_checked(&series_id, expected_comic_ids, ordered_comic_ids)
+        .await
+        .map_err(HentaiErrorDto::from)
+}
+
 /// 系列成员 comicId 完整有序列表（页内拖拽 splice 用）。
 #[flutter_rust_bridge::frb]
 pub async fn list_series_ordered_comic_ids_frb(

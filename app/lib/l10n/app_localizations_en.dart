@@ -538,6 +538,43 @@ class AppLocalizationsEn extends AppLocalizations {
       'Series are created from scan results. Add a path and scan to see them here.';
 
   @override
+  String get libraryComicsLoadFailed => 'Couldn’t load comics';
+
+  @override
+  String get librarySeriesLoadFailed => 'Couldn’t load series';
+
+  @override
+  String get librarySearchFailed =>
+      'Search failed. Your search settings are unchanged.';
+
+  @override
+  String get libraryShowingPrevious =>
+      'Update failed. Showing previous results.';
+
+  @override
+  String get librarySyncThisLibrary => 'Sync this library';
+
+  @override
+  String get libraryViewComics => 'View comics';
+
+  @override
+  String get libraryClearSearchTerm => 'Clear search term';
+
+  @override
+  String librarySearchInstead(String query) {
+    return 'Search for “$query”';
+  }
+
+  @override
+  String get libraryNoVisibleComics => 'No comics to display right now';
+
+  @override
+  String get libraryNoVisibleSeries => 'No series to display right now';
+
+  @override
+  String get librarySyncInProgress => 'Syncing this library';
+
+  @override
   String get libraryNoMatchTitle => 'No matches';
 
   @override
@@ -756,7 +793,45 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeViewAllHistory => 'View all';
 
   @override
-  String get homeAlertDismissLater => 'Later';
+  String get homeStatsUnavailable => 'Statistics temporarily unavailable';
+
+  @override
+  String get homeStatsPrevious => 'Last known statistics';
+
+  @override
+  String get homeAlertsUnavailable => 'Library alerts temporarily unavailable';
+
+  @override
+  String get homeAlertsLoading => 'Loading library alerts…';
+
+  @override
+  String get homeAlertHide => 'Hide this alert';
+
+  @override
+  String get homeAlertHideHint =>
+      'This alert will return when the content changes.';
+
+  @override
+  String homeAlertHideFailed(String libraryName) {
+    return 'Could not hide the alert for “$libraryName”';
+  }
+
+  @override
+  String get homeAlertDetails => 'View details';
+
+  @override
+  String get homeAlertCollapse => 'Hide details';
+
+  @override
+  String get homeAlertTimeout =>
+      'The connection timed out. Check your network and try again.';
+
+  @override
+  String get homeAlertAccess => 'Access denied. Check the library permissions.';
+
+  @override
+  String get homeAlertUnknown =>
+      'Sync did not finish. Check the library path and connection settings.';
 
   @override
   String homeAlertRemoteUnreachable(String libraryName) {
@@ -1289,13 +1364,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get settingsHealthyModeLabel => 'Healthy mode';
-
-  @override
-  String get settingsHealthyModeDescription =>
-      'Hide R18 comics in library, search, and history without changing ratings';
-
-  @override
   String get settingsDiagnosticModeLabel => 'Verbose diagnostics';
 
   @override
@@ -1399,6 +1467,73 @@ class AppLocalizationsEn extends AppLocalizations {
   String get libraryFilterSortTooltip => 'Filter, group & sort';
 
   @override
+  String libraryFilterCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count filters',
+      one: '1 filter',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String libraryMoreConditions(int count) {
+    return '$count more';
+  }
+
+  @override
+  String get libraryClearFiltersKeepKeyword =>
+      'Clear filters and keep search term';
+
+  @override
+  String get libraryFilterSaveFailed =>
+      'Could not save filter settings. Try again.';
+
+  @override
+  String get libraryRandomSeriesExpired =>
+      'The library has changed. Refresh to reshuffle the series.';
+
+  @override
+  String get libraryClearAgeWarning => 'Also removes the age restriction';
+
+  @override
+  String libraryIncludeSelection(String value) {
+    return 'Include $value';
+  }
+
+  @override
+  String libraryExcludeSelection(String value) {
+    return 'Exclude $value';
+  }
+
+  @override
+  String libraryRemoveSelection(String value) {
+    return 'Remove $value';
+  }
+
+  @override
+  String libraryFilterDictionaryEmpty(String group) {
+    return 'No $group available';
+  }
+
+  @override
+  String libraryFilterDictionaryFailed(String group) {
+    return 'Could not load $group';
+  }
+
+  @override
+  String libraryReloadDictionary(String group) {
+    return 'Reload $group';
+  }
+
+  @override
+  String get librarySortAscending => 'Ascending';
+
+  @override
+  String get librarySortDescending => 'Descending';
+
+  @override
   String get libraryFilterSortSemantic => 'Open filter, group & sort';
 
   @override
@@ -1415,6 +1550,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get libraryScanning => 'Scanning…';
+
+  @override
+  String get librarySyncQueued => 'Queued for sync';
+
+  @override
+  String get librarySyncBlocked =>
+      'Another library is syncing. Try again later.';
+
+  @override
+  String get libraryCancelSyncRun => 'Cancel all syncs';
 
   @override
   String get libraryCancelScan => 'Cancel scan';
@@ -1443,6 +1588,29 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get syncPlanReviewLoading => 'Building sync plan…';
+
+  @override
+  String get syncPlanBackground => 'Continue in background';
+
+  @override
+  String get syncPlanCancel => 'Cancel generation';
+
+  @override
+  String get syncPlanReady => 'Sync plan ready. Tap to review';
+
+  @override
+  String get syncPlanDiscard => 'Discard sync plan';
+
+  @override
+  String get syncPlanEmpty => 'No changes to sync';
+
+  @override
+  String get syncPlanStale =>
+      'This sync plan is out of date. Scan again to regenerate it.';
+
+  @override
+  String get syncPlanReopen =>
+      'You can reopen this plan from the library list on Home.';
 
   @override
   String get syncPlanReviewAdds => 'To add';
@@ -1569,7 +1737,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get libraryMetadataFilterIncludeAll => 'Match all';
 
   @override
-  String get libraryResetAllFilters => 'Restore defaults';
+  String get libraryResetAllFilters => 'Reset filters, grouping and sort';
 
   @override
   String get libraryComingSoon => 'Coming soon';
@@ -1842,6 +2010,39 @@ class AppLocalizationsEn extends AppLocalizations {
   String get seriesDetailNoComics => 'No comics in this series';
 
   @override
+  String get seriesReorderEnter => 'Reorder this page';
+
+  @override
+  String get seriesReorderExit => 'Exit reorder mode';
+
+  @override
+  String get seriesReorderSaving => 'Saving order…';
+
+  @override
+  String get seriesReorderConflict =>
+      'Series changed. Review the latest order and try again.';
+
+  @override
+  String get seriesReorderRefreshFailed => 'Order saved. Could not refresh.';
+
+  @override
+  String get seriesReorderEarlier => 'Move earlier';
+
+  @override
+  String get seriesReorderLater => 'Move later';
+
+  @override
+  String seriesReorderSaved(Object position) {
+    return 'Order saved at position $position on this page';
+  }
+
+  @override
+  String get seriesReorderLoadFailed => 'Could not load comics';
+
+  @override
+  String get seriesReorderActive => 'Reordering';
+
+  @override
   String get seriesReorderPersistFailed => 'Failed to save comic order';
 
   @override
@@ -1913,6 +2114,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get readerSettingsReadingMode => 'Reading mode';
+
+  @override
+  String get readerAutoScroll => 'Auto-scroll';
+
+  @override
+  String get readerSecondsPerScreen => 'sec/screen';
+
+  @override
+  String get readerStartAutoScroll => 'Start auto-scroll';
+
+  @override
+  String get readerPauseAutoScroll => 'Pause auto-scroll';
 
   @override
   String get readerSettingsAutoPlay => 'Auto-advance';
@@ -2118,6 +2331,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get readerViewportPagesFailed => 'Could not load the page list.';
+
+  @override
+  String readerPageLoading(int page) {
+    return 'Loading page $page';
+  }
+
+  @override
+  String readerPageLoadFailed(int page) {
+    return 'Page $page failed to load';
+  }
+
+  @override
+  String get readerRetryPage => 'Retry this page';
 
   @override
   String get metadataTabAuthors => 'Authors';
@@ -3285,7 +3511,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mediaCountExplainer =>
-      'Catalog entries are visible Comics or Image sets. Resources are deduplicated by identity. File counts exclude archive contents; image pages include pages within resources. Counts exclude Comic trash and respect Healthy mode. Resource size sums known values only: unknown sizes are not zero, and this is not exact disk usage.';
+      'Catalog entries are visible Comics or Image sets. Resources are deduplicated by identity. File counts exclude archive contents; image pages include pages within resources. Counts exclude Comic trash. Resource size sums known values only: unknown sizes are not zero, and this is not exact disk usage.';
 
   @override
   String get mediaCheckHelp => 'About resource checks';
@@ -3933,4 +4159,265 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ingestOutcomeBlockedByTrash => 'Blocked by trashed page';
+
+  @override
+  String get publicationRecognitionUnresolvedExplanation =>
+      'The date evidence is incomplete, ambiguous, invalid or cannot be saved as a complete date.';
+
+  @override
+  String get publicationRecognitionReviewedDate => 'Reviewed date';
+
+  @override
+  String get publicationRecognitionTitle => 'Publication date recognition';
+
+  @override
+  String get publicationRecognitionUnsupported =>
+      'Available for Comics in Local libraries only. Remote resources will not be read.';
+
+  @override
+  String get publicationRecognitionWholeLibrary =>
+      'Scope: all current Comics in this Library';
+
+  @override
+  String publicationRecognitionSelected(int count) {
+    return 'Scope: $count selected Comics';
+  }
+
+  @override
+  String get publicationRecognitionModelNeeded =>
+      'Offline models need preparation. Images stay on this device.';
+
+  @override
+  String get publicationRecognitionPrepare => 'Prepare models / retry';
+
+  @override
+  String get publicationRecognitionReady => 'Offline models ready';
+
+  @override
+  String get publicationRecognitionPages => 'Trailing pages per Comic';
+
+  @override
+  String get publicationRecognitionPositive => 'Enter a positive whole number';
+
+  @override
+  String get publicationRecognitionStart => 'Start recognition';
+
+  @override
+  String get publicationRecognitionRequireConfirmation =>
+      'Review before saving dates';
+
+  @override
+  String get publicationRecognitionSkipExplanation =>
+      'Turning this off applies only clear missing unlocked dates for this task. Existing or locked dates still need individual confirmation.';
+
+  @override
+  String get publicationRecognitionReports => 'Saved reports';
+
+  @override
+  String publicationRecognitionReportNumber(int number, String state) {
+    return 'Report $number · $state';
+  }
+
+  @override
+  String get publicationRecognitionRetry =>
+      'Retry failed / unfinished / changed';
+
+  @override
+  String get publicationRecognitionSelectSafe => 'Select safe empty dates';
+
+  @override
+  String get publicationRecognitionAcceptSelected => 'Save selected dates';
+
+  @override
+  String get publicationRecognitionEmpty => 'No date';
+
+  @override
+  String get publicationRecognitionLocked => 'Locked';
+
+  @override
+  String get publicationRecognitionIncomplete => 'Incomplete or invalid date';
+
+  @override
+  String publicationRecognitionPage(int number) {
+    return 'Page $number';
+  }
+
+  @override
+  String get publicationRecognitionEvidence => 'View source evidence';
+
+  @override
+  String get publicationRecognitionReview => 'Review';
+
+  @override
+  String get publicationRecognitionReject => 'Reject suggestion';
+
+  @override
+  String publicationRecognitionAttempt(int number, String outcome) {
+    return 'Attempt $number · $outcome';
+  }
+
+  @override
+  String get publicationRecognitionExisting => 'Existing date';
+
+  @override
+  String get publicationRecognitionCandidate => 'Choose a complete candidate';
+
+  @override
+  String get publicationRecognitionCorrect => 'Or correct the complete date';
+
+  @override
+  String get publicationRecognitionOverwrite =>
+      'Replace this existing or locked date';
+
+  @override
+  String get publicationRecognitionSourceUnavailable =>
+      'Source unavailable or changed; the evidence cannot be safely reopened.';
+
+  @override
+  String get publicationRecognitionNoRegions =>
+      'The recognizer did not provide text regions.';
+
+  @override
+  String get publicationRecognitionRunning => 'Recognizing';
+
+  @override
+  String get publicationRecognitionPending => 'Not started';
+
+  @override
+  String get publicationRecognitionCancelled =>
+      'Cancelled; completed results retained';
+
+  @override
+  String get publicationRecognitionInterrupted =>
+      'Interrupted; retry explicitly to continue';
+
+  @override
+  String get publicationRecognitionComplete => 'Complete';
+
+  @override
+  String get publicationRecognitionApplied => 'Saved';
+
+  @override
+  String get publicationRecognitionConsistent => 'Consistent';
+
+  @override
+  String get publicationRecognitionConflict => 'Conflicting date';
+
+  @override
+  String get publicationRecognitionUnresolved => 'Unresolved';
+
+  @override
+  String get publicationRecognitionNotFound => 'No date found';
+
+  @override
+  String get publicationRecognitionFailed => 'Failed';
+
+  @override
+  String get publicationRecognitionStale =>
+      'Changed since recognition; review again';
+
+  @override
+  String get publicationRecognitionRejected => 'Rejected';
+
+  @override
+  String get publicationRecognitionUnfinished => 'Unfinished';
+
+  @override
+  String get publicationRecognitionDateFound =>
+      'Date recognized; confirmation required';
+
+  @override
+  String get publicationRecognitionWarnings => 'Evidence warnings';
+
+  @override
+  String get publicationRecognitionAutoBlocked =>
+      'Automatic filling is unavailable';
+
+  @override
+  String get publicationRecognitionScanComplete => 'Requested pages inspected';
+
+  @override
+  String get publicationRecognitionScanPartial =>
+      'Some pages could not be inspected';
+
+  @override
+  String get publicationRecognitionScanFailed =>
+      'Page recognition could not complete';
+
+  @override
+  String get publicationRecognitionFirstUnclear =>
+      'First-publication context needs confirmation';
+
+  @override
+  String get publicationRecognitionQualityBlock =>
+      'Evidence contains uncertain text';
+
+  @override
+  String get publicationRecognitionSourceBlock =>
+      'Some source pages are unavailable or failed';
+
+  @override
+  String get publicationRecognitionExistingBlock =>
+      'An existing date requires individual permission';
+
+  @override
+  String get publicationRecognitionLockedBlock => 'The date field is locked';
+
+  @override
+  String get publicationRecognitionUnfinishedBlock =>
+      'The requested scan is unfinished';
+
+  @override
+  String get publicationRecognitionExecution => 'Page inspection';
+
+  @override
+  String publicationRecognitionProgress(int done, int total) {
+    return 'Completed Comics: $done / $total';
+  }
+
+  @override
+  String publicationRecognitionDownloading(String received, String total) {
+    return 'Downloading models: $received / $total MiB';
+  }
+
+  @override
+  String publicationRecognitionProcessedPages(int count) {
+    return 'Pages processed in this run: $count';
+  }
+
+  @override
+  String get publicationRecognitionAssist => 'Recognize from copyright pages';
+
+  @override
+  String get publicationRecognitionDraftOnly =>
+      'Choose a date to fill this draft. Save the metadata to apply it.';
+
+  @override
+  String get publicationRecognitionUseDate => 'Use this date';
+
+  @override
+  String get publicationRecognitionFirstCandidate =>
+      'First-publication evidence';
+
+  @override
+  String get publicationRecognitionExcludedCandidate =>
+      'Secondary date — not first-publication evidence';
+
+  @override
+  String get publicationRecognitionUncertainCandidate =>
+      'Uncertain date — inspect the source';
+
+  @override
+  String get publicationRecognitionOptions => 'Scan options';
+
+  @override
+  String get publicationRecognitionDraftAdded => 'Date added to draft';
+
+  @override
+  String publicationRecognitionInlineSummary(String count) {
+    return 'Last $count pages · saved when you save metadata';
+  }
+
+  @override
+  String get publicationRecognitionRecognizeAgain => 'Recognize again';
 }

@@ -2,10 +2,10 @@ cmake_minimum_required(VERSION 3.14)
 project(runner LANGUAGES CXX)
 
 # Launcher icon source of truth: app/assets/icons/windows/app_icon.ico
-file(
-    COPY
+configure_file(
     "${CMAKE_CURRENT_SOURCE_DIR}/../../assets/icons/windows/app_icon.ico"
-    DESTINATION "${CMAKE_CURRENT_SOURCE_DIR}/resources"
+    "${CMAKE_CURRENT_SOURCE_DIR}/resources/app_icon.ico"
+    COPYONLY
 )
 
 # Define the application target. To change its name, change BINARY_NAME in the

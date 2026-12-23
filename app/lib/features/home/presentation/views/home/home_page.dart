@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:hentai_library/shared/application/product_ui_flags.dart';
+import 'package:hentai_library/shared/domain/library/library_age_restriction_filter.dart';
+import 'package:hentai_library/shared/presentation/providers/catalog_state_providers.dart';
 
 import 'package:flutter/material.dart';
 import 'package:hentai_library/features/home/presentation/providers/home_page_visibility_provider.dart';
@@ -26,16 +28,6 @@ class HomePage extends ConsumerStatefulWidget {
 }
 
 class _HomePageState extends ConsumerState<HomePage> {
-  static const HomePageCounts _emptyCounts = HomePageCounts(
-    comicCount: 0,
-    tagCount: 0,
-    seriesCount: 0,
-    authorCount: 0,
-    parodyCount: 0,
-    characterCount: 0,
-    libraryCount: 0,
-  );
-
   /// Cached before unmount: Riverpod 3 forbids WidgetRef in [dispose].
   late final HomePageVisible _visibility;
 
@@ -60,29 +52,48 @@ class _HomePageState extends ConsumerState<HomePage> {
 
   @override
   Widget build(BuildContext context) {
-    final HomePageCounts counts = ref
-        .watch(homePageCountsStreamProvider)
-        .maybeWhen(
-          data: (HomePageCounts data) => data,
-          orElse: () => _emptyCounts,
-        );
-    final ReadingActivityStats activityStats = ref
-        .watch(readingActivityStatsStreamProvider)
-        .maybeWhen(
-          data: (ReadingActivityStats data) => data,
-          orElse: () => ReadingActivityStats.empty,
-        );
-
+    final countsState = ref.watch(homePageCountsStreamProvider);
+    final activity = ref.watch(readingActivityStatsStreamProvider);
+    // The throttled stream can carry a previous value across an age change.
+    // Only reuse data owned by the currently visible scope during recovery.
+    final counts =
+        countsState.hasValue && (countsState.isLoading || countsState.hasError)
+        ? ref
+              .watch(
+                homePageCountsProvider(
+                  ref.watch(libraryComicAgeRestrictionStateProvider) ==
+                      LibraryAgeRestrictionFilter.allAges,
+                ),
+              )
+              .value
+        : countsState.value;
     return HomeLayout(
-      aggregateCounts: HomeAggregateCounts(
-        comicCount: counts.comicCount,
-        seriesCount: counts.seriesCount,
-        authorCount: counts.authorCount,
-        parodyCount: counts.parodyCount,
-        characterCount: counts.characterCount,
-        tagCount: counts.tagCount,
-      ),
-      activityStats: activityStats,
+      aggregateCounts: counts == null
+          ? null
+          : HomeAggregateCounts(
+              comicCount: counts.comicCount,
+              seriesCount: counts.seriesCount,
+              authorCount: counts.authorCount,
+              parodyCount: counts.parodyCount,
+              characterCount: counts.characterCount,
+              tagCount: counts.tagCount,
+            ),
+      activityStats: activity.value,
+      onRetryCounts: countsState.hasError
+          ? () {
+              final excludeR18 =
+                  ref.read(libraryComicAgeRestrictionStateProvider) ==
+                  LibraryAgeRestrictionFilter.allAges;
+              ref.invalidate(homePageCountsProvider(excludeR18));
+              ref.invalidate(homePageCountsStreamProvider);
+            }
+          : null,
+      onRetryActivity: activity.hasError
+          ? () {
+              ref.invalidate(readingActivityStatsProvider);
+              ref.invalidate(readingActivityStatsStreamProvider);
+            }
+          : null,
       onOpenNavigation: appShellPageNavigationOpener(context),
       // 媒体与管理 tab：push + Shell fade-through，返回可走 reverse。
       onOpenMedia: () => ref.read(appNavigatorProvider).pushMedia(),

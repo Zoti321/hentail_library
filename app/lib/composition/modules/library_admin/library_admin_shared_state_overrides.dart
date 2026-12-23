@@ -1,3 +1,4 @@
+import 'package:hentai_library/features/library_admin/presentation/providers/load_libraries_use_case_provider.dart';
 import 'package:hentai_library/shared/presentation/providers/catalog_state_providers.dart';
 import 'package:hentai_library/shared/presentation/providers/library_reorder_providers.dart';
 import 'package:hentai_library/features/image_set_library/public/widgets.dart';
@@ -14,6 +15,12 @@ import 'package:riverpod/misc.dart' show Override;
 
 /// library_admin owner：命令工厂与库状态投影（#435）。
 List<Override> libraryAdminSharedStateOverrides() => <Override>[
+  loadLibrariesUseCaseProvider.overrideWith(
+    (ref) => createLoadLibrariesUseCase(
+      ref,
+      migrateBrowsePreferences: createBrowsePreferencesMigration(ref),
+    ),
+  ),
   deleteLibraryCommandProvider.overrideWith(createDeleteLibraryCommand),
   updateLibrarySidebarCommandProvider.overrideWith(
     createUpdateLibrarySidebarCommand,
@@ -69,14 +76,6 @@ List<Override> libraryAdminSharedStateOverrides() => <Override>[
     (Ref ref) =>
         ref.watch(scanLibraryControllerProvider.select((s) => s.running)),
   ),
-  libraryScanActivityStateProvider.overrideWith((Ref ref) {
-    final ScanLibraryState scan = ref.watch(scanLibraryControllerProvider);
-    return (
-      running: scan.running,
-      scanMode: scan.scanMode,
-      targetLibraryId: scan.targetLibraryId,
-    );
-  }),
   librarySyncStateProvider.overrideWith((Ref ref) {
     final ScanLibraryState scan = ref.watch(scanLibraryControllerProvider);
     return (

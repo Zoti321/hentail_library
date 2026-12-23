@@ -6,6 +6,10 @@ Accepted
 
 > **实现修订（2026-11-11，#495 / ADR-0044）**：主题仍单源，仍由 `buildAppTheme` 装配；物理位置从 `shared/ui/theme` 迁到 `design-system/theme`（`lib/design-system/`）。下文 `shared/ui/theme/` 路径按此阅读。
 
+## Current implementation
+
+Production theme assembly has one maintained entry in `app/lib/design-system/theme/theme.dart`: `assembleAppTheme` derives the M3E data and Material `ThemeData`, while `buildAppTheme` exposes the Material result. Focused contract tests cover the extensions, seed selection and key token samples. Feature and Widgetbook `M3ETheme` wrappers remain presentation adapters around assembled theme data; this ADR does not claim that every route-local wrapper has been removed.
+
 ## Context
 
 ADR-0028 将生产主题装配收敛到 `shared/ui/theme/` 的 `buildAppTheme`。MD3E Lab 另有一套 `md3e/theme/`（`M3EThemeData`、`buildMd3eMaterialTheme` 等），目前仅服务 Lab 与 Widgetbook。

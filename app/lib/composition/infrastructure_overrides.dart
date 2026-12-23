@@ -35,8 +35,13 @@ import 'package:hentai_library/features/library_admin/public.dart';
 import 'package:hentai_library/features/home/public.dart';
 import 'package:hentai_library/features/reading_history/public.dart';
 import 'package:riverpod/misc.dart' show Override;
+import 'package:hentai_library/composition/modules/publication_date_recognition/recognition_gateway_factory.dart';
+import 'package:hentai_library/features/publication_date_recognition/public/providers.dart';
 
 List<Override> infrastructureOverrides() => <Override>[
+  publicationRecognitionGatewayProvider.overrideWith(
+    createPublicationRecognitionGateway,
+  ),
   ...platformOverrides(),
   homeAlertDismissRepositoryProvider.overrideWith(
     (ref) => const HomeAlertDismissRepositoryImpl(),
@@ -99,6 +104,7 @@ List<Override> infrastructureOverrides() => <Override>[
     (Ref ref) => createReadingHistoryRepository(),
   ),
   homePageRepoProvider.overrideWith((Ref ref) => createHomePageRepository()),
+  homeAlertSyncStatusProvider.overrideWith(createHomeAlertSyncStatus),
   homeScanLibraryCommandProvider.overrideWith(createHomeScanLibraryCommand),
   nativeReaderPortProvider.overrideWith(createNativeReaderPort),
   comicTrashNativeReaderPortProvider.overrideWith(

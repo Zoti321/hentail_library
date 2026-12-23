@@ -47,9 +47,7 @@ Follow this workflow to implement a layout that adapts to the available `BoxCons
 - [ ] Identify the target widget that requires adaptive behavior.
 - [ ] Wrap the widget tree in a `LayoutBuilder`.
 - [ ] Extract the `constraints.maxWidth` from the builder callback.
-- [ ] Define an adaptive breakpoint (e.g., `largeScreenMinWidth = 600`).
-- [ ] **If `maxWidth > largeScreenMinWidth`:** Return a large-screen layout (e.g., a `Row` placing a navigation sidebar and content area side-by-side).
-- [ ] **If `maxWidth <= largeScreenMinWidth`:** Return a small-screen layout (e.g., a `Column` or standard navigation-style approach).
+- [ ] Use the repository's [shared breakpoints](../../../app/lib/design-system/layout/breakpoints.dart) and existing layout host. [Viewport](../../../app/test/design-system/layout/page_viewport_test.dart) and [list-detail tests](../../../app/test/design-system/layout/list_detail_adaptive_layout_test.dart) enforce parent-width selection and the shared pane boundary.
 - [ ] Run validator -> resize the application window -> review layout transitions -> fix overflow errors.
 
 ## Workflow: Optimizing for Large Screens

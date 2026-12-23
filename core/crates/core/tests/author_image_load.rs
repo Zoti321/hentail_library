@@ -14,6 +14,7 @@ use hentai_core::{
 };
 use image::{ImageBuffer, ImageFormat, Rgb};
 use sea_orm::{ConnectionTrait, Statement};
+use sea_orm_migration::MigratorTrait;
 use tempfile::TempDir;
 
 fn png_bytes(width: u32, height: u32, color: [u8; 3]) -> Vec<u8> {
@@ -200,94 +201,36 @@ fn migration_wipes_platform_cache_table_and_display_name() {
 /// Post-000039 shape with cache rows + display name; only 000040 left to apply.
 fn seed_db_ready_for_000040(dir: &Path) -> std::path::PathBuf {
     let db_path = dir.join("pre40.sqlite");
+    let runtime = tokio::runtime::Runtime::new().expect("runtime");
+    runtime.block_on(async {
+        let url = format!(
+            "sqlite://{}?mode=rwc",
+            db_path.to_string_lossy().replace('\\', "/")
+        );
+        let db = sea_orm::Database::connect(url).await.expect("connect");
+        let migrations = hentai_core::migration::Migrator::migrations();
+        let count = migrations
+            .iter()
+            .position(|migration| migration.name() == "m20261122_000039_catalog_search_fts")
+            .expect("pre-40 migration")
+            + 1;
+        hentai_core::migration::Migrator::up(
+            &db,
+            Some(u32::try_from(count).expect("migration count")),
+        )
+        .await
+        .expect("pre-40 schema");
+        db.close().await.expect("close");
+    });
     let conn = rusqlite::Connection::open(&db_path).expect("open");
     conn.execute_batch(
-        "
-        CREATE TABLE IF NOT EXISTS seaql_migrations (
-          version TEXT PRIMARY KEY NOT NULL,
-          applied_at INTEGER NOT NULL
-        );
-        CREATE TABLE authors (
-          id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
-          name TEXT NOT NULL UNIQUE
-        );
-        INSERT INTO authors (id, name) VALUES (1, 'Old');
-        CREATE TABLE author_links (
-          id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
-          author_id INTEGER NOT NULL,
-          platform TEXT NOT NULL,
-          url TEXT NOT NULL,
-          platform_display_name TEXT,
-          sort_key INTEGER NOT NULL DEFAULT 0,
-          version INTEGER NOT NULL DEFAULT 1,
-          FOREIGN KEY(author_id) REFERENCES authors(id) ON DELETE CASCADE
-        );
-        INSERT INTO author_links
-          (id, author_id, platform, url, platform_display_name, sort_key, version)
-        VALUES (1, 1, 'pixiv', 'https://www.pixiv.net/users/1', 'Alias', 0, 1);
-        CREATE TABLE author_image_cache (
-          author_link_id INTEGER NOT NULL,
-          slot TEXT NOT NULL,
-          profile_url TEXT NOT NULL,
-          image_url TEXT,
-          checked_at INTEGER NOT NULL,
-          fetched_at INTEGER,
-          cache_key TEXT,
-          link_version INTEGER NOT NULL,
-          PRIMARY KEY (author_link_id, slot)
-        );
+        "INSERT INTO authors (id, name) VALUES (1, 'Old');
+        INSERT INTO author_links (id,author_id,platform,url,platform_display_name,sort_key,version)
+        VALUES(1,1,'pixiv','https://www.pixiv.net/users/1','Alias',0,1);
         INSERT INTO author_image_cache
-          (author_link_id, slot, profile_url, image_url, checked_at, fetched_at, cache_key, link_version)
-        VALUES (1, 'avatar', 'https://www.pixiv.net/users/1', 'https://img/a.png', 1, 1, 'k', 1);
-        ",
+        (author_link_id,slot,profile_url,image_url,checked_at,fetched_at,cache_key,link_version)
+        VALUES(1,'avatar','https://www.pixiv.net/users/1','https://img/a.png',1,1,'k',1);",
     )
-    .expect("seed schema");
-    let prior = [
-        "m20240630_000002_drift_v2_seed",
-        "m20240630_000003_thumbnail_columns",
-        "m20240703_000004_drop_series_reading_histories",
-        "m20250705_000005_comic_meta_split",
-        "m20250705_000006_folder_series",
-        "m20250705_000007_restore_series_reading_histories",
-        "m20260717_000008_ensure_greenfield_schema",
-        "m20260718_000009_user_set_and_series_thumbnails",
-        "m20260801_000010_drop_series_reading_histories",
-        "m20260801_000011_series_item_sort_order_real",
-        "m20260801_000012_metadata_field_locks",
-        "m20260805_000013_title_name_sort_keys",
-        "m20260812_000014_multi_local_libraries",
-        "m20260812_000015_remote_library_fields",
-        "m20260815_000016_library_scan_settings",
-        "m20260817_000017_library_sidebar_pin_order",
-        "m20260903_000018_comic_languages",
-        "m20260903_000019_comic_parodies",
-        "m20260903_000020_comic_characters",
-        "m20260927_000021_home_sync_and_resource_snapshots",
-        "m20261002_000022_comic_trash",
-        "m20261003_000023_author_stable_identity",
-        "m20261004_000024_comic_thumbnail_source_page",
-        "m20261006_000025_author_platform_images",
-        "m20261109_000026_reading_activity_stats",
-        "m20261109_000027_backfill_finished_from_history",
-        "m20261114_000028_comic_content_fingerprints",
-        "m20261114_000029_single_comic_language",
-        "m20261114_000030_resource_metadata",
-        "m20261116_000031_library_catalog_kind",
-        "m20261116_000032_image_set_catalog",
-        "m20261118_000033_image_set_name_lock",
-        "m20261118_000034_image_set_facets",
-        "m20261118_000035_image_set_created_at",
-        "m20261120_000036_image_set_workspace",
-        "m20261120_000037_image_set_image_dimensions",
-        "m20261120_000038_image_set_thumbnails",
-        "m20261122_000039_catalog_search_fts",
-    ];
-    for version in prior {
-        conn.execute(
-            "INSERT INTO seaql_migrations (version, applied_at) VALUES (?1, 1)",
-            [version],
-        )
-        .expect("mark migration");
-    }
+    .expect("seed old author");
     db_path
 }

@@ -4,6 +4,8 @@
 
 Accepted; supersedes ADR-0064 Image set workspace / Image set image exclude / Image set submission product model; extends ADR-0072 with Artwork and Artwork-page trash → purge; ADR-0071 physical layout unchanged
 
+Implementation status: the Artwork schema and legacy workspace/exclude/submission storage migration are implemented. [`m20261129_000047_artworks`](../../core/crates/core/src/migration/m20261129_000047_artworks.rs) introduces Artwork tables; [`m20261130_000049_drop_image_set_submissions`](../../core/crates/core/src/migration/m20261130_000049_drop_image_set_submissions.rs) removes legacy submission/exclude storage, checked by [`legacy_submission_and_exclude_schema_is_dropped`](../../core/crates/core/tests/image_set_sync.rs). This records repository evidence, not external issue closure.
+
 ## Context
 
 ADR-0064 modelled in-set curation as an **Image set workspace** (user order + **Image set image exclude**) plus optional **Image set submissions**. That dual visibility model (exclude vs trash) and optional membership do not match the product: Image set libraries should behave like a **local Pixiv**, where every root loose image belongs to exactly one **Artwork（作品）**, visibility is trash → restore → purge only, and Unclassified image archives become managed files only through an explicit ingest—not sync expansion.
@@ -67,7 +69,7 @@ ADR-0071 already fixed physical boundaries (first-level directories; root loose 
 
 ### Negative
 
-- Schema and APIs that still expose workspace/exclude/submission must be migrated in implementation tickets; docs alone do not remove rows.
+- At acceptance, any schema/API still exposing workspace/exclude/submission remained to be migrated in implementation tickets. That migration is now complete; see the implementation-status note above. Documentation alone cannot remove persisted rows.
 - Call sites that assumed set-level T/P/C user writes become read-only against the rollup cache.
 
 ## References
