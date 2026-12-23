@@ -139,7 +139,18 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.textContaining('Report 1').last);
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('synthetic-book'));
+    // On phones the lazy report list may not have built the last tile yet.
+    await tester.scrollUntilVisible(
+      find.text('synthetic-book'),
+      160,
+      scrollable: find
+          .descendant(
+            of: find.byType(ListView),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    await tester.pumpAndSettle();
     await tester.tap(find.text('synthetic-book'));
     await tester.pumpAndSettle();
     final review = find.widgetWithText(TextButton, 'Review');
@@ -280,6 +291,9 @@ void main() {
     await waitFor(() => find.text('2022-06-17').evaluate().isNotEmpty);
     expect(draftDate, isNull);
     await tester.ensureVisible(find.text('2022-06-17'));
+    // AnimatedSize clips the candidate until the assist panel has expanded.
+    await tester.pumpAndSettle();
+    expect(find.text('2022-06-17').hitTestable(), findsOneWidget);
     await tester.tap(find.text('2022-06-17'));
     await tester.pump();
     expect(draftDate, DateTime(2022, 6, 17));
