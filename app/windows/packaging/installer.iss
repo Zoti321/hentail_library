@@ -15,6 +15,7 @@
 [Setup]
 AppId={#MyAppId}
 AppName={#MyAppDisplayName}
+UninstallDisplayName={#MyAppDisplayName}
 AppVersion={#MyAppVersion}
 AppPublisher={#MyAppPublisher}
 DefaultDirName={autopf}\{#MyAppName}

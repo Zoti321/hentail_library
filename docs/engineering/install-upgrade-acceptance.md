@@ -50,6 +50,9 @@ then check an empty catalog, SQLite integrity and foreign keys. They restart the
 application and repeat the checks. Windows additionally verifies the uninstall
 registry identity, Eromi display name, install location, new shortcuts and absence
 of legacy owned shortcut names.
+The installer explicitly sets `UninstallDisplayName` to Eromi; otherwise Inno
+Setup adds the version to the registry display name. Linux acceptance installs
+EGL and Mesa software rendering drivers as well as GTK and GLU on the clean VM.
 The installer does not reuse the previous Start Menu group, so an upgrade cannot
 silently recreate the old brand group after removing its legacy shortcut.
 
@@ -145,13 +148,18 @@ the original published signing key is not a requirement for this scope.
 
 The iOS dependency resolver currently requests the upstream ONNX Runtime 1.15.1
 CocoaPods C and Objective-C archives. If those pinned archives return HTTP 404,
-both source-built simulator inputs are blocked before installation. Restore a
+the affected simulator build is blocked before installation. Restore a
 verified copy of the exact upstream archives through an approved source before
 claiming acceptance. Do not silently upgrade only the baseline's native runtime
 or use a device framework in the simulator to make this check green.
 
 Always-uploaded artifacts retain reports, install/startup logs, before/after
 snapshots, differences and the synthetic app profile for 14 days. Failures are
+accompanied on Apple by per-launch process status; macOS also collects process
+system logs and available app crash reports created since the launch. Diagnostic
+collection errors do not replace the original acceptance failure. Android shell
+arguments are quoted for the device shell, including media paths with spaces.
+Failures are
 included in the job summary; the final report fails if a required job fails or is
 skipped. No personal library data is used. SHA-256 values identify artifacts and
 detect accidental changes; they are not an authenticity guarantee.

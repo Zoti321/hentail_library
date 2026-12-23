@@ -159,6 +159,29 @@ class AppleApp:
         self.support_relative = relative
         return support
 
+    def capture_launch_failure(self, label, process, started):
+        # Diagnostics must not replace the original acceptance failure.
+        target = self.output / (label + '-diagnostics')
+        target.mkdir(exist_ok=True)
+        write_json(target / 'process.json', {
+            'pid': process.pid, 'returncode': process.poll(), 'platform': self.platform,
+        })
+        if self.device:
+            return
+        result = subprocess.run([
+            'log', 'show', '--last', '5m', '--style', 'compact',
+            '--predicate', f'processIdentifier == {process.pid}',
+        ], capture_output=True, timeout=30, check=False)
+        (target / 'system.log').write_bytes(result.stdout + result.stderr)
+        for directory in (Path.home() / 'Library/Logs/DiagnosticReports',
+                          Path('/Library/Logs/DiagnosticReports')):
+            if directory.is_dir():
+                for path in directory.iterdir():
+                    if (path.is_file() and path.suffix in ('.ips', '.crash')
+                            and path.name.startswith(self.info['CFBundleExecutable'])
+                            and path.stat().st_mtime >= started):
+                        shutil.copy2(path, target / path.name)
+
     def launch(self, label):
         self.boot()
         if self.device:
@@ -170,6 +193,7 @@ class AppleApp:
         else:
             previous = []
         offsets = {path: path.stat().st_size for path in previous}
+        started = time.time()
         with (self.output / (label + '.log')).open('wb') as log:
             process = subprocess.Popen(invocation, stdout=log, stderr=log, start_new_session=True)
             try:
@@ -196,6 +220,13 @@ class AppleApp:
                         return
                     time.sleep(1)
                 raise RuntimeError('Database initialization timed out: ' + label)
+            except Exception:
+                try:
+                    self.capture_launch_failure(label, process, started)
+                except Exception as diagnostic_error:
+                    (self.output / (label + '-diagnostic-error.txt')).write_text(
+                        str(diagnostic_error), encoding='utf-8')
+                raise
             finally:
                 if self.device:
                     subprocess.run(['xcrun', 'simctl', 'terminate', self.device, BUNDLE_ID],

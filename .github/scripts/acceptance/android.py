@@ -1,6 +1,7 @@
 import argparse
 import hashlib
 import os
+import shlex
 from pathlib import Path
 import shutil
 import subprocess
@@ -18,6 +19,9 @@ REMOTE = '/data/user/0/' + PACKAGE
 
 
 def adb(*arguments, check=True):
+    if arguments and arguments[0] == 'shell':
+        # adb joins shell arguments before passing them to the device shell.
+        arguments = ('shell', shlex.join(map(str, arguments[1:])))
     return subprocess.run(['adb', '-s', os.environ.get('ANDROID_SERIAL', 'emulator-5554'),
                            *map(str, arguments)], capture_output=True, timeout=180, check=check)
 

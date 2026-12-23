@@ -130,7 +130,7 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update -o Acquire::Retries=3
-          sudo apt-get install -y libgtk-3-0t64 libsecret-1-0 libglu1-mesa xvfb xauth dbus-x11
+          sudo apt-get install -y libgtk-3-0t64 libsecret-1-0 libglu1-mesa libegl1 libgl1-mesa-dri xvfb xauth dbus-x11
       - name: Linux real-package acceptance
         if: runner.os == 'Linux'
         run: xvfb-run -a python .github/scripts/acceptance/desktop.py --scenario ${{ matrix.scenario }} --candidate candidate --baseline baseline --output evidence

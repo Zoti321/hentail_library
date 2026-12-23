@@ -8,6 +8,7 @@ import io
 import json
 import os
 import plistlib
+import shlex
 from pathlib import Path
 import sqlite3
 import sys
@@ -15,7 +16,7 @@ import subprocess
 import tarfile
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -190,6 +191,14 @@ class SafetyAcceptanceTest(unittest.TestCase):
 
 
 class NativePlatformAcceptanceTest(unittest.TestCase):
+    def test_android_shell_preserves_media_paths_with_spaces_and_quotes(self):
+        path = "/data/user/0/app/files/Upgrade Sentinel's book/001.png"
+        with patch.object(android.subprocess, 'run') as run:
+            android.adb('shell', 'test', '-f', path, check=False)
+        invocation = run.call_args.args[0]
+        remote = invocation[invocation.index('shell') + 1:]
+        self.assertEqual(shlex.split(' '.join(remote)), ['test', '-f', path])
+
     def test_android_preferences_round_trip_preserves_native_types(self):
         root = Path(tempfile.mkdtemp(prefix='eromi-android-prefs-'))
         preferences = android.Preferences(root / 'FlutterSharedPreferences.xml')
@@ -230,6 +239,33 @@ class NativePlatformAcceptanceTest(unittest.TestCase):
         with patch.object(apple, 'command') as mocked:
             preferences.write({'flutter.value': 17})
         self.assertEqual(mocked.call_args.args[:2], ('defaults', 'import'))
+
+    def test_macos_failure_captures_exit_status_and_current_app_crashes(self):
+        root = Path(tempfile.mkdtemp(prefix='eromi-crash-test-'))
+        crashes = root / 'Library/Logs/DiagnosticReports'
+        crashes.mkdir(parents=True)
+        (crashes / 'hentai_library-current.ips').write_text('current crash')
+        old = crashes / 'hentai_library-old.ips'
+        old.write_text('old crash')
+        os.utime(old, (1, 1))
+        (crashes / 'unrelated.ips').write_text('other app')
+        app = apple.AppleApp.__new__(apple.AppleApp)
+        app.output = root
+        app.device = None
+        app.platform = 'macos'
+        app.info = {'CFBundleExecutable': 'hentai_library'}
+        process = Mock(pid=123)
+        process.poll.return_value = -6
+        result = subprocess.CompletedProcess([], 0, stdout=b'Metal error', stderr=b'')
+        with patch.object(apple.Path, 'home', return_value=root), patch.object(
+                apple.subprocess, 'run', return_value=result):
+            app.capture_launch_failure('candidate', process, started=2)
+        target = root / 'candidate-diagnostics'
+        self.assertEqual(json.loads((target / 'process.json').read_text())['returncode'], -6)
+        self.assertEqual((target / 'system.log').read_bytes(), b'Metal error')
+        self.assertTrue((target / 'hentai_library-current.ips').is_file())
+        self.assertFalse((target / old.name).exists())
+        self.assertFalse((target / 'unrelated.ips').exists())
 
     def test_apple_bundle_identity_and_candidate_brand_are_required(self):
         root = Path(tempfile.mkdtemp(prefix='eromi-bundle-test-'))
