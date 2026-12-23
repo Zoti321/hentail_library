@@ -1,1 +1,2 @@
-export '../presentation/providers/recognition_gateway_provider.dart';
+export '../presentation/providers/recognition_gateway_provider.dart'
+    show publicationRecognitionGatewayProvider;

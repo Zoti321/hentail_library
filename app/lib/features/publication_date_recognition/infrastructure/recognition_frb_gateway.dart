@@ -2,6 +2,8 @@ import 'dart:convert';
 import 'dart:math' as math;
 import 'dart:typed_data';
 
+import 'package:hentai_library/shared/domain/events/events.dart';
+
 import 'package:hentai_library/src/rust/api/publication_date_recognition.dart'
     as native;
 
@@ -19,9 +21,10 @@ class FrbPublicationRecognitionGateway
         PublicationRecognitionGateway,
         PublicationModelPreparation,
         PublicationModelPreparationCancellation {
-  FrbPublicationRecognitionGateway(this.engine, {this.onApplied});
+  FrbPublicationRecognitionGateway(this.engine, {this.onApplied, this.events});
   final OfflineOcrEngine engine;
   final void Function(Set<String>)? onApplied;
+  final DomainEventPublisher? events;
   final _notifiedReceipts = <String>{};
   int _sequence = 0;
   final _decisionKeys = <String, String>{};
@@ -191,6 +194,7 @@ class FrbPublicationRecognitionGateway
       }
     }
     if (notify && !_disposed && ids.isNotEmpty) {
+      events?.publish(const ComicMetadataPersisted());
       onApplied?.call(ids);
     }
   }
