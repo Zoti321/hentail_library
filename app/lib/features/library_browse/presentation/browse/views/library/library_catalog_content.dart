@@ -388,6 +388,16 @@ class _CatalogFailureSliver extends ConsumerWidget {
         : comics
         ? l10n.libraryComicsLoadFailed
         : l10n.librarySeriesLoadFailed;
+    void retryCatalog() {
+      if (comics) {
+        if (!ref.read(libraryComicsCatalogControllerProvider).isLoading) {
+          ref.invalidate(libraryComicsCatalogControllerProvider);
+        }
+      } else if (!ref.read(librarySeriesCatalogControllerProvider).isLoading) {
+        ref.invalidate(librarySeriesCatalogControllerProvider);
+      }
+    }
+
     return SliverToBoxAdapter(
       child: Padding(
         padding: EdgeInsets.symmetric(vertical: hasSnapshot ? 8 : 48),
@@ -404,19 +414,7 @@ class _CatalogFailureSliver extends ConsumerWidget {
               label: Text(
                 expiredRandom ? l10n.libraryRefresh : l10n.commonRetry,
               ),
-              onPressed: () {
-                if (comics) {
-                  if (!ref
-                      .read(libraryComicsCatalogControllerProvider)
-                      .isLoading) {
-                    ref.invalidate(libraryComicsCatalogControllerProvider);
-                  }
-                } else if (!ref
-                    .read(librarySeriesCatalogControllerProvider)
-                    .isLoading) {
-                  ref.invalidate(librarySeriesCatalogControllerProvider);
-                }
-              },
+              onPressed: retryCatalog,
             ),
           ],
         ),

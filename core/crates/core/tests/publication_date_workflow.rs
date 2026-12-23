@@ -1064,7 +1064,10 @@ fn damaged_tail_page_prevents_auto_apply_without_hiding_readable_evidence() {
                     .len(),
                 1
             );
-            assert_ne!(report.entries[0].result.as_ref().unwrap().errors, Vec::<String>::new());
+            assert_ne!(
+                report.entries[0].result.as_ref().unwrap().errors,
+                Vec::<String>::new()
+            );
             assert_eq!(*engine.seen.lock().unwrap(), vec![("one".into(), 1)]);
             assert!(hentai_core::find_comic_by_id("one")
                 .await

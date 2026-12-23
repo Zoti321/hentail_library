@@ -25,6 +25,11 @@ class PublicationDateRecognitionAssist extends ConsumerStatefulWidget {
 class _AssistState extends ConsumerState<PublicationDateRecognitionAssist> {
   String? _selectedDate;
 
+  void _selectDate(String date) {
+    widget.onDateSelected(DateTime.parse(date));
+    setState(() => _selectedDate = date);
+  }
+
   @override
   Widget build(BuildContext context) {
     final session = ref.watch(recognitionAssistSessionProvider(widget.comicId));
@@ -82,10 +87,7 @@ class _AssistState extends ConsumerState<PublicationDateRecognitionAssist> {
                 children: [
                   for (final date in session.dates)
                     M3EButton(
-                      onPressed: () {
-                        widget.onDateSelected(DateTime.parse(date));
-                        setState(() => _selectedDate = date);
-                      },
+                      onPressed: () => _selectDate(date),
                       style: M3EButtonStyle.tonal,
                       label: Text(date),
                     ),

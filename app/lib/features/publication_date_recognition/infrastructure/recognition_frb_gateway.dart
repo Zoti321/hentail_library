@@ -48,7 +48,7 @@ class FrbPublicationRecognitionGateway
   ) async {
     final data = jsonDecode(
       await native.publicationDateComicScopeFrb(comicId: comicId),
-    ) as Map<String, dynamic>;
+    ) as Map<String, Object?>;
     return (
       libraryId: data['library_id'] as String,
       supported: data['supported'] as bool,
@@ -61,9 +61,9 @@ class FrbPublicationRecognitionGateway
   @override
   Future<bool> ready() async {
     final status =
-        jsonDecode(await engine.availabilityJson()) as Map<String, dynamic>;
+        jsonDecode(await engine.availabilityJson()) as Map<String, Object?>;
     for (final key in ['Unsupported', 'Failed']) {
-      if (status[key] case final Map<String, dynamic> detail) {
+      if (status[key] case final Map<String, Object?> detail) {
         throw StateError(detail['detail'].toString());
       }
     }
@@ -121,7 +121,7 @@ class FrbPublicationRecognitionGateway
     try {
       final baseline = jsonDecode(
         await native.publicationDateReportFrb(taskId: report.id),
-      ) as Map<String, dynamic>;
+      ) as Map<String, Object?>;
       _reportReceipts(baseline, notify: false);
       final availability = await engine.availabilityJson();
       if (run.cancelled || _disposed) return;
@@ -151,14 +151,14 @@ class FrbPublicationRecognitionGateway
           final progress = await native.publicationDateReportFrb(
             taskId: report.id,
           );
-          _reportReceipts(jsonDecode(progress) as Map<String, dynamic>);
+          _reportReceipts(jsonDecode(progress) as Map<String, Object?>);
           yield decodeRecognitionReport(
             progress,
             processedPages: processedPages,
           );
         }
         if (event.reportJson case final String result) {
-          _reportReceipts(jsonDecode(result) as Map<String, dynamic>);
+          _reportReceipts(jsonDecode(result) as Map<String, Object?>);
           completed = true;
           yield decodeRecognitionReport(result, processedPages: processedPages);
         }
@@ -172,19 +172,19 @@ class FrbPublicationRecognitionGateway
     }
   }
 
-  void _reportReceipts(Map<String, dynamic> report, {bool notify = true}) {
-    final receipts = <dynamic>[
-      for (final entry in report['entries'] as List<dynamic>)
-        ...(entry as Map<String, dynamic>)['decisions'] as List<dynamic>,
+  void _reportReceipts(Map<String, Object?> report, {bool notify = true}) {
+    final receipts = <Object?>[
+      for (final entry in report['entries'] as List<Object?>)
+        ...(entry as Map<String, Object?>)['decisions'] as List<Object?>,
     ];
     _publishReceipts(receipts, notify: notify);
   }
 
-  void _publishReceipts(List<dynamic> receipts, {bool notify = true}) {
+  void _publishReceipts(List<Object?> receipts, {bool notify = true}) {
     final ids = <String>{};
     for (final value in receipts) {
-      final receipt = value as Map<String, dynamic>;
-      final decision = receipt['decision'] as Map<String, dynamic>;
+      final receipt = value as Map<String, Object?>;
+      final decision = receipt['decision'] as Map<String, Object?>;
       if (receipt['outcome'] == 'Applied' &&
           _notifiedReceipts.add(decision['decision_id'] as String)) {
         ids.add(decision['comic_id'] as String);
@@ -251,13 +251,13 @@ class FrbPublicationRecognitionGateway
             },
         ]),
       ),
-    ) as Map<String, dynamic>;
-    _publishReceipts(batch['receipts'] as List<dynamic>);
-    final failures = batch['failures'] as List<dynamic>;
+    ) as Map<String, Object?>;
+    _publishReceipts(batch['receipts'] as List<Object?>);
+    final failures = batch['failures'] as List<Object?>;
     if (failures.isNotEmpty) {
       throw StateError(
         failures
-            .map((dynamic value) => (value as Map<String, dynamic>)['error'])
+            .map((Object? value) => (value as Map<String, Object?>)['error'])
             .join('\n'),
       );
     }
@@ -275,31 +275,31 @@ class FrbPublicationRecognitionGateway
 }
 
 RecognitionReport decodeRecognitionReport(String text, {int? processedPages}) {
-  final data = jsonDecode(text) as Map<String, dynamic>;
-  final config = data['config'] as Map<String, dynamic>;
+  final data = jsonDecode(text) as Map<String, Object?>;
+  final config = data['config'] as Map<String, Object?>;
   return RecognitionReport(
     id: data['task_id'] as String,
     libraryId: config['library_id'] as String,
     state: data['state'] as String,
     processedPages: processedPages,
     entries: [
-      for (final value in data['entries'] as List<dynamic>)
-        _entry(value as Map<String, dynamic>),
+      for (final value in data['entries'] as List<Object?>)
+        _entry(value as Map<String, Object?>),
     ],
   );
 }
 
-RecognitionEntry _entry(Map<String, dynamic> data) {
-  final snapshot = data['snapshot'] as Map<String, dynamic>;
-  final result = data['result'] as Map<String, dynamic>?;
-  final extraction = result?['extraction'] as Map<String, dynamic>?;
-  final assessment = data['assessment'] as Map<String, dynamic>?;
-  final rawCandidates = extraction?['candidates'] as List<dynamic>? ?? [];
+RecognitionEntry _entry(Map<String, Object?> data) {
+  final snapshot = data['snapshot'] as Map<String, Object?>;
+  final result = data['result'] as Map<String, Object?>?;
+  final extraction = result?['extraction'] as Map<String, Object?>?;
+  final assessment = data['assessment'] as Map<String, Object?>?;
+  final rawCandidates = extraction?['candidates'] as List<Object?>? ?? [];
   final old = snapshot['published_at'] as int?;
   int? safe;
   final candidates = <RecognitionCandidate>[];
   for (var index = 0; index < rawCandidates.length; index++) {
-    final value = rawCandidates[index] as Map<String, dynamic>;
+    final value = rawCandidates[index] as Map<String, Object?>;
     candidates.add(
       RecognitionCandidate(
         index: index,
@@ -315,16 +315,16 @@ RecognitionEntry _entry(Map<String, dynamic> data) {
     }
   }
   String? reviewedDate;
-  final decisions = data['decisions'] as List<dynamic>;
+  final decisions = data['decisions'] as List<Object?>;
   if (decisions.isNotEmpty) {
     final decision =
-        (decisions.last as Map<String, dynamic>)['decision']
-            as Map<String, dynamic>;
+        (decisions.last as Map<String, Object?>)['decision']
+            as Map<String, Object?>;
     final action = decision['action'];
-    if (action is Map<String, dynamic>) {
-      if (action['Correct'] case final Map<String, dynamic> correction) {
+    if (action is Map<String, Object?>) {
+      if (action['Correct'] case final Map<String, Object?> correction) {
         reviewedDate = correction['date'] as String;
-      } else if (action['Accept'] case final Map<String, dynamic> accept) {
+      } else if (action['Accept'] case final Map<String, Object?> accept) {
         final index = accept['candidate_index'] as int;
         if (index >= 0 && index < candidates.length) {
           reviewedDate = candidates[index].date;
@@ -344,14 +344,14 @@ RecognitionEntry _entry(Map<String, dynamic> data) {
             : 'Complete'),
     autoApplyEligible: assessment?['auto_apply_eligible'] as bool?,
     autoApplyBlockers:
-        (assessment?['auto_apply_blockers'] as List<dynamic>? ?? [])
+        (assessment?['auto_apply_blockers'] as List<Object?>? ?? [])
             .cast<String>(),
     warnings: [
-      for (final value in assessment?['warnings'] as List<dynamic>? ?? [])
+      for (final value in assessment?['warnings'] as List<Object?>? ?? [])
         RecognitionWarning(
           page:
-              ((value as Map<String, dynamic>)['page']
-                      as Map<String, dynamic>)['ordinal']
+              ((value as Map<String, Object?>)['page']
+                      as Map<String, Object?>)['ordinal']
                   as int,
           detail: value['detail'] as String,
         ),
@@ -371,26 +371,26 @@ RecognitionEntry _entry(Map<String, dynamic> data) {
     candidates: candidates,
     safeCandidate: safe,
     evidence: [
-      for (final value in result?['observations'] as List<dynamic>? ?? [])
-        _evidence(value as Map<String, dynamic>),
+      for (final value in result?['observations'] as List<Object?>? ?? [])
+        _evidence(value as Map<String, Object?>),
     ],
     errors: [
       for (final error
-          in (assessment?['errors'] ?? result?['errors']) as List<dynamic>? ??
+          in (assessment?['errors'] ?? result?['errors']) as List<Object?>? ??
               [])
         error as String,
-      for (final decision in data['decisions'] as List<dynamic>)
-        if ((decision as Map<String, dynamic>)['error'] case final String error)
+      for (final decision in data['decisions'] as List<Object?>)
+        if ((decision as Map<String, Object?>)['error'] case final String error)
           error,
     ],
   );
 }
 
-RecognitionEvidence _evidence(Map<String, dynamic> observation) {
-  final identity = observation['identity'] as Map<String, dynamic>;
-  final page = identity['page'] as Map<String, dynamic>;
-  final transform = observation['input_to_page'] as Map<String, dynamic>;
-  final blocks = observation['blocks'] as List<dynamic>;
+RecognitionEvidence _evidence(Map<String, Object?> observation) {
+  final identity = observation['identity'] as Map<String, Object?>;
+  final page = identity['page'] as Map<String, Object?>;
+  final transform = observation['input_to_page'] as Map<String, Object?>;
+  final blocks = observation['blocks'] as List<Object?>;
   ({double x, double y}) point(num x, num y) => (
     x:
         (transform['a'] as num).toDouble() * x +
@@ -406,12 +406,12 @@ RecognitionEvidence _evidence(Map<String, dynamic> observation) {
     text:
         observation['raw_text'] as String? ??
         blocks
-            .map((dynamic block) => (block as Map<String, dynamic>)['raw_text'])
+            .map((Object? block) => (block as Map<String, Object?>)['raw_text'])
             .join('\n'),
     regions: [
       for (final value in blocks)
-        if ((value as Map<String, dynamic>)['region']
-            case final Map<String, dynamic> region)
+        if ((value as Map<String, Object?>)['region']
+            case final Map<String, Object?> region)
           (() {
             final corners = [
               point(region['left'] as num, region['top'] as num),

@@ -182,12 +182,9 @@ class _RecognitionDialogState extends State<PublicationDateRecognitionDialog> {
       _downloadTotal = null;
     });
     try {
-      final gateway = widget.gateway;
+      final Object gateway = widget.gateway;
       if (gateway is PublicationModelPreparation) {
-        await (gateway as PublicationModelPreparation).prepareWithProgress((
-          received,
-          total,
-        ) {
+        await gateway.prepareWithProgress((received, total) {
           if (mounted) {
             setState(() {
               _downloaded = received;
@@ -196,7 +193,7 @@ class _RecognitionDialogState extends State<PublicationDateRecognitionDialog> {
           }
         });
       } else {
-        await gateway.prepare();
+        await widget.gateway.prepare();
       }
       await _load();
     } finally {
@@ -210,10 +207,15 @@ class _RecognitionDialogState extends State<PublicationDateRecognitionDialog> {
     }
   });
 
+  bool get _canCancelPreparation {
+    final Object gateway = widget.gateway;
+    return gateway is PublicationModelPreparationCancellation;
+  }
+
   void _cancelPreparation() {
-    final gateway = widget.gateway;
+    final Object gateway = widget.gateway;
     if (gateway is PublicationModelPreparationCancellation) {
-      (gateway as PublicationModelPreparationCancellation).cancelPreparation();
+      gateway.cancelPreparation();
     }
   }
 
@@ -338,9 +340,7 @@ class _RecognitionDialogState extends State<PublicationDateRecognitionDialog> {
                           onPressed: _busy ? null : _prepare,
                           child: Text(l.publicationRecognitionPrepare),
                         ),
-                        if (_preparing &&
-                            widget.gateway
-                                is PublicationModelPreparationCancellation)
+                        if (_preparing && _canCancelPreparation)
                           TextButton(
                             onPressed: _cancelPreparation,
                             child: Text(l.commonCancel),
@@ -499,7 +499,10 @@ class _RecognitionDialogState extends State<PublicationDateRecognitionDialog> {
                             ),
                           ],
                         ),
-                        for (final entry in entries) _entryTile(report, entry),
+                        for (final entry in entries)
+                          Builder(
+                            builder: (context) => _entryTile(report, entry),
+                          ),
                       ],
                     ],
                   ),
@@ -826,14 +829,17 @@ class _EvidenceImageState extends State<_EvidenceImage> {
     }
   }
 
+  Future<void> _disposeImage() async {
+    try {
+      (await _image).dispose();
+    } on Object {
+      // A failed decode has no native image to release.
+    }
+  }
+
   @override
   void dispose() {
-    unawaited(
-      _image.then(
-        (image) => image.dispose(),
-        onError: (Object _, StackTrace _) {},
-      ),
-    );
+    unawaited(_disposeImage());
     super.dispose();
   }
 

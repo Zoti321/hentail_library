@@ -10,7 +10,7 @@ abstract final class OcrProcessingBudget {
   static const regions = 256;
   static const detectorThreshold = 0.3;
   static const boxThreshold = 0.6;
-  static const confidenceWarning = 0.60;
+  static const confidenceWarning = 0.6;
   static const pageAngles = [0, 90];
   static const cropAngles = <int?>[0, 90, 180, 270, null];
 

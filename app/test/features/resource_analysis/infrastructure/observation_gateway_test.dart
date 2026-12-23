@@ -24,7 +24,9 @@ class _FakeObservationGateway implements ObservationGateway {
   }
 
   @override
-  Future<StorageAccountingSummary> storageAccounting({String? libraryId}) async {
+  Future<StorageAccountingSummary> storageAccounting({
+    String? libraryId,
+  }) async {
     return const StorageAccountingSummary(
       catalogEntryCount: 3,
       resourceCount: 2,
@@ -41,7 +43,9 @@ class _FakeObservationGateway implements ObservationGateway {
   }
 
   @override
-  Future<List<ReconciliationFinding>> reconciliationFindings({String? libraryId}) async {
+  Future<List<ReconciliationFinding>> reconciliationFindings({
+    String? libraryId,
+  }) async {
     return findings
         .where((row) => libraryId == null || row.libraryId == libraryId)
         .toList(growable: false);

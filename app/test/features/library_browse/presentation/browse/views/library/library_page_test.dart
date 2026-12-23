@@ -39,7 +39,7 @@ import 'package:hentai_library/features/library_admin/public.dart';
 import 'package:hentai_library/features/publication_date_recognition/public.dart';
 
 import '../../../../../../support/pump_localized_app.dart';
-import '../../../../../../features/publication_date_recognition/recognition_dialog_test.dart'
+import '../../../../../../support/recognition_dialog_fixtures.dart'
     show FakeRecognitionGateway;
 
 class _ScopeRecognitionGateway extends FakeRecognitionGateway {

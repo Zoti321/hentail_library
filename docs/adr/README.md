@@ -166,9 +166,9 @@ Accepted | Superseded by ADR-000N | Deprecated
 | [0085](./0085-resume-comic-progress-during-series-navigation.md) | Resume Comic progress during Series navigation | Accepted; supersedes ADR-0005 target page-1 rule for normal Series switches |
 | [0086](./0086-remove-healthy-mode.md) | Remove Healthy mode end to end | Accepted; implementation #518; supersedes Healthy mode decisions in ADR-0058/0070/0082 |
 | [0087](./0087-publication-date-recognition-reports.md) | Publication date recognition produces a reviewable report | Accepted; spec #705 with children #706–#712; research in `docs/research/2026-12-12-offline-publication-date-ocr-design.md`; extends ADR-0007/0018/0026/0057/0075 |
-| [0088](./0088-checked-series-page-reorder.md) | 系列详情页重排时校验完整成员顺序 | 已采纳，取代 ADR-0006 的系列详情写入入口 |
-| [0089](./0089-library-scoped-browse-preferences.md) | 按库保存浏览偏好 | 已采纳，保留 ADR-0081 的全局浏览外壳偏好 |
-| [0090](./0090-background-library-sync-plans.md) | 后台生成并应用漫画库同步计划 | 已采纳，更新 ADR-0026 的写锁范围，保留 ADR-0073 的候选决策持久化边界 |
+| [0088](./0088-checked-series-page-reorder.md) | 系列详情页重排时校验完整成员顺序 | Accepted; 取代 ADR-0006 的系列详情写入入口 |
+| [0089](./0089-library-scoped-browse-preferences.md) | 按库保存浏览偏好 | Accepted; 保留 ADR-0081 的全局浏览外壳偏好 |
+| [0090](./0090-background-library-sync-plans.md) | 后台生成并应用漫画库同步计划 | Accepted; 更新 ADR-0026 的写锁范围，保留 ADR-0073 的候选决策持久化边界 |
 | [0091](./0091-shared-offline-publication-ocr-runtime.md) | Shared offline publication OCR runtime | Accepted; extends ADR-0087 and permits implementation before completing all platform measurements |
 
 | [0092](./0092-unified-ci-and-workflow-entry-points.md) | Unified CI and workflow entry points | Accepted; supersedes ADR-0018 topology/naming and ADR-0084 standalone job naming |

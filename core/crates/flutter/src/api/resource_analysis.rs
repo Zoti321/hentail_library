@@ -221,9 +221,8 @@ fn map_finding(
 pub async fn query_reconciliation_findings_frb(
     library_id: Option<String>,
 ) -> Result<Vec<ReconciliationFindingDto>, HentaiErrorDto> {
-    let rows =
-        hentai_core::resource_analysis::query_reconciliation_findings(library_id.as_deref())
-            .await?;
+    let rows = hentai_core::resource_analysis::query_reconciliation_findings(library_id.as_deref())
+        .await?;
     Ok(rows.into_iter().map(map_finding).collect())
 }
 
@@ -251,8 +250,7 @@ fn map_needs_metadata_row(
 pub async fn query_needs_metadata_frb(
     library_id: Option<String>,
 ) -> Result<Vec<NeedsMetadataRowDto>, HentaiErrorDto> {
-    let rows =
-        hentai_core::resource_analysis::query_needs_metadata(library_id.as_deref()).await?;
+    let rows = hentai_core::resource_analysis::query_needs_metadata(library_id.as_deref()).await?;
     Ok(rows.into_iter().map(map_needs_metadata_row).collect())
 }
 

@@ -1,3 +1,6 @@
+import 'library_filter_accordion.dart';
+export 'library_filter_accordion.dart';
+
 import 'dart:async';
 
 import 'package:hentai_library/features/library_browse/domain/browse/library_comic_browse_preferences.dart';
@@ -27,8 +30,6 @@ import 'package:hentai_library/features/library_browse/presentation/l10n/library
 import 'package:hentai_library/features/comic/public/l10n/comic_l10n.dart';
 import 'package:hentai_library/features/series/public/l10n/series_l10n.dart';
 
-const Duration _kFilterAccordionDuration = Duration(milliseconds: 200);
-const Curve _kFilterAccordionCurve = Curves.easeOutCubic;
 const double _kFilterOptionRowHeight = 40;
 const double _kFilterMetadataListHeight = 240;
 const double _kFilterMetadataSearchHeight = 36;
@@ -400,78 +401,6 @@ class _OrganizeFilterGroup extends ConsumerWidget {
             .read(activeLibraryComicFiltersNotifierProvider)
             .setNeedsMetadataOnly(!needsMetadataOnly),
       ),
-    );
-  }
-}
-
-/// 可折叠筛选分组：标题行 + chevron，展开时高度动画显示 [child]。
-class LibraryFilterAccordion extends StatefulWidget {
-  const LibraryFilterAccordion({
-    super.key,
-    required this.title,
-    required this.child,
-  });
-
-  final String title;
-  final Widget child;
-
-  @override
-  State<LibraryFilterAccordion> createState() => _LibraryFilterAccordionState();
-}
-
-class _LibraryFilterAccordionState extends State<LibraryFilterAccordion> {
-  bool _expanded = false;
-  @override
-  Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
-    final ColorScheme cs = theme.colorScheme;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        Semantics(
-          button: true,
-          expanded: _expanded,
-          child: InkWell(
-            onTap: () => setState(() => _expanded = !_expanded),
-            overlayColor: m3eStateLayerOverlay(cs.onSurface),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: kLibrarySortSectionInset,
-                vertical: 10,
-              ),
-              child: Row(
-                children: <Widget>[
-                  Expanded(
-                    child: Text(
-                      widget.title,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  AnimatedRotation(
-                    turns: _expanded ? 0.5 : 0,
-                    duration: _kFilterAccordionDuration,
-                    curve: _kFilterAccordionCurve,
-                    child: Icon(
-                      LucideIcons.chevronDown,
-                      size: 16,
-                      color: cs.onSurfaceVariant,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-        AnimatedSize(
-          duration: _kFilterAccordionDuration,
-          curve: _kFilterAccordionCurve,
-          alignment: Alignment.topCenter,
-          child: _expanded ? widget.child : const SizedBox.shrink(),
-        ),
-      ],
     );
   }
 }

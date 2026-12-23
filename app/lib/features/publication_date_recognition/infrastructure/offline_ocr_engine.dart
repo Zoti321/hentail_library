@@ -162,9 +162,15 @@ class OfflineOcrEngine {
     final worker = _worker;
     final request = _request;
     if (worker != null) {
-      unawaited(
-        worker.then((value) => value.cancel(request), onError: (Object _) {}),
-      );
+      unawaited(_cancelWorker(worker, request));
+    }
+  }
+
+  Future<void> _cancelWorker(Future<_OcrWorker> worker, int request) async {
+    try {
+      (await worker).cancel(request);
+    } on Object {
+      // A worker that failed to start has nothing to cancel.
     }
   }
 
@@ -184,7 +190,7 @@ class OfflineOcrEngine {
   }
 
   Future<String> recognize(String requestJson, Uint8List imageBytes) async {
-    final identity = jsonDecode(requestJson) as Map<String, dynamic>;
+    final identity = jsonDecode(requestJson) as Map<String, Object?>;
     if (_busy || _disposed) {
       return jsonEncode({
         'Failed': {
@@ -281,7 +287,7 @@ class _OcrWorker {
   final Isolate isolate;
   final ReceivePort receive;
   final String version;
-  final StreamSubscription<dynamic> subscription;
+  final StreamSubscription<Object?> subscription;
   Completer<_OcrResponse>? pending;
   int? request;
   final closed = Completer<void>();
@@ -290,7 +296,7 @@ class _OcrWorker {
     final receive = ReceivePort();
     final ready = Completer<(SendPort, String)>();
     _OcrWorker? worker;
-    final subscription = receive.listen((dynamic message) {
+    final subscription = receive.listen((Object? message) {
       if (message is (SendPort, String)) {
         ready.complete(message);
       } else if (message is (int, String, Map<String, int>)) {
@@ -333,7 +339,7 @@ class _OcrWorker {
 
   Future<_OcrResponse> recognize(
     int id,
-    Map<String, dynamic> identity,
+    Map<String, Object?> identity,
     OcrPageRaster raster,
   ) async {
     final response = pending = Completer<_OcrResponse>();
@@ -381,7 +387,7 @@ void _workerMain((SendPort, String) args) {
       send.send('closed');
     }
 
-    receive.listen((dynamic message) async {
+    receive.listen((Object? message) async {
       if (message == 'dispose') {
         closing = true;
         cancelled = true;
@@ -389,7 +395,7 @@ void _workerMain((SendPort, String) args) {
       } else if (message is (String, int) && message.$1 == 'cancel') {
         if (current == message.$2) cancelled = true;
       } else if (message
-          is (int, Map<String, dynamic>, Uint8List, double, double)) {
+          is (int, Map<String, Object?>, Uint8List, double, double)) {
         if (busy || closing) return;
         busy = true;
         cancelled = false;
@@ -425,7 +431,7 @@ Future<_OcrResponse> _recognizePage(
   OrtSession detector,
   OrtSession recognizer,
   List<String> dictionary,
-  Map<String, dynamic> identity,
+  Map<String, Object?> identity,
   Uint8List bytes,
   double scaleX,
   double scaleY,
@@ -462,7 +468,7 @@ Future<_OcrResponse> _recognizePage(
       final detection = PaddleImagePipeline.detectionImage(oriented);
       final stage = Stopwatch()..start();
       final boxes = _run(detector, detection, true, (values, shape) {
-        if (shape.length != 4 || shape[0] != 1 || shape[1] != 1) {
+        if (shape.length != 4 || shape.first != 1 || shape[1] != 1) {
           throw StateError('Unexpected detector output shape');
         }
         final rows = List<Float32List>.generate(
@@ -512,7 +518,7 @@ Future<_OcrResponse> _recognizePage(
           final stage = Stopwatch()..start();
           final result = _run(recognizer, input, false, (values, shape) {
             if (shape.length != 3 ||
-                shape[0] != 1 ||
+                shape.first != 1 ||
                 shape[2] != dictionary.length + 2) {
               throw StateError('Unexpected recognizer output shape');
             }

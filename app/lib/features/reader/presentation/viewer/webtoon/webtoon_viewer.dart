@@ -264,7 +264,7 @@ class WebtoonViewer extends HookConsumerWidget {
         return null;
       }
       Duration previous = Duration.zero;
-      final Ticker ticker = Ticker((Duration elapsed) {
+      void tickAutoScroll(Duration elapsed) {
         final Duration delta = elapsed - previous;
         previous = elapsed;
         final ScrollableState? list = scrollable.value;
@@ -292,12 +292,16 @@ class WebtoonViewer extends HookConsumerWidget {
             position.pixels + math.min(distance, position.extentAfter),
           );
         }
-      })..start();
+      }
+
+      final Ticker ticker = Ticker(tickAutoScroll)..start();
       activeTicker.value = ticker;
+      void handleLifecycle(AppLifecycleState state) {
+        if (state != AppLifecycleState.resumed) pause();
+      }
+
       final AppLifecycleListener lifecycle = AppLifecycleListener(
-        onStateChange: (AppLifecycleState state) {
-          if (state != AppLifecycleState.resumed) pause();
-        },
+        onStateChange: handleLifecycle,
       );
       return () {
         lifecycle.dispose();
@@ -347,6 +351,27 @@ class WebtoonViewer extends HookConsumerWidget {
         );
       },
     );
+    void handlePointerSignal(PointerSignalEvent event) {
+      if (event is PointerScrollEvent) pause();
+    }
+
+    bool handleScrollStart(ScrollStartNotification notification) {
+      if (notification.dragDetails != null) pause();
+      return false;
+    }
+
+    bool handleMetrics(ScrollMetricsNotification event) {
+      // The positioned list owns its controller. Track the outer
+      // vertical scrollable, ignoring horizontal pans inside pages.
+      if (event.depth == 0 && event.metrics.axis == Axis.vertical) {
+        scrollable.value = Scrollable.maybeOf(
+          event.context,
+          axis: Axis.vertical,
+        );
+      }
+      return false;
+    }
+
     final Widget viewport = Center(
       child: ConstrainedBox(
         constraints: BoxConstraints(maxWidth: slotLogicalWidth),
@@ -354,27 +379,12 @@ class WebtoonViewer extends HookConsumerWidget {
           onPointerDown: (_) => pointerDown.value = true,
           onPointerUp: (_) => pointerDown.value = false,
           onPointerCancel: (_) => pointerDown.value = false,
-          onPointerSignal: (PointerSignalEvent event) {
-            if (event is PointerScrollEvent) pause();
-          },
+          onPointerSignal: handlePointerSignal,
           onPointerPanZoomStart: (_) => pause(),
           child: NotificationListener<ScrollStartNotification>(
-            onNotification: (ScrollStartNotification notification) {
-              if (notification.dragDetails != null) pause();
-              return false;
-            },
+            onNotification: handleScrollStart,
             child: NotificationListener<ScrollMetricsNotification>(
-              onNotification: (ScrollMetricsNotification event) {
-                // The positioned list owns its controller. Track the outer
-                // vertical scrollable, ignoring horizontal pans inside pages.
-                if (event.depth == 0 && event.metrics.axis == Axis.vertical) {
-                  scrollable.value = Scrollable.maybeOf(
-                    event.context,
-                    axis: Axis.vertical,
-                  );
-                }
-                return false;
-              },
+              onNotification: handleMetrics,
               child: pageList,
             ),
           ),

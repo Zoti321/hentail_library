@@ -1,4 +1,6 @@
-# ADR-0090. Background Library sync plans
+# ADR-0090: Background Library sync plans
+
+## Status
 
 Accepted on 2026-12-15. Supersedes the plan generation lock scope in ADR-0026 and retains the candidate persistence boundary in ADR-0073.
 

@@ -1,4 +1,6 @@
-# ADR-0089 · Library browse preferences are keyed by Library ID
+# ADR-0089: Library browse preferences are keyed by Library ID
+
+## Status
 
 Accepted 2026-12-15. Relates to ADR-0081 and ADR-0086.
 

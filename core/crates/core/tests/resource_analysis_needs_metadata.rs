@@ -117,9 +117,7 @@ fn queue_respects_trash_rating_integrity_and_library_scope() {
         );
         assert!(!scoped_ids.contains(&"c-trashed"));
 
-        let scoped_other = query_needs_metadata(Some(&other.library_id))
-            .await
-            .unwrap();
+        let scoped_other = query_needs_metadata(Some(&other.library_id)).await.unwrap();
         assert_eq!(
             scoped_other
                 .iter()

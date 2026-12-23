@@ -13,7 +13,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hentai_library/features/publication_date_recognition/public.dart';
 
 import '../../support/pump_localized_app.dart';
-import 'recognition_dialog_test.dart' show FakeRecognitionGateway;
+import '../../support/recognition_dialog_fixtures.dart'
+    show FakeRecognitionGateway;
 
 class _CandidateGateway extends FakeRecognitionGateway {
   @override

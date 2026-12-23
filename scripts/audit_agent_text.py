@@ -82,6 +82,7 @@ def review_hash(source: Path):
 def load_reviews(root: Path):
     """Validate semantic reviews against the exact source they describe."""
     reviewed = {}
+    checked_evidence = set()
     register = root / 'docs/engineering/agent-text-reviewed.json'
     if register.is_file():
         data = json.loads(register.read_text(encoding='utf-8'))
@@ -106,11 +107,14 @@ def load_reviews(root: Path):
                 if not record.get('reason') or not record.get('disposition'):
                     raise ValueError(f'Incomplete review: {key[:2]}')
                 for evidence in record.get('evidence', []):
+                    if evidence in checked_evidence:
+                        continue
                     target = (root / evidence).resolve()
                     if not target.is_relative_to(root.resolve()):
                         raise ValueError(f'Review evidence escapes repository: {evidence}')
                     if not target.exists():
                         raise ValueError(f'Review evidence is missing: {evidence}')
+                    checked_evidence.add(evidence)
                 reviewed[key] = record
     return reviewed
 

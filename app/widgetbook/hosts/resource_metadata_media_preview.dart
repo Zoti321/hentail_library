@@ -238,7 +238,9 @@ class _PreviewObservation implements ObservationGateway {
   }
 
   @override
-  Future<StorageAccountingSummary> storageAccounting({String? libraryId}) async {
+  Future<StorageAccountingSummary> storageAccounting({
+    String? libraryId,
+  }) async {
     final empty =
         state == MediaPreviewState.empty ||
         state == MediaPreviewState.writebackNoResources;
@@ -292,7 +294,9 @@ class _PreviewObservation implements ObservationGateway {
   Future<List<InventoryRow>> inventory({String? libraryId}) async => const [];
 
   @override
-  Future<List<ReconciliationFinding>> reconciliationFindings({String? libraryId}) async =>
+  Future<List<ReconciliationFinding>> reconciliationFindings({
+    String? libraryId,
+  }) async =>
       state == MediaPreviewState.empty ||
           state == MediaPreviewState.writebackNoResources
       ? const []

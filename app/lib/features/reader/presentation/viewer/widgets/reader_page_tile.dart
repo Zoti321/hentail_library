@@ -77,9 +77,11 @@ class _ReaderPageTileState extends ConsumerState<ReaderPageTile> {
     return _ReaderContextMenuRegion(
       sessionKey: widget.sessionKey,
       archivePageIndex: _pageIndex,
-      child: data is ReaderDirPageImageData
-          ? _image(path: data.file.path)
-          : _sessionImage(),
+      child: Builder(
+        builder: (BuildContext context) => data is ReaderDirPageImageData
+            ? _image(path: data.file.path)
+            : _sessionImage(),
+      ),
     );
   }
 
@@ -100,7 +102,7 @@ class _ReaderPageTileState extends ConsumerState<ReaderPageTile> {
     return page.when(
       skipLoadingOnReload: false,
       skipLoadingOnRefresh: false,
-      loading: _loading,
+      loading: () => _ReaderPageLoading(pageIndex: _pageIndex),
       error: (_, _) => _failure(autoRetry: true),
       data: (payload) => switch (payload) {
         ReaderPageFilePath(:final path)
@@ -128,38 +130,19 @@ class _ReaderPageTileState extends ConsumerState<ReaderPageTile> {
           filterQuality: kReaderPageFilterQuality,
           useReaderImageCache: true,
           readerImageProviderBuilder: buildReaderImageProvider,
-          loadingPlaceholder: _loading(),
+          loadingPlaceholder: _ReaderPageLoading(pageIndex: _pageIndex),
           errorPlaceholder: Builder(
-            builder: (_) => _failure(path: path, autoRetry: path != null),
+            builder: (BuildContext context) =>
+                _failure(path: path, autoRetry: path != null),
           ),
-          onImageSize: (size) {
-            if (!mounted || nonce != _reloadNonce) return;
-            ref
-                .read(readerPageAspectRatiosProvider.notifier)
-                .remember(
-                  comicId: widget.sessionKey,
-                  pageIndexZeroBased: _pageIndex,
-                  width: size.width,
-                  height: size.height,
-                );
-          },
+          onImageSize: (size) => _rememberImageSize(size, nonce),
         ),
       ),
     );
   }
 
-  Widget _loading() => ColoredBox(
-    color: context.reader.readerPlaceholderSurface,
-    child: Center(
-      child: CircularProgressIndicator(
-        semanticsLabel: context.l10n.readerPageLoading(_pageIndex + 1),
-        color: context.reader.readerTextMuted,
-      ),
-    ),
-  );
-
   Widget _failure({String? path, bool autoRetry = false}) {
-    if (_reloadScheduled) return _loading();
+    if (_reloadScheduled) return _ReaderPageLoading(pageIndex: _pageIndex);
     final nonce = _reloadNonce;
     if (autoRetry &&
         widget.imageData is ReaderArchivePageImageData &&
@@ -169,7 +152,7 @@ class _ReaderPageTileState extends ConsumerState<ReaderPageTile> {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted && nonce == _reloadNonce) unawaited(_reload(path));
       });
-      return _loading();
+      return _ReaderPageLoading(pageIndex: _pageIndex);
     }
     return ColoredBox(
       color: context.reader.readerPlaceholderSurface,
@@ -191,13 +174,7 @@ class _ReaderPageTileState extends ConsumerState<ReaderPageTile> {
               SizedBox(height: context.tokens.spacing.md),
               M3EButton(
                 style: M3EButtonStyle.filled,
-                onPressed: () {
-                  if (nonce != _reloadNonce || _reloadScheduled) return;
-                  // A manual retry makes one attempt, even after a decode failure.
-                  _reloadAttempts = _kReaderPageReloadMaxAttempts;
-                  _reloadScheduled = true;
-                  unawaited(_reload(path));
-                },
+                onPressed: () => _retryPage(path, nonce),
                 label: Text(context.l10n.readerRetryPage),
               ),
             ],
@@ -205,6 +182,26 @@ class _ReaderPageTileState extends ConsumerState<ReaderPageTile> {
         ),
       ),
     );
+  }
+
+  void _rememberImageSize(Size size, int nonce) {
+    if (!mounted || nonce != _reloadNonce) return;
+    ref
+        .read(readerPageAspectRatiosProvider.notifier)
+        .remember(
+          comicId: widget.sessionKey,
+          pageIndexZeroBased: _pageIndex,
+          width: size.width,
+          height: size.height,
+        );
+  }
+
+  void _retryPage(String? path, int nonce) {
+    if (nonce != _reloadNonce || _reloadScheduled) return;
+    // A manual retry makes one attempt, even after a decode failure.
+    _reloadAttempts = _kReaderPageReloadMaxAttempts;
+    _reloadScheduled = true;
+    unawaited(_reload(path));
   }
 
   Future<void> _reload(String? path) async {
@@ -280,4 +277,20 @@ class _ReaderContextMenuRegion extends ConsumerWidget {
       }
     }
   }
+}
+
+class _ReaderPageLoading extends StatelessWidget {
+  const _ReaderPageLoading({required this.pageIndex});
+  final int pageIndex;
+
+  @override
+  Widget build(BuildContext context) => ColoredBox(
+    color: context.reader.readerPlaceholderSurface,
+    child: Center(
+      child: CircularProgressIndicator(
+        semanticsLabel: context.l10n.readerPageLoading(pageIndex + 1),
+        color: context.reader.readerTextMuted,
+      ),
+    ),
+  );
 }

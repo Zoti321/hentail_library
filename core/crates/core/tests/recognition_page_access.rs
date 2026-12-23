@@ -1,5 +1,6 @@
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 use hentai_core::resource::{LocalTailPages, PageReadLimits};
+use lopdf::{dictionary, Document, Object};
 use std::sync::atomic::AtomicBool;
 #[test]
 fn tail_reads_natural_order_backwards_without_touching_reader_session() {
@@ -312,13 +313,12 @@ fn neutral_format_paths_cover_sevenz_epub_pdf_and_damaged_rar_images() {
         // Existing RAR fixtures contain placeholder bytes, not actual encoded images.
         assert!(pages.read_next(&cancel).is_err());
     }
-    use lopdf::{dictionary, Document, Object};
     let mut document = Document::with_version("1.5");
     let pages_id = document.new_object_id();
-    let page_id = document.add_object(dictionary! {"Type"=>"Page","Parent"=>pages_id,"MediaBox"=>vec![0.into(),0.into(),400.into(),600.into()]});
+    let leaf_id = document.add_object(dictionary! {"Type"=>"Page","Parent"=>pages_id,"MediaBox"=>vec![0.into(),0.into(),400.into(),600.into()]});
     document.objects.insert(
         pages_id,
-        Object::Dictionary(dictionary! {"Type"=>"Pages","Kids"=>vec![page_id.into()],"Count"=>1}),
+        Object::Dictionary(dictionary! {"Type"=>"Pages","Kids"=>vec![leaf_id.into()],"Count"=>1}),
     );
     let catalog_id = document.add_object(dictionary! {"Type"=>"Catalog","Pages"=>pages_id});
     document.trailer.set("Root", catalog_id);

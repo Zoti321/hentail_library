@@ -133,12 +133,12 @@ fn duplicate_support_and_japanese_calendar_numbers_are_unambiguous() {
 
 #[test]
 fn explicit_dates_have_canonical_utc_calendar_round_trips() {
-    assert_eq!(validate_date("2024-02-29").unwrap(), 1_709_164_800_000);
+    assert_eq!(validate_date("2024-02-29").ok(), Some(1_709_164_800_000));
     assert_eq!(
         timestamp_date(1_709_164_800_000).as_deref(),
         Some("2024-02-29")
     );
-    assert_eq!(validate_date("1970-01-01").unwrap(), 0);
+    assert_eq!(validate_date("1970-01-01").ok(), Some(0));
     for text in [
         "1969-12-31",
         "2024-2-29",

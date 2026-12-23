@@ -148,9 +148,7 @@ fn image_set_library_included_in_inventory() {
             library.library_id
         });
         runtime.block_on(async {
-            let summary = query_storage_accounting(Some(&library_id))
-                .await
-                .unwrap();
+            let summary = query_storage_accounting(Some(&library_id)).await.unwrap();
             // One Image set catalog entry; Unclassified rows are resources but not catalog entries.
             assert_eq!(summary.catalog_entry_count, 1);
             assert_eq!(summary.resource_count, 3);

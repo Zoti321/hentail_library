@@ -15,7 +15,8 @@ import 'package:hentai_library/shared/domain/models/enums.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 
 import '../../support/pump_localized_app.dart';
-import 'recognition_dialog_test.dart' show FakeRecognitionGateway;
+import '../../support/recognition_dialog_fixtures.dart'
+    show FakeRecognitionGateway;
 
 // Synthetic report data for layout inspection only. The dialog and field
 // assistant are the actual production components; no model claim is made here.

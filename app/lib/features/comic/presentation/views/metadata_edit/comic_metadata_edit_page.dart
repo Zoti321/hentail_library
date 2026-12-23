@@ -82,6 +82,16 @@ class ComicMetadataEditViewState
     );
     final AppLocalizations l10n = context.l10n;
 
+    void selectDate(DateTime date) {
+      final current = ref.read(comicMetadataEditSessionProvider(widget.comic));
+      if (current.saving) return;
+      notifier.updateDraft(
+        current.draft.copyWith(
+          publishedLabel: date.toIso8601String().substring(0, 10),
+        ),
+      );
+    }
+
     return MetadataEditSurface(
       presentation: widget.presentation,
       title: l10n.dialogEditMetadataTitle,
@@ -92,17 +102,7 @@ class ComicMetadataEditViewState
         publishedDateAssist: PublicationDateRecognitionAssist(
           comicId: widget.comic.comicId,
           draftDate: session.draft.publishedLabel,
-          onDateSelected: (date) {
-            final current = ref.read(
-              comicMetadataEditSessionProvider(widget.comic),
-            );
-            if (current.saving) return;
-            notifier.updateDraft(
-              current.draft.copyWith(
-                publishedLabel: date.toIso8601String().substring(0, 10),
-              ),
-            );
-          },
+          onDateSelected: selectDate,
         ),
         draft: session.draft,
         locks: session.locks,

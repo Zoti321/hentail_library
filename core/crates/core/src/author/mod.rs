@@ -912,7 +912,8 @@ pub async fn get_author_detail(
             verified,
         },
         links,
-        tags: facet_counts_for_author(&db, author_id, "comic_tags", "tag_name", &visibility).await?,
+        tags: facet_counts_for_author(&db, author_id, "comic_tags", "tag_name", &visibility)
+            .await?,
         parodies: facet_counts_for_author(
             &db,
             author_id,

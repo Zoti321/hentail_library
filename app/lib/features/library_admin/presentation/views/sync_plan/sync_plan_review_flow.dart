@@ -138,6 +138,11 @@ class _GeneratingPlanState extends State<_GeneratingPlan> {
     super.dispose();
   }
 
+  void _cancelPlan() {
+    widget.port.cancel(widget.initial.key);
+    Navigator.of(context).pop();
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -146,10 +151,7 @@ class _GeneratingPlanState extends State<_GeneratingPlan> {
       content: Text(l10n.syncPlanReopen),
       actions: [
         DialogActionBar(
-          onCancel: () {
-            widget.port.cancel(widget.initial.key);
-            Navigator.of(context).pop();
-          },
+          onCancel: _cancelPlan,
           cancelLabel: l10n.syncPlanCancel,
           onConfirm: () => Navigator.of(context).pop(),
           confirmLabel: l10n.syncPlanBackground,

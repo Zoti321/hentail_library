@@ -82,7 +82,7 @@ class PaddleImagePipeline {
   /// DB probability components, padded toward the text boundary (DB unclip).
   /// Fail rather than silently truncate a page beyond the processing budget.
   static List<OcrBox> detectionBoxes(
-    List<dynamic> rows,
+    List<Object?> rows,
     int pageWidth,
     int pageHeight,
   ) {
@@ -105,7 +105,7 @@ class PaddleImagePipeline {
           continue;
         }
         var head = 0, tail = 1;
-        queue[0] = seed;
+        queue.first = seed;
         visited[seed] = 1;
         var minX = x, maxX = x, minY = y, maxY = y;
         var sum = 0.0, count = 0;
@@ -172,13 +172,13 @@ class PaddleImagePipeline {
   }
 
   static ({String text, double confidence}) decodeCtc(
-    List<dynamic> steps,
+    List<Object?> steps,
     List<String> dictionary,
   ) {
     final text = StringBuffer();
     var previous = -1;
     var sum = 0.0, count = 0;
-    for (final dynamic step in steps) {
+    for (final Object? step in steps) {
       final probabilities = step as List;
       if (probabilities.length != dictionary.length + 2) {
         throw StateError('Recognizer dictionary does not match model');

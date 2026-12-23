@@ -103,8 +103,9 @@ class RecognitionAssistSession extends ChangeNotifier {
   void dispose() {
     _disposed = true;
     _expiry?.cancel();
-    if (_preparing && gateway is PublicationModelPreparationCancellation) {
-      (gateway as PublicationModelPreparationCancellation).cancelPreparation();
+    final Object preparation = gateway;
+    if (_preparing && preparation is PublicationModelPreparationCancellation) {
+      preparation.cancelPreparation();
     }
     if (busy && _report != null) {
       unawaited(gateway.cancel(_report!.id).catchError((Object _) {}));

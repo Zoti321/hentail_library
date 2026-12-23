@@ -50,13 +50,14 @@ void main() {
   );
 
   test('production library filenames no longer use the md3e_ prefix', () {
-    final List<String> offenders = Directory(libDir.path)
-        .listSync(recursive: true)
-        .whereType<File>()
-        .where((File file) => p.basename(file.path).startsWith('md3e_'))
-        .map((File file) => p.relative(file.path, from: libDir.path))
-        .toList()
-      ..sort();
+    final List<String> offenders =
+        Directory(libDir.path)
+            .listSync(recursive: true)
+            .whereType<File>()
+            .where((File file) => p.basename(file.path).startsWith('md3e_'))
+            .map((File file) => p.relative(file.path, from: libDir.path))
+            .toList()
+          ..sort();
 
     expect(
       offenders,
