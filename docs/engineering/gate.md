@@ -14,7 +14,7 @@ ADR-0018 defines the test seams. Rust owns sync/read/database business truth (AD
 | Release | v* tag, manual | Reuse CI, build all platforms, optionally publish |
 
 `CI / Required` is the only required branch-protection check. It waits for
-`CI / Rust`, `CI / Code generation`, `CI / Contracts`, `CI / Dart analysis` and
+`CI / Rust`, `CI / Code generation`, `CI / Repository checks`, `CI / Dart analysis` and
 `CI / Dart tests`, and fails for every non-success result, including cancellation
 and skipped jobs. Do not apply path filters to CI or its required aggregate.
 Rust formatting/Clippy and tests share a toolchain setup; Dart analysis and DCL

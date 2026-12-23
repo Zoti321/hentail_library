@@ -69,7 +69,7 @@ jobs:
         run: bash .github/scripts/run-gate.sh codegen-drift
 
   ci-contracts:
-    name: CI / Contracts
+    name: CI / Repository checks
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
