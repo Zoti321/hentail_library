@@ -11,10 +11,6 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
-env:
-  FLUTTER_VERSION: "3.47.8"
-  FRB_CODEGEN_VERSION: "2.13.0"
-
 jobs:
   nightly-dart-coverage:
     name: Nightly / Dart test coverage
@@ -22,13 +18,11 @@ jobs:
     timeout-minutes: 45
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
 
       - name: Setup Flutter FRB toolchain
         uses: ./.github/actions/setup-flutter-frb
         with:
-          flutter-version: ${{ env.FLUTTER_VERSION }}
-          frb-codegen-version: ${{ env.FRB_CODEGEN_VERSION }}
           run-build-runner: "true"
 
       # test/frb_wire loads the host cdylib.
@@ -49,7 +43,7 @@ jobs:
           }' coverage/lcov.info | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Upload Dart coverage lcov artifact
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v7
         with:
           name: dart-coverage-lcov
           path: app/coverage/lcov.info
@@ -61,7 +55,7 @@ jobs:
     timeout-minutes: 45
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
 
       - name: Setup Rust toolchain
         uses: dtolnay/rust-toolchain@stable
@@ -88,14 +82,14 @@ jobs:
         run: zip -r rust-coverage-html.zip html
 
       - name: Upload Rust lcov
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v7
         with:
           name: rust-coverage-lcov
           path: target/rust-coverage/lcov.info
           retention-days: 30
 
       - name: Upload Rust HTML coverage zip
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v7
         with:
           name: rust-coverage-html
           path: target/rust-coverage/rust-coverage-html.zip
@@ -107,7 +101,7 @@ jobs:
     timeout-minutes: 30
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
 
       - name: Setup Rust nightly
         uses: dtolnay/rust-toolchain@nightly
@@ -141,7 +135,7 @@ jobs:
     timeout-minutes: 45
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
 
       - name: Setup Rust nightly with miri
         uses: dtolnay/rust-toolchain@nightly

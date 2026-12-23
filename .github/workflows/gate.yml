@@ -15,10 +15,6 @@ concurrency:
 permissions:
   contents: read
 
-env:
-  FLUTTER_VERSION: "3.47.8"
-  FRB_CODEGEN_VERSION: "2.13.0"
-
 jobs:
   ci-rust:
     name: CI / Rust
@@ -26,13 +22,12 @@ jobs:
     timeout-minutes: 40
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
 
-      - name: Setup Flutter FRB toolchain
+      - name: Setup Rust toolchain
         uses: ./.github/actions/setup-flutter-frb
         with:
-          flutter-version: ${{ env.FLUTTER_VERSION }}
-          frb-codegen-version: ${{ env.FRB_CODEGEN_VERSION }}
+          install-flutter: "false"
           rust-components: rustfmt, clippy
           link-rust-builder: "false"
           run-frb-codegen: "false"
@@ -54,13 +49,11 @@ jobs:
     timeout-minutes: 30
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
 
       - name: Setup Flutter FRB toolchain
         uses: ./.github/actions/setup-flutter-frb
         with:
-          flutter-version: ${{ env.FLUTTER_VERSION }}
-          frb-codegen-version: ${{ env.FRB_CODEGEN_VERSION }}
           install-frb-codegen: "true"
           run-frb-codegen: "false"
           run-build-runner: "false"
@@ -74,11 +67,24 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
 
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
+
+      - name: Validate GitHub Actions workflows
+        working-directory: ${{ runner.temp }}
+        env:
+          VERSION: "1.7.12"
+          SHA256: "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8"
+        run: |
+          curl -fsSL --retry 3 -o actionlint.tar.gz \
+            "https://github.com/rhysd/actionlint/releases/download/v$VERSION/actionlint_${VERSION}_linux_amd64.tar.gz"
+          echo "$SHA256  actionlint.tar.gz" | sha256sum --check
+          tar -xzf actionlint.tar.gz actionlint
+          cd "$GITHUB_WORKSPACE"
+          "$RUNNER_TEMP/actionlint" -shellcheck="" -pyflakes=""
 
       - name: Check agent-facing Markdown and audit tools
         run: bash .github/scripts/run-gate.sh agent-test
@@ -89,13 +95,11 @@ jobs:
     timeout-minutes: 45
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
 
       - name: Setup Flutter FRB toolchain
         uses: ./.github/actions/setup-flutter-frb
         with:
-          flutter-version: ${{ env.FLUTTER_VERSION }}
-          frb-codegen-version: ${{ env.FRB_CODEGEN_VERSION }}
           run-build-runner: "true"
 
       - name: Check Dart formatting and analysis
@@ -110,13 +114,11 @@ jobs:
     timeout-minutes: 30
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
 
       - name: Setup Flutter FRB toolchain
         uses: ./.github/actions/setup-flutter-frb
         with:
-          flutter-version: ${{ env.FLUTTER_VERSION }}
-          frb-codegen-version: ${{ env.FRB_CODEGEN_VERSION }}
           run-build-runner: "true"
 
       - name: Run Dart hard-gate tests

@@ -27,10 +27,6 @@ concurrency:
   group: build-android-${{ github.ref }}-${{ github.run_id }}
   cancel-in-progress: false
 
-env:
-  FLUTTER_VERSION: "3.47.8"
-  FRB_CODEGEN_VERSION: "2.13.0"
-
 jobs:
   build-android:
     name: Package / Android
@@ -42,7 +38,7 @@ jobs:
       ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
       ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
       - name: Resolve version
         id: version
@@ -66,8 +62,6 @@ jobs:
 
       - uses: ./.github/actions/setup-flutter-frb
         with:
-          flutter-version: ${{ env.FLUTTER_VERSION }}
-          frb-codegen-version: ${{ env.FRB_CODEGEN_VERSION }}
           run-build-runner: "true"
           # FRB codegen cargo-expands hentai-core for the *host* (needs linux pdfium);
           # Android ABIs are fetched in the next step for the APK link.
@@ -105,7 +99,7 @@ jobs:
           echo "path=${OUT}" >> "$GITHUB_OUTPUT"
           ls -lh "$OUT"
 
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v7
         with:
           name: android-${{ inputs.target_platform }}
           path: ${{ steps.package.outputs.path }}

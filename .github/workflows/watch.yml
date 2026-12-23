@@ -14,8 +14,6 @@ on:
   workflow_call:
 
 env:
-  FLUTTER_VERSION: "3.47.8"
-  FRB_CODEGEN_VERSION: "2.13.0"
   INTEGRATION_TEST: integration_test/pdf_reader_smoke_test.dart
   OCR_ENGINE_TEST: integration_test/publication_ocr_engine_test.dart
   OCR_WORKFLOW_TEST: integration_test/publication_date_workflow_smoke_test.dart
@@ -27,7 +25,7 @@ jobs:
     timeout-minutes: 60
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
 
       - name: Setup KVM
         run: |
@@ -45,8 +43,6 @@ jobs:
       - name: Setup Flutter FRB toolchain
         uses: ./.github/actions/setup-flutter-frb
         with:
-          flutter-version: ${{ env.FLUTTER_VERSION }}
-          frb-codegen-version: ${{ env.FRB_CODEGEN_VERSION }}
           run-build-runner: "true"
           rust-targets: x86_64-linux-android
 
@@ -75,13 +71,11 @@ jobs:
     timeout-minutes: 60
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
 
       - name: Setup Flutter FRB toolchain
         uses: ./.github/actions/setup-flutter-frb
         with:
-          flutter-version: ${{ env.FLUTTER_VERSION }}
-          frb-codegen-version: ${{ env.FRB_CODEGEN_VERSION }}
           run-build-runner: "true"
           rust-targets: aarch64-apple-ios-sim
 
@@ -120,13 +114,11 @@ jobs:
     timeout-minutes: 60
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
 
       - name: Setup Flutter FRB toolchain
         uses: ./.github/actions/setup-flutter-frb
         with:
-          flutter-version: ${{ env.FLUTTER_VERSION }}
-          frb-codegen-version: ${{ env.FRB_CODEGEN_VERSION }}
           run-build-runner: "true"
 
       - name: Run Windows Reader and OCR smoke tests
@@ -143,13 +135,11 @@ jobs:
     timeout-minutes: 60
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
 
       - name: Setup Flutter FRB toolchain
         uses: ./.github/actions/setup-flutter-frb
         with:
-          flutter-version: ${{ env.FLUTTER_VERSION }}
-          frb-codegen-version: ${{ env.FRB_CODEGEN_VERSION }}
           run-build-runner: "true"
 
       - name: Run macOS Reader and OCR smoke tests
@@ -166,7 +156,7 @@ jobs:
     timeout-minutes: 60
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
 
       - name: Setup Linux build dependencies
         run: |
@@ -179,8 +169,6 @@ jobs:
       - name: Setup Flutter FRB toolchain
         uses: ./.github/actions/setup-flutter-frb
         with:
-          flutter-version: ${{ env.FLUTTER_VERSION }}
-          frb-codegen-version: ${{ env.FRB_CODEGEN_VERSION }}
           run-build-runner: "true"
 
       - name: Run Linux Reader and OCR smoke tests

@@ -32,10 +32,6 @@ concurrency:
   group: release-${{ github.event_name == 'workflow_dispatch' && format('manual-{0}', github.run_id) || github.ref }}
   cancel-in-progress: false
 
-env:
-  FLUTTER_VERSION: "3.47.8"
-  FRB_CODEGEN_VERSION: "2.13.0"
-
 jobs:
   release-verify:
     name: Release / Verify
@@ -52,7 +48,7 @@ jobs:
     timeout-minutes: 60
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
 
       - name: Run version parse
         id: version
@@ -67,8 +63,6 @@ jobs:
       - name: Setup Flutter FRB toolchain
         uses: ./.github/actions/setup-flutter-frb
         with:
-          flutter-version: ${{ env.FLUTTER_VERSION }}
-          frb-codegen-version: ${{ env.FRB_CODEGEN_VERSION }}
           run-build-runner: "true"
 
       - name: Run Flutter Windows build
@@ -120,7 +114,7 @@ jobs:
           Compress-Archive -Path "app\build\windows\x64\runner\Release\*" -DestinationPath $zip
 
       - name: Run artifact upload
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v7
         with:
           name: windows
           path: |
@@ -134,7 +128,7 @@ jobs:
     timeout-minutes: 60
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
 
       - name: Run version parse
         id: version
@@ -148,8 +142,6 @@ jobs:
       - name: Setup Flutter FRB toolchain
         uses: ./.github/actions/setup-flutter-frb
         with:
-          flutter-version: ${{ env.FLUTTER_VERSION }}
-          frb-codegen-version: ${{ env.FRB_CODEGEN_VERSION }}
           run-build-runner: "true"
 
       - name: Run Flutter macOS build
@@ -168,7 +160,7 @@ jobs:
             "dist/eromi_${VERSION}_macos.dmg"
 
       - name: Run artifact upload
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v7
         with:
           name: macos
           path: dist/eromi_*_macos.dmg
@@ -180,7 +172,7 @@ jobs:
     timeout-minutes: 60
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
 
       - name: Run version parse
         id: version
@@ -211,8 +203,6 @@ jobs:
       - name: Setup Flutter FRB toolchain
         uses: ./.github/actions/setup-flutter-frb
         with:
-          flutter-version: ${{ env.FLUTTER_VERSION }}
-          frb-codegen-version: ${{ env.FRB_CODEGEN_VERSION }}
           run-build-runner: "true"
 
       - name: Run Flutter Linux build
@@ -230,7 +220,7 @@ jobs:
             -C app/build/linux/x64/release bundle
 
       - name: Run artifact upload
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v7
         with:
           name: linux
           path: dist/eromi_*_linux_x64.tar.gz
@@ -247,7 +237,7 @@ jobs:
       ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
 
       - name: Run version parse
         id: version
@@ -267,8 +257,6 @@ jobs:
       - name: Setup Flutter FRB toolchain
         uses: ./.github/actions/setup-flutter-frb
         with:
-          flutter-version: ${{ env.FLUTTER_VERSION }}
-          frb-codegen-version: ${{ env.FRB_CODEGEN_VERSION }}
           run-build-runner: "true"
           # FRB codegen cargo-expands hentai-core for the *host* (needs linux pdfium);
           # Android ABIs are fetched in the next step for the APK link.
@@ -303,7 +291,7 @@ jobs:
             "dist/eromi_${VERSION}_android-arm64.apk"
 
       - name: Run artifact upload
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v7
         with:
           name: android
           path: dist/eromi_*_android-arm64.apk
@@ -320,7 +308,7 @@ jobs:
       IOS_KEYCHAIN_PASSWORD: ${{ secrets.IOS_KEYCHAIN_PASSWORD }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
 
       - name: Run version parse
         id: version
@@ -354,8 +342,6 @@ jobs:
       - name: Setup Flutter FRB toolchain
         uses: ./.github/actions/setup-flutter-frb
         with:
-          flutter-version: ${{ env.FLUTTER_VERSION }}
-          frb-codegen-version: ${{ env.FRB_CODEGEN_VERSION }}
           run-build-runner: "true"
           # Pre-install before Xcode/Cargokit so parallel pod scripts do not race
           # rustup target add.
@@ -449,7 +435,7 @@ jobs:
             "dist/eromi_${VERSION}_ios-arm64-nosign.zip"
 
       - name: Run artifact upload
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v7
         with:
           name: ios
           path: |
@@ -472,10 +458,10 @@ jobs:
       pull-requests: read
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
 
       - name: Run artifact download
-        uses: actions/download-artifact@v5
+        uses: actions/download-artifact@v8
         with:
           path: dist
           merge-multiple: true
@@ -548,7 +534,7 @@ jobs:
           } > release_body.md
 
       - name: Run GitHub Release publish
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ steps.meta.outputs.tag }}
           prerelease: ${{ steps.meta.outputs.prerelease == 'true' }}

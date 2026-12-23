@@ -4,10 +4,13 @@ description: Install Flutter/Rust, fetch pdfium, link rust_builder, run FRB/buil
 inputs:
   flutter-version:
     description: Flutter SDK version
-    required: true
+    default: "3.47.8"
   frb-codegen-version:
     description: flutter_rust_bridge_codegen version
-    required: true
+    default: "2.13.0"
+  install-flutter:
+    description: Install the Flutter SDK (disable for Rust-only checks)
+    default: "true"
   working-directory:
     description: Flutter app working directory
     default: app
@@ -40,6 +43,7 @@ runs:
   using: composite
   steps:
     - uses: subosito/flutter-action@v2
+      if: inputs.install-flutter == 'true'
       with:
         flutter-version: ${{ inputs.flutter-version }}
         channel: stable
@@ -64,7 +68,7 @@ runs:
       shell: bash
       run: bash scripts/link-rust-builder.sh
 
-    - uses: taiki-e/cache-cargo-install-action@v2
+    - uses: taiki-e/cache-cargo-install-action@v3
       if: inputs.run-frb-codegen == 'true' || inputs.install-frb-codegen == 'true'
       with:
         tool: flutter_rust_bridge_codegen@${{ inputs.frb-codegen-version }}

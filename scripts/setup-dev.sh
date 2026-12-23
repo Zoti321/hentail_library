@@ -76,8 +76,8 @@ else
 fi
 if command -v flutter >/dev/null 2>&1; then
   echo "当前 Flutter: $(flutter --version 2>/dev/null | head -n 1)"
-  echo "Flutter 版本以 .github/workflows/gate.yml 为准。"
+  echo "Flutter 版本以 .github/actions/setup-flutter-frb/action.yml 为准。"
 else
-  echo "未检测到 flutter 命令；请按 .github/workflows/gate.yml 安装 SDK 后再进入 app/。"
+  echo "未检测到 flutter 命令；请按 .github/actions/setup-flutter-frb/action.yml 安装 SDK 后再进入 app/。"
 fi
 echo "下一步: cd app && flutter pub get && $(flutter_run_hint)"

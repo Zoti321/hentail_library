@@ -66,7 +66,7 @@ Cargokit 通过 `app/rust_builder/rust` 链接到 `core/crates/flutter` 来编�
 
 ### 工具链
 
-- Flutter / FRB 工具链版本以 `.github/workflows/gate.yml` 为准，本地与 CI 对齐；Dart SDK 下限见 `app/pubspec.yaml`，依赖版本由 `app/pubspec.lock` 固定。
+- Flutter / FRB 工具链版本以 `.github/actions/setup-flutter-frb/action.yml` 为准，本地与 CI 对齐；Dart SDK 下限见 `app/pubspec.yaml`，依赖版本由 `app/pubspec.lock` 固定。
 - 工程指南见 [docs/engineering](docs/engineering/README.md)，长期维护脚本见 [scripts](scripts/README.md)。
 
 ### 日常开发

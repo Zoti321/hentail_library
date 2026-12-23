@@ -1,6 +1,6 @@
 # Tests and CI
 
-ADR-0018 defines the test seams. Rust owns sync/read/database business truth (ADR-0002). `.github/workflows/gate.yml` owns the PR job list and SDK/codegen versions. Hard gates, Nightly coverage/fuzz/miri, and Release verify run only on GitHub Actions via [`.github/scripts/`](../../.github/scripts/).
+ADR-0018 defines the test seams. Rust owns sync/read/database business truth (ADR-0002). `.github/workflows/gate.yml` owns the PR job list and validates workflow definitions with actionlint. [Shared setup](../../.github/actions/setup-flutter-frb/action.yml) pins Flutter and FRB codegen for all workflows. Hard gates, Nightly coverage/fuzz/miri, and Release verify run only on GitHub Actions via [`.github/scripts/`](../../.github/scripts/).
 
 ## Workflow entry points
 
