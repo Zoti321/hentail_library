@@ -9,7 +9,7 @@ import 'package:eromi/src/rust/api/reading_activity.dart' as rust;
 
 class ReadingActivityStatsRepositoryImpl
     implements ReadingActivityStatsRepository {
-  const ReadingActivityStatsRepositoryImpl({DateTime Function()? this._now});
+  const ReadingActivityStatsRepositoryImpl({this._now});
 
   final DateTime Function()? _now;
   DateTime _localNow() => _now?.call() ?? DateTime.now();

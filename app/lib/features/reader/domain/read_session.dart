@@ -10,7 +10,7 @@ final class ReadSession {
     required this.comic,
     required int initialPageIndex,
     required Duration this._foregroundStartedAt,
-    required DateTime this._foregroundLocalStartedAt,
+    required this._foregroundLocalStartedAt,
   }) : _pageIndex = ReadSessionPageIndex.tryParse(
          _clampInitialPage(initialPageIndex, comic.pageCount),
          totalPages: comic.pageCount > 0 ? comic.pageCount : 0,
