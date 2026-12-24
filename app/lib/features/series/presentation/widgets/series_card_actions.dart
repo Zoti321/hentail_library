@@ -52,6 +52,7 @@ class SeriesCardActions extends ConsumerStatefulWidget {
 
 class _SeriesCardActionsState extends ConsumerState<SeriesCardActions> {
   final FocusNode _cardFocus = FocusNode(skipTraversal: true);
+  final GlobalKey _moreKey = GlobalKey();
   bool _hovering = false;
   bool _focused = false;
   bool _menuOpen = false;
@@ -69,6 +70,26 @@ class _SeriesCardActionsState extends ConsumerState<SeriesCardActions> {
     _ => false,
   };
 
+  KeyEventResult _onCardKey(FocusNode node, KeyEvent event) {
+    if (event is! KeyDownEvent) {
+      return KeyEventResult.ignored;
+    }
+    if (event.logicalKey == LogicalKeyboardKey.contextMenu ||
+        (event.logicalKey == LogicalKeyboardKey.f10 &&
+            HardwareKeyboard.instance.isShiftPressed)) {
+      final RenderBox box = context.findRenderObject()! as RenderBox;
+      unawaited(_showMenu(box.localToGlobal(Offset(0, box.size.height))));
+      return KeyEventResult.handled;
+    }
+    return KeyEventResult.ignored;
+  }
+
+  void _openButtonMenu() {
+    final RenderBox box =
+        _moreKey.currentContext!.findRenderObject()! as RenderBox;
+    unawaited(_showMenu(box.localToGlobal(Offset(0, box.size.height))));
+  }
+
   @override
   Widget build(BuildContext context) {
     if (!widget.enabled || !_desktop) {
@@ -78,19 +99,7 @@ class _SeriesCardActionsState extends ConsumerState<SeriesCardActions> {
       focusNode: _cardFocus,
       includeSemantics: false,
       onFocusChange: (focused) => setState(() => _focused = focused),
-      onKeyEvent: (node, event) {
-        if (event is! KeyDownEvent) {
-          return KeyEventResult.ignored;
-        }
-        if (event.logicalKey == LogicalKeyboardKey.contextMenu ||
-            (event.logicalKey == LogicalKeyboardKey.f10 &&
-                HardwareKeyboard.instance.isShiftPressed)) {
-          final RenderBox box = context.findRenderObject()! as RenderBox;
-          unawaited(_showMenu(box.localToGlobal(Offset(0, box.size.height))));
-          return KeyEventResult.handled;
-        }
-        return KeyEventResult.ignored;
-      },
+      onKeyEvent: _onCardKey,
       child: MouseRegion(
         onEnter: (_) => setState(() => _hovering = true),
         onExit: (_) => setState(() => _hovering = false),
@@ -105,23 +114,14 @@ class _SeriesCardActionsState extends ConsumerState<SeriesCardActions> {
                 Positioned(
                   top: 8,
                   right: 8,
-                  child: Builder(
-                    builder: (buttonContext) => AppIconButton(
-                      tooltip: context.l10n.metadataMoreActions,
-                      semanticLabel: context.l10n.metadataMoreActions,
-                      icon: const Icon(Icons.more_vert),
-                      variant: M3EIconButtonVariant.tonal,
-                      size: M3EIconButtonSize.xs,
-                      onPressed: () {
-                        final RenderBox box =
-                            buttonContext.findRenderObject()! as RenderBox;
-                        unawaited(
-                          _showMenu(
-                            box.localToGlobal(Offset(0, box.size.height)),
-                          ),
-                        );
-                      },
-                    ),
+                  child: AppIconButton(
+                    key: _moreKey,
+                    tooltip: context.l10n.metadataMoreActions,
+                    semanticLabel: context.l10n.metadataMoreActions,
+                    icon: const Icon(Icons.more_vert),
+                    variant: M3EIconButtonVariant.tonal,
+                    size: M3EIconButtonSize.xs,
+                    onPressed: _openButtonMenu,
                   ),
                 ),
             ],

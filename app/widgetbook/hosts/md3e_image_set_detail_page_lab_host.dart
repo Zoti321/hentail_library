@@ -122,6 +122,9 @@ List<Override> _overrides({
   imageSetFindImageThumbQueryProvider.overrideWithValue(
     (String imageSetImageId) async => Md3eImageSetBrowsePreviewData.png1x1,
   ),
+  imageSetWatchImageThumbEventsQueryProvider.overrideWithValue(
+    () => const Stream.empty(),
+  ),
   imageSetReaderEntryCommandProvider.overrideWithValue((_) {}),
   imageSetTrashedArtworkEntriesProvider.overrideWith(
     (Ref ref, ImageSetArtworkScope scope) async =>

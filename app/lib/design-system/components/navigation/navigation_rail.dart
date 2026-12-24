@@ -173,35 +173,16 @@ class _ExpressiveNavigationRailState extends State<ExpressiveNavigationRail> {
     return KeyEventResult.handled;
   }
 
-  Widget _icon(
-    ExpressiveNavigationRailDestination destination,
-    int index,
-    bool selected,
-  ) => Builder(
-    builder: (context) {
-      final FocusNode? node = context
-          .findAncestorWidgetOfExactType<M3ETappable>()
-          ?.focusNode;
-      if (node != null) {
-        _destinationFocus[index] = node;
-      }
-      return NavigationRailIcon(
-        icon: destination.icon,
-        selectedIcon: destination.selectedIcon,
-        selected: selected,
-      );
-    },
-  );
+  void _recordDestinationFocus(int index, FocusNode node) {
+    _destinationFocus[index] = node;
+  }
 
-  Widget _menu(BuildContext context) => AppIconButton(
-    focusNode: _menuFocus,
-    variant: M3EIconButtonVariant.standard,
-    icon: Icon(_extended ? M3EIcons.menu_open : M3EIcons.menu),
-    tooltip: _extended
-        ? DesignSystemLocalizations.of(context).collapseNavigationTooltip
-        : DesignSystemLocalizations.of(context).expandNavigationTooltip,
-    onPressed: () => _setExpanded(!_extended),
-  );
+  void _toggleExpanded() => _setExpanded(!_extended);
+
+  void _dismissModal() {
+    _setExpanded(false);
+    widget.onDismissModal?.call();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -221,10 +202,7 @@ class _ExpressiveNavigationRailState extends State<ExpressiveNavigationRail> {
           : M3ENavigationRailType.alwaysCollapse,
       modality: widget.modality,
       hideWhenCollapsed: widget.hideWhenCollapsed,
-      onDismissModal: () {
-        _setExpanded(false);
-        widget.onDismissModal?.call();
-      },
+      onDismissModal: _dismissModal,
       expandedWidth: ExpressiveNavigationRailMetrics.expandedWidth,
       selectedIndex: widget.selectedIndex,
       onDestinationSelected: widget.onDestinationSelected,
@@ -232,7 +210,13 @@ class _ExpressiveNavigationRailState extends State<ExpressiveNavigationRail> {
         padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 4),
         child: Align(
           alignment: AlignmentDirectional.centerStart,
-          child: _showPeek ? const SizedBox(height: 48) : _menu(context),
+          child: _showPeek
+              ? const SizedBox(height: 48)
+              : _NavigationMenu(
+                  focusNode: _menuFocus,
+                  expanded: _extended,
+                  onPressed: _toggleExpanded,
+                ),
         ),
       ),
       sections: <M3ENavigationRailSection>[
@@ -240,8 +224,18 @@ class _ExpressiveNavigationRailState extends State<ExpressiveNavigationRail> {
           destinations: <M3ENavigationRailDestination>[
             for (int i = 0; i < widget.destinations.length; i++)
               M3ENavigationRailDestination(
-                icon: _icon(widget.destinations[i], i, false),
-                selectedIcon: _icon(widget.destinations[i], i, true),
+                icon: _DestinationIcon(
+                  destination: widget.destinations[i],
+                  index: i,
+                  selected: false,
+                  onFocusFound: _recordDestinationFocus,
+                ),
+                selectedIcon: _DestinationIcon(
+                  destination: widget.destinations[i],
+                  index: i,
+                  selected: true,
+                  onFocusFound: _recordDestinationFocus,
+                ),
                 label: widget.destinations[i].label,
               ),
           ],
@@ -260,7 +254,11 @@ class _ExpressiveNavigationRailState extends State<ExpressiveNavigationRail> {
           offset: Offset(8, M3ETheme.of(context).navigationRailTheme.topSpace),
           child: Material(
             type: MaterialType.transparency,
-            child: _menu(context),
+            child: _NavigationMenu(
+              focusNode: _menuFocus,
+              expanded: _extended,
+              onPressed: _toggleExpanded,
+            ),
           ),
         ),
       ),
@@ -268,6 +266,56 @@ class _ExpressiveNavigationRailState extends State<ExpressiveNavigationRail> {
         link: _anchor,
         child: ExcludeFocus(excluding: _showPeek, child: rail),
       ),
+    );
+  }
+}
+
+class _NavigationMenu extends StatelessWidget {
+  const _NavigationMenu({
+    required this.focusNode,
+    required this.expanded,
+    required this.onPressed,
+  });
+  final FocusNode focusNode;
+  final bool expanded;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => AppIconButton(
+    focusNode: focusNode,
+    variant: M3EIconButtonVariant.standard,
+    icon: Icon(expanded ? M3EIcons.menu_open : M3EIcons.menu),
+    tooltip: expanded
+        ? DesignSystemLocalizations.of(context).collapseNavigationTooltip
+        : DesignSystemLocalizations.of(context).expandNavigationTooltip,
+    onPressed: onPressed,
+  );
+}
+
+class _DestinationIcon extends StatelessWidget {
+  const _DestinationIcon({
+    required this.destination,
+    required this.index,
+    required this.selected,
+    required this.onFocusFound,
+  });
+  final ExpressiveNavigationRailDestination destination;
+  final int index;
+  final bool selected;
+  final void Function(int index, FocusNode node) onFocusFound;
+
+  @override
+  Widget build(BuildContext context) {
+    final node = context
+        .findAncestorWidgetOfExactType<M3ETappable>()
+        ?.focusNode;
+    if (node != null) {
+      onFocusFound(index, node);
+    }
+    return NavigationRailIcon(
+      icon: destination.icon,
+      selectedIcon: destination.selectedIcon,
+      selected: selected,
     );
   }
 }

@@ -269,12 +269,7 @@ class _DesktopHoverLabelState extends State<DesktopHoverLabel>
         scope: _scope!,
         child: ExcludeSemantics(
           child: MouseRegion(
-            onExit: (event) {
-              if (!(_rect(context)?.inflate(8).contains(event.position) ??
-                  false)) {
-                _dismiss();
-              }
-            },
+            onExit: _onLabelExit,
             child: Container(
               key: _labelKey,
               constraints: BoxConstraints(
@@ -284,7 +279,9 @@ class _DesktopHoverLabelState extends State<DesktopHoverLabel>
               padding: padding,
               decoration: BoxDecoration(
                 color: colors.surfaceContainerHigh,
-                border: Border.all(color: colors.outline),
+                border: Border.fromBorderSide(
+                  BorderSide(color: colors.outline),
+                ),
                 borderRadius: BorderRadius.circular(4),
               ),
               child: SingleChildScrollView(
@@ -302,6 +299,32 @@ class _DesktopHoverLabelState extends State<DesktopHoverLabel>
     );
   }
 
+  void _onLabelExit(PointerExitEvent event) {
+    if (!(_rect(context)?.inflate(8).contains(event.position) ?? false)) {
+      _dismiss();
+    }
+  }
+
+  void _onTargetEnter(PointerEnterEvent event) {
+    _hovering = true;
+    _suppressed = false;
+    _pointerGlobal = event.position;
+    _schedule();
+  }
+
+  void _onTargetExit(PointerExitEvent event) {
+    _hovering = false;
+    _timer?.cancel();
+    if (_entry == null) {
+      _suppressed = false;
+    }
+  }
+
+  void _onExplicitTap() {
+    _suppressed = false;
+    _show(explicit: true);
+  }
+
   @override
   Widget build(BuildContext context) {
     if (!isDesktop || widget.message.isEmpty) {
@@ -314,28 +337,11 @@ class _DesktopHoverLabelState extends State<DesktopHoverLabel>
       onFocusChange: _onFocus,
       child: MouseRegion(
         cursor: widget.cursor ?? MouseCursor.defer,
-        onEnter: (event) {
-          _hovering = true;
-          _suppressed = false;
-          _pointerGlobal = event.position;
-          _schedule();
-        },
+        onEnter: _onTargetEnter,
         onHover: (event) => _pointerGlobal = event.position,
-        onExit: (_) {
-          _hovering = false;
-          _timer?.cancel();
-          if (_entry == null) {
-            _suppressed = false;
-          }
-        },
+        onExit: _onTargetExit,
         child: widget.triggerOnTap
-            ? GestureDetector(
-                onTap: () {
-                  _suppressed = false;
-                  _show(explicit: true);
-                },
-                child: widget.child,
-              )
+            ? GestureDetector(onTap: _onExplicitTap, child: widget.child)
             : widget.child,
       ),
     );
