@@ -10,12 +10,11 @@ final class ReadSession {
     required this.comic,
     required int initialPageIndex,
     required Duration this._foregroundStartedAt,
-    DateTime? foregroundLocalStartedAt,
+    required DateTime this._foregroundLocalStartedAt,
   }) : _pageIndex = ReadSessionPageIndex.tryParse(
          _clampInitialPage(initialPageIndex, comic.pageCount),
          totalPages: comic.pageCount > 0 ? comic.pageCount : 0,
-       ),
-       _foregroundLocalStartedAt = foregroundLocalStartedAt;
+       );
 
   static int _clampInitialPage(int pageIndex, int pageCount) {
     if (pageCount > 0) {
@@ -28,8 +27,7 @@ final class ReadSession {
   ReadSessionPageIndex _pageIndex;
   // All interval readings share the application-supplied monotonic clock origin.
   Duration? _foregroundStartedAt;
-  Duration _accruedForeground = Duration.zero;
-  DateTime? _foregroundLocalStartedAt;
+  DateTime _foregroundLocalStartedAt;
   Duration _sessionForeground = Duration.zero;
   final List<({DateTime date, Duration duration})> _pendingDurations = [];
 
@@ -69,17 +67,15 @@ final class ReadSession {
     final Duration elapsed = now - started;
     // A malformed clock must not subtract previously accrued reading time.
     if (!elapsed.isNegative) {
-      _accruedForeground += elapsed;
       _sessionForeground += elapsed;
-      final DateTime? localStart = _foregroundLocalStartedAt;
-      if (localStart != null && elapsed > Duration.zero) {
-        _attributeDuration(localStart, elapsed);
+      if (elapsed > Duration.zero) {
+        _attributeDuration(_foregroundLocalStartedAt, elapsed);
       }
     }
     _foregroundStartedAt = null;
   }
 
-  void resumeForeground(Duration now, {DateTime? localNow}) {
+  void resumeForeground(Duration now, {required DateTime localNow}) {
     if (_foregroundStartedAt != null) return;
     _foregroundStartedAt = now;
     _foregroundLocalStartedAt = localNow;
@@ -100,13 +96,5 @@ final class ReadSession {
       remaining -= portion;
       cursor = midnight;
     }
-  }
-
-  /// 取出并清零当前前台累计时长（含进行中的前台段）。
-  Duration takeForegroundElapsed(Duration now) {
-    pauseForeground(now);
-    final Duration elapsed = _accruedForeground;
-    _accruedForeground = Duration.zero;
-    return elapsed;
   }
 }

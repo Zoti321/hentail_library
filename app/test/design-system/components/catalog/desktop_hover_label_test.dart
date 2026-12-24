@@ -9,6 +9,44 @@ import '../../../support/pump_design_system_app.dart';
 
 void main() {
   testWidgets(
+    'detail titles explain only actual overflow and remain selectable',
+    (tester) async {
+      final width = ValueNotifier<double>(400);
+      addTearDown(width.dispose);
+      await pumpDesignSystemApp(
+        tester,
+        home: Scaffold(
+          body: Center(
+            child: ValueListenableBuilder<double>(
+              valueListenable: width,
+              builder: (_, value, child) =>
+                  SizedBox(width: value, child: child),
+              child: const ComicDetailTitle(title: 'Short title'),
+            ),
+          ),
+        ),
+      );
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      addTearDown(mouse.removePointer);
+      await mouse.addPointer(location: Offset.zero);
+      await mouse.moveTo(tester.getCenter(find.byType(SelectableText)));
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text('Short title'), findsOneWidget);
+      width.value = 40;
+      await tester.pump();
+      await mouse.moveTo(Offset.zero);
+      await mouse.moveTo(tester.getCenter(find.byType(SelectableText)));
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text('Short title'), findsNWidgets(2));
+      width.value = 400;
+      await tester.pumpAndSettle();
+      expect(find.text('Short title'), findsOneWidget);
+      expect(find.byType(SelectableText), findsOneWidget);
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.windows),
+  );
+
+  testWidgets(
     'waits one second, stays fixed and permits reading in the label',
     (tester) async {
       await pumpDesignSystemApp(

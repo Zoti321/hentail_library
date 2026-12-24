@@ -1,5 +1,3 @@
-import 'package:eromi/features/reading_stats/public/read_session_activity.dart';
-
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';

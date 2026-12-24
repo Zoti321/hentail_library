@@ -1,3 +1,4 @@
+import 'package:fake_async/fake_async.dart';
 import 'dart:async';
 
 import 'package:flutter/widgets.dart';
@@ -9,7 +10,7 @@ import 'package:eromi/src/rust/frb_generated.dart';
 
 // The external native boundary is simulated; repository lifecycle is real.
 class _StatsApi implements RustLibApi {
-  final changes = StreamController<ReadingActivityStatsDto>();
+  final changes = StreamController<ReadingActivityStatsDto>.broadcast();
   String date = '2026-12-24';
   int today = 6000;
 
@@ -33,9 +34,9 @@ class _StatsApi implements RustLibApi {
 
   @override
   Stream<ReadingActivityStatsDto>
-  crateApiReadingActivityWatchReadingActivityStatsFrb() async* {
-    yield snapshot;
-    yield* changes.stream;
+  crateApiReadingActivityWatchReadingActivityStatsFrb() {
+    scheduleMicrotask(() => changes.add(snapshot));
+    return changes.stream;
   }
 
   @override
@@ -44,39 +45,35 @@ class _StatsApi implements RustLibApi {
 }
 
 void main() {
-  testWidgets('midnight and foreground restoration refresh today without reading', (
-    tester,
-  ) async {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  test('midnight and foreground restoration refresh today without reading', () {
     final api = _StatsApi();
     RustLib.initMock(api: api);
     addTearDown(RustLib.dispose);
-    var now = DateTime(2026, 12, 24, 23, 59, 59);
-    final repository = ReadingActivityStatsRepositoryImpl(now: () => now);
-    final snapshots = <ReadingActivityStats>[];
-    final subscription = repository.watchActivityStats().listen(snapshots.add);
-    for (var i = 0; i < 4; i++) { await tester.pump(); }
-    expect(snapshots.last.todayDuration, const Duration(seconds: 6));
-    expect(snapshots.last.showUpgradeNotice, isTrue);
-
-    now = DateTime(2026, 12, 25);
-    await tester.pump(const Duration(seconds: 1));
-    await tester.pump();
-    expect(snapshots.last.todayDuration, Duration.zero);
-    expect(snapshots.last.totalDuration, const Duration(hours: 12));
-    expect(snapshots.last.showUpgradeNotice, isFalse);
-
-    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
-    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
-    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
-    now = DateTime(2026, 12, 26, 8);
-    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
-    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
-    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
-    await tester.pump();
-    expect(snapshots.last.todayDate, '2026-12-26');
-    expect(snapshots.last.totalDuration, const Duration(hours: 12));
-
-    await subscription.cancel();
-    await api.changes.close();
+    fakeAsync((async) {
+      var now = DateTime(2026, 12, 24, 23, 59, 59);
+      final repository = ReadingActivityStatsRepositoryImpl(now: () => now);
+      final snapshots = <ReadingActivityStats>[];
+      final subscription = repository.watchActivityStats().listen(snapshots.add);
+      async.flushMicrotasks();
+      expect(snapshots.last.todayDuration, const Duration(seconds: 6));
+      expect(snapshots.last.showUpgradeNotice, isTrue);
+      now = DateTime(2026, 12, 25);
+      async.elapse(const Duration(seconds: 1));
+      expect(snapshots.last.todayDuration, Duration.zero);
+      expect(snapshots.last.totalDuration, const Duration(hours: 12));
+      expect(snapshots.last.showUpgradeNotice, isFalse);
+      final binding = WidgetsBinding.instance;
+      binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      now = DateTime(2026, 12, 26, 8);
+      binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      async.flushMicrotasks();
+      expect(snapshots.last.todayDate, '2026-12-26');
+      expect(snapshots.last.totalDuration, const Duration(hours: 12));
+      unawaited(subscription.cancel());
+      unawaited(api.changes.close());
+      async.flushMicrotasks();
+      expect(async.pendingTimers, isEmpty);
+    });
   });
 }

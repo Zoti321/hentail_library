@@ -19,9 +19,9 @@ extern crate self as hentai_core;
 pub mod author;
 pub mod character;
 pub mod comic;
-mod comic_reading_status;
 pub mod comic_collection;
 pub mod comic_id;
+mod comic_reading_status;
 pub mod db;
 pub mod db_snapshot;
 pub mod entity;
@@ -91,8 +91,10 @@ pub use comic_collection::{
     remove_comic_collection_members, rename_comic_collection, reorder_comic_collection_members,
     ComicCollectionDto,
 };
-pub use comic_reading_status::{get_comic_reading_status, set_comic_reading_status, ComicReadingStatus};
 pub use comic_id::{comic_id_from_normalized_path, comic_id_from_path, normalize_path_for_key};
+pub use comic_reading_status::{
+    get_comic_reading_status, set_comic_reading_status, ComicReadingStatus,
+};
 pub use db::{connection, db_config, init_db, init_db_at_path, shutdown_db};
 pub use error::{HentaiError, HentaiErrorCode};
 pub use history::{

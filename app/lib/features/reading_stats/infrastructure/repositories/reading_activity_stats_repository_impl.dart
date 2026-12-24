@@ -9,16 +9,12 @@ import 'package:eromi/src/rust/api/reading_activity.dart' as rust;
 
 class ReadingActivityStatsRepositoryImpl
     implements ReadingActivityStatsRepository {
-  const ReadingActivityStatsRepositoryImpl({DateTime Function()? now})
-    : _now = now;
+  const ReadingActivityStatsRepositoryImpl({DateTime Function()? this._now});
 
   final DateTime Function()? _now;
   DateTime _localNow() => _now?.call() ?? DateTime.now();
 
-  String _localDate() {
-    final now = _localNow();
-    return '${now.year.toString().padLeft(4, '0')}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
-  }
+  String _localDate() => readingDurationLocalDate(_localNow().toLocal());
 
   @override
   Stream<ReadingActivityStats> watchActivityStats() {

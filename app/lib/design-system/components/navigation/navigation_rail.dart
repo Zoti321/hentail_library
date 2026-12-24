@@ -81,7 +81,9 @@ class _ExpressiveNavigationRailState extends State<ExpressiveNavigationRail> {
   @override
   void didUpdateWidget(covariant ExpressiveNavigationRail oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.extended != widget.extended) _extended = widget.extended;
+    if (oldWidget.extended != widget.extended) {
+      _extended = widget.extended;
+    }
     if (oldWidget.controller != widget.controller) {
       _bindController();
     } else {
@@ -120,12 +122,22 @@ class _ExpressiveNavigationRailState extends State<ExpressiveNavigationRail> {
   void _select(int index) => widget.onDestinationSelected(index);
 
   void _onController() {
-    if (_bound?.index != widget.selectedIndex) _select(_bound!.index);
-    if (_bound?.expanded != _extended) _setExpanded(_bound!.expanded);
+    final M3ENavigationRailController? controller = _bound;
+    if (controller == null) {
+      return;
+    }
+    if (controller.index != widget.selectedIndex) {
+      _select(controller.index);
+    }
+    if (controller.expanded != _extended) {
+      _setExpanded(controller.expanded);
+    }
   }
 
   void _setExpanded(bool value) {
-    if (_extended == value) return;
+    if (_extended == value) {
+      return;
+    }
     setState(() => _extended = value);
     _bound?.updateExpanded(expanded: value);
     _bound?.updateVisible(visible: value || !widget.hideWhenCollapsed);
@@ -133,8 +145,9 @@ class _ExpressiveNavigationRailState extends State<ExpressiveNavigationRail> {
   }
 
   KeyEventResult _onKey(KeyEvent event) {
-    if (event is! KeyDownEvent && event is! KeyRepeatEvent)
+    if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
       return KeyEventResult.ignored;
+    }
     final List<FocusNode> nodes = <FocusNode>[
       _menuFocus,
       if (!_showPeek)
@@ -142,7 +155,9 @@ class _ExpressiveNavigationRailState extends State<ExpressiveNavigationRail> {
           if (_destinationFocus[i] case final FocusNode node) node,
     ];
     final int current = nodes.indexWhere((node) => node.hasFocus);
-    if (current < 0) return KeyEventResult.ignored;
+    if (current < 0) {
+      return KeyEventResult.ignored;
+    }
     final bool rtl = Directionality.of(context) == TextDirection.rtl;
     final int delta = switch (event.logicalKey) {
       LogicalKeyboardKey.arrowDown => 1,
@@ -151,7 +166,9 @@ class _ExpressiveNavigationRailState extends State<ExpressiveNavigationRail> {
       LogicalKeyboardKey.arrowLeft => rtl ? 1 : -1,
       _ => 0,
     };
-    if (delta == 0) return KeyEventResult.ignored;
+    if (delta == 0) {
+      return KeyEventResult.ignored;
+    }
     nodes[(current + delta) % nodes.length].requestFocus();
     return KeyEventResult.handled;
   }
@@ -162,8 +179,12 @@ class _ExpressiveNavigationRailState extends State<ExpressiveNavigationRail> {
     bool selected,
   ) => Builder(
     builder: (context) {
-      final FocusNode? node = Focus.maybeOf(context);
-      if (node != null) _destinationFocus[index] = node;
+      final FocusNode? node = context
+          .findAncestorWidgetOfExactType<M3ETappable>()
+          ?.focusNode;
+      if (node != null) {
+        _destinationFocus[index] = node;
+      }
       return NavigationRailIcon(
         icon: destination.icon,
         selectedIcon: destination.selectedIcon,
@@ -185,7 +206,9 @@ class _ExpressiveNavigationRailState extends State<ExpressiveNavigationRail> {
   @override
   Widget build(BuildContext context) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
+      if (!mounted) {
+        return;
+      }
       if (_showPeek) {
         _peek.show();
       } else {
@@ -225,7 +248,8 @@ class _ExpressiveNavigationRailState extends State<ExpressiveNavigationRail> {
         ),
       ],
     );
-    return OverlayPortal.targetsRootOverlay(
+    return OverlayPortal(
+      overlayLocation: OverlayChildLocation.rootOverlay,
       controller: _peek,
       overlayChildBuilder: (context) => Positioned(
         left: 0,

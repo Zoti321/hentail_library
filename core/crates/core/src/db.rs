@@ -188,8 +188,10 @@ async fn open_connection(db_file_path: &Path) -> Result<DatabaseConnection, DbEr
     tracing::debug!("applying database migrations");
     Migrator::up(&conn, None).await?;
     if !existing_catalog {
-        conn.execute_unprepared("UPDATE reading_duration_total SET upgrade_date = NULL WHERE id = 1")
-            .await?;
+        conn.execute_unprepared(
+            "UPDATE reading_duration_total SET upgrade_date = NULL WHERE id = 1",
+        )
+        .await?;
     }
     // Reopening reports never resumes OCR or metadata writes after process interruption.
     conn.execute_unprepared(

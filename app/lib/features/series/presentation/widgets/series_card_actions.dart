@@ -51,10 +51,7 @@ class SeriesCardActions extends ConsumerStatefulWidget {
 }
 
 class _SeriesCardActionsState extends ConsumerState<SeriesCardActions> {
-  final FocusNode _cardFocus = FocusNode(
-    skipTraversal: true,
-    canRequestFocus: false,
-  );
+  final FocusNode _cardFocus = FocusNode(skipTraversal: true);
   bool _hovering = false;
   bool _focused = false;
   bool _menuOpen = false;
@@ -138,7 +135,11 @@ class _SeriesCardActionsState extends ConsumerState<SeriesCardActions> {
     if (_menuOpen || !widget.enabled) {
       return;
     }
-    final FocusNode? restoreFocus = FocusManager.instance.primaryFocus;
+    final FocusNode? focused = FocusManager.instance.primaryFocus;
+    final FocusNode restoreFocus =
+        focused == _cardFocus || focused?.ancestors.contains(_cardFocus) == true
+        ? focused!
+        : _cardFocus;
     setState(() => _menuOpen = true);
     final AppLocalizations l10n = context.l10n;
     try {
@@ -162,8 +163,8 @@ class _SeriesCardActionsState extends ConsumerState<SeriesCardActions> {
       if (mounted) {
         setState(() => _menuOpen = false);
         if (ModalRoute.of(context)?.isCurrent != false &&
-            restoreFocus?.context != null) {
-          restoreFocus!.requestFocus();
+            restoreFocus.context != null) {
+          restoreFocus.requestFocus();
         }
       }
     }

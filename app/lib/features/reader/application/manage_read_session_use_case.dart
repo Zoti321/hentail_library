@@ -254,8 +254,7 @@ class ManageReadSessionUseCase {
         segments: [
           for (final segment in durations)
             ReadingDurationSegment(
-              localDate:
-                  '${segment.date.year.toString().padLeft(4, '0')}-${segment.date.month.toString().padLeft(2, '0')}-${segment.date.day.toString().padLeft(2, '0')}',
+              localDate: readingDurationLocalDate(segment.date),
               duration: segment.duration,
             ),
         ],

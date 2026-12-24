@@ -759,10 +759,51 @@ void main() {
     }
   });
 
-  testWidgets('series card exposes the same menu on hover and Shift+F10', (tester) async {
-    await _pumpLibraryPage(tester, target: LibraryDisplayTarget.series,
+  testWidgets('cancelling a pointer menu focuses the triggering series card', (
+    tester,
+  ) async {
+    await _pumpLibraryPage(
+      tester,
+      target: LibraryDisplayTarget.series,
       comics: const <ComicBrowseViewObject>[],
-      series: <SeriesBrowseViewObject>[_seriesViewObject('s1', 'Series Alpha')]);
+      series: <SeriesBrowseViewObject>[_seriesViewObject('s1', 'Series Alpha')],
+    );
+    await tester.pumpAndSettle();
+    final search = find.byType(EditableText).first;
+    final searchFocus = tester.widget<EditableText>(search).focusNode;
+    searchFocus.requestFocus();
+    await tester.pump();
+    expect(searchFocus.hasFocus, isTrue);
+    final card = find.byType(ComicCard);
+    await tester.tap(card, buttons: kSecondaryButton);
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.comicDetailEditMetadata), findsOneWidget);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    expect(searchFocus.hasFocus, isFalse);
+    final focusedContext = FocusManager.instance.primaryFocus?.context;
+    expect(focusedContext, isNotNull);
+    expect(
+      focusedContext!.findAncestorWidgetOfExactType<SeriesCardActions>(),
+      isNotNull,
+    );
+    await tester.sendKeyEvent(LogicalKeyboardKey.contextMenu);
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.comicDetailEditMetadata), findsOneWidget);
+    expect(find.text(l10n.comicDetailShowInExplorer), findsOneWidget);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+  }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
+
+  testWidgets('series card exposes the same menu on hover and Shift+F10', (
+    tester,
+  ) async {
+    await _pumpLibraryPage(
+      tester,
+      target: LibraryDisplayTarget.series,
+      comics: const <ComicBrowseViewObject>[],
+      series: <SeriesBrowseViewObject>[_seriesViewObject('s1', 'Series Alpha')],
+    );
     await tester.pumpAndSettle();
     final card = find.byType(ComicCard);
     final before = tester.getRect(card);
@@ -771,9 +812,12 @@ void main() {
     await mouse.addPointer(location: Offset.zero);
     await mouse.moveTo(tester.getCenter(card));
     await tester.pumpAndSettle();
-    final more = find.descendant(of: find.ancestor(of: card,
-      matching: find.byType(SeriesCardActions)).first,
-      matching: find.byIcon(Icons.more_vert));
+    final more = find.descendant(
+      of: find
+          .ancestor(of: card, matching: find.byType(SeriesCardActions))
+          .first,
+      matching: find.byIcon(Icons.more_vert),
+    );
     expect(more, findsOneWidget);
     expect(tester.getRect(card), before);
     await tester.tap(more);
@@ -782,9 +826,18 @@ void main() {
     expect(find.text(l10n.comicDetailEditMetadata), findsOneWidget);
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     await tester.pumpAndSettle();
-    final FocusNode buttonFocus = tester.widget<M3EIconButton>(find.descendant(
-      of: find.ancestor(of: more, matching: find.byType(AppIconButton)).first,
-      matching: find.byType(M3EIconButton))).focusNode ?? Focus.of(tester.element(more));
+    final FocusNode buttonFocus =
+        tester
+            .widget<M3EIconButton>(
+              find.descendant(
+                of: find
+                    .ancestor(of: more, matching: find.byType(AppIconButton))
+                    .first,
+                matching: find.byType(M3EIconButton),
+              ),
+            )
+            .focusNode ??
+        Focus.of(tester.element(more));
     buttonFocus.requestFocus();
     await tester.pump();
     await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
@@ -828,10 +881,7 @@ void main() {
     );
 
     expect(find.byType(LibrarySelectionHeader), findsOneWidget);
-    expect(
-      find.byTooltip(l10n.comicCollectionAddToCollection),
-      findsNothing,
-    );
+    expect(find.byTooltip(l10n.comicCollectionAddToCollection), findsNothing);
     expect(find.byType(LibraryPageHeader), findsNothing);
     expect(find.text(l10n.catalogSelectionSelectedCount(1)), findsOneWidget);
     expect(find.byType(ComicCard), findsNWidgets(2));

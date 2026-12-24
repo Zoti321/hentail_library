@@ -466,6 +466,9 @@ _Avoid_: Series session, Series reading mode.
 **Reading history**: Global per-Comic last-read time/page across Libraries, used when reopening. Switching volumes flushes the current Comic's progress and opens the target at page one. Incognito sessions neither read nor write history. Clearing history leaves activity statistics intact.
 _Avoid_: Series progress, Reading activity stats.
 
+**Manual reading status**: One optional user-selected Comic choice: want to read (想读), reading (在读), read (读过), on hold (搁置) or dropped (抛弃). Only an explicit user command sets or clears it. It persists independently of progress, history, duration statistics, source bindings, scans and Series operations. Unset is absence, not a sixth choice. ADR-0095.
+_Avoid_: automatic completion, serialization status.
+
 **Reading progress (history list)**: Current history page divided by catalog Comic page count; total pages are not a persisted history field.
 _Avoid_: independent history page-count storage.
 

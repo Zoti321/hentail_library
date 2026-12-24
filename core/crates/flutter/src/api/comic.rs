@@ -4,8 +4,8 @@ use hentai_core::{
     search_by_tag_expression_page, ComicGrouping,
 };
 
-use super::init::HentaiErrorDto;
 use super::comic_reading_status::ComicReadingStatusDto;
+use super::init::HentaiErrorDto;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ComicGroupingDto {
