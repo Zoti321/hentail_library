@@ -1,4 +1,5 @@
 import 'package:fake_async/fake_async.dart';
+
 import 'dart:async';
 
 import 'package:flutter/widgets.dart';
@@ -54,7 +55,9 @@ void main() {
       var now = DateTime(2026, 12, 24, 23, 59, 59);
       final repository = ReadingActivityStatsRepositoryImpl(now: () => now);
       final snapshots = <ReadingActivityStats>[];
-      final subscription = repository.watchActivityStats().listen(snapshots.add);
+      final subscription = repository.watchActivityStats().listen(
+        snapshots.add,
+      );
       async.flushMicrotasks();
       expect(snapshots.last.todayDuration, const Duration(seconds: 6));
       expect(snapshots.last.showUpgradeNotice, isTrue);
