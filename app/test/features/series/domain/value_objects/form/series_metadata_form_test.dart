@@ -1,8 +1,8 @@
-import 'package:hentai_library/features/series/domain/value_objects/series_folder_info.dart';
-import 'package:hentai_library/features/series/domain/value_objects/series_metadata.dart';
-import 'package:hentai_library/features/series/public/serialization_status.dart';
-import 'package:hentai_library/features/series/domain/series.dart';
-import 'package:hentai_library/features/series/domain/value_objects/series_metadata_form.dart';
+import 'package:eromi/features/series/domain/value_objects/series_folder_info.dart';
+import 'package:eromi/features/series/domain/value_objects/series_metadata.dart';
+import 'package:eromi/features/series/public/serialization_status.dart';
+import 'package:eromi/features/series/domain/series.dart';
+import 'package:eromi/features/series/domain/value_objects/series_metadata_form.dart';
 import 'package:test/test.dart';
 
 Series _series({

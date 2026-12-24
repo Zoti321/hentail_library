@@ -1,4 +1,4 @@
-import 'package:hentai_library/features/series/domain/series_page_reorder.dart';
+import 'package:eromi/features/series/domain/series_page_reorder.dart';
 import 'package:test/test.dart';
 
 void main() {

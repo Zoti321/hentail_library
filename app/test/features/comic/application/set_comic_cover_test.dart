@@ -1,9 +1,9 @@
-import 'package:hentai_library/shared/domain/models/enums.dart';
+import 'package:eromi/shared/domain/models/enums.dart';
 
 import 'dart:typed_data';
 
-import 'package:hentai_library/features/comic/application/set_comic_cover.dart';
-import 'package:hentai_library/features/comic/domain/repositories/comic_thumbnail_repository.dart';
+import 'package:eromi/features/comic/application/set_comic_cover.dart';
+import 'package:eromi/features/comic/domain/repositories/comic_thumbnail_repository.dart';
 import 'package:test/test.dart';
 
 class _FakeThumbnailRepository implements ComicThumbnailRepository {

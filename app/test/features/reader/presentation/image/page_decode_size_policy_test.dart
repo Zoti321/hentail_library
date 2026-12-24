@@ -1,4 +1,4 @@
-import 'package:hentai_library/features/reader/presentation/image/page_decode_size_policy.dart';
+import 'package:eromi/features/reader/presentation/image/page_decode_size_policy.dart';
 import 'package:test/test.dart';
 
 void main() {

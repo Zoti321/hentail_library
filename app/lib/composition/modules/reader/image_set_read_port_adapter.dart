@@ -1,12 +1,12 @@
 import 'dart:typed_data';
 
-import 'package:hentai_library/features/image_set_library/application/open_image_set_read_session_use_case.dart';
-import 'package:hentai_library/features/image_set_library/domain/image_set.dart';
-import 'package:hentai_library/features/image_set_library/domain/image_set_image.dart';
-import 'package:hentai_library/features/image_set_library/domain/image_set_opened_reader_session.dart';
-import 'package:hentai_library/features/image_set_library/domain/image_set_repository.dart';
-import 'package:hentai_library/features/reader/domain/image_set_navigation.dart';
-import 'package:hentai_library/features/reader/domain/image_set_read_port.dart';
+import 'package:eromi/features/image_set_library/application/open_image_set_read_session_use_case.dart';
+import 'package:eromi/features/image_set_library/domain/image_set.dart';
+import 'package:eromi/features/image_set_library/domain/image_set_image.dart';
+import 'package:eromi/features/image_set_library/domain/image_set_opened_reader_session.dart';
+import 'package:eromi/features/image_set_library/domain/image_set_repository.dart';
+import 'package:eromi/features/reader/domain/image_set_navigation.dart';
+import 'package:eromi/features/reader/domain/image_set_read_port.dart';
 
 /// composition：把 image_set_library Read session 接到 Reader [ImageSetReadPort]。
 class ImageSetReadPortAdapter implements ImageSetReadPort {

@@ -1,4 +1,4 @@
-import 'package:hentai_library/features/reader/presentation/viewer/reader_viewer_controller.dart';
+import 'package:eromi/features/reader/presentation/viewer/reader_viewer_controller.dart';
 import 'package:test/test.dart';
 
 void main() {

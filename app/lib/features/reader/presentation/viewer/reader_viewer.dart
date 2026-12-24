@@ -1,7 +1,7 @@
 import 'package:flutter/widgets.dart';
-import 'package:hentai_library/features/reader/domain/reading_mode.dart';
-import 'package:hentai_library/features/reader/presentation/view_models/reader_view_model.dart';
-import 'package:hentai_library/features/reader/presentation/viewer/reader_viewer_controller.dart';
+import 'package:eromi/features/reader/domain/reading_mode.dart';
+import 'package:eromi/features/reader/presentation/view_models/reader_view_model.dart';
+import 'package:eromi/features/reader/presentation/viewer/reader_viewer_controller.dart';
 
 /// Immutable model the shell passes into a [ReaderViewer] implementation.
 class ReaderViewerModel {

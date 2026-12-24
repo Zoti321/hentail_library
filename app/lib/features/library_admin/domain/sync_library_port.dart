@@ -1,4 +1,4 @@
-import 'package:hentai_library/features/library_admin/domain/sync_library_types.dart';
+import 'package:eromi/features/library_admin/domain/sync_library_types.dart';
 
 /// Domain port for library sync (FRB implementation lives in `data/`).
 abstract class SyncLibraryPort {

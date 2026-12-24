@@ -1,6 +1,6 @@
-import 'package:hentai_library/features/comic/domain/resource_verification.dart';
-import 'package:hentai_library/infrastructure/frb/frb_call_guard.dart';
-import 'package:hentai_library/src/rust/api/resource_verification.dart' as rust;
+import 'package:eromi/features/comic/domain/resource_verification.dart';
+import 'package:eromi/infrastructure/frb/frb_call_guard.dart';
+import 'package:eromi/src/rust/api/resource_verification.dart' as rust;
 
 Future<ResourceVerificationResult> verifyComicResource(
   String comicId,

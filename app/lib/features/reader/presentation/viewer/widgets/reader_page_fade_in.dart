@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:hentai_library/features/reader/presentation/viewer/widgets/reader_viewport_constants.dart';
+import 'package:eromi/features/reader/presentation/viewer/widgets/reader_viewport_constants.dart';
 
 class ReaderPageFadeIn extends StatefulWidget {
   const ReaderPageFadeIn({

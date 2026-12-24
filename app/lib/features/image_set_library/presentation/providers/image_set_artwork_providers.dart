@@ -1,10 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hentai_library/features/image_set_library/application/edit_image_set_artwork_use_case.dart';
-import 'package:hentai_library/features/image_set_library/application/manage_trashed_image_set_artworks_use_case.dart';
-import 'package:hentai_library/features/image_set_library/application/reorganize_image_set_artwork_use_case.dart';
-import 'package:hentai_library/features/image_set_library/domain/image_set_artwork.dart';
-import 'package:hentai_library/shared/presentation/providers/domain_event_revisions.dart';
-import 'package:hentai_library/shared/presentation/providers/required_provider.dart';
+import 'package:eromi/features/image_set_library/application/edit_image_set_artwork_use_case.dart';
+import 'package:eromi/features/image_set_library/application/manage_trashed_image_set_artworks_use_case.dart';
+import 'package:eromi/features/image_set_library/application/reorganize_image_set_artwork_use_case.dart';
+import 'package:eromi/features/image_set_library/domain/image_set_artwork.dart';
+import 'package:eromi/shared/presentation/providers/domain_event_revisions.dart';
+import 'package:eromi/shared/presentation/providers/required_provider.dart';
 
 typedef ImageSetArtworkScope = ({String libraryId, String imageSetId});
 typedef ImageSetTrashArtworksCommand = Future<void> Function({

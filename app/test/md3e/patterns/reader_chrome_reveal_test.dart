@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hentai_library/features/reader/presentation/shell/chrome/reader_chrome_overlay.dart';
+import 'package:eromi/features/reader/presentation/shell/chrome/reader_chrome_overlay.dart';
 
 import '../../support/pump_app.dart';
 

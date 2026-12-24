@@ -1,8 +1,8 @@
-import 'package:hentai_library/features/comic/application/apply_comic_metadata_form_use_case.dart';
-import 'package:hentai_library/features/comic/domain/comic.dart';
-import 'package:hentai_library/features/comic/domain/value_objects/comic_metadata_form.dart';
-import 'package:hentai_library/shared/domain/models/value_objects/series_item_membership.dart';
-import 'package:hentai_library/shared/application/contracts/persist_series_item_sort_command.dart';
+import 'package:eromi/features/comic/application/apply_comic_metadata_form_use_case.dart';
+import 'package:eromi/features/comic/domain/comic.dart';
+import 'package:eromi/features/comic/domain/value_objects/comic_metadata_form.dart';
+import 'package:eromi/shared/domain/models/value_objects/series_item_membership.dart';
+import 'package:eromi/shared/application/contracts/persist_series_item_sort_command.dart';
 
 typedef ApplyComicMetadata = Future<ComicMetadataApplyResult> Function(
   ComicMetadataForm form,

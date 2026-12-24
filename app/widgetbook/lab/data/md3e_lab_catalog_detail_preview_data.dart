@@ -1,8 +1,8 @@
-import 'package:hentai_library/features/comic/presentation/views/comic_detail/comic_detail_view_object.dart';
-import 'package:hentai_library/shared/domain/models/value_objects/author_ref.dart';
-import 'package:hentai_library/features/series/presentation/views/series_detail/series_detail_view_object.dart';
-import 'package:hentai_library/features/library_browse/presentation/browse/patterns/library/lab_catalog_item_preview.dart';
-import 'package:hentai_library/shared/domain/models/enums.dart';
+import 'package:eromi/features/comic/presentation/views/comic_detail/comic_detail_view_object.dart';
+import 'package:eromi/shared/domain/models/value_objects/author_ref.dart';
+import 'package:eromi/features/series/presentation/views/series_detail/series_detail_view_object.dart';
+import 'package:eromi/features/library_browse/presentation/browse/patterns/library/lab_catalog_item_preview.dart';
+import 'package:eromi/shared/domain/models/enums.dart';
 
 /// 由目录 index 生成 Lab 详情 preview（与 [LabCatalogItemPreview] 标题一致）。
 abstract final class Md3eLabCatalogDetailPreviewData {

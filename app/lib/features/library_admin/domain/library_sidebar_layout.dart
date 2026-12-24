@@ -1,4 +1,4 @@
-import 'package:hentai_library/features/library_admin/domain/local_library.dart';
+import 'package:eromi/features/library_admin/domain/local_library.dart';
 
 typedef LibrarySidebarPlacement = ({
   String libraryId,

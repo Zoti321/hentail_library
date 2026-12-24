@@ -1,4 +1,4 @@
-import 'package:hentai_library/features/reader/presentation/navigation/pending_page_jump.dart';
+import 'package:eromi/features/reader/presentation/navigation/pending_page_jump.dart';
 import 'package:test/test.dart';
 
 void main() {

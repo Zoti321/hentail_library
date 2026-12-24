@@ -89,7 +89,7 @@ List<String> _presentationDataEdges(Directory libDir) {
       continue;
     }
     final RegExp ownData = RegExp(
-      "^(?:import|export)\\s+'package:hentai_library/(?:infrastructure/|features/[^/]+/(?:public/)?infrastructure/)",
+      "^(?:import|export)\\s+'package:eromi/(?:infrastructure/|features/[^/]+/(?:public/)?infrastructure/)",
       multiLine: true,
     );
     final String contents = file.readAsStringSync();

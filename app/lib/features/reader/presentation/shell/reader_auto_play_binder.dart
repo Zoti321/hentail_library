@@ -2,15 +2,15 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
-import 'package:hentai_library/features/reader/presentation/navigation/apply_reader_navigation_intent.dart';
-import 'package:hentai_library/features/reader/presentation/view_models/reader_navigation_intent.dart';
-import 'package:hentai_library/features/reader/presentation/view_models/reader_view_model.dart';
-import 'package:hentai_library/features/reader/presentation/routing/reader_route_context.dart';
-import 'package:hentai_library/features/reader/domain/auto_play_mode.dart';
-import 'package:hentai_library/features/reader/domain/reading_mode.dart';
-import 'package:hentai_library/features/reader/domain/reading_preferences.dart';
-import 'package:hentai_library/features/reader/presentation/providers/reading_preferences_providers.dart';
-import 'package:hentai_library/design-system/design_system.dart';
+import 'package:eromi/features/reader/presentation/navigation/apply_reader_navigation_intent.dart';
+import 'package:eromi/features/reader/presentation/view_models/reader_navigation_intent.dart';
+import 'package:eromi/features/reader/presentation/view_models/reader_view_model.dart';
+import 'package:eromi/features/reader/presentation/routing/reader_route_context.dart';
+import 'package:eromi/features/reader/domain/auto_play_mode.dart';
+import 'package:eromi/features/reader/domain/reading_mode.dart';
+import 'package:eromi/features/reader/domain/reading_preferences.dart';
+import 'package:eromi/features/reader/presentation/providers/reading_preferences_providers.dart';
+import 'package:eromi/design-system/design_system.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 /// Isolates autoplay timer subscriptions so index ticks don't rebuild the page shell.

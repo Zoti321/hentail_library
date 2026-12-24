@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:hentai_library/features/comic_metadata/public/comic_metadata_entities.dart';
-import 'package:hentai_library/features/library_browse/presentation/author/widgets/fanbox_brand_icon.dart';
+import 'package:eromi/features/comic_metadata/public/comic_metadata_entities.dart';
+import 'package:eromi/features/library_browse/presentation/author/widgets/fanbox_brand_icon.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:simple_icons/simple_icons.dart';
 

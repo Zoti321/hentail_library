@@ -1,8 +1,8 @@
-import 'package:hentai_library/core/async/queued_state_writer.dart';
-import 'package:hentai_library/features/library_browse/domain/browse/library_browse_preferences_repository.dart';
-import 'package:hentai_library/features/library_browse/domain/browse/library_browse_shell_preferences.dart';
-import 'package:hentai_library/features/library_browse/presentation/providers/library_browse_preferences_provider.dart';
-import 'package:hentai_library/shared/domain/models/enums.dart';
+import 'package:eromi/core/async/queued_state_writer.dart';
+import 'package:eromi/features/library_browse/domain/browse/library_browse_preferences_repository.dart';
+import 'package:eromi/features/library_browse/domain/browse/library_browse_shell_preferences.dart';
+import 'package:eromi/features/library_browse/presentation/providers/library_browse_preferences_provider.dart';
+import 'package:eromi/shared/domain/models/enums.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'library_browse_shell_preferences_notifier.g.dart';

@@ -1,5 +1,5 @@
-import 'package:hentai_library/features/library_admin/domain/comic_metadata_bulk_patch.dart';
-import 'package:hentai_library/src/rust/api/comic.dart' as comic_rust;
+import 'package:eromi/features/library_admin/domain/comic_metadata_bulk_patch.dart';
+import 'package:eromi/src/rust/api/comic.dart' as comic_rust;
 
 comic_rust.ComicMetadataBulkPatchFrbDto mapComicMetadataBulkPatchToFrb(
   ComicMetadataBulkPatch patch,

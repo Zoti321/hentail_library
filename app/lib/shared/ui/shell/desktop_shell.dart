@@ -1,17 +1,17 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:hentai_library/design-system/design_system.dart';
-import 'package:hentai_library/shared/ui/l10n/app_localizations_x.dart';
-import 'package:hentai_library/shared/ui/lab/lab_library_catalog.dart';
-import 'package:hentai_library/shared/ui/shell/shell_library_picker_sheet.dart';
-import 'package:hentai_library/shared/ui/shell/shell_library_secondary_column.dart';
-import 'package:hentai_library/shared/ui/shell/shell_navigation.dart';
-import 'package:hentai_library/shared/ui/shell/shell_rail_library_hover_metrics.dart';
-import 'package:hentai_library/shared/ui/patterns/home/home_library_dashboard_models.dart';
+import 'package:eromi/design-system/design_system.dart';
+import 'package:eromi/shared/ui/l10n/app_localizations_x.dart';
+import 'package:eromi/shared/ui/lab/lab_library_catalog.dart';
+import 'package:eromi/shared/ui/shell/shell_library_picker_sheet.dart';
+import 'package:eromi/shared/ui/shell/shell_library_secondary_column.dart';
+import 'package:eromi/shared/ui/shell/shell_navigation.dart';
+import 'package:eromi/shared/ui/shell/shell_rail_library_hover_metrics.dart';
+import 'package:eromi/shared/ui/patterns/home/home_library_dashboard_models.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 
-export 'package:hentai_library/shared/ui/shell/shell_navigation.dart';
+export 'package:eromi/shared/ui/shell/shell_navigation.dart';
 
 /// Lab shell: navigation + content pane.
 ///

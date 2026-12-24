@@ -1,6 +1,6 @@
 import 'dart:typed_data';
 
-import 'package:hentai_library/features/reader/domain/image_set_navigation.dart';
+import 'package:eromi/features/reader/domain/image_set_navigation.dart';
 
 /// Reader-owned Image set page descriptor（避免 reader → image_set_library 依赖）。
 class ImageSetReadPage {

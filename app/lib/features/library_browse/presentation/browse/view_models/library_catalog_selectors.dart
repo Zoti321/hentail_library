@@ -1,11 +1,11 @@
-import 'package:hentai_library/features/library_admin/public.dart';
+import 'package:eromi/features/library_admin/public.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hentai_library/shared/domain/models/enums.dart';
-import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_catalog_state.dart';
-import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_comics_catalog_controller.dart';
-import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_query_intent.dart';
-import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_query_intent_notifier.dart';
-import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_series_catalog_controller.dart';
+import 'package:eromi/shared/domain/models/enums.dart';
+import 'package:eromi/features/library_browse/presentation/browse/view_models/library_catalog_state.dart';
+import 'package:eromi/features/library_browse/presentation/browse/view_models/library_comics_catalog_controller.dart';
+import 'package:eromi/features/library_browse/presentation/browse/view_models/library_query_intent.dart';
+import 'package:eromi/features/library_browse/presentation/browse/view_models/library_query_intent_notifier.dart';
+import 'package:eromi/features/library_browse/presentation/browse/view_models/library_series_catalog_controller.dart';
 
 /// Comics catalog snapshot aligned to the current comics keyword intent.
 LibraryComicsCatalogState? stableComicsCatalogForKeyword(

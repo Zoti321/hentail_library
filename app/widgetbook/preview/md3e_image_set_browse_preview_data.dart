@@ -1,9 +1,9 @@
 import 'dart:typed_data';
 
-import 'package:hentai_library/features/image_set_library/domain/image_set.dart';
-import 'package:hentai_library/features/image_set_library/domain/image_set_catalog_query.dart';
-import 'package:hentai_library/features/image_set_library/domain/image_set_facets.dart';
-import 'package:hentai_library/features/image_set_library/domain/image_set_image.dart';
+import 'package:eromi/features/image_set_library/domain/image_set.dart';
+import 'package:eromi/features/image_set_library/domain/image_set_catalog_query.dart';
+import 'package:eromi/features/image_set_library/domain/image_set_facets.dart';
+import 'package:eromi/features/image_set_library/domain/image_set_image.dart';
 
 /// Fixture catalog for Image set browse Lab (no FRB).
 abstract final class Md3eImageSetBrowsePreviewData {

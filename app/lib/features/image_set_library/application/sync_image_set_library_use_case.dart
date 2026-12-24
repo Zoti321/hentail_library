@@ -1,5 +1,5 @@
-import 'package:hentai_library/features/image_set_library/domain/image_set_sync_outcome.dart';
-import 'package:hentai_library/features/library_admin/public/contracts.dart';
+import 'package:eromi/features/image_set_library/domain/image_set_sync_outcome.dart';
+import 'package:eromi/features/library_admin/public/contracts.dart';
 
 /// Image set 手动同步：复用 library_admin 的库扫描命令（同一 run 互斥与目录变更事件），
 /// 结束后读取投影映射为本 owner 的终态。

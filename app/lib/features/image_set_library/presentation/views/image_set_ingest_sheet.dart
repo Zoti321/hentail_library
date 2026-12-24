@@ -2,16 +2,16 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hentai_library/design-system/design_system.dart';
-import 'package:hentai_library/features/image_set_library/application/image_set_ingest_use_case.dart';
-import 'package:hentai_library/features/image_set_library/domain/image_set.dart';
-import 'package:hentai_library/features/image_set_library/domain/image_set_ingest.dart';
-import 'package:hentai_library/features/image_set_library/domain/image_set_library_gates.dart';
-import 'package:hentai_library/features/image_set_library/presentation/providers/image_set_ingest_providers.dart';
-import 'package:hentai_library/features/image_set_library/presentation/providers/image_set_library_providers.dart';
-import 'package:hentai_library/l10n/app_localizations.dart';
-import 'package:hentai_library/shared/application/errors/error_message.dart';
-import 'package:hentai_library/shared/ui/l10n/app_localizations_x.dart';
+import 'package:eromi/design-system/design_system.dart';
+import 'package:eromi/features/image_set_library/application/image_set_ingest_use_case.dart';
+import 'package:eromi/features/image_set_library/domain/image_set.dart';
+import 'package:eromi/features/image_set_library/domain/image_set_ingest.dart';
+import 'package:eromi/features/image_set_library/domain/image_set_library_gates.dart';
+import 'package:eromi/features/image_set_library/presentation/providers/image_set_ingest_providers.dart';
+import 'package:eromi/features/image_set_library/presentation/providers/image_set_library_providers.dart';
+import 'package:eromi/l10n/app_localizations.dart';
+import 'package:eromi/shared/application/errors/error_message.dart';
+import 'package:eromi/shared/ui/l10n/app_localizations_x.dart';
 
 /// Archive → Image set ingest flow (ADR-0079 §16–20): start → run → report → complete → delete source.
 class ImageSetIngestSheet extends ConsumerStatefulWidget {

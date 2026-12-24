@@ -4,8 +4,8 @@
 /// Reader public API.
 library;
 
-export 'package:hentai_library/features/reader/presentation/view_models/reader_view_model.dart';
-export 'package:hentai_library/features/reader/presentation/view_models/reader_chrome_notifier.dart';
-export 'package:hentai_library/features/reader/presentation/view_models/reader_prefetch_notifier.dart';
-export 'package:hentai_library/features/reader/presentation/view_models/read_session_providers.dart';
-export 'package:hentai_library/features/reader/presentation/view_models/series_reader_provider.dart';
+export 'package:eromi/features/reader/presentation/view_models/reader_view_model.dart';
+export 'package:eromi/features/reader/presentation/view_models/reader_chrome_notifier.dart';
+export 'package:eromi/features/reader/presentation/view_models/reader_prefetch_notifier.dart';
+export 'package:eromi/features/reader/presentation/view_models/read_session_providers.dart';
+export 'package:eromi/features/reader/presentation/view_models/series_reader_provider.dart';

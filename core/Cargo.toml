@@ -25,7 +25,7 @@ redundant_clone = "warn"
 [patch.crates-io]
 unrar-ng-sys = { path = "vendor/crates/unrar-ng-sys" }
 
-# Flutter Android debug packs `libhentai_flutter.so` into the APK. Full debuginfo
+# Flutter Android debug packs `liberomi_flutter.so` into the APK. Full debuginfo
 # produced a ~200MB cdylib; dlopen blocked before the first Flutter frame (white splash).
 [profile.dev]
 debug = "line-tables-only"

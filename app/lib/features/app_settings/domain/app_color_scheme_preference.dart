@@ -1,4 +1,4 @@
-import 'package:hentai_library/features/app_settings/domain/app_setting.dart';
+import 'package:eromi/features/app_settings/domain/app_setting.dart';
 
 /// [AppColorSchemePreference] → theme `colorSchemeId`（与 JSON / seed 表对齐）。
 String colorSchemeIdForPreference(AppColorSchemePreference preference) {

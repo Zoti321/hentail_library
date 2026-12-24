@@ -1,10 +1,10 @@
 import 'dart:typed_data';
 
-import 'package:hentai_library/features/metadata_backup/domain/metadata_backup_file_gateway.dart';
-import 'package:hentai_library/features/metadata_backup/domain/metadata_backup_manifest.dart';
-import 'package:hentai_library/features/metadata_backup/domain/metadata_backup_repository.dart';
-import 'package:hentai_library/features/metadata_backup/domain/metadata_import_preview.dart';
-import 'package:hentai_library/features/metadata_backup/domain/metadata_import_result.dart';
+import 'package:eromi/features/metadata_backup/domain/metadata_backup_file_gateway.dart';
+import 'package:eromi/features/metadata_backup/domain/metadata_backup_manifest.dart';
+import 'package:eromi/features/metadata_backup/domain/metadata_backup_repository.dart';
+import 'package:eromi/features/metadata_backup/domain/metadata_import_preview.dart';
+import 'package:eromi/features/metadata_backup/domain/metadata_import_result.dart';
 
 class PreparedMetadataImport {
   PreparedMetadataImport._(

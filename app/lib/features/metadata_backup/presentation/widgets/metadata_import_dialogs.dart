@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
-import 'package:hentai_library/l10n/app_localizations.dart';
-import 'package:hentai_library/shared/ui/l10n/app_localizations_x.dart';
-import 'package:hentai_library/features/metadata_backup/domain/metadata_backup_manifest.dart';
-import 'package:hentai_library/features/metadata_backup/domain/metadata_import_match_tier.dart';
-import 'package:hentai_library/features/metadata_backup/domain/metadata_import_preview.dart';
-import 'package:hentai_library/design-system/design_system.dart';
-import 'package:hentai_library/features/metadata_backup/presentation/widgets/metadata_import_dialog_parts.dart';
+import 'package:eromi/l10n/app_localizations.dart';
+import 'package:eromi/shared/ui/l10n/app_localizations_x.dart';
+import 'package:eromi/features/metadata_backup/domain/metadata_backup_manifest.dart';
+import 'package:eromi/features/metadata_backup/domain/metadata_import_match_tier.dart';
+import 'package:eromi/features/metadata_backup/domain/metadata_import_preview.dart';
+import 'package:eromi/design-system/design_system.dart';
+import 'package:eromi/features/metadata_backup/presentation/widgets/metadata_import_dialog_parts.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 
-export 'package:hentai_library/features/metadata_backup/presentation/widgets/metadata_import_result_dialog.dart';
+export 'package:eromi/features/metadata_backup/presentation/widgets/metadata_import_result_dialog.dart';
 
 class MetadataImportConfirmDialog extends StatefulWidget {
   const MetadataImportConfirmDialog({

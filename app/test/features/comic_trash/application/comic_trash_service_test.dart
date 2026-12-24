@@ -1,6 +1,6 @@
-import 'package:hentai_library/features/comic_trash/application/comic_trash_service.dart';
-import 'package:hentai_library/shared/domain/events/events.dart';
-import 'package:hentai_library/features/comic_trash/public.dart';
+import 'package:eromi/features/comic_trash/application/comic_trash_service.dart';
+import 'package:eromi/shared/domain/events/events.dart';
+import 'package:eromi/features/comic_trash/public.dart';
 import 'package:test/test.dart';
 
 class _RecordingEventPublisher implements DomainEventPublisher {

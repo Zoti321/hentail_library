@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:hentai_library/design-system/design_system.dart';
-import 'package:hentai_library/features/comic/presentation/views/comic_detail/comic_detail_view_object.dart';
-import 'package:hentai_library/features/comic/presentation/patterns/comic_detail/comic_detail_primary_column.dart';
+import 'package:eromi/design-system/design_system.dart';
+import 'package:eromi/features/comic/presentation/views/comic_detail/comic_detail_view_object.dart';
+import 'package:eromi/features/comic/presentation/patterns/comic_detail/comic_detail_primary_column.dart';
 
 /// 详情首屏：封面 + 主信息列（响应式横竖排）。
 class ComicDetailPrimaryBlock extends StatelessWidget {

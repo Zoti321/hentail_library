@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hentai_library/features/series/presentation/providers/series_cover_providers.dart';
-import 'package:hentai_library/shared/ui/slots/series_slots.dart';
+import 'package:eromi/features/series/presentation/providers/series_cover_providers.dart';
+import 'package:eromi/shared/ui/slots/series_slots.dart';
 
 /// series 侧实现：失效本模块的系列封面解析结果（#493）。
 ///

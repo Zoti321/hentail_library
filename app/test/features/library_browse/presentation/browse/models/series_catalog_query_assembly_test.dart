@@ -1,6 +1,6 @@
-import 'package:hentai_library/features/library_browse/domain/browse/library_age_restriction_filter.dart';
-import 'package:hentai_library/features/library_browse/presentation/browse/models/series_catalog_query_assembly.dart';
-import 'package:hentai_library/features/series/domain/library_series_filter.dart';
+import 'package:eromi/features/library_browse/domain/browse/library_age_restriction_filter.dart';
+import 'package:eromi/features/library_browse/presentation/browse/models/series_catalog_query_assembly.dart';
+import 'package:eromi/features/series/domain/library_series_filter.dart';
 import 'package:test/test.dart';
 
 void main() {

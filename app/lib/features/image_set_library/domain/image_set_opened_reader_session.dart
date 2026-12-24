@@ -1,4 +1,4 @@
-import 'package:hentai_library/features/image_set_library/domain/image_set_image.dart';
+import 'package:eromi/features/image_set_library/domain/image_set_image.dart';
 
 /// Image set / Artwork Read session with display title resolved (ADR-0079 § reading scope).
 class ImageSetOpenedReaderSession {

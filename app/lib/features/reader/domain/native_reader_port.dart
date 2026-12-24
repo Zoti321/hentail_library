@@ -1,4 +1,4 @@
-import 'package:hentai_library/features/reader/domain/reader_comic_ref.dart';
+import 'package:eromi/features/reader/domain/reader_comic_ref.dart';
 
 /// Rust reader 资源生命周期 seam（open/close/clear；非 Dart [ReadSession] 实体）。
 abstract class NativeReaderPort {

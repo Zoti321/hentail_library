@@ -1,7 +1,7 @@
-import 'package:hentai_library/features/series/application/persist_series_item_sort_use_case.dart';
-import 'package:hentai_library/shared/domain/events/events.dart';
-import 'package:hentai_library/features/series/domain/series_repository.dart';
-import 'package:hentai_library/shared/domain/models/value_objects/series_item_membership.dart';
+import 'package:eromi/features/series/application/persist_series_item_sort_use_case.dart';
+import 'package:eromi/shared/domain/events/events.dart';
+import 'package:eromi/features/series/domain/series_repository.dart';
+import 'package:eromi/shared/domain/models/value_objects/series_item_membership.dart';
 import 'package:test/test.dart';
 
 /// 模拟 core：`updateSeriesItemSortOrder` 写 order 且自动上锁。

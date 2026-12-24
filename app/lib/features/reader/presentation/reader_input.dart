@@ -1,3 +1,3 @@
 library;
 
-export 'package:hentai_library/features/reader/presentation/shell/input/reader_input.dart';
+export 'package:eromi/features/reader/presentation/shell/input/reader_input.dart';

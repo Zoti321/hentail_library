@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:hentai_library/features/reader/presentation/shell/chrome/reader_chrome_reveal.dart';
-import 'package:hentai_library/features/reader/presentation/shell/chrome/reader_chrome_scope.dart';
+import 'package:eromi/features/reader/presentation/shell/chrome/reader_chrome_reveal.dart';
+import 'package:eromi/features/reader/presentation/shell/chrome/reader_chrome_scope.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 
 export 'reader_chrome_reveal.dart';

@@ -1,7 +1,7 @@
 import 'dart:typed_data';
 
-import 'package:hentai_library/features/reader/domain/clipboard_image_port.dart';
-import 'package:hentai_library/features/reader/application/copy_page_image_use_case.dart';
+import 'package:eromi/features/reader/domain/clipboard_image_port.dart';
+import 'package:eromi/features/reader/application/copy_page_image_use_case.dart';
 import 'package:test/test.dart';
 
 class _FakePageBytesLoader {

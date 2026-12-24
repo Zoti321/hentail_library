@@ -1,6 +1,6 @@
-import 'package:hentai_library/l10n/app_localizations.dart';
-import 'package:hentai_library/features/library_browse/domain/browse/library_age_restriction_filter.dart';
-import 'package:hentai_library/features/library_browse/domain/browse/library_media_type_filter.dart';
+import 'package:eromi/l10n/app_localizations.dart';
+import 'package:eromi/features/library_browse/domain/browse/library_age_restriction_filter.dart';
+import 'package:eromi/features/library_browse/domain/browse/library_media_type_filter.dart';
 
 /// Browse 壳枚举 → 展示文案（owner extension；ARB 源在 `app/l10n`，生成文案在 `design-system/l10n`）。
 extension LibraryBrowseL10nX on AppLocalizations {

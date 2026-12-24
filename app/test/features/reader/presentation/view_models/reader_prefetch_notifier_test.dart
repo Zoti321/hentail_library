@@ -4,12 +4,12 @@ import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hentai_library/features/reader/application/open_read_session_use_case.dart';
-import 'package:hentai_library/features/reader/domain/reader_page_payload.dart';
-import 'package:hentai_library/features/reader/presentation/image/reader_image_cache.dart';
-import 'package:hentai_library/features/reader/presentation/providers/session_providers.dart';
-import 'package:hentai_library/features/reader/presentation/view_models/read_session_page_data.dart';
-import 'package:hentai_library/features/reader/presentation/view_models/reader_prefetch_notifier.dart';
+import 'package:eromi/features/reader/application/open_read_session_use_case.dart';
+import 'package:eromi/features/reader/domain/reader_page_payload.dart';
+import 'package:eromi/features/reader/presentation/image/reader_image_cache.dart';
+import 'package:eromi/features/reader/presentation/providers/session_providers.dart';
+import 'package:eromi/features/reader/presentation/view_models/read_session_page_data.dart';
+import 'package:eromi/features/reader/presentation/view_models/reader_prefetch_notifier.dart';
 
 class _Service implements OpenReadSessionUseCase {
   final requests = <({String comicId, int generation, List<int> pages})>[];

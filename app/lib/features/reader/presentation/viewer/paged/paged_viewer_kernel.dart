@@ -3,11 +3,11 @@ import 'dart:async';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
-import 'package:hentai_library/features/reader/presentation/view_models/read_session_page_data.dart';
-import 'package:hentai_library/features/reader/presentation/view_models/reader_view_model.dart';
-import 'package:hentai_library/features/reader/presentation/viewer/reader_viewer_controller.dart';
-import 'package:hentai_library/features/reader/presentation/viewer/widgets/reader_viewport_constants.dart';
-import 'package:hentai_library/features/reader/presentation/viewer/widgets/resume_visible_sync_gate.dart';
+import 'package:eromi/features/reader/presentation/view_models/read_session_page_data.dart';
+import 'package:eromi/features/reader/presentation/view_models/reader_view_model.dart';
+import 'package:eromi/features/reader/presentation/viewer/reader_viewer_controller.dart';
+import 'package:eromi/features/reader/presentation/viewer/widgets/reader_viewport_constants.dart';
+import 'package:eromi/features/reader/presentation/viewer/widgets/resume_visible_sync_gate.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 /// 页（1-based）→ PageView item 索引。

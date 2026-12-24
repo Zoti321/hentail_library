@@ -1,12 +1,12 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:hentai_library/infrastructure/preferences/app_setting_json_storage.dart';
-import 'package:hentai_library/shared/application/logging/app_log.dart';
-import 'package:hentai_library/features/app_settings/infrastructure/repositories/app_setting_storage.dart';
-import 'package:hentai_library/features/app_settings/domain/app_setting_migration.dart';
-import 'package:hentai_library/features/app_settings/domain/app_setting.dart';
-import 'package:hentai_library/features/app_settings/domain/app_setting_repository.dart';
+import 'package:eromi/infrastructure/preferences/app_setting_json_storage.dart';
+import 'package:eromi/shared/application/logging/app_log.dart';
+import 'package:eromi/features/app_settings/infrastructure/repositories/app_setting_storage.dart';
+import 'package:eromi/features/app_settings/domain/app_setting_migration.dart';
+import 'package:eromi/features/app_settings/domain/app_setting.dart';
+import 'package:eromi/features/app_settings/domain/app_setting_repository.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';

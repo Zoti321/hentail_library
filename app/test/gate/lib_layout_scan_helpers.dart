@@ -58,7 +58,7 @@ String libRelativePosixPath(Directory libDir, File dartFile) {
 }
 
 final RegExp _packageExport = RegExp(
-  r"^export\s+'package:hentai_library/([^']+)'\s*;\s*$",
+  r"^export\s+'package:eromi/([^']+)'\s*;\s*$",
 );
 
 /// Strangler shims re-export only `features/` or `shared/` canonical URIs (#219).
@@ -140,7 +140,7 @@ List<String> collectStranglerShims(Directory libDir) {
 }
 
 final RegExp _anyPackageExport = RegExp(
-  r"^export\s+'package:hentai_library/([^']+)'\s*;\s*$",
+  r"^export\s+'package:eromi/([^']+)'\s*;\s*$",
 );
 
 /// `shared/**` 下「只做转发」到 `features/**` 的文件（ADR-0045 / #504）。

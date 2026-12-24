@@ -1,9 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hentai_library/shared/application/logging/app_log.dart';
-import 'package:hentai_library/features/app_settings/public/providers/app_settings_providers.dart';
-import 'package:hentai_library/features/app_settings/public/reading_preferences_schema.dart';
-import 'package:hentai_library/features/reader/domain/reading_preferences.dart';
-import 'package:hentai_library/features/reader/application/reading_preferences_acl.dart';
+import 'package:eromi/shared/application/logging/app_log.dart';
+import 'package:eromi/features/app_settings/public/providers/app_settings_providers.dart';
+import 'package:eromi/features/app_settings/public/reading_preferences_schema.dart';
+import 'package:eromi/features/reader/domain/reading_preferences.dart';
+import 'package:eromi/features/reader/application/reading_preferences_acl.dart';
 
 /// 阅读偏好（L2 领域值对象）的唯一读入口。
 ///

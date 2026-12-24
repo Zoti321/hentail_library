@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hentai_library/features/resource_metadata/presentation/writeback_providers.dart';
+import 'package:eromi/features/resource_metadata/presentation/writeback_providers.dart';
 
 class WritebackLifecycle extends ConsumerStatefulWidget {
   const WritebackLifecycle({super.key, required this.child});

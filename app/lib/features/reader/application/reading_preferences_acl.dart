@@ -1,7 +1,7 @@
-import 'package:hentai_library/features/app_settings/public/reading_preferences_schema.dart';
-import 'package:hentai_library/features/reader/domain/auto_play_mode.dart';
-import 'package:hentai_library/features/reader/domain/reading_mode.dart';
-import 'package:hentai_library/features/reader/domain/reading_preferences.dart';
+import 'package:eromi/features/app_settings/public/reading_preferences_schema.dart';
+import 'package:eromi/features/reader/domain/auto_play_mode.dart';
+import 'package:eromi/features/reader/domain/reading_mode.dart';
+import 'package:eromi/features/reader/domain/reading_preferences.dart';
 
 /// 解码结果：合法领域值 + 未被识别的 id 列表（交给 provider 层上报）。
 typedef DecodedReadingPreferences = ({

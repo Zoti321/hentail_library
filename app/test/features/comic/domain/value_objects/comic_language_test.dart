@@ -1,4 +1,4 @@
-import 'package:hentai_library/features/comic/domain/value_objects/comic_language.dart';
+import 'package:eromi/features/comic/domain/value_objects/comic_language.dart';
 import 'package:test/test.dart';
 
 void main() {

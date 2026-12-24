@@ -2,7 +2,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:test/test.dart';
-import 'package:hentai_library/features/metadata_backup/infrastructure/metadata_backup_file_gateway.dart';
+import 'package:eromi/features/metadata_backup/infrastructure/metadata_backup_file_gateway.dart';
 
 void main() {
   test('file gateway writes compressed bytes to an isolated path', () async {

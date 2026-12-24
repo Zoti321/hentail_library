@@ -1,8 +1,8 @@
-import 'package:hentai_library/shared/domain/models/enums.dart';
+import 'package:eromi/shared/domain/models/enums.dart';
 
 import 'dart:typed_data';
 
-import 'package:hentai_library/features/comic/domain/repositories/comic_thumbnail_repository.dart';
+import 'package:eromi/features/comic/domain/repositories/comic_thumbnail_repository.dart';
 
 /// 以漫画指定页（0-based）设为封面，返回写入后的封面位图（无则 `null`）。
 ///

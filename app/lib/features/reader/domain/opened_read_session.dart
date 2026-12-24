@@ -1,8 +1,8 @@
-import 'package:hentai_library/features/reader/domain/read_session_capabilities.dart';
-import 'package:hentai_library/features/reader/domain/read_session_page.dart';
-import 'package:hentai_library/features/reader/domain/read_session_source.dart';
-import 'package:hentai_library/features/reader/domain/read_session_subject.dart';
-import 'package:hentai_library/features/reader/domain/reader_comic_ref.dart';
+import 'package:eromi/features/reader/domain/read_session_capabilities.dart';
+import 'package:eromi/features/reader/domain/read_session_page.dart';
+import 'package:eromi/features/reader/domain/read_session_source.dart';
+import 'package:eromi/features/reader/domain/read_session_subject.dart';
+import 'package:eromi/features/reader/domain/reader_comic_ref.dart';
 
 /// Opened Read session application read model.
 class OpenedReadSession {

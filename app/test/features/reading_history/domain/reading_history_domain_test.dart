@@ -1,8 +1,8 @@
 import 'package:test/test.dart';
-import 'package:hentai_library/features/reading_history/domain/reading_history.dart';
-import 'package:hentai_library/features/reading_history/domain/reading_history_exceptions.dart';
-import 'package:hentai_library/features/reading_history/domain/reading_history_search_specification.dart';
-import 'package:hentai_library/shared/domain/exceptions/domain_exception.dart';
+import 'package:eromi/features/reading_history/domain/reading_history.dart';
+import 'package:eromi/features/reading_history/domain/reading_history_exceptions.dart';
+import 'package:eromi/features/reading_history/domain/reading_history_search_specification.dart';
+import 'package:eromi/shared/domain/exceptions/domain_exception.dart';
 
 void main() {
   group('ReadingHistory.recordSessionProgress', () {

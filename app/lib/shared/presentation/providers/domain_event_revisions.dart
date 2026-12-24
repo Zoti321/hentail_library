@@ -1,8 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hentai_library/shared/presentation/providers/domain_event_bus_providers.dart';
-import 'package:hentai_library/shared/domain/events/events.dart';
+import 'package:eromi/shared/presentation/providers/domain_event_bus_providers.dart';
+import 'package:eromi/shared/domain/events/events.dart';
 
 /// 事件 → Riverpod 状态的唯一投影（ADR-0039）。
 ///

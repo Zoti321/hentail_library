@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:hentai_library/l10n/app_localizations.dart';
-import 'package:hentai_library/shared/ui/l10n/app_localizations_x.dart';
-import 'package:hentai_library/features/app_settings/domain/app_color_scheme_preference.dart';
-import 'package:hentai_library/features/app_settings/domain/app_setting.dart';
-import 'package:hentai_library/design-system/design_system.dart';
+import 'package:eromi/l10n/app_localizations.dart';
+import 'package:eromi/shared/ui/l10n/app_localizations_x.dart';
+import 'package:eromi/features/app_settings/domain/app_color_scheme_preference.dart';
+import 'package:eromi/features/app_settings/domain/app_setting.dart';
+import 'package:eromi/design-system/design_system.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
-import 'package:hentai_library/features/app_settings/presentation/l10n/app_settings_l10n.dart';
+import 'package:eromi/features/app_settings/presentation/l10n/app_settings_l10n.dart';
 
 /// 弹出配色方案选择 dialog（参考 Kazumi：圆角卡 + 圆形三色调 + 点选即生效）。
 ///

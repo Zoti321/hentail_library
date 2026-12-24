@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
-import 'package:hentai_library/l10n/app_localizations.dart';
-import 'package:hentai_library/shared/ui/l10n/app_localizations_x.dart';
-import 'package:hentai_library/shared/ui/catalog/detail/detail_status_scaffold.dart';
+import 'package:eromi/l10n/app_localizations.dart';
+import 'package:eromi/shared/ui/l10n/app_localizations_x.dart';
+import 'package:eromi/shared/ui/catalog/detail/detail_status_scaffold.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 /// 详情加载失败；传入 [onRetry] 时展示重试按钮，否则仅展示文案。

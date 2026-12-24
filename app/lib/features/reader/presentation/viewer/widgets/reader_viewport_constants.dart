@@ -1,4 +1,4 @@
-import 'package:hentai_library/features/app_settings/public/reading_preferences_schema.dart';
+import 'package:eromi/features/app_settings/public/reading_preferences_schema.dart';
 
 const Duration kReaderPageCrossfadeDuration = Duration(milliseconds: 150);
 

@@ -1,4 +1,4 @@
-import 'package:hentai_library/features/reader/application/open_reader_args.dart';
+import 'package:eromi/features/reader/application/open_reader_args.dart';
 
 class ReaderRouteArgs {
   const ReaderRouteArgs({

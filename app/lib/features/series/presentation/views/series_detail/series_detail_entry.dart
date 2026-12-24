@@ -1,10 +1,10 @@
-import 'package:hentai_library/features/comic/public/providers/comic_detail_providers.dart';
+import 'package:eromi/features/comic/public/providers/comic_detail_providers.dart';
 import 'package:flutter/widgets.dart';
-import 'package:hentai_library/features/series/presentation/views/series_detail/series_detail_view_object.dart';
-import 'package:hentai_library/features/series/domain/series.dart';
-import 'package:hentai_library/shared/domain/models/value_objects/author_ref.dart';
-import 'package:hentai_library/features/series/domain/series_comic_page_item.dart';
-import 'package:hentai_library/features/series/domain/value_objects/series_comics_metadata.dart';
+import 'package:eromi/features/series/presentation/views/series_detail/series_detail_view_object.dart';
+import 'package:eromi/features/series/domain/series.dart';
+import 'package:eromi/shared/domain/models/value_objects/author_ref.dart';
+import 'package:eromi/features/series/domain/series_comic_page_item.dart';
+import 'package:eromi/features/series/domain/value_objects/series_comics_metadata.dart';
 
 /// 将领域 [Series] 与当前页漫画映射为 MD3E 系列详情数据（纯函数，便于测试）。
 ///

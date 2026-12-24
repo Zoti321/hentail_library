@@ -1,7 +1,7 @@
-import 'package:hentai_library/features/image_set_library/domain/image_set.dart';
-import 'package:hentai_library/features/image_set_library/domain/image_set_facets.dart';
-import 'package:hentai_library/features/image_set_library/domain/image_set_facets_patch.dart';
-import 'package:hentai_library/features/image_set_library/domain/image_set_metadata_form.dart';
+import 'package:eromi/features/image_set_library/domain/image_set.dart';
+import 'package:eromi/features/image_set_library/domain/image_set_facets.dart';
+import 'package:eromi/features/image_set_library/domain/image_set_facets_patch.dart';
+import 'package:eromi/features/image_set_library/domain/image_set_metadata_form.dart';
 
 sealed class ImageSetMetadataApplyResult {
   const ImageSetMetadataApplyResult();

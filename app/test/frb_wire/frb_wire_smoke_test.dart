@@ -2,14 +2,14 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hentai_library/src/rust/api/author.dart';
-import 'package:hentai_library/src/rust/api/comic.dart';
-import 'package:hentai_library/src/rust/api/init.dart';
-import 'package:hentai_library/src/rust/api/metadata_backup.dart';
-import 'package:hentai_library/src/rust/api/reader.dart';
-import 'package:hentai_library/src/rust/api/reading_activity.dart';
-import 'package:hentai_library/src/rust/api/resource_analysis.dart';
-import 'package:hentai_library/src/rust/api/resource_verification.dart';
+import 'package:eromi/src/rust/api/author.dart';
+import 'package:eromi/src/rust/api/comic.dart';
+import 'package:eromi/src/rust/api/init.dart';
+import 'package:eromi/src/rust/api/metadata_backup.dart';
+import 'package:eromi/src/rust/api/reader.dart';
+import 'package:eromi/src/rust/api/reading_activity.dart';
+import 'package:eromi/src/rust/api/resource_analysis.dart';
+import 'package:eromi/src/rust/api/resource_verification.dart';
 import 'package:path/path.dart' as p;
 
 import 'frb_wire_harness.dart';

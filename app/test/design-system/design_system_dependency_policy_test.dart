@@ -11,7 +11,7 @@ class _UiGraph extends DartDependencyGraph {
   _UiGraph(this.sources, {this.declarations = const {}})
     : super(
         packages: {
-          'hentai_library': _app,
+          'eromi': _app,
           'skin': Uri.parse('file:///skin/lib/'),
           'adapter': Uri.parse('file:///adapter/lib/'),
         },
@@ -121,7 +121,7 @@ void main() {
       _scan(
         _UiGraph({
           _entry: "import 'package:skin/skin.dart';",
-          _skin: "export 'package:hentai_library/l10n/app_localizations.dart';",
+          _skin: "export 'package:eromi/l10n/app_localizations.dart';",
         }),
       ).single,
       contains('application file'),

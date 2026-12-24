@@ -1,5 +1,5 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:hentai_library/features/metadata_backup/presentation/providers/metadata_backup_preferences_provider.dart';
+import 'package:eromi/features/metadata_backup/presentation/providers/metadata_backup_preferences_provider.dart';
 
 part 'metadata_auto_backup_notifier.g.dart';
 

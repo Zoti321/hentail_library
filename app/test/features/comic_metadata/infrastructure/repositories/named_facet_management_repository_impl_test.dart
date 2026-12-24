@@ -1,5 +1,5 @@
-import 'package:hentai_library/features/comic_metadata/infrastructure/mappers/named_facet_frb_mapper.dart';
-import 'package:hentai_library/features/comic_metadata/domain/named_facet_management_repository.dart';
+import 'package:eromi/features/comic_metadata/infrastructure/mappers/named_facet_frb_mapper.dart';
+import 'package:eromi/features/comic_metadata/domain/named_facet_management_repository.dart';
 import 'package:test/test.dart';
 
 void main() {

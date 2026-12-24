@@ -145,6 +145,53 @@ class DataAcceptanceTest(unittest.TestCase):
 
 
 class SafetyAcceptanceTest(unittest.TestCase):
+    def test_executable_paths_distinguish_baseline_and_candidate(self):
+        root = Path('installed')
+        for platform, old, new in (
+            ('win32', 'hentai_library.exe', 'eromi.exe'),
+            ('linux', 'bundle/hentai_library', 'bundle/eromi'),
+        ):
+            with self.subTest(platform=platform):
+                self.assertEqual(desktop.executable_path(root, platform, candidate=False), root / old)
+                self.assertEqual(desktop.executable_path(root, platform, candidate=True), root / new)
+
+    def test_windows_candidate_exercises_directory_reuse_and_requires_new_library(self):
+        root = Path(tempfile.mkdtemp(prefix='eromi-installer-test-'))
+        (root / 'hentai_library.exe').write_bytes(b'baseline')
+        with patch.object(desktop.subprocess, 'run', return_value=Mock(returncode=0)) as run:
+            desktop.install_windows(Path('old.exe'), root, root / 'old.log')
+            self.assertIn('/DIR=' + str(root), run.call_args.args[0])
+            (root / 'eromi.exe').write_bytes(b'candidate')
+            with self.assertRaisesRegex(RuntimeError, 'native library missing'):
+                desktop.install_windows(Path('new.exe'), root, root / 'new.log', candidate=True)
+            self.assertFalse(any(arg.startswith('/DIR=') for arg in run.call_args.args[0]))
+            (root / 'eromi_flutter.dll').write_bytes(b'native library')
+            with self.assertRaisesRegex(RuntimeError, 'Legacy owned file remains'):
+                desktop.install_windows(Path('new.exe'), root, root / 'new.log', candidate=True)
+        clean = root / 'fresh'
+        clean.mkdir()
+        (clean / 'eromi.exe').write_bytes(b'candidate')
+        (clean / 'eromi_flutter.dll').write_bytes(b'native library')
+        with patch.object(desktop.subprocess, 'run', return_value=Mock(returncode=0)):
+            desktop.install_windows(Path('new.exe'), clean, root / 'fresh.log', candidate=True)
+
+    def test_linux_candidate_cannot_pass_with_only_legacy_binary(self):
+        root = Path(tempfile.mkdtemp(prefix='eromi-bundle-naming-'))
+        archive_path = root / 'bundle.tar.gz'
+        with tarfile.open(archive_path, 'w:gz') as archive:
+            member = tarfile.TarInfo('bundle/hentai_library')
+            member.size = 3
+            archive.addfile(member, io.BytesIO(b'old'))
+        desktop.unpack(archive_path, root / 'baseline', candidate=False)
+        with self.assertRaisesRegex(RuntimeError, 'Bundle executable missing'):
+            desktop.unpack(archive_path, root / 'candidate', candidate=True)
+        with tarfile.open(archive_path, 'w:gz') as archive:
+            for path in ('bundle/eromi', 'bundle/lib/liberomi_flutter.so'):
+                member = tarfile.TarInfo(path)
+                member.size = 3
+                archive.addfile(member, io.BytesIO(b'new'))
+        desktop.unpack(archive_path, root / 'valid', candidate=True)
+
     def test_real_installer_guard_rejects_local_and_self_hosted(self):
         for environment in ({}, {'GITHUB_ACTIONS': 'true', 'RUNNER_ENVIRONMENT': 'self-hosted'}):
             with self.subTest(environment=environment), patch.dict(os.environ, environment, clear=True):
@@ -190,6 +237,16 @@ class SafetyAcceptanceTest(unittest.TestCase):
         self.assertIn('DefaultGroupName={#MyAppDisplayName}', installer)
         self.assertIn('UsePreviousGroup=no', installer)
         self.assertIn('8FCD170B-6A2A-47A9-8FB9-89B84DABEEA5', installer)
+        self.assertIn('DefaultDirName={autopf}' + chr(92) + '{#MyAppDisplayName}', installer)
+        self.assertIn('UsePreviousAppDir=yes', installer)
+        self.assertIn('#define MyAppExeName "eromi.exe"', installer)
+        for name in ('hentai_library.exe', 'hentai_flutter.dll'):
+            self.assertIn('Type: files; Name: '+chr(34)+'{app}'+chr(92)+name+chr(34), installer)
+        resources = (ROOT / 'app/windows/runner/Runner.rc').read_text(encoding='utf-8')
+        for value in ('"CompanyName", "com.example"',
+                      '"ProductName", "hentai_library"',
+                      '"ProductName", "hentai_library_dev"'):
+            self.assertIn(value, resources)
 
 
 class NativePlatformAcceptanceTest(unittest.TestCase):

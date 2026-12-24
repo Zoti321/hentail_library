@@ -1,4 +1,4 @@
-import 'package:hentai_library/features/resource_metadata/public/contracts.dart';
+import 'package:eromi/features/resource_metadata/public/contracts.dart';
 
 class ResourceMetadataTestGateway implements WritebackGateway {
   final Map<String, bool> enabled = {};

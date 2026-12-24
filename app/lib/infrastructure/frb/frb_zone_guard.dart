@@ -1,8 +1,8 @@
 import 'package:flutter/foundation.dart';
-import 'package:hentai_library/shared/application/errors/app_exception.dart';
-import 'package:hentai_library/shared/application/logging/app_log.dart';
-import 'package:hentai_library/infrastructure/frb/frb_error_mapper.dart';
-import 'package:hentai_library/src/rust/api/init.dart';
+import 'package:eromi/shared/application/errors/app_exception.dart';
+import 'package:eromi/shared/application/logging/app_log.dart';
+import 'package:eromi/infrastructure/frb/frb_error_mapper.dart';
+import 'package:eromi/src/rust/api/init.dart';
 
 /// FRB 流式 API 在绑定阶段通过 unawaited Future 抛出的错误兜底处理。
 void handleUncaughtFrbZoneError(Object error, StackTrace stackTrace) {

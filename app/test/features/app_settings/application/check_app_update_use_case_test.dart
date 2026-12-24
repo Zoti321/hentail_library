@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:hentai_library/features/app_settings/application/check_app_update_use_case.dart';
-import 'package:hentai_library/features/app_settings/domain/app_release_info.dart';
+import 'package:eromi/features/app_settings/application/check_app_update_use_case.dart';
+import 'package:eromi/features/app_settings/domain/app_release_info.dart';
 import 'package:test/test.dart';
 
 void main() {

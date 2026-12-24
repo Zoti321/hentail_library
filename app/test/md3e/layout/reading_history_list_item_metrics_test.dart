@@ -1,5 +1,5 @@
-import 'package:hentai_library/design-system/design_system.dart';
-import 'package:hentai_library/features/reading_history/presentation/widgets/reading_history_list_item_metrics.dart';
+import 'package:eromi/design-system/design_system.dart';
+import 'package:eromi/features/reading_history/presentation/widgets/reading_history_list_item_metrics.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:test/test.dart';
 

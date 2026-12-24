@@ -1,5 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hentai_library/features/reading_history/public/providers/reading_history_repository_providers.dart';
+import 'package:eromi/features/reading_history/public/providers/reading_history_repository_providers.dart';
 
 Stream<Map<String, int>> createReadingHistoryProgressStream(Ref ref) async* {
   final repo = ref.read(readingHistoryRepoProvider);

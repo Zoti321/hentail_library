@@ -1,6 +1,6 @@
-import 'package:hentai_library/features/library_admin/presentation/views/navigation/app_navigation.dart';
-import 'package:hentai_library/features/library_admin/presentation/views/navigation/production_shell_adapters.dart';
-import 'package:hentai_library/shared/application/navigation/app_routes.dart';
+import 'package:eromi/features/library_admin/presentation/views/navigation/app_navigation.dart';
+import 'package:eromi/features/library_admin/presentation/views/navigation/production_shell_adapters.dart';
+import 'package:eromi/shared/application/navigation/app_routes.dart';
 import 'package:test/test.dart';
 
 void main() {

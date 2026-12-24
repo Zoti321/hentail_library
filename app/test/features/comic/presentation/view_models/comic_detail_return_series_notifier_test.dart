@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hentai_library/features/comic/presentation/view_models/comic_detail_return_series_notifier.dart';
+import 'package:eromi/features/comic/presentation/view_models/comic_detail_return_series_notifier.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 void main() {

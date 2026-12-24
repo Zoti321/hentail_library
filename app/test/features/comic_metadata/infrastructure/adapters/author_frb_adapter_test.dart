@@ -1,11 +1,11 @@
 import 'dart:async';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
-import 'package:hentai_library/features/comic_metadata/domain/named_facet_management_repository.dart';
-import 'package:hentai_library/features/comic_metadata/infrastructure/repositories/author_repository_impl.dart';
-import 'package:hentai_library/shared/application/errors/app_exception.dart';
-import 'package:hentai_library/src/rust/api/init.dart';
-import 'package:hentai_library/src/rust/frb_generated.dart';
+import 'package:eromi/features/comic_metadata/domain/named_facet_management_repository.dart';
+import 'package:eromi/features/comic_metadata/infrastructure/repositories/author_repository_impl.dart';
+import 'package:eromi/shared/application/errors/app_exception.dart';
+import 'package:eromi/src/rust/api/init.dart';
+import 'package:eromi/src/rust/frb_generated.dart';
 import 'package:test/test.dart';
 
 class _AuthorApi implements RustLibApi {

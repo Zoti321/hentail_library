@@ -14,13 +14,13 @@ Current defaults:
 | `strip` | `true` | Strip symbols from the final artifact |
 | `panic` | `"abort"` | Drop unwind tables in the cdylib |
 
-Dev profile keeps `debug = "line-tables-only"` and `strip = "debuginfo"` so Android debug APKs do not ship a ~200MB `libhentai_flutter.so`.
+Dev profile keeps `debug = "line-tables-only"` and `strip = "debuginfo"` so Android debug APKs do not ship a ~200MB `liberomi_flutter.so`.
 
 ## What counts toward APK / App size
 
 Per enabled Android ABI (and similarly for other platforms):
 
-1. `libhentai_flutter.so` — Rust monolith (`hentai-core` + FRB)
+1. `liberomi_flutter.so` — Rust monolith (`hentai-core` + FRB)
 2. `libpdfium.so` / `libpdfium.dylib` — **vendored dynamic** library (not linked into the Rust `.so`; ~3MB per iOS slice historically)
 3. `libc++_shared.so` — required by statically linked UnRAR C++
 
@@ -32,10 +32,10 @@ Host ELF baseline (install `cargo-bloat` first):
 
 ```bash
 mkdir -p core/target/bloat
-cargo bloat --manifest-path core/Cargo.toml -p hentai_flutter --release --crates \
-  | tee core/target/bloat/hentai_flutter-crates.txt
-cargo bloat --manifest-path core/Cargo.toml -p hentai_flutter --release -n 40 \
-  | tee core/target/bloat/hentai_flutter-functions.txt
+cargo bloat --manifest-path core/Cargo.toml -p eromi_flutter --release --crates \
+  | tee core/target/bloat/eromi_flutter-crates.txt
+cargo bloat --manifest-path core/Cargo.toml -p eromi_flutter --release -n 40 \
+  | tee core/target/bloat/eromi_flutter-functions.txt
 ```
 
 Optional Android NDK cross analysis needs a local NDK toolchain and is not required for the host baseline. Size checks are not a local gate script; fold them into CI when automated.

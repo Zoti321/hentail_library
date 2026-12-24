@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hentai_library/shared/ui/l10n/app_localizations_x.dart';
-import 'package:hentai_library/features/comic_metadata/presentation/view_models/author_management_notifier.dart';
-import 'package:hentai_library/features/comic_metadata/presentation/view_models/named_facet_management_view_model.dart';
-import 'package:hentai_library/features/comic_metadata/presentation/views/metadata/metadata_facet_chips.dart';
-import 'package:hentai_library/design-system/design_system.dart';
-import 'package:hentai_library/features/comic_metadata/domain/author.dart';
-import 'package:hentai_library/features/comic_metadata/domain/named_facet_management_repository.dart';
+import 'package:eromi/shared/ui/l10n/app_localizations_x.dart';
+import 'package:eromi/features/comic_metadata/presentation/view_models/author_management_notifier.dart';
+import 'package:eromi/features/comic_metadata/presentation/view_models/named_facet_management_view_model.dart';
+import 'package:eromi/features/comic_metadata/presentation/views/metadata/metadata_facet_chips.dart';
+import 'package:eromi/design-system/design_system.dart';
+import 'package:eromi/features/comic_metadata/domain/author.dart';
+import 'package:eromi/features/comic_metadata/domain/named_facet_management_repository.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_symbols_icons/symbols.dart';
-import 'package:hentai_library/features/comic_metadata/presentation/l10n/comic_metadata_l10n.dart';
+import 'package:eromi/features/comic_metadata/presentation/l10n/comic_metadata_l10n.dart';
 
 /// 当前维度的名称列表（chip 流）：加载 / 错误 / 空 / 列表 / 底部状态。
 ///

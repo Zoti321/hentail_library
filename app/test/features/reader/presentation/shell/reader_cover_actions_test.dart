@@ -1,4 +1,4 @@
-import 'package:hentai_library/features/reader/presentation/shell/reader_cover_actions.dart';
+import 'package:eromi/features/reader/presentation/shell/reader_cover_actions.dart';
 import 'package:test/test.dart';
 
 void main() {

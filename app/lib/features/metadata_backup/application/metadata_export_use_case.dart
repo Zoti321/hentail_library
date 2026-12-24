@@ -1,8 +1,8 @@
 import 'dart:typed_data';
 
-import 'package:hentai_library/features/metadata_backup/domain/metadata_backup_file_gateway.dart';
-import 'package:hentai_library/features/metadata_backup/domain/metadata_export_options.dart';
-import 'package:hentai_library/features/metadata_backup/domain/metadata_backup_repository.dart';
+import 'package:eromi/features/metadata_backup/domain/metadata_backup_file_gateway.dart';
+import 'package:eromi/features/metadata_backup/domain/metadata_export_options.dart';
+import 'package:eromi/features/metadata_backup/domain/metadata_backup_repository.dart';
 
 /// 手动导出元数据备份：选项 → FRB export → 写入目标路径。
 class MetadataExportUseCase {

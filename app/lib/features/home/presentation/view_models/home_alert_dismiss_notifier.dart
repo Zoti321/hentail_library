@@ -1,8 +1,8 @@
-import 'package:hentai_library/features/home/presentation/view_models/home_page_dashboard_notifier.dart';
+import 'package:eromi/features/home/presentation/view_models/home_page_dashboard_notifier.dart';
 import 'package:riverpod/riverpod.dart';
-import 'package:hentai_library/features/home/domain/home_alert_dismissal.dart';
-import 'package:hentai_library/features/home/domain/home_page_read_models.dart';
-import 'package:hentai_library/features/home/presentation/providers/home_alert_dismiss_repository_provider.dart';
+import 'package:eromi/features/home/domain/home_alert_dismissal.dart';
+import 'package:eromi/features/home/domain/home_page_read_models.dart';
+import 'package:eromi/features/home/presentation/providers/home_alert_dismiss_repository_provider.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'home_alert_dismiss_notifier.g.dart';

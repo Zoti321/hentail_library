@@ -1,10 +1,10 @@
-import 'package:hentai_library/design-system/design_system.dart';
+import 'package:eromi/design-system/design_system.dart';
 import 'package:flutter/material.dart';
-import 'package:hentai_library/features/comic/presentation/providers/comic_cover_providers.dart';
-import 'package:hentai_library/features/comic/presentation/widgets/comic_cover_renderer.dart';
-import 'package:hentai_library/shared/domain/models/enums.dart';
-import 'package:hentai_library/shared/ui/models/comic_cover_state.dart';
-import 'package:hentai_library/shared/ui/widgets/catalog/catalog_cover_hero.dart';
+import 'package:eromi/features/comic/presentation/providers/comic_cover_providers.dart';
+import 'package:eromi/features/comic/presentation/widgets/comic_cover_renderer.dart';
+import 'package:eromi/shared/domain/models/enums.dart';
+import 'package:eromi/shared/ui/models/comic_cover_state.dart';
+import 'package:eromi/shared/ui/widgets/catalog/catalog_cover_hero.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 /// MD3E 漫画详情封面：沿用生产封面加载（[comicCoverProvider]），填充到 [AppComicDetailCover] 容器内。

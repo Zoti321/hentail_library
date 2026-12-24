@@ -1,6 +1,6 @@
-import 'package:hentai_library/features/library_admin/domain/sync_library_port.dart';
-import 'package:hentai_library/features/library_admin/domain/sync_library_types.dart';
-import 'package:hentai_library/shared/domain/events/events.dart';
+import 'package:eromi/features/library_admin/domain/sync_library_port.dart';
+import 'package:eromi/features/library_admin/domain/sync_library_types.dart';
+import 'package:eromi/shared/domain/events/events.dart';
 
 /// Library sync 编排：可选本地存储授权 → FRB sync → 成功且未取消时发布目录变更。
 class SyncLibraryUseCase {

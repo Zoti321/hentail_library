@@ -1,4 +1,4 @@
-import 'package:hentai_library/shared/domain/models/enums.dart';
+import 'package:eromi/shared/domain/models/enums.dart';
 
 /// 阅读器持有的漫画窄读模型（reader ↛ comic，ADR-0041）。
 ///

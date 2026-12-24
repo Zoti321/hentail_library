@@ -1,4 +1,4 @@
-import 'package:hentai_library/features/library_admin/domain/metadata_refresh_types.dart';
+import 'package:eromi/features/library_admin/domain/metadata_refresh_types.dart';
 
 typedef RefreshComicMetadataCommand = Future<void> Function({
   required String comicId,

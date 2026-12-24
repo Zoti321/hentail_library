@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hentai_library/features/comic/public/library_comic_browse_rules.dart';
-import 'package:hentai_library/features/library_browse/domain/browse/library_age_restriction_filter.dart';
-import 'package:hentai_library/features/library_browse/infrastructure/library_browse_preferences_repository_impl.dart';
+import 'package:eromi/features/comic/public/library_comic_browse_rules.dart';
+import 'package:eromi/features/library_browse/domain/browse/library_age_restriction_filter.dart';
+import 'package:eromi/features/library_browse/infrastructure/library_browse_preferences_repository_impl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {

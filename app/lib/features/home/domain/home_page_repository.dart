@@ -1,4 +1,4 @@
-import 'package:hentai_library/features/home/domain/home_page_read_models.dart';
+import 'package:eromi/features/home/domain/home_page_read_models.dart';
 
 abstract class HomePageRepository {
   Stream<List<HomeLibraryAlert>> watchHomeLibraryAlerts();

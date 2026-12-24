@@ -1,6 +1,6 @@
 import 'dart:typed_data';
 
-import 'package:hentai_library/core/async/cancellation_token.dart';
+import 'package:eromi/core/async/cancellation_token.dart';
 
 abstract interface class TagDictionaryDownloadGateway {
   Future<Uint8List> download({

@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hentai_library/design-system/design_system.dart';
-import 'package:hentai_library/features/comic_collection/domain/comic_collection_virtual_shelf.dart';
-import 'package:hentai_library/features/comic_collection/presentation/providers/comic_collection_providers.dart';
-import 'package:hentai_library/features/comic_collection/presentation/views/comic_collection_async_body.dart';
-import 'package:hentai_library/features/comic_collection/presentation/views/comic_collection_detail_page.dart';
-import 'package:hentai_library/l10n/app_localizations.dart';
-import 'package:hentai_library/shared/ui/layout/app_shell_navigation.dart';
-import 'package:hentai_library/shared/ui/l10n/app_localizations_x.dart';
-import 'package:hentai_library/shared/ui/navigation/pop_or_go_home.dart';
-import 'package:hentai_library/shared/ui/widgets/feedback/page_edge_state_body.dart';
+import 'package:eromi/design-system/design_system.dart';
+import 'package:eromi/features/comic_collection/domain/comic_collection_virtual_shelf.dart';
+import 'package:eromi/features/comic_collection/presentation/providers/comic_collection_providers.dart';
+import 'package:eromi/features/comic_collection/presentation/views/comic_collection_async_body.dart';
+import 'package:eromi/features/comic_collection/presentation/views/comic_collection_detail_page.dart';
+import 'package:eromi/l10n/app_localizations.dart';
+import 'package:eromi/shared/ui/layout/app_shell_navigation.dart';
+import 'package:eromi/shared/ui/l10n/app_localizations_x.dart';
+import 'package:eromi/shared/ui/navigation/pop_or_go_home.dart';
+import 'package:eromi/shared/ui/widgets/feedback/page_edge_state_body.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_symbols_icons/symbols.dart';
 

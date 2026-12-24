@@ -1,14 +1,14 @@
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:hentai_library/features/reader/infrastructure/mappers/reader_frb_mapper.dart';
-import 'package:hentai_library/features/reader/domain/reader_comic_ref.dart';
-import 'package:hentai_library/shared/domain/models/enums.dart';
-import 'package:hentai_library/features/reader/domain/comic_page_source_port.dart';
-import 'package:hentai_library/features/reader/domain/read_session_page.dart';
-import 'package:hentai_library/features/reader/domain/reader_page_payload.dart';
-import 'package:hentai_library/src/rust/api/init.dart';
-import 'package:hentai_library/src/rust/api/reader.dart' as rust;
+import 'package:eromi/features/reader/infrastructure/mappers/reader_frb_mapper.dart';
+import 'package:eromi/features/reader/domain/reader_comic_ref.dart';
+import 'package:eromi/shared/domain/models/enums.dart';
+import 'package:eromi/features/reader/domain/comic_page_source_port.dart';
+import 'package:eromi/features/reader/domain/read_session_page.dart';
+import 'package:eromi/features/reader/domain/reader_page_payload.dart';
+import 'package:eromi/src/rust/api/init.dart';
+import 'package:eromi/src/rust/api/reader.dart' as rust;
 
 /// [ComicPageSourcePort] 经 Rust FRB 读取页面列表与归档页字节。
 class ComicPageSourceFrbAdapter implements ComicPageSourcePort {

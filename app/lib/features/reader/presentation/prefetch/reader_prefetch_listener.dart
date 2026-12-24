@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:hentai_library/features/reader/domain/reading_mode.dart';
-import 'package:hentai_library/features/reader/domain/spread/spread_table.dart';
-import 'package:hentai_library/features/reader/presentation/prefetch/reader_prefetch_hook.dart';
-import 'package:hentai_library/features/reader/presentation/session/reader_session_bindings.dart';
-import 'package:hentai_library/features/reader/presentation/view_models/read_session_page_data.dart';
-import 'package:hentai_library/features/reader/presentation/view_models/reader_view_model.dart';
-import 'package:hentai_library/features/reader/presentation/viewer/widgets/reader_viewport_constants.dart';
-import 'package:hentai_library/features/reader/presentation/viewer/widgets/reader_viewport_pages.dart';
+import 'package:eromi/features/reader/domain/reading_mode.dart';
+import 'package:eromi/features/reader/domain/spread/spread_table.dart';
+import 'package:eromi/features/reader/presentation/prefetch/reader_prefetch_hook.dart';
+import 'package:eromi/features/reader/presentation/session/reader_session_bindings.dart';
+import 'package:eromi/features/reader/presentation/view_models/read_session_page_data.dart';
+import 'package:eromi/features/reader/presentation/view_models/reader_view_model.dart';
+import 'package:eromi/features/reader/presentation/viewer/widgets/reader_viewport_constants.dart';
+import 'package:eromi/features/reader/presentation/viewer/widgets/reader_viewport_pages.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 /// Shell-owned prefetch — independent of chrome visibility and viewer remounts.

@@ -1,31 +1,31 @@
-import 'package:hentai_library/features/library_admin/public/providers/library_admin_state_providers.dart';
-import 'package:hentai_library/features/library_admin/presentation/contracts/library_management_commands.dart';
+import 'package:eromi/features/library_admin/public/providers/library_admin_state_providers.dart';
+import 'package:eromi/features/library_admin/presentation/contracts/library_management_commands.dart';
 
 import 'dart:async';
 
-import 'package:hentai_library/features/library_admin/domain/library_sync_plan_port.dart';
-import 'package:hentai_library/features/library_admin/presentation/providers/library_sync_providers.dart';
-import 'package:hentai_library/features/library_admin/presentation/views/sync_plan/sync_plan_review_flow.dart';
-import 'package:hentai_library/shared/ui/l10n/app_localizations_x.dart';
+import 'package:eromi/features/library_admin/domain/library_sync_plan_port.dart';
+import 'package:eromi/features/library_admin/presentation/providers/library_sync_providers.dart';
+import 'package:eromi/features/library_admin/presentation/views/sync_plan/sync_plan_review_flow.dart';
+import 'package:eromi/shared/ui/l10n/app_localizations_x.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
-import 'package:hentai_library/features/library_admin/presentation/views/home_library_dashboard/patterns/home_library_list_order.dart';
-import 'package:hentai_library/features/library_admin/presentation/views/home_library_dashboard/home_library_dashboard_rows.dart';
-import 'package:hentai_library/features/library_admin/presentation/views/home_library_dashboard/patterns/home_library_management_section.dart';
-import 'package:hentai_library/features/library_admin/domain/libraries_state.dart';
-import 'package:hentai_library/features/library_admin/domain/library_sync_state.dart';
-import 'package:hentai_library/features/library_admin/domain/library_sidebar_layout.dart';
-import 'package:hentai_library/features/library_admin/domain/metadata_refresh_types.dart';
-import 'package:hentai_library/features/library_admin/domain/sync_library_types.dart';
-import 'package:hentai_library/features/library_admin/domain/local_library.dart';
-import 'package:hentai_library/features/home/public/home_library_stat.dart';
-import 'package:hentai_library/shared/application/product_ui_flags.dart';
-import 'package:hentai_library/shared/ui/patterns/home/home_library_dashboard_models.dart';
-import 'package:hentai_library/shared/ui/widgets/feedback/app_snackbar.dart';
-import 'package:hentai_library/features/library_admin/presentation/feedback/metadata_refresh_toasts.dart';
+import 'package:eromi/features/library_admin/presentation/views/home_library_dashboard/patterns/home_library_list_order.dart';
+import 'package:eromi/features/library_admin/presentation/views/home_library_dashboard/home_library_dashboard_rows.dart';
+import 'package:eromi/features/library_admin/presentation/views/home_library_dashboard/patterns/home_library_management_section.dart';
+import 'package:eromi/features/library_admin/domain/libraries_state.dart';
+import 'package:eromi/features/library_admin/domain/library_sync_state.dart';
+import 'package:eromi/features/library_admin/domain/library_sidebar_layout.dart';
+import 'package:eromi/features/library_admin/domain/metadata_refresh_types.dart';
+import 'package:eromi/features/library_admin/domain/sync_library_types.dart';
+import 'package:eromi/features/library_admin/domain/local_library.dart';
+import 'package:eromi/features/home/public/home_library_stat.dart';
+import 'package:eromi/shared/application/product_ui_flags.dart';
+import 'package:eromi/shared/ui/patterns/home/home_library_dashboard_models.dart';
+import 'package:eromi/shared/ui/widgets/feedback/app_snackbar.dart';
+import 'package:eromi/features/library_admin/presentation/feedback/metadata_refresh_toasts.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:hentai_library/features/home/public/providers/home_library_stats_stream.dart';
+import 'package:eromi/features/home/public/providers/home_library_stats_stream.dart';
 
 /// 生产首页「我的漫画库」区块：库列表 UI + 扫描/编辑/排序等编排。
 class HomeLibraryManagementPanel extends HookConsumerWidget {

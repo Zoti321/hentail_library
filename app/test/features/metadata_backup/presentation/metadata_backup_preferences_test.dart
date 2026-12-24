@@ -3,14 +3,14 @@ import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hentai_library/features/metadata_backup/domain/metadata_backup_file_gateway.dart';
-import 'package:hentai_library/features/metadata_backup/domain/metadata_backup_preferences_repository.dart';
-import 'package:hentai_library/features/metadata_backup/domain/metadata_backup_repository.dart';
-import 'package:hentai_library/features/metadata_backup/presentation/providers/metadata_backup_preferences_provider.dart';
-import 'package:hentai_library/features/metadata_backup/presentation/providers/metadata_backup_repository_provider.dart';
-import 'package:hentai_library/features/metadata_backup/presentation/providers/metadata_backup_use_case_providers.dart';
-import 'package:hentai_library/features/metadata_backup/presentation/view_models/metadata_auto_backup_notifier.dart';
-import 'package:hentai_library/features/metadata_backup/presentation/view_models/metadata_last_auto_backup_notifier.dart';
+import 'package:eromi/features/metadata_backup/domain/metadata_backup_file_gateway.dart';
+import 'package:eromi/features/metadata_backup/domain/metadata_backup_preferences_repository.dart';
+import 'package:eromi/features/metadata_backup/domain/metadata_backup_repository.dart';
+import 'package:eromi/features/metadata_backup/presentation/providers/metadata_backup_preferences_provider.dart';
+import 'package:eromi/features/metadata_backup/presentation/providers/metadata_backup_repository_provider.dart';
+import 'package:eromi/features/metadata_backup/presentation/providers/metadata_backup_use_case_providers.dart';
+import 'package:eromi/features/metadata_backup/presentation/view_models/metadata_auto_backup_notifier.dart';
+import 'package:eromi/features/metadata_backup/presentation/view_models/metadata_last_auto_backup_notifier.dart';
 
 void main() {
   late _Preferences preferences;

@@ -1,8 +1,8 @@
-import 'package:hentai_library/features/library_admin/domain/local_library.dart';
-import 'package:hentai_library/features/library_admin/domain/local_library_form_diff.dart';
-import 'package:hentai_library/features/library_admin/domain/resource_format_category.dart';
-import 'package:hentai_library/features/library_admin/domain/value_objects/library_form.dart';
-import 'package:hentai_library/features/library_admin/domain/value_objects/scan_interval.dart';
+import 'package:eromi/features/library_admin/domain/local_library.dart';
+import 'package:eromi/features/library_admin/domain/local_library_form_diff.dart';
+import 'package:eromi/features/library_admin/domain/resource_format_category.dart';
+import 'package:eromi/features/library_admin/domain/value_objects/library_form.dart';
+import 'package:eromi/features/library_admin/domain/value_objects/scan_interval.dart';
 import 'package:test/test.dart';
 
 LocalLibrary _lib({

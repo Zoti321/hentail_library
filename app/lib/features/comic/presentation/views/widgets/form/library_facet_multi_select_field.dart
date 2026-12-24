@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:hentai_library/l10n/app_localizations.dart';
-import 'package:hentai_library/shared/ui/l10n/app_localizations_x.dart';
-import 'package:hentai_library/design-system/design_system.dart';
-import 'package:hentai_library/features/comic/presentation/view_models/comic_metadata_smart_facet_providers.dart';
-import 'package:hentai_library/features/comic/presentation/views/widgets/form/named_facet_multi_select_field.dart';
-import 'package:hentai_library/features/comic_metadata/public/comic_metadata_form.dart';
+import 'package:eromi/l10n/app_localizations.dart';
+import 'package:eromi/shared/ui/l10n/app_localizations_x.dart';
+import 'package:eromi/design-system/design_system.dart';
+import 'package:eromi/features/comic/presentation/view_models/comic_metadata_smart_facet_providers.dart';
+import 'package:eromi/features/comic/presentation/views/widgets/form/named_facet_multi_select_field.dart';
+import 'package:eromi/features/comic_metadata/public/comic_metadata_form.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 /// 全库 facet 多选（作者 / 角色 / 原作 / 标签）：字段内 chip + 内联输入。

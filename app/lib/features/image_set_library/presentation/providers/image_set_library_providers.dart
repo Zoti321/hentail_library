@@ -1,16 +1,16 @@
 import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hentai_library/features/image_set_library/domain/image_set.dart';
-import 'package:hentai_library/features/image_set_library/domain/image_set_facets.dart';
-import 'package:hentai_library/features/image_set_library/domain/image_set_library_gates.dart';
-import 'package:hentai_library/features/image_set_library/domain/image_set_facets_patch.dart';
-import 'package:hentai_library/features/image_set_library/domain/image_set_image.dart';
-import 'package:hentai_library/features/image_set_library/domain/image_set_reader_entry.dart';
-import 'package:hentai_library/features/image_set_library/domain/image_set_reader_session.dart';
-import 'package:hentai_library/features/image_set_library/domain/image_set_sync_outcome.dart';
-import 'package:hentai_library/features/library_admin/public.dart';
-import 'package:hentai_library/shared/presentation/providers/required_provider.dart';
+import 'package:eromi/features/image_set_library/domain/image_set.dart';
+import 'package:eromi/features/image_set_library/domain/image_set_facets.dart';
+import 'package:eromi/features/image_set_library/domain/image_set_library_gates.dart';
+import 'package:eromi/features/image_set_library/domain/image_set_facets_patch.dart';
+import 'package:eromi/features/image_set_library/domain/image_set_image.dart';
+import 'package:eromi/features/image_set_library/domain/image_set_reader_entry.dart';
+import 'package:eromi/features/image_set_library/domain/image_set_reader_session.dart';
+import 'package:eromi/features/image_set_library/domain/image_set_sync_outcome.dart';
+import 'package:eromi/features/library_admin/public.dart';
+import 'package:eromi/shared/presentation/providers/required_provider.dart';
 
 typedef ImageSetSyncCommand = Future<ImageSetSyncOutcome> Function(
   String libraryId,

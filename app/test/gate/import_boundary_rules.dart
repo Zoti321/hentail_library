@@ -24,16 +24,16 @@ const Set<String> kImportBoundaryModules = <String>{
   'frb_generated',
 };
 
-const String _packagePrefix = 'package:hentai_library/';
+const String _packagePrefix = 'package:eromi/';
 
 final RegExp _importUriRe = RegExp(
-  r"^import\s+'package:hentai_library/([^']+)';",
+  r"^import\s+'package:eromi/([^']+)';",
   multiLine: true,
 );
 
 /// `export` of own `presentation/` from `public/` (R12); M1/M2/M3 stay import-only.
 final RegExp _exportUriRe = RegExp(
-  r"^export\s+'package:hentai_library/([^']+)';",
+  r"^export\s+'package:eromi/([^']+)';",
   multiLine: true,
 );
 
@@ -93,13 +93,13 @@ bool isPublicPresentationFacadeExport(
     return false;
   }
   return RegExp(
-    "^export\\s+'package:hentai_library/${RegExp.escape(target)}'\\s+show\\s+[A-Za-z0-9_,\\s]+;",
+    "^export\\s+'package:eromi/${RegExp.escape(target)}'\\s+show\\s+[A-Za-z0-9_,\\s]+;",
     multiLine: true,
   ).hasMatch(contents);
 }
 
 final RegExp _exportOnlyShimRe = RegExp(
-  r"^\s*export\s+'package:hentai_library/[^']+';\s*$",
+  r"^\s*export\s+'package:eromi/[^']+';\s*$",
 );
 
 bool isGeneratedDartFile(String posixPath) {

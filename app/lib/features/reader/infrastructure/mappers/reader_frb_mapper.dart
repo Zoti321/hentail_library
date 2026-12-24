@@ -1,5 +1,5 @@
-import 'package:hentai_library/features/reader/application/read_session_page_load_exception.dart';
-import 'package:hentai_library/src/rust/api/init.dart';
+import 'package:eromi/features/reader/application/read_session_page_load_exception.dart';
+import 'package:eromi/src/rust/api/init.dart';
 
 /// 将 FRB [HentaiErrorDto.code] 映射为 Read session 用户可见分类。
 ReadSessionFailureKind mapReaderErrorKind(String code) {

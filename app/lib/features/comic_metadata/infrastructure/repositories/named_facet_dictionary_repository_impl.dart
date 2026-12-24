@@ -1,5 +1,5 @@
-import 'package:hentai_library/features/comic_metadata/infrastructure/adapters/named_facet_dictionary_frb_adapter.dart';
-import 'package:hentai_library/features/comic_metadata/domain/named_facet_dictionary_repository.dart';
+import 'package:eromi/features/comic_metadata/infrastructure/adapters/named_facet_dictionary_frb_adapter.dart';
+import 'package:eromi/features/comic_metadata/domain/named_facet_dictionary_repository.dart';
 
 class NamedFacetDictionaryRepositoryImpl
     implements NamedFacetDictionaryRepository {

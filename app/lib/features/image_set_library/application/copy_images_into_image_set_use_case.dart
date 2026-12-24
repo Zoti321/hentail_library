@@ -1,6 +1,6 @@
-import 'package:hentai_library/features/image_set_library/domain/image_set_image.dart';
-import 'package:hentai_library/features/image_set_library/domain/image_set_repository.dart';
-import 'package:hentai_library/shared/domain/events/events.dart';
+import 'package:eromi/features/image_set_library/domain/image_set_image.dart';
+import 'package:eromi/features/image_set_library/domain/image_set_repository.dart';
+import 'package:eromi/shared/domain/events/events.dart';
 
 class CopyImagesIntoImageSetUseCase {
   const CopyImagesIntoImageSetUseCase(this._repository, this._events);

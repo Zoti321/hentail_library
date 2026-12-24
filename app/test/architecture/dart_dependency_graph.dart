@@ -62,7 +62,7 @@ class DartDependencyGraph {
     }
     if (!uri.hasScheme) {
       for (final entry in packages.entries) {
-        if (entry.key == 'hentai_library') continue;
+        if (entry.key == 'eromi') continue;
         if (source.toString().startsWith(entry.value.toString())) {
           // Dart resolves relative package imports in package URI space, where
           // .. is clamped at lib/. Resolving file paths first is not equivalent.
@@ -138,7 +138,7 @@ Set<String> appLayerDependencyViolations({
       for (final dependency in graph.directives(file))
         if (!dependency.startsWith('dart:') &&
             (!dependency.startsWith('package:') ||
-                dependency.startsWith('package:hentai_library/')))
+                dependency.startsWith('package:eromi/')))
           graph.resolve(file, dependency),
     ],
   );
@@ -211,8 +211,7 @@ Set<String> pureDependencyViolations({
         }
         continue;
       }
-      if (uri.scheme == 'package' &&
-          uri.pathSegments.first != 'hentai_library') {
+      if (uri.scheme == 'package' && uri.pathSegments.first != 'eromi') {
         final name = uri.pathSegments.first;
         package(name, '$chain -> $dependency');
         if (<String>{'flutter', 'flutter_test', 'sky_engine'}.contains(name)) {
@@ -306,8 +305,7 @@ Set<String> portableUiDependencyViolations({
         }
         continue;
       }
-      if (uri.scheme == 'package' &&
-          uri.pathSegments.first != 'hentai_library') {
+      if (uri.scheme == 'package' && uri.pathSegments.first != 'eromi') {
         final name = uri.pathSegments.first;
         package(name, '$chain -> $dependency');
         if (frameworkPackages.contains(name) || !uiPackages.contains(name)) {

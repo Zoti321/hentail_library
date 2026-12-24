@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hentai_library/design-system/design_system.dart';
-import 'package:hentai_library/features/library_browse/presentation/browse/patterns/library/library_display_target_tabs.dart';
-import 'package:hentai_library/features/library_browse/presentation/browse/patterns/library/library_page_header.dart';
+import 'package:eromi/design-system/design_system.dart';
+import 'package:eromi/features/library_browse/presentation/browse/patterns/library/library_display_target_tabs.dart';
+import 'package:eromi/features/library_browse/presentation/browse/patterns/library/library_page_header.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 
 import '../../support/pump_app.dart';

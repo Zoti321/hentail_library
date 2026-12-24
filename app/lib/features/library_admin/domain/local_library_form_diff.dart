@@ -1,6 +1,6 @@
-import 'package:hentai_library/features/library_admin/domain/local_library.dart';
-import 'package:hentai_library/features/library_admin/domain/resource_format_category.dart';
-import 'package:hentai_library/features/library_admin/domain/value_objects/library_form.dart';
+import 'package:eromi/features/library_admin/domain/local_library.dart';
+import 'package:eromi/features/library_admin/domain/resource_format_category.dart';
+import 'package:eromi/features/library_admin/domain/value_objects/library_form.dart';
 
 /// Library 投影相对规范化草稿的同步差异（编辑路径；创建无原实体）。
 ///

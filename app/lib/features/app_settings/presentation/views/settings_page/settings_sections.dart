@@ -1,21 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hentai_library/l10n/app_localizations.dart';
-import 'package:hentai_library/shared/ui/l10n/app_localizations_x.dart';
-import 'package:hentai_library/features/app_settings/presentation/log_export_flow.dart';
-import 'package:hentai_library/features/app_settings/presentation/view_models/app_update_controller.dart';
-import 'package:hentai_library/features/app_settings/presentation/providers/installed_app_version_providers.dart';
-import 'package:hentai_library/features/app_settings/presentation/view_models/diagnostic_mode_notifier.dart';
-import 'package:hentai_library/features/app_settings/presentation/view_models/settings_notifier.dart';
-import 'package:hentai_library/features/app_settings/presentation/patterns/settings/appearance_preference_schema.dart';
-import 'package:hentai_library/features/app_settings/presentation/patterns/settings/settings_catalog.dart';
-import 'package:hentai_library/features/app_settings/presentation/patterns/settings/settings_enum_navigation_tile.dart';
-import 'package:hentai_library/features/app_settings/presentation/views/dialogs/color_scheme_picker_dialog.dart';
-import 'package:hentai_library/design-system/design_system.dart';
-import 'package:hentai_library/features/app_settings/domain/app_setting.dart';
-import 'package:hentai_library/features/app_settings/domain/app_setting_defaults.dart';
+import 'package:eromi/l10n/app_localizations.dart';
+import 'package:eromi/shared/ui/l10n/app_localizations_x.dart';
+import 'package:eromi/features/app_settings/presentation/log_export_flow.dart';
+import 'package:eromi/features/app_settings/presentation/view_models/app_update_controller.dart';
+import 'package:eromi/features/app_settings/presentation/providers/installed_app_version_providers.dart';
+import 'package:eromi/features/app_settings/presentation/view_models/diagnostic_mode_notifier.dart';
+import 'package:eromi/features/app_settings/presentation/view_models/settings_notifier.dart';
+import 'package:eromi/features/app_settings/presentation/patterns/settings/appearance_preference_schema.dart';
+import 'package:eromi/features/app_settings/presentation/patterns/settings/settings_catalog.dart';
+import 'package:eromi/features/app_settings/presentation/patterns/settings/settings_enum_navigation_tile.dart';
+import 'package:eromi/features/app_settings/presentation/views/dialogs/color_scheme_picker_dialog.dart';
+import 'package:eromi/design-system/design_system.dart';
+import 'package:eromi/features/app_settings/domain/app_setting.dart';
+import 'package:eromi/features/app_settings/domain/app_setting_defaults.dart';
 import 'package:material_symbols_icons/symbols.dart';
-import 'package:hentai_library/features/app_settings/presentation/l10n/app_settings_l10n.dart';
+import 'package:eromi/features/app_settings/presentation/l10n/app_settings_l10n.dart';
 
 /// 生产设置页某分类的 MD3E section 列表。
 ///

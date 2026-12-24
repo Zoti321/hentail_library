@@ -1,6 +1,6 @@
-import 'package:hentai_library/features/series/domain/series_page_reorder.dart';
-import 'package:hentai_library/features/series/domain/series_repository.dart';
-import 'package:hentai_library/shared/domain/events/events.dart';
+import 'package:eromi/features/series/domain/series_page_reorder.dart';
+import 'package:eromi/features/series/domain/series_repository.dart';
+import 'package:eromi/shared/domain/events/events.dart';
 
 enum SeriesReorderResult { changed, unchanged, conflict, failed }
 

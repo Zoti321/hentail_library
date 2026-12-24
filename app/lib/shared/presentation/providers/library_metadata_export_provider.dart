@@ -3,7 +3,7 @@ library;
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hentai_library/shared/presentation/providers/required_provider.dart';
+import 'package:eromi/shared/presentation/providers/required_provider.dart';
 
 final Provider<Future<void> Function(BuildContext context, String libraryId)>
 libraryMetadataExportActionProvider = requiredProvider(

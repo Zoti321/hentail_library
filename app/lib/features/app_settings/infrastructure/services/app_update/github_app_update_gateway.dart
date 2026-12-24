@@ -1,14 +1,14 @@
-import 'package:hentai_library/features/app_settings/application/app_update_gateway.dart';
-import 'package:hentai_library/core/async/cancellation_token.dart';
-import 'package:hentai_library/infrastructure/http/cancellable_dio_request.dart';
+import 'package:eromi/features/app_settings/application/app_update_gateway.dart';
+import 'package:eromi/core/async/cancellation_token.dart';
+import 'package:eromi/infrastructure/http/cancellable_dio_request.dart';
 
 import 'dart:io';
 
 import 'package:collection/collection.dart';
 import 'package:dio/dio.dart';
-import 'package:hentai_library/features/app_settings/application/app_update_constants.dart';
-import 'package:hentai_library/core/util/semver_utils.dart';
-import 'package:hentai_library/features/app_settings/domain/app_release_info.dart';
+import 'package:eromi/features/app_settings/application/app_update_constants.dart';
+import 'package:eromi/core/util/semver_utils.dart';
+import 'package:eromi/features/app_settings/domain/app_release_info.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 

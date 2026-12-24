@@ -1,7 +1,7 @@
-import 'package:hentai_library/features/library_browse/presentation/browse/models/browse_view_object_mappers.dart';
-import 'package:hentai_library/features/comic/public/comic.dart';
-import 'package:hentai_library/features/comic_metadata/public/comic_metadata_entities.dart';
-import 'package:hentai_library/shared/domain/models/enums.dart';
+import 'package:eromi/features/library_browse/presentation/browse/models/browse_view_object_mappers.dart';
+import 'package:eromi/features/comic/public/comic.dart';
+import 'package:eromi/features/comic_metadata/public/comic_metadata_entities.dart';
+import 'package:eromi/shared/domain/models/enums.dart';
 import 'package:test/test.dart';
 
 void main() {

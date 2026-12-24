@@ -1,4 +1,4 @@
-import 'package:hentai_library/features/metadata_backup/domain/metadata_import_match_tier.dart';
+import 'package:eromi/features/metadata_backup/domain/metadata_import_match_tier.dart';
 
 /// Metadata backup import preview（只读预演，GLOSSARY）。
 class MetadataImportPreview {

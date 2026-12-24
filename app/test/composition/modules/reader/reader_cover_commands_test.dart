@@ -2,17 +2,17 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hentai_library/composition/overrides/comic_series_shared_state_overrides.dart';
-import 'package:hentai_library/features/comic/domain/repositories/comic_thumbnail_repository.dart';
-import 'package:hentai_library/features/comic/presentation/providers/comic_cover_providers.dart';
-import 'package:hentai_library/features/comic/presentation/providers/comic_repository_providers.dart';
-import 'package:hentai_library/features/reader/domain/reader_comic_ref.dart';
-import 'package:hentai_library/features/reader/presentation/view_models/reader_cover_editor_notifier.dart';
-import 'package:hentai_library/features/series/presentation/providers/series_cover_providers.dart';
-import 'package:hentai_library/shared/domain/models/enums.dart';
-import 'package:hentai_library/shared/domain/thumbnail/series_cover_source.dart';
-import 'package:hentai_library/shared/presentation/providers/cover_command_providers.dart';
-import 'package:hentai_library/shared/presentation/providers/series_slot_providers.dart';
+import 'package:eromi/composition/overrides/comic_series_shared_state_overrides.dart';
+import 'package:eromi/features/comic/domain/repositories/comic_thumbnail_repository.dart';
+import 'package:eromi/features/comic/presentation/providers/comic_cover_providers.dart';
+import 'package:eromi/features/comic/presentation/providers/comic_repository_providers.dart';
+import 'package:eromi/features/reader/domain/reader_comic_ref.dart';
+import 'package:eromi/features/reader/presentation/view_models/reader_cover_editor_notifier.dart';
+import 'package:eromi/features/series/presentation/providers/series_cover_providers.dart';
+import 'package:eromi/shared/domain/models/enums.dart';
+import 'package:eromi/shared/domain/thumbnail/series_cover_source.dart';
+import 'package:eromi/shared/presentation/providers/cover_command_providers.dart';
+import 'package:eromi/shared/presentation/providers/series_slot_providers.dart';
 import 'package:test/test.dart';
 
 const _comic = ReaderComicRef(

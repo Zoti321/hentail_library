@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:hentai_library/features/image_set_library/domain/image_set_artwork.dart';
-import 'package:hentai_library/l10n/app_localizations.dart';
-import 'package:hentai_library/shared/ui/l10n/app_localizations_x.dart';
-import 'package:hentai_library/shared/ui/patterns/shared/detail_metadata_chip_rows.dart';
+import 'package:eromi/features/image_set_library/domain/image_set_artwork.dart';
+import 'package:eromi/l10n/app_localizations.dart';
+import 'package:eromi/shared/ui/l10n/app_localizations_x.dart';
+import 'package:eromi/shared/ui/patterns/shared/detail_metadata_chip_rows.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 
 /// Artwork 详情只读元数据：外链 + Tag / Parody / Character（无 Author，ADR-0079 §6）。

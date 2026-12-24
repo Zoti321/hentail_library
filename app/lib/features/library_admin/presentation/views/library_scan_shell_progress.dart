@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hentai_library/l10n/app_localizations.dart';
-import 'package:hentai_library/shared/ui/l10n/app_localizations_x.dart';
-import 'package:hentai_library/features/library_admin/domain/library_sync_presentation.dart';
-import 'package:hentai_library/features/library_admin/domain/local_library.dart';
-import 'package:hentai_library/features/library_admin/domain/sync_library_types.dart';
-import 'package:hentai_library/features/library_admin/presentation/providers/library_admin_state_providers.dart';
-import 'package:hentai_library/features/library_admin/presentation/view_models/scan_library_controller.dart';
-import 'package:hentai_library/features/library_admin/presentation/views/library_scan_progress_presentation.dart';
-import 'package:hentai_library/features/library_admin/public/ui/l10n/library_admin_l10n.dart';
+import 'package:eromi/l10n/app_localizations.dart';
+import 'package:eromi/shared/ui/l10n/app_localizations_x.dart';
+import 'package:eromi/features/library_admin/domain/library_sync_presentation.dart';
+import 'package:eromi/features/library_admin/domain/local_library.dart';
+import 'package:eromi/features/library_admin/domain/sync_library_types.dart';
+import 'package:eromi/features/library_admin/presentation/providers/library_admin_state_providers.dart';
+import 'package:eromi/features/library_admin/presentation/view_models/scan_library_controller.dart';
+import 'package:eromi/features/library_admin/presentation/views/library_scan_progress_presentation.dart';
+import 'package:eromi/features/library_admin/public/ui/l10n/library_admin_l10n.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 
 /// Shell title-bar strip for coarse [SyncLibraryPhase] progress during Library sync.

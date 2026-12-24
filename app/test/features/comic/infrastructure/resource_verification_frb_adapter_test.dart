@@ -1,7 +1,7 @@
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
-import 'package:hentai_library/features/comic/domain/resource_verification.dart';
-import 'package:hentai_library/features/comic/infrastructure/resource_verification_frb_adapter.dart';
-import 'package:hentai_library/src/rust/api/resource_verification.dart' as rust;
+import 'package:eromi/features/comic/domain/resource_verification.dart';
+import 'package:eromi/features/comic/infrastructure/resource_verification_frb_adapter.dart';
+import 'package:eromi/src/rust/api/resource_verification.dart' as rust;
 import 'package:test/test.dart';
 
 void main() {

@@ -2,14 +2,14 @@ import 'dart:async';
 import 'dart:collection';
 import 'dart:typed_data';
 
-import 'package:hentai_library/shared/application/logging/app_log.dart';
-import 'package:hentai_library/features/comic/presentation/cover/comic_cover_load_gate.dart';
-import 'package:hentai_library/shared/domain/models/enums.dart';
-import 'package:hentai_library/features/comic/domain/thumbnail/thumbnail_event.dart';
-import 'package:hentai_library/shared/ui/models/comic_cover_source.dart';
-import 'package:hentai_library/shared/ui/models/comic_cover_state.dart';
+import 'package:eromi/shared/application/logging/app_log.dart';
+import 'package:eromi/features/comic/presentation/cover/comic_cover_load_gate.dart';
+import 'package:eromi/shared/domain/models/enums.dart';
+import 'package:eromi/features/comic/domain/thumbnail/thumbnail_event.dart';
+import 'package:eromi/shared/ui/models/comic_cover_source.dart';
+import 'package:eromi/shared/ui/models/comic_cover_state.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:hentai_library/features/comic/presentation/providers/comic_repository_providers.dart';
+import 'package:eromi/features/comic/presentation/providers/comic_repository_providers.dart';
 
 part 'comic_cover_providers.g.dart';
 

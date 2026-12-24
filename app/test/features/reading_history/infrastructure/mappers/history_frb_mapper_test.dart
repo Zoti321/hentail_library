@@ -1,7 +1,7 @@
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
-import 'package:hentai_library/features/reading_history/infrastructure/mappers/history_frb_mapper.dart';
-import 'package:hentai_library/features/reading_history/domain/reading_history.dart';
-import 'package:hentai_library/src/rust/api/history.dart' as rust;
+import 'package:eromi/features/reading_history/infrastructure/mappers/history_frb_mapper.dart';
+import 'package:eromi/features/reading_history/domain/reading_history.dart';
+import 'package:eromi/src/rust/api/history.dart' as rust;
 import 'package:test/test.dart';
 
 void main() {

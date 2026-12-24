@@ -1,15 +1,15 @@
-import 'package:hentai_library/shared/application/errors/app_exception.dart';
-import 'package:hentai_library/shared/application/logging/app_log.dart';
-import 'package:hentai_library/infrastructure/frb/frb_call_guard.dart';
-import 'package:hentai_library/features/reading_history/infrastructure/mappers/history_frb_mapper.dart';
-import 'package:hentai_library/features/reading_history/domain/reading_history.dart';
-import 'package:hentai_library/features/reading_history/domain/reading_history_repository.dart';
-import 'package:hentai_library/features/reading_history/domain/reading_history_search_specification.dart';
-import 'package:hentai_library/features/reading_history/domain/reading_history_section_counts.dart';
-import 'package:hentai_library/shared/domain/models/value_objects/page_request.dart';
-import 'package:hentai_library/shared/domain/models/value_objects/paged_result.dart';
-import 'package:hentai_library/src/rust/api/comic.dart' as rust_comic;
-import 'package:hentai_library/src/rust/api/history.dart' as rust;
+import 'package:eromi/shared/application/errors/app_exception.dart';
+import 'package:eromi/shared/application/logging/app_log.dart';
+import 'package:eromi/infrastructure/frb/frb_call_guard.dart';
+import 'package:eromi/features/reading_history/infrastructure/mappers/history_frb_mapper.dart';
+import 'package:eromi/features/reading_history/domain/reading_history.dart';
+import 'package:eromi/features/reading_history/domain/reading_history_repository.dart';
+import 'package:eromi/features/reading_history/domain/reading_history_search_specification.dart';
+import 'package:eromi/features/reading_history/domain/reading_history_section_counts.dart';
+import 'package:eromi/shared/domain/models/value_objects/page_request.dart';
+import 'package:eromi/shared/domain/models/value_objects/paged_result.dart';
+import 'package:eromi/src/rust/api/comic.dart' as rust_comic;
+import 'package:eromi/src/rust/api/history.dart' as rust;
 
 class ReadingHistoryRepositoryImpl implements ReadingHistoryRepository {
   const ReadingHistoryRepositoryImpl();

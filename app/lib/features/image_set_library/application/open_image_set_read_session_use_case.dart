@@ -1,9 +1,9 @@
-import 'package:hentai_library/features/image_set_library/domain/image_set.dart';
-import 'package:hentai_library/features/image_set_library/domain/image_set_artwork.dart';
-import 'package:hentai_library/features/image_set_library/domain/image_set_image.dart';
-import 'package:hentai_library/features/image_set_library/domain/image_set_opened_reader_session.dart';
-import 'package:hentai_library/features/image_set_library/domain/image_set_reader_session.dart';
-import 'package:hentai_library/features/image_set_library/domain/image_set_repository.dart';
+import 'package:eromi/features/image_set_library/domain/image_set.dart';
+import 'package:eromi/features/image_set_library/domain/image_set_artwork.dart';
+import 'package:eromi/features/image_set_library/domain/image_set_image.dart';
+import 'package:eromi/features/image_set_library/domain/image_set_opened_reader_session.dart';
+import 'package:eromi/features/image_set_library/domain/image_set_reader_session.dart';
+import 'package:eromi/features/image_set_library/domain/image_set_repository.dart';
 
 /// Opens a set-scoped or Artwork-scoped Read session and resolves the display title.
 class OpenImageSetReadSessionUseCase {

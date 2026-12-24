@@ -1,4 +1,4 @@
-import 'package:hentai_library/features/comic/public/comic.dart';
+import 'package:eromi/features/comic/public/comic.dart';
 
 /// 处于 Comic trash 的漫画（回收站页列表项）。
 typedef TrashedComic = ({

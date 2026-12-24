@@ -1,5 +1,5 @@
-import 'package:hentai_library/features/library_admin/public/contracts.dart';
-import 'package:hentai_library/features/resource_analysis/domain/observation_gateway.dart';
+import 'package:eromi/features/library_admin/public/contracts.dart';
+import 'package:eromi/features/resource_analysis/domain/observation_gateway.dart';
 
 /// Cached resource sizes for one library; not allocated disk blocks.
 class LibraryStorageSummary {

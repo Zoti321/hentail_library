@@ -1,5 +1,5 @@
-import 'package:hentai_library/features/image_set_library/domain/image_set_ingest.dart';
-import 'package:hentai_library/shared/domain/events/events.dart';
+import 'package:eromi/features/image_set_library/domain/image_set_ingest.dart';
+import 'package:eromi/shared/domain/events/events.dart';
 
 /// Ingest session lifecycle (ADR-0079 §19–20). Source deletion only after the session is `completed`.
 /// Catalog / disk writes publish [LibraryCatalogChanged] after success (Core does not).

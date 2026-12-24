@@ -1,5 +1,5 @@
-import 'package:hentai_library/features/reading_history/domain/reading_history_section_counts.dart';
-import 'package:hentai_library/features/reading_history/presentation/models/history_card_item.dart';
+import 'package:eromi/features/reading_history/domain/reading_history_section_counts.dart';
+import 'package:eromi/features/reading_history/presentation/models/history_card_item.dart';
 
 class HistoryPagedFeedState {
   const HistoryPagedFeedState({

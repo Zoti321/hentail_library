@@ -1,4 +1,4 @@
-name: hentai_library
+name: eromi
 description: "本地漫画(本子)管理库."
 
 publish_to: "none"
@@ -68,7 +68,7 @@ dependencies:
 
   # --- Rust / FRB 核心（共 2）---
   flutter_rust_bridge: ^2.13.0
-  hentai_flutter:
+  eromi_flutter:
     path: rust_builder
 
   # --- 代码生成用注解（共 3）---

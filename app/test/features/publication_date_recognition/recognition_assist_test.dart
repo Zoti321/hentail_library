@@ -6,11 +6,11 @@ import 'package:flutter/services.dart';
 import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
-import 'package:hentai_library/design-system/design_system.dart';
+import 'package:eromi/design-system/design_system.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hentai_library/features/publication_date_recognition/public.dart';
+import 'package:eromi/features/publication_date_recognition/public.dart';
 
 import '../../support/pump_localized_app.dart';
 import '../../support/recognition_dialog_fixtures.dart'

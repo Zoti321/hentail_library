@@ -1,20 +1,20 @@
 import 'package:flutter/material.dart';
-import 'package:hentai_library/core/util/list_edit.dart';
-import 'package:hentai_library/design-system/design_system.dart';
-import 'package:hentai_library/l10n/app_localizations.dart';
-import 'package:hentai_library/shared/ui/l10n/app_localizations_x.dart';
-import 'package:hentai_library/features/comic/presentation/patterns/metadata_edit/comic_metadata_edit_draft.dart';
-import 'package:hentai_library/features/comic/presentation/patterns/metadata_edit/comic_metadata_locks_pane.dart';
-import 'package:hentai_library/features/comic/presentation/widgets/comic_language_quick_pick.dart';
-import 'package:hentai_library/features/comic/domain/value_objects/comic_meta_locks.dart';
-import 'package:hentai_library/features/comic/application/load_comic_smart_facet_candidates_use_case.dart'
+import 'package:eromi/core/util/list_edit.dart';
+import 'package:eromi/design-system/design_system.dart';
+import 'package:eromi/l10n/app_localizations.dart';
+import 'package:eromi/shared/ui/l10n/app_localizations_x.dart';
+import 'package:eromi/features/comic/presentation/patterns/metadata_edit/comic_metadata_edit_draft.dart';
+import 'package:eromi/features/comic/presentation/patterns/metadata_edit/comic_metadata_locks_pane.dart';
+import 'package:eromi/features/comic/presentation/widgets/comic_language_quick_pick.dart';
+import 'package:eromi/features/comic/domain/value_objects/comic_meta_locks.dart';
+import 'package:eromi/features/comic/application/load_comic_smart_facet_candidates_use_case.dart'
     show ComicMetadataSmartFacetScope;
-import 'package:hentai_library/features/comic/presentation/views/widgets/form/library_facet_multi_select_field.dart';
-import 'package:hentai_library/features/comic_metadata/public/comic_metadata_form.dart';
+import 'package:eromi/features/comic/presentation/views/widgets/form/library_facet_multi_select_field.dart';
+import 'package:eromi/features/comic_metadata/public/comic_metadata_form.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_symbols_icons/symbols.dart';
-import 'package:hentai_library/shared/ui/catalog/metadata_edit/metadata_lock_callbacks.dart';
+import 'package:eromi/shared/ui/catalog/metadata_edit/metadata_lock_callbacks.dart';
 
 /// 漫画元数据编辑表单主体（常规 + 作者&标签），字段对齐生产 [EditMetadataDialog]。
 class ComicMetadataEditForm extends StatefulWidget {

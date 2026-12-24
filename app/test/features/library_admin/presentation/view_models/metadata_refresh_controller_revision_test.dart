@@ -1,15 +1,15 @@
 import 'dart:async';
 
-import 'package:hentai_library/features/library_admin/presentation/providers/metadata_refresh_providers.dart';
-import 'package:hentai_library/features/library_admin/presentation/view_models/library_revision_notifier.dart';
-import 'package:hentai_library/features/library_admin/presentation/view_models/metadata_refresh_controller.dart';
-import 'package:hentai_library/features/library_admin/presentation/view_models/scan_library_controller.dart';
-import 'package:hentai_library/features/library_admin/domain/metadata_refresh_port.dart';
-import 'package:hentai_library/features/library_admin/domain/metadata_refresh_types.dart';
+import 'package:eromi/features/library_admin/presentation/providers/metadata_refresh_providers.dart';
+import 'package:eromi/features/library_admin/presentation/view_models/library_revision_notifier.dart';
+import 'package:eromi/features/library_admin/presentation/view_models/metadata_refresh_controller.dart';
+import 'package:eromi/features/library_admin/presentation/view_models/scan_library_controller.dart';
+import 'package:eromi/features/library_admin/domain/metadata_refresh_port.dart';
+import 'package:eromi/features/library_admin/domain/metadata_refresh_types.dart';
 import 'package:riverpod/misc.dart' show Override;
 import 'package:riverpod/riverpod.dart';
 import 'package:test/test.dart';
-import 'package:hentai_library/composition/overrides/domain_event_bus_overrides.dart';
+import 'package:eromi/composition/overrides/domain_event_bus_overrides.dart';
 
 class _ScriptedRefreshAdapter implements MetadataRefreshPort {
   _ScriptedRefreshAdapter({this.onRefreshComic, this.onRefreshLibrary});

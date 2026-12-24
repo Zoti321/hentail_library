@@ -1,17 +1,17 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:hentai_library/features/library_admin/application/library_sync_exception.dart';
+import 'package:eromi/features/library_admin/application/library_sync_exception.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hentai_library/design-system/design_system.dart';
-import 'package:hentai_library/features/library_admin/domain/library_scan_mode.dart';
-import 'package:hentai_library/features/library_admin/domain/library_sync_plan_port.dart';
-import 'package:hentai_library/features/library_admin/domain/local_library.dart';
-import 'package:hentai_library/features/library_admin/presentation/providers/library_sync_providers.dart';
-import 'package:hentai_library/features/library_admin/presentation/views/sync_plan/sync_plan_review_dialog.dart';
-import 'package:hentai_library/features/library_admin/public/providers/library_admin_state_providers.dart';
-import 'package:hentai_library/shared/application/errors/error_message.dart';
-import 'package:hentai_library/shared/ui/l10n/app_localizations_x.dart';
+import 'package:eromi/design-system/design_system.dart';
+import 'package:eromi/features/library_admin/domain/library_scan_mode.dart';
+import 'package:eromi/features/library_admin/domain/library_sync_plan_port.dart';
+import 'package:eromi/features/library_admin/domain/local_library.dart';
+import 'package:eromi/features/library_admin/presentation/providers/library_sync_providers.dart';
+import 'package:eromi/features/library_admin/presentation/views/sync_plan/sync_plan_review_dialog.dart';
+import 'package:eromi/features/library_admin/public/providers/library_admin_state_providers.dart';
+import 'package:eromi/shared/application/errors/error_message.dart';
+import 'package:eromi/shared/ui/l10n/app_localizations_x.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 
 /// Closing either dialog leaves the process-owned plan available on Home.

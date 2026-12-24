@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hentai_library/features/comic/presentation/patterns/comic_detail/comic_detail_series_nav.dart';
+import 'package:eromi/features/comic/presentation/patterns/comic_detail/comic_detail_series_nav.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
 import '../../../support/pump_app.dart';

@@ -1,10 +1,10 @@
-import 'package:hentai_library/features/series/application/apply_series_metadata_form_use_case.dart';
-import 'package:hentai_library/features/series/presentation/mappers/series_metadata_edit_mappers.dart';
-import 'package:hentai_library/features/series/presentation/patterns/metadata_edit/series_metadata_edit_draft.dart';
-import 'package:hentai_library/features/series/presentation/view_models/series_metadata_edit_ui_state.dart';
-import 'package:hentai_library/features/series/presentation/view_models/series_metadata_editor_notifier.dart';
-import 'package:hentai_library/features/series/domain/series.dart';
-import 'package:hentai_library/features/series/domain/value_objects/series_metadata_form.dart';
+import 'package:eromi/features/series/application/apply_series_metadata_form_use_case.dart';
+import 'package:eromi/features/series/presentation/mappers/series_metadata_edit_mappers.dart';
+import 'package:eromi/features/series/presentation/patterns/metadata_edit/series_metadata_edit_draft.dart';
+import 'package:eromi/features/series/presentation/view_models/series_metadata_edit_ui_state.dart';
+import 'package:eromi/features/series/presentation/view_models/series_metadata_editor_notifier.dart';
+import 'package:eromi/features/series/domain/series.dart';
+import 'package:eromi/features/series/domain/value_objects/series_metadata_form.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'series_metadata_edit_session_notifier.g.dart';

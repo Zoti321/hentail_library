@@ -1,6 +1,6 @@
-import 'package:hentai_library/features/reader/infrastructure/mappers/reader_frb_mapper.dart';
-import 'package:hentai_library/features/reader/application/read_session_page_load_exception.dart';
-import 'package:hentai_library/src/rust/api/init.dart';
+import 'package:eromi/features/reader/infrastructure/mappers/reader_frb_mapper.dart';
+import 'package:eromi/features/reader/application/read_session_page_load_exception.dart';
+import 'package:eromi/src/rust/api/init.dart';
 import 'package:test/test.dart';
 
 void main() {

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:hentai_library/features/image_set_library/domain/image_set.dart';
+import 'package:eromi/features/image_set_library/domain/image_set.dart';
 
 /// Secondary mutation chrome under the detail header.
 ///

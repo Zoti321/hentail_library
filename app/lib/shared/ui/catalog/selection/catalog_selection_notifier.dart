@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:hentai_library/shared/presentation/providers/library_reorder_providers.dart';
+import 'package:eromi/shared/presentation/providers/library_reorder_providers.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

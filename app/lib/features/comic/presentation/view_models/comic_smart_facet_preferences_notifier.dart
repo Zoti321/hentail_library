@@ -1,7 +1,7 @@
-import 'package:hentai_library/core/async/queued_state_writer.dart';
-import 'package:hentai_library/features/comic/domain/comic_smart_facet_preferences.dart';
-import 'package:hentai_library/features/comic/domain/repositories/comic_smart_facet_preferences_repository.dart';
-import 'package:hentai_library/features/comic/presentation/providers/comic_smart_facet_preferences_provider.dart';
+import 'package:eromi/core/async/queued_state_writer.dart';
+import 'package:eromi/features/comic/domain/comic_smart_facet_preferences.dart';
+import 'package:eromi/features/comic/domain/repositories/comic_smart_facet_preferences_repository.dart';
+import 'package:eromi/features/comic/presentation/providers/comic_smart_facet_preferences_provider.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'comic_smart_facet_preferences_notifier.g.dart';

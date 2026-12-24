@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hentai_library/features/image_set_library/application/image_set_ingest_use_case.dart';
-import 'package:hentai_library/features/image_set_library/domain/image_set_ingest.dart';
-import 'package:hentai_library/shared/domain/events/events.dart';
+import 'package:eromi/features/image_set_library/application/image_set_ingest_use_case.dart';
+import 'package:eromi/features/image_set_library/domain/image_set_ingest.dart';
+import 'package:eromi/shared/domain/events/events.dart';
 
 class _FakePort implements ImageSetIngestPort {
   final List<bool> retireConfirms = <bool>[];

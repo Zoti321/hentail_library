@@ -4,11 +4,11 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hentai_library/features/publication_date_recognition/infrastructure/offline_ocr_engine.dart';
-import 'package:hentai_library/features/publication_date_recognition/infrastructure/recognition_frb_gateway.dart';
-import 'package:hentai_library/src/rust/api/comic.dart';
-import 'package:hentai_library/src/rust/api/library.dart';
-import 'package:hentai_library/src/rust/api/sync.dart';
+import 'package:eromi/features/publication_date_recognition/infrastructure/offline_ocr_engine.dart';
+import 'package:eromi/features/publication_date_recognition/infrastructure/recognition_frb_gateway.dart';
+import 'package:eromi/src/rust/api/comic.dart';
+import 'package:eromi/src/rust/api/library.dart';
+import 'package:eromi/src/rust/api/sync.dart';
 import 'package:image/image.dart' as img;
 
 import 'frb_wire_harness.dart';

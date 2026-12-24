@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hentai_library/features/library_admin/domain/library_sync_candidate_plan.dart';
+import 'package:eromi/features/library_admin/domain/library_sync_candidate_plan.dart';
 
 LibrarySyncCandidatePlan _planWithAmbiguous({
   required List<SyncPlanAmbiguousPair> pairs,

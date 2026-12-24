@@ -1,5 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hentai_library/features/series/domain/series_repository.dart';
+import 'package:eromi/features/series/domain/series_repository.dart';
 
 /// Series 仓储 token：owner 在 `features/series/public/di/` 声明（ADR-0042）。
 ///

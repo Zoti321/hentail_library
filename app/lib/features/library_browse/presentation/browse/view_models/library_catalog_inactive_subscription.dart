@@ -1,10 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hentai_library/shared/domain/models/enums.dart';
-import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_catalog_selectors.dart';
-import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_comics_catalog_controller.dart';
-import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_series_catalog_controller.dart';
+import 'package:eromi/shared/domain/models/enums.dart';
+import 'package:eromi/features/library_browse/presentation/browse/view_models/library_catalog_selectors.dart';
+import 'package:eromi/features/library_browse/presentation/browse/view_models/library_comics_catalog_controller.dart';
+import 'package:eromi/features/library_browse/presentation/browse/view_models/library_series_catalog_controller.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'library_catalog_inactive_subscription.g.dart';

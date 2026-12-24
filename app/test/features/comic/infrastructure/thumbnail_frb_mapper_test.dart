@@ -1,9 +1,9 @@
 import 'dart:typed_data';
 
-import 'package:hentai_library/features/comic/infrastructure/thumbnail_frb_mapper.dart';
-import 'package:hentai_library/shared/domain/models/enums.dart';
-import 'package:hentai_library/features/comic/domain/thumbnail/thumbnail_event.dart';
-import 'package:hentai_library/src/rust/api/thumbnail.dart' as rust;
+import 'package:eromi/features/comic/infrastructure/thumbnail_frb_mapper.dart';
+import 'package:eromi/shared/domain/models/enums.dart';
+import 'package:eromi/features/comic/domain/thumbnail/thumbnail_event.dart';
+import 'package:eromi/src/rust/api/thumbnail.dart' as rust;
 import 'package:test/test.dart';
 
 void main() {

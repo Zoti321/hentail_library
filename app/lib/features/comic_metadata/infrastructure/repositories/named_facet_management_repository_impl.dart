@@ -1,8 +1,8 @@
-import 'package:hentai_library/features/comic_metadata/infrastructure/adapters/named_facet_management_frb_adapter.dart';
-import 'package:hentai_library/features/comic_metadata/domain/named_facet_form_candidate.dart';
-import 'package:hentai_library/shared/domain/models/value_objects/page_request.dart';
-import 'package:hentai_library/shared/domain/models/value_objects/paged_result.dart';
-import 'package:hentai_library/features/comic_metadata/domain/named_facet_management_repository.dart';
+import 'package:eromi/features/comic_metadata/infrastructure/adapters/named_facet_management_frb_adapter.dart';
+import 'package:eromi/features/comic_metadata/domain/named_facet_form_candidate.dart';
+import 'package:eromi/shared/domain/models/value_objects/page_request.dart';
+import 'package:eromi/shared/domain/models/value_objects/paged_result.dart';
+import 'package:eromi/features/comic_metadata/domain/named_facet_management_repository.dart';
 
 class NamedFacetManagementRepositoryImpl
     implements NamedFacetManagementRepository {

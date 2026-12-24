@@ -1,19 +1,19 @@
-import 'package:hentai_library/shared/presentation/providers/browse_library_scope_providers.dart';
+import 'package:eromi/shared/presentation/providers/browse_library_scope_providers.dart';
 
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hentai_library/features/library_browse/domain/browse/library_age_restriction_filter.dart';
-import 'package:hentai_library/features/library_browse/domain/browse/library_browse_preferences_repository.dart';
-import 'package:hentai_library/features/library_browse/domain/browse/library_comic_browse_preferences.dart';
-import 'package:hentai_library/features/library_browse/domain/browse/library_series_browse_preferences.dart';
-import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_comic_filters_notifier.dart';
-import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_series_filters_notifier.dart';
-import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_tab_page_size_notifier.dart';
-import 'package:hentai_library/features/library_browse/presentation/providers/library_browse_preferences_provider.dart';
-import 'package:hentai_library/shared/domain/models/enums.dart';
-import 'package:hentai_library/shared/domain/models/value_objects/library_tab_page_size_settings.dart';
+import 'package:eromi/features/library_browse/domain/browse/library_age_restriction_filter.dart';
+import 'package:eromi/features/library_browse/domain/browse/library_browse_preferences_repository.dart';
+import 'package:eromi/features/library_browse/domain/browse/library_comic_browse_preferences.dart';
+import 'package:eromi/features/library_browse/domain/browse/library_series_browse_preferences.dart';
+import 'package:eromi/features/library_browse/presentation/browse/view_models/library_comic_filters_notifier.dart';
+import 'package:eromi/features/library_browse/presentation/browse/view_models/library_series_filters_notifier.dart';
+import 'package:eromi/features/library_browse/presentation/browse/view_models/library_tab_page_size_notifier.dart';
+import 'package:eromi/features/library_browse/presentation/providers/library_browse_preferences_provider.dart';
+import 'package:eromi/shared/domain/models/enums.dart';
+import 'package:eromi/shared/domain/models/value_objects/library_tab_page_size_settings.dart';
 
 void main() {
   late _Preferences preferences;

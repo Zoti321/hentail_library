@@ -1,8 +1,8 @@
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hentai_library/features/bootstrap/presentation/views/routing/app_router.dart';
-import 'package:hentai_library/main.dart' as app;
+import 'package:eromi/features/bootstrap/presentation/views/routing/app_router.dart';
+import 'package:eromi/main.dart' as app;
 import 'package:integration_test/integration_test.dart';
 import 'package:window_manager/window_manager.dart';
 

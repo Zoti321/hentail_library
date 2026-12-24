@@ -1,9 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hentai_library/features/library_admin/application/library_sync_plan_sessions.dart';
-import 'package:hentai_library/features/library_admin/domain/library_scan_mode.dart';
-import 'package:hentai_library/features/library_admin/domain/library_sync_plan_port.dart';
+import 'package:eromi/features/library_admin/application/library_sync_plan_sessions.dart';
+import 'package:eromi/features/library_admin/domain/library_scan_mode.dart';
+import 'package:eromi/features/library_admin/domain/library_sync_plan_port.dart';
 
 class _Plans extends LibrarySyncPlanSessions {
   final jobs = <Completer<void>>[];

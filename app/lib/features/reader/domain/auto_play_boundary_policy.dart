@@ -1,4 +1,4 @@
-import 'package:hentai_library/features/reader/domain/auto_play_mode.dart';
+import 'package:eromi/features/reader/domain/auto_play_mode.dart';
 
 /// Decision taken after a full Auto-play interval dwell on the last spread.
 sealed class AutoPlayBoundaryDecision {

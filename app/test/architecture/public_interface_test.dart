@@ -199,7 +199,7 @@ void main() {
 }
 
 String? _resolve(String source, String uri) {
-  const String prefix = 'package:hentai_library/';
+  const String prefix = 'package:eromi/';
   if (uri.startsWith(prefix)) {
     return uri.substring(prefix.length);
   }

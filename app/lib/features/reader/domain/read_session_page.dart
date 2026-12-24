@@ -1,4 +1,4 @@
-import 'package:hentai_library/features/reader/domain/image_set_read_port.dart';
+import 'package:eromi/features/reader/domain/image_set_read_port.dart';
 
 /// 阅读会话中的一页（领域层，不含 UI / IO 类型）。
 sealed class ReadSessionPage {

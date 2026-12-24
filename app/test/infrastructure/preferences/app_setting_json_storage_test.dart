@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hentai_library/infrastructure/preferences/app_setting_json_storage.dart';
+import 'package:eromi/infrastructure/preferences/app_setting_json_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {

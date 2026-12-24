@@ -1,11 +1,11 @@
-import 'package:hentai_library/features/home/domain/home_alert_dismissal.dart';
-import 'package:hentai_library/features/home/domain/home_alert_dismiss_repository.dart';
-import 'package:hentai_library/features/home/infrastructure/repositories/home_alert_dismiss_repository_impl.dart';
-import 'package:hentai_library/features/home/presentation/providers/home_alert_dismiss_repository_provider.dart';
+import 'package:eromi/features/home/domain/home_alert_dismissal.dart';
+import 'package:eromi/features/home/domain/home_alert_dismiss_repository.dart';
+import 'package:eromi/features/home/infrastructure/repositories/home_alert_dismiss_repository_impl.dart';
+import 'package:eromi/features/home/presentation/providers/home_alert_dismiss_repository_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hentai_library/features/home/domain/home_page_read_models.dart';
-import 'package:hentai_library/features/home/presentation/view_models/home_alert_dismiss_notifier.dart';
+import 'package:eromi/features/home/domain/home_page_read_models.dart';
+import 'package:eromi/features/home/presentation/view_models/home_alert_dismiss_notifier.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {

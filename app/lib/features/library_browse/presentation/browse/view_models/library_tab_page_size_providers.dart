@@ -1,8 +1,8 @@
-import 'package:hentai_library/shared/domain/models/enums.dart';
-import 'package:hentai_library/shared/domain/models/value_objects/page_request.dart';
-import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_catalog_selectors.dart';
-import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_tab_page_size_notifier.dart';
-import 'package:hentai_library/shared/domain/models/value_objects/library_tab_page_size_settings.dart';
+import 'package:eromi/shared/domain/models/enums.dart';
+import 'package:eromi/shared/domain/models/value_objects/page_request.dart';
+import 'package:eromi/features/library_browse/presentation/browse/view_models/library_catalog_selectors.dart';
+import 'package:eromi/features/library_browse/presentation/browse/view_models/library_tab_page_size_notifier.dart';
+import 'package:eromi/shared/domain/models/value_objects/library_tab_page_size_settings.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'library_tab_page_size_providers.g.dart';

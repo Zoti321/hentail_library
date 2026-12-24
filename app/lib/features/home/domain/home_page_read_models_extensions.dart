@@ -1,4 +1,4 @@
-import 'package:hentai_library/features/home/domain/home_page_read_models.dart';
+import 'package:eromi/features/home/domain/home_page_read_models.dart';
 
 /// 首页库告警 dismiss 规约。
 abstract final class HomeLibraryAlertDismissSpecification {

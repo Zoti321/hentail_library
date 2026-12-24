@@ -1,6 +1,6 @@
 import 'package:flutter/services.dart';
-import 'package:hentai_library/features/reader/domain/reading_mode.dart';
-import 'package:hentai_library/features/reader/presentation/shell/input/reader_tap_zone.dart';
+import 'package:eromi/features/reader/domain/reading_mode.dart';
+import 'package:eromi/features/reader/presentation/shell/input/reader_tap_zone.dart';
 
 /// Maps a horizontal tap to the classic reader thirds.
 ///

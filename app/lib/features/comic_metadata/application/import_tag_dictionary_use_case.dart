@@ -1,7 +1,7 @@
-import 'package:hentai_library/core/async/cancellation_token.dart';
-import 'package:hentai_library/features/comic_metadata/application/tag_dictionary_download_gateway.dart';
-import 'package:hentai_library/features/comic_metadata/domain/tag_dictionary_import_result.dart';
-import 'package:hentai_library/features/comic_metadata/domain/tag_repository.dart';
+import 'package:eromi/core/async/cancellation_token.dart';
+import 'package:eromi/features/comic_metadata/application/tag_dictionary_download_gateway.dart';
+import 'package:eromi/features/comic_metadata/domain/tag_dictionary_import_result.dart';
+import 'package:eromi/features/comic_metadata/domain/tag_repository.dart';
 
 final class TagDictionaryImportFailure implements Exception {
   const TagDictionaryImportFailure(this.cause, this.stackTrace);

@@ -1,15 +1,15 @@
-import 'package:hentai_library/features/series/domain/value_objects/serialization_status.dart';
+import 'package:eromi/features/series/domain/value_objects/serialization_status.dart';
 import 'package:flutter/material.dart';
-import 'package:hentai_library/design-system/design_system.dart';
-import 'package:hentai_library/l10n/app_localizations.dart';
-import 'package:hentai_library/shared/ui/l10n/app_localizations_x.dart';
-import 'package:hentai_library/features/series/presentation/views/series_detail/series_detail_view_object.dart';
-import 'package:hentai_library/features/series/presentation/patterns/metadata_edit/series_metadata_edit_draft.dart';
-import 'package:hentai_library/features/series/presentation/patterns/metadata_edit/series_metadata_locks_pane.dart';
-import 'package:hentai_library/features/series/presentation/patterns/metadata_edit/series_serialization_quick_pick.dart';
-import 'package:hentai_library/features/series/domain/value_objects/series_meta_locks.dart';
+import 'package:eromi/design-system/design_system.dart';
+import 'package:eromi/l10n/app_localizations.dart';
+import 'package:eromi/shared/ui/l10n/app_localizations_x.dart';
+import 'package:eromi/features/series/presentation/views/series_detail/series_detail_view_object.dart';
+import 'package:eromi/features/series/presentation/patterns/metadata_edit/series_metadata_edit_draft.dart';
+import 'package:eromi/features/series/presentation/patterns/metadata_edit/series_metadata_locks_pane.dart';
+import 'package:eromi/features/series/presentation/patterns/metadata_edit/series_serialization_quick_pick.dart';
+import 'package:eromi/features/series/domain/value_objects/series_meta_locks.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
-import 'package:hentai_library/shared/ui/catalog/metadata_edit/metadata_lock_callbacks.dart';
+import 'package:eromi/shared/ui/catalog/metadata_edit/metadata_lock_callbacks.dart';
 
 /// 系列元数据编辑表单（对齐生产 [EditSeriesDialog] 字段）。
 class SeriesMetadataEditForm extends StatefulWidget {

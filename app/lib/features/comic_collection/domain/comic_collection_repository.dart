@@ -1,4 +1,4 @@
-import 'package:hentai_library/features/comic_collection/domain/comic_user_collection.dart';
+import 'package:eromi/features/comic_collection/domain/comic_user_collection.dart';
 
 /// Comic user collections (FRB `comic_collection` API).
 abstract class ComicCollectionRepository {

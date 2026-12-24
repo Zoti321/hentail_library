@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:hentai_library/design-system/design_system.dart';
+import 'package:eromi/design-system/design_system.dart';
 
 import 'package:material_3_expressive/material_3_expressive.dart';
 

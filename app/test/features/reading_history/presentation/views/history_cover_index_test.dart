@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hentai_library/features/reading_history/presentation/models/history_card_item.dart';
-import 'package:hentai_library/features/reading_history/presentation/views/history_page.dart';
+import 'package:eromi/features/reading_history/presentation/models/history_card_item.dart';
+import 'package:eromi/features/reading_history/presentation/views/history_page.dart';
 
 void main() {
   test('historyCoverIndexByComicId uses feed-global monotonic indices', () {

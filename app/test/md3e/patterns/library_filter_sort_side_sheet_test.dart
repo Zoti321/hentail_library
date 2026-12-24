@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hentai_library/design-system/design_system.dart';
-import 'package:hentai_library/features/library_browse/presentation/browse/patterns/library/library_filter_sort_side_sheet.dart';
-import 'package:hentai_library/features/library_browse/domain/browse/library_age_restriction_filter.dart';
-import 'package:hentai_library/features/comic/domain/value_objects/library_comic_sort_option.dart';
-import 'package:hentai_library/features/library_browse/presentation/browse/patterns/library/library_page_header.dart';
+import 'package:eromi/design-system/design_system.dart';
+import 'package:eromi/features/library_browse/presentation/browse/patterns/library/library_filter_sort_side_sheet.dart';
+import 'package:eromi/features/library_browse/domain/browse/library_age_restriction_filter.dart';
+import 'package:eromi/features/comic/domain/value_objects/library_comic_sort_option.dart';
+import 'package:eromi/features/library_browse/presentation/browse/patterns/library/library_page_header.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 
 import '../../support/pump_app.dart';

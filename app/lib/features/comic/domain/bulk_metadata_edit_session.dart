@@ -1,8 +1,8 @@
-import 'package:hentai_library/features/comic/domain/bulk_published_at_text_specification.dart';
-import 'package:hentai_library/features/comic/domain/comic.dart';
-import 'package:hentai_library/features/comic/domain/comic_metadata_normalization.dart';
-import 'package:hentai_library/features/comic/domain/value_objects/content_rating.dart';
-import 'package:hentai_library/features/library_admin/public/library_admin_cross_feature_types.dart';
+import 'package:eromi/features/comic/domain/bulk_published_at_text_specification.dart';
+import 'package:eromi/features/comic/domain/comic.dart';
+import 'package:eromi/features/comic/domain/comic_metadata_normalization.dart';
+import 'package:eromi/features/comic/domain/value_objects/content_rating.dart';
+import 'package:eromi/features/library_admin/public/library_admin_cross_feature_types.dart';
 
 enum BulkMetadataEditFieldKind {
   description,

@@ -1941,7 +1941,7 @@
     },
     {
       "source": "AGENTS.md",
-      "sha256": "86019da86485b7cadafb27f638ac13acf12ac8748704951028abbca1cf6efd95",
+      "sha256": "1930caa8759076bfae28d56a69e23ef39251aa8e434a086f4559bc5245b1b310",
       "records": [
         {
           "line": 5,
@@ -7679,7 +7679,7 @@
     },
     {
       "source": "docs/engineering/gate.md",
-      "sha256": "2025e255d96d5002c46a1e7dd3f61f9dbb8d4f71f4cc4a17536e15db576ef2d6",
+      "sha256": "94b8e329a76dc8a7e027bd930c8bb7ecca33bd73455de576de033685b874b1fc",
       "records": [
         {
           "line": 1,
@@ -7718,10 +7718,10 @@
         },
         {
           "line": 36,
-          "text": "- Dart: `dart format`, `flutter analyze`, and `flutter test <path>` from `app/` after building the host `hentai_flutter` cdylib when FRB wire tests need it.",
+          "text": "- Dart: `dart format`, `flutter analyze`, and `flutter test <path>` from `app/` after building the host `eromi_flutter` cdylib when FRB wire tests need it.",
           "category": "code-duplicate",
           "disposition": "source-pointer-pending-ablation",
-          "reason": "This line identifies an existing workflow, command, configuration or test location; its value as retained instruction has not been measured.",
+          "reason": "This line identifies an existing workflow, command, configuration or test location; its value as retained instruction has not been measured. Artifact/package references updated for ADR-0094; prior evidence scope is unchanged.",
           "evidence": []
         },
         {
@@ -10165,7 +10165,7 @@
     },
     {
       "source": "docs/engineering/rust-binary-size.md",
-      "sha256": "06076715440bafac9a429e419e86a86fa5aa548ae17b337c1ef238e9183d687d",
+      "sha256": "f1e68a07a8410b8a321e9f2927c3846f9da168cd9de9302c27a66645152b621d",
       "records": [
         {
           "line": 1,
@@ -10269,10 +10269,10 @@
         },
         {
           "line": 17,
-          "text": "Dev profile keeps `debug = \"line-tables-only\"` and `strip = \"debuginfo\"` so Android debug APKs do not ship a ~200MB `libhentai_flutter.so`.",
+          "text": "Dev profile keeps `debug = \"line-tables-only\"` and `strip = \"debuginfo\"` so Android debug APKs do not ship a ~200MB `liberomi_flutter.so`.",
           "category": "mechanizable",
           "disposition": "partially-enforced",
-          "reason": "Dev debug/strip values duplicate Cargo.toml; ~200MB and preventing startup stalls are historical claims, not a current size guarantee.",
+          "reason": "Dev debug/strip values duplicate Cargo.toml; ~200MB and preventing startup stalls are historical claims, not a current size guarantee. Artifact/package references updated for ADR-0094; prior evidence scope is unchanged.",
           "evidence": [
             "core/Cargo.toml"
           ]
@@ -10295,10 +10295,10 @@
         },
         {
           "line": 23,
-          "text": "1. `libhentai_flutter.so` — Rust monolith (`hentai-core` + FRB)",
+          "text": "1. `liberomi_flutter.so` — Rust monolith (`hentai-core` + FRB)",
           "category": "code-duplicate",
           "disposition": "verified-source-pointer",
-          "reason": "Monolith cdylib membership follows the Flutter crate manifest, not a measured ranking.",
+          "reason": "Monolith cdylib membership follows the Flutter crate manifest, not a measured ranking. Artifact/package references updated for ADR-0094; prior evidence scope is unchanged.",
           "evidence": [
             "core/crates/flutter/Cargo.toml"
           ]
@@ -10365,34 +10365,34 @@
         },
         {
           "line": 35,
-          "text": "cargo bloat --manifest-path core/Cargo.toml -p hentai_flutter --release --crates \\",
+          "text": "cargo bloat --manifest-path core/Cargo.toml -p eromi_flutter --release --crates \\",
           "category": "judgment",
           "disposition": "pending-ablation",
-          "reason": "Host analysis recipe; not an enforced gate or measured result.",
+          "reason": "Host analysis recipe; not an enforced gate or measured result. Artifact/package references updated for ADR-0094; prior evidence scope is unchanged.",
           "evidence": []
         },
         {
           "line": 36,
-          "text": "  | tee core/target/bloat/hentai_flutter-crates.txt",
+          "text": "  | tee core/target/bloat/eromi_flutter-crates.txt",
           "category": "judgment",
           "disposition": "pending-ablation",
-          "reason": "Example saved report path; no generated report exists from this pass.",
+          "reason": "Example saved report path; no generated report exists from this pass. Artifact/package references updated for ADR-0094; prior evidence scope is unchanged.",
           "evidence": []
         },
         {
           "line": 37,
-          "text": "cargo bloat --manifest-path core/Cargo.toml -p hentai_flutter --release -n 40 \\",
+          "text": "cargo bloat --manifest-path core/Cargo.toml -p eromi_flutter --release -n 40 \\",
           "category": "judgment",
           "disposition": "pending-ablation",
-          "reason": "Function-ranking recipe; not an enforced gate or measured result.",
+          "reason": "Function-ranking recipe; not an enforced gate or measured result. Artifact/package references updated for ADR-0094; prior evidence scope is unchanged.",
           "evidence": []
         },
         {
           "line": 38,
-          "text": "  | tee core/target/bloat/hentai_flutter-functions.txt",
+          "text": "  | tee core/target/bloat/eromi_flutter-functions.txt",
           "category": "judgment",
           "disposition": "pending-ablation",
-          "reason": "Example saved report path; no generated report exists from this pass.",
+          "reason": "Example saved report path; no generated report exists from this pass. Artifact/package references updated for ADR-0094; prior evidence scope is unchanged.",
           "evidence": []
         },
         {
@@ -38705,7 +38705,7 @@
     },
     {
       "source": "docs/adr/README.md",
-      "sha256": "c03fa9762f6e0f0af55996e1d36b7c8ea2b6cbfc20bc5bc213ede1b7536426e4",
+      "sha256": "b1ae4479fa566214f7ab10a8780666d3891c4b2de02269abf53ccb273c5fcfde",
       "records": [
         {
           "line": 1,
@@ -41133,7 +41133,7 @@
     },
     {
       "source": "docs/engineering/design-system.md",
-      "sha256": "5b5d1b8fef3fa093f2e75acfcfd5a1efddb509231df817512b1359efb6ef4b03",
+      "sha256": "f260cf1cba40d97c19004c7f4e85c1e39f3a1bcd71a2c013d514ce90231e96f9",
       "records": [
         {
           "line": 1,
@@ -41187,10 +41187,10 @@
         },
         {
           "line": 11,
-          "text": "The public entry and dependency contract are executable in `app/test/design-system/design_system_boundary_test.dart` and `design_system_dependency_policy_test.dart`; update those tests when the boundary changes. Consumers use `package:hentai_library/design-system/design_system.dart`.",
+          "text": "The public entry and dependency contract are executable in `app/test/design-system/design_system_boundary_test.dart` and `design_system_dependency_policy_test.dart`; update those tests when the boundary changes. Consumers use `package:eromi/design-system/design_system.dart`.",
           "category": "code-duplicate",
           "disposition": "source-and-boundary-pointer",
-          "reason": "Public path and dependency facts point to source/config and the executable policy test; these checks do not validate every consumer UI.",
+          "reason": "Public path and dependency facts point to source/config and the executable policy test; these checks do not validate every consumer UI. Artifact/package references updated for ADR-0094; prior evidence scope is unchanged.",
           "evidence": [
             "app/test/design-system/design_system_boundary_test.dart",
             "app/test/design-system/design_system_dependency_policy_test.dart",
@@ -42212,7 +42212,7 @@
     },
     {
       "source": "GLOSSARY.md",
-      "sha256": "d1cf2d5423d751d6db87b494e07991470fe6d2a59ea942153c5066bf21977137",
+      "sha256": "3d83c88c07d64beba4e22e9a3f167c7f0f634d5a0b3f26c2f1afb01a0a3285a1",
       "records": [
         {
           "line": 1,
@@ -42239,7 +42239,7 @@
           "evidence": []
         },
         {
-          "line": 7,
+          "line": 10,
           "text": "**App data profile**: The local application data tree (database, preferences, logs and caches) tied to application identity. Release uses `default`; Debug/Profile use isolated `dev`. A profile is not a Library. ADR-0010.",
           "category": "mechanizable",
           "disposition": "embedded-behavior-candidate-pending-mapping",
@@ -42250,7 +42250,7 @@
           ]
         },
         {
-          "line": 8,
+          "line": 11,
           "text": "_Avoid_: development Library, release Library, database environment.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -42258,7 +42258,7 @@
           "evidence": []
         },
         {
-          "line": 10,
+          "line": 13,
           "text": "**Application layer**: Optional pure Dart use-case orchestration in `features/*/application/`. It is unrelated to on-disk application data. ADR-0033/0051.",
           "category": "judgment",
           "disposition": "domain-vocabulary",
@@ -42266,7 +42266,7 @@
           "evidence": []
         },
         {
-          "line": 11,
+          "line": 14,
           "text": "_Avoid_: application data directory, presentation/FRB logic in application.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -42274,7 +42274,7 @@
           "evidence": []
         },
         {
-          "line": 13,
+          "line": 16,
           "text": "**Domain Vision Statement**: The short product purpose that names what this software must get right: a trustworthy multi-Library catalog of Comics and Image sets, and reading those works with Page image fidelity in a unified Read session. Full wording and map: [domain-distillation.md](docs/engineering/domain-distillation.md).",
           "category": "mechanizable",
           "disposition": "embedded-behavior-candidate-pending-mapping",
@@ -42285,7 +42285,7 @@
           ]
         },
         {
-          "line": 14,
+          "line": 17,
           "text": "_Avoid_: treating README feature lists or package trees as the vision statement.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -42293,7 +42293,7 @@
           "evidence": []
         },
         {
-          "line": 16,
+          "line": 19,
           "text": "**Core Domain**: The distinctive model worth deep investment. This product has two co-equal cores — **Catalog Core** (Library catalog truth: identity, sync, Path migration, trash→purge, membership) and **Read Core** (Read session and Page image fidelity). Neither outranks the other. Map: [domain-distillation.md](docs/engineering/domain-distillation.md).",
           "category": "judgment",
           "disposition": "domain-vocabulary",
@@ -42301,7 +42301,7 @@
           "evidence": []
         },
         {
-          "line": 17,
+          "line": 20,
           "text": "_Avoid_: calling Rust `core/`, Dart `app/lib/core/`, or the Catalog Shared Kernel “the Core Domain”.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -42309,7 +42309,7 @@
           "evidence": []
         },
         {
-          "line": 19,
+          "line": 22,
           "text": "**Supporting subdomain**: Product capability that enables Catalog or Read but is not itself the distinctive model (for example browse shell, Home assembly, facet dictionaries, history/stats, metadata backup or writeback analysis).",
           "category": "mechanizable",
           "disposition": "embedded-behavior-candidate-pending-mapping",
@@ -42320,7 +42320,7 @@
           ]
         },
         {
-          "line": 20,
+          "line": 23,
           "text": "_Avoid_: elevating Supporting work above Core invariants.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -42328,7 +42328,7 @@
           "evidence": []
         },
         {
-          "line": 22,
+          "line": 25,
           "text": "**Generic subdomain**: Commodity capability with no product-distinctive rules (for example app settings host wiring, bootstrap routing, pure-Dart utilities under `app/lib/core/`, design-system UI kit). Prefer thin wraps over inventing domain language.",
           "category": "mechanizable",
           "disposition": "embedded-behavior-candidate-pending-mapping",
@@ -42339,7 +42339,7 @@
           ]
         },
         {
-          "line": 23,
+          "line": 26,
           "text": "_Avoid_: growing product invariants inside Generic packages; calling Generic packages Core Domain because the path contains `core`.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -42347,7 +42347,7 @@
           "evidence": []
         },
         {
-          "line": 25,
+          "line": 28,
           "text": "**Distillation**: Separating Core Domain from Supporting and Generic subdomains so investment and review follow product distinctiveness. Distillation tier is not module ownership or Shared Kernel membership. Guide: [domain-distillation.md](docs/engineering/domain-distillation.md).",
           "category": "mechanizable",
           "disposition": "embedded-behavior-candidate-pending-mapping",
@@ -42358,7 +42358,7 @@
           ]
         },
         {
-          "line": 26,
+          "line": 29,
           "text": "_Avoid_: using Distillation as a reason to mass-move packages; conflating Distillation with Clean Architecture layers.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -42366,7 +42366,7 @@
           "evidence": []
         },
         {
-          "line": 28,
+          "line": 31,
           "text": "**Feature public API**: Exported contracts, observable state and UI capabilities consumed by other modules, with concrete dependencies bound by the host. ADR-0034/0051.",
           "category": "judgment",
           "disposition": "domain-vocabulary",
@@ -42374,7 +42374,7 @@
           "evidence": []
         },
         {
-          "line": 29,
+          "line": 32,
           "text": "_Avoid_: cross-feature deep imports, shared code importing feature public APIs.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -42382,7 +42382,7 @@
           "evidence": []
         },
         {
-          "line": 31,
+          "line": 34,
           "text": "## Libraries and resources",
           "category": "judgment",
           "disposition": "section-structure",
@@ -42390,7 +42390,7 @@
           "evidence": []
         },
         {
-          "line": 33,
+          "line": 36,
           "text": "**Library**: A user's collection associated with one Library root. A Comic library holds imported Comics and Folder series; an Image set library holds Image sets. Each Library has its own display name and sync configuration. Multiple Libraries coexist, with global status on Home and browsing scoped to a Library.",
           "category": "judgment",
           "disposition": "domain-vocabulary",
@@ -42398,7 +42398,7 @@
           "evidence": []
         },
         {
-          "line": 34,
+          "line": 37,
           "text": "_Avoid_: bookshelf as a domain term, merged Library, global catalog browsing.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -42406,7 +42406,7 @@
           "evidence": []
         },
         {
-          "line": 36,
+          "line": 39,
           "text": "**Catalog kind**: Whether a Library's catalog is a Comic library or an Image set library. Chosen at creation, orthogonal to local/remote access, and immutable afterwards.",
           "category": "mechanizable",
           "disposition": "embedded-behavior-candidate-pending-mapping",
@@ -42417,7 +42417,7 @@
           ]
         },
         {
-          "line": 37,
+          "line": 40,
           "text": "_Avoid_: overloading `libraries.kind` local/remote to mean Comic vs Image set.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -42425,7 +42425,7 @@
           "evidence": []
         },
         {
-          "line": 39,
+          "line": 42,
           "text": "**Comic library**: A catalog kind whose catalog is Comics and Folder series. May be Local or Remote.",
           "category": "judgment",
           "disposition": "domain-vocabulary",
@@ -42433,7 +42433,7 @@
           "evidence": []
         },
         {
-          "line": 40,
+          "line": 43,
           "text": "_Avoid_: calling every Library a Comic library when Image set libraries exist.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -42441,7 +42441,7 @@
           "evidence": []
         },
         {
-          "line": 42,
+          "line": 45,
           "text": "**Image set library**: A catalog kind whose catalog is Image sets rather than Comics or Folder series. Local-only in the current product; sync settings (manual, on startup, or interval) belong to the Library like other Local libraries.",
           "category": "mechanizable",
           "disposition": "embedded-behavior-candidate-pending-mapping",
@@ -42452,7 +42452,7 @@
           ]
         },
         {
-          "line": 43,
+          "line": 46,
           "text": "_Avoid_: album library, treating Image sets as Comics or Series, WebDAV Image set library.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -42460,7 +42460,7 @@
           "evidence": []
         },
         {
-          "line": 45,
+          "line": 48,
           "text": "**Image set**: A physical collection boundary in an Image set library: every first-level subdirectory of the Library root (including empty trees). Only loose images directly under that subdirectory are catalogued as Image set images. Nested files and Library-root loose images or image archives are not Image sets. Browse and Read order are Artwork order × in-Artwork page order. Catalog cards and detail headers use a persisted cover JPEG (long edge ≤512) derived from the set’s default first visible page; Artwork tiles and Artwork page grids use a persisted preview JPEG per Image set image (long edge ≤512); Read still uses page bytes. ADR-0071/0079/0067/0080.",
           "category": "mechanizable",
           "disposition": "embedded-behavior-candidate-pending-mapping",
@@ -42471,7 +42471,7 @@
           ]
         },
         {
-          "line": 46,
+          "line": 49,
           "text": "_Avoid_: album, Series, Comic, Library root image set, root-archive Image set, virtual Image set as a second catalog kind, treating nested archives as Image sets or as carriers of Image set images, treating page-bytes as the catalog cover or detail-grid preview cache.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -42479,7 +42479,7 @@
           "evidence": []
         },
         {
-          "line": 48,
+          "line": 51,
           "text": "**Image set image**: One catalogued loose image file directly under an Image set directory (set root). Byte-identical copies at different locations are distinct Image set images until a later content-identity decision says otherwise. Every Image set image belongs to exactly one Artwork. Detail-grid previews persist a per-image JPEG thumbnail (long edge ≤512) keyed by `image_set_image_id`; Read loads page bytes. ADR-0080.",
           "category": "mechanizable",
           "disposition": "embedded-behavior-candidate-pending-mapping",
@@ -42490,7 +42490,7 @@
           ]
         },
         {
-          "line": 49,
+          "line": 52,
           "text": "_Avoid_: Set image as content-hash identity, Comic page as the Image set catalog entity, cataloguing nested-directory images, archive members, or Library-root loose images as Image set images, treating page-bytes as the detail-grid preview.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -42498,7 +42498,7 @@
           "evidence": []
         },
         {
-          "line": 51,
+          "line": 54,
           "text": "**Artwork**: The catalog-only manage-and-browse unit inside one Image set (Chinese UI: **作品**). Holds ordered pages (Image set images), optional title and external links, and Tag/Parody/Character facets. Replaces Image set submission. Created by auto-catalog or from selected pages; empty create is forbidden. Never renames disk files. ADR-0079.",
           "category": "mechanizable",
           "disposition": "embedded-behavior-candidate-pending-mapping",
@@ -42509,7 +42509,7 @@
           ]
         },
         {
-          "line": 52,
+          "line": 55,
           "text": "_Avoid_: Image set submission, 投稿 as an English domain term, second Image set, cross–Image set playlist, Artwork Author.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -42517,7 +42517,7 @@
           "evidence": []
         },
         {
-          "line": 55,
+          "line": 58,
           "text": "_Avoid_: Library root image set, pending resource as Comic probe vocabulary, treating Unclassified as a second catalog kind.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -42525,7 +42525,7 @@
           "evidence": []
         },
         {
-          "line": 57,
+          "line": 60,
           "text": "**Image set archive ingest**: Explicit user action that extracts image members from an Unclassified image archive into a target Image set directory root (keep basenames), then auto-catalogs new files as Artworks. Session lifecycle `in_progress` → complete → optional source retire; reopen while the archive remains. Sync must not expand archives. Requires Image set resource mutation; blocked while the target Image set is trashed. ADR-0079.",
           "category": "mechanizable",
           "disposition": "embedded-behavior-candidate-pending-mapping",
@@ -42536,7 +42536,7 @@
           ]
         },
         {
-          "line": 58,
+          "line": 61,
           "text": "_Avoid_: sync auto-expand, virtual in-archive Artwork, automatic source deletion.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -42544,7 +42544,7 @@
           "evidence": []
         },
         {
-          "line": 60,
+          "line": 63,
           "text": "**Image set image dimensions**: The pixel width and height of one Image set image as catalog facts observed at sync or copy-in. They may be absent when probing fails or for rows catalogued before dimensions were stored. They are not a Reader decode cache.",
           "category": "mechanizable",
           "disposition": "embedded-behavior-candidate-pending-mapping",
@@ -42555,7 +42555,7 @@
           ]
         },
         {
-          "line": 61,
+          "line": 64,
           "text": "_Avoid_: layout page height, thumbnail size, Resource file size, Dart-only aspect peek as the catalog source of truth.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -42563,7 +42563,7 @@
           "evidence": []
         },
         {
-          "line": 63,
+          "line": 66,
           "text": "**Image set workspace** (historical): Former logical management projection (user order, exclude/include, submissions) under ADR-0064. Withdrawn as a product concept by ADR-0079 in favour of Artwork order and trash → purge.",
           "category": "judgment",
           "disposition": "domain-vocabulary",
@@ -42571,7 +42571,7 @@
           "evidence": []
         },
         {
-          "line": 64,
+          "line": 67,
           "text": "_Avoid_: treating workspace as a current domain term, Workspace row/ID, virtual Image set.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -42579,7 +42579,7 @@
           "evidence": []
         },
         {
-          "line": 66,
+          "line": 69,
           "text": "**Image set image exclude** (historical): Former hide-from-default-view flag under ADR-0064. Withdrawn by ADR-0079; visibility is Artwork / page trash only. No legacy exclude migration.",
           "category": "mechanizable",
           "disposition": "embedded-behavior-candidate-pending-mapping",
@@ -42590,7 +42590,7 @@
           ]
         },
         {
-          "line": 67,
+          "line": 70,
           "text": "_Avoid_: exclude as a current product concept, soft delete as disk deletion.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -42598,7 +42598,7 @@
           "evidence": []
         },
         {
-          "line": 69,
+          "line": 72,
           "text": "**Image set trash**: Hide an entire Image set (directory set) from browse, search, cover targets, resource-analysis targets and Read while retaining catalog rows (including Artworks and their trash state), metadata, and the on-disk folder for restore. Distinct from Artwork trash and Artwork page trash. Sync that still observes the folder does not clear trash. While trashed, archive ingest is forbidden. ADR-0072/0079.",
           "category": "mechanizable",
           "disposition": "embedded-behavior-candidate-pending-mapping",
@@ -42609,7 +42609,7 @@
           ]
         },
         {
-          "line": 70,
+          "line": 73,
           "text": "_Avoid_: operating-system recycle bin, conflating set trash with Artwork / page trash.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -42617,7 +42617,7 @@
           "evidence": []
         },
         {
-          "line": 72,
+          "line": 75,
           "text": "**Image set restore**: Restore browse/search/read visibility of a trashed Image set together with its retained Artworks, metadata and facet junctions. Artwork / page trash state is unchanged. ADR-0072/0079.",
           "category": "mechanizable",
           "disposition": "embedded-behavior-candidate-pending-mapping",
@@ -42628,7 +42628,7 @@
           ]
         },
         {
-          "line": 73,
+          "line": 76,
           "text": "_Avoid_: restoring deleted files, clearing Artwork trash as a side effect of set restore.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -42636,7 +42636,7 @@
           "evidence": []
         },
         {
-          "line": 75,
+          "line": 78,
           "text": "**Image set purge**: Explicit permanent removal of an already-trashed Image set. Local purge validates paths, deletes the set directory on disk, then clears catalog rows; missing directories count as success; disk deletion failure leaves the set trashed. Remote purge removes records only. Never automatic. ADR-0072.",
           "category": "mechanizable",
           "disposition": "embedded-behavior-candidate-pending-mapping",
@@ -42647,7 +42647,7 @@
           ]
         },
         {
-          "line": 76,
+          "line": 79,
           "text": "_Avoid_: automatic cleanup, conflating purge with Artwork page purge or mutation-off silent disk delete.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -42655,7 +42655,7 @@
           "evidence": []
         },
         {
-          "line": 78,
+          "line": 81,
           "text": "**Artwork trash**: Hide an Artwork from default listings and Read construction while retaining its row, facets, links and pages for restore. Distinct from Image set trash and from Artwork page trash. ADR-0079.",
           "category": "mechanizable",
           "disposition": "embedded-behavior-candidate-pending-mapping",
@@ -42666,7 +42666,7 @@
           ]
         },
         {
-          "line": 79,
+          "line": 82,
           "text": "_Avoid_: Image set image exclude, auto-trashing an Artwork merely because all pages are page-trashed.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -42674,7 +42674,7 @@
           "evidence": []
         },
         {
-          "line": 81,
+          "line": 84,
           "text": "**Artwork page trash**: Hide one page (Image set image) from default Artwork visibility and Read while retaining the catalog row for restore. When every page is page-trashed, the Artwork is hidden from default listings without auto Artwork-trash. ADR-0079.",
           "category": "mechanizable",
           "disposition": "embedded-behavior-candidate-pending-mapping",
@@ -42685,7 +42685,7 @@
           ]
         },
         {
-          "line": 82,
+          "line": 85,
           "text": "_Avoid_: exclude, soft delete as disk deletion.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -42693,7 +42693,7 @@
           "evidence": []
         },
         {
-          "line": 84,
+          "line": 87,
           "text": "**Artwork restore**: Clear Artwork trash or Artwork page trash and restore default visibility. ADR-0079.",
           "category": "mechanizable",
           "disposition": "embedded-behavior-candidate-pending-mapping",
@@ -42704,7 +42704,7 @@
           ]
         },
         {
-          "line": 85,
+          "line": 88,
           "text": "_Avoid_: restoring purged disk files.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -42712,7 +42712,7 @@
           "evidence": []
         },
         {
-          "line": 87,
+          "line": 90,
           "text": "**Artwork purge**: Explicit permanent removal of an already-trashed Artwork or page. Deletes disk files only when Image set resource mutation allows; purging the last page removes the Artwork; purging an Artwork purges its pages. Never automatic. ADR-0079.",
           "category": "mechanizable",
           "disposition": "embedded-behavior-candidate-pending-mapping",
@@ -42723,7 +42723,7 @@
           ]
         },
         {
-          "line": 88,
+          "line": 91,
           "text": "_Avoid_: automatic cleanup, purge without prior trash, mutation-off silent disk delete.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -42731,7 +42731,7 @@
           "evidence": []
         },
         {
-          "line": 90,
+          "line": 93,
           "text": "**Image set submission** (historical): Former optional ordered membership subset inside one Image set (ADR-0064). Replaced by Artwork (ADR-0079).",
           "category": "judgment",
           "disposition": "domain-vocabulary",
@@ -42739,7 +42739,7 @@
           "evidence": []
         },
         {
-          "line": 91,
+          "line": 94,
           "text": "_Avoid_: submission as a current domain term, 投稿 as English.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -42747,7 +42747,7 @@
           "evidence": []
         },
         {
-          "line": 93,
+          "line": 96,
           "text": "**Comic user collection**: Catalog-only ordered membership of Comics inside one Library. Not a Catalog kind, Folder series, or disk folder. Membership follows `comic_id` (Path migration rekeys; unverified sync delete+insert drops the old id). ADR-0076.",
           "category": "mechanizable",
           "disposition": "embedded-behavior-candidate-pending-mapping",
@@ -42758,7 +42758,7 @@
           ]
         },
         {
-          "line": 94,
+          "line": 97,
           "text": "_Avoid_: 投稿 as an English domain term, second Image set, cross–Image set playlist, treating collections as Artworks.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -42766,7 +42766,7 @@
           "evidence": []
         },
         {
-          "line": 96,
+          "line": 99,
           "text": "**Image set resource mutation**: Per Local Image set library opt-in (default off) that allows the app to copy image files into an Image set directory root or delete Image set image files on disk (including Artwork purge and archive ingest extract). When off, operations that require disk write fail the gate. Distinct from Resource metadata embedding. ADR-0064/0071/0079.",
           "category": "mechanizable",
           "disposition": "embedded-behavior-candidate-pending-mapping",
@@ -42777,7 +42777,7 @@
           ]
         },
         {
-          "line": 97,
+          "line": 100,
           "text": "_Avoid_: global app_settings-only gate, Comic writeback as the Image set file gate, mutating archives in place, managed layout takeover, reinterpretation as exclude/include.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -42785,7 +42785,7 @@
           "evidence": []
         },
         {
-          "line": 99,
+          "line": 102,
           "text": "**Image set metadata**: An Image set's user-facing name and Author facet bindings, plus Tag / Parody / Character as a write-through aggregate cache of non–Artwork-trashed Artworks, together with Metadata field locks where a sync scan source exists. The name's scan source is the first-level folder basename; facet dictionaries are the shared global Author and Named metadata facet tables. Set T/P/C user writes are read-only; Author remains manually set-scoped. ADR-0079.",
           "category": "mechanizable",
           "disposition": "embedded-behavior-candidate-pending-mapping",
@@ -42796,7 +42796,7 @@
           ]
         },
         {
-          "line": 100,
+          "line": 103,
           "text": "_Avoid_: Comic metadata pipeline for Image sets, Library display name as the Image set name, archive basename as Image set name scan source, dual-editing set T/P/C beside Artworks.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -42804,7 +42804,7 @@
           "evidence": []
         },
         {
-          "line": 102,
+          "line": 105,
           "text": "**Image set facet rollup**: Write-through persistence of `image_set_{tags,parodies,characters}` as the union of Tag/Parody/Character bindings on Artworks that are not Artwork-trashed, refreshed in the same transaction as Artwork facet writes. Dictionary attachment_count counts Artwork bindings per work. ADR-0079.",
           "category": "mechanizable",
           "disposition": "embedded-behavior-candidate-pending-mapping",
@@ -42815,7 +42815,7 @@
           ]
         },
         {
-          "line": 103,
+          "line": 106,
           "text": "_Avoid_: async eventual rollup as the source of truth, counting only set-cache rows for attachment_count.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -42823,7 +42823,7 @@
           "evidence": []
         },
         {
-          "line": 105,
+          "line": 108,
           "text": "**Image set sync**: Reconciliation of an Image set library with its Library root (manual, startup, or scheduled): discover Image sets, Image set images, and Unclassified resources, then remove catalog or Unclassified records only where a complete observation confirms absence. An inaccessible root, cancelled sync or failed write preserves all records. A directory tree that cannot be fully listed preserves its prior Image set images and Unclassified rows under that tree and may warn without counting as deletion evidence. Successful commits are library-scoped and atomic. Newly discovered Image set images are auto-catalogued into Artworks (strategy A). Sync does not expand archives and does not clear Artwork / page trash. ADR-0071/0079.",
           "category": "mechanizable",
           "disposition": "embedded-behavior-candidate-pending-mapping",
@@ -42834,7 +42834,7 @@
           ]
         },
         {
-          "line": 106,
+          "line": 109,
           "text": "_Avoid_: listing archive members to catalogue Image set images, treating an unreadable root as an empty library, inventing a Library root image set, regrouping images already in an Artwork.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -42842,7 +42842,7 @@
           "evidence": []
         },
         {
-          "line": 108,
+          "line": 111,
           "text": "**Image set catalog query**: The Image set library's own filter/sort/group page query. Sorts by display name, image count, catalog insertion time (when sync first catalogued the set) or relative path; filters by Author / Tag / Parody / Character (any bound name, or unassigned); Author grouping repeats a multi-author set once per matching Author group, with unassigned sets last. Its default order (display name, natural) is the Image set catalog order among Image sets. Inside a set, default browse order is Artwork order (natural by title else id) with pages in page order.",
           "category": "mechanizable",
           "disposition": "embedded-behavior-candidate-pending-mapping",
@@ -42853,7 +42853,7 @@
           ]
         },
         {
-          "line": 109,
+          "line": 112,
           "text": "_Avoid_: assembling Image set browse through Comic/Series browse facades, progress/rating/content-hash query dimensions for Image sets, carrier-shape filters for root-archive sets.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -42861,7 +42861,7 @@
           "evidence": []
         },
         {
-          "line": 111,
+          "line": 114,
           "text": "**Home page**: Default `/home` route with continue-reading, Recently added on Home, Home page counts, Reading activity stats and dismissible Home library alerts. Presentation belongs to home; counts/activity belong to reading_stats. It has no permanent global sync action. ADR-0020.",
           "category": "mechanizable",
           "disposition": "embedded-behavior-candidate-pending-mapping",
@@ -42872,7 +42872,7 @@
           ]
         },
         {
-          "line": 112,
+          "line": 115,
           "text": "_Avoid_: current-Library dashboard, Home scan, Home dashboard.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -42880,7 +42880,7 @@
           "evidence": []
         },
         {
-          "line": 114,
+          "line": 117,
           "text": "**Home page counts**: Cross-Library catalog counts for Comics, Series and global Author/Parody/Character/Tag dictionaries, reflecting visibility after Comic trash. Distinct from reading behavior metrics; owned by reading_stats.",
           "category": "judgment",
           "disposition": "domain-vocabulary",
@@ -42888,7 +42888,7 @@
           "evidence": []
         },
         {
-          "line": 115,
+          "line": 118,
           "text": "_Avoid_: read count, Reading activity stats.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -42896,7 +42896,7 @@
           "evidence": []
         },
         {
-          "line": 117,
+          "line": 120,
           "text": "**Home library alert**: Dismissible status for a particular Library: unreachable root, failed/stale sync or resources detected by a probe. An alert may offer sync for that Library.",
           "category": "mechanizable",
           "disposition": "embedded-behavior-candidate-pending-mapping",
@@ -42907,7 +42907,7 @@
           ]
         },
         {
-          "line": 118,
+          "line": 121,
           "text": "_Avoid_: permanent Home scan button, notification center.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -42915,7 +42915,7 @@
           "evidence": []
         },
         {
-          "line": 120,
+          "line": 123,
           "text": "**Library resource probe**: Read-only root enumeration compared with the last successful Library resource snapshot to count added/changed/removed Resources. It does not parse archives, write catalog entities or acquire the library write lock. Sync follows user confirmation. ADR-0021.",
           "category": "mechanizable",
           "disposition": "embedded-behavior-candidate-pending-mapping",
@@ -42926,7 +42926,7 @@
           ]
         },
         {
-          "line": 121,
+          "line": 124,
           "text": "_Avoid_: automatic sync, file watcher, lightweight scan.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -42934,7 +42934,7 @@
           "evidence": []
         },
         {
-          "line": 123,
+          "line": 126,
           "text": "**Library resource snapshot**: Persisted normalized location key, modified time, size and resource type from the end of the last successful sync. Failed/cancelled sync does not replace it; it is neither a backup nor Comic identity.",
           "category": "mechanizable",
           "disposition": "embedded-behavior-candidate-pending-mapping",
@@ -42945,7 +42945,7 @@
           ]
         },
         {
-          "line": 124,
+          "line": 127,
           "text": "_Avoid_: scan cache, content hash index.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -42953,7 +42953,7 @@
           "evidence": []
         },
         {
-          "line": 126,
+          "line": 129,
           "text": "**Recently added on Home**: A cross-Library horizontal list of recently imported Comics ordered by catalog insertion time, labelled with source Library; opens details or a Read session.",
           "category": "judgment",
           "disposition": "domain-vocabulary",
@@ -42961,7 +42961,7 @@
           "evidence": []
         },
         {
-          "line": 127,
+          "line": 130,
           "text": "_Avoid_: recommendations, discovery feed, For you.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -42969,7 +42969,7 @@
           "evidence": []
         },
         {
-          "line": 129,
+          "line": 132,
           "text": "**Local library**: A Library rooted in a local directory; imported Resources can be read offline.",
           "category": "judgment",
           "disposition": "domain-vocabulary",
@@ -42977,7 +42977,7 @@
           "evidence": []
         },
         {
-          "line": 130,
+          "line": 133,
           "text": "_Avoid_: local bookshelf, disk collection as a separate domain type.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -42985,7 +42985,7 @@
           "evidence": []
         },
         {
-          "line": 132,
+          "line": 135,
           "text": "**Remote library**: A Library rooted in WebDAV, discovered and read through streaming Resource access without caching a whole Comic to disk.",
           "category": "mechanizable",
           "disposition": "embedded-behavior-candidate-pending-mapping",
@@ -42996,7 +42996,7 @@
           ]
         },
         {
-          "line": 133,
+          "line": 136,
           "text": "_Avoid_: official cloud account, online bookshelf.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -43004,7 +43004,7 @@
           "evidence": []
         },
         {
-          "line": 135,
+          "line": 138,
           "text": "**Library root**: A Library's unique local directory or WebDAV root URL; discovery and reconciliation are relative to it.",
           "category": "judgment",
           "disposition": "domain-vocabulary",
@@ -43012,7 +43012,7 @@
           "evidence": []
         },
         {
-          "line": 136,
+          "line": 139,
           "text": "_Avoid_: Saved path in new designs, mount point.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -43020,7 +43020,7 @@
           "evidence": []
         },
         {
-          "line": 138,
+          "line": 141,
           "text": "**Saved path**: Retired name for a Local library root. The old Path UI/API is removed; only legacy schema/migrations retain the name. Library creation uses Library form through Home or the shell flyout. ADR-0014.",
           "category": "mechanizable",
           "disposition": "embedded-behavior-candidate-pending-mapping",
@@ -43031,7 +43031,7 @@
           ]
         },
         {
-          "line": 139,
+          "line": 142,
           "text": "_Avoid_: Selected Paths page, extending Saved path to remote URIs.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -43039,7 +43039,7 @@
           "evidence": []
         },
         {
-          "line": 141,
+          "line": 144,
           "text": "**Comic**: An independently readable work in a Library, corresponding to one Resource. Its ID derives from the normalized resource location. Dart Comic is an owner projection entity with invariants, draft application and metadata diffs; Rust owns transactional writes. ADR-0041.",
           "category": "judgment",
           "disposition": "domain-vocabulary",
@@ -43047,7 +43047,7 @@
           "evidence": []
         },
         {
-          "line": 142,
+          "line": 145,
           "text": "_Avoid_: item/work as an ambiguous replacement, Dart transaction aggregate.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -43055,7 +43055,7 @@
           "evidence": []
         },
         {
-          "line": 144,
+          "line": 147,
           "text": "**Comic identity**: Identity anchored to a normalized local path or WebDAV resource URL, not content hashes. Moving/renaming changes `comicId`; Path migration preserves continuity when eligible. ADR-0001/0013.",
           "category": "mechanizable",
           "disposition": "embedded-behavior-candidate-pending-mapping",
@@ -43066,7 +43066,7 @@
           ]
         },
         {
-          "line": 145,
+          "line": 148,
           "text": "_Avoid_: content ID, file fingerprint identity.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -43074,7 +43074,7 @@
           "evidence": []
         },
         {
-          "line": 147,
+          "line": 150,
           "text": "**Path migration**: Rekeying an existing Comic/Series/Image set after a verified location change while preserving its user state; explicit readable Local root changes retain eligible relative-path continuity (including Image set Metadata field locks and facet bindings). Unique matches of previously recorded full-content fingerprints also permit automatic continuity for Comic/Series and **Image set directory sets** (root-loose digest; ADR-0074); weak fingerprints and ambiguous copies do not, and records without prior content evidence cannot be matched retroactively. Ambiguous duplicate-digest removed∩added groups in **Comic** libraries require an explicit **path migration candidate** confirmation (`confirmed` / `rejected`) before rekey (ADR-0073). Image set ambiguous digest groups stay ordinary delete plus insert with no confirmation gate.",
           "category": "mechanizable",
           "disposition": "embedded-behavior-candidate-pending-mapping",
@@ -43085,7 +43085,7 @@
           ]
         },
         {
-          "line": 148,
+          "line": 151,
           "text": "_Avoid_: content-hash identity, unconditional rename preservation, Metadata refresh.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -43093,7 +43093,7 @@
           "evidence": []
         },
         {
-          "line": 150,
+          "line": 153,
           "text": "**Comic deletion**: Historical umbrella for the user-driven trash-then-purge lifecycle. Use the specific stage in new text. Sync orphan cleanup and Library removal delete records, not Resources. ADR-0012/0023.",
           "category": "mechanizable",
           "disposition": "embedded-behavior-candidate-pending-mapping",
@@ -43104,7 +43104,7 @@
           ]
         },
         {
-          "line": 151,
+          "line": 154,
           "text": "_Avoid_: automatic disk deletion, removal implying local files are always retained.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -43112,7 +43112,7 @@
           "evidence": []
         },
         {
-          "line": 153,
+          "line": 156,
           "text": "**Comic trash**: Hide a Comic from all browse/search/Series/history surfaces and prevent reading while retaining records, metadata, locks, history and Resource for restore. Local/Remote behavior is the same. Sync never resurrects it; a vanished Resource may still be orphan-cleaned. ADR-0023.",
           "category": "mechanizable",
           "disposition": "embedded-behavior-candidate-pending-mapping",
@@ -43123,7 +43123,7 @@
           ]
         },
         {
-          "line": 154,
+          "line": 157,
           "text": "_Avoid_: operating-system recycle bin, archive, simple visibility toggle.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -43131,7 +43131,7 @@
           "evidence": []
         },
         {
-          "line": 156,
+          "line": 159,
           "text": "**Comic restore**: Restore visibility/readability of a trashed Comic together with its retained metadata/history. ADR-0023.",
           "category": "mechanizable",
           "disposition": "embedded-behavior-candidate-pending-mapping",
@@ -43142,7 +43142,7 @@
           ]
         },
         {
-          "line": 157,
+          "line": 160,
           "text": "_Avoid_: restoring a deleted file.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -43150,7 +43150,7 @@
           "evidence": []
         },
         {
-          "line": 159,
+          "line": 162,
           "text": "**Comic purge**: Explicit permanent removal of an already-trashed Comic. Local purge validates paths and deletes its Resource before clearing records; missing Resources count as success, disk deletion failure leaves records trashed. Remote purge removes records only. It is never automatic. ADR-0012/0023.",
           "category": "mechanizable",
           "disposition": "embedded-behavior-candidate-pending-mapping",
@@ -43161,7 +43161,7 @@
           ]
         },
         {
-          "line": 160,
+          "line": 163,
           "text": "_Avoid_: automatic cleanup, system recycle-bin emptying.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -43169,7 +43169,7 @@
           "evidence": []
         },
         {
-          "line": 162,
+          "line": 165,
           "text": "**Resource**: Original local file/directory or WebDAV file that may be discovered and imported as a Comic. Parsing before import is independent of Comic identity/user metadata; sync, refresh, reading and thumbnails share Resource access rules.",
           "category": "judgment",
           "disposition": "domain-vocabulary",
@@ -43177,7 +43177,7 @@
           "evidence": []
         },
         {
-          "line": 163,
+          "line": 166,
           "text": "_Avoid_: file when directory/remote support matters, asset.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -43185,7 +43185,7 @@
           "evidence": []
         },
         {
-          "line": 165,
+          "line": 168,
           "text": "**Resource fingerprint**: Versioned SHA-256 evidence captured from a Resource together with its observed type, size and modification time. File fingerprints cover all bytes; image-directory fingerprints cover image bytes in reading order, and neither establishes Comic identity.",
           "category": "judgment",
           "disposition": "domain-vocabulary",
@@ -43193,7 +43193,7 @@
           "evidence": []
         },
         {
-          "line": 166,
+          "line": 169,
           "text": "_Avoid_: content ID, current-content proof without a fresh read.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -43201,7 +43201,7 @@
           "evidence": []
         },
         {
-          "line": 168,
+          "line": 171,
           "text": "**Quick Resource check**: A comparison of current Resource observations with the saved fingerprint's observations without reading content. No detected change is weaker than content equality; directory observations and unknown modification times may be inconclusive.",
           "category": "mechanizable",
           "disposition": "embedded-behavior-candidate-pending-mapping",
@@ -43212,7 +43212,7 @@
           ]
         },
         {
-          "line": 169,
+          "line": 172,
           "text": "_Avoid_: integrity verification, unchanged-content guarantee.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -43220,7 +43220,7 @@
           "evidence": []
         },
         {
-          "line": 171,
+          "line": 174,
           "text": "**Strict Resource verification**: A fresh full-content fingerprint comparison against saved evidence, bypassing the observation cache. Verification reports content equality, change or unavailable evidence without replacing the saved baseline; errors remain errors.",
           "category": "mechanizable",
           "disposition": "embedded-behavior-candidate-pending-mapping",
@@ -43231,7 +43231,7 @@
           ]
         },
         {
-          "line": 172,
+          "line": 175,
           "text": "_Avoid_: metadata refresh, Library sync, baseline renewal.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -43239,7 +43239,7 @@
           "evidence": []
         },
         {
-          "line": 174,
+          "line": 177,
           "text": "**Resource access**: Uniform listing, stat and read-only streaming of Resources under a Library root, implemented by filesystem or WebDAV adapters.",
           "category": "mechanizable",
           "disposition": "embedded-behavior-candidate-pending-mapping",
@@ -43250,7 +43250,7 @@
           ]
         },
         {
-          "line": 175,
+          "line": 178,
           "text": "_Avoid_: UI-specific protocol branches, cloud SDK, VFS as the domain name.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -43258,7 +43258,7 @@
           "evidence": []
         },
         {
-          "line": 177,
+          "line": 180,
           "text": "**Comic resource information**: Facts describing a Comic's Resource: its location, format, byte size and page count. Distinct from descriptive metadata, catalog timestamps and reading activity.",
           "category": "judgment",
           "disposition": "domain-vocabulary",
@@ -43266,7 +43266,7 @@
           "evidence": []
         },
         {
-          "line": 178,
+          "line": 181,
           "text": "_Avoid_: physical file information when directories or WebDAV Resources are included.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -43274,7 +43274,7 @@
           "evidence": []
         },
         {
-          "line": 180,
+          "line": 183,
           "text": "**Comic metadata**: Descriptive catalog information about a Comic, including its title, description, publication date, content rating and descriptive facets, together with their field locks. It may originate from Resource parsing or user edits; provenance does not make it Resource information.",
           "category": "mechanizable",
           "disposition": "embedded-behavior-candidate-pending-mapping",
@@ -43285,7 +43285,7 @@
           ]
         },
         {
-          "line": 181,
+          "line": 184,
           "text": "_Avoid_: digital-world metadata, user-only metadata.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -43293,7 +43293,7 @@
           "evidence": []
         },
         {
-          "line": 183,
+          "line": 186,
           "text": "**In-app metadata**: The current Comic metadata held in the application catalog. It may include parsed values and later user edits, so it can differ from metadata currently stored in the original Resource until embedding succeeds.",
           "category": "judgment",
           "disposition": "domain-vocabulary",
@@ -43301,7 +43301,7 @@
           "evidence": []
         },
         {
-          "line": 184,
+          "line": 187,
           "text": "_Avoid_: user-only metadata, treating a successful past embedding as proof that current Resource values still match.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -43309,7 +43309,7 @@
           "evidence": []
         },
         {
-          "line": 186,
+          "line": 189,
           "text": "**Original Resource metadata**: Comic descriptive metadata represented in a Local Resource. Metadata refresh reads supported values into the catalog; Resource metadata embedding writes catalog values back to the Resource. The two representations can differ between those operations.",
           "category": "judgment",
           "disposition": "domain-vocabulary",
@@ -43317,7 +43317,7 @@
           "evidence": []
         },
         {
-          "line": 187,
+          "line": 190,
           "text": "_Avoid_: treating it as the Resource's location, format, size or page-count information.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -43325,7 +43325,7 @@
           "evidence": []
         },
         {
-          "line": 189,
+          "line": 192,
           "text": "**Scan**: Root traversal and Resource discovery/registration/parsing. User-triggered Scan and Library sync refer to the same operation; domain documentation prefers Library sync.",
           "category": "judgment",
           "disposition": "domain-vocabulary",
@@ -43333,7 +43333,7 @@
           "evidence": []
         },
         {
-          "line": 190,
+          "line": 193,
           "text": "_Avoid_: import/index when reconciliation semantics matter.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -43341,7 +43341,7 @@
           "evidence": []
         },
         {
-          "line": 192,
+          "line": 195,
           "text": "**Library sync**: Reconcile a selected Library with its root: discover/add, merge unlocked metadata, perform eligible Path migration and remove remaining orphans. Unreachable remote roots preserve existing records. Removing a Library clears its Comic/Series records. Core invalidates affected reading sessions and shares the library write seam with Metadata refresh and local-root migration.",
           "category": "judgment",
           "disposition": "domain-vocabulary",
@@ -43349,7 +43349,7 @@
           "evidence": []
         },
         {
-          "line": 193,
+          "line": 196,
           "text": "_Avoid_: refresh, generic synchronization without mirror/removal semantics.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -43357,7 +43357,7 @@
           "evidence": []
         },
         {
-          "line": 207,
+          "line": 210,
           "text": "**Supported resource formats**: Per-Library Resource format categories included in the next sync. Disabling a category excludes those Resources and makes corresponding catalog Comics orphans on that sync.",
           "category": "judgment",
           "disposition": "domain-vocabulary",
@@ -43365,7 +43365,7 @@
           "evidence": []
         },
         {
-          "line": 208,
+          "line": 211,
           "text": "_Avoid_: browse media filter, global import-format setting.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -43373,7 +43373,7 @@
           "evidence": []
         },
         {
-          "line": 210,
+          "line": 213,
           "text": "**Resource format category**: Selection groups `folder` (`dir`), `pdf`, `epub`, `archive` (zip/cbz/rar/cbr/7z/cb7), expanded to resource types by core. Remote libraries do not initially import folders.",
           "category": "mechanizable",
           "disposition": "embedded-behavior-candidate-pending-mapping",
@@ -43384,7 +43384,7 @@
           ]
         },
         {
-          "line": 211,
+          "line": 214,
           "text": "_Avoid_: raw extension list as the preference model.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -43392,7 +43392,7 @@
           "evidence": []
         },
         {
-          "line": 213,
+          "line": 216,
           "text": "**Scan on startup**: Per-Library switch for one incremental sync after application startup, independent of Scan interval.",
           "category": "judgment",
           "disposition": "domain-vocabulary",
@@ -43400,7 +43400,7 @@
           "evidence": []
         },
         {
-          "line": 214,
+          "line": 217,
           "text": "_Avoid_: retired global autoScan preference, generic automatic scan.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -43408,7 +43408,7 @@
           "evidence": []
         },
         {
-          "line": 216,
+          "line": 219,
           "text": "**Scan interval**: Per-Library incremental sync schedule: disabled/hourly/every_6_hours/every_12_hours/daily/weekly. Its anchor is application startup or enabling/changing the interval; scheduling runs only while the application runs.",
           "category": "mechanizable",
           "disposition": "embedded-behavior-candidate-pending-mapping",
@@ -43419,7 +43419,7 @@
           ]
         },
         {
-          "line": 217,
+          "line": 220,
           "text": "_Avoid_: cron, global scan interval.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -43427,7 +43427,7 @@
           "evidence": []
         },
         {
-          "line": 219,
+          "line": 222,
           "text": "**Pinned library**: Library listed before unpinned Libraries on Home and the shell flyout. New Libraries start pinned at the end of the pinned group. ADR-0009.",
           "category": "judgment",
           "disposition": "domain-vocabulary",
@@ -43435,7 +43435,7 @@
           "evidence": []
         },
         {
-          "line": 220,
+          "line": 223,
           "text": "_Avoid_: favorite Library, sticky-header semantics.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -43443,7 +43443,7 @@
           "evidence": []
         },
         {
-          "line": 222,
+          "line": 225,
           "text": "**Unpinned library**: Library with `pinned = false`, following the pinned group. Drag reorder may move it between groups; it is not hidden/collapsed.",
           "category": "mechanizable",
           "disposition": "embedded-behavior-candidate-pending-mapping",
@@ -43454,7 +43454,7 @@
           ]
         },
         {
-          "line": 223,
+          "line": 226,
           "text": "_Avoid_: secondary Library, hidden Library.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -43462,7 +43462,7 @@
           "evidence": []
         },
         {
-          "line": 225,
+          "line": 228,
           "text": "**Library sidebar order**: User order within each pinned/unpinned group. Library listing returns pinned first, then group order; unrelated to Series member order/locks.",
           "category": "judgment",
           "disposition": "domain-vocabulary",
@@ -43470,7 +43470,7 @@
           "evidence": []
         },
         {
-          "line": 226,
+          "line": 229,
           "text": "_Avoid_: Series sortOrder, unspecified Library sorting.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -43478,7 +43478,7 @@
           "evidence": []
         },
         {
-          "line": 228,
+          "line": 231,
           "text": "**Library reorder mode**: Retired sidebar-wide mode. Home now supports long-press drag reorder without a separate mode; the exit command remains for exclusion with browse selection/sorting state.",
           "category": "mechanizable",
           "disposition": "embedded-behavior-candidate-pending-mapping",
@@ -43489,7 +43489,7 @@
           ]
         },
         {
-          "line": 229,
+          "line": 232,
           "text": "_Avoid_: current sorting page, standalone pin toggle.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -43497,7 +43497,7 @@
           "evidence": []
         },
         {
-          "line": 231,
+          "line": 234,
           "text": "## Organization and metadata",
           "category": "judgment",
           "disposition": "section-structure",
@@ -43505,7 +43505,7 @@
           "evidence": []
         },
         {
-          "line": 233,
+          "line": 236,
           "text": "**Series**: Named ordered Comic collection within one Library, maintained from immediate parent folders by sync. A Comic belongs to at most one Series; after successful rebuild, every resolvable parent yields a Folder series, including the Library root. Members use natural filename order unless a manually saved floating-point order is locked; unlocking restores filename order on the next sync. Status/planned volumes have metadata locks. Rust owns membership/order writes.",
           "category": "judgment",
           "disposition": "domain-vocabulary",
@@ -43513,7 +43513,7 @@
           "evidence": []
         },
         {
-          "line": 234,
+          "line": 237,
           "text": "_Avoid_: album, cross-Library collection.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -43521,7 +43521,7 @@
           "evidence": []
         },
         {
-          "line": 236,
+          "line": 239,
           "text": "**Folder series**: Series derived from a Comic's immediate parent directory, including root-level Comics. Identity derives from normalized local/remote `folder_path` within its Library.",
           "category": "judgment",
           "disposition": "domain-vocabulary",
@@ -43529,7 +43529,7 @@
           "evidence": []
         },
         {
-          "line": 237,
+          "line": 240,
           "text": "_Avoid_: title inference, automatic title grouping.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -43537,7 +43537,7 @@
           "evidence": []
         },
         {
-          "line": 239,
+          "line": 242,
           "text": "**Series folder information**: The folder location anchoring a Folder series. It does not describe a readable Comic Resource or the Series membership and order.",
           "category": "mechanizable",
           "disposition": "embedded-behavior-candidate-pending-mapping",
@@ -43548,7 +43548,7 @@
           ]
         },
         {
-          "line": 240,
+          "line": 243,
           "text": "_Avoid_: Series file, Series Resource.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -43556,7 +43556,7 @@
           "evidence": []
         },
         {
-          "line": 242,
+          "line": 245,
           "text": "**Series metadata**: A Series' descriptive name, serialization status and planned volume count, together with their field locks. Membership and member order are separate facts. Only the name has a Library scan source (folder basename); status and planned volumes are user editorial and are never filled from sidecar or member ComicInfo (ADR-0078).",
           "category": "mechanizable",
           "disposition": "embedded-behavior-candidate-pending-mapping",
@@ -43567,7 +43567,7 @@
           ]
         },
         {
-          "line": 243,
+          "line": 246,
           "text": "_Avoid_: Series contents, actual volume count as a synonym for planned volume count, Series sidecar as a Comic Metadata Provider envelope.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -43575,7 +43575,7 @@
           "evidence": []
         },
         {
-          "line": 245,
+          "line": 248,
           "text": "**Library root series**: Folder series whose folder path equals its Library root.",
           "category": "judgment",
           "disposition": "domain-vocabulary",
@@ -43583,7 +43583,7 @@
           "evidence": []
         },
         {
-          "line": 246,
+          "line": 249,
           "text": "_Avoid_: pinned Series, separate isRoot entity.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -43591,7 +43591,7 @@
           "evidence": []
         },
         {
-          "line": 248,
+          "line": 251,
           "text": "**Prefer library root series**: Default-enabled browse preference exposed in Settings: place the root Series first if it survives filtering; retain current ordering/grouping for the rest.",
           "category": "mechanizable",
           "disposition": "embedded-behavior-candidate-pending-mapping",
@@ -43602,7 +43602,7 @@
           ]
         },
         {
-          "line": 249,
+          "line": 252,
           "text": "_Avoid_: pin Series, a Series grouping mode.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -43610,7 +43610,7 @@
           "evidence": []
         },
         {
-          "line": 251,
+          "line": 254,
           "text": "**Group by serialization status**: Flat Series ordering in status blocks: ongoing, completed, hiatus, cancelled, unknown, with the current sort inside each block. Independent of filtering/sorting; default grouping is none.",
           "category": "mechanizable",
           "disposition": "embedded-behavior-candidate-pending-mapping",
@@ -43621,7 +43621,7 @@
           ]
         },
         {
-          "line": 252,
+          "line": 255,
           "text": "_Avoid_: serialization filter, collapsible headings.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -43629,7 +43629,7 @@
           "evidence": []
         },
         {
-          "line": 254,
+          "line": 257,
           "text": "**Group by series**: Default flat Comics grouping: root-Series members first, other Folder series by ascending name, unassigned Comics last; preserve current Comic sort within blocks. No headers/collapse, and independent of Prefer library root series.",
           "category": "mechanizable",
           "disposition": "embedded-behavior-candidate-pending-mapping",
@@ -43640,7 +43640,7 @@
           ]
         },
         {
-          "line": 255,
+          "line": 258,
           "text": "_Avoid_: expand by Series, Series mode list.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -43648,7 +43648,7 @@
           "evidence": []
         },
         {
-          "line": 257,
+          "line": 260,
           "text": "**Default library display target**: Application preference selecting Comics (default) or Series on entering Library browsing, distinct from a temporary tab change.",
           "category": "mechanizable",
           "disposition": "embedded-behavior-candidate-pending-mapping",
@@ -43659,7 +43659,7 @@
           ]
         },
         {
-          "line": 258,
+          "line": 261,
           "text": "_Avoid_: homepage tab, default interface.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -43667,7 +43667,7 @@
           "evidence": []
         },
         {
-          "line": 261,
+          "line": 264,
           "text": "_Avoid_: Library property, settings.json, AppSetting DTO as a domain term.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -43675,7 +43675,7 @@
           "evidence": []
         },
         {
-          "line": 264,
+          "line": 267,
           "text": "_Avoid_: per-Library database settings, Library property.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -43683,7 +43683,7 @@
           "evidence": []
         },
         {
-          "line": 266,
+          "line": 269,
           "text": "**Library property**: Configuration attached to one Library and persisted through FRB/Rust SQLite: root/display name, startup/interval sync, formats, pinning and sidebar order.",
           "category": "judgment",
           "disposition": "domain-vocabulary",
@@ -43691,7 +43691,7 @@
           "evidence": []
         },
         {
-          "line": 267,
+          "line": 270,
           "text": "_Avoid_: application preference, Library settings form.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -43699,7 +43699,7 @@
           "evidence": []
         },
         {
-          "line": 269,
+          "line": 272,
           "text": "**Settings list–detail**: Responsive Settings navigation: wide screens show a primary settings list and selected category detail, defaulting to the first item; narrow screens navigate from a full-width list into detail. The app sidebar is hidden. Back exits Settings on wide screens and returns to the list from narrow detail.",
           "category": "judgment",
           "disposition": "domain-vocabulary",
@@ -43707,7 +43707,7 @@
           "evidence": []
         },
         {
-          "line": 270,
+          "line": 273,
           "text": "_Avoid_: app navigation rail, nested global sidebar.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -43715,7 +43715,7 @@
           "evidence": []
         },
         {
-          "line": 272,
+          "line": 275,
           "text": "**Tag**: Global named descriptive metadata attached to Comics and usable for filtering. Independent of Author, Parody, Character and Language.",
           "category": "judgment",
           "disposition": "domain-vocabulary",
@@ -43723,7 +43723,7 @@
           "evidence": []
         },
         {
-          "line": 273,
+          "line": 276,
           "text": "_Avoid_: all metadata facets collectively called Tags.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -43731,7 +43731,7 @@
           "evidence": []
         },
         {
-          "line": 275,
+          "line": 278,
           "text": "**Tag dictionary import**: Idempotent import of a JSON name array or `{ \"tags\": [...] }` into the global dictionary: trim/discard empty names, skip exact-name matches, preserve existing Tags and do not attach Comics. ADR-0011.",
           "category": "mechanizable",
           "disposition": "embedded-behavior-candidate-pending-mapping",
@@ -43742,7 +43742,7 @@
           ]
         },
         {
-          "line": 276,
+          "line": 279,
           "text": "_Avoid_: EhTagTranslation integration, Comic metadata import.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -43750,7 +43750,7 @@
           "evidence": []
         },
         {
-          "line": 278,
+          "line": 281,
           "text": "**Author**: Credited entity with a stable ID, mutable unique case-sensitive display name and optional links/details. Artists, circles and original creators share this type; legacy name-only data becomes an unverified Author. ADR-0024.",
           "category": "mechanizable",
           "disposition": "embedded-behavior-candidate-pending-mapping",
@@ -43761,7 +43761,7 @@
           ]
         },
         {
-          "line": 279,
+          "line": 282,
           "text": "_Avoid_: name-only string identity, separate Circle entity, Author profile as the domain name.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -43769,7 +43769,7 @@
           "evidence": []
         },
         {
-          "line": 281,
+          "line": 284,
           "text": "**Verified author**: Author with at least one Creative platform link. Indicates in-app information completeness, not external official verification.",
           "category": "mechanizable",
           "disposition": "embedded-behavior-candidate-pending-mapping",
@@ -43780,7 +43780,7 @@
           ]
         },
         {
-          "line": 282,
+          "line": 285,
           "text": "_Avoid_: verified platform account, official badge.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -43788,7 +43788,7 @@
           "evidence": []
         },
         {
-          "line": 284,
+          "line": 287,
           "text": "**Creative platform**: Closed priority order Pixiv, X, Patreon, FANBOX, Discord used only for Verified author. Other links are excluded from verification. ADR-0024; image role removed by ADR-0069.",
           "category": "mechanizable",
           "disposition": "embedded-behavior-candidate-pending-mapping",
@@ -43799,7 +43799,7 @@
           ]
         },
         {
-          "line": 285,
+          "line": 288,
           "text": "_Avoid_: any social platform, Other contributing to verification, Author alias, platform image resolution.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -43807,7 +43807,7 @@
           "evidence": []
         },
         {
-          "line": 287,
+          "line": 290,
           "text": "**Author link**: User-entered external URL, with platform inferred from its hostname. Multiple links are allowed; Creative platform links contribute to verification, Other links are navigation only. Known Creative hosts must match a profile URL shape to be accepted; other hosts need only a valid absolute http(s) URL. ADR-0024 / ADR-0069.",
           "category": "mechanizable",
           "disposition": "embedded-behavior-candidate-pending-mapping",
@@ -43818,7 +43818,7 @@
           ]
         },
         {
-          "line": 288,
+          "line": 291,
           "text": "_Avoid_: OAuth binding, platform login, manually chosen platform, platform-scraped display names.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -43826,7 +43826,7 @@
           "evidence": []
         },
         {
-          "line": 290,
+          "line": 293,
           "text": "**Author image**: User-chosen avatar and background for an Author, stored as an app-generated persisted thumbnail plus a detail HD bitmap; each slot is independent and may be cleared. When unset, the slot is empty (placeholder), never a Comic cover and never a remotely fetched platform profile image. ADR-0069.",
           "category": "mechanizable",
           "disposition": "embedded-behavior-candidate-pending-mapping",
@@ -43837,7 +43837,7 @@
           ]
         },
         {
-          "line": 291,
+          "line": 294,
           "text": "_Avoid_: Author profile, cover preview, Author thumbnail as a product synonym, platform profile image, Comic cover as Author image.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -43845,7 +43845,7 @@
           "evidence": []
         },
         {
-          "line": 293,
+          "line": 296,
           "text": "**Parody**: Original work/IP referenced by a Comic, allowing multiple values or a literal original-work value. Unrelated to Folder series.",
           "category": "judgment",
           "disposition": "domain-vocabulary",
@@ -43853,7 +43853,7 @@
           "evidence": []
         },
         {
-          "line": 294,
+          "line": 297,
           "text": "_Avoid_: Series, legacy work kind.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -43861,7 +43861,7 @@
           "evidence": []
         },
         {
-          "line": 296,
+          "line": 299,
           "text": "**Character**: Character name attached to a Comic for display/filtering, separate from Tag and Author.",
           "category": "judgment",
           "disposition": "domain-vocabulary",
@@ -43869,7 +43869,7 @@
           "evidence": []
         },
         {
-          "line": 297,
+          "line": 300,
           "text": "_Avoid_: character Tag, legacy actor kind.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -43877,7 +43877,7 @@
           "evidence": []
         },
         {
-          "line": 299,
+          "line": 302,
           "text": "**Named metadata facet**: Filterable Comic metadata: Tag/Parody/Character use name dictionaries and replace-all junctions; Author uses stable identity/junctions; Language is a closed JSON-list exception. Author and name-dictionary pipelines remain separate.",
           "category": "judgment",
           "disposition": "domain-vocabulary",
@@ -43885,7 +43885,7 @@
           "evidence": []
         },
         {
-          "line": 300,
+          "line": 303,
           "text": "_Avoid_: metadata field when facet identity matters, tag family.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -43893,7 +43893,7 @@
           "evidence": []
         },
         {
-          "line": 302,
+          "line": 305,
           "text": "**Named facet attachment count**: Number of currently visible Comics attached to a facet across Libraries (by stable identity for Author), including zero for unused entries; used in candidate ordering and metadata chips.",
           "category": "judgment",
           "disposition": "domain-vocabulary",
@@ -43901,7 +43901,7 @@
           "evidence": []
         },
         {
-          "line": 303,
+          "line": 306,
           "text": "_Avoid_: session reference count, popularity, ref_count.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -43909,7 +43909,7 @@
           "evidence": []
         },
         {
-          "line": 305,
+          "line": 308,
           "text": "**Pinyin-assisted name match**: Client-side name filtering: Latin input matches case-insensitive substrings or toneless full/initial pinyin; Han input uses display-name substrings only. Applies to facet selection and Author/Tag management search, not exact facet-token catalog search.",
           "category": "mechanizable",
           "disposition": "embedded-behavior-candidate-pending-mapping",
@@ -43920,7 +43920,7 @@
           ]
         },
         {
-          "line": 306,
+          "line": 309,
           "text": "_Avoid_: fuzzy/full-text search engine, pinyin catalog index.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -43928,7 +43928,7 @@
           "evidence": []
         },
         {
-          "line": 308,
+          "line": 311,
           "text": "**Smart facet match**: Default-enabled application preference improving metadata-form candidate order, never auto-selecting or inventing names. Author signals use whole dictionary names as case-insensitive substrings in title, filename without extension and relative parent path segments; independent matching sources raise rank, identical title/filename count once, and brackets are not specially parsed. Other name facets use attachments of sibling Comics in the same non-root Folder series. Signal matches precede attachment count and show their source; the toggle lives in Settings only.",
           "category": "mechanizable",
           "disposition": "embedded-behavior-candidate-pending-mapping",
@@ -43939,7 +43939,7 @@
           ]
         },
         {
-          "line": 309,
+          "line": 312,
           "text": "_Avoid_: automatic tagging, suggested values written without selection.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -43947,7 +43947,7 @@
           "evidence": []
         },
         {
-          "line": 311,
+          "line": 314,
           "text": "**Comic catalog query**: Shared Library/search query: Dart assembles filter intent; core owns SQL predicates and typed facet helpers. Browse keyword uses FTS5 search documents (ADR-0068), not title-only `LIKE`.",
           "category": "mechanizable",
           "disposition": "embedded-behavior-candidate-pending-mapping",
@@ -43958,7 +43958,7 @@
           ]
         },
         {
-          "line": 313,
+          "line": 316,
           "text": "**Search document**: Per-Comic / per-Series SQLite row feeding an FTS5 trigram index (title/name, authors, tags, characters, parodies, description or folder text). Maintained on Library sync and metadata writes; browse keyword MATCH filters candidates before facet AND and user sort (ADR-0068).",
           "category": "judgment",
           "disposition": "domain-vocabulary",
@@ -43966,7 +43966,7 @@
           "evidence": []
         },
         {
-          "line": 314,
+          "line": 317,
           "text": "_Avoid_: duplicate Flutter WHERE implementation, in-memory matches.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -43974,7 +43974,7 @@
           "evidence": []
         },
         {
-          "line": 316,
+          "line": 319,
           "text": "**Language**: A single Comic text-language value, canonically Chinese, Japanese, English, Korean, Spanish or Other; absence means unknown. Localize known names for display and preserve unrecognized imported values; unrelated to interface locale. ADR-0057.",
           "category": "judgment",
           "disposition": "domain-vocabulary",
@@ -43982,7 +43982,7 @@
           "evidence": []
         },
         {
-          "line": 317,
+          "line": 320,
           "text": "_Avoid_: UI language, translation language, free-form Tag.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -43990,7 +43990,7 @@
           "evidence": []
         },
         {
-          "line": 322,
+          "line": 325,
           "text": "**Comic metadata form**: Validated/normalized editable draft for title, summary, release date, rating and facets/languages. Save only values changed from the opening snapshot and automatically lock those fields; unchanged drafts do not write. Locks may also be toggled without value changes; report validation per field.",
           "category": "mechanizable",
           "disposition": "embedded-behavior-candidate-pending-mapping",
@@ -44001,7 +44001,7 @@
           ]
         },
         {
-          "line": 323,
+          "line": 326,
           "text": "_Avoid_: metadata DTO, generic Comic form.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -44009,7 +44009,7 @@
           "evidence": []
         },
         {
-          "line": 325,
+          "line": 328,
           "text": "**Comic aggregate write set**: Comic row, metadata/field locks and facet junctions committed in one Rust transaction. Core owns partial updates, merging and atomicity; Dart only projects values and computes draft diffs. ADR-0002/0026/0041.",
           "category": "mechanizable",
           "disposition": "embedded-behavior-candidate-pending-mapping",
@@ -44020,7 +44020,7 @@
           ]
         },
         {
-          "line": 326,
+          "line": 329,
           "text": "_Avoid_: ComicAggregate class in Dart, frontend transaction.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -44028,7 +44028,7 @@
           "evidence": []
         },
         {
-          "line": 328,
+          "line": 331,
           "text": "**Publication date recognition**: User-initiated identification of a Comic's first-publication date from its trailing Page images. It produces a report, including conflicts with existing dates, for confirmation before metadata changes; users may opt out of confirmation.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -44036,7 +44036,7 @@
           "reason": "Glossary line refreshed after source hash drift; vocabulary retained without ablation claim."
         },
         {
-          "line": 329,
+          "line": 332,
           "text": "_Avoid_: Library sync, Metadata refresh, online metadata scraping, recognizing printing or translation dates as publication dates.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -44044,7 +44044,7 @@
           "reason": "Glossary line refreshed after source hash drift; vocabulary retained without ablation claim."
         },
         {
-          "line": 331,
+          "line": 334,
           "text": "**Publication date candidate**: A proposed first-publication date together with the Page and text that support it. A candidate is evidence for review, not an already committed Comic metadata value; incomplete dates do not imply missing calendar components.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -44052,7 +44052,7 @@
           "reason": "Glossary line refreshed after source hash drift; vocabulary retained without ablation claim."
         },
         {
-          "line": 332,
+          "line": 335,
           "text": "_Avoid_: recognized date as guaranteed truth, fabricated month or day.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -44060,7 +44060,7 @@
           "reason": "Glossary line refreshed after source hash drift; vocabulary retained without ablation claim."
         },
         {
-          "line": 334,
+          "line": 337,
           "text": "**Publication date recognition report**: The results of Publication date recognition for selected Comics or a Comic library, including proposed dates, supporting evidence, conflicts and unresolved outcomes. Generating a report does not itself change Comic metadata.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -44068,7 +44068,7 @@
           "reason": "Glossary line refreshed after source hash drift; vocabulary retained without ablation claim."
         },
         {
-          "line": 335,
+          "line": 338,
           "text": "_Avoid_: Metadata backup, treating a candidate as an applied change.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -44076,7 +44076,7 @@
           "reason": "Glossary line refreshed after source hash drift; vocabulary retained without ablation claim."
         },
         {
-          "line": 338,
+          "line": 341,
           "text": "_Avoid_: untagged, unedited, unstaged.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -44084,7 +44084,7 @@
           "evidence": []
         },
         {
-          "line": 340,
+          "line": 343,
           "text": "**Catalog selection mode**: Temporary cross-page Comics-tab multi-selection supplying IDs for bulk patch; excludes Library/Series reorder modes. Clears on Library/filter/sort/route changes and is absent from search.",
           "category": "judgment",
           "disposition": "domain-vocabulary",
@@ -44092,7 +44092,7 @@
           "evidence": []
         },
         {
-          "line": 342,
+          "line": 345,
           "text": "**Series reorder mode**: Transient series-detail UI for long-press drag reorder of comics **within the current page** only; mutually exclusive with catalog selection. Drop persists via full-series `setSeriesItemsOrder` after splicing the page slice (ADR-0006).",
           "category": "mechanizable",
           "disposition": "embedded-behavior-candidate-pending-mapping",
@@ -44103,7 +44103,7 @@
           ]
         },
         {
-          "line": 343,
+          "line": 346,
           "text": "_Avoid_: bulk patch itself, generic batch mode.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -44111,7 +44111,7 @@
           "evidence": []
         },
         {
-          "line": 345,
+          "line": 348,
           "text": "**Comic metadata bulk patch**: Sparse update of selected fields for Comics in one Library. Multi-value fields add/remove/replace; scalars replace/clear. Core merges per Comic and locks written fields; existing locks do not block user writes. Enter from Library selection or Series member shortcuts. ADR-0022.",
           "category": "mechanizable",
           "disposition": "embedded-behavior-candidate-pending-mapping",
@@ -44122,7 +44122,7 @@
           ]
         },
         {
-          "line": 346,
+          "line": 349,
           "text": "_Avoid_: batch refresh, single-Comic form, Library sync.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -44130,7 +44130,7 @@
           "evidence": []
         },
         {
-          "line": 348,
+          "line": 351,
           "text": "**Series metadata form**: Validated draft for name/status/planned volumes. Planned volumes retain raw text (empty clears, positive integer sets). Save changed values only and auto-lock them; locks can change independently; validation is per field.",
           "category": "mechanizable",
           "disposition": "embedded-behavior-candidate-pending-mapping",
@@ -44141,7 +44141,7 @@
           ]
         },
         {
-          "line": 349,
+          "line": 352,
           "text": "_Avoid_: SeriesForm DTO, Series metadata entity.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -44149,7 +44149,7 @@
           "evidence": []
         },
         {
-          "line": 351,
+          "line": 354,
           "text": "**Library form**: Validated creation/edit draft for required display name, local/WebDAV root, remote credentials (blank edit password preserves it), allow-HTTP and sync/formats settings. Local roots cannot equal/nest each other. Changing a readable local root preserves libraryId and migrates relative Comic/Series paths; an unreadable root is saved without immediate migration. No automatic sync or unchanged-draft write; all creation uses this form. ADR-0014.",
           "category": "mechanizable",
           "disposition": "embedded-behavior-candidate-pending-mapping",
@@ -44160,7 +44160,7 @@
           ]
         },
         {
-          "line": 352,
+          "line": 355,
           "text": "_Avoid_: bare directory selection as creation, Library settings form.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -44168,7 +44168,7 @@
           "evidence": []
         },
         {
-          "line": 354,
+          "line": 357,
           "text": "**Metadata field lock**: Per-field protection from sync/refresh overwrite. Unlocked values are replaced only by parsed nonempty values; absent scan values never clear data. User-changed saved fields auto-lock; independent lock/unlock does not trigger sync/refresh. Series member ordering follows the same policy. Core centralizes merging. ADR-0006/0007.",
           "category": "mechanizable",
           "disposition": "embedded-behavior-candidate-pending-mapping",
@@ -44179,7 +44179,7 @@
           ]
         },
         {
-          "line": 355,
+          "line": 358,
           "text": "_Avoid_: read-only flag, freeze, lock preventing explicit user edits.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -44187,7 +44187,7 @@
           "evidence": []
         },
         {
-          "line": 357,
+          "line": 360,
           "text": "**Metadata refresh**: Reparse a Comic, Series members or Library through Resource access and merge under field locks. Update Comic physical metadata without rebuilding thumbnails; Series refresh may update an unlocked folder name but not status/planned volumes/member order. Skip/report individual failures and retain writes on cancellation. Unreachable remote roots preserve data. Core shares a global single-flight library write lock with sync, failing immediately when busy. UI shows busy/completion summary, not live progress. No orphan cleanup or membership rebuilding.",
           "category": "mechanizable",
           "disposition": "embedded-behavior-candidate-pending-mapping",
@@ -44198,7 +44198,7 @@
           ]
         },
         {
-          "line": 358,
+          "line": 361,
           "text": "_Avoid_: UI catalog reload, Library sync, rescan.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -44206,7 +44206,7 @@
           "evidence": []
         },
         {
-          "line": 360,
+          "line": 363,
           "text": "**Resource metadata embedding**: Persisting in-app Comic metadata into its original Local Resource for use outside the application. Distinct from Metadata refresh, which reads Resource metadata into the catalog, and Metadata backup, which creates a separate restore snapshot.",
           "category": "judgment",
           "disposition": "domain-vocabulary",
@@ -44214,7 +44214,7 @@
           "evidence": []
         },
         {
-          "line": 361,
+          "line": 364,
           "text": "_Avoid_: Metadata refresh, Library sync, metadata backup as synonyms for source modification.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -44222,7 +44222,7 @@
           "evidence": []
         },
         {
-          "line": 363,
+          "line": 366,
           "text": "**Metadata Provider**: Anti-corruption port that supplies portable Comic metadata snapshots from embedded Resource adapters, sidecar files, or user-import envelopes. Sync/refresh overlay a valid sidecar on embedded scan values; malformed/unsupported envelopes fail closed without changing catalog locks. Merge uses Metadata field locks and nonempty scan-merge. No network scraper SPI. ADR-0075.",
           "category": "mechanizable",
           "disposition": "embedded-behavior-candidate-pending-mapping",
@@ -44233,7 +44233,7 @@
           ]
         },
         {
-          "line": 364,
+          "line": 367,
           "text": "_Avoid_: EhTag/network scrape hooks, Metadata backup import (force-lock restore), treating unsupported writeback as success.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -44241,7 +44241,7 @@
           "evidence": []
         },
         {
-          "line": 366,
+          "line": 369,
           "text": "**Metadata sidecar**: Sibling file beside a non-directory Comic Resource that carries ComicInfo metadata for the Provider port (`{stem}.ComicInfo.xml`). Distinct from ComicInfo embedded inside an archive or directory root.",
           "category": "judgment",
           "disposition": "domain-vocabulary",
@@ -44249,7 +44249,7 @@
           "evidence": []
         },
         {
-          "line": 367,
+          "line": 370,
           "text": "_Avoid_: Metadata backup snapshot, in-archive ComicInfo as “sidecar”.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -44257,7 +44257,7 @@
           "evidence": []
         },
         {
-          "line": 369,
+          "line": 372,
           "text": "**Media page**: User-facing overview route that composes resource-status/storage summaries, Resource metadata embedding status and settings entry, and a Comic trash summary with trash-page entry. It owns layout and navigation into other modules’ public surfaces, not writeback execution, Comic purge rules, or Library management. ADR-0070 (supersedes ADR-0058 Media page scope).",
           "category": "mechanizable",
           "disposition": "embedded-behavior-candidate-pending-mapping",
@@ -44268,7 +44268,7 @@
           ]
         },
         {
-          "line": 370,
+          "line": 373,
           "text": "_Avoid_: global Library manager, metadata dictionary management, embedding executor ownership, Comic trash lifecycle ownership.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -44276,7 +44276,7 @@
           "evidence": []
         },
         {
-          "line": 372,
+          "line": 375,
           "text": "**Resource status and storage analysis**: Feature module behind the Media page (`resource_analysis`): owns Inventory, Probing, Storage Accounting and Reconciliation as a query-side read model, and assembles the Media page from those capabilities plus other features’ public APIs. The product label remains Media. ADR-0070.",
           "category": "judgment",
           "disposition": "domain-vocabulary",
@@ -44284,7 +44284,7 @@
           "evidence": []
         },
         {
-          "line": 373,
+          "line": 376,
           "text": "_Avoid_: second catalog, Media as writeback/trash domain owner, exact disk-usage claims.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -44292,7 +44292,7 @@
           "evidence": []
         },
         {
-          "line": 376,
+          "line": 379,
           "text": "_Avoid_: single mixed “item count”, counting trash Comics, counting Image set images as entries, counting Unclassified as catalog entries.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -44300,7 +44300,7 @@
           "evidence": []
         },
         {
-          "line": 378,
+          "line": 381,
           "text": "**Resource count**: Distinct Resources in analysis scope, deduplicated by Resource identity.",
           "category": "judgment",
           "disposition": "domain-vocabulary",
@@ -44308,7 +44308,7 @@
           "evidence": []
         },
         {
-          "line": 379,
+          "line": 382,
           "text": "_Avoid_: counting each catalog link as a separate Resource.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -44316,7 +44316,7 @@
           "evidence": []
         },
         {
-          "line": 381,
+          "line": 384,
           "text": "**File count**: Enumerable files under Resources without expanding archive internals.",
           "category": "mechanizable",
           "disposition": "embedded-behavior-candidate-pending-mapping",
@@ -44327,7 +44327,7 @@
           ]
         },
         {
-          "line": 382,
+          "line": 385,
           "text": "_Avoid_: treating archive members as separate files for this count.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -44335,7 +44335,7 @@
           "evidence": []
         },
         {
-          "line": 384,
+          "line": 387,
           "text": "**Image page count**: Reading-unit scale: Comic pages or Image set images in analysis scope.",
           "category": "judgment",
           "disposition": "domain-vocabulary",
@@ -44343,7 +44343,7 @@
           "evidence": []
         },
         {
-          "line": 385,
+          "line": 388,
           "text": "_Avoid_: equating with File count or Resource count.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -44351,7 +44351,7 @@
           "evidence": []
         },
         {
-          "line": 387,
+          "line": 390,
           "text": "**Resource total size**: Deduplicated sum of known observed Resource byte sizes in a stated scope; unknown sizes are excluded from the sum and surfaced separately. Not exact disk usage when hard links, sparse files or allocation blocks are unaccounted for.",
           "category": "mechanizable",
           "disposition": "embedded-behavior-candidate-pending-mapping",
@@ -44362,7 +44362,7 @@
           ]
         },
         {
-          "line": 388,
+          "line": 391,
           "text": "_Avoid_: disk usage, allocated blocks, treating unknown size as zero.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -44370,7 +44370,7 @@
           "evidence": []
         },
         {
-          "line": 390,
+          "line": 393,
           "text": "**Media observation**: Cached Probing result for a Resource (accessibility class, observed size/mtime, last checked time), distinct from a Library resource snapshot written on Comic sync commit. Opening the Media page reads observations; an explicit check refreshes them. ADR-0070.",
           "category": "judgment",
           "disposition": "domain-vocabulary",
@@ -44378,7 +44378,7 @@
           "evidence": []
         },
         {
-          "line": 391,
+          "line": 394,
           "text": "_Avoid_: treating sync success as a Media check, live scan on every Media open.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -44386,7 +44386,7 @@
           "evidence": []
         },
         {
-          "line": 393,
+          "line": 396,
           "text": "**Metadata backup**: JSON snapshot of Comic user metadata, locks and orphan dictionary entries (`.hlmeta.json` / `.hlmeta.json.gz`), manually or automatically exported for external storage/restoration.",
           "category": "judgment",
           "disposition": "domain-vocabulary",
@@ -44394,7 +44394,7 @@
           "evidence": []
         },
         {
-          "line": 394,
+          "line": 397,
           "text": "_Avoid_: database backup, Resource snapshot.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -44402,7 +44402,7 @@
           "evidence": []
         },
         {
-          "line": 396,
+          "line": 399,
           "text": "**Metadata backup import**: Manual restore matching comic_id, then normalized_path, then library_id+relative_path. Matched entries overwrite metadata and force all field locks; missing/ambiguous entries are skipped. Enter through Settings.",
           "category": "judgment",
           "disposition": "domain-vocabulary",
@@ -44410,7 +44410,7 @@
           "evidence": []
         },
         {
-          "line": 397,
+          "line": 400,
           "text": "_Avoid_: implicit restore, dry-run as user-facing terminology.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -44418,7 +44418,7 @@
           "evidence": []
         },
         {
-          "line": 399,
+          "line": 402,
           "text": "**Metadata backup import preview**: Read-only use of the same matching plan to report restore/missing/ambiguous counts and examples before confirmation. Writes nothing, including orphan dictionary entries.",
           "category": "mechanizable",
           "disposition": "embedded-behavior-candidate-pending-mapping",
@@ -44429,7 +44429,7 @@
           ]
         },
         {
-          "line": 400,
+          "line": 403,
           "text": "_Avoid_: committing import, dry-run in user copy.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -44437,7 +44437,7 @@
           "evidence": []
         },
         {
-          "line": 402,
+          "line": 405,
           "text": "## Design and UI",
           "category": "judgment",
           "disposition": "section-structure",
@@ -44445,7 +44445,7 @@
           "evidence": []
         },
         {
-          "line": 404,
+          "line": 407,
           "text": "**Module ownership**: Complete visual/interaction behavior belongs to the design system; product workflows, domain presentation and collaboration belong to feature owners/shared product UI. For domain contracts, the producer owns them unless importing it violates a forbidden edge, creates a public cycle or is required by shared code. Shared domain vocabulary, application signatures, UI contracts and provider tokens use their corresponding shared layers, with implementations bound in composition. ADR-0045/0051/0053.",
           "category": "judgment",
           "disposition": "domain-vocabulary",
@@ -44453,7 +44453,7 @@
           "evidence": []
         },
         {
-          "line": 405,
+          "line": 408,
           "text": "_Avoid_: most consumers determine ownership, all Ports in shared, unspecified shared component.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -44461,7 +44461,7 @@
           "evidence": []
         },
         {
-          "line": 407,
+          "line": 410,
           "text": "**Design system**: The application's complete visual/interaction system: theme/tokens, layout/motion, keyboard/focus/accessibility, component state and complex inputs. Uses presentation data/callbacks rather than business queries/navigation. Application dependencies stay within `app/lib/design-system/`; sole public entry is `design_system.dart`. ADR-0053.",
           "category": "judgment",
           "disposition": "domain-vocabulary",
@@ -44469,7 +44469,7 @@
           "evidence": []
         },
         {
-          "line": 408,
+          "line": 411,
           "text": "_Avoid_: style collection only, every shared UI element, M3E wrapper layer only, root documentation archive.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -44477,7 +44477,7 @@
           "evidence": []
         },
         {
-          "line": 410,
+          "line": 413,
           "text": "**MD3E design system**: Material 3 Expressive direction of the production UI, assembled through the single buildAppTheme source. Design-system components use M3E color roles and the violet brand seed; product adapters remain with shared UI/features.",
           "category": "judgment",
           "disposition": "domain-vocabulary",
@@ -44485,7 +44485,7 @@
           "evidence": []
         },
         {
-          "line": 411,
+          "line": 414,
           "text": "_Avoid_: parallel Baseline theme, new skin without naming the system.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -44493,7 +44493,7 @@
           "evidence": []
         },
         {
-          "line": 413,
+          "line": 416,
           "text": "**Tone-based color system**: Seed-derived color-role system based on HCT perceptual tone and role tone differences, not a fixed hex palette.",
           "category": "mechanizable",
           "disposition": "embedded-behavior-candidate-pending-mapping",
@@ -44504,7 +44504,7 @@
           ]
         },
         {
-          "line": 414,
+          "line": 417,
           "text": "_Avoid_: toneBased surface-pair API, HCT color space alone.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -44512,7 +44512,7 @@
           "evidence": []
         },
         {
-          "line": 416,
+          "line": 419,
           "text": "**Dynamic color**: Platform wallpaper/accent color used as the seed of tone-based theme assembly; enabling it disables manual palette selection.",
           "category": "judgment",
           "disposition": "domain-vocabulary",
@@ -44520,7 +44520,7 @@
           "evidence": []
         },
         {
-          "line": 417,
+          "line": 420,
           "text": "_Avoid_: MCU dynamic scheme variant, Monet as the cross-platform domain name.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -44528,7 +44528,7 @@
           "evidence": []
         },
         {
-          "line": 419,
+          "line": 422,
           "text": "**Reader color extension**: Focused Reader theme extension whose immersive canvas remains dark even in light application themes; accent roles follow the current shell ColorScheme.",
           "category": "judgment",
           "disposition": "domain-vocabulary",
@@ -44536,7 +44536,7 @@
           "evidence": []
         },
         {
-          "line": 420,
+          "line": 423,
           "text": "_Avoid_: HentaiColorScheme, making the reading canvas follow shell brightness.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -44544,7 +44544,7 @@
           "evidence": []
         },
         {
-          "line": 422,
+          "line": 425,
           "text": "**Baseline UI**: Historical Fluent-oriented UI/theme, replaced as the production shell by MD3E Cutover. Residual names/components do not imply two active production systems.",
           "category": "mechanizable",
           "disposition": "embedded-behavior-candidate-pending-mapping",
@@ -44555,7 +44555,7 @@
           ]
         },
         {
-          "line": 423,
+          "line": 426,
           "text": "_Avoid_: current legacy shell, parallel production skin.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -44563,7 +44563,7 @@
           "evidence": []
         },
         {
-          "line": 425,
+          "line": 428,
           "text": "**MD3E preview page**: Whole-page mock-data/Widgetbook composition for visual acceptance, separate from a production route with a ViewModel.",
           "category": "judgment",
           "disposition": "domain-vocabulary",
@@ -44571,7 +44571,7 @@
           "evidence": []
         },
         {
-          "line": 426,
+          "line": 429,
           "text": "_Avoid_: production feature view, route page.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -44579,7 +44579,7 @@
           "evidence": []
         },
         {
-          "line": 428,
+          "line": 431,
           "text": "**MD3E Lab**: Historical pre-Cutover development stage. The production `app/lib/md3e/` package is retired; previews remain under `app/widgetbook/`.",
           "category": "judgment",
           "disposition": "domain-vocabulary",
@@ -44587,7 +44587,7 @@
           "evidence": []
         },
         {
-          "line": 429,
+          "line": 432,
           "text": "_Avoid_: current production Lab module, active dual UI tracks.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -44595,7 +44595,7 @@
           "evidence": []
         },
         {
-          "line": 431,
+          "line": 434,
           "text": "**MD3E Pilot**: Completed stage connecting one feature (initially Settings) to MD3E components/theme with real data/navigation; retained for historical ADRs/PRs.",
           "category": "mechanizable",
           "disposition": "embedded-behavior-candidate-pending-mapping",
@@ -44606,7 +44606,7 @@
           ]
         },
         {
-          "line": 432,
+          "line": 435,
           "text": "_Avoid_: beta skin.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -44614,7 +44614,7 @@
           "evidence": []
         },
         {
-          "line": 434,
+          "line": 437,
           "text": "**MD3E Cutover**: Feature-by-feature replacement of Baseline UI with MD3E and consolidation to one theme. The main cutover is complete; remaining preview/historical names do not reopen dual tracks. ADR-0031.",
           "category": "mechanizable",
           "disposition": "embedded-behavior-candidate-pending-mapping",
@@ -44625,7 +44625,7 @@
           ]
         },
         {
-          "line": 435,
+          "line": 438,
           "text": "_Avoid_: unspecified large refactor.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -44633,7 +44633,7 @@
           "evidence": []
         },
         {
-          "line": 437,
+          "line": 440,
           "text": "**MD3E pattern**: UI composition named for a product scenario, communicating through ordinary data/callbacks without importing domain or feature code.",
           "category": "mechanizable",
           "disposition": "embedded-behavior-candidate-pending-mapping",
@@ -44644,7 +44644,7 @@
           ]
         },
         {
-          "line": 438,
+          "line": 441,
           "text": "_Avoid_: feature orchestration, Figma frame as implementation truth.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -44652,7 +44652,7 @@
           "evidence": []
         },
         {
-          "line": 440,
+          "line": 443,
           "text": "**ViewObject**: Aggregate immutable screen presentation data, named `*ViewObject`, consumed by route pages/display layouts. Not a transport DTO or a state/command ViewModel.",
           "category": "mechanizable",
           "disposition": "embedded-behavior-candidate-pending-mapping",
@@ -44663,7 +44663,7 @@
           ]
         },
         {
-          "line": 441,
+          "line": 444,
           "text": "_Avoid_: Entry for a screen aggregate, View, Dto, ViewModel.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -44671,7 +44671,7 @@
           "evidence": []
         },
         {
-          "line": 443,
+          "line": 446,
           "text": "**Route page**: Production route-bound `*Page` Widget that consumes a ViewModel and assembles real data into presentation inputs.",
           "category": "judgment",
           "disposition": "domain-vocabulary",
@@ -44679,7 +44679,7 @@
           "evidence": []
         },
         {
-          "line": 444,
+          "line": 447,
           "text": "_Avoid_: Md3ePage in new production code, View as the route class suffix, preview shell called Page.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -44687,7 +44687,7 @@
           "evidence": []
         },
         {
-          "line": 446,
+          "line": 449,
           "text": "**Display layout**: Presentation/preview `*Layout` Widget consuming ViewObject data to assemble visuals. Distinct from reading layout modes and the general layout layer. Menu fragments may retain `*Entry`; boundary payloads use `*Dto`.",
           "category": "judgment",
           "disposition": "domain-vocabulary",
@@ -44695,7 +44695,7 @@
           "evidence": []
         },
         {
-          "line": 447,
+          "line": 450,
           "text": "_Avoid_: View as the display-shell suffix, Page without a production route.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -44703,7 +44703,7 @@
           "evidence": []
         },
         {
-          "line": 449,
+          "line": 452,
           "text": "## Reading",
           "category": "judgment",
           "disposition": "section-structure",
@@ -44711,7 +44711,7 @@
           "evidence": []
         },
         {
-          "line": 451,
+          "line": 454,
           "text": "**Reader**: Product module `features/reader/`: page IO, viewport/chrome, settings, Series volume navigation and Read session orchestration. ADR-0038; names in [domain-naming.md](docs/engineering/domain-naming.md).",
           "category": "judgment",
           "disposition": "domain-vocabulary",
@@ -44719,7 +44719,7 @@
           "evidence": []
         },
         {
-          "line": 452,
+          "line": 455,
           "text": "_Avoid_: read_session module, Reading module ambiguous with history/stats.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -44727,7 +44727,7 @@
           "evidence": []
         },
         {
-          "line": 454,
+          "line": 457,
           "text": "**Read session**: Lifecycle opened from a Read session source (Comic by comicId, or Image set by library/image-set identity and start index or Image set image identity, including API helpers that construct a single-Artwork or whole-set Artwork×page flatten), with options such as incognito. There are no standalone/Series session modes or seriesId input. Reading history and reading activity apply only to non-incognito Comic sessions; Image set / Artwork sessions do not persist progress. Comic exit returns to the Comic detail page; Image set exit pops the stacked reader route. Image set sessions may move to the previous/next non-empty Image set of the same library in Image set catalog order (no wrap) or to an existing set by id; each move opens a new Read session source. Remote Comic Resources stream without whole-book disk caching. Entity/orchestration belong to Reader. ADR-0005/0038/0061/0079.",
           "category": "mechanizable",
           "disposition": "embedded-behavior-candidate-pending-mapping",
@@ -44738,7 +44738,7 @@
           ]
         },
         {
-          "line": 455,
+          "line": 458,
           "text": "_Avoid_: Standalone read, Series read, Comic read, Read session as the module name, treating Image set as a Comic.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -44746,7 +44746,7 @@
           "evidence": []
         },
         {
-          "line": 457,
+          "line": 460,
           "text": "**Read session capabilities**: Domain flags derived from the Read session source (and incognito) that enable shared Reader shell features versus Comic-only ones (progress/stats, Series navigation, cover actions, native archive session/prefetch, go_router exit). Presentation and application consume the flags; they do not branch on catalog kind. ADR-0061.",
           "category": "mechanizable",
           "disposition": "embedded-behavior-candidate-pending-mapping",
@@ -44757,7 +44757,7 @@
           ]
         },
         {
-          "line": 458,
+          "line": 461,
           "text": "_Avoid_: isImageSet UI gates, `image_set:` string protocol as business logic.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -44765,7 +44765,7 @@
           "evidence": []
         },
         {
-          "line": 460,
+          "line": 463,
           "text": "**Series reading context**: Optional core-derived seriesId/name/ordered Comic IDs/current index for volume navigation. Not a session mode or progress record. Absent when no Series applies; Flutter formats member titles using the existing indexed Comic title convention.",
           "category": "mechanizable",
           "disposition": "embedded-behavior-candidate-pending-mapping",
@@ -44776,7 +44776,7 @@
           ]
         },
         {
-          "line": 461,
+          "line": 464,
           "text": "_Avoid_: Series session, Series reading mode.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -44784,7 +44784,7 @@
           "evidence": []
         },
         {
-          "line": 463,
+          "line": 466,
           "text": "**Reading history**: Global per-Comic last-read time/page across Libraries, used when reopening. Switching volumes flushes the current Comic's progress and opens the target at page one. Incognito sessions neither read nor write history. Clearing history leaves activity statistics intact.",
           "category": "mechanizable",
           "disposition": "embedded-behavior-candidate-pending-mapping",
@@ -44795,7 +44795,7 @@
           ]
         },
         {
-          "line": 464,
+          "line": 467,
           "text": "_Avoid_: Series progress, Reading activity stats.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -44803,7 +44803,7 @@
           "evidence": []
         },
         {
-          "line": 466,
+          "line": 469,
           "text": "**Reading progress (history list)**: Current history page divided by catalog Comic page count; total pages are not a persisted history field.",
           "category": "mechanizable",
           "disposition": "embedded-behavior-candidate-pending-mapping",
@@ -44814,7 +44814,7 @@
           ]
         },
         {
-          "line": 467,
+          "line": 470,
           "text": "_Avoid_: independent history page-count storage.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -44822,7 +44822,7 @@
           "evidence": []
         },
         {
-          "line": 469,
+          "line": 472,
           "text": "**Reading activity stats**: Lifetime Finished comic count and Reading duration, persisted by reading_stats and shown on Home, independent of catalog counts/history.",
           "category": "judgment",
           "disposition": "domain-vocabulary",
@@ -44830,7 +44830,7 @@
           "evidence": []
         },
         {
-          "line": 470,
+          "line": 473,
           "text": "_Avoid_: Home page counts, history statistics.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -44838,7 +44838,7 @@
           "evidence": []
         },
         {
-          "line": 472,
+          "line": 475,
           "text": "**Finished comic**: A Comic whose non-incognito session first reaches its last catalog page (page count must be positive). The distinct-Comic mark is sticky across later page-count changes; visibility excludes trashed/missing Comics, restore re-enables retained marks, purge/Library deletion removes them, and Path migration rekeys them. Existing completed history can backfill marks. No ten-second requirement or manual mark-as-read action.",
           "category": "mechanizable",
           "disposition": "embedded-behavior-candidate-pending-mapping",
@@ -44849,7 +44849,7 @@
           ]
         },
         {
-          "line": 473,
+          "line": 476,
           "text": "_Avoid_: viewed Comic, manual mark as read.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -44857,7 +44857,7 @@
           "evidence": []
         },
         {
-          "line": 475,
+          "line": 478,
           "text": "**Reading duration**: Foreground time from non-incognito sessions qualifying at ten seconds; once qualified, all elapsed reading time including the first ten seconds counts. Stop on exit/background. Lifetime accumulated duration is neither backfilled nor reduced by trash/purge; no daily aggregation, idle cap or user reset in the initial scope.",
           "category": "mechanizable",
           "disposition": "embedded-behavior-candidate-pending-mapping",
@@ -44868,7 +44868,7 @@
           ]
         },
         {
-          "line": 476,
+          "line": 479,
           "text": "_Avoid_: estimated reading time, Time to Read, remaining duration.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -44876,7 +44876,7 @@
           "evidence": []
         },
         {
-          "line": 478,
+          "line": 481,
           "text": "**Scroll layout**: Continuous vertical Reader layout.",
           "category": "judgment",
           "disposition": "domain-vocabulary",
@@ -44884,7 +44884,7 @@
           "evidence": []
         },
         {
-          "line": 479,
+          "line": 482,
           "text": "_Avoid_: Webtoon as a work classification or ambiguous mode name.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -44892,7 +44892,7 @@
           "evidence": []
         },
         {
-          "line": 481,
+          "line": 484,
           "text": "**Paged layout**: Reader layout advancing through discrete pages rather than continuous scrolling.",
           "category": "judgment",
           "disposition": "domain-vocabulary",
@@ -44900,7 +44900,7 @@
           "evidence": []
         },
         {
-          "line": 482,
+          "line": 485,
           "text": "_Avoid_: single-page-only mode.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -44908,7 +44908,7 @@
           "evidence": []
         },
         {
-          "line": 484,
+          "line": 487,
           "text": "**Page image fidelity**: Preserve source bitmap appearance in a Read session. Decode page images at source resolution (no viewport `cacheWidth` downdecode) and keep GPU sampling fixed at `FilterQuality.high`; do not change quality for scrolling/idle state, sharpen/beautify, or switch quality at rest. When a source page’s longest edge exceeds the documented max-edge decode cap, proportionally scale the decoded bitmap so its longest edge equals that cap; ordinary pages stay at source resolution. Catalog covers/thumbnails are outside this rule: they use pre-scaled JPEG (long edge ≤512) with `FilterQuality.medium` and no viewport `cacheWidth`. The max-edge exception is not a license to soft-decode normal pages or to reintroduce viewport downdecode. This rule overrides Reader performance-tuning advice. See ADR-0060 and ADR-0065.",
           "category": "mechanizable",
           "disposition": "embedded-behavior-candidate-pending-mapping",
@@ -44919,7 +44919,7 @@
           ]
         },
         {
-          "line": 485,
+          "line": 488,
           "text": "_Avoid_: scroll quality reduction, idle quality boost, page-image viewport `cacheWidth` downdecode, enhanced/sharpened reading.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -44927,7 +44927,7 @@
           "evidence": []
         },
         {
-          "line": 487,
+          "line": 490,
           "text": "**Page image copy**: Copy a page bitmap from a Read session to the system clipboard, distinct from Comic covers/thumbnails or saving/exporting files.",
           "category": "judgment",
           "disposition": "domain-vocabulary",
@@ -44935,7 +44935,7 @@
           "evidence": []
         },
         {
-          "line": 488,
+          "line": 491,
           "text": "_Avoid_: share image, export page, save image.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -44943,7 +44943,7 @@
           "evidence": []
         },
         {
-          "line": 494,
+          "line": 497,
           "text": "_Avoid_: single/Series session modes, Series read.",
           "category": "judgment",
           "disposition": "curated-domain-vocabulary",
@@ -45237,7 +45237,7 @@
     },
     {
       "source": "CHANGELOG.md",
-      "sha256": "61823d50cdad68ab051c458a25fe771dd95d7bb430bb0086a7560a7267b8bc57",
+      "sha256": "9da320cf0234d587429fad89d835314430d0a3c7e6a6ee39ad9b1fa38c30e741",
       "records": [
         {
           "line": 1,
@@ -45280,7 +45280,7 @@
           "evidence": []
         },
         {
-          "line": 10,
+          "line": 14,
           "text": "## [0.5.0] - 2026-12-23",
           "category": "judgment",
           "disposition": "release-metadata",
@@ -45288,7 +45288,7 @@
           "evidence": []
         },
         {
-          "line": 34,
+          "line": 38,
           "text": "## [0.4.0] - 2026-12-05",
           "category": "judgment",
           "disposition": "historical-version-heading",
@@ -45296,7 +45296,7 @@
           "evidence": []
         },
         {
-          "line": 36,
+          "line": 40,
           "text": "### Added",
           "category": "judgment",
           "disposition": "structural-content",
@@ -45304,7 +45304,7 @@
           "evidence": []
         },
         {
-          "line": 38,
+          "line": 42,
           "text": "- 新增图集库，可按目录扫描和同步图片，并用筛选、排序和分组浏览图集。",
           "category": "judgment",
           "disposition": "historical-release-note-non-normative",
@@ -45312,7 +45312,7 @@
           "evidence": []
         },
         {
-          "line": 39,
+          "line": 43,
           "text": "- 图集支持作品编目与阅读，可编辑作品标题、外链、标签、原作和角色关联；支持多选、合并、拆分、移动，以及回收站恢复和彻底删除。",
           "category": "judgment",
           "disposition": "historical-release-note-non-normative",
@@ -45320,7 +45320,7 @@
           "evidence": []
         },
         {
-          "line": 40,
+          "line": 44,
           "text": "- 新增压缩包导入，可导入 ZIP、RAR 和 7Z，查看进度与结果，并恢复或取消未完成的导入；重名文件会跳过，不覆盖已有文件。",
           "category": "judgment",
           "disposition": "historical-release-note-non-normative",
@@ -45328,7 +45328,7 @@
           "evidence": []
         },
         {
-          "line": 41,
+          "line": 45,
           "text": "- 新增媒体概览，查看资源数量、已知大小、未分类资源及回收站；可运行资源检查和查看只读对账结果。",
           "category": "judgment",
           "disposition": "historical-release-note-non-normative",
@@ -45336,7 +45336,7 @@
           "evidence": []
         },
         {
-          "line": 42,
+          "line": 46,
           "text": "- 新增同步计划审阅、歧义路径迁移确认，以及漫画永久删除前的影响预览。",
           "category": "judgment",
           "disposition": "historical-release-note-non-normative",
@@ -45344,7 +45344,7 @@
           "evidence": []
         },
         {
-          "line": 43,
+          "line": 47,
           "text": "- 新增漫画合集，可维护有序成员，并在跨库书架中只读浏览。",
           "category": "judgment",
           "disposition": "historical-release-note-non-normative",
@@ -45352,7 +45352,7 @@
           "evidence": []
         },
         {
-          "line": 44,
+          "line": 48,
           "text": "- 新增漫画库全文搜索，支持标题与标签匹配、高亮及无结果时的建议；系列内可拖拽调整漫画顺序。",
           "category": "judgment",
           "disposition": "historical-release-note-non-normative",
@@ -45360,7 +45360,7 @@
           "evidence": []
         },
         {
-          "line": 45,
+          "line": 49,
           "text": "- 新增元数据 JSON 导出、数据库快照、导入预览与确认，以及自动备份调度。",
           "category": "judgment",
           "disposition": "historical-release-note-non-normative",
@@ -45368,7 +45368,7 @@
           "evidence": []
         },
         {
-          "line": 46,
+          "line": 50,
           "text": "- 作者资料页改版，支持上传头像、编辑显示名和外链。",
           "category": "judgment",
           "disposition": "historical-release-note-non-normative",
@@ -45376,7 +45376,7 @@
           "evidence": []
         },
         {
-          "line": 48,
+          "line": 52,
           "text": "### Changed",
           "category": "judgment",
           "disposition": "structural-content",
@@ -45384,7 +45384,7 @@
           "evidence": []
         },
         {
-          "line": 50,
+          "line": 54,
           "text": "- 阅读器统一五档缩放选项、支持设置翻页方向并调整条漫页边距；图集可按库内目录顺序前后切换。",
           "category": "judgment",
           "disposition": "historical-release-note-non-normative",
@@ -45392,7 +45392,7 @@
           "evidence": []
         },
         {
-          "line": 51,
+          "line": 55,
           "text": "- 更新阅读器、书库、媒体页和设置页的交互与布局。",
           "category": "judgment",
           "disposition": "historical-release-note-non-normative",
@@ -45400,7 +45400,7 @@
           "evidence": []
         },
         {
-          "line": 52,
+          "line": 56,
           "text": "- 暂停图集功能开发期间，暂时隐藏生产界面入口；相关模块与数据保留。",
           "category": "judgment",
           "disposition": "historical-release-note-non-normative",
@@ -45408,7 +45408,7 @@
           "evidence": []
         },
         {
-          "line": 53,
+          "line": 57,
           "text": "- 暂时隐藏合集入口，保留功能与数据，待后续完善。",
           "category": "judgment",
           "disposition": "historical-release-note-non-normative",
@@ -45416,7 +45416,7 @@
           "evidence": []
         },
         {
-          "line": 54,
+          "line": 58,
           "text": "- expanded+ 窗口中的 Snackbar 改为主内容区底部左对齐，宽度随消息长度调整（上限 560 逻辑像素），并避开常驻导航。",
           "category": "judgment",
           "disposition": "historical-release-note-non-normative",
@@ -45424,7 +45424,7 @@
           "evidence": []
         },
         {
-          "line": 55,
+          "line": 59,
           "text": "- 首页同步提醒改为依据目录探测到的新增或变更资源显示，不再只看距离上次同步的时间。",
           "category": "judgment",
           "disposition": "historical-release-note-non-normative",
@@ -45432,7 +45432,7 @@
           "evidence": []
         },
         {
-          "line": 56,
+          "line": 60,
           "text": "- 桌面窗口控制按钮不再显示悬浮提示，保留无障碍标签。",
           "category": "judgment",
           "disposition": "historical-release-note-non-normative",
@@ -45440,7 +45440,7 @@
           "evidence": []
         },
         {
-          "line": 58,
+          "line": 62,
           "text": "### Fixed",
           "category": "judgment",
           "disposition": "structural-content",
@@ -45448,7 +45448,7 @@
           "evidence": []
         },
         {
-          "line": 60,
+          "line": 64,
           "text": "- 修复阅读器单双页切换、跳页和打开失败时的状态问题，并避免条漫布局下的顶栏崩溃。",
           "category": "judgment",
           "disposition": "historical-release-note-non-normative",
@@ -45456,7 +45456,7 @@
           "evidence": []
         },
         {
-          "line": 61,
+          "line": 65,
           "text": "- 修复搜索无匹配时误显示全部结果，以及提交搜索后结果和计数未及时更新的问题。",
           "category": "judgment",
           "disposition": "historical-release-note-non-normative",
@@ -45464,7 +45464,7 @@
           "evidence": []
         },
         {
-          "line": 62,
+          "line": 66,
           "text": "- 修复图集封面、缩略图和网格交互中的显示问题，以及媒体检查在空库中的残留结果。",
           "category": "judgment",
           "disposition": "historical-release-note-non-normative",
@@ -45472,7 +45472,7 @@
           "evidence": []
         },
         {
-          "line": 64,
+          "line": 68,
           "text": "## [0.3.0] - 2026-10-01",
           "category": "judgment",
           "disposition": "historical-version-heading",
@@ -45480,7 +45480,7 @@
           "evidence": []
         },
         {
-          "line": 66,
+          "line": 70,
           "text": "### Added",
           "category": "judgment",
           "disposition": "structural-content",
@@ -45488,7 +45488,7 @@
           "evidence": []
         },
         {
-          "line": 68,
+          "line": 72,
           "text": "- Author Smart facet match：多信号源独立计分排序 (#195)",
           "category": "judgment",
           "disposition": "historical-release-note-non-normative",
@@ -45496,7 +45496,7 @@
           "evidence": []
         },
         {
-          "line": 69,
+          "line": 73,
           "text": "- 首页多库重构、资源探测与漫画元数据批量编辑 (#188–#191)",
           "category": "judgment",
           "disposition": "historical-release-note-non-normative",
@@ -45504,7 +45504,7 @@
           "evidence": []
         },
         {
-          "line": 70,
+          "line": 74,
           "text": "- 元数据备份/导入与应用数据清除",
           "category": "judgment",
           "disposition": "historical-release-note-non-normative",
@@ -45512,7 +45512,7 @@
           "evidence": []
         },
         {
-          "line": 72,
+          "line": 76,
           "text": "### Changed",
           "category": "judgment",
           "disposition": "structural-content",
@@ -45520,7 +45520,7 @@
           "evidence": []
         },
         {
-          "line": 74,
+          "line": 78,
           "text": "- Gate 基础设施、MVVM 重构与门禁修复",
           "category": "judgment",
           "disposition": "historical-release-note-non-normative",
@@ -45528,7 +45528,7 @@
           "evidence": []
         },
         {
-          "line": 76,
+          "line": 80,
           "text": "### Fixed",
           "category": "judgment",
           "disposition": "structural-content",
@@ -45536,7 +45536,7 @@
           "evidence": []
         },
         {
-          "line": 78,
+          "line": 82,
           "text": "- 更新 Dialog 修复",
           "category": "judgment",
           "disposition": "historical-release-note-non-normative",
@@ -45544,7 +45544,7 @@
           "evidence": []
         },
         {
-          "line": 79,
+          "line": 83,
           "text": "- Nightly #7 批量编辑 dialog 测试失败",
           "category": "judgment",
           "disposition": "historical-release-note-non-normative",
@@ -45552,7 +45552,7 @@
           "evidence": []
         },
         {
-          "line": 81,
+          "line": 85,
           "text": "## [0.2.6] - 2026-09-17",
           "category": "judgment",
           "disposition": "historical-version-heading",
@@ -45560,7 +45560,7 @@
           "evidence": []
         },
         {
-          "line": 83,
+          "line": 87,
           "text": "### Added",
           "category": "judgment",
           "disposition": "structural-content",
@@ -45568,7 +45568,7 @@
           "evidence": []
         },
         {
-          "line": 85,
+          "line": 89,
           "text": "- Path migration、Named facet 续载与 Auto-play（#111–#113）",
           "category": "judgment",
           "disposition": "historical-release-note-non-normative",
@@ -45576,7 +45576,7 @@
           "evidence": []
         },
         {
-          "line": 87,
+          "line": 91,
           "text": "## [0.2.5] - 2026-09-11",
           "category": "judgment",
           "disposition": "historical-version-heading",
@@ -45584,7 +45584,7 @@
           "evidence": []
         },
         {
-          "line": 89,
+          "line": 93,
           "text": "### Added",
           "category": "judgment",
           "disposition": "structural-content",
@@ -45592,7 +45592,7 @@
           "evidence": []
         },
         {
-          "line": 91,
+          "line": 95,
           "text": "- 库/阅读器/管理页功能集成（#97–#101）",
           "category": "judgment",
           "disposition": "historical-release-note-non-normative",
@@ -45600,7 +45600,7 @@
           "evidence": []
         },
         {
-          "line": 92,
+          "line": 96,
           "text": "- CI 硬门禁、FRB 契约测与共享 harness（#106）",
           "category": "judgment",
           "disposition": "historical-release-note-non-normative",
@@ -45608,7 +45608,7 @@
           "evidence": []
         },
         {
-          "line": 94,
+          "line": 98,
           "text": "### Fixed",
           "category": "judgment",
           "disposition": "structural-content",
@@ -45616,7 +45616,7 @@
           "evidence": []
         },
         {
-          "line": 96,
+          "line": 100,
           "text": "- 库同步/启动扫描、搜索与阅读器跳页体验问题（#90–#95）",
           "category": "judgment",
           "disposition": "historical-release-note-non-normative",
@@ -45624,7 +45624,7 @@
           "evidence": []
         },
         {
-          "line": 98,
+          "line": 102,
           "text": "## [0.2.4] - 2026-09-06",
           "category": "judgment",
           "disposition": "historical-version-heading",
@@ -45632,7 +45632,7 @@
           "evidence": []
         },
         {
-          "line": 100,
+          "line": 104,
           "text": "### Added",
           "category": "judgment",
           "disposition": "structural-content",
@@ -45640,7 +45640,7 @@
           "evidence": []
         },
         {
-          "line": 102,
+          "line": 106,
           "text": "- 系列元数据 UX、拼音匹配与 Smart facet match（#82–#88）",
           "category": "judgment",
           "disposition": "historical-release-note-non-normative",
@@ -45648,7 +45648,7 @@
           "evidence": []
         },
         {
-          "line": 104,
+          "line": 108,
           "text": "## [0.2.3] - 2026-09-05",
           "category": "judgment",
           "disposition": "historical-version-heading",
@@ -45656,7 +45656,7 @@
           "evidence": []
         },
         {
-          "line": 106,
+          "line": 110,
           "text": "### Added",
           "category": "judgment",
           "disposition": "structural-content",
@@ -45664,7 +45664,7 @@
           "evidence": []
         },
         {
-          "line": 108,
+          "line": 112,
           "text": "- 元数据扩展、命名 facet 与 UI 流畅度改进",
           "category": "judgment",
           "disposition": "historical-release-note-non-normative",
@@ -45672,7 +45672,7 @@
           "evidence": []
         },
         {
-          "line": 109,
+          "line": 113,
           "text": "- Android APK 构建工作流",
           "category": "judgment",
           "disposition": "historical-release-note-non-normative",
@@ -45680,7 +45680,7 @@
           "evidence": []
         },
         {
-          "line": 111,
+          "line": 115,
           "text": "### Fixed",
           "category": "judgment",
           "disposition": "structural-content",
@@ -45688,7 +45688,7 @@
           "evidence": []
         },
         {
-          "line": 113,
+          "line": 117,
           "text": "- Android 移动端问题",
           "category": "judgment",
           "disposition": "historical-release-note-non-normative",
@@ -45696,7 +45696,7 @@
           "evidence": []
         },
         {
-          "line": 114,
+          "line": 118,
           "text": "- 系列切卷后页码跳转 UI 与图片不同步",
           "category": "judgment",
           "disposition": "historical-release-note-non-normative",
@@ -45704,7 +45704,7 @@
           "evidence": []
         },
         {
-          "line": 116,
+          "line": 120,
           "text": "## [0.2.2] - 2026-08-19",
           "category": "judgment",
           "disposition": "historical-version-heading",
@@ -45712,7 +45712,7 @@
           "evidence": []
         },
         {
-          "line": 118,
+          "line": 122,
           "text": "### Added",
           "category": "judgment",
           "disposition": "structural-content",
@@ -45720,7 +45720,7 @@
           "evidence": []
         },
         {
-          "line": 120,
+          "line": 124,
           "text": "- 多 Library、WebDAV 远程库与侧栏 Libraries 重构",
           "category": "judgment",
           "disposition": "historical-release-note-non-normative",
@@ -45728,7 +45728,7 @@
           "evidence": []
         },
         {
-          "line": 121,
+          "line": 125,
           "text": "- 从 EhTagTranslation 导入中文标签字典",
           "category": "judgment",
           "disposition": "historical-release-note-non-normative",
@@ -45736,7 +45736,7 @@
           "evidence": []
         },
         {
-          "line": 123,
+          "line": 127,
           "text": "### Changed",
           "category": "judgment",
           "disposition": "structural-content",
@@ -45744,7 +45744,7 @@
           "evidence": []
         },
         {
-          "line": 125,
+          "line": 129,
           "text": "- 库页名称自然排序与卡片封面 letterbox",
           "category": "judgment",
           "disposition": "historical-release-note-non-normative",
@@ -45752,7 +45752,7 @@
           "evidence": []
         },
         {
-          "line": 127,
+          "line": 131,
           "text": "## [0.2.1] - 2026-08-04",
           "category": "judgment",
           "disposition": "historical-version-heading",
@@ -45760,7 +45760,7 @@
           "evidence": []
         },
         {
-          "line": 129,
+          "line": 133,
           "text": "### Added",
           "category": "judgment",
           "disposition": "structural-content",
@@ -45768,7 +45768,7 @@
           "evidence": []
         },
         {
-          "line": 131,
+          "line": 135,
           "text": "- 阅读封面设置、库搜索增强与管理页/Dialog UI 统一",
           "category": "judgment",
           "disposition": "historical-release-note-non-normative",
@@ -45776,7 +45776,7 @@
           "evidence": []
         },
         {
-          "line": 132,
+          "line": 136,
           "text": "- 格式分组配置、移动端 RAR/CBR、库筛选",
           "category": "judgment",
           "disposition": "historical-release-note-non-normative",
@@ -45784,7 +45784,7 @@
           "evidence": []
         },
         {
-          "line": 134,
+          "line": 138,
           "text": "### Fixed",
           "category": "judgment",
           "disposition": "structural-content",
@@ -45792,7 +45792,7 @@
           "evidence": []
         },
         {
-          "line": 136,
+          "line": 140,
           "text": "- 库页封面视口崩溃",
           "category": "judgment",
           "disposition": "historical-release-note-non-normative",
@@ -45800,7 +45800,7 @@
           "evidence": []
         },
         {
-          "line": 137,
+          "line": 141,
           "text": "- 元数据锁/刷新与阅读会话统一",
           "category": "judgment",
           "disposition": "historical-release-note-non-normative",
@@ -45808,7 +45808,7 @@
           "evidence": []
         },
         {
-          "line": 139,
+          "line": 143,
           "text": "## [0.2.0] - 2026-07-17",
           "category": "judgment",
           "disposition": "historical-version-heading",
@@ -45816,7 +45816,7 @@
           "evidence": []
         },
         {
-          "line": 141,
+          "line": 145,
           "text": "### Added",
           "category": "judgment",
           "disposition": "structural-content",
@@ -45824,7 +45824,7 @@
           "evidence": []
         },
         {
-          "line": 143,
+          "line": 147,
           "text": "- 公开功能里程碑 tag（该版本无独立 GitHub Release 说明）",
           "category": "judgment",
           "disposition": "historical-release-note-non-normative",
@@ -45832,7 +45832,7 @@
           "evidence": []
         },
         {
-          "line": 145,
+          "line": 149,
           "text": "## [0.1.1] - 2026-07-09",
           "category": "judgment",
           "disposition": "historical-version-heading",
@@ -45840,7 +45840,7 @@
           "evidence": []
         },
         {
-          "line": 147,
+          "line": 151,
           "text": "### Fixed",
           "category": "judgment",
           "disposition": "structural-content",
@@ -45848,7 +45848,7 @@
           "evidence": []
         },
         {
-          "line": 149,
+          "line": 153,
           "text": "- 早期修补 tag（该版本无独立 GitHub Release 说明）",
           "category": "judgment",
           "disposition": "historical-release-note-non-normative",
@@ -45856,7 +45856,7 @@
           "evidence": []
         },
         {
-          "line": 151,
+          "line": 155,
           "text": "## [0.1.0] - 2026-07-07",
           "category": "judgment",
           "disposition": "historical-version-heading",
@@ -45864,7 +45864,7 @@
           "evidence": []
         },
         {
-          "line": 153,
+          "line": 157,
           "text": "### Added",
           "category": "judgment",
           "disposition": "structural-content",
@@ -45872,7 +45872,7 @@
           "evidence": []
         },
         {
-          "line": 155,
+          "line": 159,
           "text": "- 项目初始版本 tag",
           "category": "judgment",
           "disposition": "historical-release-note-non-normative",
@@ -45880,7 +45880,7 @@
           "evidence": []
         },
         {
-          "line": 157,
+          "line": 161,
           "text": "[Unreleased]: https://github.com/Zoti321/hentail_library/compare/v0.5.0...HEAD",
           "category": "judgment",
           "disposition": "historical-version-navigation-link",
@@ -45888,7 +45888,7 @@
           "evidence": []
         },
         {
-          "line": 158,
+          "line": 162,
           "text": "[0.5.0]: https://github.com/Zoti321/hentail_library/compare/v0.4.0...v0.5.0",
           "category": "judgment",
           "disposition": "release-metadata",
@@ -45896,7 +45896,7 @@
           "evidence": []
         },
         {
-          "line": 159,
+          "line": 163,
           "text": "[0.4.0]: https://github.com/Zoti321/hentail_library/compare/v0.3.0...v0.4.0",
           "category": "judgment",
           "disposition": "historical-version-navigation-link",
@@ -45904,7 +45904,7 @@
           "evidence": []
         },
         {
-          "line": 160,
+          "line": 164,
           "text": "[0.3.0]: https://github.com/Zoti321/hentail_library/compare/v0.2.6...v0.3.0",
           "category": "judgment",
           "disposition": "historical-version-navigation-link",
@@ -45912,7 +45912,7 @@
           "evidence": []
         },
         {
-          "line": 161,
+          "line": 165,
           "text": "[0.2.6]: https://github.com/Zoti321/hentail_library/compare/v0.2.5...v0.2.6",
           "category": "judgment",
           "disposition": "historical-version-navigation-link",
@@ -45920,7 +45920,7 @@
           "evidence": []
         },
         {
-          "line": 162,
+          "line": 166,
           "text": "[0.2.5]: https://github.com/Zoti321/hentail_library/compare/v0.2.4...v0.2.5",
           "category": "judgment",
           "disposition": "historical-version-navigation-link",
@@ -45928,7 +45928,7 @@
           "evidence": []
         },
         {
-          "line": 163,
+          "line": 167,
           "text": "[0.2.4]: https://github.com/Zoti321/hentail_library/compare/v0.2.3...v0.2.4",
           "category": "judgment",
           "disposition": "historical-version-navigation-link",
@@ -45936,7 +45936,7 @@
           "evidence": []
         },
         {
-          "line": 164,
+          "line": 168,
           "text": "[0.2.3]: https://github.com/Zoti321/hentail_library/compare/v0.2.2...v0.2.3",
           "category": "judgment",
           "disposition": "historical-version-navigation-link",
@@ -45944,7 +45944,7 @@
           "evidence": []
         },
         {
-          "line": 165,
+          "line": 169,
           "text": "[0.2.2]: https://github.com/Zoti321/hentail_library/compare/v0.2.1...v0.2.2",
           "category": "judgment",
           "disposition": "historical-version-navigation-link",
@@ -45952,7 +45952,7 @@
           "evidence": []
         },
         {
-          "line": 166,
+          "line": 170,
           "text": "[0.2.1]: https://github.com/Zoti321/hentail_library/compare/v0.2.0...v0.2.1",
           "category": "judgment",
           "disposition": "historical-version-navigation-link",
@@ -45960,7 +45960,7 @@
           "evidence": []
         },
         {
-          "line": 167,
+          "line": 171,
           "text": "[0.2.0]: https://github.com/Zoti321/hentail_library/compare/v0.1.1...v0.2.0",
           "category": "judgment",
           "disposition": "historical-version-navigation-link",
@@ -45968,7 +45968,7 @@
           "evidence": []
         },
         {
-          "line": 168,
+          "line": 172,
           "text": "[0.1.1]: https://github.com/Zoti321/hentail_library/compare/v0.1.0...v0.1.1",
           "category": "judgment",
           "disposition": "historical-version-navigation-link",
@@ -45976,7 +45976,7 @@
           "evidence": []
         },
         {
-          "line": 169,
+          "line": 173,
           "text": "[0.1.0]: https://github.com/Zoti321/hentail_library/releases/tag/v0.1.0",
           "category": "judgment",
           "disposition": "historical-version-navigation-link",
@@ -46175,7 +46175,7 @@
     },
     {
       "source": "README.md",
-      "sha256": "5db3be083ba1e15f8c5deb4539c12d37cfe5ad8d9a4127183123ef85223f688c",
+      "sha256": "34ed15f9563fa6f5e09507d341b90591595376e0119eae102e35c5252613b7f5",
       "records": [
         {
           "line": 5,
@@ -47363,7 +47363,7 @@
     },
     {
       "source": "core/README.md",
-      "sha256": "becfe3464a2492bfd87072ec38d6e71c8dc52f16fb35c7c6edce67e76b6bfd13",
+      "sha256": "18eea74aca2137e2a9de2437877b77f2b33facfc9b3a28bee012274b9ca31198",
       "records": [
         {
           "line": 1,
@@ -47375,9 +47375,9 @@
         },
         {
           "line": 3,
-          "text": "Rust workspace：`hentai-core`（业务逻辑）+ `hentai_flutter`（FRB cdylib）。",
+          "text": "Rust workspace：`hentai-core`（业务逻辑）+ `eromi_flutter`（FRB cdylib）。",
           "category": "judgment",
-          "reason": "This reference or workflow guidance remains useful source context; its embedded claims are not treated as executable equivalence without a concrete check.",
+          "reason": "This reference or workflow guidance remains useful source context; its embedded claims are not treated as executable equivalence without a concrete check. Artifact/package references updated for ADR-0094; prior evidence scope is unchanged.",
           "disposition": "retain-reference; embedded-claims-not-equivalence-verified",
           "evidence": []
         },

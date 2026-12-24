@@ -2,14 +2,14 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hentai_library/features/comic_metadata/domain/author_repository.dart';
-import 'package:hentai_library/features/comic_metadata/public/comic_metadata_entities.dart';
-import 'package:hentai_library/features/comic_metadata/public/providers/comic_metadata_repository_providers.dart';
-import 'package:hentai_library/features/library_browse/presentation/author/views/author_detail/author_detail_layout.dart';
-import 'package:hentai_library/features/library_browse/presentation/author/views/author_edit/author_edit_form.dart';
-import 'package:hentai_library/features/library_browse/presentation/providers/author_link_providers.dart';
-import 'package:hentai_library/shared/domain/models/value_objects/page_request.dart';
-import 'package:hentai_library/shared/domain/models/value_objects/paged_result.dart';
+import 'package:eromi/features/comic_metadata/domain/author_repository.dart';
+import 'package:eromi/features/comic_metadata/public/comic_metadata_entities.dart';
+import 'package:eromi/features/comic_metadata/public/providers/comic_metadata_repository_providers.dart';
+import 'package:eromi/features/library_browse/presentation/author/views/author_detail/author_detail_layout.dart';
+import 'package:eromi/features/library_browse/presentation/author/views/author_edit/author_edit_form.dart';
+import 'package:eromi/features/library_browse/presentation/providers/author_link_providers.dart';
+import 'package:eromi/shared/domain/models/value_objects/page_request.dart';
+import 'package:eromi/shared/domain/models/value_objects/paged_result.dart';
 import 'package:riverpod/misc.dart' show Override;
 
 import '../preview/md3e_author_detail_page_preview_data.dart';

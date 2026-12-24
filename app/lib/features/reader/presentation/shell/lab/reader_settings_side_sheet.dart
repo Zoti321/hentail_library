@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:hentai_library/l10n/app_localizations.dart';
-import 'package:hentai_library/shared/ui/l10n/app_localizations_x.dart';
-import 'package:hentai_library/features/reader/presentation/l10n/reading_preference_l10n.dart';
-import 'package:hentai_library/features/reader/presentation/shell/chrome/reader_adaptive_panel.dart';
-import 'package:hentai_library/design-system/design_system.dart';
-import 'package:hentai_library/features/reader/domain/auto_play_mode.dart';
+import 'package:eromi/l10n/app_localizations.dart';
+import 'package:eromi/shared/ui/l10n/app_localizations_x.dart';
+import 'package:eromi/features/reader/presentation/l10n/reading_preference_l10n.dart';
+import 'package:eromi/features/reader/presentation/shell/chrome/reader_adaptive_panel.dart';
+import 'package:eromi/design-system/design_system.dart';
+import 'package:eromi/features/reader/domain/auto_play_mode.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
 /// Lab 阅读设置（自适应 bottom / side sheet；不绑 Riverpod / FRB）。

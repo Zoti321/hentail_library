@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hentai_library/features/image_set_library/domain/image_set_facets.dart';
-import 'package:hentai_library/features/image_set_library/presentation/providers/image_set_library_providers.dart';
-import 'package:hentai_library/features/image_set_library/presentation/views/image_set_cover.dart';
-import 'package:hentai_library/l10n/app_localizations.dart';
-import 'package:hentai_library/shared/domain/models/value_objects/author_ref.dart';
-import 'package:hentai_library/shared/ui/l10n/app_localizations_x.dart';
-import 'package:hentai_library/shared/ui/patterns/shared/detail_metadata_chip_rows.dart';
+import 'package:eromi/features/image_set_library/domain/image_set_facets.dart';
+import 'package:eromi/features/image_set_library/presentation/providers/image_set_library_providers.dart';
+import 'package:eromi/features/image_set_library/presentation/views/image_set_cover.dart';
+import 'package:eromi/l10n/app_localizations.dart';
+import 'package:eromi/shared/domain/models/value_objects/author_ref.dart';
+import 'package:eromi/shared/ui/l10n/app_localizations_x.dart';
+import 'package:eromi/shared/ui/patterns/shared/detail_metadata_chip_rows.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 
 /// Chips shown per facet group before 更多 expands the rest.

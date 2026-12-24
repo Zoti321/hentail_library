@@ -1,14 +1,14 @@
-import 'package:hentai_library/features/comic/domain/value_objects/content_rating.dart';
-import 'package:hentai_library/infrastructure/frb/resource_type_frb_wire.dart';
-import 'package:hentai_library/features/comic/domain/value_objects/library_comic_filter.dart';
-import 'package:hentai_library/features/comic/domain/value_objects/library_comic_sort_option.dart';
-import 'package:hentai_library/features/comic/infrastructure/comic_entity_mapper.dart';
-import 'package:hentai_library/features/comic/domain/comic.dart';
-import 'package:hentai_library/features/comic/domain/value_objects/library_author_pick.dart';
-import 'package:hentai_library/features/comic/domain/value_objects/library_tag_pick.dart';
-import 'package:hentai_library/shared/domain/models/value_objects/page_request.dart';
-import 'package:hentai_library/shared/domain/models/value_objects/paged_result.dart';
-import 'package:hentai_library/src/rust/api/comic.dart' as rust;
+import 'package:eromi/features/comic/domain/value_objects/content_rating.dart';
+import 'package:eromi/infrastructure/frb/resource_type_frb_wire.dart';
+import 'package:eromi/features/comic/domain/value_objects/library_comic_filter.dart';
+import 'package:eromi/features/comic/domain/value_objects/library_comic_sort_option.dart';
+import 'package:eromi/features/comic/infrastructure/comic_entity_mapper.dart';
+import 'package:eromi/features/comic/domain/comic.dart';
+import 'package:eromi/features/comic/domain/value_objects/library_author_pick.dart';
+import 'package:eromi/features/comic/domain/value_objects/library_tag_pick.dart';
+import 'package:eromi/shared/domain/models/value_objects/page_request.dart';
+import 'package:eromi/shared/domain/models/value_objects/paged_result.dart';
+import 'package:eromi/src/rust/api/comic.dart' as rust;
 
 rust.ComicFilterDto mapLibraryFilter(LibraryComicFilter filter) {
   return rust.ComicFilterDto(

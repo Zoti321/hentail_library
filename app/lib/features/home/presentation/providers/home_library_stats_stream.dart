@@ -1,9 +1,9 @@
-import 'package:hentai_library/shared/presentation/providers/catalog_state_providers.dart';
-import 'package:hentai_library/core/util/stream_throttle.dart';
-import 'package:hentai_library/features/home/domain/home_page_repository.dart';
-import 'package:hentai_library/features/home/public/providers/home_page_providers.dart';
-import 'package:hentai_library/features/home/domain/home_library_stat.dart';
-import 'package:hentai_library/shared/domain/library/library_age_restriction_filter.dart';
+import 'package:eromi/shared/presentation/providers/catalog_state_providers.dart';
+import 'package:eromi/core/util/stream_throttle.dart';
+import 'package:eromi/features/home/domain/home_page_repository.dart';
+import 'package:eromi/features/home/public/providers/home_page_providers.dart';
+import 'package:eromi/features/home/domain/home_library_stat.dart';
+import 'package:eromi/shared/domain/library/library_age_restriction_filter.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'home_library_stats_stream.g.dart';

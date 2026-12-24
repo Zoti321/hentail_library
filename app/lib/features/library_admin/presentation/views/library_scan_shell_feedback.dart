@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hentai_library/features/library_admin/domain/libraries_state.dart';
-import 'package:hentai_library/features/library_admin/domain/local_library.dart';
-import 'package:hentai_library/features/library_admin/presentation/providers/library_admin_state_providers.dart';
-import 'package:hentai_library/features/library_admin/presentation/view_models/library_scan_toasts.dart';
-import 'package:hentai_library/features/library_admin/presentation/view_models/scan_library_controller.dart';
+import 'package:eromi/features/library_admin/domain/libraries_state.dart';
+import 'package:eromi/features/library_admin/domain/local_library.dart';
+import 'package:eromi/features/library_admin/presentation/providers/library_admin_state_providers.dart';
+import 'package:eromi/features/library_admin/presentation/view_models/library_scan_toasts.dart';
+import 'package:eromi/features/library_admin/presentation/view_models/scan_library_controller.dart';
 
 /// Shell-global silent Library sync completion snackbar.
 ///

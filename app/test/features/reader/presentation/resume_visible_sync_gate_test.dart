@@ -1,4 +1,4 @@
-import 'package:hentai_library/features/reader/presentation/viewer/widgets/resume_visible_sync_gate.dart';
+import 'package:eromi/features/reader/presentation/viewer/widgets/resume_visible_sync_gate.dart';
 import 'package:test/test.dart';
 
 void main() {

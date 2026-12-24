@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:hentai_library/features/library_admin/domain/library_sync_candidate_plan.dart';
-import 'package:hentai_library/features/library_admin/presentation/views/sync_plan/sync_plan_review_dialog.dart';
+import 'package:eromi/features/library_admin/domain/library_sync_candidate_plan.dart';
+import 'package:eromi/features/library_admin/presentation/views/sync_plan/sync_plan_review_dialog.dart';
 
 import '../preview/md3e_sync_plan_review_preview_data.dart';
 

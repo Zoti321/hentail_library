@@ -3,8 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../../widgetbook/lab/pages/library_browse_page.dart';
 
-import 'package:hentai_library/shared/domain/models/enums.dart';
-import 'package:hentai_library/design-system/design_system.dart';
+import 'package:eromi/shared/domain/models/enums.dart';
+import 'package:eromi/design-system/design_system.dart';
 
 import '../../support/pump_app.dart';
 

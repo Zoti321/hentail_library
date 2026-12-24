@@ -1,5 +1,5 @@
-import 'package:hentai_library/features/image_set_library/domain/image_set.dart';
-import 'package:hentai_library/shared/domain/models/value_objects/page_request.dart';
+import 'package:eromi/features/image_set_library/domain/image_set.dart';
+import 'package:eromi/shared/domain/models/value_objects/page_request.dart';
 
 /// Facet bucket for Image set catalog query (matches Core: any names + unassigned).
 class ImageSetFacetFilter {

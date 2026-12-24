@@ -8,7 +8,7 @@ The design system owns theme/tokens, layout/motion, keyboard/focus/accessibility
 
 Product navigation, current-Library/flyout state, selection/reorder exclusion, domain pagination/metadata locks, file images/cache and application error mapping stay in `shared/ui` or their feature owner. Reader-specific chrome belongs to Reader. Judge ownership by responsibility, not by a Comic name or consumer count.
 
-The public entry and dependency contract are executable in `app/test/design-system/design_system_boundary_test.dart` and `design_system_dependency_policy_test.dart`; update those tests when the boundary changes. Consumers use `package:hentai_library/design-system/design_system.dart`.
+The public entry and dependency contract are executable in `app/test/design-system/design_system_boundary_test.dart` and `design_system_dependency_policy_test.dart`; update those tests when the boundary changes. Consumers use `package:eromi/design-system/design_system.dart`.
 
 ## Localization and host effects
 

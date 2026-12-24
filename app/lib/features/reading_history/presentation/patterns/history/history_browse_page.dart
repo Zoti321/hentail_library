@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:hentai_library/features/reading_history/domain/reading_history_section_counts.dart';
-import 'package:hentai_library/features/reading_history/presentation/patterns/history/history_browse_content.dart';
-import 'package:hentai_library/features/reading_history/presentation/patterns/history/history_page_header.dart';
-import 'package:hentai_library/features/reading_history/presentation/patterns/history/history_time_grouping.dart';
-import 'package:hentai_library/design-system/design_system.dart';
+import 'package:eromi/features/reading_history/domain/reading_history_section_counts.dart';
+import 'package:eromi/features/reading_history/presentation/patterns/history/history_browse_content.dart';
+import 'package:eromi/features/reading_history/presentation/patterns/history/history_page_header.dart';
+import 'package:eromi/features/reading_history/presentation/patterns/history/history_time_grouping.dart';
+import 'package:eromi/design-system/design_system.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 
 /// 阅读历史 browse 壳：粘滞页头 + 分桶列表（生产 / Widgetbook 共用）。

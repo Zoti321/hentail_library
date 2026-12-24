@@ -1,9 +1,9 @@
-import 'package:hentai_library/shared/application/logging/app_log.dart';
-import 'package:hentai_library/features/library_admin/application/library_migration_store.dart';
-import 'package:hentai_library/features/library_admin/domain/libraries_state.dart';
-import 'package:hentai_library/features/library_admin/domain/local_library.dart';
-import 'package:hentai_library/features/library_admin/domain/library_repository.dart';
-import 'package:hentai_library/features/library_admin/domain/resource_format_category.dart';
+import 'package:eromi/shared/application/logging/app_log.dart';
+import 'package:eromi/features/library_admin/application/library_migration_store.dart';
+import 'package:eromi/features/library_admin/domain/libraries_state.dart';
+import 'package:eromi/features/library_admin/domain/local_library.dart';
+import 'package:eromi/features/library_admin/domain/library_repository.dart';
+import 'package:eromi/features/library_admin/domain/resource_format_category.dart';
 
 /// 在列表读取前执行旧配置迁移及暂存清理。
 ///

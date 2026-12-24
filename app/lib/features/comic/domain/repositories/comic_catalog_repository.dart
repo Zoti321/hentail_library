@@ -1,10 +1,10 @@
-import 'package:hentai_library/features/comic/domain/value_objects/browse_search_suggestion.dart';
-import 'package:hentai_library/features/comic/domain/value_objects/library_comic_grouping.dart';
-import 'package:hentai_library/features/comic/domain/value_objects/library_comic_filter.dart';
-import 'package:hentai_library/features/comic/domain/value_objects/library_comic_sort_option.dart';
-import 'package:hentai_library/features/comic/domain/comic.dart';
-import 'package:hentai_library/shared/domain/models/value_objects/page_request.dart';
-import 'package:hentai_library/shared/domain/models/value_objects/paged_result.dart';
+import 'package:eromi/features/comic/domain/value_objects/browse_search_suggestion.dart';
+import 'package:eromi/features/comic/domain/value_objects/library_comic_grouping.dart';
+import 'package:eromi/features/comic/domain/value_objects/library_comic_filter.dart';
+import 'package:eromi/features/comic/domain/value_objects/library_comic_sort_option.dart';
+import 'package:eromi/features/comic/domain/comic.dart';
+import 'package:eromi/shared/domain/models/value_objects/page_request.dart';
+import 'package:eromi/shared/domain/models/value_objects/paged_result.dart';
 
 /// Library browse 的 Comic 目录计数、分页与搜索。
 abstract class ComicCatalogRepository {

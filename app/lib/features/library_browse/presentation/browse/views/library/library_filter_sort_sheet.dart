@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hentai_library/l10n/app_localizations.dart';
-import 'package:hentai_library/shared/ui/l10n/app_localizations_x.dart';
-import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_page_facade_notifier.dart';
-import 'package:hentai_library/features/library_browse/presentation/browse/views/library/library_filter_section.dart';
-import 'package:hentai_library/features/library_browse/presentation/browse/views/library/library_grouping_section.dart';
-import 'package:hentai_library/features/library_browse/presentation/browse/views/library/library_sort_section.dart';
-import 'package:hentai_library/design-system/design_system.dart';
+import 'package:eromi/l10n/app_localizations.dart';
+import 'package:eromi/shared/ui/l10n/app_localizations_x.dart';
+import 'package:eromi/features/library_browse/presentation/browse/view_models/library_page_facade_notifier.dart';
+import 'package:eromi/features/library_browse/presentation/browse/views/library/library_filter_section.dart';
+import 'package:eromi/features/library_browse/presentation/browse/views/library/library_grouping_section.dart';
+import 'package:eromi/features/library_browse/presentation/browse/views/library/library_sort_section.dart';
+import 'package:eromi/design-system/design_system.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
-import 'package:hentai_library/shared/presentation/providers/browse_library_scope_providers.dart';
-import 'package:hentai_library/features/library_browse/presentation/browse/views/library/library_filter_reset_actions.dart';
+import 'package:eromi/shared/presentation/providers/browse_library_scope_providers.dart';
+import 'package:eromi/features/library_browse/presentation/browse/views/library/library_filter_reset_actions.dart';
 
 /// 库页筛选排序面板（MD3E）：compact / medium 为底部 sheet（全屏展开），expanded+ 为侧边 sheet。
 ///

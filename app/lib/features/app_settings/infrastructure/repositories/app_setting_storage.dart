@@ -1,4 +1,4 @@
-import 'package:hentai_library/infrastructure/preferences/app_setting_json_storage.dart';
+import 'package:eromi/infrastructure/preferences/app_setting_json_storage.dart';
 
 /// SharedPreferences keys for App preference persistence (ADR-0016).
 abstract final class AppSettingStorageKeys {

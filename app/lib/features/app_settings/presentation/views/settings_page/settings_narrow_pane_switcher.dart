@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:hentai_library/design-system/design_system.dart';
+import 'package:eromi/design-system/design_system.dart';
 
 /// Narrow master ↔ detail transition (slide + fade).
 class SettingsNarrowPaneSwitcher extends StatelessWidget {

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:hentai_library/shared/ui/l10n/app_localizations_x.dart';
-import 'package:hentai_library/design-system/design_system.dart';
-import 'package:hentai_library/features/reader/presentation/view_models/read_session_page_data.dart';
+import 'package:eromi/shared/ui/l10n/app_localizations_x.dart';
+import 'package:eromi/design-system/design_system.dart';
+import 'package:eromi/features/reader/presentation/view_models/read_session_page_data.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 /// Viewport 对页列表 AsyncValue 的可观察结果（避免 loading/error 被当成空列表）。

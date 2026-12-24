@@ -2,9 +2,9 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:test/test.dart';
-import 'package:hentai_library/features/metadata_backup/application/run_metadata_auto_backup_use_case.dart';
-import 'package:hentai_library/features/metadata_backup/domain/metadata_backup_file_gateway.dart';
-import 'package:hentai_library/features/metadata_backup/domain/metadata_backup_repository.dart';
+import 'package:eromi/features/metadata_backup/application/run_metadata_auto_backup_use_case.dart';
+import 'package:eromi/features/metadata_backup/domain/metadata_backup_file_gateway.dart';
+import 'package:eromi/features/metadata_backup/domain/metadata_backup_repository.dart';
 
 class _Repository implements MetadataBackupRepository {
   var exports = 0;

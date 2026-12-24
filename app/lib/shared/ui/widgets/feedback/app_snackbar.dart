@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
-import 'package:hentai_library/shared/application/errors/app_exception.dart';
-import 'package:hentai_library/design-system/design_system.dart';
+import 'package:eromi/shared/application/errors/app_exception.dart';
+import 'package:eromi/design-system/design_system.dart';
 
 void showErrorSnackbar(BuildContext context, Object error) {
   final String message = error is AppException

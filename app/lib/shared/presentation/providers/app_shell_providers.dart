@@ -1,7 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hentai_library/shared/presentation/providers/required_provider.dart';
-import 'package:hentai_library/shared/ui/shell/app_shell_slot.dart';
+import 'package:eromi/shared/presentation/providers/required_provider.dart';
+import 'package:eromi/shared/ui/shell/app_shell_slot.dart';
 
 /// 标题栏下方壳层级反馈 widget 列表（ADR-0027；owner 经 bootstrap 注入）。
 typedef AppShellFeedbackBelowTitleBarFactory = List<Widget> Function();

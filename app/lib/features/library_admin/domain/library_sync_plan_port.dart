@@ -1,5 +1,5 @@
-import 'package:hentai_library/features/library_admin/domain/library_sync_candidate_plan.dart';
-import 'package:hentai_library/features/library_admin/domain/library_scan_mode.dart';
+import 'package:eromi/features/library_admin/domain/library_sync_candidate_plan.dart';
+import 'package:eromi/features/library_admin/domain/library_scan_mode.dart';
 
 typedef SyncPlanKey = ({String libraryId, ScanMode mode, String id});
 

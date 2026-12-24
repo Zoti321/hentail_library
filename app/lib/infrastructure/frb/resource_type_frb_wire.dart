@@ -1,4 +1,4 @@
-import 'package:hentai_library/shared/domain/models/enums.dart';
+import 'package:eromi/shared/domain/models/enums.dart';
 
 /// [ResourceType] → Rust/FRB 筛选与阅读 API 使用的 wire 字符串。
 String mapResourceType(ResourceType type) {

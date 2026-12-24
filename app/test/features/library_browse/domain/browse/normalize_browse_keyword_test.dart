@@ -1,4 +1,4 @@
-import 'package:hentai_library/features/library_browse/domain/browse/normalize_browse_keyword.dart';
+import 'package:eromi/features/library_browse/domain/browse/normalize_browse_keyword.dart';
 import 'package:test/test.dart';
 
 void main() {

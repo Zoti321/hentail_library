@@ -1,19 +1,19 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hentai_library/features/library_admin/application/delete_library_use_case.dart';
-import 'package:hentai_library/features/library_admin/application/load_libraries_use_case.dart';
-import 'package:hentai_library/features/library_admin/application/submit_library_form_use_case.dart';
-import 'package:hentai_library/features/library_admin/domain/library_repository.dart';
-import 'package:hentai_library/features/library_admin/domain/library_sidebar_layout.dart';
-import 'package:hentai_library/features/library_admin/domain/local_library.dart';
-import 'package:hentai_library/features/library_admin/domain/resource_format_category.dart';
-import 'package:hentai_library/features/library_admin/domain/value_objects/library_form.dart';
-import 'package:hentai_library/features/library_admin/domain/value_objects/scan_interval.dart';
-import 'package:hentai_library/features/library_admin/presentation/providers/library_write_use_case_providers.dart';
-import 'package:hentai_library/features/library_admin/presentation/providers/load_libraries_use_case_provider.dart';
-import 'package:hentai_library/features/library_admin/presentation/view_models/libraries_notifier.dart';
-import 'package:hentai_library/features/library_admin/public/providers/library_admin_state_providers.dart';
+import 'package:eromi/features/library_admin/application/delete_library_use_case.dart';
+import 'package:eromi/features/library_admin/application/load_libraries_use_case.dart';
+import 'package:eromi/features/library_admin/application/submit_library_form_use_case.dart';
+import 'package:eromi/features/library_admin/domain/library_repository.dart';
+import 'package:eromi/features/library_admin/domain/library_sidebar_layout.dart';
+import 'package:eromi/features/library_admin/domain/local_library.dart';
+import 'package:eromi/features/library_admin/domain/resource_format_category.dart';
+import 'package:eromi/features/library_admin/domain/value_objects/library_form.dart';
+import 'package:eromi/features/library_admin/domain/value_objects/scan_interval.dart';
+import 'package:eromi/features/library_admin/presentation/providers/library_write_use_case_providers.dart';
+import 'package:eromi/features/library_admin/presentation/providers/load_libraries_use_case_provider.dart';
+import 'package:eromi/features/library_admin/presentation/view_models/libraries_notifier.dart';
+import 'package:eromi/features/library_admin/public/providers/library_admin_state_providers.dart';
 import 'package:test/test.dart';
 
 class _Load implements LoadLibrariesUseCase {

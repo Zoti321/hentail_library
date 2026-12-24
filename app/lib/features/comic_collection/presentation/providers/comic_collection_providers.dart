@@ -1,10 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hentai_library/features/comic_collection/domain/comic_collection_repository.dart';
-import 'package:hentai_library/features/comic_collection/domain/comic_collection_virtual_shelf.dart';
-import 'package:hentai_library/features/comic_collection/domain/comic_user_collection.dart';
-import 'package:hentai_library/features/library_admin/public.dart';
-import 'package:hentai_library/shared/presentation/providers/domain_event_revisions.dart';
-import 'package:hentai_library/shared/presentation/providers/required_provider.dart';
+import 'package:eromi/features/comic_collection/domain/comic_collection_repository.dart';
+import 'package:eromi/features/comic_collection/domain/comic_collection_virtual_shelf.dart';
+import 'package:eromi/features/comic_collection/domain/comic_user_collection.dart';
+import 'package:eromi/features/library_admin/public.dart';
+import 'package:eromi/shared/presentation/providers/domain_event_revisions.dart';
+import 'package:eromi/shared/presentation/providers/required_provider.dart';
 
 final Provider<ComicCollectionRepository> comicCollectionRepositoryProvider =
     requiredProvider('comicCollectionRepositoryProvider');

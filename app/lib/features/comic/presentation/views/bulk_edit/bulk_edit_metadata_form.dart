@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
-import 'package:hentai_library/l10n/app_localizations.dart';
-import 'package:hentai_library/shared/ui/l10n/app_localizations_x.dart';
-import 'package:hentai_library/features/comic/domain/bulk_metadata_edit_session.dart';
-import 'package:hentai_library/features/comic/presentation/view_models/bulk_metadata_edit_session_notifier.dart';
-import 'package:hentai_library/design-system/design_system.dart';
-import 'package:hentai_library/features/comic/presentation/widgets/comic_language_quick_pick.dart';
+import 'package:eromi/l10n/app_localizations.dart';
+import 'package:eromi/shared/ui/l10n/app_localizations_x.dart';
+import 'package:eromi/features/comic/domain/bulk_metadata_edit_session.dart';
+import 'package:eromi/features/comic/presentation/view_models/bulk_metadata_edit_session_notifier.dart';
+import 'package:eromi/design-system/design_system.dart';
+import 'package:eromi/features/comic/presentation/widgets/comic_language_quick_pick.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_symbols_icons/symbols.dart';
-import 'package:hentai_library/features/library_admin/public.dart';
+import 'package:eromi/features/library_admin/public.dart';
 
 /// 批量编辑表单（MD3E）：expanded+ 为 list-detail（常规 / 作者&标签 + 详情区滚动），
 /// 较窄宽度为顶部分段 + 纵向滚动。

@@ -1,4 +1,4 @@
-import 'package:hentai_library/features/reader/presentation/providers/reader_window_providers.dart';
+import 'package:eromi/features/reader/presentation/providers/reader_window_providers.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'reader_chrome_notifier.g.dart';

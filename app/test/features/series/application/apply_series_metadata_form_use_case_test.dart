@@ -1,11 +1,11 @@
-import 'package:hentai_library/features/series/domain/value_objects/series_folder_info.dart';
-import 'package:hentai_library/features/series/domain/value_objects/series_metadata.dart';
+import 'package:eromi/features/series/domain/value_objects/series_folder_info.dart';
+import 'package:eromi/features/series/domain/value_objects/series_metadata.dart';
 import 'package:test/test.dart';
-import 'package:hentai_library/features/series/domain/value_objects/serialization_status.dart';
-import 'package:hentai_library/features/series/domain/series.dart';
-import 'package:hentai_library/features/series/domain/value_objects/series_metadata_form.dart';
-import 'package:hentai_library/features/series/domain/series_repository.dart';
-import 'package:hentai_library/features/series/application/apply_series_metadata_form_use_case.dart';
+import 'package:eromi/features/series/domain/value_objects/serialization_status.dart';
+import 'package:eromi/features/series/domain/series.dart';
+import 'package:eromi/features/series/domain/value_objects/series_metadata_form.dart';
+import 'package:eromi/features/series/domain/series_repository.dart';
+import 'package:eromi/features/series/application/apply_series_metadata_form_use_case.dart';
 
 class _RecordingSeriesRepository implements SeriesRepository {
   String? seriesId;

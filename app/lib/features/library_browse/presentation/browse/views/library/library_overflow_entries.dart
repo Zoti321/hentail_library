@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
-import 'package:hentai_library/shared/application/product_ui_flags.dart';
+import 'package:eromi/shared/application/product_ui_flags.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hentai_library/l10n/app_localizations.dart';
-import 'package:hentai_library/shared/ui/l10n/app_localizations_x.dart';
-import 'package:hentai_library/shared/ui/catalog/selection/catalog_selection_notifier.dart';
-import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_page_comics_providers.dart';
-import 'package:hentai_library/shared/presentation/providers/browse_library_scope_providers.dart';
+import 'package:eromi/l10n/app_localizations.dart';
+import 'package:eromi/shared/ui/l10n/app_localizations_x.dart';
+import 'package:eromi/shared/ui/catalog/selection/catalog_selection_notifier.dart';
+import 'package:eromi/features/library_browse/presentation/browse/view_models/library_page_comics_providers.dart';
+import 'package:eromi/shared/presentation/providers/browse_library_scope_providers.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
-import 'package:hentai_library/features/comic_collection/public.dart';
-import 'package:hentai_library/features/library_admin/public.dart';
-import 'package:hentai_library/features/publication_date_recognition/public/widgets.dart';
+import 'package:eromi/features/comic_collection/public.dart';
+import 'package:eromi/features/library_admin/public.dart';
+import 'package:eromi/features/publication_date_recognition/public/widgets.dart';
 
 List<M3EMenuNode> buildLibraryOverflowEntries({
   required BuildContext context,

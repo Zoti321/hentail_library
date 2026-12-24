@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:hentai_library/features/reader/domain/auto_play_interval.dart';
-import 'package:hentai_library/features/reader/presentation/layout/reader_chrome_metrics.dart';
-import 'package:hentai_library/features/reader/presentation/shell/chrome/reader_chrome_scope.dart';
-import 'package:hentai_library/features/reader/presentation/shell/chrome/reader_page_copy.dart';
+import 'package:eromi/features/reader/domain/auto_play_interval.dart';
+import 'package:eromi/features/reader/presentation/layout/reader_chrome_metrics.dart';
+import 'package:eromi/features/reader/presentation/shell/chrome/reader_chrome_scope.dart';
+import 'package:eromi/features/reader/presentation/shell/chrome/reader_page_copy.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 
 /// 阅读器底栏：页码 + [M3ESlider]（Lab 拆分组件）。

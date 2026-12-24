@@ -25,13 +25,13 @@ Future<void> main() async {
       exit(2);
     }
     final RegExp exportRe = RegExp(
-      r"^export 'package:hentai_library/([^']+)'\s*;\s*$",
+      r"^export 'package:eromi/([^']+)'\s*;\s*$",
     );
     String? target;
     for (final String shimLine in shim.readAsLinesSync()) {
       final Match? match = exportRe.firstMatch(shimLine.trim());
       if (match != null) {
-        target = 'package:hentai_library/${match.group(1)!}';
+        target = 'package:eromi/${match.group(1)!}';
         break;
       }
     }
@@ -39,7 +39,7 @@ Future<void> main() async {
       stderr.writeln('No package export in $posix');
       exit(3);
     }
-    final String oldUri = 'package:hentai_library/$posix';
+    final String oldUri = 'package:eromi/$posix';
     replacements[oldUri] = target;
   }
 

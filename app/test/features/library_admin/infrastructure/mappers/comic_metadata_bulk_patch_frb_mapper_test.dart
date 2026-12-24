@@ -1,6 +1,6 @@
-import 'package:hentai_library/features/library_admin/domain/comic_metadata_bulk_patch.dart';
-import 'package:hentai_library/features/library_admin/infrastructure/mappers/comic_metadata_bulk_patch_frb_mapper.dart';
-import 'package:hentai_library/src/rust/api/comic.dart' as rust;
+import 'package:eromi/features/library_admin/domain/comic_metadata_bulk_patch.dart';
+import 'package:eromi/features/library_admin/infrastructure/mappers/comic_metadata_bulk_patch_frb_mapper.dart';
+import 'package:eromi/src/rust/api/comic.dart' as rust;
 import 'package:test/test.dart';
 
 void main() {

@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../../widgetbook/hosts/md3e_home_page_lab_host.dart';
 
-import 'package:hentai_library/features/library_admin/presentation/patterns/library_edit_form.dart';
+import 'package:eromi/features/library_admin/presentation/patterns/library_edit_form.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 
 import '../../support/pump_app.dart';

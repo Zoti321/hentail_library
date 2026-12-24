@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hentai_library/shared/application/errors/app_exception.dart';
-import 'package:hentai_library/shared/ui/widgets/feedback/app_snackbar.dart';
+import 'package:eromi/shared/application/errors/app_exception.dart';
+import 'package:eromi/shared/ui/widgets/feedback/app_snackbar.dart';
 
 import '../../../../support/pump_localized_app.dart';
 

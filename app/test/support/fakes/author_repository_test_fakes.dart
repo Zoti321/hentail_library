@@ -1,9 +1,9 @@
 import 'dart:typed_data';
 
-import 'package:hentai_library/features/comic_metadata/public/comic_metadata_entities.dart';
-import 'package:hentai_library/shared/domain/models/value_objects/page_request.dart';
-import 'package:hentai_library/shared/domain/models/value_objects/paged_result.dart';
-import 'package:hentai_library/features/comic_metadata/domain/author_repository.dart';
+import 'package:eromi/features/comic_metadata/public/comic_metadata_entities.dart';
+import 'package:eromi/shared/domain/models/value_objects/page_request.dart';
+import 'package:eromi/shared/domain/models/value_objects/paged_result.dart';
+import 'package:eromi/features/comic_metadata/domain/author_repository.dart';
 
 class EmptyAuthorRepository implements AuthorRepository {
   const EmptyAuthorRepository();

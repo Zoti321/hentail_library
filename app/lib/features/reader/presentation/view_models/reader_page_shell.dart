@@ -1,7 +1,7 @@
-import 'package:hentai_library/features/reader/domain/read_session_capabilities.dart';
-import 'package:hentai_library/features/reader/domain/read_session_subject.dart';
-import 'package:hentai_library/features/reader/domain/reader_comic_ref.dart';
-import 'package:hentai_library/features/reader/presentation/view_models/series_reader_provider.dart';
+import 'package:eromi/features/reader/domain/read_session_capabilities.dart';
+import 'package:eromi/features/reader/domain/read_session_subject.dart';
+import 'package:eromi/features/reader/domain/reader_comic_ref.dart';
+import 'package:eromi/features/reader/presentation/view_models/series_reader_provider.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 /// 阅读页外壳的稳定打开态字段（不含翻页索引 / chrome / 阅读模式）。

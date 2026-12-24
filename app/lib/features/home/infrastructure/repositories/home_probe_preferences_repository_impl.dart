@@ -1,7 +1,7 @@
-import 'package:hentai_library/features/home/infrastructure/preferences/home_probe_preference_storage.dart';
-import 'package:hentai_library/features/home/infrastructure/migrations/home_probe_preference_migration.dart';
-import 'package:hentai_library/features/home/domain/home_probe_preferences.dart';
-import 'package:hentai_library/features/home/domain/home_probe_preferences_repository.dart';
+import 'package:eromi/features/home/infrastructure/preferences/home_probe_preference_storage.dart';
+import 'package:eromi/features/home/infrastructure/migrations/home_probe_preference_migration.dart';
+import 'package:eromi/features/home/domain/home_probe_preferences.dart';
+import 'package:eromi/features/home/domain/home_probe_preferences_repository.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class HomeProbePreferencesRepositoryImpl

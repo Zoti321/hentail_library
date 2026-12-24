@@ -2,10 +2,10 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
-import 'package:hentai_library/features/reading_history/presentation/patterns/history/reading_history_list_row.dart';
-import 'package:hentai_library/features/reading_history/presentation/widgets/reading_history_list_item_metrics.dart';
+import 'package:eromi/features/reading_history/presentation/patterns/history/reading_history_list_row.dart';
+import 'package:eromi/features/reading_history/presentation/widgets/reading_history_list_item_metrics.dart';
 
-export 'package:hentai_library/features/reading_history/presentation/patterns/history/reading_history_list_row.dart';
+export 'package:eromi/features/reading_history/presentation/patterns/history/reading_history_list_row.dart';
 
 /// 默认与 [RenderViewport.defaultCacheExtent] 对齐的预构建边距。
 const double _kHistoryGridCacheExtent = 250;

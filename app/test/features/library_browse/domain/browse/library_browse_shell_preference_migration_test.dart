@@ -1,10 +1,10 @@
 import 'dart:convert';
 
-import 'package:hentai_library/features/library_browse/infrastructure/preferences/library_browse_shell_preference_storage.dart';
+import 'package:eromi/features/library_browse/infrastructure/preferences/library_browse_shell_preference_storage.dart';
 
-import 'package:hentai_library/infrastructure/preferences/app_setting_json_storage.dart';
+import 'package:eromi/infrastructure/preferences/app_setting_json_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hentai_library/features/library_browse/infrastructure/migrations/library_browse_shell_preference_migration.dart';
+import 'package:eromi/features/library_browse/infrastructure/migrations/library_browse_shell_preference_migration.dart';
 
 import 'package:shared_preferences/shared_preferences.dart';
 

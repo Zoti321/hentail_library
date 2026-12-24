@@ -1,5 +1,5 @@
-import 'package:hentai_library/features/reader/domain/reader_comic_ref.dart';
-import 'package:hentai_library/features/reader/domain/value_objects/read_session_page_index.dart';
+import 'package:eromi/features/reader/domain/reader_comic_ref.dart';
+import 'package:eromi/features/reader/domain/value_objects/read_session_page_index.dart';
 
 /// 非无痕 Read session 实体：当前页与前台阅读时长（ADR-0005 / ADR-0038）。
 ///

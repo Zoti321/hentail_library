@@ -1,10 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hentai_library/features/reader/domain/reader_comic_ref.dart';
-import 'package:hentai_library/features/reader/presentation/view_models/reader_cover_editor_notifier.dart';
-import 'package:hentai_library/shared/domain/models/enums.dart';
-import 'package:hentai_library/shared/presentation/providers/cover_command_providers.dart';
+import 'package:eromi/features/reader/domain/reader_comic_ref.dart';
+import 'package:eromi/features/reader/presentation/view_models/reader_cover_editor_notifier.dart';
+import 'package:eromi/shared/domain/models/enums.dart';
+import 'package:eromi/shared/presentation/providers/cover_command_providers.dart';
 import 'package:test/test.dart';
 
 const _comic = ReaderComicRef(

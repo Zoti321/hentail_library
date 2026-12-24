@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:hentai_library/features/app_settings/presentation/providers/app_setting_repository_provider.dart';
-import 'package:hentai_library/features/app_settings/domain/app_setting.dart';
-import 'package:hentai_library/features/app_settings/domain/reading_preferences_schema.dart';
+import 'package:eromi/features/app_settings/presentation/providers/app_setting_repository_provider.dart';
+import 'package:eromi/features/app_settings/domain/app_setting.dart';
+import 'package:eromi/features/app_settings/domain/reading_preferences_schema.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'settings_notifier.g.dart';

@@ -1,19 +1,19 @@
 import 'dart:io';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
-import 'package:hentai_library/src/rust/frb_generated.dart';
+import 'package:eromi/src/rust/frb_generated.dart';
 import 'package:path/path.dart' as p;
 
 /// 覆盖 cdylib 路径；未设置时在 `core/target/{debug,release}/` 下查找。
 const String hentaiFlutterLibEnv = 'HENTAI_FLUTTER_LIB';
 
 String _libraryFileName() {
-  if (Platform.isWindows) return 'hentai_flutter.dll';
-  if (Platform.isMacOS) return 'libhentai_flutter.dylib';
-  return 'libhentai_flutter.so';
+  if (Platform.isWindows) return 'eromi_flutter.dll';
+  if (Platform.isMacOS) return 'liberomi_flutter.dylib';
+  return 'liberomi_flutter.so';
 }
 
-/// 定位宿主平台的 `hentai_flutter` 动态库（`flutter test` 的 cwd 为 `app/`）。
+/// 定位宿主平台的 `eromi_flutter` 动态库（`flutter test` 的 cwd 为 `app/`）。
 String resolveHentaiFlutterLibrary() {
   final String? override = Platform.environment[hentaiFlutterLibEnv];
   if (override != null && override.isNotEmpty) return override;
@@ -26,8 +26,8 @@ String resolveHentaiFlutterLibrary() {
     if (File(candidate).existsSync()) return candidate;
   }
   throw StateError(
-    '找不到 hentai_flutter 动态库（$targetDir）。'
-    '先运行 `cargo build --manifest-path core/Cargo.toml -p hentai_flutter`，'
+    '找不到 eromi_flutter 动态库（$targetDir）。'
+    '先运行 `cargo build --manifest-path core/Cargo.toml -p eromi_flutter`，'
     '或设置 $hentaiFlutterLibEnv。',
   );
 }

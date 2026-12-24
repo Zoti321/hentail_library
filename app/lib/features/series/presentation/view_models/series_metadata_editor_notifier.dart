@@ -1,7 +1,7 @@
-import 'package:hentai_library/features/series/application/apply_series_metadata_form_use_case.dart';
-import 'package:hentai_library/features/series/domain/series.dart';
-import 'package:hentai_library/features/series/domain/value_objects/series_metadata_form.dart';
-import 'package:hentai_library/features/series/public/providers/series_repository_providers.dart';
+import 'package:eromi/features/series/application/apply_series_metadata_form_use_case.dart';
+import 'package:eromi/features/series/domain/series.dart';
+import 'package:eromi/features/series/domain/value_objects/series_metadata_form.dart';
+import 'package:eromi/features/series/public/providers/series_repository_providers.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'series_metadata_editor_notifier.g.dart';

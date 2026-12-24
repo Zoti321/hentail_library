@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- 统一 Dart 包、自有原生库及桌面程序的 Eromi 命名。Windows 新装默认进入 Eromi 目录，升级沿用原安装位置和数据；安装程序清理旧主程序与自有 DLL，并更新快捷方式。
+
 ## [0.5.0] - 2026-12-23
 
 ### Added

@@ -1,8 +1,8 @@
-import 'package:hentai_library/features/comic/domain/comic.dart';
-import 'package:hentai_library/features/comic/domain/smart_facet_match.dart';
-import 'package:hentai_library/features/comic_metadata/public/comic_metadata_form.dart';
-import 'package:hentai_library/shared/application/contracts/find_series_reading_context_query.dart';
-import 'package:hentai_library/shared/domain/reading/series_reading_context.dart';
+import 'package:eromi/features/comic/domain/comic.dart';
+import 'package:eromi/features/comic/domain/smart_facet_match.dart';
+import 'package:eromi/features/comic_metadata/public/comic_metadata_form.dart';
+import 'package:eromi/shared/application/contracts/find_series_reading_context_query.dart';
+import 'package:eromi/shared/domain/reading/series_reading_context.dart';
 
 /// Scope for Smart facet match on Comic metadata form.
 typedef ComicMetadataSmartFacetScope = ({

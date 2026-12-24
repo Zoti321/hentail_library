@@ -1,4 +1,4 @@
-import 'package:hentai_library/features/image_set_library/domain/image_set_reader_entry.dart';
+import 'package:eromi/features/image_set_library/domain/image_set_reader_entry.dart';
 
 /// Image set Reader 的 go_router query 编解码（ADR-0061）。
 class ImageSetReaderRouteArgs {

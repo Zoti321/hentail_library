@@ -1,4 +1,4 @@
-import 'package:hentai_library/core/util/format_byte_size.dart';
+import 'package:eromi/core/util/format_byte_size.dart';
 import 'package:test/test.dart';
 
 void main() {

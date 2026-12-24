@@ -1,4 +1,4 @@
-import 'package:hentai_library/features/series/domain/library_serialization_status_filter.dart';
+import 'package:eromi/features/series/domain/library_serialization_status_filter.dart';
 import 'package:test/test.dart';
 
 void main() {

@@ -1,9 +1,9 @@
 import 'dart:typed_data';
 
-import 'package:hentai_library/features/comic_metadata/domain/author.dart';
-import 'package:hentai_library/features/comic_metadata/domain/author_detail.dart';
-import 'package:hentai_library/shared/domain/models/value_objects/page_request.dart';
-import 'package:hentai_library/shared/domain/models/value_objects/paged_result.dart';
+import 'package:eromi/features/comic_metadata/domain/author.dart';
+import 'package:eromi/features/comic_metadata/domain/author_detail.dart';
+import 'package:eromi/shared/domain/models/value_objects/page_request.dart';
+import 'package:eromi/shared/domain/models/value_objects/paged_result.dart';
 
 /// Author 仓储：稳定身份字典、Author link、详情聚合与用户上传 Author image。
 abstract class AuthorRepository {

@@ -1,4 +1,4 @@
-import 'package:hentai_library/features/comic_metadata/domain/author_detail.dart';
+import 'package:eromi/features/comic_metadata/domain/author_detail.dart';
 
 /// Author 编辑草稿中的一条链接（已有链带 id；新增为 null）。
 typedef AuthorEditLinkDraft = ({

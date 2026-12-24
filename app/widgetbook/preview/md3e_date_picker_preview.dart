@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:hentai_library/design-system/design_system.dart';
+import 'package:eromi/design-system/design_system.dart';
 
 /// Standalone Lab coverage for all single-date presentation variants.
 class Md3eDatePickerPreview extends StatefulWidget {

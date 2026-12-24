@@ -1,11 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hentai_library/features/app_settings/presentation/providers/diagnostic_providers.dart';
+import 'package:eromi/features/app_settings/presentation/providers/diagnostic_providers.dart';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
-import 'package:hentai_library/shared/application/logging/app_log.dart';
-import 'package:hentai_library/shared/ui/widgets/feedback/app_snackbar.dart';
-import 'package:hentai_library/design-system/design_system.dart';
+import 'package:eromi/shared/application/logging/app_log.dart';
+import 'package:eromi/shared/ui/widgets/feedback/app_snackbar.dart';
+import 'package:eromi/design-system/design_system.dart';
 import 'package:intl/intl.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:path/path.dart' as p;

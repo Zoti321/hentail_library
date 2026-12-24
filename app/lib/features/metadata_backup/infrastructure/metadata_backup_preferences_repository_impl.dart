@@ -1,4 +1,4 @@
-import 'package:hentai_library/features/metadata_backup/domain/metadata_backup_preferences_repository.dart';
+import 'package:eromi/features/metadata_backup/domain/metadata_backup_preferences_repository.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 const String metadataAutoBackupStorageKey = 'metadata_auto_backup_enabled_v1';

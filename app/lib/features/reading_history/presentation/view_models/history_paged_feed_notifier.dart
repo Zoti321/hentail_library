@@ -1,16 +1,16 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:hentai_library/core/util/debouncer.dart';
-import 'package:hentai_library/features/reading_history/domain/reading_history_section_counts.dart';
-import 'package:hentai_library/features/reading_history/presentation/models/history_card_item.dart';
-import 'package:hentai_library/features/reading_history/presentation/patterns/history/history_time_grouping.dart';
-import 'package:hentai_library/features/reading_history/presentation/view_models/history_paged_feed_state.dart';
-import 'package:hentai_library/features/reading_history/public.dart' as entity;
-import 'package:hentai_library/features/reading_history/public/providers/reading_history_repository_providers.dart';
-import 'package:hentai_library/shared/application/logging/app_log.dart';
-import 'package:hentai_library/shared/domain/models/value_objects/page_request.dart';
-import 'package:hentai_library/shared/domain/models/value_objects/paged_result.dart';
+import 'package:eromi/core/util/debouncer.dart';
+import 'package:eromi/features/reading_history/domain/reading_history_section_counts.dart';
+import 'package:eromi/features/reading_history/presentation/models/history_card_item.dart';
+import 'package:eromi/features/reading_history/presentation/patterns/history/history_time_grouping.dart';
+import 'package:eromi/features/reading_history/presentation/view_models/history_paged_feed_state.dart';
+import 'package:eromi/features/reading_history/public.dart' as entity;
+import 'package:eromi/features/reading_history/public/providers/reading_history_repository_providers.dart';
+import 'package:eromi/shared/application/logging/app_log.dart';
+import 'package:eromi/shared/domain/models/value_objects/page_request.dart';
+import 'package:eromi/shared/domain/models/value_objects/paged_result.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'history_paged_feed_notifier.g.dart';

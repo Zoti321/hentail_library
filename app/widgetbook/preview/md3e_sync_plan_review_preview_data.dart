@@ -1,4 +1,4 @@
-import 'package:hentai_library/features/library_admin/domain/library_sync_candidate_plan.dart';
+import 'package:eromi/features/library_admin/domain/library_sync_candidate_plan.dart';
 
 /// Widgetbook / Lab sample for [SyncPlanReviewDialog].
 abstract final class SyncPlanReviewPreviewData {

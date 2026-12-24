@@ -1,8 +1,8 @@
-import 'package:hentai_library/features/comic_metadata/public/contracts.dart';
-import 'package:hentai_library/features/reading_stats/domain/home_page_counts_repository.dart';
-import 'package:hentai_library/infrastructure/frb/frb_call_guard.dart';
-import 'package:hentai_library/features/reading_stats/domain/home_page_counts.dart';
-import 'package:hentai_library/src/rust/api/home.dart' as rust;
+import 'package:eromi/features/comic_metadata/public/contracts.dart';
+import 'package:eromi/features/reading_stats/domain/home_page_counts_repository.dart';
+import 'package:eromi/infrastructure/frb/frb_call_guard.dart';
+import 'package:eromi/features/reading_stats/domain/home_page_counts.dart';
+import 'package:eromi/src/rust/api/home.dart' as rust;
 
 class HomePageCountsRepositoryImpl implements HomePageCountsRepository {
   const HomePageCountsRepositoryImpl({

@@ -1,5 +1,5 @@
 import 'package:test/test.dart';
-import 'package:hentai_library/shared/ui/navigation/libraries_routes.dart';
+import 'package:eromi/shared/ui/navigation/libraries_routes.dart';
 
 void main() {
   group('LibrariesRoutes', () {

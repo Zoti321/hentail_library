@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:hentai_library/features/library_admin/presentation/views/library/library_edit_page.dart';
+import 'package:eromi/features/library_admin/presentation/views/library/library_edit_page.dart';
 
 import '../preview/md3e_library_edit_preview_data.dart';
 
-import 'package:hentai_library/design-system/design_system.dart';
-import 'package:hentai_library/features/library_admin/domain/value_objects/library_form.dart';
+import 'package:eromi/design-system/design_system.dart';
+import 'package:eromi/features/library_admin/domain/value_objects/library_form.dart';
 
 /// Lab / Widgetbook：Library 表单 preview；远程 WebDAV 凭证可编辑内存，不写 secure storage / 无真实连接。
 class LibraryEditPageLabHost extends StatefulWidget {

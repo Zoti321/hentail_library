@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:hentai_library/l10n/app_localizations.dart';
-import 'package:hentai_library/shared/ui/l10n/app_localizations_x.dart';
-import 'package:hentai_library/features/library_browse/presentation/author/widgets/author_link_platform_icon.dart';
-import 'package:hentai_library/features/library_browse/presentation/providers/author_link_providers.dart';
-import 'package:hentai_library/features/comic_metadata/public/comic_metadata_entities.dart';
-import 'package:hentai_library/shared/ui/widgets/feedback/app_snackbar.dart';
-import 'package:hentai_library/design-system/design_system.dart';
+import 'package:eromi/l10n/app_localizations.dart';
+import 'package:eromi/shared/ui/l10n/app_localizations_x.dart';
+import 'package:eromi/features/library_browse/presentation/author/widgets/author_link_platform_icon.dart';
+import 'package:eromi/features/library_browse/presentation/providers/author_link_providers.dart';
+import 'package:eromi/features/comic_metadata/public/comic_metadata_entities.dart';
+import 'package:eromi/shared/ui/widgets/feedback/app_snackbar.dart';
+import 'package:eromi/design-system/design_system.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 /// Author link icon 列表：打开链接；增删改走「编辑作者」对话框。

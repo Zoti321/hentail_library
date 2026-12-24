@@ -1,5 +1,5 @@
-import 'package:hentai_library/features/comic/domain/smart_facet_match.dart';
-import 'package:hentai_library/features/comic/application/load_comic_smart_facet_candidates_use_case.dart'
+import 'package:eromi/features/comic/domain/smart_facet_match.dart';
+import 'package:eromi/features/comic/application/load_comic_smart_facet_candidates_use_case.dart'
     show ComicMetadataSmartFacetScope;
 
 /// Builds a Lab or Widgetbook scope without a loaded Comic.

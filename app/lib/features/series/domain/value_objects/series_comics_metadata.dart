@@ -1,4 +1,4 @@
-import 'package:hentai_library/shared/domain/models/value_objects/author_ref.dart';
+import 'package:eromi/shared/domain/models/value_objects/author_ref.dart';
 
 /// 系列内漫画聚合元数据（作者、标签、Language / Parody / Character、R18）。
 class SeriesComicsMetadata {

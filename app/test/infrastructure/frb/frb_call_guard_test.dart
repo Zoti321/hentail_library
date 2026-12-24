@@ -1,7 +1,7 @@
-import 'package:hentai_library/infrastructure/frb/frb_operation_exception.dart';
-import 'package:hentai_library/shared/application/errors/app_exception.dart';
-import 'package:hentai_library/infrastructure/frb/frb_call_guard.dart';
-import 'package:hentai_library/src/rust/api/init.dart';
+import 'package:eromi/infrastructure/frb/frb_operation_exception.dart';
+import 'package:eromi/shared/application/errors/app_exception.dart';
+import 'package:eromi/infrastructure/frb/frb_call_guard.dart';
+import 'package:eromi/src/rust/api/init.dart';
 import 'package:test/test.dart';
 
 void main() {

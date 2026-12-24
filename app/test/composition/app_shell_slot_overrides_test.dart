@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hentai_library/composition/overrides/app_shell_slot_overrides.dart';
-import 'package:hentai_library/shared/presentation/providers/app_shell_providers.dart';
+import 'package:eromi/composition/overrides/app_shell_slot_overrides.dart';
+import 'package:eromi/shared/presentation/providers/app_shell_providers.dart';
 import 'package:riverpod/misc.dart' show Override, ProviderException;
 
 void main() {

@@ -274,7 +274,7 @@ jobs:
           flutter build macos --release --build-name="$ACCEPTANCE_VERSION" --build-number=4001
           cd ..
           mkdir -p dist
-          hdiutil create -volname Eromi -srcfolder app/build/macos/Build/Products/Release/hentai_library.app -format UDZO dist/candidate.dmg
+          hdiutil create -volname Eromi -srcfolder app/build/macos/Build/Products/Release/Eromi.app -format UDZO dist/candidate.dmg
       - name: Build iOS simulator candidate
         if: matrix.platform == 'ios'
         run: |

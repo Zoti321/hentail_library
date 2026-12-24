@@ -3,4 +3,4 @@
 /// 本文件仅作单向 re-export（feature → shared）；新代码请直接 import shared 路径。
 library;
 
-export 'package:hentai_library/shared/application/contracts/exit_library_reorder_command.dart';
+export 'package:eromi/shared/application/contracts/exit_library_reorder_command.dart';

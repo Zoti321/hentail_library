@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:hentai_library/design-system/design_system.dart';
-import 'package:hentai_library/l10n/app_localizations.dart';
+import 'package:eromi/design-system/design_system.dart';
+import 'package:eromi/l10n/app_localizations.dart';
 
 /// Applies zh (or [locale]) AppLocalizations delegates to a [MaterialApp].
 ///

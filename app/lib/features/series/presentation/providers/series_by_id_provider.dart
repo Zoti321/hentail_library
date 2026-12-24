@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hentai_library/features/series/public/providers/series_repository_providers.dart';
-import 'package:hentai_library/features/library_admin/public.dart';
-import 'package:hentai_library/features/series/domain/series.dart';
+import 'package:eromi/features/series/public/providers/series_repository_providers.dart';
+import 'package:eromi/features/library_admin/public.dart';
+import 'package:eromi/features/series/domain/series.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'series_by_id_provider.g.dart';

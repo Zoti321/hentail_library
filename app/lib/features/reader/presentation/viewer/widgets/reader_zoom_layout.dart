@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:hentai_library/features/reader/domain/reading_mode.dart';
+import 'package:eromi/features/reader/domain/reading_mode.dart';
 
 export 'reader_zoom_continuous_item.dart';
 

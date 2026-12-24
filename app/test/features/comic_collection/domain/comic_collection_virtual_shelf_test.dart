@@ -1,5 +1,5 @@
-import 'package:hentai_library/features/comic_collection/domain/comic_collection_virtual_shelf.dart';
-import 'package:hentai_library/features/comic_collection/domain/comic_user_collection.dart';
+import 'package:eromi/features/comic_collection/domain/comic_collection_virtual_shelf.dart';
+import 'package:eromi/features/comic_collection/domain/comic_user_collection.dart';
 import 'package:test/test.dart';
 
 void main() {

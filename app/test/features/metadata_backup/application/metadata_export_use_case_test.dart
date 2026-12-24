@@ -1,14 +1,14 @@
-import 'package:hentai_library/features/metadata_backup/infrastructure/metadata_backup_file_gateway.dart';
+import 'package:eromi/features/metadata_backup/infrastructure/metadata_backup_file_gateway.dart';
 
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:hentai_library/features/metadata_backup/application/metadata_export_use_case.dart';
-import 'package:hentai_library/features/metadata_backup/domain/metadata_export_options.dart';
-import 'package:hentai_library/features/metadata_backup/domain/metadata_backup_manifest.dart';
-import 'package:hentai_library/features/metadata_backup/domain/metadata_backup_repository.dart';
-import 'package:hentai_library/features/metadata_backup/domain/metadata_import_preview.dart';
-import 'package:hentai_library/features/metadata_backup/domain/metadata_import_result.dart';
+import 'package:eromi/features/metadata_backup/application/metadata_export_use_case.dart';
+import 'package:eromi/features/metadata_backup/domain/metadata_export_options.dart';
+import 'package:eromi/features/metadata_backup/domain/metadata_backup_manifest.dart';
+import 'package:eromi/features/metadata_backup/domain/metadata_backup_repository.dart';
+import 'package:eromi/features/metadata_backup/domain/metadata_import_preview.dart';
+import 'package:eromi/features/metadata_backup/domain/metadata_import_result.dart';
 import 'package:test/test.dart';
 
 void main() {

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:hentai_library/features/comic/presentation/providers/cover_viewport.dart';
+import 'package:eromi/features/comic/presentation/providers/cover_viewport.dart';
 
 /// Reports [index] visibility into [coverViewportProvider] for [scope].
 class CoverViewportSensor extends ConsumerStatefulWidget {

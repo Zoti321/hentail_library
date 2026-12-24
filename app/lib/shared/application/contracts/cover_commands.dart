@@ -1,4 +1,4 @@
-import 'package:hentai_library/shared/domain/models/enums.dart';
+import 'package:eromi/shared/domain/models/enums.dart';
 
 typedef ComicCoverSetCommand = Future<void> Function({
   required String comicId,

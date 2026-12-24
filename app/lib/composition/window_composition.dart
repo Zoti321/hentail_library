@@ -1,8 +1,8 @@
 import 'package:flutter/widgets.dart';
-import 'package:hentai_library/design-system/design_system.dart';
-import 'package:hentai_library/infrastructure/window/window_close_listener.dart';
-import 'package:hentai_library/infrastructure/window/window_manager_bindings.dart';
-import 'package:hentai_library/shared/ui/window/app_window_title.dart';
+import 'package:eromi/design-system/design_system.dart';
+import 'package:eromi/infrastructure/window/window_close_listener.dart';
+import 'package:eromi/infrastructure/window/window_manager_bindings.dart';
+import 'package:eromi/shared/ui/window/app_window_title.dart';
 
 Future<void> setAppWindowFullscreen(bool value) async {
   if (supportsDesktopWindowChrome) await windowManagerSetFullscreen(value);

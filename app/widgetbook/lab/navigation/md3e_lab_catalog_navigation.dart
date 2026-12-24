@@ -1,22 +1,22 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:hentai_library/features/comic/presentation/views/comic_detail/comic_detail_page.dart';
-import 'package:hentai_library/features/series/presentation/views/series_detail/series_detail_page_lab_host.dart';
-import 'package:hentai_library/design-system/design_system.dart';
+import 'package:eromi/features/comic/presentation/views/comic_detail/comic_detail_page.dart';
+import 'package:eromi/features/series/presentation/views/series_detail/series_detail_page_lab_host.dart';
+import 'package:eromi/design-system/design_system.dart';
 
 import '../data/md3e_lab_catalog_detail_preview_data.dart';
 
-import 'package:hentai_library/features/comic/public/ui/comic_metadata_edit_draft.dart';
-import 'package:hentai_library/features/comic/public/ui/comic_metadata_edit_layout.dart';
-import 'package:hentai_library/features/comic/public/ui/comic_metadata_edit_present.dart';
-import 'package:hentai_library/features/series/public/ui/series_metadata_edit_draft.dart';
-import 'package:hentai_library/features/series/public/ui/series_metadata_edit_layout.dart';
-import 'package:hentai_library/features/series/public/ui/series_metadata_edit_present.dart';
+import 'package:eromi/features/comic/public/ui/comic_metadata_edit_draft.dart';
+import 'package:eromi/features/comic/public/ui/comic_metadata_edit_layout.dart';
+import 'package:eromi/features/comic/public/ui/comic_metadata_edit_present.dart';
+import 'package:eromi/features/series/public/ui/series_metadata_edit_draft.dart';
+import 'package:eromi/features/series/public/ui/series_metadata_edit_layout.dart';
+import 'package:eromi/features/series/public/ui/series_metadata_edit_present.dart';
 
 import 'md3e_lab_reader_navigation.dart';
 
-import 'package:hentai_library/shared/domain/models/enums.dart';
+import 'package:eromi/shared/domain/models/enums.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 
 /// Lab 详情页头「更多」占位（不接生产 overflow 动作）。

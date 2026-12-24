@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hentai_library/features/app_settings/infrastructure/load_installed_app_version.dart';
+import 'package:eromi/features/app_settings/infrastructure/load_installed_app_version.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 void main() {

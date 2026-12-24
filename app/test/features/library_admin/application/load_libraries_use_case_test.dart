@@ -1,13 +1,13 @@
 import 'dart:async';
 
-import 'package:hentai_library/features/library_admin/application/library_migration_store.dart';
+import 'package:eromi/features/library_admin/application/library_migration_store.dart';
 import 'package:test/test.dart';
-import 'package:hentai_library/features/library_admin/application/load_libraries_use_case.dart';
-import 'package:hentai_library/features/library_admin/domain/library_repository.dart';
-import 'package:hentai_library/features/library_admin/domain/libraries_state.dart';
-import 'package:hentai_library/features/library_admin/domain/local_library.dart';
-import 'package:hentai_library/features/library_admin/domain/resource_format_category.dart';
-import 'package:hentai_library/features/library_admin/domain/value_objects/scan_interval.dart';
+import 'package:eromi/features/library_admin/application/load_libraries_use_case.dart';
+import 'package:eromi/features/library_admin/domain/library_repository.dart';
+import 'package:eromi/features/library_admin/domain/libraries_state.dart';
+import 'package:eromi/features/library_admin/domain/local_library.dart';
+import 'package:eromi/features/library_admin/domain/resource_format_category.dart';
+import 'package:eromi/features/library_admin/domain/value_objects/scan_interval.dart';
 
 class _Repository implements LibraryRepository {
   final calls = <String>[];

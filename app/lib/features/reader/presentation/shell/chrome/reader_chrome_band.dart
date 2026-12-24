@@ -1,9 +1,9 @@
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
-import 'package:hentai_library/design-system/design_system.dart';
-import 'package:hentai_library/features/reader/presentation/layout/reader_chrome_metrics.dart';
-import 'package:hentai_library/features/reader/presentation/shell/chrome/reader_chrome_scope.dart';
+import 'package:eromi/design-system/design_system.dart';
+import 'package:eromi/features/reader/presentation/layout/reader_chrome_metrics.dart';
+import 'package:eromi/features/reader/presentation/shell/chrome/reader_chrome_scope.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 
 enum ReaderChromeBandEdge { top, bottom }

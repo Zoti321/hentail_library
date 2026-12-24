@@ -1,10 +1,10 @@
-import 'package:hentai_library/features/comic_trash/domain/comic_trash_target_ids_specification.dart';
-import 'package:hentai_library/features/comic_trash/domain/trashed_comic.dart';
-import 'package:hentai_library/shared/domain/events/events.dart';
-import 'package:hentai_library/shared/domain/models/value_objects/page_request.dart';
-import 'package:hentai_library/shared/domain/models/value_objects/paged_result.dart';
-import 'package:hentai_library/features/comic_trash/domain/comic_trash_reader_session_port.dart';
-import 'package:hentai_library/features/comic_trash/domain/comic_trash_repository.dart';
+import 'package:eromi/features/comic_trash/domain/comic_trash_target_ids_specification.dart';
+import 'package:eromi/features/comic_trash/domain/trashed_comic.dart';
+import 'package:eromi/shared/domain/events/events.dart';
+import 'package:eromi/shared/domain/models/value_objects/page_request.dart';
+import 'package:eromi/shared/domain/models/value_objects/paged_result.dart';
+import 'package:eromi/features/comic_trash/domain/comic_trash_reader_session_port.dart';
+import 'package:eromi/features/comic_trash/domain/comic_trash_repository.dart';
 
 typedef ComicPurgeOutcome = ({ComicPurgeResult result, List<String> purgedIds});
 

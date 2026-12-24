@@ -1,9 +1,8 @@
-import 'package:hentai_library/features/comic_metadata/infrastructure/adapters/named_facet_form_frb_adapter.dart';
-import 'package:hentai_library/features/comic_metadata/domain/named_facet_form_candidate.dart';
-import 'package:hentai_library/infrastructure/frb/frb_call_guard.dart';
-import 'package:hentai_library/src/rust/api/named_facet/form.dart' as rust;
-import 'package:hentai_library/src/rust/api/named_facet/types.dart'
-    as rust_types;
+import 'package:eromi/features/comic_metadata/infrastructure/adapters/named_facet_form_frb_adapter.dart';
+import 'package:eromi/features/comic_metadata/domain/named_facet_form_candidate.dart';
+import 'package:eromi/infrastructure/frb/frb_call_guard.dart';
+import 'package:eromi/src/rust/api/named_facet/form.dart' as rust;
+import 'package:eromi/src/rust/api/named_facet/types.dart' as rust_types;
 
 /// Comic metadata form 候选列表 FRB 薄封装。
 class NamedFacetFormFrbAdapter {

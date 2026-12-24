@@ -1,4 +1,4 @@
-import 'package:hentai_library/shared/domain/models/enums.dart';
+import 'package:eromi/shared/domain/models/enums.dart';
 
 /// Lab 目录卡片占位文案（浏览页与详情 preview 共用）。
 class LabCatalogItemPreview {

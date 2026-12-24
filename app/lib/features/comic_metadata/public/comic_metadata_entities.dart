@@ -4,7 +4,7 @@
 /// 跨模块只经此 thin re-export 读取，不复制 DTO。
 library;
 
-export 'package:hentai_library/features/comic_metadata/domain/author.dart';
-export 'package:hentai_library/features/comic_metadata/domain/author_detail.dart';
-export 'package:hentai_library/features/comic_metadata/domain/author_detail_edit_form.dart';
-export 'package:hentai_library/features/comic_metadata/domain/tag.dart';
+export 'package:eromi/features/comic_metadata/domain/author.dart';
+export 'package:eromi/features/comic_metadata/domain/author_detail.dart';
+export 'package:eromi/features/comic_metadata/domain/author_detail_edit_form.dart';
+export 'package:eromi/features/comic_metadata/domain/tag.dart';

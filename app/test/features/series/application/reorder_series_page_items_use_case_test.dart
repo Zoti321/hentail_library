@@ -1,6 +1,6 @@
-import 'package:hentai_library/features/series/application/reorder_series_page_items_use_case.dart';
-import 'package:hentai_library/features/series/domain/series_repository.dart';
-import 'package:hentai_library/shared/domain/events/events.dart';
+import 'package:eromi/features/series/application/reorder_series_page_items_use_case.dart';
+import 'package:eromi/features/series/domain/series_repository.dart';
+import 'package:eromi/shared/domain/events/events.dart';
 import 'package:test/test.dart';
 
 class _Repo implements SeriesRepository {

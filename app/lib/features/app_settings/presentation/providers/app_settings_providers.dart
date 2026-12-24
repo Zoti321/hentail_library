@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hentai_library/features/app_settings/domain/app_setting.dart';
-import 'package:hentai_library/features/app_settings/domain/reading_preferences_schema.dart';
-import 'package:hentai_library/features/app_settings/public/presentation/settings_view_model_exports.dart';
+import 'package:eromi/features/app_settings/domain/app_setting.dart';
+import 'package:eromi/features/app_settings/domain/reading_preferences_schema.dart';
+import 'package:eromi/features/app_settings/public/presentation/settings_view_model_exports.dart';
 
 /// 应用设置（唯一读入口，ADR-0046）。
 ///

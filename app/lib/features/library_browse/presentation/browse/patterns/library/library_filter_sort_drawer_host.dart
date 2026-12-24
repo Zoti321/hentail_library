@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/widgets.dart';
-import 'package:hentai_library/features/library_browse/presentation/browse/patterns/library/library_filter_sort_side_sheet.dart';
+import 'package:eromi/features/library_browse/presentation/browse/patterns/library/library_filter_sort_side_sheet.dart';
 
 /// 持有筛选状态并调用 [LibraryFilterSortSideSheet.show]，供 Lab 预览与测试。
 class LibraryFilterSortDrawerHost extends StatefulWidget {

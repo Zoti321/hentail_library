@@ -1,8 +1,8 @@
-import 'package:hentai_library/infrastructure/frb/frb_call_guard.dart';
-import 'package:hentai_library/features/home/domain/home_page_read_models.dart';
-import 'package:hentai_library/features/home/domain/home_page_repository.dart';
-import 'package:hentai_library/src/rust/api/home.dart' as rust;
-import 'package:hentai_library/src/rust/api/probe.dart' as rust_probe;
+import 'package:eromi/infrastructure/frb/frb_call_guard.dart';
+import 'package:eromi/features/home/domain/home_page_read_models.dart';
+import 'package:eromi/features/home/domain/home_page_repository.dart';
+import 'package:eromi/src/rust/api/home.dart' as rust;
+import 'package:eromi/src/rust/api/probe.dart' as rust_probe;
 
 class HomePageRepositoryImpl implements HomePageRepository {
   const HomePageRepositoryImpl();

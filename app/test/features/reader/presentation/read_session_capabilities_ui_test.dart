@@ -1,5 +1,5 @@
-import 'package:hentai_library/features/reader/domain/read_session_capabilities.dart';
-import 'package:hentai_library/features/reader/presentation/routing/reader_route_context.dart';
+import 'package:eromi/features/reader/domain/read_session_capabilities.dart';
+import 'package:eromi/features/reader/presentation/routing/reader_route_context.dart';
 import 'package:test/test.dart';
 
 void main() {

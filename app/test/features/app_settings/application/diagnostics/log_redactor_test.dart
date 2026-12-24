@@ -1,4 +1,4 @@
-import 'package:hentai_library/features/app_settings/application/diagnostics/log_redactor.dart';
+import 'package:eromi/features/app_settings/application/diagnostics/log_redactor.dart';
 import 'package:test/test.dart';
 
 void main() {

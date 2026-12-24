@@ -1,13 +1,13 @@
-import 'package:hentai_library/infrastructure/frb/frb_call_guard.dart';
-import 'package:hentai_library/features/library_admin/infrastructure/repositories/secure_remote_library_credential_store.dart';
-import 'package:hentai_library/features/library_admin/domain/resource_format_category.dart';
-import 'package:hentai_library/features/library_admin/domain/library_sidebar_layout.dart';
-import 'package:hentai_library/features/library_admin/domain/value_objects/scan_interval.dart';
-import 'package:hentai_library/features/library_admin/domain/local_library.dart';
-import 'package:hentai_library/features/library_admin/domain/library_repository.dart';
-import 'package:hentai_library/features/library_admin/domain/remote_library_credential_store.dart';
-import 'package:hentai_library/src/rust/api/library.dart' as rust;
-import 'package:hentai_library/src/rust/api/sync.dart' as rust_sync;
+import 'package:eromi/infrastructure/frb/frb_call_guard.dart';
+import 'package:eromi/features/library_admin/infrastructure/repositories/secure_remote_library_credential_store.dart';
+import 'package:eromi/features/library_admin/domain/resource_format_category.dart';
+import 'package:eromi/features/library_admin/domain/library_sidebar_layout.dart';
+import 'package:eromi/features/library_admin/domain/value_objects/scan_interval.dart';
+import 'package:eromi/features/library_admin/domain/local_library.dart';
+import 'package:eromi/features/library_admin/domain/library_repository.dart';
+import 'package:eromi/features/library_admin/domain/remote_library_credential_store.dart';
+import 'package:eromi/src/rust/api/library.dart' as rust;
+import 'package:eromi/src/rust/api/sync.dart' as rust_sync;
 
 class LibraryRepositoryImpl implements LibraryRepository {
   const LibraryRepositoryImpl({RemoteLibraryCredentialStore? credentials})

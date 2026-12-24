@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hentai_library/features/app_settings/infrastructure/services/app_update/github_app_update_gateway.dart';
+import 'package:eromi/features/app_settings/infrastructure/services/app_update/github_app_update_gateway.dart';
 
 void main() {
   group('GitHub release connection recovery', () {

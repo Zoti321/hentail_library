@@ -1,5 +1,5 @@
-import 'package:hentai_library/features/comic/presentation/views/comic_detail/comic_detail_view_object.dart';
-import 'package:hentai_library/shared/domain/models/value_objects/author_ref.dart';
+import 'package:eromi/features/comic/presentation/views/comic_detail/comic_detail_view_object.dart';
+import 'package:eromi/shared/domain/models/value_objects/author_ref.dart';
 
 /// Lab 漫画元数据编辑草稿（无领域 / Riverpod）。
 class ComicMetadataEditDraft {

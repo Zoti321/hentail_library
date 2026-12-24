@@ -1,5 +1,5 @@
-import 'package:hentai_library/shared/presentation/providers/trash_comics_command_provider.dart';
-import 'package:hentai_library/composition/modules/comic_trash/trash_comics_command.dart';
+import 'package:eromi/shared/presentation/providers/trash_comics_command_provider.dart';
+import 'package:eromi/composition/modules/comic_trash/trash_comics_command.dart';
 import 'package:riverpod/misc.dart' show Override;
 
 /// comic_trash owner 命令 注入（#435）。

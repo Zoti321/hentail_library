@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:hentai_library/shared/domain/events/events.dart';
+import 'package:eromi/shared/domain/events/events.dart';
 
 /// 原生 `StreamController` 实现（ADR-0039）：全应用唯一 [DomainEventBus] 实现。
 ///

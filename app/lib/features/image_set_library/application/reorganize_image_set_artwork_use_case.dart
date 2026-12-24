@@ -1,5 +1,5 @@
-import 'package:hentai_library/features/image_set_library/domain/image_set_artwork.dart';
-import 'package:hentai_library/shared/domain/events/events.dart';
+import 'package:eromi/features/image_set_library/domain/image_set_artwork.dart';
+import 'package:eromi/shared/domain/events/events.dart';
 
 /// Artwork 页面拆分 / 移动（ADR-0079 §22：拆分出的新 Artwork 复制源 T/P/C）；Core 不发事件，成功后发布 catalog 变更。
 class ReorganizeImageSetArtworkUseCase {

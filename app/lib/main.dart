@@ -1,19 +1,19 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:hentai_library/composition/window_composition.dart';
-import 'package:hentai_library/shared/ui/image/image_cache_config.dart';
-import 'package:hentai_library/l10n/app_localizations.dart';
-import 'package:hentai_library/shared/application/logging/app_log.dart';
-import 'package:hentai_library/composition/logging_composition.dart';
-import 'package:hentai_library/design-system/design_system.dart';
-import 'package:hentai_library/infrastructure/frb/frb_call_guard.dart';
-import 'package:hentai_library/infrastructure/frb/frb_zone_guard.dart';
-import 'package:hentai_library/src/rust/api/comic.dart';
-import 'package:hentai_library/src/rust/api/logging.dart';
-import 'package:hentai_library/src/rust/frb_generated.dart';
-import 'package:hentai_library/composition/app_composition.dart';
-import 'package:hentai_library/features/bootstrap/presentation/views/app.dart';
+import 'package:eromi/composition/window_composition.dart';
+import 'package:eromi/shared/ui/image/image_cache_config.dart';
+import 'package:eromi/l10n/app_localizations.dart';
+import 'package:eromi/shared/application/logging/app_log.dart';
+import 'package:eromi/composition/logging_composition.dart';
+import 'package:eromi/design-system/design_system.dart';
+import 'package:eromi/infrastructure/frb/frb_call_guard.dart';
+import 'package:eromi/infrastructure/frb/frb_zone_guard.dart';
+import 'package:eromi/src/rust/api/comic.dart';
+import 'package:eromi/src/rust/api/logging.dart';
+import 'package:eromi/src/rust/frb_generated.dart';
+import 'package:eromi/composition/app_composition.dart';
+import 'package:eromi/features/bootstrap/presentation/views/app.dart';
 import 'package:path_provider/path_provider.dart';
 
 void main() {

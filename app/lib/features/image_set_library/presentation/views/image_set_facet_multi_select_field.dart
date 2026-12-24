@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hentai_library/design-system/design_system.dart';
-import 'package:hentai_library/features/image_set_library/domain/image_set_named_facet_kind.dart';
-import 'package:hentai_library/features/image_set_library/presentation/providers/image_set_facet_dictionary_providers.dart';
-import 'package:hentai_library/l10n/app_localizations.dart';
-import 'package:hentai_library/shared/ui/l10n/app_localizations_x.dart';
+import 'package:eromi/design-system/design_system.dart';
+import 'package:eromi/features/image_set_library/domain/image_set_named_facet_kind.dart';
+import 'package:eromi/features/image_set_library/presentation/providers/image_set_facet_dictionary_providers.dart';
+import 'package:eromi/l10n/app_localizations.dart';
+import 'package:eromi/shared/ui/l10n/app_localizations_x.dart';
 
 /// Image set 元数据编辑：facet 多选（字典由 image_set_library owner 提供）。
 class ImageSetFacetMultiSelectField extends ConsumerWidget {

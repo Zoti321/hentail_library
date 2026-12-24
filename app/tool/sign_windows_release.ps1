@@ -37,7 +37,7 @@ function Import-CodeSigningCertificate {
         Write-Host 'No WINDOWS_CODESIGN_PFX_BASE64; creating ephemeral self-signed certificate.'
         $cert = New-SelfSignedCertificate `
             -Type CodeSigningCert `
-            -Subject 'CN=Hentai Library (Self-Signed)' `
+            -Subject 'CN=Eromi (Self-Signed)' `
             -CertStoreLocation 'Cert:\CurrentUser\My' `
             -HashAlgorithm SHA256 `
             -KeyExportPolicy Exportable `
@@ -53,7 +53,7 @@ function Import-CodeSigningCertificate {
     }
 
     Write-Host 'Importing code-signing certificate from WINDOWS_CODESIGN_PFX_BASE64.'
-    $pfxPath = Join-Path $env:RUNNER_TEMP 'hentai_library_codesign.pfx'
+    $pfxPath = Join-Path $env:RUNNER_TEMP 'eromi_codesign.pfx'
     $pfxBytes = [Convert]::FromBase64String($env:WINDOWS_CODESIGN_PFX_BASE64)
     [IO.File]::WriteAllBytes($pfxPath, $pfxBytes)
     $securePassword = ConvertTo-SecureString $env:WINDOWS_CODESIGN_PFX_PASSWORD -AsPlainText -Force

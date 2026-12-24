@@ -1,4 +1,4 @@
-import 'package:hentai_library/features/reader/domain/reading_mode.dart';
+import 'package:eromi/features/reader/domain/reading_mode.dart';
 
 /// Komga-style spread table: page↔item mapping (1-based pages).
 abstract final class SpreadTable {

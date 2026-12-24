@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:hentai_library/features/image_set_library/domain/image_set_reader_entry.dart';
-import 'package:hentai_library/features/reader/public.dart';
+import 'package:eromi/features/image_set_library/domain/image_set_reader_entry.dart';
+import 'package:eromi/features/reader/public.dart';
 
 /// 将 Image set Reader 压入根 Navigator；退出即 pop 回图集详情。
 void pushImageSetReaderPage(

@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:hentai_library/l10n/app_localizations.dart';
-import 'package:hentai_library/shared/ui/l10n/app_localizations_x.dart';
-import 'package:hentai_library/features/library_admin/domain/value_objects/scan_interval.dart';
+import 'package:eromi/l10n/app_localizations.dart';
+import 'package:eromi/shared/ui/l10n/app_localizations_x.dart';
+import 'package:eromi/features/library_admin/domain/value_objects/scan_interval.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
-import 'package:hentai_library/features/library_admin/presentation/l10n/library_admin_l10n.dart';
+import 'package:eromi/features/library_admin/presentation/l10n/library_admin_l10n.dart';
 
 /// Scan interval 单选（[M3EDropdownMenu]）。
 class ScanIntervalDropdown extends StatelessWidget {

@@ -1,10 +1,10 @@
-import 'package:hentai_library/features/comic/public/library_comic_browse_rules.dart';
-import 'package:hentai_library/features/comic/public/library_age_restriction_comic.dart';
-import 'package:hentai_library/shared/domain/library/library_age_restriction_filter.dart';
-import 'package:hentai_library/features/library_browse/domain/browse/library_media_type_filter.dart';
-import 'package:hentai_library/features/library_browse/domain/browse/library_metadata_filter_selection.dart';
-import 'package:hentai_library/shared/domain/models/enums.dart';
-import 'package:hentai_library/features/comic/public/comic_metadata_types.dart';
+import 'package:eromi/features/comic/public/library_comic_browse_rules.dart';
+import 'package:eromi/features/comic/public/library_age_restriction_comic.dart';
+import 'package:eromi/shared/domain/library/library_age_restriction_filter.dart';
+import 'package:eromi/features/library_browse/domain/browse/library_media_type_filter.dart';
+import 'package:eromi/features/library_browse/domain/browse/library_metadata_filter_selection.dart';
+import 'package:eromi/shared/domain/models/enums.dart';
+import 'package:eromi/features/comic/public/comic_metadata_types.dart';
 
 /// 库页 Comic 列表装配：intent 与年龄限制 → [LibraryComicFilter]。
 class ComicCatalogQueryAssembly {

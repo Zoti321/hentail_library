@@ -1,10 +1,10 @@
-import 'package:hentai_library/features/metadata_backup/infrastructure/metadata_backup_file_gateway.dart';
+import 'package:eromi/features/metadata_backup/infrastructure/metadata_backup_file_gateway.dart';
 
 import 'dart:io';
 
 import 'package:test/test.dart';
-import 'package:hentai_library/features/metadata_backup/domain/metadata_auto_backup_logic.dart';
-import 'package:hentai_library/features/metadata_backup/domain/metadata_backup_naming.dart';
+import 'package:eromi/features/metadata_backup/domain/metadata_auto_backup_logic.dart';
+import 'package:eromi/features/metadata_backup/domain/metadata_backup_naming.dart';
 
 void main() {
   group('shouldRunStartupMetadataAutoBackup', () {

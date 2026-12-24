@@ -1,17 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hentai_library/design-system/design_system.dart';
-import 'package:hentai_library/features/image_set_library/application/edit_image_set_metadata_use_case.dart';
-import 'package:hentai_library/features/image_set_library/domain/image_set.dart';
-import 'package:hentai_library/features/image_set_library/domain/image_set_facets.dart';
-import 'package:hentai_library/features/image_set_library/domain/image_set_metadata_form.dart';
-import 'package:hentai_library/features/image_set_library/domain/image_set_named_facet_kind.dart';
-import 'package:hentai_library/features/image_set_library/presentation/providers/image_set_library_providers.dart';
-import 'package:hentai_library/features/image_set_library/presentation/views/image_set_facet_multi_select_field.dart';
-import 'package:hentai_library/l10n/app_localizations.dart';
-import 'package:hentai_library/shared/application/errors/error_message.dart';
-import 'package:hentai_library/shared/ui/l10n/app_localizations_x.dart';
-import 'package:hentai_library/shared/ui/patterns/metadata_edit/metadata_edit_actions.dart';
+import 'package:eromi/design-system/design_system.dart';
+import 'package:eromi/features/image_set_library/application/edit_image_set_metadata_use_case.dart';
+import 'package:eromi/features/image_set_library/domain/image_set.dart';
+import 'package:eromi/features/image_set_library/domain/image_set_facets.dart';
+import 'package:eromi/features/image_set_library/domain/image_set_metadata_form.dart';
+import 'package:eromi/features/image_set_library/domain/image_set_named_facet_kind.dart';
+import 'package:eromi/features/image_set_library/presentation/providers/image_set_library_providers.dart';
+import 'package:eromi/features/image_set_library/presentation/views/image_set_facet_multi_select_field.dart';
+import 'package:eromi/l10n/app_localizations.dart';
+import 'package:eromi/shared/application/errors/error_message.dart';
+import 'package:eromi/shared/ui/l10n/app_localizations_x.dart';
+import 'package:eromi/shared/ui/patterns/metadata_edit/metadata_edit_actions.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 
 /// Image set 元数据编辑表（名称、名称锁、Author；T/P/C 只读 rollup，见 ADR-0079 §14）。

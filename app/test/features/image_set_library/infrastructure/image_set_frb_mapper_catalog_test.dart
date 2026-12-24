@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hentai_library/features/image_set_library/domain/image_set_catalog_query.dart';
-import 'package:hentai_library/features/image_set_library/domain/image_set_facets.dart';
-import 'package:hentai_library/features/image_set_library/infrastructure/mappers/image_set_frb_mapper.dart';
-import 'package:hentai_library/src/rust/api/image_set.dart' as rust;
+import 'package:eromi/features/image_set_library/domain/image_set_catalog_query.dart';
+import 'package:eromi/features/image_set_library/domain/image_set_facets.dart';
+import 'package:eromi/features/image_set_library/infrastructure/mappers/image_set_frb_mapper.dart';
+import 'package:eromi/src/rust/api/image_set.dart' as rust;
 
 void main() {
   test('maps ImageSetFacetsDto into domain facets', () {

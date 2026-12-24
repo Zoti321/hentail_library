@@ -1,6 +1,6 @@
 import 'package:test/test.dart';
-import 'package:hentai_library/features/reading_stats/domain/home_page_counts_extensions.dart';
-import 'package:hentai_library/features/reading_stats/domain/home_page_counts.dart';
+import 'package:eromi/features/reading_stats/domain/home_page_counts_extensions.dart';
+import 'package:eromi/features/reading_stats/domain/home_page_counts.dart';
 
 void main() {
   test('HomePageCounts.isCatalogEmpty', () {

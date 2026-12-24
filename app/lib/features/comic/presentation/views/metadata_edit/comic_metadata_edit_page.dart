@@ -1,22 +1,22 @@
-import 'package:hentai_library/shared/ui/widgets/feedback/app_snackbar.dart';
-import 'package:hentai_library/design-system/design_system.dart';
+import 'package:eromi/shared/ui/widgets/feedback/app_snackbar.dart';
+import 'package:eromi/design-system/design_system.dart';
 
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:hentai_library/l10n/app_localizations.dart';
-import 'package:hentai_library/shared/ui/l10n/app_localizations_x.dart';
-import 'package:hentai_library/shared/application/logging/app_log.dart';
-import 'package:hentai_library/features/comic/presentation/patterns/metadata_edit/comic_metadata_edit_form.dart';
-import 'package:hentai_library/features/comic/presentation/view_models/comic_metadata_edit_session_notifier.dart';
-import 'package:hentai_library/features/comic/presentation/view_models/comic_metadata_edit_ui_state.dart';
-import 'package:hentai_library/features/comic/domain/comic.dart';
-import 'package:hentai_library/features/publication_date_recognition/public.dart';
+import 'package:eromi/l10n/app_localizations.dart';
+import 'package:eromi/shared/ui/l10n/app_localizations_x.dart';
+import 'package:eromi/shared/application/logging/app_log.dart';
+import 'package:eromi/features/comic/presentation/patterns/metadata_edit/comic_metadata_edit_form.dart';
+import 'package:eromi/features/comic/presentation/view_models/comic_metadata_edit_session_notifier.dart';
+import 'package:eromi/features/comic/presentation/view_models/comic_metadata_edit_ui_state.dart';
+import 'package:eromi/features/comic/domain/comic.dart';
+import 'package:eromi/features/publication_date_recognition/public.dart';
 
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
-export 'package:hentai_library/features/comic/presentation/views/metadata_edit/comic_metadata_edit_layout.dart';
-export 'package:hentai_library/features/comic/presentation/patterns/metadata_edit/comic_metadata_edit_draft.dart';
+export 'package:eromi/features/comic/presentation/views/metadata_edit/comic_metadata_edit_layout.dart';
+export 'package:eromi/features/comic/presentation/patterns/metadata_edit/comic_metadata_edit_draft.dart';
 
 /// 漫画元数据编辑视图（已加载实体）：草稿在会话 Notifier；[save] 供外层 GlobalKey 调用。
 class ComicMetadataEditFormLayout extends ConsumerStatefulWidget {

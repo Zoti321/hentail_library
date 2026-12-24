@@ -1,11 +1,11 @@
-import 'package:hentai_library/shared/ui/shell/shell_library_secondary_panel.dart';
+import 'package:eromi/shared/ui/shell/shell_library_secondary_panel.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hentai_library/design-system/design_system.dart';
-import 'package:hentai_library/features/library_admin/domain/library_sync_state.dart';
-import 'package:hentai_library/features/library_admin/presentation/views/home_library_dashboard/patterns/home_library_management_section.dart';
-import 'package:hentai_library/features/library_admin/public/providers/library_admin_state_providers.dart';
-import 'package:hentai_library/shared/ui/patterns/home/home_library_dashboard_models.dart';
+import 'package:eromi/design-system/design_system.dart';
+import 'package:eromi/features/library_admin/domain/library_sync_state.dart';
+import 'package:eromi/features/library_admin/presentation/views/home_library_dashboard/patterns/home_library_management_section.dart';
+import 'package:eromi/features/library_admin/public/providers/library_admin_state_providers.dart';
+import 'package:eromi/shared/ui/patterns/home/home_library_dashboard_models.dart';
 import 'package:riverpod/misc.dart' show Override;
 
 import '../../../../../support/pump_app.dart';

@@ -1,5 +1,5 @@
-import 'package:hentai_library/features/series/presentation/views/series_detail/series_detail_view_object.dart';
-import 'package:hentai_library/features/series/domain/value_objects/series_metadata_form.dart';
+import 'package:eromi/features/series/presentation/views/series_detail/series_detail_view_object.dart';
+import 'package:eromi/features/series/domain/value_objects/series_metadata_form.dart';
 
 /// Lab 系列元数据编辑草稿。
 class SeriesMetadataEditDraft {

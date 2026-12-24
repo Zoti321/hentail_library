@@ -1,7 +1,7 @@
 import 'dart:typed_data';
 
-import 'package:hentai_library/infrastructure/frb/frb_call_guard.dart';
-import 'package:hentai_library/src/rust/api/metadata_backup.dart';
+import 'package:eromi/infrastructure/frb/frb_call_guard.dart';
+import 'package:eromi/src/rust/api/metadata_backup.dart';
 
 /// Comic 用户元数据备份 FRB 薄封装。
 class MetadataBackupFrbAdapter {

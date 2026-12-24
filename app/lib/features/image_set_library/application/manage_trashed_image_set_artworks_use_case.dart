@@ -1,5 +1,5 @@
-import 'package:hentai_library/features/image_set_library/domain/image_set_artwork.dart';
-import 'package:hentai_library/shared/domain/events/events.dart';
+import 'package:eromi/features/image_set_library/domain/image_set_artwork.dart';
+import 'package:eromi/shared/domain/events/events.dart';
 
 /// 回收站区域的恢复 / 彻底删除；Core 不发事件，成功后发布 catalog 变更。彻底删除会删除磁盘文件。
 class ManageTrashedImageSetArtworksUseCase {

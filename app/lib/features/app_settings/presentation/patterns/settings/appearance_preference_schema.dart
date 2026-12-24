@@ -1,7 +1,7 @@
 import 'package:flutter/widgets.dart';
-import 'package:hentai_library/features/app_settings/domain/app_setting.dart';
-import 'package:hentai_library/features/app_settings/domain/app_setting_defaults.dart';
-import 'package:hentai_library/l10n/app_localizations.dart';
+import 'package:eromi/features/app_settings/domain/app_setting.dart';
+import 'package:eromi/features/app_settings/domain/app_setting_defaults.dart';
+import 'package:eromi/l10n/app_localizations.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
 /// Appearance enum preferences driven by [SettingsEnumNavigationTile]

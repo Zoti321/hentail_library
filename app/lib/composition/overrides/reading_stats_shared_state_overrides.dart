@@ -1,9 +1,9 @@
-import 'package:hentai_library/composition/modules/reading_stats/home_page_counts_repository.dart';
-import 'package:hentai_library/composition/modules/reading_stats/reading_activity_stats_stream.dart';
-import 'package:hentai_library/composition/modules/reading_stats/record_read_session_activity_command.dart';
+import 'package:eromi/composition/modules/reading_stats/home_page_counts_repository.dart';
+import 'package:eromi/composition/modules/reading_stats/reading_activity_stats_stream.dart';
+import 'package:eromi/composition/modules/reading_stats/record_read_session_activity_command.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hentai_library/shared/presentation/providers/domain_event_revisions.dart';
-import 'package:hentai_library/features/reading_stats/public.dart';
+import 'package:eromi/shared/presentation/providers/domain_event_revisions.dart';
+import 'package:eromi/features/reading_stats/public.dart';
 import 'package:riverpod/misc.dart' show Override;
 
 List<Override> readingStatsSharedStateOverrides() => <Override>[

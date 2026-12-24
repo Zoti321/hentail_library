@@ -1,4 +1,4 @@
-import 'package:hentai_library/features/reader/domain/read_session_exceptions.dart';
+import 'package:eromi/features/reader/domain/read_session_exceptions.dart';
 
 /// 阅读会话页码值对象（1-based）。
 final class ReadSessionPageIndex {

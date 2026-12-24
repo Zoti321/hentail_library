@@ -1,8 +1,8 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hentai_library/features/library_browse/infrastructure/library_browse_preferences_repository_impl.dart';
-import 'package:hentai_library/shared/domain/models/enums.dart';
-import 'package:hentai_library/shared/domain/models/value_objects/page_request.dart';
+import 'package:eromi/features/library_browse/infrastructure/library_browse_preferences_repository_impl.dart';
+import 'package:eromi/shared/domain/models/enums.dart';
+import 'package:eromi/shared/domain/models/value_objects/page_request.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../support/fakes/author_repository_test_fakes.dart';

@@ -4,6 +4,9 @@ Use these English terms in issues, PRs and code. Definitions describe product se
 
 ## Application and boundaries
 
+**Eromi**: The public product name, formerly Hentai Library. A change of brand does not create a new installed application or a new App data profile.
+_Avoid_: treating the former brand as a separate product.
+
 **App data profile**: The local application data tree (database, preferences, logs and caches) tied to application identity. Release uses `default`; Debug/Profile use isolated `dev`. A profile is not a Library. ADR-0010.
 _Avoid_: development Library, release Library, database environment.
 

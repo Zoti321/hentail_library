@@ -1,7 +1,7 @@
-import 'package:hentai_library/l10n/app_localizations.dart';
+import 'package:eromi/l10n/app_localizations.dart';
 
-import 'package:hentai_library/features/reader/domain/auto_play_mode.dart';
-import 'package:hentai_library/features/reader/domain/reading_mode.dart';
+import 'package:eromi/features/reader/domain/auto_play_mode.dart';
+import 'package:eromi/features/reader/domain/reading_mode.dart';
 
 /// 阅读偏好枚举在 UI 中的本地化文案（由 read_session 拥有，避免 core→feature 依赖）。
 extension ReadingPreferenceL10n on AppLocalizations {

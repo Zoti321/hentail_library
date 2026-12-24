@@ -1,5 +1,5 @@
-import 'package:hentai_library/features/image_set_library/domain/image_set_artwork.dart';
-import 'package:hentai_library/shared/domain/events/events.dart';
+import 'package:eromi/features/image_set_library/domain/image_set_artwork.dart';
+import 'package:eromi/shared/domain/events/events.dart';
 
 /// Artwork 合并（页面与 Tag·Parody·Character 并集，源 Artwork 移除）；Core 不发事件，成功后发布 catalog 变更。
 class MergeImageSetArtworksUseCase {

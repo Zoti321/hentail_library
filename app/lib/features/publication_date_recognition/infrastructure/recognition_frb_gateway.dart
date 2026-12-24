@@ -2,10 +2,9 @@ import 'dart:convert';
 import 'dart:math' as math;
 import 'dart:typed_data';
 
-import 'package:hentai_library/shared/domain/events/events.dart';
+import 'package:eromi/shared/domain/events/events.dart';
 
-import 'package:hentai_library/src/rust/api/publication_date_recognition.dart'
-    as native;
+import 'package:eromi/src/rust/api/publication_date_recognition.dart' as native;
 
 import '../domain/recognition.dart';
 import 'offline_ocr_engine.dart';

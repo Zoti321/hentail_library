@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hentai_library/features/comic/presentation/providers/comic_detail_providers.dart';
+import 'package:eromi/features/comic/presentation/providers/comic_detail_providers.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hentai_library/features/comic/presentation/views/bulk_edit/bulk_edit_metadata_form.dart';
-import 'package:hentai_library/features/comic/presentation/views/bulk_edit/bulk_edit_metadata_presenter.dart';
-import 'package:hentai_library/features/comic/presentation/widgets/comic_language_quick_pick.dart';
-import 'package:hentai_library/features/library_admin/public/contracts.dart';
-import 'package:hentai_library/features/comic/domain/comic.dart';
-import 'package:hentai_library/l10n/app_localizations.dart';
-import 'package:hentai_library/shared/domain/models/enums.dart';
-import 'package:hentai_library/design-system/design_system.dart';
+import 'package:eromi/features/comic/presentation/views/bulk_edit/bulk_edit_metadata_form.dart';
+import 'package:eromi/features/comic/presentation/views/bulk_edit/bulk_edit_metadata_presenter.dart';
+import 'package:eromi/features/comic/presentation/widgets/comic_language_quick_pick.dart';
+import 'package:eromi/features/library_admin/public/contracts.dart';
+import 'package:eromi/features/comic/domain/comic.dart';
+import 'package:eromi/l10n/app_localizations.dart';
+import 'package:eromi/shared/domain/models/enums.dart';
+import 'package:eromi/design-system/design_system.dart';
 import 'package:riverpod/misc.dart' show Override;
 
 import '../../../../../support/pump_localized_app.dart';

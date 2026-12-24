@@ -81,7 +81,7 @@ jobs:
         run: |
           $version = "${{ steps.version.outputs.name }}"
           $dist = Join-Path $env:GITHUB_WORKSPACE "dist"
-          $exe = Join-Path $env:GITHUB_WORKSPACE "app\build\windows\x64\runner\Release\hentai_library.exe"
+          $exe = Join-Path $env:GITHUB_WORKSPACE "app\build\windows\x64\runner\Release\eromi.exe"
           $setup = Join-Path $dist "eromi_Setup_${version}_x64.exe"
           & "${{ github.workspace }}/app/tool/sign_windows_release.ps1" -Files @($exe, $setup)
 
@@ -91,7 +91,9 @@ jobs:
           $version = "${{ steps.version.outputs.name }}"
           $dist = Join-Path $env:GITHUB_WORKSPACE "dist"
           $zip = Join-Path $dist "eromi_${version}_windows_x64_portable.zip"
-          Compress-Archive -Path "app\build\windows\x64\runner\Release\*" -DestinationPath $zip
+          $files = Get-ChildItem -LiteralPath "app\build\windows\x64\runner\Release" |
+            Where-Object { $_.Name -notin @("hentai_library.exe", "hentai_flutter.dll") }
+          Compress-Archive -LiteralPath $files.FullName -DestinationPath $zip
           Get-ChildItem $dist | Format-Table Name, Length
 
       - uses: actions/upload-artifact@v7

@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hentai_library/features/comic/public/comic.dart';
-import 'package:hentai_library/features/series/domain/series_page_reorder.dart';
-import 'package:hentai_library/features/series/presentation/views/series_detail/series_detail_layout.dart';
-import 'package:hentai_library/shared/domain/models/enums.dart';
-import 'package:hentai_library/shared/presentation/providers/library_reorder_providers.dart';
-import 'package:hentai_library/shared/presentation/providers/series_slot_providers.dart';
-import 'package:hentai_library/shared/ui/l10n/app_localizations_x.dart';
-import 'package:hentai_library/design-system/design_system.dart';
+import 'package:eromi/features/comic/public/comic.dart';
+import 'package:eromi/features/series/domain/series_page_reorder.dart';
+import 'package:eromi/features/series/presentation/views/series_detail/series_detail_layout.dart';
+import 'package:eromi/shared/domain/models/enums.dart';
+import 'package:eromi/shared/presentation/providers/library_reorder_providers.dart';
+import 'package:eromi/shared/presentation/providers/series_slot_providers.dart';
+import 'package:eromi/shared/ui/l10n/app_localizations_x.dart';
+import 'package:eromi/design-system/design_system.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 
 enum SeriesReorderScenario {

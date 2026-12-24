@@ -1,4 +1,4 @@
-import 'package:hentai_library/features/reading_history/presentation/view_models/history_load_more_throttle.dart';
+import 'package:eromi/features/reading_history/presentation/view_models/history_load_more_throttle.dart';
 import 'package:test/test.dart';
 
 void main() {

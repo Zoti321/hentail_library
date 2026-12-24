@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:hentai_library/shared/domain/models/value_objects/author_ref.dart';
-import 'package:hentai_library/features/series/presentation/views/series_detail/series_detail_view_object.dart';
-import 'package:hentai_library/shared/ui/patterns/shared/detail_metadata_chip_rows.dart';
+import 'package:eromi/shared/domain/models/value_objects/author_ref.dart';
+import 'package:eromi/features/series/presentation/views/series_detail/series_detail_view_object.dart';
+import 'package:eromi/shared/ui/patterns/shared/detail_metadata_chip_rows.dart';
 
 /// 系列元数据 chip 区。
 class SeriesDetailMetadataSection extends StatelessWidget {

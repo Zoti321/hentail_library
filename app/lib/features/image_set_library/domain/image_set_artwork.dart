@@ -1,4 +1,4 @@
-import 'package:hentai_library/features/image_set_library/domain/image_set_artwork_metadata_form.dart';
+import 'package:eromi/features/image_set_library/domain/image_set_artwork_metadata_form.dart';
 
 /// Artwork 投影（ADR-0079）：Core 列出的非回收页与外链。
 ///

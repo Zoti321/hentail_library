@@ -1,4 +1,4 @@
-import 'package:hentai_library/features/library_admin/presentation/view_models/library_revision_throttle_busy.dart';
+import 'package:eromi/features/library_admin/presentation/view_models/library_revision_throttle_busy.dart';
 import 'package:test/test.dart';
 
 void main() {

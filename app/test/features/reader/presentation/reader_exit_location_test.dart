@@ -1,5 +1,5 @@
 import 'package:test/test.dart';
-import 'package:hentai_library/features/reader/presentation/reader_exit_location.dart';
+import 'package:eromi/features/reader/presentation/reader_exit_location.dart';
 
 void main() {
   group('resolveReaderExitNavigation', () {

@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
-import 'package:hentai_library/features/reader/domain/reading_mode.dart';
-import 'package:hentai_library/features/reader/presentation/view_models/reader_view_model.dart';
-import 'package:hentai_library/features/reader/presentation/viewer/dual/dual_paged_viewer.dart';
-import 'package:hentai_library/features/reader/presentation/viewer/paged/paged_viewer.dart';
-import 'package:hentai_library/features/reader/presentation/viewer/reader_viewer_controller.dart';
-import 'package:hentai_library/features/reader/presentation/viewer/webtoon/webtoon_viewer.dart';
+import 'package:eromi/features/reader/domain/reading_mode.dart';
+import 'package:eromi/features/reader/presentation/view_models/reader_view_model.dart';
+import 'package:eromi/features/reader/presentation/viewer/dual/dual_paged_viewer.dart';
+import 'package:eromi/features/reader/presentation/viewer/paged/paged_viewer.dart';
+import 'package:eromi/features/reader/presentation/viewer/reader_viewer_controller.dart';
+import 'package:eromi/features/reader/presentation/viewer/webtoon/webtoon_viewer.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 /// Host that swaps viewer implementations without remounting the shell.

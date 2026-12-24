@@ -2,16 +2,16 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hentai_library/features/comic/presentation/cover/comic_cover_load_gate.dart';
-import 'package:hentai_library/features/comic/presentation/providers/comic_cover_providers.dart';
-import 'package:hentai_library/features/comic/domain/repositories/comic_thumbnail_repository.dart';
-import 'package:hentai_library/shared/domain/models/enums.dart';
-import 'package:hentai_library/features/comic/domain/thumbnail/thumbnail_event.dart';
-import 'package:hentai_library/shared/ui/models/comic_cover_state.dart';
+import 'package:eromi/features/comic/presentation/cover/comic_cover_load_gate.dart';
+import 'package:eromi/features/comic/presentation/providers/comic_cover_providers.dart';
+import 'package:eromi/features/comic/domain/repositories/comic_thumbnail_repository.dart';
+import 'package:eromi/shared/domain/models/enums.dart';
+import 'package:eromi/features/comic/domain/thumbnail/thumbnail_event.dart';
+import 'package:eromi/shared/ui/models/comic_cover_state.dart';
 import 'package:logging/logging.dart';
 import 'package:riverpod/misc.dart' show Override;
 import 'package:test/test.dart';
-import 'package:hentai_library/features/comic/public/providers/comic_repository_providers.dart';
+import 'package:eromi/features/comic/public/providers/comic_repository_providers.dart';
 
 void main() {
   late _FakeThumbnailRepo thumbnailRepo;

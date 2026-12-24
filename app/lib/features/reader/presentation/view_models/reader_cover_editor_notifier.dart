@@ -1,5 +1,5 @@
-import 'package:hentai_library/shared/presentation/providers/cover_command_providers.dart';
-import 'package:hentai_library/features/reader/domain/reader_comic_ref.dart';
+import 'package:eromi/shared/presentation/providers/cover_command_providers.dart';
+import 'package:eromi/features/reader/domain/reader_comic_ref.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'reader_cover_editor_notifier.g.dart';

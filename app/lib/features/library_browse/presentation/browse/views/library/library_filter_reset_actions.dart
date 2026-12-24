@@ -2,8 +2,8 @@ import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_page_facade_notifier.dart';
-import 'package:hentai_library/shared/ui/l10n/app_localizations_x.dart';
+import 'package:eromi/features/library_browse/presentation/browse/view_models/library_page_facade_notifier.dart';
+import 'package:eromi/shared/ui/l10n/app_localizations_x.dart';
 
 /// Shared by the panel and the no-results suggestions. Keep failures next to
 /// the original action, including on a full-screen sheet.

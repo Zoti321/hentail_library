@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:hentai_library/l10n/app_localizations.dart';
-import 'package:hentai_library/shared/ui/l10n/app_localizations_x.dart';
-import 'package:hentai_library/features/comic/domain/value_objects/comic_language.dart';
+import 'package:eromi/l10n/app_localizations.dart';
+import 'package:eromi/shared/ui/l10n/app_localizations_x.dart';
+import 'package:eromi/features/comic/domain/value_objects/comic_language.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
-import 'package:hentai_library/features/comic/presentation/l10n/comic_l10n.dart';
+import 'package:eromi/features/comic/presentation/l10n/comic_l10n.dart';
 
 /// Optional single Language; selecting the active chip clears the value.
 class ComicLanguageQuickPick extends StatelessWidget {

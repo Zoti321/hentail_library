@@ -1,6 +1,6 @@
-import 'package:hentai_library/features/library_admin/domain/library_scan_domain_service.dart';
-import 'package:hentai_library/features/library_admin/domain/value_objects/scan_interval.dart';
-import 'package:hentai_library/features/library_admin/domain/local_library.dart';
+import 'package:eromi/features/library_admin/domain/library_scan_domain_service.dart';
+import 'package:eromi/features/library_admin/domain/value_objects/scan_interval.dart';
+import 'package:eromi/features/library_admin/domain/local_library.dart';
 import 'package:test/test.dart';
 
 void main() {

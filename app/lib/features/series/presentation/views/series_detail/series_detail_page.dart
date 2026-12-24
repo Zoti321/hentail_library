@@ -1,42 +1,42 @@
 import 'dart:async';
 
-import 'package:hentai_library/features/comic/public/providers/comic_detail_providers.dart';
-import 'package:hentai_library/features/series/application/reorder_series_page_items_use_case.dart';
+import 'package:eromi/features/comic/public/providers/comic_detail_providers.dart';
+import 'package:eromi/features/series/application/reorder_series_page_items_use_case.dart';
 
-import 'package:hentai_library/shared/presentation/providers/comic_return_series_providers.dart';
+import 'package:eromi/shared/presentation/providers/comic_return_series_providers.dart';
 import 'package:flutter/material.dart';
-import 'package:hentai_library/shared/domain/models/value_objects/author_ref.dart';
-import 'package:hentai_library/shared/application/errors/app_exception.dart';
-import 'package:hentai_library/l10n/app_localizations.dart';
-import 'package:hentai_library/shared/ui/l10n/app_localizations_x.dart';
-import 'package:hentai_library/shared/presentation/providers/file_explorer_providers.dart';
-import 'package:hentai_library/features/library_admin/public.dart';
-import 'package:hentai_library/features/series/presentation/providers/series_by_id_provider.dart';
-import 'package:hentai_library/features/series/presentation/view_models/series_detail_comics_catalog_controller.dart';
-import 'package:hentai_library/features/series/presentation/view_models/series_detail_comics_catalog_state.dart';
-import 'package:hentai_library/features/series/presentation/view_models/series_detail_page_size_notifier.dart';
-import 'package:hentai_library/features/series/presentation/view_models/series_detail_page_size_providers.dart';
-import 'package:hentai_library/features/series/presentation/views/series_detail/series_detail_cover.dart';
-import 'package:hentai_library/features/series/presentation/views/series_detail/series_detail_entry.dart';
-import 'package:hentai_library/features/series/presentation/views/series_detail/series_detail_layout.dart';
-import 'package:hentai_library/design-system/design_system.dart';
-import 'package:hentai_library/shared/presentation/providers/app_navigator_provider.dart';
-import 'package:hentai_library/features/series/domain/series.dart';
-import 'package:hentai_library/features/series/domain/series_comic_page_item.dart';
-import 'package:hentai_library/features/series/domain/value_objects/series_comics_metadata.dart';
-import 'package:hentai_library/shared/ui/widgets/feedback/app_snackbar.dart';
+import 'package:eromi/shared/domain/models/value_objects/author_ref.dart';
+import 'package:eromi/shared/application/errors/app_exception.dart';
+import 'package:eromi/l10n/app_localizations.dart';
+import 'package:eromi/shared/ui/l10n/app_localizations_x.dart';
+import 'package:eromi/shared/presentation/providers/file_explorer_providers.dart';
+import 'package:eromi/features/library_admin/public.dart';
+import 'package:eromi/features/series/presentation/providers/series_by_id_provider.dart';
+import 'package:eromi/features/series/presentation/view_models/series_detail_comics_catalog_controller.dart';
+import 'package:eromi/features/series/presentation/view_models/series_detail_comics_catalog_state.dart';
+import 'package:eromi/features/series/presentation/view_models/series_detail_page_size_notifier.dart';
+import 'package:eromi/features/series/presentation/view_models/series_detail_page_size_providers.dart';
+import 'package:eromi/features/series/presentation/views/series_detail/series_detail_cover.dart';
+import 'package:eromi/features/series/presentation/views/series_detail/series_detail_entry.dart';
+import 'package:eromi/features/series/presentation/views/series_detail/series_detail_layout.dart';
+import 'package:eromi/design-system/design_system.dart';
+import 'package:eromi/shared/presentation/providers/app_navigator_provider.dart';
+import 'package:eromi/features/series/domain/series.dart';
+import 'package:eromi/features/series/domain/series_comic_page_item.dart';
+import 'package:eromi/features/series/domain/value_objects/series_comics_metadata.dart';
+import 'package:eromi/shared/ui/widgets/feedback/app_snackbar.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
-import 'package:hentai_library/features/series/presentation/actions/series_metadata_edit_presenters.dart';
-import 'package:hentai_library/shared/presentation/providers/author_detail_providers.dart';
-import 'package:hentai_library/shared/ui/catalog/selection/catalog_selection_notifier.dart';
-import 'package:hentai_library/shared/ui/catalog/detail/detail_back_header.dart';
-import 'package:hentai_library/shared/ui/catalog/detail/detail_status_scaffold.dart';
-import 'package:hentai_library/features/series/presentation/view_models/series_reorder_mode_notifier.dart';
+import 'package:eromi/features/series/presentation/actions/series_metadata_edit_presenters.dart';
+import 'package:eromi/shared/presentation/providers/author_detail_providers.dart';
+import 'package:eromi/shared/ui/catalog/selection/catalog_selection_notifier.dart';
+import 'package:eromi/shared/ui/catalog/detail/detail_back_header.dart';
+import 'package:eromi/shared/ui/catalog/detail/detail_status_scaffold.dart';
+import 'package:eromi/features/series/presentation/view_models/series_reorder_mode_notifier.dart';
 
-export 'package:hentai_library/features/series/presentation/views/series_detail/series_detail_layout.dart';
-export 'package:hentai_library/features/series/presentation/views/series_detail/series_detail_view_object.dart';
+export 'package:eromi/features/series/presentation/views/series_detail/series_detail_layout.dart';
+export 'package:eromi/features/series/presentation/views/series_detail/series_detail_view_object.dart';
 
 /// 生产系列详情页（MD3E）：服务端分页的漫画网格经映射层渲染 [SeriesDetailLayout]。
 class SeriesDetailPage extends ConsumerWidget {

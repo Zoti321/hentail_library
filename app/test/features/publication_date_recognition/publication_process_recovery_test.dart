@@ -3,10 +3,10 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hentai_library/src/rust/api/comic.dart';
-import 'package:hentai_library/src/rust/api/library.dart';
-import 'package:hentai_library/src/rust/api/publication_date_recognition.dart';
-import 'package:hentai_library/src/rust/api/sync.dart';
+import 'package:eromi/src/rust/api/comic.dart';
+import 'package:eromi/src/rust/api/library.dart';
+import 'package:eromi/src/rust/api/publication_date_recognition.dart';
+import 'package:eromi/src/rust/api/sync.dart';
 import 'package:image/image.dart' as img;
 
 import '../../frb_wire/frb_wire_harness.dart';

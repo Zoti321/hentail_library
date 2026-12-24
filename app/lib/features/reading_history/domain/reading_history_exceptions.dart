@@ -1,4 +1,4 @@
-import 'package:hentai_library/shared/domain/exceptions/domain_exception.dart';
+import 'package:eromi/shared/domain/exceptions/domain_exception.dart';
 
 /// 阅读历史限界上下文内的业务规则违反。
 final class ReadingHistoryException extends DomainException {

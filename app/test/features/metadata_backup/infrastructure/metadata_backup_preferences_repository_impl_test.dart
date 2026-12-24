@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hentai_library/features/metadata_backup/infrastructure/metadata_backup_preferences_repository_impl.dart';
+import 'package:eromi/features/metadata_backup/infrastructure/metadata_backup_preferences_repository_impl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {

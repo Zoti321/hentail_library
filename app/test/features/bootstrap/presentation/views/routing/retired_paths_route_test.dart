@@ -3,9 +3,9 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
-import 'package:hentai_library/features/bootstrap/presentation/views/routing/app_router.dart';
-import 'package:hentai_library/shared/application/navigation/app_routes.dart';
-import 'package:hentai_library/features/bootstrap/presentation/views/routing/shared_content_routes.dart';
+import 'package:eromi/features/bootstrap/presentation/views/routing/app_router.dart';
+import 'package:eromi/shared/application/navigation/app_routes.dart';
+import 'package:eromi/features/bootstrap/presentation/views/routing/shared_content_routes.dart';
 
 class _FakeBuildContext extends Fake implements BuildContext {}
 

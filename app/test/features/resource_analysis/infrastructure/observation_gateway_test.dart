@@ -1,4 +1,4 @@
-import 'package:hentai_library/features/resource_analysis/domain/observation_gateway.dart';
+import 'package:eromi/features/resource_analysis/domain/observation_gateway.dart';
 import 'package:test/test.dart';
 
 class _FakeObservationGateway implements ObservationGateway {

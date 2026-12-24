@@ -4,12 +4,11 @@ import 'import_boundary_rules.dart';
 
 void main() {
   test('M1 allows cross-feature import of home public barrel only', () {
-    const String allowedUri =
-        'package:hentai_library/features/home/public.dart';
+    const String allowedUri = 'package:eromi/features/home/public.dart';
     const String allowedDeep =
-        'package:hentai_library/features/home/public/home_cross_feature_types.dart';
+        'package:eromi/features/home/public/home_cross_feature_types.dart';
     const String deniedUri =
-        'package:hentai_library/features/home/domain/home_page_repository.dart';
+        'package:eromi/features/home/domain/home_page_repository.dart';
 
     expect(isFeaturePublicPath('features/home/public.dart'), isTrue);
     expect(

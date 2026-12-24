@@ -1,4 +1,4 @@
-import 'package:hentai_library/shared/domain/events/domain_event.dart';
+import 'package:eromi/shared/domain/events/domain_event.dart';
 
 /// 事件发布端口（ADR-0039）。
 ///

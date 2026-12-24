@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:hentai_library/shared/ui/l10n/app_localizations_x.dart';
-import 'package:hentai_library/shared/ui/catalog/detail/detail_status_scaffold.dart';
+import 'package:eromi/shared/ui/l10n/app_localizations_x.dart';
+import 'package:eromi/shared/ui/catalog/detail/detail_status_scaffold.dart';
 
 /// 详情加载中。
 class DetailLoadingStatus extends StatelessWidget {

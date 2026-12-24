@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:hentai_library/shared/domain/models/value_objects/author_ref.dart';
-import 'package:hentai_library/design-system/design_system.dart';
-import 'package:hentai_library/features/comic/presentation/views/comic_detail/comic_detail_view_object.dart';
-import 'package:hentai_library/features/comic/presentation/patterns/comic_detail/comic_detail_metadata_section.dart';
-import 'package:hentai_library/features/comic/presentation/patterns/comic_detail/comic_detail_primary_block.dart';
+import 'package:eromi/shared/domain/models/value_objects/author_ref.dart';
+import 'package:eromi/design-system/design_system.dart';
+import 'package:eromi/features/comic/presentation/views/comic_detail/comic_detail_view_object.dart';
+import 'package:eromi/features/comic/presentation/patterns/comic_detail/comic_detail_metadata_section.dart';
+import 'package:eromi/features/comic/presentation/patterns/comic_detail/comic_detail_primary_block.dart';
 
 /// 详情正文块（无滚动容器，供 [CustomScrollView] sliver 使用）。
 class ComicDetailScrollContent extends StatelessWidget {

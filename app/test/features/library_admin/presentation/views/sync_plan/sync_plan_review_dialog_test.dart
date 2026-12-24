@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hentai_library/design-system/design_system.dart';
-import 'package:hentai_library/features/library_admin/domain/library_sync_candidate_plan.dart';
-import 'package:hentai_library/features/library_admin/presentation/views/sync_plan/sync_plan_review_dialog.dart';
-import 'package:hentai_library/l10n/app_localizations_zh.dart';
+import 'package:eromi/design-system/design_system.dart';
+import 'package:eromi/features/library_admin/domain/library_sync_candidate_plan.dart';
+import 'package:eromi/features/library_admin/presentation/views/sync_plan/sync_plan_review_dialog.dart';
+import 'package:eromi/l10n/app_localizations_zh.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 
 import '../../../../../../widgetbook/lab/theme/md3e_theme.dart';

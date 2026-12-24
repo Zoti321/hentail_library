@@ -1,8 +1,8 @@
 import 'dart:typed_data';
 
-import 'package:hentai_library/src/rust/api/image_set.dart';
-import 'package:hentai_library/src/rust/frb_generated.dart';
-import 'package:hentai_library/src/rust/frb_generated.io.dart';
+import 'package:eromi/src/rust/api/image_set.dart';
+import 'package:eromi/src/rust/frb_generated.dart';
+import 'package:eromi/src/rust/frb_generated.io.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart'
     as frb;
 import 'package:flutter_rust_bridge/src/generalized_frb_rust_binding/generalized_frb_rust_binding.dart';

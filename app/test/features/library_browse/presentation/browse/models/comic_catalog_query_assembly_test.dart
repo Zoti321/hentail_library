@@ -1,11 +1,11 @@
-import 'package:hentai_library/features/library_browse/domain/browse/library_age_restriction_filter.dart';
-import 'package:hentai_library/features/comic/domain/value_objects/library_comic_filter.dart';
-import 'package:hentai_library/features/library_browse/presentation/browse/models/comic_catalog_query_assembly.dart';
-import 'package:hentai_library/features/library_browse/domain/browse/library_media_type_filter.dart';
-import 'package:hentai_library/features/library_browse/domain/browse/library_metadata_filter_selection.dart';
-import 'package:hentai_library/features/library_browse/domain/browse/library_tri_state_pick.dart';
-import 'package:hentai_library/shared/domain/models/enums.dart';
-import 'package:hentai_library/features/comic/public/comic_metadata_types.dart';
+import 'package:eromi/features/library_browse/domain/browse/library_age_restriction_filter.dart';
+import 'package:eromi/features/comic/domain/value_objects/library_comic_filter.dart';
+import 'package:eromi/features/library_browse/presentation/browse/models/comic_catalog_query_assembly.dart';
+import 'package:eromi/features/library_browse/domain/browse/library_media_type_filter.dart';
+import 'package:eromi/features/library_browse/domain/browse/library_metadata_filter_selection.dart';
+import 'package:eromi/features/library_browse/domain/browse/library_tri_state_pick.dart';
+import 'package:eromi/shared/domain/models/enums.dart';
+import 'package:eromi/features/comic/public/comic_metadata_types.dart';
 import 'package:test/test.dart';
 
 void main() {

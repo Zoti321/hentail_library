@@ -1,7 +1,7 @@
-import 'package:hentai_library/features/comic/public/comic.dart';
-import 'package:hentai_library/features/comic_trash/domain/comic_purge_strategy.dart';
-import 'package:hentai_library/features/comic_trash/domain/trashed_comic.dart';
-import 'package:hentai_library/shared/domain/models/enums.dart';
+import 'package:eromi/features/comic/public/comic.dart';
+import 'package:eromi/features/comic_trash/domain/comic_purge_strategy.dart';
+import 'package:eromi/features/comic_trash/domain/trashed_comic.dart';
+import 'package:eromi/shared/domain/models/enums.dart';
 import 'package:test/test.dart';
 
 TrashedComic _trashed(

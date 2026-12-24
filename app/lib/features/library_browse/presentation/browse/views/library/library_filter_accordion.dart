@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'library_sort_section.dart' show kLibrarySortSectionInset;
 
-import 'package:hentai_library/design-system/design_system.dart';
+import 'package:eromi/design-system/design_system.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 const Duration _kFilterAccordionDuration = Duration(milliseconds: 200);

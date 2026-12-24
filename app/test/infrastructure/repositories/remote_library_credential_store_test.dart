@@ -1,4 +1,4 @@
-import 'package:hentai_library/features/library_admin/domain/remote_library_credential_store.dart';
+import 'package:eromi/features/library_admin/domain/remote_library_credential_store.dart';
 import 'package:test/test.dart';
 
 class _MemoryCredentialStore implements RemoteLibraryCredentialStore {

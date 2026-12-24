@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hentai_library/design-system/design_system.dart';
-import 'package:hentai_library/l10n/app_localizations.dart';
+import 'package:eromi/design-system/design_system.dart';
+import 'package:eromi/l10n/app_localizations.dart';
 
 import '../../../widgetbook/preview/md3e_series_detail_page_preview_data.dart';
 
-import 'package:hentai_library/features/series/presentation/views/metadata_edit/series_metadata_edit_page.dart';
+import 'package:eromi/features/series/presentation/views/metadata_edit/series_metadata_edit_page.dart';
 
 import '../../support/pump_localized_app.dart';
 

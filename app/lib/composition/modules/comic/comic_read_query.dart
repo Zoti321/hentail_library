@@ -1,6 +1,6 @@
-import 'package:hentai_library/features/comic/domain/comic_display_title.dart';
-import 'package:hentai_library/features/comic/domain/repositories/comic_lookup_repository.dart';
-import 'package:hentai_library/shared/application/contracts/comic_read_query.dart';
+import 'package:eromi/features/comic/domain/comic_display_title.dart';
+import 'package:eromi/features/comic/domain/repositories/comic_lookup_repository.dart';
+import 'package:eromi/shared/application/contracts/comic_read_query.dart';
 
 /// [ComicReadQuery] 的 comic 侧实现（bootstrap 注入，reader 只读 shared 面）。
 ComicReadQuery createComicReadQuery(ComicLookupRepository repo) =>

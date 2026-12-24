@@ -1,9 +1,9 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:hentai_library/features/home/domain/home_alert_dismissal.dart';
-import 'package:hentai_library/features/home/domain/home_alert_dismiss_repository.dart';
-import 'package:hentai_library/features/home/domain/home_page_read_models.dart';
+import 'package:eromi/features/home/domain/home_alert_dismissal.dart';
+import 'package:eromi/features/home/domain/home_alert_dismiss_repository.dart';
+import 'package:eromi/features/home/domain/home_page_read_models.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 const String _kHomeAlertDismissedKey = 'home_alert_dismissed';

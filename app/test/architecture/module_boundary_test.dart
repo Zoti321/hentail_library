@@ -48,7 +48,7 @@ const Map<String, Set<String>> _kForbiddenEdges = <String, Set<String>>{
 const int _kR12AllowlistRatchet = 38;
 
 final RegExp _edgeUriRe = RegExp(
-  r"^\s*(?:import|export)\s+'package:hentai_library/([^']+)'",
+  r"^\s*(?:import|export)\s+'package:eromi/([^']+)'",
   multiLine: true,
 );
 
@@ -235,14 +235,14 @@ void main() {
       }
       final String contents = file.readAsStringSync();
       final RegExp ownPresentation = RegExp(
-        "^(?:import|export)\\s+'package:hentai_library/features/$sourceModule/presentation/",
+        "^(?:import|export)\\s+'package:eromi/features/$sourceModule/presentation/",
         multiLine: true,
       );
       final bool referencesPrivatePresentation = ownPresentation
           .allMatches(contents)
           .any((match) {
             final String directive = contents.substring(match.start);
-            final String? target = RegExp(r"package:hentai_library/([^']+)")
+            final String? target = RegExp(r"package:eromi/([^']+)")
                 .firstMatch(directive)
                 ?.group(1);
             return target == null ||
@@ -301,7 +301,7 @@ List<_Edge> _collectEdges(Directory libDir) {
         source: source,
         target: target,
         file: rel,
-        uri: 'package:hentai_library/$uriPath',
+        uri: 'package:eromi/$uriPath',
         deep: !isFeaturePublicPath(uriPath) && isProductModule(target),
         crossPresentation: crossPresentation,
       ));
@@ -364,7 +364,7 @@ bool _stillForwardingOwnPresentation(Directory libDir, String rel) {
   }
   final String module = classifyLibPath(rel);
   final RegExp ownPresentation = RegExp(
-    "^(?:import|export)\\s+'package:hentai_library/features/$module/presentation/",
+    "^(?:import|export)\\s+'package:eromi/features/$module/presentation/",
     multiLine: true,
   );
   return ownPresentation.hasMatch(file.readAsStringSync());

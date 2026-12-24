@@ -1,12 +1,12 @@
-import 'package:hentai_library/shared/application/navigation/app_routes.dart';
-import 'package:hentai_library/shared/ui/navigation/libraries_routes.dart';
-import 'package:hentai_library/l10n/app_localizations.dart';
-import 'package:hentai_library/features/library_admin/presentation/views/home_library_dashboard/home_library_dashboard_rows.dart';
-import 'package:hentai_library/features/library_admin/presentation/views/navigation/app_navigation.dart';
-import 'package:hentai_library/features/library_admin/domain/local_library.dart';
-import 'package:hentai_library/features/home/public/home_library_stat.dart';
-import 'package:hentai_library/shared/ui/patterns/home/home_library_dashboard_models.dart';
-import 'package:hentai_library/shared/ui/shell/shell_navigation.dart';
+import 'package:eromi/shared/application/navigation/app_routes.dart';
+import 'package:eromi/shared/ui/navigation/libraries_routes.dart';
+import 'package:eromi/l10n/app_localizations.dart';
+import 'package:eromi/features/library_admin/presentation/views/home_library_dashboard/home_library_dashboard_rows.dart';
+import 'package:eromi/features/library_admin/presentation/views/navigation/app_navigation.dart';
+import 'package:eromi/features/library_admin/domain/local_library.dart';
+import 'package:eromi/features/home/public/home_library_stat.dart';
+import 'package:eromi/shared/ui/patterns/home/home_library_dashboard_models.dart';
+import 'package:eromi/shared/ui/shell/shell_navigation.dart';
 
 List<ShellRailDestination> productionShellRailDestinations(
   AppLocalizations l10n,

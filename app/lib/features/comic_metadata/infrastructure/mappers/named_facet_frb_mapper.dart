@@ -1,6 +1,5 @@
-import 'package:hentai_library/features/comic_metadata/domain/named_facet_management_repository.dart';
-import 'package:hentai_library/src/rust/api/named_facet/types.dart'
-    as rust_named_facet;
+import 'package:eromi/features/comic_metadata/domain/named_facet_management_repository.dart';
+import 'package:eromi/src/rust/api/named_facet/types.dart' as rust_named_facet;
 
 extension ManagedNamedFacetKindFrb on ManagedNamedFacetKind {
   rust_named_facet.JunctionNamedFacetFrb toFrb() => switch (this) {
