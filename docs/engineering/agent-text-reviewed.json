@@ -45237,7 +45237,7 @@
     },
     {
       "source": "CHANGELOG.md",
-      "sha256": "9da320cf0234d587429fad89d835314430d0a3c7e6a6ee39ad9b1fa38c30e741",
+      "sha256": "ffcf3061f67b169d2b8ca73849e7c25265bd5a9198dc9a7dab576f40f7ca408b",
       "records": [
         {
           "line": 1,
@@ -45280,7 +45280,7 @@
           "evidence": []
         },
         {
-          "line": 14,
+          "line": 16,
           "text": "## [0.5.0] - 2026-12-23",
           "category": "judgment",
           "disposition": "release-metadata",
@@ -45288,7 +45288,7 @@
           "evidence": []
         },
         {
-          "line": 38,
+          "line": 40,
           "text": "## [0.4.0] - 2026-12-05",
           "category": "judgment",
           "disposition": "historical-version-heading",
@@ -45296,7 +45296,7 @@
           "evidence": []
         },
         {
-          "line": 40,
+          "line": 42,
           "text": "### Added",
           "category": "judgment",
           "disposition": "structural-content",
@@ -45304,7 +45304,7 @@
           "evidence": []
         },
         {
-          "line": 42,
+          "line": 44,
           "text": "- 新增图集库，可按目录扫描和同步图片，并用筛选、排序和分组浏览图集。",
           "category": "judgment",
           "disposition": "historical-release-note-non-normative",
@@ -45312,7 +45312,7 @@
           "evidence": []
         },
         {
-          "line": 43,
+          "line": 45,
           "text": "- 图集支持作品编目与阅读，可编辑作品标题、外链、标签、原作和角色关联；支持多选、合并、拆分、移动，以及回收站恢复和彻底删除。",
           "category": "judgment",
           "disposition": "historical-release-note-non-normative",
@@ -45320,7 +45320,7 @@
           "evidence": []
         },
         {
-          "line": 44,
+          "line": 46,
           "text": "- 新增压缩包导入，可导入 ZIP、RAR 和 7Z，查看进度与结果，并恢复或取消未完成的导入；重名文件会跳过，不覆盖已有文件。",
           "category": "judgment",
           "disposition": "historical-release-note-non-normative",
@@ -45328,7 +45328,7 @@
           "evidence": []
         },
         {
-          "line": 45,
+          "line": 47,
           "text": "- 新增媒体概览，查看资源数量、已知大小、未分类资源及回收站；可运行资源检查和查看只读对账结果。",
           "category": "judgment",
           "disposition": "historical-release-note-non-normative",
@@ -45336,7 +45336,7 @@
           "evidence": []
         },
         {
-          "line": 46,
+          "line": 48,
           "text": "- 新增同步计划审阅、歧义路径迁移确认，以及漫画永久删除前的影响预览。",
           "category": "judgment",
           "disposition": "historical-release-note-non-normative",
@@ -45344,7 +45344,7 @@
           "evidence": []
         },
         {
-          "line": 47,
+          "line": 49,
           "text": "- 新增漫画合集，可维护有序成员，并在跨库书架中只读浏览。",
           "category": "judgment",
           "disposition": "historical-release-note-non-normative",
@@ -45352,7 +45352,7 @@
           "evidence": []
         },
         {
-          "line": 48,
+          "line": 50,
           "text": "- 新增漫画库全文搜索，支持标题与标签匹配、高亮及无结果时的建议；系列内可拖拽调整漫画顺序。",
           "category": "judgment",
           "disposition": "historical-release-note-non-normative",
@@ -45360,7 +45360,7 @@
           "evidence": []
         },
         {
-          "line": 49,
+          "line": 51,
           "text": "- 新增元数据 JSON 导出、数据库快照、导入预览与确认，以及自动备份调度。",
           "category": "judgment",
           "disposition": "historical-release-note-non-normative",
@@ -45368,7 +45368,7 @@
           "evidence": []
         },
         {
-          "line": 50,
+          "line": 52,
           "text": "- 作者资料页改版，支持上传头像、编辑显示名和外链。",
           "category": "judgment",
           "disposition": "historical-release-note-non-normative",
@@ -45376,7 +45376,7 @@
           "evidence": []
         },
         {
-          "line": 52,
+          "line": 54,
           "text": "### Changed",
           "category": "judgment",
           "disposition": "structural-content",
@@ -45384,7 +45384,7 @@
           "evidence": []
         },
         {
-          "line": 54,
+          "line": 56,
           "text": "- 阅读器统一五档缩放选项、支持设置翻页方向并调整条漫页边距；图集可按库内目录顺序前后切换。",
           "category": "judgment",
           "disposition": "historical-release-note-non-normative",
@@ -45392,7 +45392,7 @@
           "evidence": []
         },
         {
-          "line": 55,
+          "line": 57,
           "text": "- 更新阅读器、书库、媒体页和设置页的交互与布局。",
           "category": "judgment",
           "disposition": "historical-release-note-non-normative",
@@ -45400,7 +45400,7 @@
           "evidence": []
         },
         {
-          "line": 56,
+          "line": 58,
           "text": "- 暂停图集功能开发期间，暂时隐藏生产界面入口；相关模块与数据保留。",
           "category": "judgment",
           "disposition": "historical-release-note-non-normative",
@@ -45408,7 +45408,7 @@
           "evidence": []
         },
         {
-          "line": 57,
+          "line": 59,
           "text": "- 暂时隐藏合集入口，保留功能与数据，待后续完善。",
           "category": "judgment",
           "disposition": "historical-release-note-non-normative",
@@ -45416,7 +45416,7 @@
           "evidence": []
         },
         {
-          "line": 58,
+          "line": 60,
           "text": "- expanded+ 窗口中的 Snackbar 改为主内容区底部左对齐，宽度随消息长度调整（上限 560 逻辑像素），并避开常驻导航。",
           "category": "judgment",
           "disposition": "historical-release-note-non-normative",
@@ -45424,7 +45424,7 @@
           "evidence": []
         },
         {
-          "line": 59,
+          "line": 61,
           "text": "- 首页同步提醒改为依据目录探测到的新增或变更资源显示，不再只看距离上次同步的时间。",
           "category": "judgment",
           "disposition": "historical-release-note-non-normative",
@@ -45432,7 +45432,7 @@
           "evidence": []
         },
         {
-          "line": 60,
+          "line": 62,
           "text": "- 桌面窗口控制按钮不再显示悬浮提示，保留无障碍标签。",
           "category": "judgment",
           "disposition": "historical-release-note-non-normative",
@@ -45440,7 +45440,7 @@
           "evidence": []
         },
         {
-          "line": 62,
+          "line": 64,
           "text": "### Fixed",
           "category": "judgment",
           "disposition": "structural-content",
@@ -45448,7 +45448,7 @@
           "evidence": []
         },
         {
-          "line": 64,
+          "line": 66,
           "text": "- 修复阅读器单双页切换、跳页和打开失败时的状态问题，并避免条漫布局下的顶栏崩溃。",
           "category": "judgment",
           "disposition": "historical-release-note-non-normative",
@@ -45456,7 +45456,7 @@
           "evidence": []
         },
         {
-          "line": 65,
+          "line": 67,
           "text": "- 修复搜索无匹配时误显示全部结果，以及提交搜索后结果和计数未及时更新的问题。",
           "category": "judgment",
           "disposition": "historical-release-note-non-normative",
@@ -45464,7 +45464,7 @@
           "evidence": []
         },
         {
-          "line": 66,
+          "line": 68,
           "text": "- 修复图集封面、缩略图和网格交互中的显示问题，以及媒体检查在空库中的残留结果。",
           "category": "judgment",
           "disposition": "historical-release-note-non-normative",
@@ -45472,7 +45472,7 @@
           "evidence": []
         },
         {
-          "line": 68,
+          "line": 70,
           "text": "## [0.3.0] - 2026-10-01",
           "category": "judgment",
           "disposition": "historical-version-heading",
@@ -45480,7 +45480,7 @@
           "evidence": []
         },
         {
-          "line": 70,
+          "line": 72,
           "text": "### Added",
           "category": "judgment",
           "disposition": "structural-content",
@@ -45488,7 +45488,7 @@
           "evidence": []
         },
         {
-          "line": 72,
+          "line": 74,
           "text": "- Author Smart facet match：多信号源独立计分排序 (#195)",
           "category": "judgment",
           "disposition": "historical-release-note-non-normative",
@@ -45496,7 +45496,7 @@
           "evidence": []
         },
         {
-          "line": 73,
+          "line": 75,
           "text": "- 首页多库重构、资源探测与漫画元数据批量编辑 (#188–#191)",
           "category": "judgment",
           "disposition": "historical-release-note-non-normative",
@@ -45504,7 +45504,7 @@
           "evidence": []
         },
         {
-          "line": 74,
+          "line": 76,
           "text": "- 元数据备份/导入与应用数据清除",
           "category": "judgment",
           "disposition": "historical-release-note-non-normative",
@@ -45512,7 +45512,7 @@
           "evidence": []
         },
         {
-          "line": 76,
+          "line": 78,
           "text": "### Changed",
           "category": "judgment",
           "disposition": "structural-content",
@@ -45520,7 +45520,7 @@
           "evidence": []
         },
         {
-          "line": 78,
+          "line": 80,
           "text": "- Gate 基础设施、MVVM 重构与门禁修复",
           "category": "judgment",
           "disposition": "historical-release-note-non-normative",
@@ -45528,7 +45528,7 @@
           "evidence": []
         },
         {
-          "line": 80,
+          "line": 82,
           "text": "### Fixed",
           "category": "judgment",
           "disposition": "structural-content",
@@ -45536,7 +45536,7 @@
           "evidence": []
         },
         {
-          "line": 82,
+          "line": 84,
           "text": "- 更新 Dialog 修复",
           "category": "judgment",
           "disposition": "historical-release-note-non-normative",
@@ -45544,7 +45544,7 @@
           "evidence": []
         },
         {
-          "line": 83,
+          "line": 85,
           "text": "- Nightly #7 批量编辑 dialog 测试失败",
           "category": "judgment",
           "disposition": "historical-release-note-non-normative",
@@ -45552,7 +45552,7 @@
           "evidence": []
         },
         {
-          "line": 85,
+          "line": 87,
           "text": "## [0.2.6] - 2026-09-17",
           "category": "judgment",
           "disposition": "historical-version-heading",
@@ -45560,7 +45560,7 @@
           "evidence": []
         },
         {
-          "line": 87,
+          "line": 89,
           "text": "### Added",
           "category": "judgment",
           "disposition": "structural-content",
@@ -45568,7 +45568,7 @@
           "evidence": []
         },
         {
-          "line": 89,
+          "line": 91,
           "text": "- Path migration、Named facet 续载与 Auto-play（#111–#113）",
           "category": "judgment",
           "disposition": "historical-release-note-non-normative",
@@ -45576,7 +45576,7 @@
           "evidence": []
         },
         {
-          "line": 91,
+          "line": 93,
           "text": "## [0.2.5] - 2026-09-11",
           "category": "judgment",
           "disposition": "historical-version-heading",
@@ -45584,7 +45584,7 @@
           "evidence": []
         },
         {
-          "line": 93,
+          "line": 95,
           "text": "### Added",
           "category": "judgment",
           "disposition": "structural-content",
@@ -45592,7 +45592,7 @@
           "evidence": []
         },
         {
-          "line": 95,
+          "line": 97,
           "text": "- 库/阅读器/管理页功能集成（#97–#101）",
           "category": "judgment",
           "disposition": "historical-release-note-non-normative",
@@ -45600,7 +45600,7 @@
           "evidence": []
         },
         {
-          "line": 96,
+          "line": 98,
           "text": "- CI 硬门禁、FRB 契约测与共享 harness（#106）",
           "category": "judgment",
           "disposition": "historical-release-note-non-normative",
@@ -45608,7 +45608,7 @@
           "evidence": []
         },
         {
-          "line": 98,
+          "line": 100,
           "text": "### Fixed",
           "category": "judgment",
           "disposition": "structural-content",
@@ -45616,7 +45616,7 @@
           "evidence": []
         },
         {
-          "line": 100,
+          "line": 102,
           "text": "- 库同步/启动扫描、搜索与阅读器跳页体验问题（#90–#95）",
           "category": "judgment",
           "disposition": "historical-release-note-non-normative",
@@ -45624,7 +45624,7 @@
           "evidence": []
         },
         {
-          "line": 102,
+          "line": 104,
           "text": "## [0.2.4] - 2026-09-06",
           "category": "judgment",
           "disposition": "historical-version-heading",
@@ -45632,7 +45632,7 @@
           "evidence": []
         },
         {
-          "line": 104,
+          "line": 106,
           "text": "### Added",
           "category": "judgment",
           "disposition": "structural-content",
@@ -45640,7 +45640,7 @@
           "evidence": []
         },
         {
-          "line": 106,
+          "line": 108,
           "text": "- 系列元数据 UX、拼音匹配与 Smart facet match（#82–#88）",
           "category": "judgment",
           "disposition": "historical-release-note-non-normative",
@@ -45648,7 +45648,7 @@
           "evidence": []
         },
         {
-          "line": 108,
+          "line": 110,
           "text": "## [0.2.3] - 2026-09-05",
           "category": "judgment",
           "disposition": "historical-version-heading",
@@ -45656,7 +45656,7 @@
           "evidence": []
         },
         {
-          "line": 110,
+          "line": 112,
           "text": "### Added",
           "category": "judgment",
           "disposition": "structural-content",
@@ -45664,7 +45664,7 @@
           "evidence": []
         },
         {
-          "line": 112,
+          "line": 114,
           "text": "- 元数据扩展、命名 facet 与 UI 流畅度改进",
           "category": "judgment",
           "disposition": "historical-release-note-non-normative",
@@ -45672,7 +45672,7 @@
           "evidence": []
         },
         {
-          "line": 113,
+          "line": 115,
           "text": "- Android APK 构建工作流",
           "category": "judgment",
           "disposition": "historical-release-note-non-normative",
@@ -45680,7 +45680,7 @@
           "evidence": []
         },
         {
-          "line": 115,
+          "line": 117,
           "text": "### Fixed",
           "category": "judgment",
           "disposition": "structural-content",
@@ -45688,7 +45688,7 @@
           "evidence": []
         },
         {
-          "line": 117,
+          "line": 119,
           "text": "- Android 移动端问题",
           "category": "judgment",
           "disposition": "historical-release-note-non-normative",
@@ -45696,7 +45696,7 @@
           "evidence": []
         },
         {
-          "line": 118,
+          "line": 120,
           "text": "- 系列切卷后页码跳转 UI 与图片不同步",
           "category": "judgment",
           "disposition": "historical-release-note-non-normative",
@@ -45704,7 +45704,7 @@
           "evidence": []
         },
         {
-          "line": 120,
+          "line": 122,
           "text": "## [0.2.2] - 2026-08-19",
           "category": "judgment",
           "disposition": "historical-version-heading",
@@ -45712,7 +45712,7 @@
           "evidence": []
         },
         {
-          "line": 122,
+          "line": 124,
           "text": "### Added",
           "category": "judgment",
           "disposition": "structural-content",
@@ -45720,7 +45720,7 @@
           "evidence": []
         },
         {
-          "line": 124,
+          "line": 126,
           "text": "- 多 Library、WebDAV 远程库与侧栏 Libraries 重构",
           "category": "judgment",
           "disposition": "historical-release-note-non-normative",
@@ -45728,7 +45728,7 @@
           "evidence": []
         },
         {
-          "line": 125,
+          "line": 127,
           "text": "- 从 EhTagTranslation 导入中文标签字典",
           "category": "judgment",
           "disposition": "historical-release-note-non-normative",
@@ -45736,7 +45736,7 @@
           "evidence": []
         },
         {
-          "line": 127,
+          "line": 129,
           "text": "### Changed",
           "category": "judgment",
           "disposition": "structural-content",
@@ -45744,7 +45744,7 @@
           "evidence": []
         },
         {
-          "line": 129,
+          "line": 131,
           "text": "- 库页名称自然排序与卡片封面 letterbox",
           "category": "judgment",
           "disposition": "historical-release-note-non-normative",
@@ -45752,7 +45752,7 @@
           "evidence": []
         },
         {
-          "line": 131,
+          "line": 133,
           "text": "## [0.2.1] - 2026-08-04",
           "category": "judgment",
           "disposition": "historical-version-heading",
@@ -45760,7 +45760,7 @@
           "evidence": []
         },
         {
-          "line": 133,
+          "line": 135,
           "text": "### Added",
           "category": "judgment",
           "disposition": "structural-content",
@@ -45768,7 +45768,7 @@
           "evidence": []
         },
         {
-          "line": 135,
+          "line": 137,
           "text": "- 阅读封面设置、库搜索增强与管理页/Dialog UI 统一",
           "category": "judgment",
           "disposition": "historical-release-note-non-normative",
@@ -45776,7 +45776,7 @@
           "evidence": []
         },
         {
-          "line": 136,
+          "line": 138,
           "text": "- 格式分组配置、移动端 RAR/CBR、库筛选",
           "category": "judgment",
           "disposition": "historical-release-note-non-normative",
@@ -45784,7 +45784,7 @@
           "evidence": []
         },
         {
-          "line": 138,
+          "line": 140,
           "text": "### Fixed",
           "category": "judgment",
           "disposition": "structural-content",
@@ -45792,7 +45792,7 @@
           "evidence": []
         },
         {
-          "line": 140,
+          "line": 142,
           "text": "- 库页封面视口崩溃",
           "category": "judgment",
           "disposition": "historical-release-note-non-normative",
@@ -45800,7 +45800,7 @@
           "evidence": []
         },
         {
-          "line": 141,
+          "line": 143,
           "text": "- 元数据锁/刷新与阅读会话统一",
           "category": "judgment",
           "disposition": "historical-release-note-non-normative",
@@ -45808,7 +45808,7 @@
           "evidence": []
         },
         {
-          "line": 143,
+          "line": 145,
           "text": "## [0.2.0] - 2026-07-17",
           "category": "judgment",
           "disposition": "historical-version-heading",
@@ -45816,7 +45816,7 @@
           "evidence": []
         },
         {
-          "line": 145,
+          "line": 147,
           "text": "### Added",
           "category": "judgment",
           "disposition": "structural-content",
@@ -45824,7 +45824,7 @@
           "evidence": []
         },
         {
-          "line": 147,
+          "line": 149,
           "text": "- 公开功能里程碑 tag（该版本无独立 GitHub Release 说明）",
           "category": "judgment",
           "disposition": "historical-release-note-non-normative",
@@ -45832,7 +45832,7 @@
           "evidence": []
         },
         {
-          "line": 149,
+          "line": 151,
           "text": "## [0.1.1] - 2026-07-09",
           "category": "judgment",
           "disposition": "historical-version-heading",
@@ -45840,7 +45840,7 @@
           "evidence": []
         },
         {
-          "line": 151,
+          "line": 153,
           "text": "### Fixed",
           "category": "judgment",
           "disposition": "structural-content",
@@ -45848,7 +45848,7 @@
           "evidence": []
         },
         {
-          "line": 153,
+          "line": 155,
           "text": "- 早期修补 tag（该版本无独立 GitHub Release 说明）",
           "category": "judgment",
           "disposition": "historical-release-note-non-normative",
@@ -45856,7 +45856,7 @@
           "evidence": []
         },
         {
-          "line": 155,
+          "line": 157,
           "text": "## [0.1.0] - 2026-07-07",
           "category": "judgment",
           "disposition": "historical-version-heading",
@@ -45864,7 +45864,7 @@
           "evidence": []
         },
         {
-          "line": 157,
+          "line": 159,
           "text": "### Added",
           "category": "judgment",
           "disposition": "structural-content",
@@ -45872,7 +45872,7 @@
           "evidence": []
         },
         {
-          "line": 159,
+          "line": 161,
           "text": "- 项目初始版本 tag",
           "category": "judgment",
           "disposition": "historical-release-note-non-normative",
@@ -45880,15 +45880,15 @@
           "evidence": []
         },
         {
-          "line": 161,
-          "text": "[Unreleased]: https://github.com/Zoti321/hentail_library/compare/v0.5.0...HEAD",
+          "line": 163,
+          "text": "[Unreleased]: https://github.com/Zoti321/Eromi/compare/v0.5.1...HEAD",
           "category": "judgment",
           "disposition": "historical-version-navigation-link",
           "reason": "Tracks changes after v0.5.0 on the default branch.",
           "evidence": []
         },
         {
-          "line": 162,
+          "line": 165,
           "text": "[0.5.0]: https://github.com/Zoti321/hentail_library/compare/v0.4.0...v0.5.0",
           "category": "judgment",
           "disposition": "release-metadata",
@@ -45896,7 +45896,7 @@
           "evidence": []
         },
         {
-          "line": 163,
+          "line": 166,
           "text": "[0.4.0]: https://github.com/Zoti321/hentail_library/compare/v0.3.0...v0.4.0",
           "category": "judgment",
           "disposition": "historical-version-navigation-link",
@@ -45904,7 +45904,7 @@
           "evidence": []
         },
         {
-          "line": 164,
+          "line": 167,
           "text": "[0.3.0]: https://github.com/Zoti321/hentail_library/compare/v0.2.6...v0.3.0",
           "category": "judgment",
           "disposition": "historical-version-navigation-link",
@@ -45912,7 +45912,7 @@
           "evidence": []
         },
         {
-          "line": 165,
+          "line": 168,
           "text": "[0.2.6]: https://github.com/Zoti321/hentail_library/compare/v0.2.5...v0.2.6",
           "category": "judgment",
           "disposition": "historical-version-navigation-link",
@@ -45920,7 +45920,7 @@
           "evidence": []
         },
         {
-          "line": 166,
+          "line": 169,
           "text": "[0.2.5]: https://github.com/Zoti321/hentail_library/compare/v0.2.4...v0.2.5",
           "category": "judgment",
           "disposition": "historical-version-navigation-link",
@@ -45928,7 +45928,7 @@
           "evidence": []
         },
         {
-          "line": 167,
+          "line": 170,
           "text": "[0.2.4]: https://github.com/Zoti321/hentail_library/compare/v0.2.3...v0.2.4",
           "category": "judgment",
           "disposition": "historical-version-navigation-link",
@@ -45936,7 +45936,7 @@
           "evidence": []
         },
         {
-          "line": 168,
+          "line": 171,
           "text": "[0.2.3]: https://github.com/Zoti321/hentail_library/compare/v0.2.2...v0.2.3",
           "category": "judgment",
           "disposition": "historical-version-navigation-link",
@@ -45944,7 +45944,7 @@
           "evidence": []
         },
         {
-          "line": 169,
+          "line": 172,
           "text": "[0.2.2]: https://github.com/Zoti321/hentail_library/compare/v0.2.1...v0.2.2",
           "category": "judgment",
           "disposition": "historical-version-navigation-link",
@@ -45952,7 +45952,7 @@
           "evidence": []
         },
         {
-          "line": 170,
+          "line": 173,
           "text": "[0.2.1]: https://github.com/Zoti321/hentail_library/compare/v0.2.0...v0.2.1",
           "category": "judgment",
           "disposition": "historical-version-navigation-link",
@@ -45960,7 +45960,7 @@
           "evidence": []
         },
         {
-          "line": 171,
+          "line": 174,
           "text": "[0.2.0]: https://github.com/Zoti321/hentail_library/compare/v0.1.1...v0.2.0",
           "category": "judgment",
           "disposition": "historical-version-navigation-link",
@@ -45968,7 +45968,7 @@
           "evidence": []
         },
         {
-          "line": 172,
+          "line": 175,
           "text": "[0.1.1]: https://github.com/Zoti321/hentail_library/compare/v0.1.0...v0.1.1",
           "category": "judgment",
           "disposition": "historical-version-navigation-link",
@@ -45976,7 +45976,7 @@
           "evidence": []
         },
         {
-          "line": 173,
+          "line": 176,
           "text": "[0.1.0]: https://github.com/Zoti321/hentail_library/releases/tag/v0.1.0",
           "category": "judgment",
           "disposition": "historical-version-navigation-link",
