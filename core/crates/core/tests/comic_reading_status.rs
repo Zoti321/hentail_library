@@ -14,6 +14,44 @@ use hentai_core::{
 use sea_orm::{ConnectionTrait, Database, DatabaseBackend, Statement};
 use tempfile::TempDir;
 
+async fn assert_status_choices_filter_without_changing_progress(id: &str, library_id: &str) {
+    for status in [
+        ComicReadingStatus::WantToRead,
+        ComicReadingStatus::Reading,
+        ComicReadingStatus::Read,
+        ComicReadingStatus::OnHold,
+        ComicReadingStatus::Dropped,
+    ] {
+        set_comic_reading_status(id, Some(status)).await.unwrap();
+        assert_eq!(get_comic_reading_status(id).await.unwrap(), Some(status));
+        assert_eq!(
+            get_reading_by_comic_id(id)
+                .await
+                .unwrap()
+                .unwrap()
+                .page_index,
+            Some(1)
+        );
+        let page = fetch_comics_page(
+            PageRequestDto {
+                page: 1,
+                page_size: 20,
+            },
+            ComicFilterDto {
+                library_id: Some(library_id.to_owned()),
+                reading_status: Some(status),
+                ..ComicFilterDto::default()
+            },
+            ComicGrouping::None,
+            ComicSortOptionDto::default(),
+        )
+        .await
+        .unwrap();
+        assert_eq!(page.total_count, 1);
+        assert_eq!(page.items[0].comic_id, id);
+    }
+}
+
 #[test]
 fn old_library_upgrade_does_not_infer_a_personal_status_from_progress() {
     common::with_global_db(|| {
@@ -74,41 +112,7 @@ fn manual_status_can_be_selected_filtered_and_cleared_without_a_source() {
             })
             .await
             .unwrap();
-            for status in [
-                ComicReadingStatus::WantToRead,
-                ComicReadingStatus::Reading,
-                ComicReadingStatus::Read,
-                ComicReadingStatus::OnHold,
-                ComicReadingStatus::Dropped,
-            ] {
-                set_comic_reading_status(&id, Some(status)).await.unwrap();
-                assert_eq!(get_comic_reading_status(&id).await.unwrap(), Some(status));
-                assert_eq!(
-                    get_reading_by_comic_id(&id)
-                        .await
-                        .unwrap()
-                        .unwrap()
-                        .page_index,
-                    Some(1)
-                );
-                let page = fetch_comics_page(
-                    PageRequestDto {
-                        page: 1,
-                        page_size: 20,
-                    },
-                    ComicFilterDto {
-                        library_id: Some(library.library_id.clone()),
-                        reading_status: Some(status),
-                        ..ComicFilterDto::default()
-                    },
-                    ComicGrouping::None,
-                    ComicSortOptionDto::default(),
-                )
-                .await
-                .unwrap();
-                assert_eq!(page.total_count, 1);
-                assert_eq!(page.items[0].comic_id, id);
-            }
+            assert_status_choices_filter_without_changing_progress(&id, &library.library_id).await;
             trash_comics(vec![id.clone()]).await.unwrap();
             restore_comics(vec![id.clone()]).await.unwrap();
             sync_library(

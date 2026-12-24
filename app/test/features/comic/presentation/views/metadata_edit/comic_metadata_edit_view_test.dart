@@ -8,6 +8,8 @@ import 'package:eromi/l10n/app_localizations.dart';
 import 'package:eromi/features/publication_date_recognition/public.dart';
 
 import '../../../../../support/pump_localized_app.dart';
+import '../../../../../support/recognition_dialog_fixtures.dart'
+    show FakeRecognitionGateway;
 
 void main() {
   testWidgets('language selection replaces unknown values and can be cleared', (
@@ -16,7 +18,11 @@ void main() {
     configureTestView(tester, const Size(1200, 1000));
     await pumpLocalizedApp(
       tester,
-      wrapProviderScope: true,
+      overrides: [
+        publicationRecognitionGatewayProvider.overrideWithValue(
+          FakeRecognitionGateway(),
+        ),
+      ],
       home: Scaffold(
         body: ComicMetadataEditFormLayout(
           comic: Comic.restore(
@@ -98,7 +104,11 @@ void main() {
     final DateTime now = DateTime.utc(2026, 1, 1);
     await pumpLocalizedApp(
       tester,
-      wrapProviderScope: true,
+      overrides: [
+        publicationRecognitionGatewayProvider.overrideWithValue(
+          FakeRecognitionGateway(),
+        ),
+      ],
       home: Scaffold(
         body: ComicMetadataEditFormLayout(
           comic: Comic.restore(

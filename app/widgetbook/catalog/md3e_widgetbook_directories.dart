@@ -97,10 +97,14 @@ List<WidgetbookNode> buildMd3eWidgetbookDirectories() {
           children: <WidgetbookNode>[
             WidgetbookComponent(
               name: 'Desktop interactions',
-              useCases: [WidgetbookUseCase(
-                name: 'Explanations and adaptive search',
-                builder: (_) => const Md3eWidgetbookScope(child: Md3eDesktopInteractionPreview()),
-              )],
+              useCases: [
+                WidgetbookUseCase(
+                  name: 'Explanations and adaptive search',
+                  builder: (_) => const Md3eWidgetbookScope(
+                    child: Md3eDesktopInteractionPreview(),
+                  ),
+                ),
+              ],
             ),
             WidgetbookComponent(
               name: 'Snackbar',
