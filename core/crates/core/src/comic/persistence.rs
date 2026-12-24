@@ -47,13 +47,6 @@ async fn delete_comics_side_effects_batch(
     .map_err(|e| map_db_err(&e))?;
     db.execute(Statement::from_sql_and_values(
         sea_orm::DatabaseBackend::Sqlite,
-        format!("DELETE FROM comic_finished_marks WHERE comic_id IN ({placeholders})"),
-        values.clone(),
-    ))
-    .await
-    .map_err(|e| map_db_err(&e))?;
-    db.execute(Statement::from_sql_and_values(
-        sea_orm::DatabaseBackend::Sqlite,
         format!("DELETE FROM series_items WHERE comic_id IN ({placeholders})"),
         values.clone(),
     ))
@@ -310,14 +303,6 @@ mod tests {
         .await
         .unwrap();
         db.execute_unprepared(
-            "CREATE TABLE comic_finished_marks (
-                comic_id TEXT NOT NULL PRIMARY KEY,
-                finished_at_ms INTEGER NOT NULL
-            )",
-        )
-        .await
-        .unwrap();
-        db.execute_unprepared(
             "CREATE TABLE reading_duration_total (
                 id INTEGER NOT NULL PRIMARY KEY CHECK (id = 1),
                 total_ms INTEGER NOT NULL CHECK (total_ms >= 0),
@@ -330,11 +315,6 @@ mod tests {
             "INSERT INTO comics (
                 comic_id, path, resource_type, resource_size, created_at, last_updated_at, library_id, deleted_at
              ) VALUES ('a', '/a', 'zip', 1, 1, 1, 'lib', 1)",
-        )
-        .await
-        .unwrap();
-        db.execute_unprepared(
-            "INSERT INTO comic_finished_marks (comic_id, finished_at_ms) VALUES ('a', 1)",
         )
         .await
         .unwrap();
@@ -359,23 +339,13 @@ mod tests {
 
     #[tokio::test]
     #[cfg_attr(miri, ignore = "sqlite/FFI unavailable under miri")]
-    async fn purge_removes_finished_mark_but_not_duration() {
+    async fn purge_without_completion_marks_preserves_lifetime_duration() {
         let db = purge_fixture().await;
         let txn = db.begin().await.unwrap();
         delete_comics_side_effects(&txn, &["a".to_string()])
             .await
             .unwrap();
         txn.commit().await.unwrap();
-
-        let mark = db
-            .query_one(Statement::from_string(
-                sea_orm::DatabaseBackend::Sqlite,
-                "SELECT COUNT(*) AS c FROM comic_finished_marks".to_string(),
-            ))
-            .await
-            .unwrap()
-            .unwrap();
-        assert_eq!(mark.try_get::<i64>("", "c").unwrap(), 0);
 
         let duration = db
             .query_one(Statement::from_string(
@@ -414,7 +384,6 @@ mod tests {
                 txn.get_database_backend(),
                 "SELECT \
                  (SELECT COUNT(*) FROM comic_reading_histories WHERE comic_id = 'a') AS histories, \
-                 (SELECT COUNT(*) FROM comic_finished_marks WHERE comic_id = 'a') AS marks, \
                  (SELECT COUNT(*) FROM series_items WHERE comic_id = 'a') AS memberships, \
                  (SELECT COUNT(*) FROM comics WHERE comic_id = 'a') AS comics"
                     .to_string(),
@@ -423,7 +392,6 @@ mod tests {
             .unwrap()
             .unwrap();
         assert_eq!(pending.try_get::<i64>("", "histories").unwrap(), 0);
-        assert_eq!(pending.try_get::<i64>("", "marks").unwrap(), 0);
         assert_eq!(pending.try_get::<i64>("", "memberships").unwrap(), 0);
         assert_eq!(pending.try_get::<i64>("", "comics").unwrap(), 1);
         txn.rollback().await.unwrap();
@@ -432,10 +400,9 @@ mod tests {
             .query_one(Statement::from_string(
                 db.get_database_backend(),
                 "SELECT c.path, c.deleted_at, h.title, h.last_read_time, h.page_index, \
-                 f.finished_at_ms, s.series_id, d.total_ms, d.updated_at_ms \
+                 s.series_id, d.total_ms, d.updated_at_ms \
                  FROM comics c \
                  INNER JOIN comic_reading_histories h ON h.comic_id = c.comic_id \
-                 INNER JOIN comic_finished_marks f ON f.comic_id = c.comic_id \
                  INNER JOIN series_items s ON s.comic_id = c.comic_id \
                  CROSS JOIN reading_duration_total d \
                  WHERE c.comic_id = 'a' AND d.id = 1"
@@ -443,7 +410,7 @@ mod tests {
             ))
             .await
             .unwrap()
-            .expect("Comic, history, Finished mark and Series membership are all restored");
+            .expect("Comic, history and Series membership are all restored");
         assert_eq!(restored.try_get::<String>("", "path").unwrap(), "/a");
         assert_eq!(restored.try_get::<i64>("", "deleted_at").unwrap(), 1);
         assert_eq!(
@@ -452,7 +419,6 @@ mod tests {
         );
         assert_eq!(restored.try_get::<i64>("", "last_read_time").unwrap(), 2);
         assert_eq!(restored.try_get::<i32>("", "page_index").unwrap(), 3);
-        assert_eq!(restored.try_get::<i64>("", "finished_at_ms").unwrap(), 1);
         assert_eq!(
             restored.try_get::<String>("", "series_id").unwrap(),
             "series"

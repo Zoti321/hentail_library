@@ -39,6 +39,7 @@ final libraryFilterCountProvider = Provider.family<int, LibraryDisplayTarget>((
     prefs.mediaTypeFilter.isActive,
     prefs.languageFilter.isNotEmpty,
     prefs.needsMetadataOnly,
+    prefs.readingStatus != null,
     prefs.authorFilter.isActive,
     prefs.parodyFilter.isActive,
     prefs.characterFilter.isActive,

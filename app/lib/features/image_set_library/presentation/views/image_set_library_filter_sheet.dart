@@ -263,7 +263,7 @@ class _ImageSetFilterSortBodyState
                     ),
                   ),
                 ),
-                M3EIconButton(
+                AppIconButton(
                   key: const ValueKey<String>('imageSetFilterReset'),
                   icon: const Icon(Symbols.settings_backup_restore, size: 20),
                   tooltip: l10n.libraryResetAllFilters,

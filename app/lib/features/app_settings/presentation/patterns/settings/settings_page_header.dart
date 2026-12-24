@@ -55,7 +55,7 @@ class _SettingsPageHeaderToolbar extends StatelessWidget {
       child: Row(
         children: <Widget>[
           if (showBack)
-            M3EIconButton(
+            AppIconButton(
               icon: Icon(
                 Symbols.arrow_back,
                 size: LibraryPageHeaderMetrics.actionIconSize,

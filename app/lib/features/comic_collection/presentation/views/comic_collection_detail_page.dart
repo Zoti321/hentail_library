@@ -156,17 +156,33 @@ class ComicCollectionDetailPage extends ConsumerWidget {
                             ),
                           ),
                           if (!readOnly) ...<Widget>[
-                            IconButton(
-                              icon: const Icon(Symbols.edit),
-                              tooltip: l10n.comicCollectionRenameTitle,
-                              onPressed: () =>
-                                  unawaited(_rename(context, ref, collection)),
+                            AppTooltip(
+                              message: l10n.comicCollectionRenameTitle,
+                              excludeFromSemantics: true,
+                              child: Semantics(
+                                label: l10n.comicCollectionRenameTitle,
+                                child: IconButton(
+                                  icon: const Icon(Symbols.edit),
+
+                                  onPressed: () => unawaited(
+                                    _rename(context, ref, collection),
+                                  ),
+                                ),
+                              ),
                             ),
-                            IconButton(
-                              icon: const Icon(Symbols.delete),
-                              tooltip: l10n.comicCollectionDeleteTitle,
-                              onPressed: () =>
-                                  unawaited(_delete(context, ref, collection)),
+                            AppTooltip(
+                              message: l10n.comicCollectionDeleteTitle,
+                              excludeFromSemantics: true,
+                              child: Semantics(
+                                label: l10n.comicCollectionDeleteTitle,
+                                child: IconButton(
+                                  icon: const Icon(Symbols.delete),
+
+                                  onPressed: () => unawaited(
+                                    _delete(context, ref, collection),
+                                  ),
+                                ),
+                              ),
                             ),
                           ],
                         ],
@@ -212,11 +228,22 @@ class ComicCollectionDetailPage extends ConsumerWidget {
                             title: Text(title),
                             trailing: readOnly
                                 ? null
-                                : IconButton(
-                                    icon: const Icon(Symbols.close),
-                                    tooltip: l10n.comicCollectionRemoveMember,
-                                    onPressed: () => unawaited(
-                                      _removeMember(ref, collection, comicId),
+                                : AppTooltip(
+                                    message: l10n.comicCollectionRemoveMember,
+                                    excludeFromSemantics: true,
+                                    child: Semantics(
+                                      label: l10n.comicCollectionRemoveMember,
+                                      child: IconButton(
+                                        icon: const Icon(Symbols.close),
+
+                                        onPressed: () => unawaited(
+                                          _removeMember(
+                                            ref,
+                                            collection,
+                                            comicId,
+                                          ),
+                                        ),
+                                      ),
                                     ),
                                   ),
                           );

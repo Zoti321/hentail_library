@@ -68,12 +68,13 @@ void main() {
       expect(renamed.id, author.id);
       expect(renamed.name, 'Wire Renamed');
       await recordReadingActivityFrb(
-        comicId: 'wire-comic',
-        addDurationMs: 10000,
-        markFinished: false,
+        currentDate: '2026-12-24',
+        segments: [
+          ReadingDurationSegmentDto(localDate: '2026-12-24', durationMs: 10000),
+        ],
       );
       final activity = await watchReadingActivityStatsFrb().first;
-      expect(activity.finishedCount, 0);
+      expect(activity.todayDurationMs.toInt(), 10000);
       expect(activity.totalDurationMs.toInt(), 10000);
       final AuthorImageRefFrbDto image = await resolveAuthorImageFrb(
         authorId: author.id,

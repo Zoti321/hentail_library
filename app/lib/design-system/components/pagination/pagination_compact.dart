@@ -1,3 +1,5 @@
+import '../actions/app_icon_button.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../interaction/expressive_pointer_target.dart';
@@ -92,7 +94,7 @@ class _CompactNavIcon extends StatelessWidget {
       width: PaginationMetrics.compactNavIconSlot,
       height: PaginationMetrics.compactNavIconSlot,
       child: Center(
-        child: M3EIconButton(
+        child: AppIconButton(
           icon: Icon(icon, size: PaginationMetrics.compactNavIconSize),
           variant: M3EIconButtonVariant.standard,
           size: M3EIconButtonSize.md,

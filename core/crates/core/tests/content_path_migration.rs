@@ -38,8 +38,7 @@ fn full_content_match_preserves_comic_and_series_state_after_folder_move() {
             let db = connection().unwrap();
             db.execute(Statement::from_sql_and_values(sea_orm::DatabaseBackend::Sqlite,
                 "INSERT INTO comic_thumbnails (comic_id, thumbnail, updated_at, is_user_set) VALUES (?, X'0102', 1, 1)", [old_id.clone().into()])).await.unwrap();
-            db.execute(Statement::from_sql_and_values(sea_orm::DatabaseBackend::Sqlite,
-                "INSERT INTO comic_finished_marks (comic_id, finished_at_ms) VALUES (?, 1)", [old_id.clone().into()])).await.unwrap();
+            record_reading_activity(vec![ReadingDurationSegmentDto { local_date: "2026-12-24".into(), duration_ms: 12_000 }], "2026-12-24".into()).await.unwrap();
             let new_folder = library_root.join("new");
             for sql in [
                 "INSERT INTO publication_date_attempts(task_id,comic_id,attempt,snapshot) VALUES('frozen-report',?,1,'original capture')",
@@ -75,9 +74,9 @@ fn full_content_match_preserves_comic_and_series_state_after_folder_move() {
             let thumb = db.query_one(Statement::from_sql_and_values(sea_orm::DatabaseBackend::Sqlite,
                 "SELECT thumbnail FROM comic_thumbnails WHERE comic_id = ?", [new_id.clone().into()])).await.unwrap().unwrap();
             assert_eq!(thumb.try_get::<Vec<u8>>("", "thumbnail").unwrap(), [1, 2]);
-            let finished = db.query_one(Statement::from_sql_and_values(sea_orm::DatabaseBackend::Sqlite,
-                "SELECT comic_id FROM comic_finished_marks WHERE comic_id = ?", [new_id.into()])).await.unwrap();
-            assert!(finished.is_some());
+            let duration = load_reading_activity_stats(&db).await.unwrap();
+            assert_eq!(duration.total_duration_ms, 12_000);
+            assert_eq!(duration.today_duration_ms, 12_000);
             sync(&library.library_id).await;
         });
     });

@@ -1,38 +1,17 @@
-import 'package:eromi/features/reading_stats/domain/finished_comic_policy_domain_service.dart';
 import 'package:eromi/features/reading_stats/domain/reading_activity_stats_repository.dart';
-import 'package:eromi/features/reading_stats/domain/reading_duration_accrual_domain_service.dart';
+import 'package:eromi/features/reading_stats/domain/record_read_session_activity_command.dart';
 
-/// 将 Read session 事实经领域规则写入 Reading activity stats。
+/// Persists already-qualified foreground timing facts supplied by Reader.
 class RecordReadSessionActivity {
   const RecordReadSessionActivity(this._repository);
 
   final ReadingActivityStatsRepository _repository;
 
-  Future<void> record({
-    required String comicId,
-    required bool incognito,
-    required Duration foregroundElapsed,
-    required int pageIndex,
-    required int pageCount,
-  }) {
-    final Duration? accrued =
-        ReadingDurationAccrualDomainService.accruedDuration(
-          incognito: incognito,
-          foregroundElapsed: foregroundElapsed,
-        );
-    final bool markFinished =
-        FinishedComicPolicyDomainService.shouldMarkFinished(
-          incognito: incognito,
-          pageIndex: pageIndex,
-          pageCount: pageCount,
-        );
-    if (accrued == null && !markFinished) {
-      return Future<void>.value();
-    }
-    return _repository.recordSessionActivity(
-      comicId: comicId,
-      addDuration: accrued,
-      markFinished: markFinished,
-    );
+  Future<void> record({required List<ReadingDurationSegment> segments}) {
+    final positive = segments
+        .where((segment) => segment.duration > Duration.zero)
+        .toList();
+    if (positive.isEmpty) return Future<void>.value();
+    return _repository.recordSessionActivity(segments: positive);
   }
 }

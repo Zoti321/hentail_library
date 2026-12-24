@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:eromi/features/comic/presentation/widgets/comic_reading_status_field.dart';
+
 import 'package:flutter/material.dart';
 import 'package:eromi/shared/domain/models/value_objects/author_ref.dart';
 import 'package:eromi/shared/application/errors/app_exception.dart';
@@ -126,6 +128,10 @@ class _ComicDetailContent extends ConsumerWidget {
     final ColorScheme scheme = Theme.of(context).colorScheme;
     return ComicDetailLayout(
       entry: entry,
+      readingStatusField: ComicReadingStatusField(
+        key: ValueKey(comic.comicId),
+        comicId: comic.comicId,
+      ),
       onBack: () => DetailBackHeader.popOrGoLibrary(
         context,
         locationResolver: resolveComicDetailBackLocationFromContext,

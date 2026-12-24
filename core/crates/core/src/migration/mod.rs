@@ -53,6 +53,8 @@ mod m20261201_000050_image_set_image_thumbnails;
 
 mod m20261215_000051_library_catalog_revisions;
 mod m20261215_000052_publication_date_reports;
+mod m20261224_000053_comic_reading_status;
+mod m20261224_000054_reading_duration_only;
 pub struct Migrator;
 
 #[async_trait::async_trait]
@@ -110,6 +112,8 @@ impl MigratorTrait for Migrator {
             Box::new(m20261201_000050_image_set_image_thumbnails::Migration),
             Box::new(m20261215_000051_library_catalog_revisions::Migration),
             Box::new(m20261215_000052_publication_date_reports::Migration),
+            Box::new(m20261224_000053_comic_reading_status::Migration),
+            Box::new(m20261224_000054_reading_duration_only::Migration),
         ]
     }
 }

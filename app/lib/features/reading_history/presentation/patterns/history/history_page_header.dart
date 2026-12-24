@@ -35,7 +35,7 @@ class HistoryPageHeader extends StatelessWidget {
       menuTooltip: l10n.shellOpenNavMenu,
       menuSemanticLabel: l10n.shellOpenNavMenu,
       trailing: <Widget>[
-        M3EIconButton(
+        AppIconButton(
           icon: Icon(
             Symbols.delete,
             size: LibraryPageHeaderMetrics.actionIconSize,

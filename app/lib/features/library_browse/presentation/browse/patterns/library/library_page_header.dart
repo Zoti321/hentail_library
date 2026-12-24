@@ -221,11 +221,11 @@ class _HeaderActionIcon extends StatelessWidget {
     // M3ETooltip has no hover wait; use Material Tooltip so desktop hover
     // waits [kIconTooltipWait]. Keep [semanticLabel] for a11y (exclude
     // Tooltip semantics to avoid duplicate announcements).
-    return Tooltip(
+    return AppTooltip(
       message: tooltip,
       waitDuration: kIconTooltipWait,
       excludeFromSemantics: true,
-      child: M3EIconButton(
+      child: AppIconButton(
         icon: Badge.count(
           count: count,
           isLabelVisible: count > 0,

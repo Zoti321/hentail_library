@@ -38,6 +38,7 @@ class HistoryPage extends ConsumerStatefulWidget {
 class _HistoryPageState extends ConsumerState<HistoryPage> {
   DateTime? _lastLoadMoreAttemptAt;
   late final TextEditingController _searchController;
+  final FocusNode _searchFocusNode = FocusNode(debugLabel: 'historySearch');
   bool _coversArmed = false;
 
   @override
@@ -54,6 +55,7 @@ class _HistoryPageState extends ConsumerState<HistoryPage> {
 
   @override
   void dispose() {
+    _searchFocusNode.dispose();
     _searchController.dispose();
     super.dispose();
   }
@@ -92,22 +94,26 @@ class _HistoryPageState extends ConsumerState<HistoryPage> {
       ),
     );
 
-    return M3ETheme(
-      data: withAppFontFamily(M3ETheme.of(context)),
-      child: loadError != null
-          ? Center(
-              child: Text(
-                context.l10n.shellLoadFailed,
-                style: Theme.of(context).textTheme.bodyMedium,
+    return PageSearchShortcut(
+      focusNode: _searchFocusNode,
+      child: M3ETheme(
+        data: withAppFontFamily(M3ETheme.of(context)),
+        child: loadError != null
+            ? Center(
+                child: Text(
+                  context.l10n.shellLoadFailed,
+                  style: Theme.of(context).textTheme.bodyMedium,
+                ),
+              )
+            : NotificationListener<ScrollNotification>(
+                onNotification: _onScrollNotification,
+                child: _HistoryBrowseFeed(
+                  searchController: _searchController,
+                  searchFocusNode: _searchFocusNode,
+                  coversArmed: _coversArmed,
+                ),
               ),
-            )
-          : NotificationListener<ScrollNotification>(
-              onNotification: _onScrollNotification,
-              child: _HistoryBrowseFeed(
-                searchController: _searchController,
-                coversArmed: _coversArmed,
-              ),
-            ),
+      ),
     );
   }
 }
@@ -116,10 +122,12 @@ class _HistoryPageState extends ConsumerState<HistoryPage> {
 class _HistoryBrowseFeed extends ConsumerWidget {
   const _HistoryBrowseFeed({
     required this.searchController,
+    required this.searchFocusNode,
     required this.coversArmed,
   });
 
   final TextEditingController searchController;
+  final FocusNode searchFocusNode;
   final bool coversArmed;
 
   void _handleSearchChanged(WidgetRef ref, String value) {
@@ -183,6 +191,7 @@ class _HistoryBrowseFeed extends ConsumerWidget {
       emptyMessage: hasSearchQuery ? context.l10n.historyNoMatch : null,
       searchField: AppDenseSearchBar(
         controller: searchController,
+        focusNode: searchFocusNode,
         hintText: '',
         matchCountLabel: hasSearchQuery
             ? context.l10n.filterResultCount(totalCount)

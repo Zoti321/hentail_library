@@ -1,3 +1,4 @@
+import 'package:eromi/features/reader/domain/reading_duration_accrual_domain_service.dart';
 import 'package:eromi/features/reader/domain/reader_comic_ref.dart';
 import 'package:eromi/features/reader/domain/value_objects/read_session_page_index.dart';
 
@@ -9,10 +10,12 @@ final class ReadSession {
     required this.comic,
     required int initialPageIndex,
     required Duration this._foregroundStartedAt,
+    DateTime? foregroundLocalStartedAt,
   }) : _pageIndex = ReadSessionPageIndex.tryParse(
          _clampInitialPage(initialPageIndex, comic.pageCount),
          totalPages: comic.pageCount > 0 ? comic.pageCount : 0,
-       );
+       ),
+       _foregroundLocalStartedAt = foregroundLocalStartedAt;
 
   static int _clampInitialPage(int pageIndex, int pageCount) {
     if (pageCount > 0) {
@@ -26,6 +29,25 @@ final class ReadSession {
   // All interval readings share the application-supplied monotonic clock origin.
   Duration? _foregroundStartedAt;
   Duration _accruedForeground = Duration.zero;
+  DateTime? _foregroundLocalStartedAt;
+  Duration _sessionForeground = Duration.zero;
+  final List<({DateTime date, Duration duration})> _pendingDurations = [];
+
+  /// Qualification belongs to the whole open, including paused fragments.
+  List<({DateTime date, Duration duration})> get qualifiedDurations =>
+      ReadingDurationAccrualDomainService.accruedDuration(
+            incognito: false,
+            foregroundElapsed: _sessionForeground,
+          ) !=
+          null
+      ? List.unmodifiable(_pendingDurations)
+      : const [];
+
+  void acknowledgeDurations(int count) =>
+      _pendingDurations.removeRange(0, count);
+
+  void restoreDurations(List<({DateTime date, Duration duration})> durations) =>
+      _pendingDurations.insertAll(0, durations);
 
   String get comicId => comic.comicId;
 
@@ -48,12 +70,36 @@ final class ReadSession {
     // A malformed clock must not subtract previously accrued reading time.
     if (!elapsed.isNegative) {
       _accruedForeground += elapsed;
+      _sessionForeground += elapsed;
+      final DateTime? localStart = _foregroundLocalStartedAt;
+      if (localStart != null && elapsed > Duration.zero) {
+        _attributeDuration(localStart, elapsed);
+      }
     }
     _foregroundStartedAt = null;
   }
 
-  void resumeForeground(Duration now) {
-    _foregroundStartedAt ??= now;
+  void resumeForeground(Duration now, {DateTime? localNow}) {
+    if (_foregroundStartedAt != null) return;
+    _foregroundStartedAt = now;
+    _foregroundLocalStartedAt = localNow;
+  }
+
+  void _attributeDuration(DateTime start, Duration elapsed) {
+    // Monotonic elapsed is authoritative. Wall-clock jumps never create time.
+    var cursor = start;
+    var remaining = elapsed;
+    while (remaining > Duration.zero) {
+      final midnight = DateTime(cursor.year, cursor.month, cursor.day + 1);
+      final untilMidnight = midnight.difference(cursor);
+      final portion = remaining < untilMidnight ? remaining : untilMidnight;
+      _pendingDurations.add((
+        date: DateTime(cursor.year, cursor.month, cursor.day),
+        duration: portion,
+      ));
+      remaining -= portion;
+      cursor = midnight;
+    }
   }
 
   /// 取出并清零当前前台累计时长（含进行中的前台段）。

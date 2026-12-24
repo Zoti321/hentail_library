@@ -44,7 +44,7 @@ class MetadataHeader extends ConsumerWidget {
         ? Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: <Widget>[
-              M3EIconButton(
+              AppIconButton(
                 icon: const Icon(Symbols.close),
                 variant: M3EIconButtonVariant.standard,
                 size: M3EIconButtonSize.sm,
@@ -90,7 +90,7 @@ class MetadataHeader extends ConsumerWidget {
                   ),
                 ],
                 anchorBuilder: (BuildContext context, VoidCallback open) {
-                  return M3EIconButton(
+                  return AppIconButton(
                     icon: const Icon(Symbols.more_vert),
                     variant: M3EIconButtonVariant.standard,
                     size: M3EIconButtonSize.sm,

@@ -183,9 +183,14 @@ async fn open_connection(db_file_path: &Path) -> Result<DatabaseConnection, DbEr
     ))
     .await?;
     tracing::debug!("checking legacy migration seed");
+    let existing_catalog = table_exists(&conn, "comics").await?;
     seed_drift_v2_if_needed(&conn).await?;
     tracing::debug!("applying database migrations");
     Migrator::up(&conn, None).await?;
+    if !existing_catalog {
+        conn.execute_unprepared("UPDATE reading_duration_total SET upgrade_date = NULL WHERE id = 1")
+            .await?;
+    }
     // Reopening reports never resumes OCR or metadata writes after process interruption.
     conn.execute_unprepared(
         "UPDATE publication_date_tasks SET state='Interrupted' WHERE state='Running'",

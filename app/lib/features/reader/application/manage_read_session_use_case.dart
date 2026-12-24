@@ -63,6 +63,10 @@ class ManageReadSessionUseCase {
         capabilities.persistProgress && !incognito && comic != null;
     if (!persist) {
       _session = null;
+      if (previous != null) {
+        previous.pauseForeground(_elapsedNow());
+        await _reportActivity(previous);
+      }
       return;
     }
     final ReaderComicRef comicRef = comic;
@@ -81,6 +85,7 @@ class ManageReadSessionUseCase {
       comic: comicRef,
       initialPageIndex: initialPageIndex,
       foregroundStartedAt: _elapsedNow(),
+      foregroundLocalStartedAt: _now().toLocal(),
     );
     _session = session;
     await _flushSession(session);
@@ -106,7 +111,7 @@ class ManageReadSessionUseCase {
 
   /// App 回到前台：重新开表。
   void resumeForeground() {
-    _session?.resumeForeground(_elapsedNow());
+    _session?.resumeForeground(_elapsedNow(), localNow: _now().toLocal());
   }
 
   Future<void> flushProgress() async {
@@ -239,13 +244,25 @@ class ManageReadSessionUseCase {
   }
 
   Future<void> _reportActivity(ReadSession session) async {
-    final Duration elapsed = session.takeForegroundElapsed(_elapsedNow());
-    await recordActivity(
-      comicId: session.comicId,
-      incognito: false,
-      foregroundElapsed: elapsed,
-      pageIndex: session.pageIndex,
-      pageCount: session.comic.pageCount,
-    );
+    final durations = session.qualifiedDurations;
+    if (durations.isEmpty) return;
+    // Reserve this increment synchronously so concurrent lifecycle operations
+    // never submit the same foreground time twice.
+    session.acknowledgeDurations(durations.length);
+    try {
+      await recordActivity(
+        segments: [
+          for (final segment in durations)
+            ReadingDurationSegment(
+              localDate:
+                  '${segment.date.year.toString().padLeft(4, '0')}-${segment.date.month.toString().padLeft(2, '0')}-${segment.date.day.toString().padLeft(2, '0')}',
+              duration: segment.duration,
+            ),
+        ],
+      );
+    } catch (_) {
+      session.restoreDurations(durations);
+      rethrow;
+    }
   }
 }

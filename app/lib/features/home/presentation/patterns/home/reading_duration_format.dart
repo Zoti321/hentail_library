@@ -6,9 +6,8 @@ String formatReadingDurationForDisplay(
   AppLocalizations l10n,
 ) {
   final int totalMinutes = duration.inMinutes;
-  if (totalMinutes < 1) {
-    return l10n.homeReadingDurationZero;
-  }
+  if (duration <= Duration.zero) return l10n.homeReadingDurationZero;
+  if (totalMinutes < 1) return l10n.homeReadingDurationUnderMinute;
   final int hours = duration.inHours;
   final int minutes = totalMinutes.remainder(60);
   if (hours <= 0) {

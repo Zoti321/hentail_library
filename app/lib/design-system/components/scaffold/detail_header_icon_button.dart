@@ -1,3 +1,5 @@
+import '../actions/app_icon_button.dart';
+
 import 'package:flutter/material.dart';
 
 import 'library_page_header_metrics.dart';
@@ -24,7 +26,7 @@ class DetailHeaderIconButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const double iconSize = LibraryPageHeaderMetrics.actionIconSize;
-    return M3EIconButton(
+    return AppIconButton(
       icon: Icon(icon, size: iconSize, color: iconColor),
       variant: M3EIconButtonVariant.standard,
       size: M3EIconButtonSize.sm,

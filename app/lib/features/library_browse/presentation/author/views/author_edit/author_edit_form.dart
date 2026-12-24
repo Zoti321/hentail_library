@@ -177,7 +177,7 @@ class AuthorEditFormState extends ConsumerState<AuthorEditForm> {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
-            trailing: M3EIconButton(
+            trailing: AppIconButton(
               icon: Icon(Symbols.close, size: 18),
               variant: M3EIconButtonVariant.standard,
               size: M3EIconButtonSize.sm,

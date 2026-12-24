@@ -235,14 +235,14 @@ class ImageSetArtworkMetadataEditFormState
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
-              M3EIconButton(
+              AppIconButton(
                 icon: const Icon(Symbols.arrow_upward),
                 variant: M3EIconButtonVariant.standard,
                 size: M3EIconButtonSize.md,
                 tooltip: l10n.artworkDetailMoveUp,
                 onPressed: i > 0 ? () => _moveLink(i, -1) : null,
               ),
-              M3EIconButton(
+              AppIconButton(
                 icon: const Icon(Symbols.arrow_downward),
                 variant: M3EIconButtonVariant.standard,
                 size: M3EIconButtonSize.md,
@@ -251,7 +251,7 @@ class ImageSetArtworkMetadataEditFormState
                     ? () => _moveLink(i, 1)
                     : null,
               ),
-              M3EIconButton(
+              AppIconButton(
                 icon: const Icon(Symbols.close),
                 variant: M3EIconButtonVariant.standard,
                 size: M3EIconButtonSize.md,

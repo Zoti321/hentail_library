@@ -338,7 +338,7 @@ class _TrashActionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return M3EIconButton(
+    return AppIconButton(
       icon: Icon(icon),
       variant: M3EIconButtonVariant.standard,
       size: M3EIconButtonSize.md,

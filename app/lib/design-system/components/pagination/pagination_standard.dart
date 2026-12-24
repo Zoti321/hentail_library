@@ -1,3 +1,5 @@
+import '../actions/app_icon_button.dart';
+
 import 'package:flutter/material.dart';
 
 import 'pagination_metrics.dart';
@@ -83,7 +85,7 @@ class _NavIcon extends StatelessWidget {
       width: PaginationMetrics.standardNavIconSlot,
       height: PaginationMetrics.standardNavIconSlot,
       child: Center(
-        child: M3EIconButton(
+        child: AppIconButton(
           icon: Icon(icon, size: PaginationMetrics.iconSize),
           variant: M3EIconButtonVariant.standard,
           size: M3EIconButtonSize.sm,

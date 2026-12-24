@@ -11,6 +11,10 @@ void main() {
       l10n.homeReadingDurationZero,
     );
     expect(
+      formatReadingDurationForDisplay(const Duration(seconds: 12), l10n),
+      l10n.homeReadingDurationUnderMinute,
+    );
+    expect(
       formatReadingDurationForDisplay(const Duration(minutes: 12), l10n),
       l10n.homeReadingDurationMinutes(12),
     );

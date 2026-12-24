@@ -13,6 +13,7 @@ import 'api/artwork.dart';
 import 'api/author.dart';
 import 'api/comic.dart';
 import 'api/comic_collection.dart';
+import 'api/comic_reading_status.dart';
 import 'api/comic_trash.dart';
 import 'api/history.dart';
 import 'api/home.dart';
@@ -200,6 +201,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   dco_decode_box_autoadd_comic_metadata_bulk_patch_frb_dto(dynamic raw);
 
   @protected
+  ComicReadingStatusDto dco_decode_box_autoadd_comic_reading_status_dto(
+    dynamic raw,
+  );
+
+  @protected
   ComicSortOptionDto dco_decode_box_autoadd_comic_sort_option_dto(dynamic raw);
 
   @protected
@@ -355,6 +361,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   ComicPurgeResultFrbDto dco_decode_comic_purge_result_frb_dto(dynamic raw);
+
+  @protected
+  ComicReadingStatusDto dco_decode_comic_reading_status_dto(dynamic raw);
 
   @protected
   ComicSortFieldDto dco_decode_comic_sort_field_dto(dynamic raw);
@@ -620,6 +629,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<ReadPageIndexDto> dco_decode_list_read_page_index_dto(dynamic raw);
 
   @protected
+  List<ReadingDurationSegmentDto> dco_decode_list_reading_duration_segment_dto(
+    dynamic raw,
+  );
+
+  @protected
   List<ReadingHistoryDto> dco_decode_list_reading_history_dto(dynamic raw);
 
   @protected
@@ -755,6 +769,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   ComicDto? dco_decode_opt_box_autoadd_comic_dto(dynamic raw);
+
+  @protected
+  ComicReadingStatusDto? dco_decode_opt_box_autoadd_comic_reading_status_dto(
+    dynamic raw,
+  );
 
   @protected
   ComicThumbnailDto? dco_decode_opt_box_autoadd_comic_thumbnail_dto(
@@ -898,6 +917,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   ReadingActivityStatsDto dco_decode_reading_activity_stats_dto(dynamic raw);
+
+  @protected
+  ReadingDurationSegmentDto dco_decode_reading_duration_segment_dto(
+    dynamic raw,
+  );
 
   @protected
   ReadingHistoryDto dco_decode_reading_history_dto(dynamic raw);
@@ -1300,6 +1324,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  ComicReadingStatusDto sse_decode_box_autoadd_comic_reading_status_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   ComicSortOptionDto sse_decode_box_autoadd_comic_sort_option_dto(
     SseDeserializer deserializer,
   );
@@ -1493,6 +1522,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   ComicPurgeResultFrbDto sse_decode_comic_purge_result_frb_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  ComicReadingStatusDto sse_decode_comic_reading_status_dto(
     SseDeserializer deserializer,
   );
 
@@ -1838,6 +1872,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  List<ReadingDurationSegmentDto> sse_decode_list_reading_duration_segment_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   List<ReadingHistoryDto> sse_decode_list_reading_history_dto(
     SseDeserializer deserializer,
   );
@@ -1997,6 +2036,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   ComicDto? sse_decode_opt_box_autoadd_comic_dto(SseDeserializer deserializer);
+
+  @protected
+  ComicReadingStatusDto? sse_decode_opt_box_autoadd_comic_reading_status_dto(
+    SseDeserializer deserializer,
+  );
 
   @protected
   ComicThumbnailDto? sse_decode_opt_box_autoadd_comic_thumbnail_dto(
@@ -2168,6 +2212,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   ReadingActivityStatsDto sse_decode_reading_activity_stats_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  ReadingDurationSegmentDto sse_decode_reading_duration_segment_dto(
     SseDeserializer deserializer,
   );
 
@@ -2681,6 +2730,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_box_autoadd_comic_reading_status_dto(
+    ComicReadingStatusDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_box_autoadd_comic_sort_option_dto(
     ComicSortOptionDto self,
     SseSerializer serializer,
@@ -2920,6 +2975,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_comic_purge_result_frb_dto(
     ComicPurgeResultFrbDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_comic_reading_status_dto(
+    ComicReadingStatusDto self,
     SseSerializer serializer,
   );
 
@@ -3356,6 +3417,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_list_reading_duration_segment_dto(
+    List<ReadingDurationSegmentDto> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_list_reading_history_dto(
     List<ReadingHistoryDto> self,
     SseSerializer serializer,
@@ -3553,6 +3620,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_opt_box_autoadd_comic_dto(
     ComicDto? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_opt_box_autoadd_comic_reading_status_dto(
+    ComicReadingStatusDto? self,
     SseSerializer serializer,
   );
 
@@ -3763,6 +3836,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_reading_activity_stats_dto(
     ReadingActivityStatsDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_reading_duration_segment_dto(
+    ReadingDurationSegmentDto self,
     SseSerializer serializer,
   );
 

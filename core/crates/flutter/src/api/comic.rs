@@ -5,6 +5,7 @@ use hentai_core::{
 };
 
 use super::init::HentaiErrorDto;
+use super::comic_reading_status::ComicReadingStatusDto;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ComicGroupingDto {
@@ -41,6 +42,7 @@ pub struct ComicFilterDto {
     pub characters_any: Vec<String>,
     pub characters_exclude: Vec<String>,
     pub needs_metadata_only: bool,
+    pub reading_status: Option<ComicReadingStatusDto>,
     pub library_id: Option<String>,
 }
 
@@ -202,6 +204,7 @@ impl From<ComicFilterDto> for hentai_core::ComicFilterDto {
             characters_any: value.characters_any,
             characters_exclude: value.characters_exclude,
             needs_metadata_only: value.needs_metadata_only,
+            reading_status: value.reading_status.map(Into::into),
             library_id: value.library_id,
         }
     }

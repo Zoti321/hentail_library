@@ -1,3 +1,4 @@
+import 'package:eromi/design-system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:eromi/l10n/app_localizations.dart';
@@ -62,7 +63,7 @@ class LibraryScanShellProgress extends ConsumerWidget {
 
     final Widget? name = libraryName == null
         ? null
-        : Tooltip(
+        : AppTooltip(
             message: libraryName,
             child: Text(
               libraryName,

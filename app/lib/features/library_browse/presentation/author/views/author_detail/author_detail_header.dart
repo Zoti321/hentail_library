@@ -347,7 +347,7 @@ class _AuthorIdentityBlock extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.center,
       children: <Widget>[
         if (detail.verified) ...<Widget>[
-          Tooltip(
+          AppTooltip(
             message: l10n.authorDetailVerified,
             child: Icon(
               Symbols.verified,

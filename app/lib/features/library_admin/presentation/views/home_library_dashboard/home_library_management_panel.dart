@@ -1,3 +1,4 @@
+import 'package:eromi/design-system/design_system.dart';
 import 'package:eromi/features/library_admin/public/providers/library_admin_state_providers.dart';
 import 'package:eromi/features/library_admin/presentation/contracts/library_management_commands.dart';
 
@@ -165,19 +166,25 @@ class _PlanEntry extends ConsumerWidget {
           : () => ref
                 .read(libraryManagementCommandsProvider)
                 .scanLibrary(context, plan.libraryId, mode: plan.mode),
-      trailing: IconButton(
-        tooltip: generating ? l10n.syncPlanCancel : l10n.syncPlanDiscard,
-        icon: const Icon(Icons.close),
-        onPressed: blocked
-            ? null
-            : () {
-                final port = ref.read(librarySyncPlanPortProvider);
-                if (generating) {
-                  port.cancel(plan);
-                } else {
-                  port.discard(plan);
-                }
-              },
+      trailing: AppTooltip(
+        message: generating ? l10n.syncPlanCancel : l10n.syncPlanDiscard,
+        excludeFromSemantics: true,
+        child: Semantics(
+          label: generating ? l10n.syncPlanCancel : l10n.syncPlanDiscard,
+          child: IconButton(
+            icon: const Icon(Icons.close),
+            onPressed: blocked
+                ? null
+                : () {
+                    final port = ref.read(librarySyncPlanPortProvider);
+                    if (generating) {
+                      port.cancel(plan);
+                    } else {
+                      port.discard(plan);
+                    }
+                  },
+          ),
+        ),
       ),
     );
   }

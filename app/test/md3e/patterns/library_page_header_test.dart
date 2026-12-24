@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:eromi/design-system/design_system.dart';
 import 'package:eromi/features/library_browse/presentation/browse/patterns/library/library_display_target_tabs.dart';
@@ -111,8 +112,8 @@ void main() {
     expect(find.byIcon(Icons.more_vert), findsOneWidget);
   });
 
-  testWidgets('filter and more use delayed Material tooltips', (
-    WidgetTester tester,
+  testWidgets('filter and more explanations wait one second on desktop', (
+    tester,
   ) async {
     await pumpApp(
       tester,
@@ -128,14 +129,28 @@ void main() {
         ),
       ),
     );
-
-    final Iterable<Tooltip> tooltips = tester.widgetList<Tooltip>(
-      find.byType(Tooltip),
-    );
-    expect(tooltips, isNotEmpty);
-    for (final Tooltip tip in tooltips) {
-      expect(tip.waitDuration, kIconTooltipWait);
-      expect(tip.excludeFromSemantics, isTrue);
-    }
-  });
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    addTearDown(mouse.removePointer);
+    await mouse.addPointer(location: Offset.zero);
+    await mouse.moveTo(tester.getCenter(find.byIcon(Icons.filter_list)));
+    await tester.pump(const Duration(milliseconds: 999));
+    expect(find.text('筛选与排序'), findsNothing);
+    await tester.pump(const Duration(milliseconds: 1));
+    final label = tester
+        .widget<DesktopHoverLabel>(
+          find
+              .ancestor(
+                of: find.byIcon(Icons.filter_list),
+                matching: find.byType(DesktopHoverLabel),
+              )
+              .first,
+        )
+        .message;
+    expect(find.text(label), findsOneWidget);
+    await mouse.moveTo(tester.getCenter(find.byIcon(Icons.more_vert)));
+    await tester.pump(const Duration(milliseconds: 999));
+    expect(find.text(label), findsNothing);
+    await tester.pump(const Duration(milliseconds: 1));
+    expect(find.text('更多操作'), findsOneWidget);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
 }

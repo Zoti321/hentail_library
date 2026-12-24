@@ -16,7 +16,7 @@ import 'package:material_symbols_icons/symbols.dart';
 
 /// Personal center: reading activity, collection overview, metadata and utilities.
 ///
-/// 读完 / 时长合并为胶囊双指标；作者 / 原作 / 角色 / 标签用 shortcut 跳转管理 tab。
+/// Today and lifetime reading duration; independent catalog-management shortcuts.
 class HomeAggregateStatsSection extends StatelessWidget {
   const HomeAggregateStatsSection({
     super.key,
@@ -234,12 +234,17 @@ class _ActivityCapsule extends StatelessWidget {
     final ReadingActivityStats? stats = scope.activityStats;
     return HomeActivityStatsCapsule(
       title: l10n.homeActivityStatsTitle,
-      leftValue: scope.formatCount(stats?.finishedCount),
-      leftLabel: l10n.homeStatFinishedComics,
-      rightValue: stats == null
+      todayValue: stats == null
+          ? '—'
+          : formatReadingDurationForDisplay(stats.todayDuration, l10n),
+      todayLabel: l10n.homeReadingToday,
+      totalValue: stats == null
           ? '—'
           : formatReadingDurationForDisplay(stats.totalDuration, l10n),
-      rightLabel: l10n.homeStatReadingDuration,
+      totalLabel: l10n.homeReadingLifetime,
+      upgradeNotice: stats?.showUpgradeNotice == true
+          ? l10n.homeReadingUpgradeNotice
+          : null,
     );
   }
 }

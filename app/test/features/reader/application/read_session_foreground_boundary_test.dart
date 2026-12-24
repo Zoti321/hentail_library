@@ -32,7 +32,6 @@ void main() {
         final progressStarted = Completer<void>();
         final progressRelease = Completer<void>();
         final elapsedReports = <Duration>[];
-        final activityPages = <int>[];
         var progressCalls = 0;
         final coordinator = ManageReadSessionUseCase(
           openReadSession: _UnusedOpenReadSession(),
@@ -49,17 +48,14 @@ void main() {
                   await progressRelease.future;
                 }
               },
-          recordActivity:
-              ({
-                required comicId,
-                required incognito,
-                required foregroundElapsed,
-                required pageIndex,
-                required pageCount,
-              }) async {
-                elapsedReports.add(foregroundElapsed);
-                activityPages.add(pageIndex);
-              },
+          recordActivity: ({required segments}) async {
+            elapsedReports.add(
+              segments.fold(
+                Duration.zero,
+                (Duration sum, segment) => sum + segment.duration,
+              ),
+            );
+          },
         );
         final capabilities = ReadSessionCapabilities.from(
           ComicReadSessionSource('c1'),
@@ -86,13 +82,11 @@ void main() {
         await closing;
 
         expect(elapsedReports, [const Duration(seconds: 12)]);
-        expect(activityPages, [10]);
         expect(coordinator.hasActiveSession, replaceSession);
         if (replaceSession) {
           elapsed += const Duration(seconds: 5);
           await coordinator.endSession();
-          expect(elapsedReports.last, const Duration(seconds: 5));
-          expect(activityPages, [10, 3]);
+          expect(elapsedReports, [const Duration(seconds: 12)]);
         }
       },
     );

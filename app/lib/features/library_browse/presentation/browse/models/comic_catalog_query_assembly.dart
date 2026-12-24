@@ -1,3 +1,4 @@
+import 'package:eromi/features/comic/public/comic_reading_status.dart';
 import 'package:eromi/features/comic/public/library_comic_browse_rules.dart';
 import 'package:eromi/features/comic/public/library_age_restriction_comic.dart';
 import 'package:eromi/shared/domain/library/library_age_restriction_filter.dart';
@@ -21,6 +22,7 @@ class ComicCatalogQueryAssembly {
     LibraryMetadataFilterSelection characterFilter =
         const LibraryMetadataFilterSelection(),
     bool needsMetadataOnly = false,
+    ComicReadingStatus? readingStatus,
     String? keyword,
     String? libraryId,
   }) {
@@ -52,6 +54,7 @@ class ComicCatalogQueryAssembly {
       charactersAny: _mapStringSet(characterSets.any),
       charactersExclude: _mapStringSet(characterSets.exclude),
       needsMetadataOnly: needsMetadataOnly,
+      readingStatus: readingStatus,
       libraryId: libraryId,
     );
   }

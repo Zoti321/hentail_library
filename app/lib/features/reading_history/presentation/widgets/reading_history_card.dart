@@ -178,7 +178,7 @@ class ReadingHistoryCard extends HookConsumerWidget {
                         Padding(
                           padding: const EdgeInsets.only(right: 12),
                           child: Center(
-                            child: M3EIconButton(
+                            child: AppIconButton(
                               icon: Icon(
                                 LucideIcons.trash2,
                                 size: 18,

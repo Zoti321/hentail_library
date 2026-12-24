@@ -1,3 +1,4 @@
+import 'package:eromi/features/comic/domain/comic_reading_status.dart';
 import 'package:eromi/features/comic/domain/value_objects/content_rating.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:eromi/shared/domain/models/enums.dart';
@@ -29,6 +30,7 @@ abstract class LibraryComicFilter with _$LibraryComicFilter {
     Set<String>? charactersAny,
     Set<String>? charactersExclude,
     @Default(false) bool needsMetadataOnly,
+    ComicReadingStatus? readingStatus,
     String? libraryId,
   }) = _LibraryComicFilter;
 }

@@ -1,4 +1,8 @@
 import 'library_filter_accordion.dart';
+
+import 'package:eromi/features/comic/public/comic_reading_status.dart';
+import 'package:eromi/features/comic/public/l10n/comic_reading_status_l10n.dart';
+
 export 'library_filter_accordion.dart';
 
 import 'dart:async';
@@ -63,6 +67,7 @@ class LibraryFilterSection extends StatelessWidget {
         _AgeRestrictionFilterGroup(),
         _MediaTypeFilterGroup(),
         _SerializationStatusFilterGroup(),
+        _ReadingStatusFilterGroup(),
         _LanguageFilterGroup(),
         _OrganizeFilterGroup(),
         _AuthorFilterGroup(),
@@ -70,6 +75,38 @@ class LibraryFilterSection extends StatelessWidget {
         _CharacterFilterGroup(),
         _TagFilterGroup(),
       ],
+    );
+  }
+}
+
+class _ReadingStatusFilterGroup extends ConsumerWidget {
+  const _ReadingStatusFilterGroup();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (ref.watch(libraryDisplayTargetProvider) !=
+        LibraryDisplayTarget.comics) {
+      return const SizedBox.shrink();
+    }
+    final selected = ref
+        .watch(activeLibraryComicFiltersProvider)
+        .value
+        ?.readingStatus;
+    final l10n = context.l10n;
+    return LibraryFilterAccordion(
+      title: l10n.comicReadingStatus,
+      child: Column(
+        children: [
+          for (final option in ComicReadingStatus.values)
+            _CheckboxOptionRow(
+              label: l10n.comicReadingStatusLabel(option),
+              selected: selected == option,
+              onTap: () => ref
+                  .read(activeLibraryComicFiltersNotifierProvider)
+                  .toggleReadingStatus(option),
+            ),
+        ],
+      ),
     );
   }
 }
@@ -722,7 +759,7 @@ class _CompactMetadataSearchBarState extends State<_CompactMetadataSearchBar> {
           ),
           trailing: showClear
               ? <Widget>[
-                  M3EIconButton(
+                  AppIconButton(
                     icon: const Icon(M3EIcons.close, size: 16),
                     tooltip: context.l10n.commonClear,
                     onPressed: _clear,
@@ -761,7 +798,7 @@ class _IncludeModeIconButton extends StatelessWidget {
     final String label = isAll
         ? l10n.libraryMetadataFilterIncludeAll
         : l10n.libraryMetadataFilterIncludeAny;
-    return M3EIconButton(
+    return AppIconButton(
       icon: Icon(
         isAll ? LucideIcons.listChecks : LucideIcons.circleDot,
         size: 16,

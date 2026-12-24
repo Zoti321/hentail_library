@@ -1,4 +1,5 @@
 import 'package:eromi/shared/presentation/providers/browse_library_scope_providers.dart';
+import 'package:eromi/features/comic/public/comic_reading_status.dart';
 import 'package:eromi/composition/modules/library_browse/library_browse_preferences_overrides.dart';
 import 'package:eromi/features/library_browse/domain/browse/library_comic_browse_preferences.dart';
 
@@ -37,6 +38,39 @@ void main() {
   setUp(() async {
     SharedPreferences.setMockInitialValues(<String, Object>{});
   });
+
+  test(
+    'personal reading filter is scoped, projected and cleared explicitly',
+    () async {
+      final container = _createContainer();
+      await container.read(libraryComicFiltersProvider('a').future);
+      final notifier = container.read(
+        activeLibraryComicFiltersNotifierProvider,
+      );
+      await notifier.toggleReadingStatus(ComicReadingStatus.onHold);
+      expect(
+        container.read(libraryComicFilterQueryProvider).readingStatus,
+        ComicReadingStatus.onHold,
+      );
+      expect(container.read(libraryComicFiltersIsCustomizedProvider), isTrue);
+      await container.read(libraryComicFiltersProvider('b').future);
+      expect(
+        container.read(libraryComicFiltersProvider('b')).value?.readingStatus,
+        isNull,
+      );
+      await notifier.toggleReadingStatus(ComicReadingStatus.onHold);
+      expect(
+        container.read(libraryComicFilterQueryProvider).readingStatus,
+        isNull,
+      );
+      await notifier.toggleReadingStatus(ComicReadingStatus.read);
+      await notifier.clearFilters();
+      expect(
+        container.read(libraryComicFilterQueryProvider).readingStatus,
+        isNull,
+      );
+    },
+  );
 
   test(
     'selecting readAt for the first time defaults to descending, then toggles',

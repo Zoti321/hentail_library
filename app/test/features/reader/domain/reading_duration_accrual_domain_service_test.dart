@@ -1,4 +1,4 @@
-import 'package:eromi/features/reading_stats/domain/reading_duration_accrual_domain_service.dart';
+import 'package:eromi/features/reader/domain/reading_duration_accrual_domain_service.dart';
 import 'package:test/test.dart';
 
 void main() {

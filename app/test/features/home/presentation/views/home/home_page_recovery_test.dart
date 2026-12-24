@@ -26,7 +26,7 @@ const _counts = HomePageCounts(
   libraryCount: 1,
 );
 const _stats = ReadingActivityStats(
-  finishedCount: 12,
+  todayDuration: Duration(minutes: 24),
   totalDuration: Duration(hours: 3),
 );
 const _page = Scaffold(
@@ -68,7 +68,7 @@ void main() {
       expect(find.text('—'), findsWidgets);
       counts.addError(StateError('unavailable'));
       await tester.pumpAndSettle();
-      expect(find.text('12'), findsOneWidget);
+      expect(find.text('24 分钟'), findsOneWidget);
       expect(find.text('0'), findsNothing);
       expect(find.text('My library'), findsOneWidget);
       expect(find.text('重试'), findsOneWidget);
@@ -156,12 +156,15 @@ void main() {
       activity.addError(StateError('offline'));
       await tester.pumpAndSettle();
       expect(find.text('统计暂不可用'), findsOneWidget);
-      expect(find.text('—'), findsNWidgets(2));
+      expect(find.text('—'), findsOneWidget);
+      expect(find.text('累计阅读 —'), findsOneWidget);
       expect(find.text('0'), findsOneWidget);
       await tester.tap(find.text('重试'));
       await tester.pumpAndSettle();
       expect(find.text('统计暂不可用'), findsNothing);
-      expect(find.text('0'), findsNWidgets(2));
+      expect(find.text('0'), findsOneWidget);
+      expect(find.text('0 分钟'), findsOneWidget);
+      expect(find.text('累计阅读 0 分钟'), findsOneWidget);
       expect(countsReads, 1);
     },
   );
@@ -188,18 +191,20 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('库提醒暂不可用'), findsOneWidget);
     expect(find.text('扫描漫画库'), findsNothing);
-    expect(find.text('12'), findsOneWidget);
+    expect(find.text('24 分钟'), findsOneWidget);
     await tester.tap(find.text('重试'));
     await tester.pumpAndSettle();
     expect(find.text('库提醒暂不可用'), findsNothing);
     activity.addError(StateError('offline'));
     await tester.pumpAndSettle();
     expect(find.text('上次统计'), findsOneWidget);
-    expect(find.text('12'), findsOneWidget);
+    expect(find.text('24 分钟'), findsOneWidget);
     activity.add(ReadingActivityStats.empty);
     await tester.pumpAndSettle();
     expect(find.text('上次统计'), findsNothing);
-    expect(find.text('0'), findsNWidgets(2));
+    expect(find.text('0'), findsOneWidget);
+    expect(find.text('0 分钟'), findsOneWidget);
+    expect(find.text('累计阅读 0 分钟'), findsOneWidget);
   });
 
   testWidgets(

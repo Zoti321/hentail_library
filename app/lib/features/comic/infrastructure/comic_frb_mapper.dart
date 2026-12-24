@@ -1,3 +1,4 @@
+import 'package:eromi/features/comic/infrastructure/comic_reading_status_repository_impl.dart';
 import 'package:eromi/features/comic/domain/value_objects/content_rating.dart';
 import 'package:eromi/infrastructure/frb/resource_type_frb_wire.dart';
 import 'package:eromi/features/comic/domain/value_objects/library_comic_filter.dart';
@@ -33,6 +34,9 @@ rust.ComicFilterDto mapLibraryFilter(LibraryComicFilter filter) {
     charactersAny: _mapStringSet(filter.charactersAny),
     charactersExclude: _mapStringSet(filter.charactersExclude),
     needsMetadataOnly: filter.needsMetadataOnly,
+    readingStatus: filter.readingStatus == null
+        ? null
+        : mapComicReadingStatus(filter.readingStatus!),
     libraryId: filter.libraryId,
   );
 }

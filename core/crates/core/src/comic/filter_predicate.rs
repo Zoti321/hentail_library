@@ -207,6 +207,10 @@ pub(super) fn build_catalog_where_clause(
         parts.push("c.library_id = ?".to_string());
         push_sqlite_text(values, library_id.clone());
     }
+    if let Some(status) = filter.reading_status {
+        parts.push("EXISTS (SELECT 1 FROM comic_reading_status rs WHERE rs.comic_id = c.comic_id AND rs.status = ?)".to_string());
+        push_sqlite_text(values, status.as_str().to_string());
+    }
     if !filter.show_r18 {
         parts.push("m.content_rating != 'r18'".to_string());
     }

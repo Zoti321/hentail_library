@@ -246,7 +246,7 @@ class LibraryFilterSortSideSheetContent extends StatelessWidget {
                 Expanded(
                   child: Text(l10n.libraryFilterSection, style: sectionTitle),
                 ),
-                M3EIconButton(
+                AppIconButton(
                   icon: const Icon(Symbols.settings_backup_restore, size: 20),
                   tooltip: l10n.libraryResetAllFilters,
                   semanticLabel: l10n.libraryResetAllFilters,

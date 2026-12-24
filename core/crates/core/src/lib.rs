@@ -19,6 +19,7 @@ extern crate self as hentai_core;
 pub mod author;
 pub mod character;
 pub mod comic;
+mod comic_reading_status;
 pub mod comic_collection;
 pub mod comic_id;
 pub mod db;
@@ -90,6 +91,7 @@ pub use comic_collection::{
     remove_comic_collection_members, rename_comic_collection, reorder_comic_collection_members,
     ComicCollectionDto,
 };
+pub use comic_reading_status::{get_comic_reading_status, set_comic_reading_status, ComicReadingStatus};
 pub use comic_id::{comic_id_from_normalized_path, comic_id_from_path, normalize_path_for_key};
 pub use db::{connection, db_config, init_db, init_db_at_path, shutdown_db};
 pub use error::{HentaiError, HentaiErrorCode};
@@ -183,9 +185,8 @@ pub use reader::{
     ReaderPageDto, ReaderPageListDto, ReaderPageRead, ReaderSessionRead,
 };
 pub use reading_activity::{
-    add_reading_duration_ms, backfill_finished_comics_from_history, load_reading_activity_stats,
-    record_reading_activity, upsert_finished_comic_mark, watch_reading_activity_stats,
-    ReadingActivityStatsDto,
+    load_reading_activity_stats, record_reading_activity, refresh_reading_activity_date,
+    watch_reading_activity_stats, ReadingActivityStatsDto, ReadingDurationSegmentDto,
 };
 pub use resource_analysis::{
     check_library_resources, check_library_resources_with, check_one_comic, query_inventory,

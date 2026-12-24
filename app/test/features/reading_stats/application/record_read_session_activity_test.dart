@@ -2,88 +2,49 @@ import 'package:test/test.dart';
 import 'package:eromi/features/reading_stats/application/record_read_session_activity.dart';
 import 'package:eromi/features/reading_stats/domain/reading_activity_stats_repository.dart';
 import 'package:eromi/features/reading_stats/domain/reading_activity_stats.dart';
+import 'package:eromi/features/reading_stats/domain/record_read_session_activity_command.dart';
 
 void main() {
-  test('skips repository when neither duration nor finished applies', () async {
-    final _FakeRepo repo = _FakeRepo();
-    final RecordReadSessionActivity useCase = RecordReadSessionActivity(repo);
-
+  test('only positive qualified timing facts reach persistence', () async {
+    final repo = _DurationRepository();
+    final useCase = RecordReadSessionActivity(repo);
     await useCase.record(
-      comicId: 'c1',
-      incognito: false,
-      foregroundElapsed: const Duration(seconds: 3),
-      pageIndex: 1,
-      pageCount: 10,
+      segments: const [
+        ReadingDurationSegment(
+          localDate: '2026-12-24',
+          duration: Duration.zero,
+        ),
+        ReadingDurationSegment(
+          localDate: '2026-12-24',
+          duration: Duration(seconds: -1),
+        ),
+      ],
     );
-
-    expect(repo.calls, isEmpty);
-  });
-
-  test('records full duration and finished mark when rules match', () async {
-    final _FakeRepo repo = _FakeRepo();
-    final RecordReadSessionActivity useCase = RecordReadSessionActivity(repo);
-
+    expect(repo.total, Duration.zero);
     await useCase.record(
-      comicId: 'c1',
-      incognito: false,
-      foregroundElapsed: const Duration(seconds: 30),
-      pageIndex: 10,
-      pageCount: 10,
+      segments: const [
+        ReadingDurationSegment(
+          localDate: '2026-12-24',
+          duration: Duration(seconds: 3),
+        ),
+      ],
     );
-
-    expect(repo.calls, hasLength(1));
-    expect(repo.calls.single.comicId, 'c1');
-    expect(repo.calls.single.addDuration, const Duration(seconds: 30));
-    expect(repo.calls.single.markFinished, isTrue);
-  });
-
-  test('incognito records nothing', () async {
-    final _FakeRepo repo = _FakeRepo();
-    final RecordReadSessionActivity useCase = RecordReadSessionActivity(repo);
-
-    await useCase.record(
-      comicId: 'c1',
-      incognito: true,
-      foregroundElapsed: const Duration(seconds: 30),
-      pageIndex: 10,
-      pageCount: 10,
-    );
-
-    expect(repo.calls, isEmpty);
+    expect(repo.total, const Duration(seconds: 3));
   });
 }
 
-final class _Call {
-  const _Call({
-    required this.comicId,
-    required this.addDuration,
-    required this.markFinished,
-  });
-
-  final String comicId;
-  final Duration? addDuration;
-  final bool markFinished;
-}
-
-final class _FakeRepo implements ReadingActivityStatsRepository {
-  final List<_Call> calls = <_Call>[];
-
+final class _DurationRepository implements ReadingActivityStatsRepository {
+  Duration total = Duration.zero;
   @override
-  Stream<ReadingActivityStats> watchActivityStats() =>
-      const Stream<ReadingActivityStats>.empty();
-
+  Stream<ReadingActivityStats> watchActivityStats() => const Stream.empty();
+  @override
+  Future<void> refreshDate() async {}
   @override
   Future<void> recordSessionActivity({
-    required String comicId,
-    Duration? addDuration,
-    required bool markFinished,
+    required List<ReadingDurationSegment> segments,
   }) async {
-    calls.add(
-      _Call(
-        comicId: comicId,
-        addDuration: addDuration,
-        markFinished: markFinished,
-      ),
-    );
+    for (final segment in segments) {
+      total += segment.duration;
+    }
   }
 }

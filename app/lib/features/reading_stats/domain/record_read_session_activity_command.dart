@@ -1,7 +1,6 @@
+import 'package:eromi/features/reading_stats/domain/reading_duration_segment.dart';
+export 'package:eromi/features/reading_stats/domain/reading_duration_segment.dart';
+
 typedef RecordReadSessionActivityCommand = Future<void> Function({
-  required String comicId,
-  required bool incognito,
-  required Duration foregroundElapsed,
-  required int pageIndex,
-  required int pageCount,
+  required List<ReadingDurationSegment> segments,
 });

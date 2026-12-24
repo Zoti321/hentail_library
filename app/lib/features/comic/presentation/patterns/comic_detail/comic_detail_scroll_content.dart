@@ -14,6 +14,7 @@ class ComicDetailScrollContent extends StatelessWidget {
     this.onReadIncognito,
     this.onMetadataChipTap,
     this.onAuthorTap,
+    this.readingStatusField,
   });
 
   final ComicDetailViewObject entry;
@@ -21,6 +22,7 @@ class ComicDetailScrollContent extends StatelessWidget {
   final VoidCallback? onReadIncognito;
   final ValueChanged<String>? onMetadataChipTap;
   final ValueChanged<AuthorRef>? onAuthorTap;
+  final Widget? readingStatusField;
 
   @override
   Widget build(BuildContext context) {
@@ -39,6 +41,10 @@ class ComicDetailScrollContent extends StatelessWidget {
           onReadIncognito: onReadIncognito,
         ),
         SizedBox(height: primaryToMetadata),
+        if (readingStatusField case final field?) ...[
+          field,
+          SizedBox(height: primaryToMetadata),
+        ],
         ComicDetailMetadataSection(
           entry: entry,
           onChipTap: onMetadataChipTap,

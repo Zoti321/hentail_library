@@ -1,3 +1,5 @@
+import 'package:eromi/design-system/design_system.dart';
+
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -288,7 +290,7 @@ class _WritebackStatusBadge extends StatelessWidget {
       _ => scheme.onSurfaceVariant,
     };
 
-    return Tooltip(
+    return AppTooltip(
       message: status.caption,
       child: Semantics(
         container: true,

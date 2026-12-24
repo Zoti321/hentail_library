@@ -1,3 +1,5 @@
+import 'package:eromi/features/reading_stats/public/read_session_activity.dart';
+
 import 'dart:async';
 import 'dart:typed_data';
 
@@ -257,11 +259,7 @@ void main() {
             writes += 1;
           },
       recordActivity: ({
-        required String comicId,
-        required bool incognito,
-        required Duration foregroundElapsed,
-        required int pageIndex,
-        required int pageCount,
+        required List<ReadingDurationSegment> segments,
       }) async {},
     );
 

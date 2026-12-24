@@ -231,7 +231,7 @@ class _Md3eHomePageLabHostState extends State<HomePageLabHost> {
       child: HomeLayout(
         aggregateCounts: HomePagePreviewData.sampleAggregateCounts(),
         activityStats: const ReadingActivityStats(
-          finishedCount: 12,
+          todayDuration: Duration(minutes: 24),
           totalDuration: Duration(hours: 3, minutes: 20),
         ),
         onOpenNavigation: widget.onOpenNavigation,

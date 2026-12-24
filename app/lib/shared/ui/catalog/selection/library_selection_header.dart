@@ -51,10 +51,17 @@ class LibrarySelectionHeader extends ConsumerWidget {
     return PinnedToolbarChrome(
       child: Row(
         children: <Widget>[
-          IconButton(
-            icon: const Icon(Icons.close),
-            tooltip: l10n.catalogSelectionExit,
-            onPressed: notifier.exit,
+          AppTooltip(
+            message: l10n.catalogSelectionExit,
+            excludeFromSemantics: true,
+            child: Semantics(
+              label: l10n.catalogSelectionExit,
+              child: IconButton(
+                icon: const Icon(Icons.close),
+
+                onPressed: notifier.exit,
+              ),
+            ),
           ),
           TextButton(
             onPressed: showClear
@@ -68,40 +75,61 @@ class LibrarySelectionHeader extends ConsumerWidget {
                   : l10n.catalogSelectionSelectPage,
             ),
           ),
-          IconButton(
-            icon: const Icon(Icons.edit_outlined),
-            tooltip: l10n.catalogSelectionEditMetadata,
-            onPressed: selection.count == 0
-                ? null
-                : () => onEditMetadata(
-                    context,
-                    ref,
-                    selection.selectedIds.toList(growable: false),
-                  ),
+          AppTooltip(
+            message: l10n.catalogSelectionEditMetadata,
+            excludeFromSemantics: true,
+            child: Semantics(
+              label: l10n.catalogSelectionEditMetadata,
+              child: IconButton(
+                icon: const Icon(Icons.edit_outlined),
+
+                onPressed: selection.count == 0
+                    ? null
+                    : () => onEditMetadata(
+                        context,
+                        ref,
+                        selection.selectedIds.toList(growable: false),
+                      ),
+              ),
+            ),
           ),
           if (onAddToCollection != null)
-            IconButton(
-              icon: const Icon(Icons.collections_bookmark_outlined),
-              tooltip: l10n.comicCollectionAddToCollection,
-              onPressed: selection.count == 0
-                  ? null
-                  : () => onAddToCollection!(
-                      context,
-                      ref,
-                      selection.selectedIds.toList(growable: false),
-                    ),
+            AppTooltip(
+              message: l10n.comicCollectionAddToCollection,
+              excludeFromSemantics: true,
+              child: Semantics(
+                label: l10n.comicCollectionAddToCollection,
+                child: IconButton(
+                  icon: const Icon(Icons.collections_bookmark_outlined),
+
+                  onPressed: selection.count == 0
+                      ? null
+                      : () => onAddToCollection!(
+                          context,
+                          ref,
+                          selection.selectedIds.toList(growable: false),
+                        ),
+                ),
+              ),
             ),
           if (onRecognizePublicationDate != null)
-            IconButton(
-              icon: const Icon(Icons.document_scanner_outlined),
-              tooltip: l10n.publicationRecognitionTitle,
-              onPressed: selection.count == 0
-                  ? null
-                  : () => onRecognizePublicationDate!(
-                      context,
-                      ref,
-                      selection.selectedIds.toList(growable: false),
-                    ),
+            AppTooltip(
+              message: l10n.publicationRecognitionTitle,
+              excludeFromSemantics: true,
+              child: Semantics(
+                label: l10n.publicationRecognitionTitle,
+                child: IconButton(
+                  icon: const Icon(Icons.document_scanner_outlined),
+
+                  onPressed: selection.count == 0
+                      ? null
+                      : () => onRecognizePublicationDate!(
+                          context,
+                          ref,
+                          selection.selectedIds.toList(growable: false),
+                        ),
+                ),
+              ),
             ),
           const Spacer(),
           Text(

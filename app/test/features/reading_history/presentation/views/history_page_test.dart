@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:eromi/composition/composition_overrides.dart';
 import 'package:eromi/design-system/design_system.dart';
@@ -80,6 +81,24 @@ void main() {
       expect(tester.takeException(), isNull);
       expect(find.byIcon(Symbols.menu), findsNothing);
     });
+
+    testWidgets('Ctrl+F focuses history search without changing its query', (
+      tester,
+    ) async {
+      await _pumpHistoryPage(tester, viewportWidth: 700);
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(EditableText), 'Alpha');
+      await tester.pumpAndSettle();
+      FocusManager.instance.primaryFocus?.unfocus();
+      await tester.pump();
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+      await tester.sendKeyEvent(LogicalKeyboardKey.keyF);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+      await tester.pump();
+      final editor = tester.widget<EditableText>(find.byType(EditableText));
+      expect(editor.focusNode.hasFocus, isTrue);
+      expect(editor.controller.text, 'Alpha');
+    }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
 
     testWidgets('places summary and search field below header', (
       WidgetTester tester,

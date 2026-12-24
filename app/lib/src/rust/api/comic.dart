@@ -7,6 +7,7 @@
 // ignore_for_file: invalid_use_of_internal_member, unused_import, unnecessary_import
 
 import '../frb_generated.dart';
+import 'comic_reading_status.dart';
 import 'init.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
@@ -347,6 +348,7 @@ class ComicFilterDto {
   final List<String> charactersAny;
   final List<String> charactersExclude;
   final bool needsMetadataOnly;
+  final ComicReadingStatusDto? readingStatus;
   final String? libraryId;
 
   const ComicFilterDto({
@@ -368,6 +370,7 @@ class ComicFilterDto {
     required this.charactersAny,
     required this.charactersExclude,
     required this.needsMetadataOnly,
+    this.readingStatus,
     this.libraryId,
   });
 
@@ -391,6 +394,7 @@ class ComicFilterDto {
       charactersAny.hashCode ^
       charactersExclude.hashCode ^
       needsMetadataOnly.hashCode ^
+      readingStatus.hashCode ^
       libraryId.hashCode;
 
   @override
@@ -416,6 +420,7 @@ class ComicFilterDto {
           charactersAny == other.charactersAny &&
           charactersExclude == other.charactersExclude &&
           needsMetadataOnly == other.needsMetadataOnly &&
+          readingStatus == other.readingStatus &&
           libraryId == other.libraryId;
 }
 

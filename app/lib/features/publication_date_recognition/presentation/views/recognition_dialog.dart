@@ -285,12 +285,18 @@ class _RecognitionDialogState extends State<PublicationDateRecognitionDialog> {
                         style: Theme.of(context).textTheme.titleLarge,
                       ),
                     ),
-                    IconButton(
-                      tooltip: l.commonClose,
-                      onPressed: _busy
-                          ? null
-                          : () => Navigator.of(context).pop(),
-                      icon: const Icon(Icons.close),
+                    AppTooltip(
+                      message: l.commonClose,
+                      excludeFromSemantics: true,
+                      child: Semantics(
+                        label: l.commonClose,
+                        child: IconButton(
+                          onPressed: _busy
+                              ? null
+                              : () => Navigator.of(context).pop(),
+                          icon: const Icon(Icons.close),
+                        ),
+                      ),
                     ),
                   ],
                 ),
@@ -617,12 +623,18 @@ class _RecognitionDialogState extends State<PublicationDateRecognitionDialog> {
           ListTile(
             title: Text(l.publicationRecognitionPage(evidence.page + 1)),
             subtitle: SelectableText(evidence.text),
-            trailing: IconButton(
-              tooltip: l.publicationRecognitionEvidence,
-              onPressed: _busy
-                  ? null
-                  : () => _showEvidence(report, entry, evidence),
-              icon: const Icon(Icons.image_search),
+            trailing: AppTooltip(
+              message: l.publicationRecognitionEvidence,
+              excludeFromSemantics: true,
+              child: Semantics(
+                label: l.publicationRecognitionEvidence,
+                child: IconButton(
+                  onPressed: _busy
+                      ? null
+                      : () => _showEvidence(report, entry, evidence),
+                  icon: const Icon(Icons.image_search),
+                ),
+              ),
             ),
           ),
         for (final old in report.entries.where(
@@ -639,12 +651,18 @@ class _RecognitionDialogState extends State<PublicationDateRecognitionDialog> {
               for (final evidence in old.evidence)
                 ListTile(
                   subtitle: SelectableText(evidence.text),
-                  trailing: IconButton(
-                    tooltip: l.publicationRecognitionEvidence,
-                    onPressed: _busy
-                        ? null
-                        : () => _showEvidence(report, old, evidence),
-                    icon: const Icon(Icons.image_search),
+                  trailing: AppTooltip(
+                    message: l.publicationRecognitionEvidence,
+                    excludeFromSemantics: true,
+                    child: Semantics(
+                      label: l.publicationRecognitionEvidence,
+                      child: IconButton(
+                        onPressed: _busy
+                            ? null
+                            : () => _showEvidence(report, old, evidence),
+                        icon: const Icon(Icons.image_search),
+                      ),
+                    ),
                   ),
                 ),
             ],

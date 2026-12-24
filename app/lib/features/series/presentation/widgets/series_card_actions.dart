@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:eromi/design-system/design_system.dart';
 import 'package:eromi/features/series/domain/series.dart';
@@ -17,11 +18,11 @@ import 'package:material_3_expressive/material_3_expressive.dart';
 /// 库页系列卡面最小只读投影（record）。
 typedef SeriesCardProjection = ({String seriesId, String name});
 
-/// 包裹 MD3E 系列卡片：仅桌面端鼠标右键弹出 [M3EMenu]
-///（在资源管理器中打开、编辑）；移动端无上下文菜单。
+/// Desktop Series actions share a hover/focus button, pointer context menu and
+/// keyboard menu. Mobile cards retain their existing primary action.
 ///
 /// 与 [ComicCardActions] 同构：选择模式下 [enabled] 为 false 时不弹菜单。
-class SeriesCardActions extends ConsumerWidget {
+class SeriesCardActions extends ConsumerStatefulWidget {
   const SeriesCardActions({
     super.key,
     required this.seriesId,
@@ -45,34 +46,103 @@ class SeriesCardActions extends ConsumerWidget {
   /// 选择模式下设为 false，桌面端右键不弹出操作菜单。
   final bool enabled;
 
-  static bool _isDesktop(BuildContext context) {
-    return switch (Theme.of(context).platform) {
-      TargetPlatform.windows ||
-      TargetPlatform.linux ||
-      TargetPlatform.macOS => true,
-      TargetPlatform.android ||
-      TargetPlatform.iOS ||
-      TargetPlatform.fuchsia => false,
-    };
-  }
+  @override
+  ConsumerState<SeriesCardActions> createState() => _SeriesCardActionsState();
+}
+
+class _SeriesCardActionsState extends ConsumerState<SeriesCardActions> {
+  final FocusNode _cardFocus = FocusNode(
+    skipTraversal: true,
+    canRequestFocus: false,
+  );
+  bool _hovering = false;
+  bool _focused = false;
+  bool _menuOpen = false;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    if (!enabled || !_isDesktop(context)) {
-      return child;
+  void dispose() {
+    _cardFocus.dispose();
+    super.dispose();
+  }
+
+  bool get _desktop => switch (Theme.of(context).platform) {
+    TargetPlatform.windows ||
+    TargetPlatform.linux ||
+    TargetPlatform.macOS => true,
+    _ => false,
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    if (!widget.enabled || !_desktop) {
+      return widget.child;
     }
-    return GestureDetector(
-      behavior: HitTestBehavior.deferToChild,
-      onSecondaryTapUp: (TapUpDetails details) =>
-          _showMenu(context, ref, details.globalPosition),
-      child: child,
+    return Focus(
+      focusNode: _cardFocus,
+      includeSemantics: false,
+      onFocusChange: (focused) => setState(() => _focused = focused),
+      onKeyEvent: (node, event) {
+        if (event is! KeyDownEvent) {
+          return KeyEventResult.ignored;
+        }
+        if (event.logicalKey == LogicalKeyboardKey.contextMenu ||
+            (event.logicalKey == LogicalKeyboardKey.f10 &&
+                HardwareKeyboard.instance.isShiftPressed)) {
+          final RenderBox box = context.findRenderObject()! as RenderBox;
+          unawaited(_showMenu(box.localToGlobal(Offset(0, box.size.height))));
+          return KeyEventResult.handled;
+        }
+        return KeyEventResult.ignored;
+      },
+      child: MouseRegion(
+        onEnter: (_) => setState(() => _hovering = true),
+        onExit: (_) => setState(() => _hovering = false),
+        child: GestureDetector(
+          behavior: HitTestBehavior.deferToChild,
+          onSecondaryTapUp: (details) =>
+              unawaited(_showMenu(details.globalPosition)),
+          child: Stack(
+            children: <Widget>[
+              widget.child,
+              if (_hovering || _focused || _menuOpen)
+                Positioned(
+                  top: 8,
+                  right: 8,
+                  child: Builder(
+                    builder: (buttonContext) => AppIconButton(
+                      tooltip: context.l10n.metadataMoreActions,
+                      semanticLabel: context.l10n.metadataMoreActions,
+                      icon: const Icon(Icons.more_vert),
+                      variant: M3EIconButtonVariant.tonal,
+                      size: M3EIconButtonSize.xs,
+                      onPressed: () {
+                        final RenderBox box =
+                            buttonContext.findRenderObject()! as RenderBox;
+                        unawaited(
+                          _showMenu(
+                            box.localToGlobal(Offset(0, box.size.height)),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 
-  void _showMenu(BuildContext context, WidgetRef ref, Offset globalPosition) {
+  Future<void> _showMenu(Offset globalPosition) async {
+    if (_menuOpen || !widget.enabled) {
+      return;
+    }
+    final FocusNode? restoreFocus = FocusManager.instance.primaryFocus;
+    setState(() => _menuOpen = true);
     final AppLocalizations l10n = context.l10n;
-    unawaited(
-      showPointerContextMenu<void>(
+    try {
+      await showPointerContextMenu<void>(
         context: context,
         globalPosition: globalPosition,
         children: <M3EMenuNode>[
@@ -87,12 +157,20 @@ class SeriesCardActions extends ConsumerWidget {
             onPressed: () => _editMetadata(context, ref),
           ),
         ],
-      ),
-    );
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _menuOpen = false);
+        if (ModalRoute.of(context)?.isCurrent != false &&
+            restoreFocus?.context != null) {
+          restoreFocus!.requestFocus();
+        }
+      }
+    }
   }
 
   Future<Series?> _loadSeries(WidgetRef ref) {
-    return ref.read(seriesRepoProvider).findById(seriesId);
+    return ref.read(seriesRepoProvider).findById(widget.seriesId);
   }
 
   Future<void> _openInExplorer(BuildContext context, WidgetRef ref) async {
@@ -110,7 +188,9 @@ class SeriesCardActions extends ConsumerWidget {
       }
       await ref.read(showInFileExplorerProvider)(series.folderPath);
     } on Object catch (error, stackTrace) {
-      debugPrint('showInFileExplorer failed for series "$seriesId": $error');
+      debugPrint(
+        'showInFileExplorer failed for series "${widget.seriesId}": $error',
+      );
       if (!context.mounted) {
         return;
       }
@@ -134,7 +214,7 @@ class SeriesCardActions extends ConsumerWidget {
       if (series == null) {
         showErrorSnackbar(
           context,
-          AppException(context.l10n.seriesDetailNotFound(name)),
+          AppException(context.l10n.seriesDetailNotFound(widget.name)),
         );
         return;
       }

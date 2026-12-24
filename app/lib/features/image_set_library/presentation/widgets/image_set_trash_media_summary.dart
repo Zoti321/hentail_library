@@ -32,7 +32,7 @@ class ImageSetTrashMediaSummary extends ConsumerWidget {
                 Localizations.localeOf(context).toLanguageTag(),
               ).format(counts.total),
             ),
-            trailing: Tooltip(
+            trailing: AppTooltip(
               message: l10n.commonRefresh,
               child: const Icon(Symbols.refresh, size: 20),
             ),
@@ -46,7 +46,7 @@ class ImageSetTrashMediaSummary extends ConsumerWidget {
             leading: Symbols.delete_sweep,
             title: Text(l10n.mediaImageSetTrashTitle),
             description: Text(l10n.shellLoadFailed),
-            trailing: Tooltip(
+            trailing: AppTooltip(
               message: l10n.commonRetry,
               child: const Icon(Symbols.refresh, size: 20),
             ),

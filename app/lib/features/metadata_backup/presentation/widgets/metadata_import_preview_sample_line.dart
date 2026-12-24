@@ -1,3 +1,4 @@
+import 'package:eromi/design-system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:eromi/features/metadata_backup/presentation/widgets/ellipsis_middle_path.dart';
 
@@ -23,7 +24,7 @@ class MetadataImportPreviewSampleLine extends StatelessWidget {
         children: <Widget>[
           Text(primary, style: const TextStyle(fontWeight: FontWeight.w500)),
           Text(secondary, style: Theme.of(context).textTheme.bodySmall),
-          Tooltip(
+          AppTooltip(
             message: path,
             child: Text(
               displayPath,

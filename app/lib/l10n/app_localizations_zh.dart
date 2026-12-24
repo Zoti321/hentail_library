@@ -833,23 +833,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get homeActivityStatsTitle => '阅读统计';
 
   @override
-  String get homeStatFinishedComics => '读完漫画';
-
-  @override
-  String homeFinishedComicCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count 本',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get homeStatReadingDuration => '阅读时长';
-
-  @override
-  String get homeReadingDurationZero => '不足 1 分钟';
+  String get homeReadingDurationZero => '0 分钟';
 
   @override
   String homeReadingDurationMinutes(int minutes) {
@@ -4194,4 +4178,37 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get publicationRecognitionRecognizeAgain => '重新识别';
+
+  @override
+  String get comicReadingStatus => '阅读状态';
+
+  @override
+  String get comicReadingStatusWantToRead => '想读';
+
+  @override
+  String get comicReadingStatusReading => '在读';
+
+  @override
+  String get comicReadingStatusRead => '读过';
+
+  @override
+  String get comicReadingStatusOnHold => '搁置';
+
+  @override
+  String get comicReadingStatusDropped => '抛弃';
+
+  @override
+  String get comicReadingStatusClear => '清除状态';
+
+  @override
+  String get homeReadingToday => '今日阅读';
+
+  @override
+  String get homeReadingLifetime => '累计阅读';
+
+  @override
+  String get homeReadingDurationUnderMinute => '不到 1 分钟';
+
+  @override
+  String get homeReadingUpgradeNotice => '今日从升级后开始统计';
 }

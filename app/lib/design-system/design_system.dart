@@ -2,6 +2,10 @@
 /// Consumers use this explicit public surface; implementation imports stay local.
 library;
 
+export 'components/actions/app_icon_button.dart' show AppIconButton;
+export 'components/catalog/app_tooltip.dart' show AppTooltip;
+export 'interaction/page_search_shortcut.dart' show PageSearchShortcut;
+
 export 'components/actions/catalog_view_mode_button_group.dart'
     show
         CatalogViewMode,

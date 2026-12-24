@@ -42,7 +42,7 @@ class DetailBackHeader extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 8),
             child: Align(
               alignment: Alignment.centerLeft,
-              child: M3EIconButton(
+              child: AppIconButton(
                 icon: Icon(
                   LucideIcons.arrowLeft,
                   size: 16,
