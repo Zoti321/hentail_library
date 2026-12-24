@@ -1,6 +1,6 @@
 import 'package:test/test.dart';
-import 'package:hentai_library/features/home/domain/home_page_read_models.dart';
-import 'package:hentai_library/features/home/domain/home_page_read_models_extensions.dart';
+import 'package:eromi/features/home/domain/home_page_read_models.dart';
+import 'package:eromi/features/home/domain/home_page_read_models_extensions.dart';
 
 void main() {
   test('HomeLibraryAlertDismissSpecification.shouldResurfaceAfterDismiss', () {

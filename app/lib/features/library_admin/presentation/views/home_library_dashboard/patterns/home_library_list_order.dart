@@ -1,5 +1,5 @@
-import 'package:hentai_library/design-system/design_system.dart';
-import 'package:hentai_library/features/library_admin/domain/local_library.dart';
+import 'package:eromi/design-system/design_system.dart';
+import 'package:eromi/features/library_admin/domain/local_library.dart';
 
 /// 首页库列表顺序变换（纯函数；UI 只负责触发索引，持久化由上层处理）。
 List<T> applyHomeLibraryListReorder<T>(

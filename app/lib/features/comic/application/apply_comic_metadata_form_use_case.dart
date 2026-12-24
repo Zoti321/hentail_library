@@ -1,8 +1,8 @@
-import 'package:hentai_library/features/comic/domain/comic.dart';
-import 'package:hentai_library/features/comic/domain/repositories/comic_user_metadata_repository.dart';
-import 'package:hentai_library/features/comic/domain/value_objects/comic_metadata_form.dart';
-import 'package:hentai_library/shared/domain/events/events.dart';
-import 'package:hentai_library/shared/domain/models/value_objects/author_ref.dart';
+import 'package:eromi/features/comic/domain/comic.dart';
+import 'package:eromi/features/comic/domain/repositories/comic_user_metadata_repository.dart';
+import 'package:eromi/features/comic/domain/value_objects/comic_metadata_form.dart';
+import 'package:eromi/shared/domain/events/events.dart';
+import 'package:eromi/shared/domain/models/value_objects/author_ref.dart';
 
 sealed class ComicMetadataApplyResult {
   const ComicMetadataApplyResult();

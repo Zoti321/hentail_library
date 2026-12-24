@@ -1,5 +1,5 @@
-import 'package:hentai_library/core/util/semver_utils.dart';
-import 'package:hentai_library/features/app_settings/domain/app_release_info.dart';
+import 'package:eromi/core/util/semver_utils.dart';
+import 'package:eromi/features/app_settings/domain/app_release_info.dart';
 
 sealed class AppUpdateCheckResult {
   const AppUpdateCheckResult();

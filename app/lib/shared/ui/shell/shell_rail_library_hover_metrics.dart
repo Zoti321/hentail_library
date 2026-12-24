@@ -1,4 +1,4 @@
-import 'package:hentai_library/shared/ui/shell/shell_navigation.dart';
+import 'package:eromi/shared/ui/shell/shell_navigation.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 
 /// Approximate vertical slot of the library destination on [M3ENavigationRail].

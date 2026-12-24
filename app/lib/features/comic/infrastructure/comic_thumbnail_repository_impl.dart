@@ -1,15 +1,15 @@
-import 'package:hentai_library/infrastructure/frb/resource_type_frb_wire.dart';
+import 'package:eromi/infrastructure/frb/resource_type_frb_wire.dart';
 
 import 'dart:typed_data';
 
-import 'package:hentai_library/features/comic/infrastructure/thumbnail_frb_mapper.dart';
-import 'package:hentai_library/features/comic/domain/repositories/comic_thumbnail_repository.dart';
-import 'package:hentai_library/infrastructure/frb/frb_call_guard.dart';
-import 'package:hentai_library/shared/domain/models/enums.dart';
-import 'package:hentai_library/features/library_admin/public/remote_library_credentials_port.dart';
-import 'package:hentai_library/shared/domain/thumbnail/series_cover_source.dart';
-import 'package:hentai_library/features/comic/domain/thumbnail/thumbnail_event.dart';
-import 'package:hentai_library/src/rust/api/thumbnail.dart' as rust;
+import 'package:eromi/features/comic/infrastructure/thumbnail_frb_mapper.dart';
+import 'package:eromi/features/comic/domain/repositories/comic_thumbnail_repository.dart';
+import 'package:eromi/infrastructure/frb/frb_call_guard.dart';
+import 'package:eromi/shared/domain/models/enums.dart';
+import 'package:eromi/features/library_admin/public/remote_library_credentials_port.dart';
+import 'package:eromi/shared/domain/thumbnail/series_cover_source.dart';
+import 'package:eromi/features/comic/domain/thumbnail/thumbnail_event.dart';
+import 'package:eromi/src/rust/api/thumbnail.dart' as rust;
 
 class ComicThumbnailRepositoryImpl implements ComicThumbnailRepository {
   const ComicThumbnailRepositoryImpl({required this._remoteCredentials});

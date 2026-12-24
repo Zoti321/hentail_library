@@ -4,8 +4,8 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hentai_library/features/reader/presentation/image/page_decode_size_policy.dart';
-import 'package:hentai_library/features/reader/presentation/image/reader_image_cache.dart';
+import 'package:eromi/features/reader/presentation/image/page_decode_size_policy.dart';
+import 'package:eromi/features/reader/presentation/image/reader_image_cache.dart';
 
 Future<Uint8List> _pngBytes({required int width, required int height}) async {
   final ui.PictureRecorder recorder = ui.PictureRecorder();

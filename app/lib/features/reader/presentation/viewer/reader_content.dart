@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:hentai_library/features/reader/domain/reading_mode.dart';
-import 'package:hentai_library/features/reader/presentation/view_models/reader_view_model.dart';
-import 'package:hentai_library/features/reader/presentation/viewer/reader_viewer_host.dart';
+import 'package:eromi/features/reader/domain/reading_mode.dart';
+import 'package:eromi/features/reader/presentation/view_models/reader_view_model.dart';
+import 'package:eromi/features/reader/presentation/viewer/reader_viewer_host.dart';
 
 /// Thin shell→viewer bridge. Keeps the host mounted across mode switches.
 class ReaderContent extends StatelessWidget {

@@ -1,2 +1,2 @@
-export 'package:hentai_library/features/reader/presentation/providers/reading_preferences_providers.dart'
+export 'package:eromi/features/reader/presentation/providers/reading_preferences_providers.dart'
     show readingPreferencesProvider;

@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:hentai_library/features/reading_history/presentation/patterns/history/reading_history_virtualized_rows.dart';
-import 'package:hentai_library/features/reading_history/presentation/widgets/reading_history_list_item_metrics.dart';
+import 'package:eromi/features/reading_history/presentation/patterns/history/reading_history_virtualized_rows.dart';
+import 'package:eromi/features/reading_history/presentation/widgets/reading_history_list_item_metrics.dart';
 
-export 'package:hentai_library/features/reading_history/presentation/patterns/history/reading_history_list_sliver.dart';
-export 'package:hentai_library/features/reading_history/presentation/patterns/history/reading_history_virtualized_rows.dart';
+export 'package:eromi/features/reading_history/presentation/patterns/history/reading_history_list_sliver.dart';
+export 'package:eromi/features/reading_history/presentation/patterns/history/reading_history_virtualized_rows.dart';
 
 /// 阅读历史卡片网格（盒模型）：按宽度决定 1–3 列，**固定行高虚拟化**。
 ///

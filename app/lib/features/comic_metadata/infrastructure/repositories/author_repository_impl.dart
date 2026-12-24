@@ -1,15 +1,15 @@
 import 'dart:typed_data';
 
-import 'package:hentai_library/features/comic_metadata/infrastructure/adapters/author_frb_adapter.dart';
-import 'package:hentai_library/features/comic_metadata/infrastructure/mappers/author_frb_mapper.dart';
-import 'package:hentai_library/features/comic_metadata/domain/author.dart';
-import 'package:hentai_library/features/comic_metadata/domain/author_detail.dart';
-import 'package:hentai_library/shared/domain/models/value_objects/page_request.dart';
-import 'package:hentai_library/shared/domain/models/value_objects/paged_result.dart';
-import 'package:hentai_library/features/comic_metadata/domain/author_repository.dart';
-import 'package:hentai_library/features/comic_metadata/domain/named_facet_form_candidate.dart';
-import 'package:hentai_library/features/comic_metadata/domain/named_facet_management_repository.dart';
-import 'package:hentai_library/src/rust/api/author.dart' as rust_author;
+import 'package:eromi/features/comic_metadata/infrastructure/adapters/author_frb_adapter.dart';
+import 'package:eromi/features/comic_metadata/infrastructure/mappers/author_frb_mapper.dart';
+import 'package:eromi/features/comic_metadata/domain/author.dart';
+import 'package:eromi/features/comic_metadata/domain/author_detail.dart';
+import 'package:eromi/shared/domain/models/value_objects/page_request.dart';
+import 'package:eromi/shared/domain/models/value_objects/paged_result.dart';
+import 'package:eromi/features/comic_metadata/domain/author_repository.dart';
+import 'package:eromi/features/comic_metadata/domain/named_facet_form_candidate.dart';
+import 'package:eromi/features/comic_metadata/domain/named_facet_management_repository.dart';
+import 'package:eromi/src/rust/api/author.dart' as rust_author;
 
 class AuthorRepositoryImpl implements AuthorRepository {
   const AuthorRepositoryImpl({

@@ -1,19 +1,19 @@
-import 'package:hentai_library/composition/modules/comic/comic_read_query.dart';
+import 'package:eromi/composition/modules/comic/comic_read_query.dart';
 
 import 'dart:async';
 import 'dart:typed_data';
 
-import 'package:hentai_library/features/comic/public/comic.dart';
-import 'package:hentai_library/features/reader/domain/reader_comic_ref.dart';
-import 'package:hentai_library/features/comic/public/comic_lookup_repository.dart';
-import 'package:hentai_library/shared/domain/models/enums.dart';
-import 'package:hentai_library/features/reader/domain/comic_page_source_port.dart';
-import 'package:hentai_library/features/reader/domain/native_reader_port.dart';
-import 'package:hentai_library/features/reader/application/read_session_page_load_exception.dart';
-import 'package:hentai_library/features/reader/domain/read_session_page.dart';
-import 'package:hentai_library/features/reader/domain/reader_page_payload.dart';
-import 'package:hentai_library/features/reader/application/open_read_session_use_case.dart';
-import 'package:hentai_library/features/reader/domain/opened_read_session.dart';
+import 'package:eromi/features/comic/public/comic.dart';
+import 'package:eromi/features/reader/domain/reader_comic_ref.dart';
+import 'package:eromi/features/comic/public/comic_lookup_repository.dart';
+import 'package:eromi/shared/domain/models/enums.dart';
+import 'package:eromi/features/reader/domain/comic_page_source_port.dart';
+import 'package:eromi/features/reader/domain/native_reader_port.dart';
+import 'package:eromi/features/reader/application/read_session_page_load_exception.dart';
+import 'package:eromi/features/reader/domain/read_session_page.dart';
+import 'package:eromi/features/reader/domain/reader_page_payload.dart';
+import 'package:eromi/features/reader/application/open_read_session_use_case.dart';
+import 'package:eromi/features/reader/domain/opened_read_session.dart';
 import 'package:test/test.dart';
 
 class _FakeComicRepository implements ComicLookupRepository {

@@ -1,4 +1,4 @@
-import 'package:hentai_library/shared/domain/exceptions/domain_exception.dart';
+import 'package:eromi/shared/domain/exceptions/domain_exception.dart';
 
 final class MetadataBackupException extends DomainException {
   const MetadataBackupException._(super.message, {super.code});

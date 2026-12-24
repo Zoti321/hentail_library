@@ -1,4 +1,4 @@
-import 'package:hentai_library/features/reader/domain/image_set_navigation.dart';
+import 'package:eromi/features/reader/domain/image_set_navigation.dart';
 import 'package:test/test.dart';
 
 const List<ImageSetNavItem> _items = <ImageSetNavItem>[

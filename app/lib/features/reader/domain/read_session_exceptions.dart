@@ -1,4 +1,4 @@
-import 'package:hentai_library/shared/domain/exceptions/domain_exception.dart';
+import 'package:eromi/shared/domain/exceptions/domain_exception.dart';
 
 /// Read session 规则违反（领域异常）。
 final class ReadSessionException extends DomainException {

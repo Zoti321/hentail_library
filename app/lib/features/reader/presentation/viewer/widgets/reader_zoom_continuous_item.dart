@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:hentai_library/features/reader/domain/reading_mode.dart';
+import 'package:eromi/features/reader/domain/reading_mode.dart';
 
 /// 条漫连续列表单项：按缩放模式决定高度占位与横向滚动。
 class ReaderZoomContinuousItem extends StatelessWidget {

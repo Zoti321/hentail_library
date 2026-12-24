@@ -1,8 +1,8 @@
-import 'package:hentai_library/features/metadata_backup/domain/metadata_backup_manifest.dart';
-import 'package:hentai_library/features/metadata_backup/domain/metadata_import_match_tier.dart';
-import 'package:hentai_library/features/metadata_backup/domain/metadata_import_preview.dart';
-import 'package:hentai_library/features/metadata_backup/domain/metadata_import_result.dart';
-import 'package:hentai_library/src/rust/api/metadata_backup.dart' as rust;
+import 'package:eromi/features/metadata_backup/domain/metadata_backup_manifest.dart';
+import 'package:eromi/features/metadata_backup/domain/metadata_import_match_tier.dart';
+import 'package:eromi/features/metadata_backup/domain/metadata_import_preview.dart';
+import 'package:eromi/features/metadata_backup/domain/metadata_import_result.dart';
+import 'package:eromi/src/rust/api/metadata_backup.dart' as rust;
 
 MetadataBackupManifest mapMetadataBackupManifestDto(
   rust.MetadataBackupManifestDto dto,

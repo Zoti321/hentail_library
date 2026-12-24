@@ -2,8 +2,8 @@
 library;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hentai_library/shared/domain/library/library_age_restriction_filter.dart';
-import 'package:hentai_library/shared/presentation/providers/required_provider.dart';
+import 'package:eromi/shared/domain/library/library_age_restriction_filter.dart';
+import 'package:eromi/shared/presentation/providers/required_provider.dart';
 
 final Provider<bool> libraryRevisionThrottleBusyStateProvider =
     requiredProvider('libraryRevisionThrottleBusyStateProvider');

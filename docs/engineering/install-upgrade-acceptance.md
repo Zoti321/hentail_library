@@ -43,7 +43,9 @@ build outputs and tool caches are not code-generation inputs.
 Linux builds a Release bundle and Windows compiles the actual Inno Setup
 installer. Linux uses Xvfb with a private D-Bus session and HOME/XDG directories.
 Windows uses the disposable runner's real profile and installs silently into a
-unique directory, retaining the production AppId and application support path.
+fresh default Program Files/Eromi directory or a custom baseline directory on upgrade,
+retaining the production AppId and application support path. The candidate installer
+is invoked without /DIR so fresh defaults and UsePreviousAppDir are exercised.
 The harness refuses an existing data profile and never clears data or uninstalls
 an old version to make an upgrade pass.
 
@@ -64,6 +66,10 @@ and settings into that old schema. It then launches the old executable again and
 requires a genuine automatic backup containing the synthetic comic. This is
 script-seeded data accepted by the real old app, not a claim of UI-driven setup.
 The candidate overwrites the same installation, without replacing the profile.
+The baseline launches hentai_library; the candidate launches eromi (with .exe on
+Windows). Candidate bundles require the renamed eromi_flutter native library.
+Windows acceptance rejects legacy hentai_library.exe and hentai_flutter.dll files
+after installation. See [ADR-0094](../adr/0094-eromi-artifacts-with-stable-install-identity.md).
 After two launches, checks compare every original field and row in ten business
 tables, settings, the scoped sort migration and original backup digests. Added
 schema columns are allowed; losing an original column or record is not.

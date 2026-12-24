@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:hentai_library/infrastructure/platform/shell_file_explorer.dart';
+import 'package:eromi/infrastructure/platform/shell_file_explorer.dart';
 import 'package:open_filex/open_filex.dart';
 import 'package:url_launcher/url_launcher.dart';
 

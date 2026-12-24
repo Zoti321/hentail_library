@@ -52,7 +52,7 @@ void main() {
         for (final entry in sources.entries)
           _app.resolve(entry.key): entry.value,
       });
-      graph.packages['hentai_library'] = _app;
+      graph.packages['eromi'] = _app;
       return appLayerDependencyViolations(
         graph: graph,
         roots: [_app.resolve(root)],
@@ -64,7 +64,7 @@ void main() {
     test('rejects infrastructure reaching UI through a public barrel', () {
       final violations = check({
         'features/a/infrastructure/repository.dart':
-            "import 'package:hentai_library/features/b/public.dart';",
+            "import 'package:eromi/features/b/public.dart';",
         'features/b/public.dart': "export 'presentation/view.dart';",
       }, 'features/a/infrastructure/repository.dart');
       expect(

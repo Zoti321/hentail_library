@@ -1,7 +1,7 @@
-import 'package:hentai_library/features/comic/public/contracts.dart';
-import 'package:hentai_library/features/library_browse/presentation/browse/models/comic_browse_view_object.dart';
-import 'package:hentai_library/features/library_browse/presentation/browse/models/series_browse_view_object.dart';
-import 'package:hentai_library/shared/ui/catalog/pagination/library_pagination.dart';
+import 'package:eromi/features/comic/public/contracts.dart';
+import 'package:eromi/features/library_browse/presentation/browse/models/comic_browse_view_object.dart';
+import 'package:eromi/features/library_browse/presentation/browse/models/series_browse_view_object.dart';
+import 'package:eromi/shared/ui/catalog/pagination/library_pagination.dart';
 
 /// 漫画 Tab 目录列表状态（持 [ComicBrowseViewObject]，不持完整 Comic 聚合）。
 class LibraryComicsCatalogState {

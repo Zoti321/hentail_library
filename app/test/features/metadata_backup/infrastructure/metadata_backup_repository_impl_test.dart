@@ -1,8 +1,8 @@
 import 'dart:typed_data';
 
-import 'package:hentai_library/features/metadata_backup/infrastructure/adapters/metadata_backup_frb_adapter.dart';
-import 'package:hentai_library/features/metadata_backup/infrastructure/repositories/metadata_backup_repository_impl.dart';
-import 'package:hentai_library/src/rust/api/metadata_backup.dart';
+import 'package:eromi/features/metadata_backup/infrastructure/adapters/metadata_backup_frb_adapter.dart';
+import 'package:eromi/features/metadata_backup/infrastructure/repositories/metadata_backup_repository_impl.dart';
+import 'package:eromi/src/rust/api/metadata_backup.dart';
 import 'package:test/test.dart';
 
 void main() {

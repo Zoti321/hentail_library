@@ -1,4 +1,4 @@
-import 'package:hentai_library/features/library_admin/domain/sync_library_types.dart';
+import 'package:eromi/features/library_admin/domain/sync_library_types.dart';
 
 enum LibrarySyncRowStatus { idle, syncing, queued }
 

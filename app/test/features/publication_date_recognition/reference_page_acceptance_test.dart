@@ -3,8 +3,8 @@ import 'dart:io';
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hentai_library/features/publication_date_recognition/infrastructure/offline_ocr_engine.dart';
-import 'package:hentai_library/features/publication_date_recognition/infrastructure/ocr_model_store.dart';
+import 'package:eromi/features/publication_date_recognition/infrastructure/offline_ocr_engine.dart';
+import 'package:eromi/features/publication_date_recognition/infrastructure/ocr_model_store.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

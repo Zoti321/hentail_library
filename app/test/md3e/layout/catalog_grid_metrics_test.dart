@@ -1,5 +1,5 @@
 import 'package:flutter/widgets.dart' show TextScaler;
-import 'package:hentai_library/design-system/design_system.dart';
+import 'package:eromi/design-system/design_system.dart';
 import 'package:test/test.dart';
 
 import '../../../widgetbook/lab/theme/md3e_theme.dart';

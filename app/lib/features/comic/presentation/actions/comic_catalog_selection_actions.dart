@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hentai_library/shared/application/errors/app_exception.dart';
-import 'package:hentai_library/features/comic/presentation/providers/comic_detail_providers.dart';
-import 'package:hentai_library/features/comic/public/ui/bulk_edit_metadata_presenter.dart';
-import 'package:hentai_library/features/comic/presentation/actions/comic_metadata_edit_presenters.dart';
-import 'package:hentai_library/shared/ui/catalog/selection/catalog_selection_notifier.dart';
-import 'package:hentai_library/features/library_admin/public.dart';
-import 'package:hentai_library/features/comic/domain/comic.dart';
-import 'package:hentai_library/shared/ui/widgets/feedback/app_snackbar.dart';
-import 'package:hentai_library/features/comic/presentation/widgets/comic_metadata_bulk_patch_toasts.dart';
+import 'package:eromi/shared/application/errors/app_exception.dart';
+import 'package:eromi/features/comic/presentation/providers/comic_detail_providers.dart';
+import 'package:eromi/features/comic/public/ui/bulk_edit_metadata_presenter.dart';
+import 'package:eromi/features/comic/presentation/actions/comic_metadata_edit_presenters.dart';
+import 'package:eromi/shared/ui/catalog/selection/catalog_selection_notifier.dart';
+import 'package:eromi/features/library_admin/public.dart';
+import 'package:eromi/features/comic/domain/comic.dart';
+import 'package:eromi/shared/ui/widgets/feedback/app_snackbar.dart';
+import 'package:eromi/features/comic/presentation/widgets/comic_metadata_bulk_patch_toasts.dart';
 
 /// 多选批量编辑：读当前选择，逐条或批量走 owner 命令。
 Future<void> openComicSelectionMetadataEditor(

@@ -1,9 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hentai_library/features/image_set_library/domain/image_set_browse_preferences_repository.dart';
-import 'package:hentai_library/features/image_set_library/domain/image_set_catalog_query.dart';
-import 'package:hentai_library/features/library_admin/public.dart';
-import 'package:hentai_library/shared/domain/models/value_objects/page_request.dart';
-import 'package:hentai_library/shared/presentation/providers/required_provider.dart';
+import 'package:eromi/features/image_set_library/domain/image_set_browse_preferences_repository.dart';
+import 'package:eromi/features/image_set_library/domain/image_set_catalog_query.dart';
+import 'package:eromi/features/library_admin/public.dart';
+import 'package:eromi/shared/domain/models/value_objects/page_request.dart';
+import 'package:eromi/shared/presentation/providers/required_provider.dart';
 
 typedef ImageSetCatalogPageQuery = Future<PagedImageSetCatalog> Function({
   required String libraryId,

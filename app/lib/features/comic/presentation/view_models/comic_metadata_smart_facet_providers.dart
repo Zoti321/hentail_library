@@ -1,15 +1,15 @@
-import 'package:hentai_library/features/comic/application/load_comic_smart_facet_candidates_use_case.dart';
-import 'package:hentai_library/features/comic/domain/smart_facet_match.dart';
-import 'package:hentai_library/features/comic/domain/repositories/comic_lookup_repository.dart';
-import 'package:hentai_library/features/comic/presentation/providers/comic_repository_providers.dart';
-import 'package:hentai_library/features/comic/presentation/view_models/comic_smart_facet_preferences_notifier.dart';
-import 'package:hentai_library/features/comic_metadata/public/providers.dart';
-import 'package:hentai_library/features/comic_metadata/public/comic_metadata_form.dart';
-import 'package:hentai_library/features/library_admin/public.dart';
-import 'package:hentai_library/shared/presentation/providers/series_reading_context_providers.dart';
+import 'package:eromi/features/comic/application/load_comic_smart_facet_candidates_use_case.dart';
+import 'package:eromi/features/comic/domain/smart_facet_match.dart';
+import 'package:eromi/features/comic/domain/repositories/comic_lookup_repository.dart';
+import 'package:eromi/features/comic/presentation/providers/comic_repository_providers.dart';
+import 'package:eromi/features/comic/presentation/view_models/comic_smart_facet_preferences_notifier.dart';
+import 'package:eromi/features/comic_metadata/public/providers.dart';
+import 'package:eromi/features/comic_metadata/public/comic_metadata_form.dart';
+import 'package:eromi/features/library_admin/public.dart';
+import 'package:eromi/shared/presentation/providers/series_reading_context_providers.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
-export 'package:hentai_library/features/comic/application/load_comic_smart_facet_candidates_use_case.dart'
+export 'package:eromi/features/comic/application/load_comic_smart_facet_candidates_use_case.dart'
     show ComicMetadataSmartFacetScope;
 
 /// Author candidates with Smart facet match ranking for the open form.

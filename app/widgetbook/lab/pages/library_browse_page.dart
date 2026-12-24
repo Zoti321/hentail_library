@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:hentai_library/design-system/design_system.dart';
-import 'package:hentai_library/features/library_browse/presentation/browse/patterns/library/library_catalog_toolbar.dart';
-import 'package:hentai_library/features/library_browse/presentation/browse/patterns/library/lab_catalog_item_preview.dart';
-import 'package:hentai_library/features/library_browse/presentation/browse/patterns/library/library_page_header.dart';
-import 'package:hentai_library/shared/domain/models/enums.dart';
+import 'package:eromi/design-system/design_system.dart';
+import 'package:eromi/features/library_browse/presentation/browse/patterns/library/library_catalog_toolbar.dart';
+import 'package:eromi/features/library_browse/presentation/browse/patterns/library/lab_catalog_item_preview.dart';
+import 'package:eromi/features/library_browse/presentation/browse/patterns/library/library_page_header.dart';
+import 'package:eromi/shared/domain/models/enums.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 
 /// 漫画库页 Lab 壳层：粘滞页头 + 可滚动目录区（视图切换 / 网格·列表 / 分页）。

@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:hentai_library/design-system/design_system.dart';
-import 'package:hentai_library/features/reading_history/presentation/patterns/history/history_empty_body.dart';
-import 'package:hentai_library/features/reading_history/presentation/patterns/history/history_record_summary.dart';
-import 'package:hentai_library/features/reading_history/presentation/patterns/history/history_time_grouping.dart';
-import 'package:hentai_library/features/reading_history/presentation/patterns/history/history_grouped_list.dart';
+import 'package:eromi/design-system/design_system.dart';
+import 'package:eromi/features/reading_history/presentation/patterns/history/history_empty_body.dart';
+import 'package:eromi/features/reading_history/presentation/patterns/history/history_record_summary.dart';
+import 'package:eromi/features/reading_history/presentation/patterns/history/history_time_grouping.dart';
+import 'package:eromi/features/reading_history/presentation/patterns/history/history_grouped_list.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 
 /// 阅读历史页滚动区正文（sliver）：摘要 + 搜索 + 分组列表或空状态。

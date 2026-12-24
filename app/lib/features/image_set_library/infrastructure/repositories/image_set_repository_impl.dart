@@ -1,22 +1,21 @@
 import 'dart:typed_data';
 
-import 'package:hentai_library/features/image_set_library/domain/image_set.dart';
-import 'package:hentai_library/features/image_set_library/domain/image_set_catalog_query.dart';
-import 'package:hentai_library/features/image_set_library/domain/image_set_facets.dart';
-import 'package:hentai_library/features/image_set_library/domain/image_set_facets_patch.dart';
-import 'package:hentai_library/features/image_set_library/domain/image_set_image.dart';
-import 'package:hentai_library/features/image_set_library/domain/image_set_image_thumb_event.dart';
-import 'package:hentai_library/features/image_set_library/domain/image_set_library_gates.dart';
-import 'package:hentai_library/features/image_set_library/domain/image_set_reader_session.dart';
-import 'package:hentai_library/features/image_set_library/domain/image_set_repository.dart';
-import 'package:hentai_library/features/image_set_library/infrastructure/mappers/image_set_frb_mapper.dart';
-import 'package:hentai_library/infrastructure/frb/frb_call_guard.dart';
-import 'package:hentai_library/shared/domain/models/enums.dart';
-import 'package:hentai_library/shared/domain/models/value_objects/page_request.dart';
-import 'package:hentai_library/src/rust/api/comic.dart' show PageRequestDto;
-import 'package:hentai_library/src/rust/api/image_set.dart' as rust;
-import 'package:hentai_library/src/rust/api/thumbnail.dart'
-    show ThumbnailPriorityDto;
+import 'package:eromi/features/image_set_library/domain/image_set.dart';
+import 'package:eromi/features/image_set_library/domain/image_set_catalog_query.dart';
+import 'package:eromi/features/image_set_library/domain/image_set_facets.dart';
+import 'package:eromi/features/image_set_library/domain/image_set_facets_patch.dart';
+import 'package:eromi/features/image_set_library/domain/image_set_image.dart';
+import 'package:eromi/features/image_set_library/domain/image_set_image_thumb_event.dart';
+import 'package:eromi/features/image_set_library/domain/image_set_library_gates.dart';
+import 'package:eromi/features/image_set_library/domain/image_set_reader_session.dart';
+import 'package:eromi/features/image_set_library/domain/image_set_repository.dart';
+import 'package:eromi/features/image_set_library/infrastructure/mappers/image_set_frb_mapper.dart';
+import 'package:eromi/infrastructure/frb/frb_call_guard.dart';
+import 'package:eromi/shared/domain/models/enums.dart';
+import 'package:eromi/shared/domain/models/value_objects/page_request.dart';
+import 'package:eromi/src/rust/api/comic.dart' show PageRequestDto;
+import 'package:eromi/src/rust/api/image_set.dart' as rust;
+import 'package:eromi/src/rust/api/thumbnail.dart' show ThumbnailPriorityDto;
 
 class ImageSetRepositoryImpl implements ImageSetRepository {
   const ImageSetRepositoryImpl();

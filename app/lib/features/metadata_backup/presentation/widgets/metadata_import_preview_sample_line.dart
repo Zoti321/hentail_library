@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:hentai_library/features/metadata_backup/presentation/widgets/ellipsis_middle_path.dart';
+import 'package:eromi/features/metadata_backup/presentation/widgets/ellipsis_middle_path.dart';
 
 class MetadataImportPreviewSampleLine extends StatelessWidget {
   const MetadataImportPreviewSampleLine({

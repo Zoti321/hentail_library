@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hentai_library/design-system/design_system.dart';
-import 'package:hentai_library/features/home/presentation/views/home/patterns/home_bento_stat_card.dart';
+import 'package:eromi/design-system/design_system.dart';
+import 'package:eromi/features/home/presentation/views/home/patterns/home_bento_stat_card.dart';
 import 'package:material_3_expressive/components/lists/components/m3e_card_radius_motion.dart';
 import 'package:material_symbols_icons/symbols.dart';
 

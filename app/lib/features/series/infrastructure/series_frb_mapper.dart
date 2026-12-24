@@ -1,22 +1,22 @@
-import 'package:hentai_library/features/series/domain/value_objects/series_folder_info.dart';
-import 'package:hentai_library/features/series/domain/value_objects/series_metadata.dart';
-import 'package:hentai_library/features/series/domain/value_objects/serialization_status.dart';
-import 'package:hentai_library/features/comic/public/infrastructure/comic_entity_mapper.dart';
-import 'package:hentai_library/features/series/domain/library_series_filter.dart';
-import 'package:hentai_library/features/series/domain/library_series_grouping.dart';
-import 'package:hentai_library/features/series/domain/library_series_sort_option.dart';
-import 'package:hentai_library/features/series/domain/series.dart';
-import 'package:hentai_library/features/series/domain/series_item.dart';
-import 'package:hentai_library/shared/domain/models/value_objects/author_ref.dart';
-import 'package:hentai_library/shared/domain/models/value_objects/page_request.dart';
-import 'package:hentai_library/shared/domain/models/value_objects/paged_result.dart';
-import 'package:hentai_library/features/series/domain/series_comic_page_item.dart';
-import 'package:hentai_library/features/series/domain/value_objects/series_comics_metadata.dart';
-import 'package:hentai_library/shared/domain/models/value_objects/series_item_membership.dart';
-import 'package:hentai_library/features/series/domain/value_objects/series_meta_locks.dart';
-import 'package:hentai_library/shared/domain/reading/series_reading_context.dart';
-import 'package:hentai_library/src/rust/api/comic.dart' as rust;
-import 'package:hentai_library/src/rust/api/series.dart' as rust_series;
+import 'package:eromi/features/series/domain/value_objects/series_folder_info.dart';
+import 'package:eromi/features/series/domain/value_objects/series_metadata.dart';
+import 'package:eromi/features/series/domain/value_objects/serialization_status.dart';
+import 'package:eromi/features/comic/public/infrastructure/comic_entity_mapper.dart';
+import 'package:eromi/features/series/domain/library_series_filter.dart';
+import 'package:eromi/features/series/domain/library_series_grouping.dart';
+import 'package:eromi/features/series/domain/library_series_sort_option.dart';
+import 'package:eromi/features/series/domain/series.dart';
+import 'package:eromi/features/series/domain/series_item.dart';
+import 'package:eromi/shared/domain/models/value_objects/author_ref.dart';
+import 'package:eromi/shared/domain/models/value_objects/page_request.dart';
+import 'package:eromi/shared/domain/models/value_objects/paged_result.dart';
+import 'package:eromi/features/series/domain/series_comic_page_item.dart';
+import 'package:eromi/features/series/domain/value_objects/series_comics_metadata.dart';
+import 'package:eromi/shared/domain/models/value_objects/series_item_membership.dart';
+import 'package:eromi/features/series/domain/value_objects/series_meta_locks.dart';
+import 'package:eromi/shared/domain/reading/series_reading_context.dart';
+import 'package:eromi/src/rust/api/comic.dart' as rust;
+import 'package:eromi/src/rust/api/series.dart' as rust_series;
 
 /// FRB `SeriesDto` → 领域 `Series`（唯一 Dart 侧映射入口）。
 Series mapRustSeries(rust_series.SeriesDto dto) {

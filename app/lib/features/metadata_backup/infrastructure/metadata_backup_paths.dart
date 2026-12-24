@@ -1,4 +1,4 @@
-export 'package:hentai_library/features/metadata_backup/domain/metadata_backup_naming.dart'
+export 'package:eromi/features/metadata_backup/domain/metadata_backup_naming.dart'
     show metadataAutoBackupFileName;
 
 import 'package:path/path.dart' as p;

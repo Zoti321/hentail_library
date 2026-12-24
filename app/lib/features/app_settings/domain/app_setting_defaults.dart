@@ -1,4 +1,4 @@
-import 'package:hentai_library/features/app_settings/domain/app_preferences.dart';
+import 'package:eromi/features/app_settings/domain/app_preferences.dart';
 
 /// Single source for AppSetting schema version and appearance/interface defaults.
 ///

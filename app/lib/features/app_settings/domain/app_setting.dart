@@ -1,10 +1,10 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:hentai_library/features/app_settings/domain/app_preferences.dart';
-import 'package:hentai_library/features/app_settings/domain/app_setting_defaults.dart';
-import 'package:hentai_library/features/app_settings/domain/app_setting_migration.dart';
-import 'package:hentai_library/features/app_settings/domain/reading_preferences_schema.dart';
+import 'package:eromi/features/app_settings/domain/app_preferences.dart';
+import 'package:eromi/features/app_settings/domain/app_setting_defaults.dart';
+import 'package:eromi/features/app_settings/domain/app_setting_migration.dart';
+import 'package:eromi/features/app_settings/domain/reading_preferences_schema.dart';
 
-export 'package:hentai_library/features/app_settings/domain/app_preferences.dart';
+export 'package:eromi/features/app_settings/domain/app_preferences.dart';
 
 part 'app_setting.freezed.dart';
 part 'app_setting.g.dart';

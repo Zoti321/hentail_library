@@ -1,5 +1,5 @@
-import 'package:hentai_library/features/reader/domain/auto_play_boundary_policy.dart';
-import 'package:hentai_library/features/reader/domain/auto_play_mode.dart';
+import 'package:eromi/features/reader/domain/auto_play_boundary_policy.dart';
+import 'package:eromi/features/reader/domain/auto_play_mode.dart';
 import 'package:test/test.dart';
 
 void main() {

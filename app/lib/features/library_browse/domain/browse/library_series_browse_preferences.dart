@@ -1,5 +1,5 @@
-import 'package:hentai_library/features/series/public/library_series_browse_rules.dart';
-import 'package:hentai_library/features/library_browse/domain/browse/library_age_restriction_filter.dart';
+import 'package:eromi/features/series/public/library_series_browse_rules.dart';
+import 'package:eromi/features/library_browse/domain/browse/library_age_restriction_filter.dart';
 
 /// Series Tab 的 Library browse preference：单一不可变值对象，维度落盘。
 class LibrarySeriesBrowsePreferences {

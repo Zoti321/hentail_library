@@ -1,8 +1,8 @@
-import 'package:hentai_library/features/series/domain/value_objects/serialization_status.dart';
+import 'package:eromi/features/series/domain/value_objects/serialization_status.dart';
 import 'package:flutter/material.dart';
-import 'package:hentai_library/l10n/app_localizations.dart';
-import 'package:hentai_library/shared/ui/l10n/app_localizations_x.dart';
-import 'package:hentai_library/features/series/presentation/views/series_detail/series_detail_view_object.dart';
+import 'package:eromi/l10n/app_localizations.dart';
+import 'package:eromi/shared/ui/l10n/app_localizations_x.dart';
+import 'package:eromi/features/series/presentation/views/series_detail/series_detail_view_object.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 
 /// 系列详情连载状态（MD3E 描边胶囊，非生产 [SeriesSerializationChip]）。

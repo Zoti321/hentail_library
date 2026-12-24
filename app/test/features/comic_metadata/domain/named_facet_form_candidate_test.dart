@@ -1,5 +1,5 @@
 import 'package:test/test.dart';
-import 'package:hentai_library/features/comic_metadata/domain/named_facet_form_candidate.dart';
+import 'package:eromi/features/comic_metadata/domain/named_facet_form_candidate.dart';
 
 void main() {
   test('validateNamedFacetFormCandidateName', () {

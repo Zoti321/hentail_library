@@ -111,7 +111,7 @@ final RegExp _entityTypeRe = RegExp(r'\b(?:Author|AuthorDetail|Tag)\b');
 
 /// 旧模块 import 前缀（拆开书写，避免本测试自身被自己的扫描命中）。
 final RegExp _oldModuleRe = RegExp(
-  'package:hentai_library/features/named_'
+  'package:eromi/features/named_'
   'metadata/',
 );
 

@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../../widgetbook/preview/md3e_comic_detail_page_preview_data.dart';
 
-import 'package:hentai_library/features/comic/presentation/views/metadata_edit/comic_metadata_edit_page.dart';
+import 'package:eromi/features/comic/presentation/views/metadata_edit/comic_metadata_edit_page.dart';
 
 import '../../support/pump_app.dart';
 

@@ -1,11 +1,11 @@
 import 'dart:async';
 
-import 'package:hentai_library/features/comic/application/load_comic_smart_facet_candidates_use_case.dart';
-import 'package:hentai_library/features/comic/domain/comic.dart';
-import 'package:hentai_library/features/comic_metadata/public/comic_metadata_entities.dart';
-import 'package:hentai_library/features/comic_metadata/public/comic_metadata_form.dart';
-import 'package:hentai_library/shared/domain/models/enums.dart';
-import 'package:hentai_library/shared/domain/reading/series_reading_context.dart';
+import 'package:eromi/features/comic/application/load_comic_smart_facet_candidates_use_case.dart';
+import 'package:eromi/features/comic/domain/comic.dart';
+import 'package:eromi/features/comic_metadata/public/comic_metadata_entities.dart';
+import 'package:eromi/features/comic_metadata/public/comic_metadata_form.dart';
+import 'package:eromi/shared/domain/models/enums.dart';
+import 'package:eromi/shared/domain/reading/series_reading_context.dart';
 import 'package:test/test.dart';
 
 const ComicMetadataSmartFacetScope _scope = (

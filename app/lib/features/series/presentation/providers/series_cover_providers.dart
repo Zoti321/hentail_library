@@ -1,10 +1,10 @@
-import 'package:hentai_library/shared/domain/thumbnail/series_cover_source.dart';
+import 'package:eromi/shared/domain/thumbnail/series_cover_source.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:hentai_library/features/comic/public/providers/comic_repository_providers.dart';
-import 'package:hentai_library/shared/application/contracts/cover_commands.dart';
-import 'package:hentai_library/shared/domain/models/enums.dart';
-import 'package:hentai_library/shared/presentation/providers/series_slot_providers.dart';
+import 'package:eromi/features/comic/public/providers/comic_repository_providers.dart';
+import 'package:eromi/shared/application/contracts/cover_commands.dart';
+import 'package:eromi/shared/domain/models/enums.dart';
+import 'package:eromi/shared/presentation/providers/series_slot_providers.dart';
 
 part 'series_cover_providers.g.dart';
 

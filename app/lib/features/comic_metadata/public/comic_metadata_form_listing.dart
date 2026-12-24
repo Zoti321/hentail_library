@@ -1,2 +1,2 @@
-export 'package:hentai_library/features/comic_metadata/domain/named_facet_form_candidate.dart';
-export 'package:hentai_library/features/comic_metadata/domain/named_facet_form_listing.dart';
+export 'package:eromi/features/comic_metadata/domain/named_facet_form_candidate.dart';
+export 'package:eromi/features/comic_metadata/domain/named_facet_form_listing.dart';

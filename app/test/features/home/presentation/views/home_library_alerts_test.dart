@@ -1,16 +1,16 @@
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:hentai_library/features/home/infrastructure/repositories/home_alert_dismiss_repository_impl.dart';
-import 'package:hentai_library/features/home/presentation/providers/home_alert_dismiss_repository_provider.dart';
-import 'package:hentai_library/shared/ui/patterns/home/home_library_dashboard_models.dart';
+import 'package:eromi/features/home/infrastructure/repositories/home_alert_dismiss_repository_impl.dart';
+import 'package:eromi/features/home/presentation/providers/home_alert_dismiss_repository_provider.dart';
+import 'package:eromi/shared/ui/patterns/home/home_library_dashboard_models.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hentai_library/features/home/domain/home_page_read_models.dart';
-import 'package:hentai_library/features/home/presentation/providers/home_scan_library_command_provider.dart';
-import 'package:hentai_library/features/home/presentation/view_models/home_page_dashboard_notifier.dart';
-import 'package:hentai_library/features/home/presentation/views/home/patterns/home_library_alerts.dart';
-import 'package:hentai_library/design-system/design_system.dart';
-import 'package:hentai_library/l10n/app_localizations.dart';
+import 'package:eromi/features/home/domain/home_page_read_models.dart';
+import 'package:eromi/features/home/presentation/providers/home_scan_library_command_provider.dart';
+import 'package:eromi/features/home/presentation/view_models/home_page_dashboard_notifier.dart';
+import 'package:eromi/features/home/presentation/views/home/patterns/home_library_alerts.dart';
+import 'package:eromi/design-system/design_system.dart';
+import 'package:eromi/l10n/app_localizations.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 
 void main() {

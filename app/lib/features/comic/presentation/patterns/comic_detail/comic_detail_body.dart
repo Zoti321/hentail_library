@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:hentai_library/design-system/design_system.dart';
-import 'package:hentai_library/features/comic/presentation/views/comic_detail/comic_detail_view_object.dart';
-import 'package:hentai_library/features/comic/presentation/patterns/comic_detail/comic_detail_scroll_content.dart';
+import 'package:eromi/design-system/design_system.dart';
+import 'package:eromi/features/comic/presentation/views/comic_detail/comic_detail_view_object.dart';
+import 'package:eromi/features/comic/presentation/patterns/comic_detail/comic_detail_scroll_content.dart';
 
 /// 详情滚动正文（独立 [SingleChildScrollView] 场景）。
 class ComicDetailBody extends StatelessWidget {

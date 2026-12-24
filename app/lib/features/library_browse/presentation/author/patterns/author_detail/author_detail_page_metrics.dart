@@ -1,4 +1,4 @@
-import 'package:hentai_library/design-system/design_system.dart';
+import 'package:eromi/design-system/design_system.dart';
 
 /// 作者资料正文最大宽度（资料页信息密度低，窄列更易读）。
 const double kAuthorDetailContentMaxWidth = 720;

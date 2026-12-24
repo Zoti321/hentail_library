@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:hentai_library/l10n/app_localizations.dart';
-import 'package:hentai_library/features/library_admin/domain/library_sync_state.dart';
-import 'package:hentai_library/features/library_admin/domain/sync_library_types.dart';
-import 'package:hentai_library/features/library_admin/presentation/views/library_scan_progress_presentation.dart';
-import 'package:hentai_library/shared/ui/patterns/home/home_library_dashboard_models.dart';
+import 'package:eromi/l10n/app_localizations.dart';
+import 'package:eromi/features/library_admin/domain/library_sync_state.dart';
+import 'package:eromi/features/library_admin/domain/sync_library_types.dart';
+import 'package:eromi/features/library_admin/presentation/views/library_scan_progress_presentation.dart';
+import 'package:eromi/shared/ui/patterns/home/home_library_dashboard_models.dart';
 
 import 'package:intl/intl.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';

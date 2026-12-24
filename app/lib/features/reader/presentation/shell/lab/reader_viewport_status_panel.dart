@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:hentai_library/features/reader/presentation/shell/chrome/reader_page_copy.dart';
+import 'package:eromi/features/reader/presentation/shell/chrome/reader_page_copy.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 
 export 'reader_viewport_error_panel.dart';

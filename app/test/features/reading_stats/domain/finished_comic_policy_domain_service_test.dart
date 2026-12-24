@@ -1,5 +1,5 @@
 import 'package:test/test.dart';
-import 'package:hentai_library/features/reading_stats/domain/finished_comic_policy_domain_service.dart';
+import 'package:eromi/features/reading_stats/domain/finished_comic_policy_domain_service.dart';
 
 void main() {
   group('FinishedComicPolicyDomainService.shouldMarkFinished', () {

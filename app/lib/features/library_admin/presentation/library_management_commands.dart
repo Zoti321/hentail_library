@@ -1,16 +1,16 @@
-import 'package:hentai_library/shared/presentation/providers/comic_return_series_providers.dart';
+import 'package:eromi/shared/presentation/providers/comic_return_series_providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hentai_library/shared/application/navigation/app_routes.dart';
-import 'package:hentai_library/shared/ui/navigation/libraries_routes.dart';
-import 'package:hentai_library/shared/ui/l10n/app_localizations_x.dart';
-import 'package:hentai_library/features/library_admin/presentation/views/home_library_dashboard/patterns/home_library_delete_confirm_dialog.dart';
-import 'package:hentai_library/features/library_admin/presentation/views/library/library_form_dialog.dart';
-import 'package:hentai_library/features/library_admin/presentation/views/sync_plan/sync_plan_review_flow.dart';
-import 'package:hentai_library/shared/presentation/providers/app_navigator_provider.dart';
-import 'package:hentai_library/features/library_admin/public.dart';
-import 'package:hentai_library/shared/ui/contracts/library_browse_fallback_command.dart';
-import 'package:hentai_library/design-system/design_system.dart';
+import 'package:eromi/shared/application/navigation/app_routes.dart';
+import 'package:eromi/shared/ui/navigation/libraries_routes.dart';
+import 'package:eromi/shared/ui/l10n/app_localizations_x.dart';
+import 'package:eromi/features/library_admin/presentation/views/home_library_dashboard/patterns/home_library_delete_confirm_dialog.dart';
+import 'package:eromi/features/library_admin/presentation/views/library/library_form_dialog.dart';
+import 'package:eromi/features/library_admin/presentation/views/sync_plan/sync_plan_review_flow.dart';
+import 'package:eromi/shared/presentation/providers/app_navigator_provider.dart';
+import 'package:eromi/features/library_admin/public.dart';
+import 'package:eromi/shared/ui/contracts/library_browse_fallback_command.dart';
+import 'package:eromi/design-system/design_system.dart';
 
 /// 库管理 UI 流程，负责确认、反馈和导航。
 ///

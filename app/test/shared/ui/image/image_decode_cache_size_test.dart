@@ -1,4 +1,4 @@
-import 'package:hentai_library/shared/ui/image/image_decode_cache_size.dart';
+import 'package:eromi/shared/ui/image/image_decode_cache_size.dart';
 import 'package:test/test.dart';
 
 void main() {

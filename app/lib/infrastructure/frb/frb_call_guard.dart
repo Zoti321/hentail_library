@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:hentai_library/shared/application/errors/app_exception.dart';
-import 'package:hentai_library/infrastructure/frb/frb_error_mapper.dart';
-import 'package:hentai_library/src/rust/api/init.dart';
+import 'package:eromi/shared/application/errors/app_exception.dart';
+import 'package:eromi/infrastructure/frb/frb_error_mapper.dart';
+import 'package:eromi/src/rust/api/init.dart';
 
 Never _rethrowFrb(
   Object error,

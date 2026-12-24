@@ -1,13 +1,13 @@
-import 'package:hentai_library/shared/presentation/providers/browse_library_scope_providers.dart';
-import 'package:hentai_library/features/library_browse/domain/browse/library_comic_browse_preferences.dart';
+import 'package:eromi/shared/presentation/providers/browse_library_scope_providers.dart';
+import 'package:eromi/features/library_browse/domain/browse/library_comic_browse_preferences.dart';
 
 import 'dart:typed_data';
 
-import 'package:hentai_library/features/comic/public.dart';
-import 'package:hentai_library/features/comic_metadata/public.dart';
-import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_comic_filters_notifier.dart';
+import 'package:eromi/features/comic/public.dart';
+import 'package:eromi/features/comic_metadata/public.dart';
+import 'package:eromi/features/library_browse/presentation/browse/view_models/library_comic_filters_notifier.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:hentai_library/features/library_admin/public.dart';
+import 'package:eromi/features/library_admin/public.dart';
 
 final authorDetailProvider = FutureProvider.autoDispose
     .family<AuthorDetail?, int>((Ref ref, int authorId) async {

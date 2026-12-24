@@ -1,9 +1,9 @@
-import 'package:hentai_library/features/library_browse/domain/browse/library_browse_preferences_repository.dart';
-import 'package:hentai_library/features/library_browse/domain/browse/library_browse_shell_preferences.dart';
-import 'package:hentai_library/features/library_browse/domain/browse/library_comic_browse_preferences.dart';
-import 'package:hentai_library/features/library_browse/domain/browse/library_series_browse_preferences.dart';
-import 'package:hentai_library/shared/domain/models/enums.dart';
-import 'package:hentai_library/shared/domain/models/value_objects/library_tab_page_size_settings.dart';
+import 'package:eromi/features/library_browse/domain/browse/library_browse_preferences_repository.dart';
+import 'package:eromi/features/library_browse/domain/browse/library_browse_shell_preferences.dart';
+import 'package:eromi/features/library_browse/domain/browse/library_comic_browse_preferences.dart';
+import 'package:eromi/features/library_browse/domain/browse/library_series_browse_preferences.dart';
+import 'package:eromi/shared/domain/models/enums.dart';
+import 'package:eromi/shared/domain/models/value_objects/library_tab_page_size_settings.dart';
 
 /// Minimal repository fake that only implements shell preference APIs.
 class FakeLibraryBrowseShellPreferencesRepository

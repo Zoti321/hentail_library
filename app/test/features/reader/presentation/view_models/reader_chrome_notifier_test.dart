@@ -1,8 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hentai_library/features/reader/presentation/providers/reader_window_providers.dart';
-import 'package:hentai_library/features/reader/presentation/view_models/reader_chrome_notifier.dart';
+import 'package:eromi/features/reader/presentation/providers/reader_window_providers.dart';
+import 'package:eromi/features/reader/presentation/view_models/reader_chrome_notifier.dart';
 import 'package:test/test.dart';
 
 void main() {

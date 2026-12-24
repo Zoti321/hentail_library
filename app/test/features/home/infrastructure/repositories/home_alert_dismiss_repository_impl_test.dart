@@ -1,8 +1,8 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hentai_library/features/home/domain/home_page_read_models.dart';
-import 'package:hentai_library/features/home/infrastructure/repositories/home_alert_dismiss_repository_impl.dart';
+import 'package:eromi/features/home/domain/home_page_read_models.dart';
+import 'package:eromi/features/home/infrastructure/repositories/home_alert_dismiss_repository_impl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {

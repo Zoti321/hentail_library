@@ -3,10 +3,10 @@ import 'dart:async';
 import 'route_transition_pages.dart';
 
 import 'package:go_router/go_router.dart';
-import 'package:hentai_library/features/image_set_library/presentation/routing/image_set_reader_route_args.dart';
-import 'package:hentai_library/shared/application/navigation/app_routes.dart';
-import 'package:hentai_library/features/reader/public.dart';
-import 'package:hentai_library/shared/application/contracts/app_navigator.dart';
+import 'package:eromi/features/image_set_library/presentation/routing/image_set_reader_route_args.dart';
+import 'package:eromi/shared/application/navigation/app_routes.dart';
+import 'package:eromi/features/reader/public.dart';
+import 'package:eromi/shared/application/contracts/app_navigator.dart';
 
 /// [AppNavigator] 的 go_router 适配器：仅宿主 bootstrap 持有具体路由实现。
 class GoRouterAppNavigator implements AppNavigator {

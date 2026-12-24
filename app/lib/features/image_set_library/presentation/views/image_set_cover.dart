@@ -2,8 +2,8 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hentai_library/features/image_set_library/presentation/providers/image_set_cover_providers.dart';
-import 'package:hentai_library/shared/ui/image/catalog_image_filter_quality.dart';
+import 'package:eromi/features/image_set_library/presentation/providers/image_set_cover_providers.dart';
+import 'package:eromi/shared/ui/image/catalog_image_filter_quality.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 
 /// Catalog cover for an Image set (persisted ≤512 JPEG, not page-bytes).

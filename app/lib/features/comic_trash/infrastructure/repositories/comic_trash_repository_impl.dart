@@ -1,9 +1,9 @@
-import 'package:hentai_library/features/comic_trash/infrastructure/adapters/comic_trash_frb_adapter.dart';
-import 'package:hentai_library/features/comic_trash/infrastructure/mappers/comic_trash_frb_mapper.dart';
-import 'package:hentai_library/features/comic_trash/domain/comic_trash_repository.dart';
-import 'package:hentai_library/features/comic_trash/domain/trashed_comic.dart';
-import 'package:hentai_library/shared/domain/models/value_objects/page_request.dart';
-import 'package:hentai_library/shared/domain/models/value_objects/paged_result.dart';
+import 'package:eromi/features/comic_trash/infrastructure/adapters/comic_trash_frb_adapter.dart';
+import 'package:eromi/features/comic_trash/infrastructure/mappers/comic_trash_frb_mapper.dart';
+import 'package:eromi/features/comic_trash/domain/comic_trash_repository.dart';
+import 'package:eromi/features/comic_trash/domain/trashed_comic.dart';
+import 'package:eromi/shared/domain/models/value_objects/page_request.dart';
+import 'package:eromi/shared/domain/models/value_objects/paged_result.dart';
 
 /// Comic trash / restore / purge 与回收站列表（FRB owner：comic_trash API）。
 class ComicTrashRepositoryImpl implements ComicTrashRepository {

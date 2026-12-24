@@ -1,12 +1,12 @@
-import 'package:hentai_library/composition/modules/reading_history/reading_progress_stream.dart';
-import 'package:hentai_library/features/reading_history/domain/reading_history_repository.dart';
+import 'package:eromi/composition/modules/reading_history/reading_progress_stream.dart';
+import 'package:eromi/features/reading_history/domain/reading_history_repository.dart';
 
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:test/test.dart';
-import 'package:hentai_library/features/reading_history/public.dart';
-import 'package:hentai_library/shared/presentation/providers/reading_history_providers.dart';
+import 'package:eromi/features/reading_history/public.dart';
+import 'package:eromi/shared/presentation/providers/reading_history_providers.dart';
 
 class _Repository implements ReadingHistoryRepository {
   int reads = 0;

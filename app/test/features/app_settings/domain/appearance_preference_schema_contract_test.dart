@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hentai_library/features/app_settings/domain/app_setting.dart';
-import 'package:hentai_library/features/app_settings/domain/app_setting_defaults.dart';
-import 'package:hentai_library/features/app_settings/domain/app_setting_migration.dart';
-import 'package:hentai_library/features/app_settings/presentation/l10n/app_settings_l10n.dart';
-import 'package:hentai_library/features/app_settings/presentation/patterns/settings/appearance_preference_schema.dart';
-import 'package:hentai_library/l10n/app_localizations_en.dart';
+import 'package:eromi/features/app_settings/domain/app_setting.dart';
+import 'package:eromi/features/app_settings/domain/app_setting_defaults.dart';
+import 'package:eromi/features/app_settings/domain/app_setting_migration.dart';
+import 'package:eromi/features/app_settings/presentation/l10n/app_settings_l10n.dart';
+import 'package:eromi/features/app_settings/presentation/patterns/settings/appearance_preference_schema.dart';
+import 'package:eromi/l10n/app_localizations_en.dart';
 
 void main() {
   final AppLocalizationsEn l10n = AppLocalizationsEn();

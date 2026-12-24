@@ -38,7 +38,7 @@ void main() {
             continue;
           }
           if (!_isPublicResourceMetadataUri(uri)) {
-            offenders.add('$rel -> package:hentai_library/$uri');
+            offenders.add('$rel -> package:eromi/$uri');
           }
         }
       }
@@ -68,7 +68,7 @@ void main() {
       )) {
         final String uri = match.group(1)!;
         if (_isWritebackFrbUri(uri)) {
-          offenders.add('$rel -> package:hentai_library/$uri');
+          offenders.add('$rel -> package:eromi/$uri');
         }
       }
     }
@@ -84,7 +84,7 @@ void main() {
 }
 
 final RegExp _packageImportRe = RegExp(
-  r"^import\s+'package:hentai_library/([^']+)';",
+  r"^import\s+'package:eromi/([^']+)';",
   multiLine: true,
 );
 

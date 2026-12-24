@@ -1,9 +1,9 @@
-import 'package:hentai_library/features/comic_metadata/infrastructure/adapters/tag_frb_adapter.dart';
-import 'package:hentai_library/features/comic_metadata/infrastructure/mappers/tag_frb_mapper.dart';
-import 'package:hentai_library/features/comic_metadata/domain/tag.dart';
-import 'package:hentai_library/features/comic_metadata/domain/tag_dictionary_import_result.dart';
-import 'package:hentai_library/features/comic_metadata/domain/named_facet_management_repository.dart';
-import 'package:hentai_library/features/comic_metadata/domain/tag_repository.dart';
+import 'package:eromi/features/comic_metadata/infrastructure/adapters/tag_frb_adapter.dart';
+import 'package:eromi/features/comic_metadata/infrastructure/mappers/tag_frb_mapper.dart';
+import 'package:eromi/features/comic_metadata/domain/tag.dart';
+import 'package:eromi/features/comic_metadata/domain/tag_dictionary_import_result.dart';
+import 'package:eromi/features/comic_metadata/domain/named_facet_management_repository.dart';
+import 'package:eromi/features/comic_metadata/domain/tag_repository.dart';
 
 class TagRepositoryImpl implements TagRepository {
   const TagRepositoryImpl({

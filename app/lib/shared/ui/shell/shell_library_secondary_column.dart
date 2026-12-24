@@ -1,10 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:hentai_library/design-system/design_system.dart';
-import 'package:hentai_library/shared/ui/patterns/home/home_library_dashboard_models.dart';
-import 'package:hentai_library/shared/ui/shell/shell_library_secondary_panel.dart';
-import 'package:hentai_library/shared/ui/shell/shell_navigation.dart';
+import 'package:eromi/design-system/design_system.dart';
+import 'package:eromi/shared/ui/patterns/home/home_library_dashboard_models.dart';
+import 'package:eromi/shared/ui/shell/shell_library_secondary_panel.dart';
+import 'package:eromi/shared/ui/shell/shell_navigation.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:motor/motor.dart';
 

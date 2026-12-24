@@ -1,12 +1,12 @@
 import 'dart:io';
 
-import 'package:hentai_library/features/reader/domain/opened_read_session.dart';
-import 'package:hentai_library/features/reader/domain/read_session_page.dart';
-import 'package:hentai_library/features/reader/domain/read_session_source.dart';
-import 'package:hentai_library/features/reader/domain/reader_page_payload.dart';
-import 'package:hentai_library/features/reader/presentation/providers/session_providers.dart';
-import 'package:hentai_library/features/reader/presentation/view_models/read_session_page_data.dart';
-import 'package:hentai_library/features/reading_history/public.dart';
+import 'package:eromi/features/reader/domain/opened_read_session.dart';
+import 'package:eromi/features/reader/domain/read_session_page.dart';
+import 'package:eromi/features/reader/domain/read_session_source.dart';
+import 'package:eromi/features/reader/domain/reader_page_payload.dart';
+import 'package:eromi/features/reader/presentation/providers/session_providers.dart';
+import 'package:eromi/features/reader/presentation/view_models/read_session_page_data.dart';
+import 'package:eromi/features/reading_history/public.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'read_session_providers.g.dart';

@@ -2,12 +2,12 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hentai_library/composition/overrides/domain_event_bus_overrides.dart';
-import 'package:hentai_library/design-system/design_system.dart';
-import 'package:hentai_library/features/comic_trash/public.dart';
-import 'package:hentai_library/l10n/app_localizations.dart';
-import 'package:hentai_library/shared/application/contracts/app_navigator.dart';
-import 'package:hentai_library/shared/presentation/providers/app_navigator_provider.dart';
+import 'package:eromi/composition/overrides/domain_event_bus_overrides.dart';
+import 'package:eromi/design-system/design_system.dart';
+import 'package:eromi/features/comic_trash/public.dart';
+import 'package:eromi/l10n/app_localizations.dart';
+import 'package:eromi/shared/application/contracts/app_navigator.dart';
+import 'package:eromi/shared/presentation/providers/app_navigator_provider.dart';
 import 'package:riverpod/misc.dart' show Override;
 
 import '../../../../support/pump_localized_app.dart';

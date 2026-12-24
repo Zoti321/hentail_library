@@ -2,17 +2,17 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hentai_library/design-system/design_system.dart';
-import 'package:hentai_library/features/comic/public/contracts.dart';
-import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_catalog_state.dart';
-import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_comics_catalog_controller.dart';
-import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_query_intent.dart';
-import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_query_intent_notifier.dart';
-import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_series_catalog_controller.dart';
-import 'package:hentai_library/features/library_browse/presentation/browse/views/library/library_catalog_content.dart';
-import 'package:hentai_library/l10n/app_localizations_zh.dart';
-import 'package:hentai_library/shared/domain/models/enums.dart';
-import 'package:hentai_library/shared/ui/catalog/pagination/library_pagination.dart';
+import 'package:eromi/design-system/design_system.dart';
+import 'package:eromi/features/comic/public/contracts.dart';
+import 'package:eromi/features/library_browse/presentation/browse/view_models/library_catalog_state.dart';
+import 'package:eromi/features/library_browse/presentation/browse/view_models/library_comics_catalog_controller.dart';
+import 'package:eromi/features/library_browse/presentation/browse/view_models/library_query_intent.dart';
+import 'package:eromi/features/library_browse/presentation/browse/view_models/library_query_intent_notifier.dart';
+import 'package:eromi/features/library_browse/presentation/browse/view_models/library_series_catalog_controller.dart';
+import 'package:eromi/features/library_browse/presentation/browse/views/library/library_catalog_content.dart';
+import 'package:eromi/l10n/app_localizations_zh.dart';
+import 'package:eromi/shared/domain/models/enums.dart';
+import 'package:eromi/shared/ui/catalog/pagination/library_pagination.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:riverpod/misc.dart' show Override;
 

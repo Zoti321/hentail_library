@@ -12,14 +12,12 @@ import 'package:path/path.dart' as p;
 /// [docs/engineering/gate.md] and `import_boundary_rules.dart` FRB allowlist.
 const Set<String> kSharedDataExplicitFeatureImportAllowlist = <String>{};
 
-final RegExp _featureImportUriRe = RegExp(
-  "package:hentai_library/features/([^'\"]+)",
-);
+final RegExp _featureImportUriRe = RegExp("package:eromi/features/([^'\"]+)");
 
 bool importsFeaturePackageLine(String line) {
   final String trimmed = line.trim();
   return trimmed.startsWith('import ') &&
-      trimmed.contains('package:hentai_library/features/');
+      trimmed.contains('package:eromi/features/');
 }
 
 String? parseFeatureImportUri(String line) {
@@ -30,7 +28,7 @@ String? parseFeatureImportUri(String line) {
   if (match == null) {
     return null;
   }
-  return 'package:hentai_library/features/${match.group(1)}';
+  return 'package:eromi/features/${match.group(1)}';
 }
 
 /// `infrastructure/mappers/**` and `infrastructure/adapters/**` may import features (#295).
@@ -50,7 +48,7 @@ String sharedDomainFeatureImportViolationKey({
   return '$sourceFile|$importUri';
 }
 
-/// Scans `shared/domain/**` for `import package:hentai_library/features/...` (not comments).
+/// Scans `shared/domain/**` for `import package:eromi/features/...` (not comments).
 Set<String> collectSharedDomainFeatureImportViolationKeys(Directory libDir) {
   final Directory root = Directory(p.join(libDir.path, 'shared', 'domain'));
   if (!root.existsSync()) {

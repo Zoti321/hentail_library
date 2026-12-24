@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:hentai_library/shared/ui/l10n/app_localizations_x.dart';
-import 'package:hentai_library/design-system/design_system.dart';
-import 'package:hentai_library/features/reader/presentation/shell/reader_open_error_message.dart';
+import 'package:eromi/shared/ui/l10n/app_localizations_x.dart';
+import 'package:eromi/design-system/design_system.dart';
+import 'package:eromi/features/reader/presentation/shell/reader_open_error_message.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 
 /// Read session 打开失败：分类文案 + 返回详情 + 可选重试。

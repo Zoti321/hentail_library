@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:hentai_library/l10n/app_localizations.dart';
-import 'package:hentai_library/shared/application/product_ui_flags.dart';
-import 'package:hentai_library/shared/ui/l10n/app_localizations_x.dart';
+import 'package:eromi/l10n/app_localizations.dart';
+import 'package:eromi/shared/application/product_ui_flags.dart';
+import 'package:eromi/shared/ui/l10n/app_localizations_x.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 
 /// Which Catalog kind the create flow is about to create (immutable after save).

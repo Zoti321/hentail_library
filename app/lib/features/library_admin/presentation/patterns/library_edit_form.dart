@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
-import 'package:hentai_library/design-system/design_system.dart';
-import 'package:hentai_library/features/library_admin/presentation/widgets/library_edit_form_metrics.dart';
-import 'package:hentai_library/l10n/app_localizations.dart';
-import 'package:hentai_library/shared/ui/l10n/app_localizations_x.dart';
-import 'package:hentai_library/features/library_admin/presentation/widgets/scan_interval_dropdown.dart';
-import 'package:hentai_library/features/library_admin/domain/resource_format_category.dart';
-import 'package:hentai_library/features/library_admin/domain/value_objects/scan_interval.dart';
-import 'package:hentai_library/features/library_admin/domain/value_objects/library_form.dart';
+import 'package:eromi/design-system/design_system.dart';
+import 'package:eromi/features/library_admin/presentation/widgets/library_edit_form_metrics.dart';
+import 'package:eromi/l10n/app_localizations.dart';
+import 'package:eromi/shared/ui/l10n/app_localizations_x.dart';
+import 'package:eromi/features/library_admin/presentation/widgets/scan_interval_dropdown.dart';
+import 'package:eromi/features/library_admin/domain/resource_format_category.dart';
+import 'package:eromi/features/library_admin/domain/value_objects/scan_interval.dart';
+import 'package:eromi/features/library_admin/domain/value_objects/library_form.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
-import 'package:hentai_library/features/library_admin/presentation/l10n/library_admin_l10n.dart';
+import 'package:eromi/features/library_admin/presentation/l10n/library_admin_l10n.dart';
 
 enum _LibraryEditTab { general, webDav, scanner }
 

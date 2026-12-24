@@ -2,9 +2,9 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hentai_library/src/rust/api/comic.dart' show initDbFrb;
-import 'package:hentai_library/src/rust/api/library.dart';
-import 'package:hentai_library/src/rust/api/publication_date_recognition.dart';
+import 'package:eromi/src/rust/api/comic.dart' show initDbFrb;
+import 'package:eromi/src/rust/api/library.dart';
+import 'package:eromi/src/rust/api/publication_date_recognition.dart';
 
 import 'frb_wire_harness.dart';
 

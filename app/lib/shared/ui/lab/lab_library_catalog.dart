@@ -1,5 +1,5 @@
-import 'package:hentai_library/shared/ui/patterns/home/home_aggregate_counts.dart';
-import 'package:hentai_library/shared/ui/patterns/home/home_library_dashboard_models.dart';
+import 'package:eromi/shared/ui/patterns/home/home_aggregate_counts.dart';
+import 'package:eromi/shared/ui/patterns/home/home_library_dashboard_models.dart';
 
 /// Lab 假库 catalog：壳层 Current library、Home 仪表盘、Widgetbook 共用。
 abstract final class LabLibraryCatalog {

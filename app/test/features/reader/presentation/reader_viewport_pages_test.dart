@@ -2,9 +2,9 @@ import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hentai_library/features/reader/application/read_session_page_load_exception.dart';
-import 'package:hentai_library/features/reader/presentation/viewer/widgets/reader_viewport_pages.dart';
-import 'package:hentai_library/features/reader/presentation/view_models/read_session_page_data.dart';
+import 'package:eromi/features/reader/application/read_session_page_load_exception.dart';
+import 'package:eromi/features/reader/presentation/viewer/widgets/reader_viewport_pages.dart';
+import 'package:eromi/features/reader/presentation/view_models/read_session_page_data.dart';
 
 void main() {
   group('resolveReaderViewportPages', () {

@@ -1,7 +1,7 @@
-import 'package:hentai_library/core/async/queued_state_writer.dart';
-import 'package:hentai_library/features/home/domain/home_probe_preferences.dart';
-import 'package:hentai_library/features/home/domain/home_probe_preferences_repository.dart';
-import 'package:hentai_library/features/home/presentation/providers/home_probe_preferences_provider.dart';
+import 'package:eromi/core/async/queued_state_writer.dart';
+import 'package:eromi/features/home/domain/home_probe_preferences.dart';
+import 'package:eromi/features/home/domain/home_probe_preferences_repository.dart';
+import 'package:eromi/features/home/presentation/providers/home_probe_preferences_provider.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'home_probe_preferences_notifier.g.dart';

@@ -1,4 +1,4 @@
-import 'package:hentai_library/features/reader/domain/auto_play_interval.dart';
+import 'package:eromi/features/reader/domain/auto_play_interval.dart';
 import 'package:test/test.dart';
 
 void main() {

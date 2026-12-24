@@ -1,4 +1,4 @@
-import 'package:hentai_library/features/metadata_backup/domain/metadata_auto_backup_schedule_specification.dart';
+import 'package:eromi/features/metadata_backup/domain/metadata_auto_backup_schedule_specification.dart';
 
 export 'metadata_auto_backup_schedule_specification.dart';
 

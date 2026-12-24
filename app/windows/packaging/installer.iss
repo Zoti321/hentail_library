@@ -1,6 +1,6 @@
 ; Display branding vs install identity are intentionally separate (see #702 / ADR-0010).
 #define MyAppDisplayName "Eromi"
-#define MyAppName "hentai_library"
+#define MyLegacyAppName "hentai_library"
 #ifndef MyAppVersion
   #define MyAppVersion "0.0.1"
 #endif
@@ -8,7 +8,7 @@
   #define OutputDir "..\..\..\dist"
 #endif
 #define MyAppPublisher "Eromi"
-#define MyAppExeName "hentai_library.exe"
+#define MyAppExeName "eromi.exe"
 #define MySourceDir "..\..\build\windows\x64\runner\Release"
 #define MyAppId "{{8FCD170B-6A2A-47A9-8FB9-89B84DABEEA5}"
 
@@ -18,7 +18,8 @@ AppName={#MyAppDisplayName}
 UninstallDisplayName={#MyAppDisplayName}
 AppVersion={#MyAppVersion}
 AppPublisher={#MyAppPublisher}
-DefaultDirName={autopf}\{#MyAppName}
+DefaultDirName={autopf}\{#MyAppDisplayName}
+UsePreviousAppDir=yes
 DefaultGroupName={#MyAppDisplayName}
 UsePreviousGroup=no
 OutputDir={#OutputDir}
@@ -40,13 +41,16 @@ Name: "chinesesimp"; MessagesFile: "ChineseSimplified.isl"
 Name: "desktopicon"; Description: "创建桌面快捷方式"; GroupDescription: "附加任务:"; Flags: unchecked
 
 [Files]
-Source: "{#MySourceDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "{#MySourceDir}\*"; DestDir: "{app}"; Excludes: "hentai_library.exe,hentai_flutter.dll"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [InstallDelete]
+; Remove only these legacy application-owned files; never touch the data profile.
+Type: files; Name: "{app}\hentai_library.exe"
+Type: files; Name: "{app}\hentai_flutter.dll"
 ; Drop previous brand shortcut labels on in-place upgrade.
-Type: files; Name: "{autoprograms}\{#MyAppName}\{#MyAppName}.lnk"
-Type: files; Name: "{autodesktop}\{#MyAppName}.lnk"
-Type: dirifempty; Name: "{autoprograms}\{#MyAppName}"
+Type: files; Name: "{autoprograms}\{#MyLegacyAppName}\{#MyLegacyAppName}.lnk"
+Type: files; Name: "{autodesktop}\{#MyLegacyAppName}.lnk"
+Type: dirifempty; Name: "{autoprograms}\{#MyLegacyAppName}"
 
 [Icons]
 Name: "{group}\{#MyAppDisplayName}"; Filename: "{app}\{#MyAppExeName}"

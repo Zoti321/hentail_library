@@ -1,5 +1,5 @@
-import 'package:hentai_library/features/reading_history/domain/reading_history_section_counts.dart';
-import 'package:hentai_library/features/reading_history/presentation/patterns/history/history_time_grouping.dart';
+import 'package:eromi/features/reading_history/domain/reading_history_section_counts.dart';
+import 'package:eromi/features/reading_history/presentation/patterns/history/history_time_grouping.dart';
 import 'package:test/test.dart';
 
 void main() {

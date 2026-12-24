@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:hentai_library/l10n/app_localizations.dart';
-import 'package:hentai_library/shared/ui/l10n/app_localizations_x.dart';
-import 'package:hentai_library/features/comic/domain/value_objects/comic_meta_locks.dart';
-import 'package:hentai_library/shared/ui/catalog/metadata_edit/metadata_field_locks_kv_list.dart';
-import 'package:hentai_library/shared/ui/catalog/metadata_edit/metadata_lock_callbacks.dart';
+import 'package:eromi/l10n/app_localizations.dart';
+import 'package:eromi/shared/ui/l10n/app_localizations_x.dart';
+import 'package:eromi/features/comic/domain/value_objects/comic_meta_locks.dart';
+import 'package:eromi/shared/ui/catalog/metadata_edit/metadata_field_locks_kv_list.dart';
+import 'package:eromi/shared/ui/catalog/metadata_edit/metadata_lock_callbacks.dart';
 
 /// 漫画元数据编辑 — 全部字段锁 KV 面板。
 class ComicMetadataLocksPane extends StatelessWidget {

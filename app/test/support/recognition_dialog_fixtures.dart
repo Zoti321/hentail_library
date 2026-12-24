@@ -3,7 +3,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hentai_library/features/publication_date_recognition/public.dart';
+import 'package:eromi/features/publication_date_recognition/public.dart';
 
 import 'pump_localized_app.dart';
 

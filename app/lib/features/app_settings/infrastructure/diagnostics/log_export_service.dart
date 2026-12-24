@@ -4,8 +4,8 @@ import 'dart:isolate';
 import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
-import 'package:hentai_library/features/app_settings/infrastructure/diagnostics/log_export_manifest.dart';
-import 'package:hentai_library/features/app_settings/application/diagnostics/log_redactor.dart';
+import 'package:eromi/features/app_settings/infrastructure/diagnostics/log_export_manifest.dart';
+import 'package:eromi/features/app_settings/application/diagnostics/log_redactor.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:path/path.dart' as p;
 

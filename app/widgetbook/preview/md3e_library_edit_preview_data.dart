@@ -1,7 +1,7 @@
-import 'package:hentai_library/features/library_admin/domain/resource_format_category.dart';
-import 'package:hentai_library/features/library_admin/domain/value_objects/scan_interval.dart';
-import 'package:hentai_library/features/library_admin/domain/local_library.dart';
-import 'package:hentai_library/features/library_admin/domain/value_objects/library_form.dart';
+import 'package:eromi/features/library_admin/domain/resource_format_category.dart';
+import 'package:eromi/features/library_admin/domain/value_objects/scan_interval.dart';
+import 'package:eromi/features/library_admin/domain/local_library.dart';
+import 'package:eromi/features/library_admin/domain/value_objects/library_form.dart';
 
 /// Widgetbook / Lab 用的 Library 编辑样例。
 abstract final class LibraryEditPreviewData {

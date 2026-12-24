@@ -1,5 +1,5 @@
-import 'package:hentai_library/features/comic_metadata/domain/author_detail.dart';
-import 'package:hentai_library/features/comic_metadata/domain/author_detail_edit_form.dart';
+import 'package:eromi/features/comic_metadata/domain/author_detail.dart';
+import 'package:eromi/features/comic_metadata/domain/author_detail_edit_form.dart';
 import 'package:test/test.dart';
 
 AuthorDetail _detail({

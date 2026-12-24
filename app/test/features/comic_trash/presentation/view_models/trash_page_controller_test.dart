@@ -1,18 +1,18 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hentai_library/features/comic/domain/comic.dart';
-import 'package:hentai_library/features/comic_trash/application/comic_trash_service.dart';
-import 'package:hentai_library/features/comic_trash/domain/trashed_comic.dart';
-import 'package:hentai_library/features/comic_trash/presentation/providers/comic_trash_use_case_provider.dart';
-import 'package:hentai_library/features/comic_trash/presentation/view_models/trash_page_controller.dart';
-import 'package:hentai_library/features/comic_trash/presentation/view_models/comic_trash_actions.dart';
-import 'package:hentai_library/features/comic_trash/presentation/view_models/trash_page_state.dart';
-import 'package:hentai_library/features/library_admin/domain/library_revision_state.dart';
-import 'package:hentai_library/features/library_admin/public/providers/library_admin_state_providers.dart';
-import 'package:hentai_library/shared/domain/models/enums.dart';
-import 'package:hentai_library/shared/domain/models/value_objects/page_request.dart';
-import 'package:hentai_library/shared/domain/models/value_objects/paged_result.dart';
+import 'package:eromi/features/comic/domain/comic.dart';
+import 'package:eromi/features/comic_trash/application/comic_trash_service.dart';
+import 'package:eromi/features/comic_trash/domain/trashed_comic.dart';
+import 'package:eromi/features/comic_trash/presentation/providers/comic_trash_use_case_provider.dart';
+import 'package:eromi/features/comic_trash/presentation/view_models/trash_page_controller.dart';
+import 'package:eromi/features/comic_trash/presentation/view_models/comic_trash_actions.dart';
+import 'package:eromi/features/comic_trash/presentation/view_models/trash_page_state.dart';
+import 'package:eromi/features/library_admin/domain/library_revision_state.dart';
+import 'package:eromi/features/library_admin/public/providers/library_admin_state_providers.dart';
+import 'package:eromi/shared/domain/models/enums.dart';
+import 'package:eromi/shared/domain/models/value_objects/page_request.dart';
+import 'package:eromi/shared/domain/models/value_objects/paged_result.dart';
 import 'package:logging/logging.dart';
 import 'package:test/test.dart';
 

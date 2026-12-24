@@ -1,7 +1,7 @@
-import 'package:hentai_library/features/image_set_library/domain/image_set_browse_preferences_repository.dart';
-import 'package:hentai_library/features/image_set_library/domain/image_set_catalog_query.dart';
-import 'package:hentai_library/infrastructure/preferences/library_scoped_preferences.dart';
-import 'package:hentai_library/shared/domain/models/value_objects/library_tab_page_size_settings.dart';
+import 'package:eromi/features/image_set_library/domain/image_set_browse_preferences_repository.dart';
+import 'package:eromi/features/image_set_library/domain/image_set_catalog_query.dart';
+import 'package:eromi/infrastructure/preferences/library_scoped_preferences.dart';
+import 'package:eromi/shared/domain/models/value_objects/library_tab_page_size_settings.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// SharedPreferences keys for Image set browse — must not collide with Comic/Series.

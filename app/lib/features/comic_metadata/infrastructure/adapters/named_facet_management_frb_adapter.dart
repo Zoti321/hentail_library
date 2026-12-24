@@ -1,11 +1,11 @@
-import 'package:hentai_library/infrastructure/frb/frb_call_guard.dart';
-import 'package:hentai_library/shared/domain/models/value_objects/page_request.dart';
-import 'package:hentai_library/features/comic_metadata/infrastructure/mappers/named_facet_frb_mapper.dart';
-import 'package:hentai_library/features/comic_metadata/domain/named_facet_management_repository.dart';
-import 'package:hentai_library/src/rust/api/comic.dart' as rust_comic;
-import 'package:hentai_library/src/rust/api/named_facet/management.dart'
+import 'package:eromi/infrastructure/frb/frb_call_guard.dart';
+import 'package:eromi/shared/domain/models/value_objects/page_request.dart';
+import 'package:eromi/features/comic_metadata/infrastructure/mappers/named_facet_frb_mapper.dart';
+import 'package:eromi/features/comic_metadata/domain/named_facet_management_repository.dart';
+import 'package:eromi/src/rust/api/comic.dart' as rust_comic;
+import 'package:eromi/src/rust/api/named_facet/management.dart'
     as rust_named_facet;
-import 'package:hentai_library/src/rust/api/named_facet/types.dart'
+import 'package:eromi/src/rust/api/named_facet/types.dart'
     as rust_named_facet_types;
 
 /// Named facet 管理页 FRB 薄封装（owner：`src/rust/api/named_facet.dart`）。

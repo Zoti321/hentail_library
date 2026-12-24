@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hentai_library/features/app_settings/public/reading_preferences_schema.dart';
-import 'package:hentai_library/features/reader/domain/auto_play_mode.dart';
-import 'package:hentai_library/features/reader/domain/reading_mode.dart';
-import 'package:hentai_library/features/reader/domain/reading_preferences.dart';
-import 'package:hentai_library/features/reader/public/reading_preferences_acl.dart';
+import 'package:eromi/features/app_settings/public/reading_preferences_schema.dart';
+import 'package:eromi/features/reader/domain/auto_play_mode.dart';
+import 'package:eromi/features/reader/domain/reading_mode.dart';
+import 'package:eromi/features/reader/domain/reading_preferences.dart';
+import 'package:eromi/features/reader/public/reading_preferences_acl.dart';
 
 /// 阅读偏好防腐层形状门禁（ADR-0046）。
 void main() {

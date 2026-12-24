@@ -5,11 +5,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hentai_library/composition/infrastructure_overrides.dart';
-import 'package:hentai_library/composition/window_composition.dart';
-import 'package:hentai_library/design-system/design_system.dart';
-import 'package:hentai_library/features/reader/presentation/providers/reader_window_providers.dart';
-import 'package:hentai_library/features/reader/presentation/view_models/reader_chrome_notifier.dart';
+import 'package:eromi/composition/infrastructure_overrides.dart';
+import 'package:eromi/composition/window_composition.dart';
+import 'package:eromi/design-system/design_system.dart';
+import 'package:eromi/features/reader/presentation/providers/reader_window_providers.dart';
+import 'package:eromi/features/reader/presentation/view_models/reader_chrome_notifier.dart';
 
 import '../support/pump_design_system_app.dart';
 

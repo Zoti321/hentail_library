@@ -98,7 +98,7 @@ class AppleApp:
         self.booted = False
         self.library = None
         self.support_relative = None
-        self.bundle = temporary / 'installed/hentai_library.app'
+        self.bundle = temporary / 'installed/Eromi.app'
         self.info = None
         if platform == 'ios':
             inventory = json.loads(command('xcrun', 'simctl', 'list', 'devices', 'available', '-j'))

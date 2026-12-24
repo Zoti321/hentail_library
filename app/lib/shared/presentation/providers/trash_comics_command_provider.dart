@@ -2,8 +2,8 @@
 library;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hentai_library/shared/application/contracts/trash_comics_command.dart';
-import 'package:hentai_library/shared/presentation/providers/required_provider.dart';
+import 'package:eromi/shared/application/contracts/trash_comics_command.dart';
+import 'package:eromi/shared/presentation/providers/required_provider.dart';
 
 final Provider<TrashComicsCommand> trashComicsCommandProvider =
     requiredProvider('trashComicsCommandProvider');

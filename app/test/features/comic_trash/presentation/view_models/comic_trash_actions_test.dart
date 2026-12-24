@@ -1,11 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hentai_library/features/comic/presentation/providers/comic_cover_providers.dart';
-import 'package:hentai_library/features/comic_trash/application/comic_trash_service.dart';
-import 'package:hentai_library/features/comic_trash/presentation/providers/comic_trash_use_case_provider.dart';
-import 'package:hentai_library/features/comic_trash/presentation/view_models/comic_trash_actions.dart';
-import 'package:hentai_library/features/library_admin/public/providers/library_admin_state_providers.dart';
-import 'package:hentai_library/shared/application/errors/app_exception.dart';
+import 'package:eromi/features/comic/presentation/providers/comic_cover_providers.dart';
+import 'package:eromi/features/comic_trash/application/comic_trash_service.dart';
+import 'package:eromi/features/comic_trash/presentation/providers/comic_trash_use_case_provider.dart';
+import 'package:eromi/features/comic_trash/presentation/view_models/comic_trash_actions.dart';
+import 'package:eromi/features/library_admin/public/providers/library_admin_state_providers.dart';
+import 'package:eromi/shared/application/errors/app_exception.dart';
 
 void main() {
   late _Service service;

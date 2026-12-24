@@ -1,15 +1,15 @@
-import 'package:hentai_library/features/series/domain/value_objects/series_folder_info.dart';
-import 'package:hentai_library/features/series/domain/value_objects/series_metadata.dart';
+import 'package:eromi/features/series/domain/value_objects/series_folder_info.dart';
+import 'package:eromi/features/series/domain/value_objects/series_metadata.dart';
 import 'package:flutter/material.dart';
-import 'package:hentai_library/shared/domain/models/value_objects/author_ref.dart';
+import 'package:eromi/shared/domain/models/value_objects/author_ref.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hentai_library/features/series/presentation/views/series_detail/series_detail_entry.dart';
-import 'package:hentai_library/features/series/presentation/views/series_detail/series_detail_view_object.dart';
-import 'package:hentai_library/features/comic/public/comic.dart';
-import 'package:hentai_library/features/series/domain/series.dart';
-import 'package:hentai_library/shared/domain/models/enums.dart';
-import 'package:hentai_library/features/series/domain/series_comic_page_item.dart';
-import 'package:hentai_library/features/series/domain/value_objects/series_comics_metadata.dart';
+import 'package:eromi/features/series/presentation/views/series_detail/series_detail_entry.dart';
+import 'package:eromi/features/series/presentation/views/series_detail/series_detail_view_object.dart';
+import 'package:eromi/features/comic/public/comic.dart';
+import 'package:eromi/features/series/domain/series.dart';
+import 'package:eromi/shared/domain/models/enums.dart';
+import 'package:eromi/features/series/domain/series_comic_page_item.dart';
+import 'package:eromi/features/series/domain/value_objects/series_comics_metadata.dart';
 
 Comic _comic(String id, String title) {
   return Comic.restore(

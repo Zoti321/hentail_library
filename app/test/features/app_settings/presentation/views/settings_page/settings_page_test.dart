@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hentai_library/l10n/app_localizations.dart';
-import 'package:hentai_library/features/app_settings/presentation/view_models/settings_notifier.dart';
-import 'package:hentai_library/features/app_settings/presentation/views/settings_page/settings_page.dart';
-import 'package:hentai_library/features/app_settings/domain/app_setting.dart';
-import 'package:hentai_library/design-system/design_system.dart';
+import 'package:eromi/l10n/app_localizations.dart';
+import 'package:eromi/features/app_settings/presentation/view_models/settings_notifier.dart';
+import 'package:eromi/features/app_settings/presentation/views/settings_page/settings_page.dart';
+import 'package:eromi/features/app_settings/domain/app_setting.dart';
+import 'package:eromi/design-system/design_system.dart';
 
 import '../../../../../support/pump_localized_app.dart';
 
-import 'package:hentai_library/features/app_settings/public/ui/l10n/app_settings_l10n.dart';
+import 'package:eromi/features/app_settings/public/ui/l10n/app_settings_l10n.dart';
 
 class _RecordingSettingsNotifier extends SettingsNotifier {
   _RecordingSettingsNotifier({AppSetting? initial})

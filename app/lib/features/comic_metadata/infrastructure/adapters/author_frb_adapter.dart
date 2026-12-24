@@ -1,8 +1,8 @@
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
-import 'package:hentai_library/infrastructure/frb/frb_call_guard.dart';
-import 'package:hentai_library/features/comic_metadata/domain/author_detail.dart';
-import 'package:hentai_library/features/comic_metadata/infrastructure/mappers/author_frb_mapper.dart';
-import 'package:hentai_library/src/rust/api/author.dart' as rust_author;
+import 'package:eromi/infrastructure/frb/frb_call_guard.dart';
+import 'package:eromi/features/comic_metadata/domain/author_detail.dart';
+import 'package:eromi/features/comic_metadata/infrastructure/mappers/author_frb_mapper.dart';
+import 'package:eromi/src/rust/api/author.dart' as rust_author;
 
 /// Author FRB 薄封装（owner：`src/rust/api/author.dart`）。
 class AuthorFrbAdapter {

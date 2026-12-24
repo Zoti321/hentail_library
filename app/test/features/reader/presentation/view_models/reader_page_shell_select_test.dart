@@ -1,15 +1,15 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hentai_library/features/reader/domain/reader_comic_ref.dart';
-import 'package:hentai_library/features/reader/domain/read_session_capabilities.dart';
-import 'package:hentai_library/features/reader/domain/read_session_source.dart';
-import 'package:hentai_library/features/reader/domain/read_session_subject.dart';
-import 'package:hentai_library/shared/domain/models/enums.dart';
-import 'package:hentai_library/features/reader/domain/reading_mode.dart';
-import 'package:hentai_library/features/reader/presentation/view_models/reader_chrome_notifier.dart';
-import 'package:hentai_library/features/reader/presentation/view_models/reader_page_shell.dart';
-import 'package:hentai_library/features/reader/presentation/view_models/reader_view_model.dart';
-import 'package:hentai_library/features/reader/presentation/view_models/series_reader_provider.dart';
-import 'package:hentai_library/features/reader/presentation/routing/reader_route_context.dart';
+import 'package:eromi/features/reader/domain/reader_comic_ref.dart';
+import 'package:eromi/features/reader/domain/read_session_capabilities.dart';
+import 'package:eromi/features/reader/domain/read_session_source.dart';
+import 'package:eromi/features/reader/domain/read_session_subject.dart';
+import 'package:eromi/shared/domain/models/enums.dart';
+import 'package:eromi/features/reader/domain/reading_mode.dart';
+import 'package:eromi/features/reader/presentation/view_models/reader_chrome_notifier.dart';
+import 'package:eromi/features/reader/presentation/view_models/reader_page_shell.dart';
+import 'package:eromi/features/reader/presentation/view_models/reader_view_model.dart';
+import 'package:eromi/features/reader/presentation/view_models/series_reader_provider.dart';
+import 'package:eromi/features/reader/presentation/routing/reader_route_context.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:riverpod/misc.dart' show Override;
 

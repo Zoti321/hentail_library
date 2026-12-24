@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hentai_library/composition/overrides/domain_event_bus_overrides.dart';
-import 'package:hentai_library/features/comic_collection/domain/comic_collection_repository.dart';
-import 'package:hentai_library/features/comic_collection/domain/comic_user_collection.dart';
-import 'package:hentai_library/features/comic_collection/presentation/providers/comic_collection_providers.dart';
-import 'package:hentai_library/features/comic_collection/presentation/views/collections_virtual_shelf_page.dart';
-import 'package:hentai_library/features/comic_collection/presentation/views/library_collections_page.dart';
-import 'package:hentai_library/features/library_admin/public.dart';
+import 'package:eromi/composition/overrides/domain_event_bus_overrides.dart';
+import 'package:eromi/features/comic_collection/domain/comic_collection_repository.dart';
+import 'package:eromi/features/comic_collection/domain/comic_user_collection.dart';
+import 'package:eromi/features/comic_collection/presentation/providers/comic_collection_providers.dart';
+import 'package:eromi/features/comic_collection/presentation/views/collections_virtual_shelf_page.dart';
+import 'package:eromi/features/comic_collection/presentation/views/library_collections_page.dart';
+import 'package:eromi/features/library_admin/public.dart';
 import 'package:riverpod/misc.dart' show Override;
 
 enum ComicCollectionLabScenario { empty, populated }

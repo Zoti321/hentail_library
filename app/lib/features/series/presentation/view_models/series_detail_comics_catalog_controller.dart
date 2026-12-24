@@ -1,19 +1,19 @@
-import 'package:hentai_library/features/series/application/reorder_series_page_items_use_case.dart';
-import 'package:hentai_library/features/series/domain/series_page_reorder.dart';
-import 'package:hentai_library/features/series/presentation/providers/series_reorder_providers.dart';
+import 'package:eromi/features/series/application/reorder_series_page_items_use_case.dart';
+import 'package:eromi/features/series/domain/series_page_reorder.dart';
+import 'package:eromi/features/series/presentation/providers/series_reorder_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hentai_library/shared/domain/models/value_objects/page_jump.dart';
-import 'package:hentai_library/shared/domain/models/value_objects/page_request.dart';
-import 'package:hentai_library/shared/domain/models/value_objects/paged_result.dart';
-import 'package:hentai_library/features/series/domain/series_comic_page_item.dart';
-import 'package:hentai_library/features/series/domain/value_objects/series_comics_metadata.dart';
-import 'package:hentai_library/features/series/presentation/view_models/series_detail_comics_catalog_state.dart';
-import 'package:hentai_library/features/series/presentation/view_models/series_detail_page_size_providers.dart';
-import 'package:hentai_library/features/series/public/providers/series_repository_providers.dart';
+import 'package:eromi/shared/domain/models/value_objects/page_jump.dart';
+import 'package:eromi/shared/domain/models/value_objects/page_request.dart';
+import 'package:eromi/shared/domain/models/value_objects/paged_result.dart';
+import 'package:eromi/features/series/domain/series_comic_page_item.dart';
+import 'package:eromi/features/series/domain/value_objects/series_comics_metadata.dart';
+import 'package:eromi/features/series/presentation/view_models/series_detail_comics_catalog_state.dart';
+import 'package:eromi/features/series/presentation/view_models/series_detail_page_size_providers.dart';
+import 'package:eromi/features/series/public/providers/series_repository_providers.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:hentai_library/features/library_admin/public.dart';
-import 'package:hentai_library/shared/ui/catalog/pagination/catalog_pagination_engine.dart';
-import 'package:hentai_library/shared/ui/catalog/pagination/library_pagination.dart';
+import 'package:eromi/features/library_admin/public.dart';
+import 'package:eromi/shared/ui/catalog/pagination/catalog_pagination_engine.dart';
+import 'package:eromi/shared/ui/catalog/pagination/library_pagination.dart';
 
 part 'series_detail_comics_catalog_controller.g.dart';
 

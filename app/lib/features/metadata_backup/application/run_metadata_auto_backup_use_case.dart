@@ -1,7 +1,7 @@
-import 'package:hentai_library/features/metadata_backup/domain/metadata_backup_repository.dart';
-import 'package:hentai_library/features/metadata_backup/domain/metadata_backup_file_gateway.dart';
-import 'package:hentai_library/features/metadata_backup/domain/metadata_auto_backup_logic.dart';
-import 'package:hentai_library/features/metadata_backup/domain/metadata_backup_naming.dart';
+import 'package:eromi/features/metadata_backup/domain/metadata_backup_repository.dart';
+import 'package:eromi/features/metadata_backup/domain/metadata_backup_file_gateway.dart';
+import 'package:eromi/features/metadata_backup/domain/metadata_auto_backup_logic.dart';
+import 'package:eromi/features/metadata_backup/domain/metadata_backup_naming.dart';
 
 /// 串行执行自动备份，并仅在写入与轮替完成后记录成功时间。
 class RunMetadataAutoBackupUseCase {

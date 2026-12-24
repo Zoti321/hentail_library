@@ -1,4 +1,4 @@
-import 'package:hentai_library/shared/domain/library/library_age_restriction_filter.dart';
+import 'package:eromi/shared/domain/library/library_age_restriction_filter.dart';
 
 /// 年龄限制 → 系列分页 filter 标志（owner 规则，ADR-0035 / #488）。
 extension LibraryAgeRestrictionSeriesX on LibraryAgeRestrictionFilter {

@@ -1,14 +1,14 @@
 import 'dart:async';
 
-import 'package:hentai_library/features/library_admin/application/library_sync_exception.dart';
-import 'package:hentai_library/features/library_admin/infrastructure/adapters/sync_library_frb_adapter.dart';
-import 'package:hentai_library/features/library_admin/domain/resource_format_category.dart';
-import 'package:hentai_library/features/library_admin/domain/value_objects/scan_interval.dart';
-import 'package:hentai_library/features/library_admin/domain/sync_library_types.dart';
-import 'package:hentai_library/features/library_admin/domain/local_library.dart';
-import 'package:hentai_library/features/library_admin/domain/library_repository.dart';
-import 'package:hentai_library/src/rust/api/sync.dart' as rust;
-import 'package:hentai_library/src/rust/frb_generated.dart';
+import 'package:eromi/features/library_admin/application/library_sync_exception.dart';
+import 'package:eromi/features/library_admin/infrastructure/adapters/sync_library_frb_adapter.dart';
+import 'package:eromi/features/library_admin/domain/resource_format_category.dart';
+import 'package:eromi/features/library_admin/domain/value_objects/scan_interval.dart';
+import 'package:eromi/features/library_admin/domain/sync_library_types.dart';
+import 'package:eromi/features/library_admin/domain/local_library.dart';
+import 'package:eromi/features/library_admin/domain/library_repository.dart';
+import 'package:eromi/src/rust/api/sync.dart' as rust;
+import 'package:eromi/src/rust/frb_generated.dart';
 import 'package:test/test.dart';
 
 class _CredRepo implements LibraryRepository {

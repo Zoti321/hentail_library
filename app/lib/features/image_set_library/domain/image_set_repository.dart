@@ -1,15 +1,15 @@
 import 'dart:typed_data';
 
-import 'package:hentai_library/features/image_set_library/domain/image_set.dart';
-import 'package:hentai_library/features/image_set_library/domain/image_set_catalog_query.dart';
-import 'package:hentai_library/features/image_set_library/domain/image_set_facets.dart';
-import 'package:hentai_library/features/image_set_library/domain/image_set_facets_patch.dart';
-import 'package:hentai_library/features/image_set_library/domain/image_set_image.dart';
-import 'package:hentai_library/features/image_set_library/domain/image_set_image_thumb_event.dart';
-import 'package:hentai_library/features/image_set_library/domain/image_set_library_gates.dart';
-import 'package:hentai_library/features/image_set_library/domain/image_set_reader_session.dart';
-import 'package:hentai_library/shared/domain/models/enums.dart';
-import 'package:hentai_library/shared/domain/models/value_objects/page_request.dart';
+import 'package:eromi/features/image_set_library/domain/image_set.dart';
+import 'package:eromi/features/image_set_library/domain/image_set_catalog_query.dart';
+import 'package:eromi/features/image_set_library/domain/image_set_facets.dart';
+import 'package:eromi/features/image_set_library/domain/image_set_facets_patch.dart';
+import 'package:eromi/features/image_set_library/domain/image_set_image.dart';
+import 'package:eromi/features/image_set_library/domain/image_set_image_thumb_event.dart';
+import 'package:eromi/features/image_set_library/domain/image_set_library_gates.dart';
+import 'package:eromi/features/image_set_library/domain/image_set_reader_session.dart';
+import 'package:eromi/shared/domain/models/enums.dart';
+import 'package:eromi/shared/domain/models/value_objects/page_request.dart';
 
 /// Image set catalog + workspace write contracts（owner：`image_set_library`）。
 abstract interface class ImageSetRepository {

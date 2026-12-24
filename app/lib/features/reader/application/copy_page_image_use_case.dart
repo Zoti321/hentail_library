@@ -1,7 +1,7 @@
 import 'dart:typed_data';
 
-import 'package:hentai_library/shared/application/errors/app_exception.dart';
-import 'package:hentai_library/features/reader/domain/clipboard_image_port.dart';
+import 'package:eromi/shared/application/errors/app_exception.dart';
+import 'package:eromi/features/reader/domain/clipboard_image_port.dart';
 
 typedef PageImagePngEncoder = Future<Uint8List> Function(Uint8List imageBytes);
 

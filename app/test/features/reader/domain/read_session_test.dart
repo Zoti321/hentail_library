@@ -1,7 +1,7 @@
-import 'package:hentai_library/features/reader/domain/read_session.dart';
-import 'package:hentai_library/features/reader/domain/read_session_exceptions.dart';
-import 'package:hentai_library/features/reader/domain/reader_comic_ref.dart';
-import 'package:hentai_library/shared/domain/models/enums.dart';
+import 'package:eromi/features/reader/domain/read_session.dart';
+import 'package:eromi/features/reader/domain/read_session_exceptions.dart';
+import 'package:eromi/features/reader/domain/reader_comic_ref.dart';
+import 'package:eromi/shared/domain/models/enums.dart';
 import 'package:test/test.dart';
 
 ReaderComicRef _comic({int pageCount = 10}) {

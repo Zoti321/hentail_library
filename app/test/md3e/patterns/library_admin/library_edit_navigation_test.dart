@@ -2,8 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hentai_library/features/library_admin/presentation/views/library/library_edit_page.dart';
-import 'package:hentai_library/features/library_admin/presentation/patterns/library_edit_form.dart';
+import 'package:eromi/features/library_admin/presentation/views/library/library_edit_page.dart';
+import 'package:eromi/features/library_admin/presentation/patterns/library_edit_form.dart';
 
 import '../../../../widgetbook/lab/navigation/md3e_library_edit_navigation.dart';
 

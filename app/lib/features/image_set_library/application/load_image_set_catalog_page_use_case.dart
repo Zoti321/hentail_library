@@ -1,6 +1,6 @@
-import 'package:hentai_library/features/image_set_library/domain/image_set_catalog_query.dart';
-import 'package:hentai_library/features/image_set_library/domain/image_set_repository.dart';
-import 'package:hentai_library/shared/domain/models/value_objects/page_request.dart';
+import 'package:eromi/features/image_set_library/domain/image_set_catalog_query.dart';
+import 'package:eromi/features/image_set_library/domain/image_set_repository.dart';
+import 'package:eromi/shared/domain/models/value_objects/page_request.dart';
 
 class LoadImageSetCatalogPageUseCase {
   const LoadImageSetCatalogPageUseCase(this._repository);

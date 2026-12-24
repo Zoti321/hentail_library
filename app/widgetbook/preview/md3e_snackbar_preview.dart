@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:hentai_library/design-system/design_system.dart';
-import 'package:hentai_library/shared/ui/shell/desktop_shell.dart';
+import 'package:eromi/design-system/design_system.dart';
+import 'package:eromi/shared/ui/shell/desktop_shell.dart';
 
 class Md3eSnackbarPreview extends StatelessWidget {
   const Md3eSnackbarPreview({super.key});

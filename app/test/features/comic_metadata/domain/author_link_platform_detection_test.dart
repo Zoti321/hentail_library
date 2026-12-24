@@ -1,5 +1,5 @@
 import 'package:test/test.dart';
-import 'package:hentai_library/features/comic_metadata/domain/author_detail.dart';
+import 'package:eromi/features/comic_metadata/domain/author_detail.dart';
 
 void main() {
   group('detectAuthorLinkPlatform', () {

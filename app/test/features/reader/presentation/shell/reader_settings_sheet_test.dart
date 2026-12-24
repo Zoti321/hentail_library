@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hentai_library/composition/composition_overrides.dart';
-import 'package:hentai_library/composition/feature_state_overrides.dart';
-import 'package:hentai_library/features/app_settings/public/providers/app_settings_providers.dart';
-import 'package:hentai_library/features/reader/presentation/shell/settings/reader_settings_sheet.dart';
+import 'package:eromi/composition/composition_overrides.dart';
+import 'package:eromi/composition/feature_state_overrides.dart';
+import 'package:eromi/features/app_settings/public/providers/app_settings_providers.dart';
+import 'package:eromi/features/reader/presentation/shell/settings/reader_settings_sheet.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:riverpod/misc.dart' show Override;

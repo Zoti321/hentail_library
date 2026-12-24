@@ -1,4 +1,4 @@
-import 'package:hentai_library/design-system/design_system.dart';
+import 'package:eromi/design-system/design_system.dart';
 
 /// Layout tokens for [SeriesDetailLayout].
 abstract final class SeriesDetailPageMetrics {

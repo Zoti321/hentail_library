@@ -1,14 +1,14 @@
 import 'dart:typed_data';
 
-import 'package:hentai_library/features/library_admin/application/library_sync_plan_sessions.dart';
-import 'package:hentai_library/features/library_admin/domain/library_repository.dart';
-import 'package:hentai_library/features/library_admin/domain/library_scan_mode.dart';
-import 'package:hentai_library/features/library_admin/infrastructure/adapters/sync_library_frb_adapter.dart';
-import 'package:hentai_library/features/library_admin/domain/library_sync_candidate_plan.dart';
-import 'package:hentai_library/features/library_admin/domain/library_sync_plan_port.dart';
-import 'package:hentai_library/infrastructure/frb/frb_call_guard.dart';
-import 'package:hentai_library/src/rust/api/sync.dart' as rust;
-import 'package:hentai_library/src/rust/api/thumbnail.dart' as thumbnails;
+import 'package:eromi/features/library_admin/application/library_sync_plan_sessions.dart';
+import 'package:eromi/features/library_admin/domain/library_repository.dart';
+import 'package:eromi/features/library_admin/domain/library_scan_mode.dart';
+import 'package:eromi/features/library_admin/infrastructure/adapters/sync_library_frb_adapter.dart';
+import 'package:eromi/features/library_admin/domain/library_sync_candidate_plan.dart';
+import 'package:eromi/features/library_admin/domain/library_sync_plan_port.dart';
+import 'package:eromi/infrastructure/frb/frb_call_guard.dart';
+import 'package:eromi/src/rust/api/sync.dart' as rust;
+import 'package:eromi/src/rust/api/thumbnail.dart' as thumbnails;
 
 Future<Uint8List?> previewSyncPlanCover({
   required String libraryId,

@@ -1,5 +1,5 @@
-import 'package:hentai_library/features/series/domain/series.dart';
-import 'package:hentai_library/features/series/domain/series_planned_count_specification.dart';
+import 'package:eromi/features/series/domain/series.dart';
+import 'package:eromi/features/series/domain/series_planned_count_specification.dart';
 import 'package:test/test.dart';
 
 void main() {

@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hentai_library/features/image_set_library/domain/image_set_named_facet_kind.dart';
-import 'package:hentai_library/features/image_set_library/domain/image_set_facet_dictionary_port.dart';
-import 'package:hentai_library/shared/presentation/providers/domain_event_revisions.dart';
-import 'package:hentai_library/shared/presentation/providers/required_provider.dart';
+import 'package:eromi/features/image_set_library/domain/image_set_named_facet_kind.dart';
+import 'package:eromi/features/image_set_library/domain/image_set_facet_dictionary_port.dart';
+import 'package:eromi/shared/presentation/providers/domain_event_revisions.dart';
+import 'package:eromi/shared/presentation/providers/required_provider.dart';
 
 final imageSetFacetDictionaryPortProvider =
     requiredProvider<ImageSetFacetDictionaryPort>(

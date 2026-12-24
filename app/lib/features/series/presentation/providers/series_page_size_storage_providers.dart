@@ -1,5 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hentai_library/shared/presentation/providers/required_provider.dart';
+import 'package:eromi/shared/presentation/providers/required_provider.dart';
 
 final Provider<Future<int> Function()> seriesDetailPageSizeQueryProvider =
     requiredProvider('seriesDetailPageSizeQueryProvider');

@@ -23,7 +23,7 @@ fn bind_pdfium() -> Result<Pdfium, HentaiError> {
     {
         #[cfg(target_os = "android")]
         {
-            // Packaged next to libhentai_flutter.so in jniLibs (also NEEDED).
+            // Packaged next to liberomi_flutter.so in jniLibs (also NEEDED).
             // Do not fall back to system libpdfium — it is older / inaccessible on many APIs.
             let bindings = Pdfium::bind_to_library("libpdfium.so")
                 .map_err(|e| map_archive_err("pdfium 绑定失败", e))?;

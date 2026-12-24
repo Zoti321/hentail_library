@@ -1,4 +1,4 @@
-import 'package:hentai_library/features/comic_metadata/public/comic_metadata_entities.dart';
+import 'package:eromi/features/comic_metadata/public/comic_metadata_entities.dart';
 
 /// Widgetbook / Lab 用 Author detail 示例。
 abstract final class Md3eAuthorDetailPagePreviewData {

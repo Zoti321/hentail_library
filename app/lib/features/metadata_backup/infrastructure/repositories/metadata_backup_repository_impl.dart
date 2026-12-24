@@ -1,12 +1,12 @@
 import 'dart:typed_data';
 
-import 'package:hentai_library/features/metadata_backup/infrastructure/adapters/metadata_backup_frb_adapter.dart';
-import 'package:hentai_library/features/metadata_backup/infrastructure/adapters/metadata_backup_frb_types.dart';
-import 'package:hentai_library/features/metadata_backup/infrastructure/mappers/metadata_backup_frb_mapper.dart';
-import 'package:hentai_library/features/metadata_backup/domain/metadata_backup_manifest.dart';
-import 'package:hentai_library/features/metadata_backup/domain/metadata_backup_repository.dart';
-import 'package:hentai_library/features/metadata_backup/domain/metadata_import_preview.dart';
-import 'package:hentai_library/features/metadata_backup/domain/metadata_import_result.dart';
+import 'package:eromi/features/metadata_backup/infrastructure/adapters/metadata_backup_frb_adapter.dart';
+import 'package:eromi/features/metadata_backup/infrastructure/adapters/metadata_backup_frb_types.dart';
+import 'package:eromi/features/metadata_backup/infrastructure/mappers/metadata_backup_frb_mapper.dart';
+import 'package:eromi/features/metadata_backup/domain/metadata_backup_manifest.dart';
+import 'package:eromi/features/metadata_backup/domain/metadata_backup_repository.dart';
+import 'package:eromi/features/metadata_backup/domain/metadata_import_preview.dart';
+import 'package:eromi/features/metadata_backup/domain/metadata_import_result.dart';
 
 class MetadataBackupRepositoryImpl implements MetadataBackupRepository {
   const MetadataBackupRepositoryImpl({MetadataBackupFrbAdapter? adapter})

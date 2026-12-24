@@ -1,5 +1,5 @@
-import 'package:hentai_library/features/resource_metadata/domain/writeback_gateway.dart';
-import 'package:hentai_library/src/rust/api/resource_metadata.dart' as rust;
+import 'package:eromi/features/resource_metadata/domain/writeback_gateway.dart';
+import 'package:eromi/src/rust/api/resource_metadata.dart' as rust;
 
 class WritebackFrbGateway implements WritebackGateway {
   @override

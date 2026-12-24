@@ -1,4 +1,4 @@
-import 'package:hentai_library/core/util/list_edit.dart';
+import 'package:eromi/core/util/list_edit.dart';
 import 'package:test/test.dart';
 
 void main() {

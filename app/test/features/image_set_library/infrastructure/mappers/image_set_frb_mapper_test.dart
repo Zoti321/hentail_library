@@ -1,7 +1,7 @@
-import 'package:hentai_library/features/image_set_library/domain/image_set_image.dart';
-import 'package:hentai_library/features/image_set_library/domain/image_set_library_gates.dart';
-import 'package:hentai_library/features/image_set_library/infrastructure/mappers/image_set_frb_mapper.dart';
-import 'package:hentai_library/src/rust/api/image_set.dart' as rust;
+import 'package:eromi/features/image_set_library/domain/image_set_image.dart';
+import 'package:eromi/features/image_set_library/domain/image_set_library_gates.dart';
+import 'package:eromi/features/image_set_library/infrastructure/mappers/image_set_frb_mapper.dart';
+import 'package:eromi/src/rust/api/image_set.dart' as rust;
 import 'package:test/test.dart';
 
 void main() {

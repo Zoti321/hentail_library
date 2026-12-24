@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hentai_library/composition/overrides/domain_event_bus_overrides.dart';
-import 'package:hentai_library/features/comic_trash/public.dart';
+import 'package:eromi/composition/overrides/domain_event_bus_overrides.dart';
+import 'package:eromi/features/comic_trash/public.dart';
 import 'package:riverpod/misc.dart' show Override;
 
 class _CountsRepo implements ComicTrashRepository {

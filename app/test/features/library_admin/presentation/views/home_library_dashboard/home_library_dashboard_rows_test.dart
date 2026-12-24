@@ -1,14 +1,14 @@
-import 'package:hentai_library/features/library_admin/domain/library_sync_presentation.dart';
-import 'package:hentai_library/features/library_admin/domain/sync_library_types.dart';
-import 'package:hentai_library/features/library_admin/presentation/views/home_library_dashboard/patterns/home_library_row_presentation.dart';
-import 'package:hentai_library/l10n/app_localizations_en.dart';
+import 'package:eromi/features/library_admin/domain/library_sync_presentation.dart';
+import 'package:eromi/features/library_admin/domain/sync_library_types.dart';
+import 'package:eromi/features/library_admin/presentation/views/home_library_dashboard/patterns/home_library_row_presentation.dart';
+import 'package:eromi/l10n/app_localizations_en.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hentai_library/features/home/public/home_library_stat.dart';
-import 'package:hentai_library/features/library_admin/presentation/views/home_library_dashboard/home_library_dashboard_rows.dart';
-import 'package:hentai_library/features/library_admin/domain/value_objects/scan_interval.dart';
-import 'package:hentai_library/features/library_admin/domain/local_library.dart';
-import 'package:hentai_library/features/library_admin/domain/resource_format_category.dart';
-import 'package:hentai_library/shared/ui/patterns/home/home_library_dashboard_models.dart';
+import 'package:eromi/features/home/public/home_library_stat.dart';
+import 'package:eromi/features/library_admin/presentation/views/home_library_dashboard/home_library_dashboard_rows.dart';
+import 'package:eromi/features/library_admin/domain/value_objects/scan_interval.dart';
+import 'package:eromi/features/library_admin/domain/local_library.dart';
+import 'package:eromi/features/library_admin/domain/resource_format_category.dart';
+import 'package:eromi/shared/ui/patterns/home/home_library_dashboard_models.dart';
 
 final DateTime _now = DateTime(2026, 11, 12, 12);
 

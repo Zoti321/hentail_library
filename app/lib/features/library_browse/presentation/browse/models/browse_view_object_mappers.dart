@@ -1,6 +1,6 @@
-import 'package:hentai_library/features/library_browse/presentation/browse/models/comic_browse_view_object.dart';
-import 'package:hentai_library/features/comic/public/comic.dart';
-import 'package:hentai_library/features/comic_metadata/public/comic_metadata_entities.dart';
+import 'package:eromi/features/library_browse/presentation/browse/models/comic_browse_view_object.dart';
+import 'package:eromi/features/comic/public/comic.dart';
+import 'package:eromi/features/comic_metadata/public/comic_metadata_entities.dart';
 
 /// Mirrors Rust `compare_filename_natural` for mapper-side Tag preview.
 int _compareNatural(String a, String b) {

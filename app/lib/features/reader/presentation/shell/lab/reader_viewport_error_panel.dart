@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:hentai_library/design-system/design_system.dart';
-import 'package:hentai_library/features/reader/presentation/shell/chrome/reader_page_copy.dart';
+import 'package:eromi/design-system/design_system.dart';
+import 'package:eromi/features/reader/presentation/shell/chrome/reader_page_copy.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 
 /// Lab 阅读画布：打开失败（静态；与生产 ReaderOpenErrorPanel 操作项对齐）。

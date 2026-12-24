@@ -2,9 +2,9 @@ import 'dart:collection';
 import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hentai_library/features/image_set_library/domain/image_set_repository.dart';
-import 'package:hentai_library/shared/domain/models/enums.dart';
-import 'package:hentai_library/shared/presentation/providers/required_provider.dart';
+import 'package:eromi/features/image_set_library/domain/image_set_repository.dart';
+import 'package:eromi/shared/domain/models/enums.dart';
+import 'package:eromi/shared/presentation/providers/required_provider.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'image_set_cover_providers.g.dart';

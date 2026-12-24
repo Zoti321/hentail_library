@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:hentai_library/design-system/design_system.dart';
-import 'package:hentai_library/features/home/presentation/views/home/home_page_metrics.dart';
+import 'package:eromi/design-system/design_system.dart';
+import 'package:eromi/features/home/presentation/views/home/home_page_metrics.dart';
 import 'package:material_3_expressive/components/lists/components/m3e_card_radius_motion.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_symbols_icons/symbols.dart';

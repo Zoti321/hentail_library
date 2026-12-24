@@ -1,7 +1,7 @@
-import 'package:hentai_library/features/comic/infrastructure/preferences/comic_smart_facet_preference_storage.dart';
-import 'package:hentai_library/features/comic/infrastructure/migrations/comic_smart_facet_preference_migration.dart';
-import 'package:hentai_library/features/comic/domain/comic_smart_facet_preferences.dart';
-import 'package:hentai_library/features/comic/domain/repositories/comic_smart_facet_preferences_repository.dart';
+import 'package:eromi/features/comic/infrastructure/preferences/comic_smart_facet_preference_storage.dart';
+import 'package:eromi/features/comic/infrastructure/migrations/comic_smart_facet_preference_migration.dart';
+import 'package:eromi/features/comic/domain/comic_smart_facet_preferences.dart';
+import 'package:eromi/features/comic/domain/repositories/comic_smart_facet_preferences_repository.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class ComicSmartFacetPreferencesRepositoryImpl

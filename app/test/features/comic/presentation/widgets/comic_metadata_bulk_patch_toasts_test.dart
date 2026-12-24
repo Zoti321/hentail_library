@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hentai_library/l10n/app_localizations_zh.dart';
-import 'package:hentai_library/features/library_admin/public.dart';
-import 'package:hentai_library/features/comic/presentation/widgets/comic_metadata_bulk_patch_toasts.dart';
+import 'package:eromi/l10n/app_localizations_zh.dart';
+import 'package:eromi/features/library_admin/public.dart';
+import 'package:eromi/features/comic/presentation/widgets/comic_metadata_bulk_patch_toasts.dart';
 
 void main() {
   final AppLocalizationsZh l10n = AppLocalizationsZh();

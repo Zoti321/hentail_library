@@ -1,20 +1,20 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hentai_library/features/library_admin/presentation/providers/library_admin_state_providers.dart';
+import 'package:eromi/features/library_admin/presentation/providers/library_admin_state_providers.dart';
 
 import 'package:flutter/material.dart';
-import 'package:hentai_library/features/home/presentation/views/home/home_layout.dart';
-import 'package:hentai_library/features/library_admin/presentation/views/library/library_edit_page.dart';
+import 'package:eromi/features/home/presentation/views/home/home_layout.dart';
+import 'package:eromi/features/library_admin/presentation/views/library/library_edit_page.dart';
 
 import '../lab/navigation/md3e_library_edit_navigation.dart';
 
-import 'package:hentai_library/features/reading_stats/public.dart';
-import 'package:hentai_library/shared/ui/patterns/home/home_library_dashboard_models.dart';
-import 'package:hentai_library/features/library_admin/presentation/views/home_library_dashboard/patterns/home_library_management_section.dart';
-import 'package:hentai_library/features/library_admin/presentation/views/home_library_dashboard/patterns/home_library_delete_confirm_dialog.dart';
-import 'package:hentai_library/features/library_admin/presentation/views/home_library_dashboard/patterns/home_library_list_order.dart';
-import 'package:hentai_library/features/comic_metadata/public/ui/metadata_lab_patterns.dart';
+import 'package:eromi/features/reading_stats/public.dart';
+import 'package:eromi/shared/ui/patterns/home/home_library_dashboard_models.dart';
+import 'package:eromi/features/library_admin/presentation/views/home_library_dashboard/patterns/home_library_management_section.dart';
+import 'package:eromi/features/library_admin/presentation/views/home_library_dashboard/patterns/home_library_delete_confirm_dialog.dart';
+import 'package:eromi/features/library_admin/presentation/views/home_library_dashboard/patterns/home_library_list_order.dart';
+import 'package:eromi/features/comic_metadata/public/ui/metadata_lab_patterns.dart';
 
 import '../preview/md3e_home_page_preview_data.dart';
 import 'md3e_management_browse_page_lab_host.dart';

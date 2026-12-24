@@ -1,5 +1,5 @@
-import 'package:hentai_library/features/resource_analysis/domain/observation_gateway.dart';
-import 'package:hentai_library/src/rust/api/resource_analysis.dart' as rust;
+import 'package:eromi/features/resource_analysis/domain/observation_gateway.dart';
+import 'package:eromi/src/rust/api/resource_analysis.dart' as rust;
 
 MediaObservationAccessibility _mapAccessibility(
   rust.MediaObservationAccessibilityDto value,

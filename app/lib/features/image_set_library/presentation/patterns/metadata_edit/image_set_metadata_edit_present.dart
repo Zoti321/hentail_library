@@ -1,13 +1,13 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:hentai_library/design-system/design_system.dart';
-import 'package:hentai_library/features/image_set_library/domain/image_set.dart';
-import 'package:hentai_library/features/image_set_library/domain/image_set_facets.dart';
-import 'package:hentai_library/features/image_set_library/presentation/views/image_set_metadata_edit_sheet.dart';
-import 'package:hentai_library/l10n/app_localizations.dart';
-import 'package:hentai_library/shared/ui/l10n/app_localizations_x.dart';
-import 'package:hentai_library/shared/ui/patterns/metadata_edit/metadata_edit_actions.dart';
+import 'package:eromi/design-system/design_system.dart';
+import 'package:eromi/features/image_set_library/domain/image_set.dart';
+import 'package:eromi/features/image_set_library/domain/image_set_facets.dart';
+import 'package:eromi/features/image_set_library/presentation/views/image_set_metadata_edit_sheet.dart';
+import 'package:eromi/l10n/app_localizations.dart';
+import 'package:eromi/shared/ui/l10n/app_localizations_x.dart';
+import 'package:eromi/shared/ui/patterns/metadata_edit/metadata_edit_actions.dart';
 
 /// Opens Image set metadata edit: [showAdaptiveFormDialog] (narrow full-screen, wide basic dialog).
 Future<ImageSet?> showImageSetMetadataEdit({

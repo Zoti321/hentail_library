@@ -1,4 +1,4 @@
-import 'package:hentai_library/shared/domain/models/enums.dart';
+import 'package:eromi/shared/domain/models/enums.dart';
 
 /// 库页漫画 Tab 抽屉「媒体类型」可选项。
 enum LibraryMediaTypeFilterOption {

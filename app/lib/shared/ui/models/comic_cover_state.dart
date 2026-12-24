@@ -1,4 +1,4 @@
-import 'package:hentai_library/shared/ui/models/comic_cover_source.dart';
+import 'package:eromi/shared/ui/models/comic_cover_source.dart';
 
 /// 漫画封面展示状态（Provider 层消费）。
 sealed class ComicCoverState {

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
-import 'package:hentai_library/features/reading_history/presentation/patterns/history/reading_history_virtualized_rows.dart';
-import 'package:hentai_library/features/reading_history/presentation/widgets/reading_history_list_item_metrics.dart';
+import 'package:eromi/features/reading_history/presentation/patterns/history/reading_history_virtualized_rows.dart';
+import 'package:eromi/features/reading_history/presentation/widgets/reading_history_list_item_metrics.dart';
 
 /// 阅读历史列表（sliver）：按视口宽度决定 1–3 列，按行懒构建。
 ///

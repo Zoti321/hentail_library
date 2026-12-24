@@ -1,4 +1,4 @@
-import 'package:hentai_library/features/app_settings/public/reading_preferences_schema.dart';
+import 'package:eromi/features/app_settings/public/reading_preferences_schema.dart';
 
 import 'auto_play_interval.dart';
 import 'auto_play_mode.dart';

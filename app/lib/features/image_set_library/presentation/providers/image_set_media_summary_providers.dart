@@ -1,12 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hentai_library/features/image_set_library/domain/image_set_trash_counts.dart';
-import 'package:hentai_library/features/image_set_library/domain/image_set_trash_port.dart';
-import 'package:hentai_library/features/image_set_library/domain/unclassified_resources.dart';
-import 'package:hentai_library/features/image_set_library/domain/unclassified_resources_port.dart';
-import 'package:hentai_library/features/library_admin/public/contracts.dart';
-import 'package:hentai_library/features/library_admin/public/providers.dart';
-import 'package:hentai_library/shared/presentation/providers/domain_event_revisions.dart';
-import 'package:hentai_library/shared/presentation/providers/required_provider.dart';
+import 'package:eromi/features/image_set_library/domain/image_set_trash_counts.dart';
+import 'package:eromi/features/image_set_library/domain/image_set_trash_port.dart';
+import 'package:eromi/features/image_set_library/domain/unclassified_resources.dart';
+import 'package:eromi/features/image_set_library/domain/unclassified_resources_port.dart';
+import 'package:eromi/features/library_admin/public/contracts.dart';
+import 'package:eromi/features/library_admin/public/providers.dart';
+import 'package:eromi/shared/presentation/providers/domain_event_revisions.dart';
+import 'package:eromi/shared/presentation/providers/required_provider.dart';
 
 final Provider<UnclassifiedResourcesPort> unclassifiedResourcesPortProvider =
     requiredProvider('unclassifiedResourcesPortProvider');

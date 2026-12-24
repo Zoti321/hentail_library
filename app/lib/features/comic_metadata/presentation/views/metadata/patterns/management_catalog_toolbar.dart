@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:hentai_library/l10n/app_localizations.dart';
-import 'package:hentai_library/shared/ui/l10n/app_localizations_x.dart';
-import 'package:hentai_library/features/comic_metadata/presentation/views/metadata/patterns/managed_named_facet_ui.dart';
-import 'package:hentai_library/design-system/design_system.dart';
-import 'package:hentai_library/features/comic_metadata/domain/named_facet_management_repository.dart';
+import 'package:eromi/l10n/app_localizations.dart';
+import 'package:eromi/shared/ui/l10n/app_localizations_x.dart';
+import 'package:eromi/features/comic_metadata/presentation/views/metadata/patterns/managed_named_facet_ui.dart';
+import 'package:eromi/design-system/design_system.dart';
+import 'package:eromi/features/comic_metadata/domain/named_facet_management_repository.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 
 /// 元数据管理 Body 顶行：左侧互斥胶囊维度 + 右侧当前维度数量（生产与 Lab 共用）。

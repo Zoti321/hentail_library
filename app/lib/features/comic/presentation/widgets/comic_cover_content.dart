@@ -1,12 +1,12 @@
-import 'package:hentai_library/design-system/design_system.dart';
-import 'package:hentai_library/features/comic/presentation/widgets/cover_viewport_sensor.dart';
+import 'package:eromi/design-system/design_system.dart';
+import 'package:eromi/features/comic/presentation/widgets/cover_viewport_sensor.dart';
 import 'package:flutter/material.dart';
-import 'package:hentai_library/features/comic/presentation/providers/comic_cover_providers.dart';
-import 'package:hentai_library/features/comic/presentation/providers/cover_viewport.dart';
-import 'package:hentai_library/features/comic/presentation/widgets/comic_cover_renderer.dart';
-import 'package:hentai_library/shared/domain/models/enums.dart';
-import 'package:hentai_library/shared/ui/models/comic_cover_state.dart';
-import 'package:hentai_library/shared/ui/widgets/catalog/catalog_cover_hero.dart';
+import 'package:eromi/features/comic/presentation/providers/comic_cover_providers.dart';
+import 'package:eromi/features/comic/presentation/providers/cover_viewport.dart';
+import 'package:eromi/features/comic/presentation/widgets/comic_cover_renderer.dart';
+import 'package:eromi/shared/domain/models/enums.dart';
+import 'package:eromi/shared/ui/models/comic_cover_state.dart';
+import 'package:eromi/shared/ui/widgets/catalog/catalog_cover_hero.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 /// 根据 [ComicCoverState] 渲染封面区域（卡片宽高比 2:3）。

@@ -1,12 +1,12 @@
-import 'package:hentai_library/features/library_admin/application/library_sync_exception.dart';
-import 'package:hentai_library/infrastructure/frb/frb_call_guard.dart';
-import 'package:hentai_library/infrastructure/frb/frb_error_mapper.dart';
-import 'package:hentai_library/features/library_admin/domain/sync_library_port.dart';
-import 'package:hentai_library/features/library_admin/domain/sync_library_types.dart';
-import 'package:hentai_library/features/library_admin/domain/local_library.dart';
-import 'package:hentai_library/features/library_admin/domain/library_repository.dart';
-import 'package:hentai_library/src/rust/api/init.dart';
-import 'package:hentai_library/src/rust/api/sync.dart' as rust;
+import 'package:eromi/features/library_admin/application/library_sync_exception.dart';
+import 'package:eromi/infrastructure/frb/frb_call_guard.dart';
+import 'package:eromi/infrastructure/frb/frb_error_mapper.dart';
+import 'package:eromi/features/library_admin/domain/sync_library_port.dart';
+import 'package:eromi/features/library_admin/domain/sync_library_types.dart';
+import 'package:eromi/features/library_admin/domain/local_library.dart';
+import 'package:eromi/features/library_admin/domain/library_repository.dart';
+import 'package:eromi/src/rust/api/init.dart';
+import 'package:eromi/src/rust/api/sync.dart' as rust;
 
 /// Library sync 经 Rust FRB 执行；Dart 负责凭证注入与进度映射。
 class SyncLibraryFrbAdapter implements SyncLibraryPort {

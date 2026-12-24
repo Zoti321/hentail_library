@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:hentai_library/features/reader/domain/image_set_read_port.dart';
+import 'package:eromi/features/reader/domain/image_set_read_port.dart';
 
 sealed class ReaderPageImageData {
   const ReaderPageImageData();

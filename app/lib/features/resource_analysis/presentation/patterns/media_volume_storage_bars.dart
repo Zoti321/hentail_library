@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:hentai_library/core/util/format_byte_size.dart';
-import 'package:hentai_library/features/resource_analysis/presentation/patterns/media_volume_storage.dart';
-import 'package:hentai_library/shared/ui/l10n/app_localizations_x.dart';
+import 'package:eromi/core/util/format_byte_size.dart';
+import 'package:eromi/features/resource_analysis/presentation/patterns/media_volume_storage.dart';
+import 'package:eromi/shared/ui/l10n/app_localizations_x.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 
 /// System volume usage and cached resource sizes have independent measurements.

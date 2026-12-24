@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:hentai_library/design-system/design_system.dart';
+import 'package:eromi/design-system/design_system.dart';
 import 'package:animations/animations.dart';
 
 /// 库浏览 → 漫画/系列详情等带封面 Hero 的路由页。

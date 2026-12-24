@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:hentai_library/features/reading_history/presentation/widgets/reading_history_list_item_metrics.dart';
+import 'package:eromi/features/reading_history/presentation/widgets/reading_history_list_item_metrics.dart';
 
 class ReadingHistoryListRow extends StatelessWidget {
   const ReadingHistoryListRow({

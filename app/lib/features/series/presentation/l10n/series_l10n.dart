@@ -1,7 +1,7 @@
-import 'package:hentai_library/features/series/domain/value_objects/serialization_status.dart';
-import 'package:hentai_library/l10n/app_localizations.dart';
-import 'package:hentai_library/features/series/domain/library_serialization_status_filter.dart';
-import 'package:hentai_library/features/series/domain/library_series_sort_option.dart';
+import 'package:eromi/features/series/domain/value_objects/serialization_status.dart';
+import 'package:eromi/l10n/app_localizations.dart';
+import 'package:eromi/features/series/domain/library_serialization_status_filter.dart';
+import 'package:eromi/features/series/domain/library_series_sort_option.dart';
 
 /// Series 枚举 → 展示文案（owner extension；ARB 源在 `app/l10n`，生成文案在 `design-system/l10n`）。
 extension SeriesL10nX on AppLocalizations {

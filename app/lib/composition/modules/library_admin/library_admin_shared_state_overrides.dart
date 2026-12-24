@@ -1,16 +1,16 @@
-import 'package:hentai_library/features/library_admin/presentation/providers/load_libraries_use_case_provider.dart';
-import 'package:hentai_library/shared/presentation/providers/catalog_state_providers.dart';
-import 'package:hentai_library/shared/presentation/providers/library_reorder_providers.dart';
-import 'package:hentai_library/features/image_set_library/public/widgets.dart';
-import 'package:hentai_library/features/library_admin/presentation/library_management_commands.dart';
-import 'package:hentai_library/features/library_admin/presentation/providers/image_set_gates_setting_provider.dart';
-import 'package:hentai_library/composition/modules/library_admin/library_commands.dart';
+import 'package:eromi/features/library_admin/presentation/providers/load_libraries_use_case_provider.dart';
+import 'package:eromi/shared/presentation/providers/catalog_state_providers.dart';
+import 'package:eromi/shared/presentation/providers/library_reorder_providers.dart';
+import 'package:eromi/features/image_set_library/public/widgets.dart';
+import 'package:eromi/features/library_admin/presentation/library_management_commands.dart';
+import 'package:eromi/features/library_admin/presentation/providers/image_set_gates_setting_provider.dart';
+import 'package:eromi/composition/modules/library_admin/library_commands.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hentai_library/features/library_admin/public.dart';
-import 'package:hentai_library/features/library_admin/presentation/view_models/comic_metadata_bulk_patch_controller.dart';
-import 'package:hentai_library/features/library_admin/presentation/view_models/library_revision_throttle_busy.dart';
-import 'package:hentai_library/features/library_admin/presentation/view_models/metadata_refresh_controller.dart';
-import 'package:hentai_library/shared/presentation/providers/library_browse_fallback_providers.dart';
+import 'package:eromi/features/library_admin/public.dart';
+import 'package:eromi/features/library_admin/presentation/view_models/comic_metadata_bulk_patch_controller.dart';
+import 'package:eromi/features/library_admin/presentation/view_models/library_revision_throttle_busy.dart';
+import 'package:eromi/features/library_admin/presentation/view_models/metadata_refresh_controller.dart';
+import 'package:eromi/shared/presentation/providers/library_browse_fallback_providers.dart';
 import 'package:riverpod/misc.dart' show Override;
 
 /// library_admin owner：命令工厂与库状态投影（#435）。

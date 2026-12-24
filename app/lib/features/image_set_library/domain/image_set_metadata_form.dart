@@ -1,5 +1,5 @@
-import 'package:hentai_library/features/image_set_library/domain/image_set.dart';
-import 'package:hentai_library/features/image_set_library/domain/image_set_facets.dart';
+import 'package:eromi/features/image_set_library/domain/image_set.dart';
+import 'package:eromi/features/image_set_library/domain/image_set_facets.dart';
 
 /// Image set 元数据编辑草稿（名称 / 名称锁 / Author）。
 ///

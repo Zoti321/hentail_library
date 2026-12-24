@@ -1,5 +1,5 @@
-import 'package:hentai_library/features/comic_trash/domain/comic_purge_strategy.dart';
-import 'package:hentai_library/features/comic_trash/domain/trashed_comic.dart';
+import 'package:eromi/features/comic_trash/domain/comic_purge_strategy.dart';
+import 'package:eromi/features/comic_trash/domain/trashed_comic.dart';
 
 /// 回收站页状态：分页列表 + 多选。
 class TrashPageState {

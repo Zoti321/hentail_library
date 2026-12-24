@@ -1,4 +1,4 @@
-import 'package:hentai_library/features/reader/domain/read_session_source.dart';
+import 'package:eromi/features/reader/domain/read_session_source.dart';
 
 /// Exit navigation after closing a Read session.
 enum ReadSessionExitPolicy {

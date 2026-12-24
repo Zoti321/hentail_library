@@ -1,13 +1,13 @@
-import 'package:hentai_library/features/reader/application/open_reader_args.dart';
-import 'package:hentai_library/features/reader/application/open_read_session_use_case.dart';
-import 'package:hentai_library/features/reader/application/read_session_page_load_exception.dart';
-import 'package:hentai_library/features/reader/domain/image_set_navigation.dart';
-import 'package:hentai_library/features/reader/domain/read_session.dart';
-import 'package:hentai_library/features/reader/domain/read_session_capabilities.dart';
-import 'package:hentai_library/features/reader/domain/read_session_source.dart';
-import 'package:hentai_library/features/reader/domain/reader_comic_ref.dart';
-import 'package:hentai_library/features/reading_history/public/reading_progress_commands.dart';
-import 'package:hentai_library/features/reading_stats/public/read_session_activity.dart';
+import 'package:eromi/features/reader/application/open_reader_args.dart';
+import 'package:eromi/features/reader/application/open_read_session_use_case.dart';
+import 'package:eromi/features/reader/application/read_session_page_load_exception.dart';
+import 'package:eromi/features/reader/domain/image_set_navigation.dart';
+import 'package:eromi/features/reader/domain/read_session.dart';
+import 'package:eromi/features/reader/domain/read_session_capabilities.dart';
+import 'package:eromi/features/reader/domain/read_session_source.dart';
+import 'package:eromi/features/reader/domain/reader_comic_ref.dart';
+import 'package:eromi/features/reading_history/public/reading_progress_commands.dart';
+import 'package:eromi/features/reading_stats/public/read_session_activity.dart';
 
 /// 系列切卷时 UseCase 返回的计划；UI 负责 prefetch 与路由跳转。
 typedef SeriesSwitchPlan = ({

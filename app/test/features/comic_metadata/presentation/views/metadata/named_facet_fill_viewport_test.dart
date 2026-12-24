@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hentai_library/features/comic_metadata/presentation/views/metadata/named_facet_fill_viewport.dart';
+import 'package:eromi/features/comic_metadata/presentation/views/metadata/named_facet_fill_viewport.dart';
 
 void main() {
   group('namedFacetShouldAutoLoadMore', () {

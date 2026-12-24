@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hentai_library/features/series/infrastructure/series_detail_page_size_storage.dart';
-import 'package:hentai_library/shared/domain/models/value_objects/page_request.dart';
+import 'package:eromi/features/series/infrastructure/series_detail_page_size_storage.dart';
+import 'package:eromi/shared/domain/models/value_objects/page_request.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {

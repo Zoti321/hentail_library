@@ -1,10 +1,10 @@
 import 'dart:async';
 import 'dart:typed_data';
 
-import 'package:hentai_library/features/comic_metadata/public/author_detail_edit.dart';
-import 'package:hentai_library/features/comic_metadata/public/comic_metadata_entities.dart';
-import 'package:hentai_library/features/comic_metadata/public/providers/comic_metadata_repository_providers.dart';
-import 'package:hentai_library/features/library_browse/presentation/author/view_models/author_detail_notifier.dart';
+import 'package:eromi/features/comic_metadata/public/author_detail_edit.dart';
+import 'package:eromi/features/comic_metadata/public/comic_metadata_entities.dart';
+import 'package:eromi/features/comic_metadata/public/providers/comic_metadata_repository_providers.dart';
+import 'package:eromi/features/library_browse/presentation/author/view_models/author_detail_notifier.dart';
 import 'package:riverpod/riverpod.dart';
 import 'package:test/test.dart';
 

@@ -1,12 +1,12 @@
 import 'dart:async';
 
-import 'package:hentai_library/features/reader/domain/reader_comic_ref.dart';
-import 'package:hentai_library/features/reader/domain/read_session_capabilities.dart';
-import 'package:hentai_library/features/reader/domain/read_session_source.dart';
-import 'package:hentai_library/shared/domain/models/enums.dart';
-import 'package:hentai_library/features/reader/application/open_reader_args.dart';
-import 'package:hentai_library/features/reader/application/manage_read_session_use_case.dart';
-import 'package:hentai_library/features/reader/application/open_read_session_use_case.dart';
+import 'package:eromi/features/reader/domain/reader_comic_ref.dart';
+import 'package:eromi/features/reader/domain/read_session_capabilities.dart';
+import 'package:eromi/features/reader/domain/read_session_source.dart';
+import 'package:eromi/shared/domain/models/enums.dart';
+import 'package:eromi/features/reader/application/open_reader_args.dart';
+import 'package:eromi/features/reader/application/manage_read_session_use_case.dart';
+import 'package:eromi/features/reader/application/open_read_session_use_case.dart';
 import 'package:test/test.dart';
 
 class _RecordingReadingHistoryCommands {

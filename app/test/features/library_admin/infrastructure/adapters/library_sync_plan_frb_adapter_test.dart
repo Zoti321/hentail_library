@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hentai_library/features/library_admin/domain/library_sync_candidate_plan.dart';
-import 'package:hentai_library/features/library_admin/infrastructure/adapters/library_sync_plan_frb_adapter.dart';
-import 'package:hentai_library/src/rust/api/sync.dart' as rust;
+import 'package:eromi/features/library_admin/domain/library_sync_candidate_plan.dart';
+import 'package:eromi/features/library_admin/infrastructure/adapters/library_sync_plan_frb_adapter.dart';
+import 'package:eromi/src/rust/api/sync.dart' as rust;
 
 void main() {
   test('mapLibrarySyncCandidatePlan maps ambiguous pair status strings', () {

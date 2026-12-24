@@ -1,4 +1,4 @@
-import 'package:hentai_library/infrastructure/platform/shell_file_explorer.dart';
+import 'package:eromi/infrastructure/platform/shell_file_explorer.dart';
 import 'package:test/test.dart';
 
 void main() {

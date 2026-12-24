@@ -1,5 +1,5 @@
-import 'package:hentai_library/features/comic_metadata/domain/named_facet_form_candidate.dart';
-import 'package:hentai_library/features/comic_metadata/domain/named_facet_management_repository.dart';
+import 'package:eromi/features/comic_metadata/domain/named_facet_form_candidate.dart';
+import 'package:eromi/features/comic_metadata/domain/named_facet_management_repository.dart';
 
 /// Named metadata facet 管理写用例：新增 / 重命名 / 删除 / 合并（ADR-0033）。
 ///

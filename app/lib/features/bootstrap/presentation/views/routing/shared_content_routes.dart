@@ -1,15 +1,15 @@
-import 'package:hentai_library/features/bootstrap/presentation/views/routing/route_transition_pages.dart';
+import 'package:eromi/features/bootstrap/presentation/views/routing/route_transition_pages.dart';
 import 'package:animations/animations.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:hentai_library/design-system/design_system.dart';
-import 'package:hentai_library/shared/application/navigation/app_routes.dart';
-import 'package:hentai_library/features/comic/public.dart';
-import 'package:hentai_library/features/library_browse/public.dart';
-import 'package:hentai_library/features/series/public.dart';
-import 'package:hentai_library/features/comic_metadata/public.dart';
-import 'package:hentai_library/features/reader/public.dart';
-import 'package:hentai_library/features/bootstrap/presentation/views/routing/route_not_found_page.dart';
+import 'package:eromi/design-system/design_system.dart';
+import 'package:eromi/shared/application/navigation/app_routes.dart';
+import 'package:eromi/features/comic/public.dart';
+import 'package:eromi/features/library_browse/public.dart';
+import 'package:eromi/features/series/public.dart';
+import 'package:eromi/features/comic_metadata/public.dart';
+import 'package:eromi/features/reader/public.dart';
+import 'package:eromi/features/bootstrap/presentation/views/routing/route_not_found_page.dart';
 
 typedef ComicDetailBuilder = Widget Function(
   BuildContext context,

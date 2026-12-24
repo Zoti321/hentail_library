@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hentai_library/features/comic/presentation/views/metadata_edit/comic_metadata_edit_page.dart';
-import 'package:hentai_library/features/comic/domain/comic.dart';
-import 'package:hentai_library/shared/domain/models/enums.dart';
-import 'package:hentai_library/features/comic/presentation/patterns/metadata_edit/comic_metadata_edit_form.dart';
-import 'package:hentai_library/l10n/app_localizations.dart';
-import 'package:hentai_library/features/publication_date_recognition/public.dart';
+import 'package:eromi/features/comic/presentation/views/metadata_edit/comic_metadata_edit_page.dart';
+import 'package:eromi/features/comic/domain/comic.dart';
+import 'package:eromi/shared/domain/models/enums.dart';
+import 'package:eromi/features/comic/presentation/patterns/metadata_edit/comic_metadata_edit_form.dart';
+import 'package:eromi/l10n/app_localizations.dart';
+import 'package:eromi/features/publication_date_recognition/public.dart';
 
 import '../../../../../support/pump_localized_app.dart';
 

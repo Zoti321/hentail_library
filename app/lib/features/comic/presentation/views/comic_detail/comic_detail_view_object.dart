@@ -1,5 +1,5 @@
 import 'package:flutter/widgets.dart';
-import 'package:hentai_library/shared/domain/models/value_objects/author_ref.dart';
+import 'package:eromi/shared/domain/models/value_objects/author_ref.dart';
 
 /// Lab 漫画详情数据（无 [Comic] 领域类型）。
 class ComicDetailViewObject {

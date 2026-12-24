@@ -1,5 +1,5 @@
-import 'package:hentai_library/features/library_admin/domain/resource_format_category.dart';
-import 'package:hentai_library/features/library_admin/domain/value_objects/scan_interval.dart';
+import 'package:eromi/features/library_admin/domain/resource_format_category.dart';
+import 'package:eromi/features/library_admin/domain/value_objects/scan_interval.dart';
 
 /// Library 轻量快照（FRB LibraryDto → domain）。含 Local 与 Remote。
 typedef LocalLibrary = ({

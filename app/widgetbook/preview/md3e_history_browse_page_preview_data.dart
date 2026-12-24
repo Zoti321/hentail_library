@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:hentai_library/features/reading_history/presentation/models/history_card_item.dart';
-import 'package:hentai_library/features/reading_history/presentation/widgets/reading_history_list_item.dart';
+import 'package:eromi/features/reading_history/presentation/models/history_card_item.dart';
+import 'package:eromi/features/reading_history/presentation/widgets/reading_history_list_item.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 /// Widgetbook / 预览用阅读历史示例数据。

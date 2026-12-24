@@ -2,10 +2,10 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hentai_library/features/image_set_library/domain/image_set_image_thumb_event.dart';
-import 'package:hentai_library/features/image_set_library/presentation/providers/image_set_image_thumb_providers.dart';
-import 'package:hentai_library/features/image_set_library/presentation/providers/image_set_image_thumb_state.dart';
-import 'package:hentai_library/shared/domain/models/enums.dart';
+import 'package:eromi/features/image_set_library/domain/image_set_image_thumb_event.dart';
+import 'package:eromi/features/image_set_library/presentation/providers/image_set_image_thumb_providers.dart';
+import 'package:eromi/features/image_set_library/presentation/providers/image_set_image_thumb_state.dart';
+import 'package:eromi/shared/domain/models/enums.dart';
 import 'package:riverpod/misc.dart' show Override;
 import 'package:test/test.dart';
 

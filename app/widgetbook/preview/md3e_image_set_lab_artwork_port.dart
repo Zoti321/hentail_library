@@ -1,5 +1,5 @@
-import 'package:hentai_library/features/image_set_library/domain/image_set_artwork.dart';
-import 'package:hentai_library/shared/domain/events/events.dart';
+import 'package:eromi/features/image_set_library/domain/image_set_artwork.dart';
+import 'package:eromi/shared/domain/events/events.dart';
 
 /// Lab / Widgetbook：Artwork 写入为空操作的完整 port（无 `noSuchMethod`）。
 class Md3eImageSetLabArtworkPort implements ImageSetArtworkPort {

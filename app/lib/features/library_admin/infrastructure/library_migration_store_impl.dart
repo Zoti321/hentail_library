@@ -1,4 +1,4 @@
-import 'package:hentai_library/features/library_admin/application/library_migration_store.dart';
+import 'package:eromi/features/library_admin/application/library_migration_store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class LibraryMigrationStoreImpl implements LibraryMigrationStore {

@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:hentai_library/features/library_admin/domain/library_scan_mode.dart';
-import 'package:hentai_library/features/library_admin/domain/library_sync_plan_port.dart';
-import 'package:hentai_library/shared/application/errors/error_message.dart';
+import 'package:eromi/features/library_admin/domain/library_scan_mode.dart';
+import 'package:eromi/features/library_admin/domain/library_sync_plan_port.dart';
+import 'package:eromi/shared/application/errors/error_message.dart';
 
 /// The application owns status only. Rust owns the discovery data and validity.
 abstract class LibrarySyncPlanSessions implements LibrarySyncPlanPort {

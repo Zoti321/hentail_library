@@ -1,9 +1,9 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hentai_library/src/rust/api/init.dart';
-import 'package:hentai_library/src/rust/api/reader.dart';
-import 'package:hentai_library/src/rust/frb_generated.dart';
+import 'package:eromi/src/rust/api/init.dart';
+import 'package:eromi/src/rust/api/reader.dart';
+import 'package:eromi/src/rust/frb_generated.dart';
 import 'package:path_provider/path_provider.dart';
 
 /// 各平台 Watch 冒烟共用的最小单页 PDF（无版权素材）。

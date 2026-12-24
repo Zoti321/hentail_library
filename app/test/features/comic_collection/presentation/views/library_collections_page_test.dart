@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hentai_library/composition/overrides/domain_event_bus_overrides.dart';
-import 'package:hentai_library/features/comic_collection/presentation/providers/comic_collection_providers.dart';
-import 'package:hentai_library/features/comic_collection/presentation/views/library_collections_page.dart';
+import 'package:eromi/composition/overrides/domain_event_bus_overrides.dart';
+import 'package:eromi/features/comic_collection/presentation/providers/comic_collection_providers.dart';
+import 'package:eromi/features/comic_collection/presentation/views/library_collections_page.dart';
 import 'package:riverpod/misc.dart' show Override;
 
 import '../../../../support/pump_app.dart';

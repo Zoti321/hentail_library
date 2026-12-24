@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:hentai_library/features/reader/presentation/layout/reader_chrome_metrics.dart';
-import 'package:hentai_library/features/reader/presentation/shell/chrome/reader_page_copy.dart';
+import 'package:eromi/features/reader/presentation/layout/reader_chrome_metrics.dart';
+import 'package:eromi/features/reader/presentation/shell/chrome/reader_page_copy.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 
 /// Lab 阅读画布占位：竖向贴边、左右 letterbox（非 FRB 图像）。

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:hentai_library/composition/window_composition.dart';
+import 'package:eromi/composition/window_composition.dart';
 import 'package:widgetbook/widgetbook.dart';
 
 import 'catalog/widgetbook_directories.dart';

@@ -33,7 +33,7 @@ and the branch-protection transition.
 There is no local gate wrapper. Rely on GitHub Actions (`CI`, `Nightly`, `Release`) for the authoritative suite. For focused local work:
 
 - Rust: `cargo fmt` / `cargo clippy` / `cargo nextest` under `core/` (nextest profile `ci` matches Gate).
-- Dart: `dart format`, `flutter analyze`, and `flutter test <path>` from `app/` after building the host `hentai_flutter` cdylib when FRB wire tests need it.
+- Dart: `dart format`, `flutter analyze`, and `flutter test <path>` from `app/` after building the host `eromi_flutter` cdylib when FRB wire tests need it.
 - Codegen: regenerate FRB / `build_runner` when you change bindings; Gate's `codegen-drift` job fails on uncommitted drift.
 
 Nightly runs timed fuzz and filtered Miri (nightly toolchain) through `.github/scripts/`. Release cdylib size notes: [rust-binary-size.md](rust-binary-size.md).

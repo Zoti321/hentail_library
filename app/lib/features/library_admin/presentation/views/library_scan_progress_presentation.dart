@@ -1,6 +1,6 @@
-import 'package:hentai_library/l10n/app_localizations.dart';
-import 'package:hentai_library/features/library_admin/domain/sync_library_types.dart';
-import 'package:hentai_library/features/library_admin/public/ui/l10n/library_admin_l10n.dart';
+import 'package:eromi/l10n/app_localizations.dart';
+import 'package:eromi/features/library_admin/domain/sync_library_types.dart';
+import 'package:eromi/features/library_admin/public/ui/l10n/library_admin_l10n.dart';
 
 /// Coarse with-roots pipeline step for a compact stage indicator (0–3); null if N/A.
 int? libraryScanWithRootsStageIndex(SyncLibraryProgress progress) {

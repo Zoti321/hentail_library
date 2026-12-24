@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hentai_library/features/home/presentation/providers/home_page_visibility_provider.dart';
-import 'package:hentai_library/features/home/presentation/view_models/home_page_dashboard_notifier.dart';
-import 'package:hentai_library/features/home/presentation/views/home/home_page.dart';
-import 'package:hentai_library/features/reading_stats/public.dart';
+import 'package:eromi/features/home/presentation/providers/home_page_visibility_provider.dart';
+import 'package:eromi/features/home/presentation/view_models/home_page_dashboard_notifier.dart';
+import 'package:eromi/features/home/presentation/views/home/home_page.dart';
+import 'package:eromi/features/reading_stats/public.dart';
 import 'package:riverpod/misc.dart' show Override;
 
 import '../../../../../support/pump_localized_app.dart';

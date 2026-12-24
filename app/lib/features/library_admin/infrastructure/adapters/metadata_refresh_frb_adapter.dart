@@ -1,11 +1,11 @@
-import 'package:hentai_library/infrastructure/frb/frb_call_guard.dart';
-import 'package:hentai_library/features/library_admin/infrastructure/adapters/remote_credentials_frb_adapter.dart';
-import 'package:hentai_library/features/library_admin/domain/metadata_refresh_port.dart';
-import 'package:hentai_library/features/library_admin/domain/metadata_refresh_types.dart';
-import 'package:hentai_library/features/library_admin/domain/library_repository.dart';
-import 'package:hentai_library/src/rust/api/comic.dart' as comic_rust;
-import 'package:hentai_library/src/rust/api/series.dart' as series_rust;
-import 'package:hentai_library/src/rust/api/sync.dart' as sync_rust;
+import 'package:eromi/infrastructure/frb/frb_call_guard.dart';
+import 'package:eromi/features/library_admin/infrastructure/adapters/remote_credentials_frb_adapter.dart';
+import 'package:eromi/features/library_admin/domain/metadata_refresh_port.dart';
+import 'package:eromi/features/library_admin/domain/metadata_refresh_types.dart';
+import 'package:eromi/features/library_admin/domain/library_repository.dart';
+import 'package:eromi/src/rust/api/comic.dart' as comic_rust;
+import 'package:eromi/src/rust/api/series.dart' as series_rust;
+import 'package:eromi/src/rust/api/sync.dart' as sync_rust;
 
 /// Metadata refresh 经 Rust FRB 执行。
 class MetadataRefreshFrbAdapter implements MetadataRefreshPort {

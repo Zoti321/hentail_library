@@ -1,6 +1,6 @@
-import 'package:hentai_library/features/image_set_library/domain/image_set_facets_patch.dart';
-import 'package:hentai_library/features/image_set_library/domain/image_set_repository.dart';
-import 'package:hentai_library/shared/domain/events/events.dart';
+import 'package:eromi/features/image_set_library/domain/image_set_facets_patch.dart';
+import 'package:eromi/features/image_set_library/domain/image_set_repository.dart';
+import 'package:eromi/shared/domain/events/events.dart';
 
 class UpdateImageSetFacetsUseCase {
   const UpdateImageSetFacetsUseCase(this._repository, this._events);

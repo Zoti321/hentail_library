@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:hentai_library/features/image_set_library/domain/image_set_artwork.dart';
-import 'package:hentai_library/features/image_set_library/domain/image_set_image.dart';
-import 'package:hentai_library/features/image_set_library/presentation/views/image_set_letterboxed_page_image.dart';
+import 'package:eromi/features/image_set_library/domain/image_set_artwork.dart';
+import 'package:eromi/features/image_set_library/domain/image_set_image.dart';
+import 'package:eromi/features/image_set_library/presentation/views/image_set_letterboxed_page_image.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 
 /// Lazy page previews for an artwork detail page.

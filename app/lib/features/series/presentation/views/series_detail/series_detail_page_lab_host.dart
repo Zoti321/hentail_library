@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:hentai_library/shared/domain/models/value_objects/author_ref.dart';
-import 'package:hentai_library/features/series/presentation/views/series_detail/series_detail_layout.dart';
+import 'package:eromi/shared/domain/models/value_objects/author_ref.dart';
+import 'package:eromi/features/series/presentation/views/series_detail/series_detail_layout.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 
-export 'package:hentai_library/features/series/presentation/views/series_detail/series_detail_layout.dart';
-export 'package:hentai_library/features/series/presentation/views/series_detail/series_detail_view_object.dart';
+export 'package:eromi/features/series/presentation/views/series_detail/series_detail_layout.dart';
+export 'package:eromi/features/series/presentation/views/series_detail/series_detail_view_object.dart';
 
 /// Lab / Widgetbook 宿主：在调用方切片并维护页码；[SeriesDetailLayout] 只渲染当前页。
 class SeriesDetailPageLabHost extends StatefulWidget {

@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:hentai_library/infrastructure/logging/log_file_writer.dart';
+import 'package:eromi/infrastructure/logging/log_file_writer.dart';
 import 'package:logging/logging.dart';
 import 'package:path/path.dart' as p;
 import 'package:test/test.dart';

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:hentai_library/features/app_settings/domain/app_setting.dart';
+import 'package:eromi/features/app_settings/domain/app_setting.dart';
 
 /// 持久化偏好 → Flutter 类型映射（原 `core/util/app_locale.dart` /
 /// `core/util/app_theme_mode.dart`）。

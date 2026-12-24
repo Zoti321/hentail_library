@@ -1,5 +1,5 @@
-import 'package:hentai_library/features/app_settings/domain/app_setting_defaults.dart';
-import 'package:hentai_library/features/app_settings/domain/reading_preferences_schema.dart';
+import 'package:eromi/features/app_settings/domain/app_setting_defaults.dart';
+import 'package:eromi/features/app_settings/domain/reading_preferences_schema.dart';
 
 /// Normalizes legacy `settings.json` / aggregate JSON into [AppSetting] shape.
 ///

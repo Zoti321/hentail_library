@@ -1,6 +1,6 @@
-import 'package:hentai_library/infrastructure/frb/frb_call_guard.dart';
-import 'package:hentai_library/features/comic_metadata/domain/named_facet_dictionary_repository.dart';
-import 'package:hentai_library/src/rust/api/named_facet_dictionary.dart'
+import 'package:eromi/infrastructure/frb/frb_call_guard.dart';
+import 'package:eromi/features/comic_metadata/domain/named_facet_dictionary_repository.dart';
+import 'package:eromi/src/rust/api/named_facet_dictionary.dart'
     as rust_dictionary;
 
 /// Parody / character 字典 FRB 薄封装。

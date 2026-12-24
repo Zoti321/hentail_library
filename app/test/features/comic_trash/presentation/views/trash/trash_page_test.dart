@@ -1,19 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hentai_library/features/comic/presentation/providers/comic_cover_providers.dart';
-import 'package:hentai_library/features/comic/public/comic.dart';
-import 'package:hentai_library/shared/domain/models/enums.dart';
-import 'package:hentai_library/shared/domain/models/value_objects/page_request.dart';
-import 'package:hentai_library/shared/domain/models/value_objects/paged_result.dart';
-import 'package:hentai_library/features/comic_trash/public.dart';
-import 'package:hentai_library/shared/ui/models/comic_cover_state.dart';
+import 'package:eromi/features/comic/presentation/providers/comic_cover_providers.dart';
+import 'package:eromi/features/comic/public/comic.dart';
+import 'package:eromi/shared/domain/models/enums.dart';
+import 'package:eromi/shared/domain/models/value_objects/page_request.dart';
+import 'package:eromi/shared/domain/models/value_objects/paged_result.dart';
+import 'package:eromi/features/comic_trash/public.dart';
+import 'package:eromi/shared/ui/models/comic_cover_state.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:riverpod/misc.dart' show Override;
 
 import '../../../../../support/pump_localized_app.dart';
 
-import 'package:hentai_library/composition/overrides/domain_event_bus_overrides.dart';
+import 'package:eromi/composition/overrides/domain_event_bus_overrides.dart';
 
 class _TrashComicRepo implements ComicTrashRepository {
   _TrashComicRepo(this.items);

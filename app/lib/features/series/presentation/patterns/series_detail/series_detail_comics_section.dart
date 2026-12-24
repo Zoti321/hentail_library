@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:hentai_library/design-system/design_system.dart';
-import 'package:hentai_library/features/series/presentation/patterns/series_detail/series_detail_page_metrics.dart';
-import 'package:hentai_library/features/series/presentation/patterns/series_detail/series_detail_comics_grid.dart';
+import 'package:eromi/design-system/design_system.dart';
+import 'package:eromi/features/series/presentation/patterns/series_detail/series_detail_page_metrics.dart';
+import 'package:eromi/features/series/presentation/patterns/series_detail/series_detail_comics_grid.dart';
 
 /// 系列漫画列表区：网格 + 底部分页。
 class SeriesDetailComicsSection extends StatelessWidget {

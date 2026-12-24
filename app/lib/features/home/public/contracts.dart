@@ -1,4 +1,4 @@
 /// home: contracts.
 library;
 
-export 'package:hentai_library/features/home/public/home_cross_feature_types.dart';
+export 'package:eromi/features/home/public/home_cross_feature_types.dart';

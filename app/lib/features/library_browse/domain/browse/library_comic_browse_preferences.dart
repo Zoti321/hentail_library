@@ -1,9 +1,9 @@
 import 'package:collection/collection.dart';
-import 'package:hentai_library/features/comic/public/library_comic_browse_rules.dart';
-import 'package:hentai_library/features/library_browse/domain/browse/library_age_restriction_filter.dart';
-import 'package:hentai_library/features/library_browse/domain/browse/library_media_type_filter.dart';
-import 'package:hentai_library/features/library_browse/domain/browse/library_metadata_filter_selection.dart';
-import 'package:hentai_library/features/library_browse/domain/browse/library_needs_metadata_only.dart';
+import 'package:eromi/features/comic/public/library_comic_browse_rules.dart';
+import 'package:eromi/features/library_browse/domain/browse/library_age_restriction_filter.dart';
+import 'package:eromi/features/library_browse/domain/browse/library_media_type_filter.dart';
+import 'package:eromi/features/library_browse/domain/browse/library_metadata_filter_selection.dart';
+import 'package:eromi/features/library_browse/domain/browse/library_needs_metadata_only.dart';
 
 /// Comics 默认排序（标题升序）。
 final LibraryComicSortOption kLibraryDefaultSortOption =

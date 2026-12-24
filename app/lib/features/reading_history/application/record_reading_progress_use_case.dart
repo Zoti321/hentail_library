@@ -1,5 +1,5 @@
-import 'package:hentai_library/features/reading_history/domain/reading_history.dart';
-import 'package:hentai_library/features/reading_history/domain/reading_history_repository.dart';
+import 'package:eromi/features/reading_history/domain/reading_history.dart';
+import 'package:eromi/features/reading_history/domain/reading_history_repository.dart';
 
 class RecordReadingProgressUseCase {
   const RecordReadingProgressUseCase(this._repo);

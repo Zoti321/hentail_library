@@ -1,12 +1,12 @@
-import 'package:hentai_library/shared/application/navigation/app_routes.dart';
-import 'package:hentai_library/features/reader/application/open_reader_args.dart';
-import 'package:hentai_library/features/reader/application/manage_read_session_use_case.dart';
-import 'package:hentai_library/features/reader/presentation/providers/session_providers.dart';
-import 'package:hentai_library/features/reader/presentation/routing/reader_route_args.dart';
-import 'package:hentai_library/features/reader/presentation/view_models/reader_auto_play_carry.dart';
-import 'package:hentai_library/features/reader/presentation/view_models/reader_navigation_intent.dart';
-import 'package:hentai_library/features/reader/presentation/view_models/reader_prefetch_notifier.dart';
-import 'package:hentai_library/features/reader/presentation/view_models/reader_view_model.dart';
+import 'package:eromi/shared/application/navigation/app_routes.dart';
+import 'package:eromi/features/reader/application/open_reader_args.dart';
+import 'package:eromi/features/reader/application/manage_read_session_use_case.dart';
+import 'package:eromi/features/reader/presentation/providers/session_providers.dart';
+import 'package:eromi/features/reader/presentation/routing/reader_route_args.dart';
+import 'package:eromi/features/reader/presentation/view_models/reader_auto_play_carry.dart';
+import 'package:eromi/features/reader/presentation/view_models/reader_navigation_intent.dart';
+import 'package:eromi/features/reader/presentation/view_models/reader_prefetch_notifier.dart';
+import 'package:eromi/features/reader/presentation/view_models/reader_view_model.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'reader_series_navigation.g.dart';

@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hentai_library/features/publication_date_recognition/infrastructure/recognition_frb_gateway.dart';
+import 'package:eromi/features/publication_date_recognition/infrastructure/recognition_frb_gateway.dart';
 
 void main() {
   test('legacy failed evidence uses Rust assessment without granting automatic acceptance', () {

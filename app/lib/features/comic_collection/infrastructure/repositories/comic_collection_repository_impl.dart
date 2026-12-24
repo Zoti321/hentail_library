@@ -1,7 +1,7 @@
-import 'package:hentai_library/features/comic_collection/domain/comic_collection_repository.dart';
-import 'package:hentai_library/features/comic_collection/domain/comic_user_collection.dart';
-import 'package:hentai_library/features/comic_collection/infrastructure/adapters/comic_collection_frb_adapter.dart';
-import 'package:hentai_library/features/comic_collection/infrastructure/mappers/comic_collection_frb_mapper.dart';
+import 'package:eromi/features/comic_collection/domain/comic_collection_repository.dart';
+import 'package:eromi/features/comic_collection/domain/comic_user_collection.dart';
+import 'package:eromi/features/comic_collection/infrastructure/adapters/comic_collection_frb_adapter.dart';
+import 'package:eromi/features/comic_collection/infrastructure/mappers/comic_collection_frb_mapper.dart';
 
 class ComicCollectionRepositoryImpl implements ComicCollectionRepository {
   const ComicCollectionRepositoryImpl({ComicCollectionFrbAdapter? adapter})

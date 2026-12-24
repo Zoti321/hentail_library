@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:hentai_library/shared/ui/models/comic_cover_source.dart';
-import 'package:hentai_library/shared/ui/widgets/element/image/app_comic_image.dart';
-import 'package:hentai_library/design-system/design_system.dart';
+import 'package:eromi/shared/ui/models/comic_cover_source.dart';
+import 'package:eromi/shared/ui/widgets/element/image/app_comic_image.dart';
+import 'package:eromi/design-system/design_system.dart';
 
 /// Catalog-card cover: MD3 letterbox + soft-crop [BoxFit] after decode.
 ///

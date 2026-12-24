@@ -4,11 +4,11 @@
 cmake_minimum_required(VERSION 3.10)
 
 # Project-level configuration.
-set(PROJECT_NAME "hentai_flutter")
+set(PROJECT_NAME "eromi_flutter")
 project(${PROJECT_NAME} LANGUAGES CXX)
 
 include("../cargokit/cmake/cargokit.cmake")
-apply_cargokit(${PROJECT_NAME} ../rust hentai_flutter "")
+apply_cargokit(${PROJECT_NAME} ../rust eromi_flutter "")
 
 # List of absolute paths to libraries that should be bundled with the plugin.
 # This list could contain prebuilt libraries, or libraries created by an
@@ -28,7 +28,7 @@ set(PDFIUM_LIBRARY "${PDFIUM_DIR}/libpdfium.so")
 if(NOT EXISTS "${PDFIUM_LIBRARY}")
   message(FATAL_ERROR "Missing vendored PDFium: ${PDFIUM_LIBRARY}. Prepare core/vendor dependencies before building.")
 endif()
-set(hentai_flutter_bundled_libraries
+set(eromi_flutter_bundled_libraries
   "${${PROJECT_NAME}_cargokit_lib}"
   "${PDFIUM_LIBRARY}"
   PARENT_SCOPE

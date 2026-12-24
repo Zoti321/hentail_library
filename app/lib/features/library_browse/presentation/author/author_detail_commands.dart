@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hentai_library/features/library_browse/presentation/author/view_models/author_detail_notifier.dart';
-import 'package:hentai_library/shared/ui/contracts/author_detail_commands.dart';
-import 'package:hentai_library/shared/ui/navigation/app_navigator_context.dart';
+import 'package:eromi/features/library_browse/presentation/author/view_models/author_detail_notifier.dart';
+import 'package:eromi/shared/ui/contracts/author_detail_commands.dart';
+import 'package:eromi/shared/ui/navigation/app_navigator_context.dart';
 
 OpenAuthorByIdCommand createOpenAuthorByIdCommand(Ref ref) =>
     (context, id) => Future<void>.sync(() {

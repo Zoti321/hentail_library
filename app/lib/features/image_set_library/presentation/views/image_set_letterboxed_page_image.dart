@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hentai_library/design-system/design_system.dart';
-import 'package:hentai_library/features/image_set_library/domain/image_set_image.dart';
-import 'package:hentai_library/features/image_set_library/presentation/providers/image_set_image_thumb_providers.dart';
-import 'package:hentai_library/features/image_set_library/presentation/providers/image_set_image_thumb_state.dart';
-import 'package:hentai_library/shared/ui/models/comic_cover_source.dart';
-import 'package:hentai_library/shared/ui/widgets/element/image/card_letterboxed_cover_image.dart';
+import 'package:eromi/design-system/design_system.dart';
+import 'package:eromi/features/image_set_library/domain/image_set_image.dart';
+import 'package:eromi/features/image_set_library/presentation/providers/image_set_image_thumb_providers.dart';
+import 'package:eromi/features/image_set_library/presentation/providers/image_set_image_thumb_state.dart';
+import 'package:eromi/shared/ui/models/comic_cover_source.dart';
+import 'package:eromi/shared/ui/widgets/element/image/card_letterboxed_cover_image.dart';
 
 /// Fixed-frame Image set page preview: letterbox into the parent box (e.g. 2:3).
 ///

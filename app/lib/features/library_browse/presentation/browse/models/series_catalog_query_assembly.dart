@@ -1,7 +1,7 @@
-import 'package:hentai_library/features/series/public/library_series_browse_rules.dart';
+import 'package:eromi/features/series/public/library_series_browse_rules.dart';
 
-import 'package:hentai_library/features/series/public/library_age_restriction_series.dart';
-import 'package:hentai_library/shared/domain/library/library_age_restriction_filter.dart';
+import 'package:eromi/features/series/public/library_age_restriction_series.dart';
+import 'package:eromi/shared/domain/library/library_age_restriction_filter.dart';
 
 /// 库页系列列表装配：intent 与年龄限制 → [LibrarySeriesFilter]。
 class SeriesCatalogQueryAssembly {

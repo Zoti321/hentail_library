@@ -3,16 +3,16 @@ import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hentai_library/core/async/cancellation_token.dart';
-import 'package:hentai_library/features/comic_metadata/application/tag_dictionary_download_gateway.dart';
-import 'package:hentai_library/features/comic_metadata/domain/named_facet_management_repository.dart';
-import 'package:hentai_library/features/comic_metadata/domain/tag.dart';
-import 'package:hentai_library/features/comic_metadata/domain/tag_dictionary_import_result.dart';
-import 'package:hentai_library/features/comic_metadata/domain/tag_repository.dart';
-import 'package:hentai_library/features/comic_metadata/presentation/providers/download_providers.dart';
-import 'package:hentai_library/features/comic_metadata/presentation/view_models/named_facet_management_view_model.dart';
-import 'package:hentai_library/features/comic_metadata/presentation/view_models/tag_dictionary_import_view_model.dart';
-import 'package:hentai_library/features/comic_metadata/public/providers/comic_metadata_repository_providers.dart';
+import 'package:eromi/core/async/cancellation_token.dart';
+import 'package:eromi/features/comic_metadata/application/tag_dictionary_download_gateway.dart';
+import 'package:eromi/features/comic_metadata/domain/named_facet_management_repository.dart';
+import 'package:eromi/features/comic_metadata/domain/tag.dart';
+import 'package:eromi/features/comic_metadata/domain/tag_dictionary_import_result.dart';
+import 'package:eromi/features/comic_metadata/domain/tag_repository.dart';
+import 'package:eromi/features/comic_metadata/presentation/providers/download_providers.dart';
+import 'package:eromi/features/comic_metadata/presentation/view_models/named_facet_management_view_model.dart';
+import 'package:eromi/features/comic_metadata/presentation/view_models/tag_dictionary_import_view_model.dart';
+import 'package:eromi/features/comic_metadata/public/providers/comic_metadata_repository_providers.dart';
 import 'package:logging/logging.dart';
 
 const _url = 'https://example.com/tags.json';

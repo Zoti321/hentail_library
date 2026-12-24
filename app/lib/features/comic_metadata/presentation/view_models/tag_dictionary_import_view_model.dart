@@ -1,14 +1,14 @@
 import 'dart:typed_data';
 
-import 'package:hentai_library/core/async/cancellation_token.dart';
-import 'package:hentai_library/features/comic_metadata/application/import_tag_dictionary_use_case.dart';
-import 'package:hentai_library/shared/application/logging/app_log.dart';
-import 'package:hentai_library/shared/application/errors/error_message.dart';
-import 'package:hentai_library/features/comic_metadata/domain/tag_dictionary_import_result.dart';
-import 'package:hentai_library/features/comic_metadata/presentation/providers/tag_dictionary_import_providers.dart';
-import 'package:hentai_library/features/comic_metadata/presentation/view_models/named_facet_management_view_model.dart';
-import 'package:hentai_library/features/comic_metadata/public/providers/comic_metadata_repository_providers.dart';
-import 'package:hentai_library/features/comic_metadata/domain/named_facet_management_repository.dart';
+import 'package:eromi/core/async/cancellation_token.dart';
+import 'package:eromi/features/comic_metadata/application/import_tag_dictionary_use_case.dart';
+import 'package:eromi/shared/application/logging/app_log.dart';
+import 'package:eromi/shared/application/errors/error_message.dart';
+import 'package:eromi/features/comic_metadata/domain/tag_dictionary_import_result.dart';
+import 'package:eromi/features/comic_metadata/presentation/providers/tag_dictionary_import_providers.dart';
+import 'package:eromi/features/comic_metadata/presentation/view_models/named_facet_management_view_model.dart';
+import 'package:eromi/features/comic_metadata/public/providers/comic_metadata_repository_providers.dart';
+import 'package:eromi/features/comic_metadata/domain/named_facet_management_repository.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'tag_dictionary_import_view_model.g.dart';

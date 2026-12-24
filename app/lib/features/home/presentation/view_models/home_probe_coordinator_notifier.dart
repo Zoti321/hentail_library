@@ -1,15 +1,15 @@
 import 'dart:async';
 
 import 'package:flutter/scheduler.dart';
-import 'package:hentai_library/features/home/domain/home_probe_library.dart';
-import 'package:hentai_library/features/home/domain/home_page_read_models.dart';
-import 'package:hentai_library/features/home/domain/home_page_repository.dart';
-import 'package:hentai_library/features/home/domain/home_probe_preferences.dart';
-import 'package:hentai_library/features/home/presentation/providers/home_page_providers.dart';
-import 'package:hentai_library/features/home/presentation/providers/home_page_visibility_provider.dart';
-import 'package:hentai_library/features/home/presentation/providers/home_probe_providers.dart';
-import 'package:hentai_library/features/home/presentation/view_models/home_probe_preferences_notifier.dart';
-import 'package:hentai_library/features/home/presentation/view_models/home_probe_results_notifier.dart';
+import 'package:eromi/features/home/domain/home_probe_library.dart';
+import 'package:eromi/features/home/domain/home_page_read_models.dart';
+import 'package:eromi/features/home/domain/home_page_repository.dart';
+import 'package:eromi/features/home/domain/home_probe_preferences.dart';
+import 'package:eromi/features/home/presentation/providers/home_page_providers.dart';
+import 'package:eromi/features/home/presentation/providers/home_page_visibility_provider.dart';
+import 'package:eromi/features/home/presentation/providers/home_probe_providers.dart';
+import 'package:eromi/features/home/presentation/view_models/home_probe_preferences_notifier.dart';
+import 'package:eromi/features/home/presentation/view_models/home_probe_results_notifier.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'home_probe_coordinator_notifier.g.dart';

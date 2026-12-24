@@ -1,9 +1,9 @@
 import 'dart:async';
 
-import 'package:hentai_library/features/comic/domain/bulk_metadata_edit_session.dart';
-import 'package:hentai_library/features/library_admin/public.dart';
-import 'package:hentai_library/features/comic/presentation/providers/comic_detail_providers.dart';
-import 'package:hentai_library/features/comic/domain/comic.dart';
+import 'package:eromi/features/comic/domain/bulk_metadata_edit_session.dart';
+import 'package:eromi/features/library_admin/public.dart';
+import 'package:eromi/features/comic/presentation/providers/comic_detail_providers.dart';
+import 'package:eromi/features/comic/domain/comic.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'bulk_metadata_edit_session_notifier.g.dart';

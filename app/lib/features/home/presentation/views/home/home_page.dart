@@ -1,20 +1,20 @@
 import 'dart:async';
 
-import 'package:hentai_library/shared/application/product_ui_flags.dart';
-import 'package:hentai_library/shared/domain/library/library_age_restriction_filter.dart';
-import 'package:hentai_library/shared/presentation/providers/catalog_state_providers.dart';
+import 'package:eromi/shared/application/product_ui_flags.dart';
+import 'package:eromi/shared/domain/library/library_age_restriction_filter.dart';
+import 'package:eromi/shared/presentation/providers/catalog_state_providers.dart';
 
 import 'package:flutter/material.dart';
-import 'package:hentai_library/features/home/presentation/providers/home_page_visibility_provider.dart';
-import 'package:hentai_library/features/home/presentation/view_models/home_page_dashboard_notifier.dart';
-import 'package:hentai_library/features/home/presentation/views/home/home_layout.dart';
-import 'package:hentai_library/features/reading_stats/public.dart';
-import 'package:hentai_library/shared/ui/layout/app_shell_navigation.dart';
-import 'package:hentai_library/shared/ui/patterns/home/home_aggregate_counts.dart';
-import 'package:hentai_library/shared/presentation/providers/app_navigator_provider.dart';
+import 'package:eromi/features/home/presentation/providers/home_page_visibility_provider.dart';
+import 'package:eromi/features/home/presentation/view_models/home_page_dashboard_notifier.dart';
+import 'package:eromi/features/home/presentation/views/home/home_layout.dart';
+import 'package:eromi/features/reading_stats/public.dart';
+import 'package:eromi/shared/ui/layout/app_shell_navigation.dart';
+import 'package:eromi/shared/ui/patterns/home/home_aggregate_counts.dart';
+import 'package:eromi/shared/presentation/providers/app_navigator_provider.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
-export 'package:hentai_library/features/home/presentation/views/home/home_layout.dart';
+export 'package:eromi/features/home/presentation/views/home/home_layout.dart';
 
 /// 生产首页入口：把 provider 数据组装为 [HomeLayout]。
 class HomePage extends ConsumerStatefulWidget {

@@ -1,8 +1,8 @@
-import 'package:hentai_library/shared/domain/events/events.dart';
-import 'package:hentai_library/features/library_admin/domain/library_repository.dart';
-import 'package:hentai_library/features/library_admin/domain/local_library.dart';
-import 'package:hentai_library/features/library_admin/domain/local_library_form_diff.dart';
-import 'package:hentai_library/features/library_admin/domain/value_objects/library_form.dart';
+import 'package:eromi/shared/domain/events/events.dart';
+import 'package:eromi/features/library_admin/domain/library_repository.dart';
+import 'package:eromi/features/library_admin/domain/local_library.dart';
+import 'package:eromi/features/library_admin/domain/local_library_form_diff.dart';
+import 'package:eromi/features/library_admin/domain/value_objects/library_form.dart';
 
 /// 按已有连接、根与设置顺序提交表单，成功后发布目录事实。
 ///

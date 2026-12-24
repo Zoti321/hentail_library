@@ -1,4 +1,4 @@
-import 'package:hentai_library/shared/ui/patterns/home/home_library_dashboard_models.dart';
+import 'package:eromi/shared/ui/patterns/home/home_library_dashboard_models.dart';
 import 'package:test/test.dart';
 
 void main() {

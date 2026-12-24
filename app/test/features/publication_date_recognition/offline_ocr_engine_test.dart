@@ -5,13 +5,13 @@ import 'dart:io';
 import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
-import 'package:hentai_library/features/publication_date_recognition/infrastructure/offline_ocr_engine.dart';
-import 'package:hentai_library/features/publication_date_recognition/infrastructure/ocr_model_store.dart';
-import 'package:hentai_library/features/publication_date_recognition/infrastructure/paddle_image_pipeline.dart';
-import 'package:hentai_library/src/rust/api/comic.dart';
-import 'package:hentai_library/src/rust/api/library.dart';
-import 'package:hentai_library/src/rust/api/publication_date_recognition.dart';
-import 'package:hentai_library/src/rust/api/sync.dart';
+import 'package:eromi/features/publication_date_recognition/infrastructure/offline_ocr_engine.dart';
+import 'package:eromi/features/publication_date_recognition/infrastructure/ocr_model_store.dart';
+import 'package:eromi/features/publication_date_recognition/infrastructure/paddle_image_pipeline.dart';
+import 'package:eromi/src/rust/api/comic.dart';
+import 'package:eromi/src/rust/api/library.dart';
+import 'package:eromi/src/rust/api/publication_date_recognition.dart';
+import 'package:eromi/src/rust/api/sync.dart';
 
 import '../../frb_wire/frb_wire_harness.dart';
 

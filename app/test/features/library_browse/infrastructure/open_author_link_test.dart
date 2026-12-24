@@ -1,6 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hentai_library/features/library_browse/infrastructure/open_author_link.dart';
+import 'package:eromi/features/library_browse/infrastructure/open_author_link.dart';
 
 void main() {
   final binding = TestWidgetsFlutterBinding.ensureInitialized();

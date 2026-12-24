@@ -1,4 +1,4 @@
-import 'package:hentai_library/features/image_set_library/domain/image_set_image.dart';
+import 'package:eromi/features/image_set_library/domain/image_set_image.dart';
 
 /// Image set Read session 快照：catalog 顺序的页列表与起始页（0-based）。
 class ImageSetReaderSession {

@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hentai_library/features/image_set_library/application/sync_image_set_library_use_case.dart';
-import 'package:hentai_library/features/image_set_library/domain/image_set_sync_outcome.dart';
-import 'package:hentai_library/features/library_admin/public.dart';
+import 'package:eromi/features/image_set_library/application/sync_image_set_library_use_case.dart';
+import 'package:eromi/features/image_set_library/domain/image_set_sync_outcome.dart';
+import 'package:eromi/features/library_admin/public.dart';
 
 void main() {
   test(

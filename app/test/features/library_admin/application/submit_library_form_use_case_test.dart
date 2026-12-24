@@ -1,10 +1,10 @@
-import 'package:hentai_library/shared/domain/events/events.dart';
-import 'package:hentai_library/features/library_admin/application/submit_library_form_use_case.dart';
-import 'package:hentai_library/features/library_admin/domain/resource_format_category.dart';
-import 'package:hentai_library/features/library_admin/domain/value_objects/scan_interval.dart';
-import 'package:hentai_library/features/library_admin/domain/local_library.dart';
-import 'package:hentai_library/features/library_admin/domain/value_objects/library_form.dart';
-import 'package:hentai_library/features/library_admin/domain/library_repository.dart';
+import 'package:eromi/shared/domain/events/events.dart';
+import 'package:eromi/features/library_admin/application/submit_library_form_use_case.dart';
+import 'package:eromi/features/library_admin/domain/resource_format_category.dart';
+import 'package:eromi/features/library_admin/domain/value_objects/scan_interval.dart';
+import 'package:eromi/features/library_admin/domain/local_library.dart';
+import 'package:eromi/features/library_admin/domain/value_objects/library_form.dart';
+import 'package:eromi/features/library_admin/domain/library_repository.dart';
 import 'package:test/test.dart';
 
 class _RecordingLibraryRepository implements LibraryRepository {

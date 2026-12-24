@@ -27,19 +27,37 @@ def single_asset(directory, pattern):
     return matches[0].resolve()
 
 
-def unpack(asset, destination):
+def executable_path(destination, platform, *, candidate):
+    name = 'eromi' if candidate else 'hentai_library'
+    return destination / (name + '.exe' if platform == 'win32' else 'bundle/' + name)
+
+
+def unpack(asset, destination, *, candidate=False):
     with tarfile.open(asset) as archive:
         archive.extractall(destination, filter='data')
-    require((destination / 'bundle/hentai_library').is_file(), 'Bundle executable missing')
+    require(executable_path(destination, 'linux', candidate=candidate).is_file(),
+            'Bundle executable missing')
+    if candidate:
+        require((destination / 'bundle/lib/liberomi_flutter.so').is_file(),
+                'Eromi native library missing')
 
 
-def install_windows(asset, destination, log):
-    result = subprocess.run([
+def install_windows(asset, destination, log, *, candidate=False):
+    arguments = [
         str(asset), '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/SP-',
-        '/TASKS=desktopicon', '/DIR=' + str(destination), '/LOG=' + str(log),
-    ], timeout=180, check=False)
+        '/TASKS=desktopicon', '/LOG=' + str(log),
+    ]
+    # Exercise DefaultDirName or reuse the registered old path for the candidate.
+    if not candidate:
+        arguments.append('/DIR=' + str(destination))
+    result = subprocess.run(arguments, timeout=180, check=False)
     require(result.returncode == 0, f'Installer failed: {result.returncode}; see {log.name}')
-    require((destination / 'hentai_library.exe').is_file(), 'Installed executable missing')
+    require(executable_path(destination, 'win32', candidate=candidate).is_file(),
+            'Installed executable missing')
+    if candidate:
+        require((destination / 'eromi_flutter.dll').is_file(), 'Eromi native library missing')
+        for name in ('hentai_library.exe', 'hentai_flutter.dll'):
+            require(not (destination / name).exists(), 'Legacy owned file remains: ' + name)
 
 
 def windows_identity(install):
@@ -115,8 +133,9 @@ def run(arguments, report):
     install = root / 'install'
     env = os.environ.copy()
     if sys.platform == 'win32':
+        if arguments.scenario == 'fresh':
+            install = Path(os.environ['ProgramW6432']) / 'Eromi'
         support = Path(os.environ['APPDATA']) / 'com.example/hentai_library'
-        executable = install / 'hentai_library.exe'
         candidate = single_asset(arguments.candidate, 'eromi_Setup_*_x64.exe')
         baseline_pattern = 'hentai_library_Setup_0.4.0_x64.exe'
     else:
@@ -128,9 +147,10 @@ def run(arguments, report):
         env['GDK_BACKEND'] = 'x11'
         env['LIBGL_ALWAYS_SOFTWARE'] = '1'
         support = root / 'data/com.zoti321.hentailibrary'
-        executable = install / 'bundle/hentai_library'
         candidate = single_asset(arguments.candidate, 'candidate.tar.gz')
         baseline_pattern = 'hentai_library_0.4.0_linux_x64.tar.gz'
+    executable = executable_path(install, sys.platform, candidate=True)
+    old_executable = executable_path(install, sys.platform, candidate=False)
     require(not support.exists(), 'Data profile already exists; refusing to overwrite it')
     report.update({'scenario': arguments.scenario, 'platform': sys.platform,
                    'commit': os.environ.get('GITHUB_SHA'),
@@ -139,9 +159,10 @@ def run(arguments, report):
 
     def install_package(package, label):
         if sys.platform == 'win32':
-            install_windows(package, install, output / (label + '-installer.log'))
+            install_windows(package, install, output / (label + '-installer.log'),
+                            candidate=label == 'candidate')
         else:
-            unpack(package, install)
+            unpack(package, install, candidate=label == 'candidate')
 
     try:
         baseline = None
@@ -149,11 +170,11 @@ def run(arguments, report):
             old_asset = single_asset(arguments.baseline, baseline_pattern)
             report['baselineSha256'] = hashlib.sha256(old_asset.read_bytes()).hexdigest()
             install_package(old_asset, 'baseline')
-            launch(executable, support, env, output / 'baseline-first-launch.log')
+            launch(old_executable, support, env, output / 'baseline-first-launch.log')
             fixture = Path(__file__).resolve().parents[3] / 'app/test/fixtures/thumbnail_bug/grayscale_cover.png'
             seed(support, root / 'media', fixture)
             seeded = snapshot(support)
-            launch(executable, support, env, output / 'baseline-seeded-launch.log', backup_required=True)
+            launch(old_executable, support, env, output / 'baseline-seeded-launch.log', backup_required=True)
             baseline = snapshot(support)
             require(not differences(seeded, baseline, migrated=False),
                     'Old app changed the seeded acceptance records or settings')

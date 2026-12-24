@@ -5,22 +5,22 @@
 cmake_minimum_required(VERSION 3.14)
 
 # Project-level configuration.
-set(PROJECT_NAME "hentai_flutter")
+set(PROJECT_NAME "eromi_flutter")
 project(${PROJECT_NAME} LANGUAGES CXX)
 
 include("../cargokit/cmake/cargokit.cmake")
 get_filename_component(PLUGIN_ROOT "${CMAKE_CURRENT_LIST_DIR}/.." REALPATH)
-apply_cargokit(${PROJECT_NAME} ../rust hentai_flutter "")
+apply_cargokit(${PROJECT_NAME} ../rust eromi_flutter "")
 
 # List of absolute paths to libraries that should be bundled with the plugin.
-set(hentai_flutter_bundled_libraries
+set(eromi_flutter_bundled_libraries
   "${${PROJECT_NAME}_cargokit_lib}"
 )
 
 get_filename_component(VENDOR_ROOT "${PLUGIN_ROOT}/../../core/vendor/windows-x86_64" REALPATH)
 set(PDFIUM_DLL "${VENDOR_ROOT}/pdfium.dll")
 if(EXISTS "${PDFIUM_DLL}")
-  list(APPEND hentai_flutter_bundled_libraries "${PDFIUM_DLL}")
+  list(APPEND eromi_flutter_bundled_libraries "${PDFIUM_DLL}")
 endif()
 
-set(hentai_flutter_bundled_libraries "${hentai_flutter_bundled_libraries}" PARENT_SCOPE)
+set(eromi_flutter_bundled_libraries "${eromi_flutter_bundled_libraries}" PARENT_SCOPE)

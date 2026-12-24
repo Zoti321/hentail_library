@@ -1,5 +1,5 @@
-import 'package:hentai_library/features/series/presentation/views/series_detail/series_detail_view_object.dart';
-import 'package:hentai_library/shared/domain/models/value_objects/author_ref.dart';
+import 'package:eromi/features/series/presentation/views/series_detail/series_detail_view_object.dart';
+import 'package:eromi/shared/domain/models/value_objects/author_ref.dart';
 
 /// Widgetbook / 预览用示例系列详情。
 abstract final class SeriesDetailPagePreviewData {

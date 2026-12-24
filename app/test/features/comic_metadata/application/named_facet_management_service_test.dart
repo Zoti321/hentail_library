@@ -1,9 +1,9 @@
 import 'package:test/test.dart';
-import 'package:hentai_library/features/comic_metadata/application/named_facet_management_service.dart';
-import 'package:hentai_library/features/comic_metadata/domain/named_facet_form_candidate.dart';
-import 'package:hentai_library/features/comic_metadata/domain/named_facet_management_repository.dart';
-import 'package:hentai_library/shared/domain/models/value_objects/page_request.dart';
-import 'package:hentai_library/shared/domain/models/value_objects/paged_result.dart';
+import 'package:eromi/features/comic_metadata/application/named_facet_management_service.dart';
+import 'package:eromi/features/comic_metadata/domain/named_facet_form_candidate.dart';
+import 'package:eromi/features/comic_metadata/domain/named_facet_management_repository.dart';
+import 'package:eromi/shared/domain/models/value_objects/page_request.dart';
+import 'package:eromi/shared/domain/models/value_objects/paged_result.dart';
 
 class _RecordingRepo implements NamedFacetManagementRepository {
   final List<String> adds = <String>[];

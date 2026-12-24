@@ -1,9 +1,9 @@
-import 'package:hentai_library/features/reading_history/presentation/l10n/reading_history_l10n.dart';
+import 'package:eromi/features/reading_history/presentation/l10n/reading_history_l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
-import 'package:hentai_library/shared/ui/l10n/app_localizations_x.dart';
-import 'package:hentai_library/features/comic/public.dart';
-import 'package:hentai_library/design-system/design_system.dart';
+import 'package:eromi/shared/ui/l10n/app_localizations_x.dart';
+import 'package:eromi/features/comic/public.dart';
+import 'package:eromi/design-system/design_system.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';

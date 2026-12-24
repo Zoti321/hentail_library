@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
-import 'package:hentai_library/shared/application/errors/app_exception.dart';
+import 'package:eromi/shared/application/errors/app_exception.dart';
 
 /// Whether a `explorer.exe /select` [ProcessResult] should be treated as failure.
 ///

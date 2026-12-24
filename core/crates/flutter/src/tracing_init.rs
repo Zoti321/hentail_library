@@ -10,12 +10,12 @@ static FILTER_HANDLE: OnceLock<reload::Handle<EnvFilter, tracing_subscriber::Reg
 
 fn default_filter_string(verbose: bool) -> &'static str {
     if verbose {
-        return "hentai_core=debug,hentai_flutter=debug";
+        return "hentai_core=debug,eromi_flutter=debug";
     }
     if cfg!(debug_assertions) {
-        "hentai_core=debug,hentai_flutter=debug"
+        "hentai_core=debug,eromi_flutter=debug"
     } else {
-        "hentai_core=info,hentai_flutter=info"
+        "hentai_core=info,eromi_flutter=info"
     }
 }
 

@@ -1,6 +1,6 @@
-import 'package:hentai_library/composition/composition_overrides.dart';
-import 'package:hentai_library/features/app_settings/public.dart';
-import 'package:hentai_library/composition/feature_state_overrides.dart';
+import 'package:eromi/composition/composition_overrides.dart';
+import 'package:eromi/features/app_settings/public.dart';
+import 'package:eromi/composition/feature_state_overrides.dart';
 import 'package:riverpod/misc.dart' show Override;
 
 /// Shared Settings overrides for shell/settings widget tests.

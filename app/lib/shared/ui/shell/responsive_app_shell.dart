@@ -1,14 +1,14 @@
-import 'package:hentai_library/design-system/design_system.dart';
+import 'package:eromi/design-system/design_system.dart';
 import 'package:flutter/material.dart';
-import 'package:hentai_library/shared/application/navigation/app_routes.dart';
-import 'package:hentai_library/shared/ui/navigation/app_navigator_context.dart';
-import 'package:hentai_library/shared/ui/shell/desktop_shell.dart';
-import 'package:hentai_library/shared/ui/shell/app_shell_slot.dart';
+import 'package:eromi/shared/application/navigation/app_routes.dart';
+import 'package:eromi/shared/ui/navigation/app_navigator_context.dart';
+import 'package:eromi/shared/ui/shell/desktop_shell.dart';
+import 'package:eromi/shared/ui/shell/app_shell_slot.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 
-export 'package:hentai_library/shared/ui/layout/app_shell_navigation.dart';
-export 'package:hentai_library/shared/ui/shell/app_shell_sidebar_slot.dart';
-export 'package:hentai_library/shared/ui/shell/app_shell_slot.dart';
+export 'package:eromi/shared/ui/layout/app_shell_navigation.dart';
+export 'package:eromi/shared/ui/shell/app_shell_sidebar_slot.dart';
+export 'package:eromi/shared/ui/shell/app_shell_slot.dart';
 
 /// 壳层 [DesktopShell] 的 GlobalKey（兼容旧「打开抽屉」API）。
 final GlobalKey<DesktopShellState> appShellDesktopShellKey =

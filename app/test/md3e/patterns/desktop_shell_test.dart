@@ -1,11 +1,11 @@
-import 'package:hentai_library/shared/ui/patterns/home/home_library_dashboard_models.dart';
-import 'package:hentai_library/design-system/design_system.dart';
+import 'package:eromi/shared/ui/patterns/home/home_library_dashboard_models.dart';
+import 'package:eromi/design-system/design_system.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hentai_library/shared/ui/lab/lab_library_catalog.dart';
-import 'package:hentai_library/shared/ui/shell/desktop_shell.dart';
-import 'package:hentai_library/shared/ui/shell/shell_rail_library_hover_metrics.dart';
+import 'package:eromi/shared/ui/lab/lab_library_catalog.dart';
+import 'package:eromi/shared/ui/shell/desktop_shell.dart';
+import 'package:eromi/shared/ui/shell/shell_rail_library_hover_metrics.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 
 import '../../support/pump_app.dart';

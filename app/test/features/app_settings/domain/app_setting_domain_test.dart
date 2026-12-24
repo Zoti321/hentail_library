@@ -1,5 +1,5 @@
 import 'package:test/test.dart';
-import 'package:hentai_library/features/app_settings/domain/app_setting.dart';
+import 'package:eromi/features/app_settings/domain/app_setting.dart';
 
 void main() {
   test('withNormalizedReaderPreferences clamps interval and side margin', () {

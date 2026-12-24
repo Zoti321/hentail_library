@@ -5,11 +5,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hentai_library/design-system/design_system.dart';
-import 'package:hentai_library/features/resource_analysis/public/widgets.dart';
-import 'package:hentai_library/features/resource_analysis/presentation/patterns/media_volume_storage_bars.dart';
-import 'package:hentai_library/features/resource_metadata/public/widgets.dart';
-import 'package:hentai_library/l10n/app_localizations.dart';
+import 'package:eromi/design-system/design_system.dart';
+import 'package:eromi/features/resource_analysis/public/widgets.dart';
+import 'package:eromi/features/resource_analysis/presentation/patterns/media_volume_storage_bars.dart';
+import 'package:eromi/features/resource_metadata/public/widgets.dart';
+import 'package:eromi/l10n/app_localizations.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 
 import '../../widgetbook/hosts/resource_metadata_media_preview.dart';

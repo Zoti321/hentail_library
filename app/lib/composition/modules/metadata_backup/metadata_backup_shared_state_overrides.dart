@@ -1,6 +1,6 @@
-import 'package:hentai_library/shared/presentation/providers/library_metadata_export_provider.dart';
+import 'package:eromi/shared/presentation/providers/library_metadata_export_provider.dart';
 import 'package:flutter/widgets.dart';
-import 'package:hentai_library/features/metadata_backup/public.dart';
+import 'package:eromi/features/metadata_backup/public.dart';
 import 'package:riverpod/misc.dart' show Override;
 
 /// metadata_backup 库页导出入口（#264 / #435）。

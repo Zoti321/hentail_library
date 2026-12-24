@@ -1,6 +1,6 @@
-import 'package:hentai_library/features/image_set_library/domain/image_set_artwork.dart';
-import 'package:hentai_library/features/image_set_library/domain/image_set_artwork_metadata_form.dart';
-import 'package:hentai_library/shared/domain/events/events.dart';
+import 'package:eromi/features/image_set_library/domain/image_set_artwork.dart';
+import 'package:eromi/features/image_set_library/domain/image_set_artwork_metadata_form.dart';
+import 'package:eromi/shared/domain/events/events.dart';
 
 sealed class ImageSetArtworkMetadataApplyResult {
   const ImageSetArtworkMetadataApplyResult();

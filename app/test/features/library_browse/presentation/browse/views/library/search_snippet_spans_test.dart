@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hentai_library/features/library_browse/presentation/browse/views/library/search_snippet_spans.dart';
+import 'package:eromi/features/library_browse/presentation/browse/views/library/search_snippet_spans.dart';
 
 void main() {
   const TextStyle base = TextStyle(fontSize: 12);

@@ -1,6 +1,6 @@
-import 'package:hentai_library/l10n/app_localizations_zh.dart';
-import 'package:hentai_library/features/library_admin/domain/sync_library_types.dart';
-import 'package:hentai_library/features/library_admin/presentation/view_models/library_scan_toasts.dart';
+import 'package:eromi/l10n/app_localizations_zh.dart';
+import 'package:eromi/features/library_admin/domain/sync_library_types.dart';
+import 'package:eromi/features/library_admin/presentation/view_models/library_scan_toasts.dart';
 import 'package:test/test.dart';
 
 SyncLibraryProgress _withRoots({

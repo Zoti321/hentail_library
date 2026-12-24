@@ -1,9 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod/misc.dart' show FutureProviderFamily;
 
-import 'package:hentai_library/features/library_admin/public.dart';
-import 'package:hentai_library/features/comic/domain/comic.dart';
-import 'package:hentai_library/features/comic/presentation/providers/comic_repository_providers.dart';
+import 'package:eromi/features/library_admin/public.dart';
+import 'package:eromi/features/comic/domain/comic.dart';
+import 'package:eromi/features/comic/presentation/providers/comic_repository_providers.dart';
 
 Never _missing(String name) =>
     throw UnimplementedError('$name 未注入，请在 bootstrap 中 override');

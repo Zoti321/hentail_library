@@ -1,18 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hentai_library/composition/overrides/domain_event_bus_overrides.dart';
-import 'package:hentai_library/features/app_settings/public.dart';
-import 'package:hentai_library/features/comic_trash/public.dart';
-import 'package:hentai_library/features/image_set_library/public.dart';
-import 'package:hentai_library/features/library_admin/public/contracts.dart';
-import 'package:hentai_library/features/library_admin/public/providers.dart';
-import 'package:hentai_library/features/resource_analysis/domain/observation_gateway.dart';
-import 'package:hentai_library/features/resource_analysis/public/providers.dart';
-import 'package:hentai_library/features/resource_analysis/public/widgets.dart';
-import 'package:hentai_library/features/resource_metadata/public/contracts.dart';
-import 'package:hentai_library/features/resource_metadata/public/providers.dart';
-import 'package:hentai_library/shared/application/contracts/app_navigator.dart';
-import 'package:hentai_library/shared/presentation/providers/app_navigator_provider.dart';
+import 'package:eromi/composition/overrides/domain_event_bus_overrides.dart';
+import 'package:eromi/features/app_settings/public.dart';
+import 'package:eromi/features/comic_trash/public.dart';
+import 'package:eromi/features/image_set_library/public.dart';
+import 'package:eromi/features/library_admin/public/contracts.dart';
+import 'package:eromi/features/library_admin/public/providers.dart';
+import 'package:eromi/features/resource_analysis/domain/observation_gateway.dart';
+import 'package:eromi/features/resource_analysis/public/providers.dart';
+import 'package:eromi/features/resource_analysis/public/widgets.dart';
+import 'package:eromi/features/resource_metadata/public/contracts.dart';
+import 'package:eromi/features/resource_metadata/public/providers.dart';
+import 'package:eromi/shared/application/contracts/app_navigator.dart';
+import 'package:eromi/shared/presentation/providers/app_navigator_provider.dart';
 
 import '../preview/md3e_library_edit_preview_data.dart';
 

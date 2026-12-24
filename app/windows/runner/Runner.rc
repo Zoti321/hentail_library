@@ -90,11 +90,12 @@ BEGIN
         BLOCK "040904e4"
         BEGIN
             VALUE "CompanyName", "com.example" "\0"
-            VALUE "FileDescription", "hentai_library" "\0"
+            VALUE "FileDescription", "Eromi" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
-            VALUE "InternalName", "hentai_library" "\0"
+            VALUE "InternalName", "eromi" "\0"
             VALUE "LegalCopyright", "Copyright (C) 2025 com.example. All rights reserved." "\0"
-            VALUE "OriginalFilename", "hentai_library.exe" "\0"
+            VALUE "OriginalFilename", "eromi.exe" "\0"
+// Keep CompanyName and ProductName stable: path_provider uses them for data paths.
 #ifdef APP_DATA_PROFILE_DEV
             VALUE "ProductName", "hentai_library_dev" "\0"
 #else

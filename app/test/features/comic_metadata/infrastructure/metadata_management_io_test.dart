@@ -2,8 +2,8 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hentai_library/features/comic_metadata/infrastructure/metadata_management_preferences.dart';
-import 'package:hentai_library/features/comic_metadata/infrastructure/services/tag_dictionary/read_tag_dictionary_file.dart';
+import 'package:eromi/features/comic_metadata/infrastructure/metadata_management_preferences.dart';
+import 'package:eromi/features/comic_metadata/infrastructure/services/tag_dictionary/read_tag_dictionary_file.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {

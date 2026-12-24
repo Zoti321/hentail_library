@@ -1,20 +1,20 @@
-import 'package:hentai_library/shared/application/contracts/app_navigator.dart';
-import 'package:hentai_library/shared/application/product_ui_flags.dart';
-import 'package:hentai_library/shared/presentation/providers/app_navigator_provider.dart';
+import 'package:eromi/shared/application/contracts/app_navigator.dart';
+import 'package:eromi/shared/application/product_ui_flags.dart';
+import 'package:eromi/shared/presentation/providers/app_navigator_provider.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:riverpod/misc.dart' show Override;
-import 'package:hentai_library/features/bootstrap/presentation/views/routing/app_router.dart';
-import 'package:hentai_library/features/image_set_library/domain/image_set.dart';
-import 'package:hentai_library/features/image_set_library/domain/image_set_browse_preferences_repository.dart';
-import 'package:hentai_library/features/image_set_library/domain/image_set_catalog_query.dart';
-import 'package:hentai_library/features/image_set_library/presentation/providers/image_set_browse_providers.dart';
-import 'package:hentai_library/features/image_set_library/presentation/providers/image_set_library_providers.dart';
-import 'package:hentai_library/shared/domain/models/value_objects/page_request.dart';
-import 'package:hentai_library/features/image_set_library/presentation/views/image_set_library_page.dart';
-import 'package:hentai_library/features/library_admin/public/contracts.dart';
-import 'package:hentai_library/features/library_admin/public/providers/library_admin_state_providers.dart';
+import 'package:eromi/features/bootstrap/presentation/views/routing/app_router.dart';
+import 'package:eromi/features/image_set_library/domain/image_set.dart';
+import 'package:eromi/features/image_set_library/domain/image_set_browse_preferences_repository.dart';
+import 'package:eromi/features/image_set_library/domain/image_set_catalog_query.dart';
+import 'package:eromi/features/image_set_library/presentation/providers/image_set_browse_providers.dart';
+import 'package:eromi/features/image_set_library/presentation/providers/image_set_library_providers.dart';
+import 'package:eromi/shared/domain/models/value_objects/page_request.dart';
+import 'package:eromi/features/image_set_library/presentation/views/image_set_library_page.dart';
+import 'package:eromi/features/library_admin/public/contracts.dart';
+import 'package:eromi/features/library_admin/public/providers/library_admin_state_providers.dart';
 
 import '../../../../../support/pump_localized_app.dart';
 

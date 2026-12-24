@@ -4,25 +4,25 @@ import 'package:flutter_riverpod/flutter_riverpod.dart' show ProviderScope;
 
 import '../hosts/md3e_series_reorder_lab_host.dart';
 
-import 'package:hentai_library/design-system/design_system.dart';
+import 'package:eromi/design-system/design_system.dart';
 import 'package:flutter/material.dart';
 
 import '../preview/md3e_comic_detail_page_preview_data.dart';
 import '../preview/md3e_series_detail_page_preview_data.dart';
 
-import 'package:hentai_library/features/reader/presentation/shell/chrome/reader_viewport_status.dart';
-import 'package:hentai_library/features/reading_history/presentation/patterns/history/reading_history_list_layout.dart';
-import 'package:hentai_library/features/reading_history/presentation/widgets/reading_history_list_item.dart';
-import 'package:hentai_library/features/comic/presentation/patterns/comic_detail/comic_detail_metadata_tags_section.dart';
-import 'package:hentai_library/shared/ui/shell/desktop_shell.dart';
+import 'package:eromi/features/reader/presentation/shell/chrome/reader_viewport_status.dart';
+import 'package:eromi/features/reading_history/presentation/patterns/history/reading_history_list_layout.dart';
+import 'package:eromi/features/reading_history/presentation/widgets/reading_history_list_item.dart';
+import 'package:eromi/features/comic/presentation/patterns/comic_detail/comic_detail_metadata_tags_section.dart';
+import 'package:eromi/shared/ui/shell/desktop_shell.dart';
 
 import '../hosts/md3e_author_detail_page_lab_host.dart';
 import '../hosts/md3e_home_page_lab_host.dart';
 import '../hosts/resource_metadata_media_preview.dart';
 import '../preview/md3e_author_detail_page_preview_data.dart';
 
-import 'package:hentai_library/features/comic_trash/domain/comic_purge_strategy.dart';
-import 'package:hentai_library/features/comic_trash/presentation/views/trash/trash_purge_dialog.dart';
+import 'package:eromi/features/comic_trash/domain/comic_purge_strategy.dart';
+import 'package:eromi/features/comic_trash/presentation/views/trash/trash_purge_dialog.dart';
 
 import '../hosts/md3e_history_browse_page_lab_host.dart';
 import '../preview/md3e_history_browse_page_preview_data.dart';
@@ -38,11 +38,11 @@ import '../lab/pages/library_browse_page.dart';
 import '../hosts/md3e_management_browse_page_lab_host.dart';
 import '../hosts/md3e_settings_page_lab_host.dart';
 
-import 'package:hentai_library/features/image_set_library/domain/image_set_artwork.dart';
-import 'package:hentai_library/features/image_set_library/domain/image_set_facets.dart';
-import 'package:hentai_library/features/image_set_library/domain/image_set_image.dart';
+import 'package:eromi/features/image_set_library/domain/image_set_artwork.dart';
+import 'package:eromi/features/image_set_library/domain/image_set_facets.dart';
+import 'package:eromi/features/image_set_library/domain/image_set_image.dart';
 
-import 'package:hentai_library/features/comic/presentation/views/comic_detail/comic_detail_page.dart';
+import 'package:eromi/features/comic/presentation/views/comic_detail/comic_detail_page.dart';
 
 import '../hosts/md3e_reader_page_lab_host.dart';
 import '../preview/md3e_reader_page_preview_data.dart';
@@ -50,33 +50,33 @@ import '../preview/md3e_tag_input_field_preview.dart';
 
 import '../hosts/md3e_comic_metadata_edit_page_lab_host.dart';
 
-import 'package:hentai_library/features/library_admin/presentation/views/library/library_edit_page.dart';
+import 'package:eromi/features/library_admin/presentation/views/library/library_edit_page.dart';
 
 import '../hosts/md3e_library_create_layout_wizard_lab_host.dart';
 import '../hosts/md3e_library_edit_page_lab_host.dart';
 import '../hosts/md3e_sync_plan_review_dialog_lab_host.dart';
 
-import 'package:hentai_library/features/library_admin/presentation/views/library/catalog_layout_explainer.dart';
+import 'package:eromi/features/library_admin/presentation/views/library/catalog_layout_explainer.dart';
 
-import 'package:hentai_library/features/series/presentation/views/series_detail/series_detail_page_lab_host.dart';
-import 'package:hentai_library/features/comic/public/ui/comic_metadata_edit_draft.dart';
-import 'package:hentai_library/features/comic/public/ui/comic_metadata_edit_layout.dart';
-import 'package:hentai_library/features/comic/public/ui/comic_metadata_edit_present.dart';
-import 'package:hentai_library/features/series/public/ui/series_metadata_edit_layout.dart';
-import 'package:hentai_library/features/series/public/ui/series_metadata_edit_present.dart';
+import 'package:eromi/features/series/presentation/views/series_detail/series_detail_page_lab_host.dart';
+import 'package:eromi/features/comic/public/ui/comic_metadata_edit_draft.dart';
+import 'package:eromi/features/comic/public/ui/comic_metadata_edit_layout.dart';
+import 'package:eromi/features/comic/public/ui/comic_metadata_edit_present.dart';
+import 'package:eromi/features/series/public/ui/series_metadata_edit_layout.dart';
+import 'package:eromi/features/series/public/ui/series_metadata_edit_present.dart';
 
 import '../lab/navigation/md3e_lab_catalog_navigation.dart';
 
-import 'package:hentai_library/features/library_browse/presentation/browse/patterns/library/library_filter_sort_side_sheet.dart';
-import 'package:hentai_library/features/comic_metadata/public/ui/metadata_lab_patterns.dart';
-import 'package:hentai_library/l10n/app_localizations.dart';
-import 'package:hentai_library/shared/ui/l10n/app_localizations_x.dart';
+import 'package:eromi/features/library_browse/presentation/browse/patterns/library/library_filter_sort_side_sheet.dart';
+import 'package:eromi/features/comic_metadata/public/ui/metadata_lab_patterns.dart';
+import 'package:eromi/l10n/app_localizations.dart';
+import 'package:eromi/shared/ui/l10n/app_localizations_x.dart';
 
 import '../preview/md3e_named_facet_multi_select_preview.dart';
 import '../preview/md3e_date_picker_preview.dart';
 import '../preview/md3e_snackbar_preview.dart';
 
-import 'package:hentai_library/shared/domain/models/enums.dart';
+import 'package:eromi/shared/domain/models/enums.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:widgetbook/widgetbook.dart';
 

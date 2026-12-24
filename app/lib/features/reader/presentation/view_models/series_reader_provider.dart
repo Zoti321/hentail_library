@@ -1,7 +1,7 @@
-import 'package:hentai_library/shared/presentation/providers/comic_read_query_provider.dart';
-import 'package:hentai_library/features/reader/application/prepare_reader_context_use_case.dart';
-import 'package:hentai_library/features/reader/presentation/routing/reader_route_context.dart';
-import 'package:hentai_library/shared/presentation/providers/series_reading_context_providers.dart';
+import 'package:eromi/shared/presentation/providers/comic_read_query_provider.dart';
+import 'package:eromi/features/reader/application/prepare_reader_context_use_case.dart';
+import 'package:eromi/features/reader/presentation/routing/reader_route_context.dart';
+import 'package:eromi/shared/presentation/providers/series_reading_context_providers.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'series_reader_provider.g.dart';

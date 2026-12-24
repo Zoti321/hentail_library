@@ -1,9 +1,9 @@
-import 'package:hentai_library/features/series/domain/value_objects/serialization_status.dart';
+import 'package:eromi/features/series/domain/value_objects/serialization_status.dart';
 import 'package:flutter/widgets.dart';
-import 'package:hentai_library/features/comic/public/comic.dart';
-import 'package:hentai_library/shared/domain/models/value_objects/author_ref.dart';
+import 'package:eromi/features/comic/public/comic.dart';
+import 'package:eromi/shared/domain/models/value_objects/author_ref.dart';
 
-export 'package:hentai_library/features/series/domain/value_objects/serialization_status.dart';
+export 'package:eromi/features/series/domain/value_objects/serialization_status.dart';
 
 /// 系列内单册预览项。
 class SeriesDetailComicItem {

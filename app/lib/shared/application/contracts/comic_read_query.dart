@@ -1,4 +1,4 @@
-import 'package:hentai_library/shared/domain/models/enums.dart';
+import 'package:eromi/shared/domain/models/enums.dart';
 
 /// 阅读会话所需的漫画元数据窄读模型（不含 Comic 实体，ADR-0041）。
 ///

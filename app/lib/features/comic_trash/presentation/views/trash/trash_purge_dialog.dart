@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:hentai_library/core/util/format_byte_size.dart';
-import 'package:hentai_library/l10n/app_localizations.dart';
-import 'package:hentai_library/shared/ui/l10n/app_localizations_x.dart';
-import 'package:hentai_library/design-system/design_system.dart';
-import 'package:hentai_library/features/comic_trash/domain/comic_purge_strategy.dart';
+import 'package:eromi/core/util/format_byte_size.dart';
+import 'package:eromi/l10n/app_localizations.dart';
+import 'package:eromi/shared/ui/l10n/app_localizations_x.dart';
+import 'package:eromi/design-system/design_system.dart';
+import 'package:eromi/features/comic_trash/domain/comic_purge_strategy.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 
 String _ellipsisMiddlePath(String path, {int maxLength = 56}) {

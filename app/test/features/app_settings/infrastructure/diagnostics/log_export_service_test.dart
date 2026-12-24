@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:archive/archive.dart';
-import 'package:hentai_library/features/app_settings/infrastructure/diagnostics/log_export_service.dart';
+import 'package:eromi/features/app_settings/infrastructure/diagnostics/log_export_service.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:path/path.dart' as p;
 import 'package:test/test.dart';
@@ -30,8 +30,8 @@ void main() {
         redact: true,
         diagnosticVerbose: false,
         packageInfo: PackageInfo(
-          appName: 'hentai_library',
-          packageName: 'hentai_library',
+          appName: 'eromi',
+          packageName: 'eromi',
           version: '0.0.1',
           buildNumber: '1',
         ),

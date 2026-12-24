@@ -1,6 +1,6 @@
-import 'package:hentai_library/features/image_set_library/domain/artwork_link_specification.dart';
-import 'package:hentai_library/features/image_set_library/domain/image_set_artwork.dart';
-import 'package:hentai_library/features/image_set_library/domain/image_set_artwork_metadata_form.dart';
+import 'package:eromi/features/image_set_library/domain/artwork_link_specification.dart';
+import 'package:eromi/features/image_set_library/domain/image_set_artwork.dart';
+import 'package:eromi/features/image_set_library/domain/image_set_artwork_metadata_form.dart';
 import 'package:test/test.dart';
 
 ImageSetArtwork _artwork({

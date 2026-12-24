@@ -2,8 +2,8 @@
 library;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hentai_library/shared/application/contracts/comic_return_series_commands.dart';
-import 'package:hentai_library/shared/presentation/providers/required_provider.dart';
+import 'package:eromi/shared/application/contracts/comic_return_series_commands.dart';
+import 'package:eromi/shared/presentation/providers/required_provider.dart';
 
 final Provider<RememberComicReturnSeriesCommand>
 rememberComicReturnSeriesCommandProvider = requiredProvider(

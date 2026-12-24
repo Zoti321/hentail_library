@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hentai_library/features/reader/presentation/shell/chrome/reader_chrome_overlay.dart';
-import 'package:hentai_library/features/reader/presentation/shell/chrome/reader_top_bar.dart';
+import 'package:eromi/features/reader/presentation/shell/chrome/reader_chrome_overlay.dart';
+import 'package:eromi/features/reader/presentation/shell/chrome/reader_top_bar.dart';
 import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 
 import '../../../../../support/pump_app.dart';

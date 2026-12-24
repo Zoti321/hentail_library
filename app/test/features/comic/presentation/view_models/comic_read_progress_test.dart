@@ -1,4 +1,4 @@
-import 'package:hentai_library/features/comic/presentation/view_models/comic_read_progress.dart';
+import 'package:eromi/features/comic/presentation/view_models/comic_read_progress.dart';
 import 'package:test/test.dart';
 
 void main() {

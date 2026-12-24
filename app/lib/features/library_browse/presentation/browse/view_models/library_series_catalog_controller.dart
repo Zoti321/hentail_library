@@ -1,20 +1,20 @@
-import 'package:hentai_library/shared/presentation/providers/browse_library_scope_providers.dart';
-import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_tab_page_size_notifier.dart';
-import 'package:hentai_library/features/comic/public/contracts.dart';
-import 'package:hentai_library/features/library_browse/presentation/browse/models/series_browse_view_object.dart';
-import 'package:hentai_library/shared/domain/models/enums.dart';
-import 'package:hentai_library/shared/domain/models/value_objects/page_jump.dart';
-import 'package:hentai_library/shared/domain/models/value_objects/paged_result.dart';
-import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_catalog_revision_coordinator.dart';
-import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_catalog_state.dart';
-import 'package:hentai_library/shared/ui/catalog/pagination/library_pagination.dart';
-import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_series_filters_notifier.dart';
-import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_tab_filter_sort_providers.dart';
-import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_tab_page_size_providers.dart';
-import 'package:hentai_library/shared/ui/catalog/pagination/catalog_pagination_engine.dart';
+import 'package:eromi/shared/presentation/providers/browse_library_scope_providers.dart';
+import 'package:eromi/features/library_browse/presentation/browse/view_models/library_tab_page_size_notifier.dart';
+import 'package:eromi/features/comic/public/contracts.dart';
+import 'package:eromi/features/library_browse/presentation/browse/models/series_browse_view_object.dart';
+import 'package:eromi/shared/domain/models/enums.dart';
+import 'package:eromi/shared/domain/models/value_objects/page_jump.dart';
+import 'package:eromi/shared/domain/models/value_objects/paged_result.dart';
+import 'package:eromi/features/library_browse/presentation/browse/view_models/library_catalog_revision_coordinator.dart';
+import 'package:eromi/features/library_browse/presentation/browse/view_models/library_catalog_state.dart';
+import 'package:eromi/shared/ui/catalog/pagination/library_pagination.dart';
+import 'package:eromi/features/library_browse/presentation/browse/view_models/library_series_filters_notifier.dart';
+import 'package:eromi/features/library_browse/presentation/browse/view_models/library_tab_filter_sort_providers.dart';
+import 'package:eromi/features/library_browse/presentation/browse/view_models/library_tab_page_size_providers.dart';
+import 'package:eromi/shared/ui/catalog/pagination/catalog_pagination_engine.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:hentai_library/features/library_admin/public.dart';
-import 'package:hentai_library/features/series/public.dart';
+import 'package:eromi/features/library_admin/public.dart';
+import 'package:eromi/features/series/public.dart';
 
 part 'library_series_catalog_controller.g.dart';
 

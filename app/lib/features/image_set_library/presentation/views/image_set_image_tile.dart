@@ -3,10 +3,10 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hentai_library/design-system/design_system.dart';
-import 'package:hentai_library/features/image_set_library/domain/image_set_image.dart';
-import 'package:hentai_library/features/image_set_library/presentation/providers/image_set_library_providers.dart';
-import 'package:hentai_library/shared/ui/image/catalog_image_filter_quality.dart';
+import 'package:eromi/design-system/design_system.dart';
+import 'package:eromi/features/image_set_library/domain/image_set_image.dart';
+import 'package:eromi/features/image_set_library/presentation/providers/image_set_library_providers.dart';
+import 'package:eromi/shared/ui/image/catalog_image_filter_quality.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 
 /// Fallback aspect while catalog dimensions are unknown.

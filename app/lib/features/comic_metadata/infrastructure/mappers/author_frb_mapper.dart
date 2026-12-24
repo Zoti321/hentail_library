@@ -1,6 +1,6 @@
-import 'package:hentai_library/features/comic_metadata/domain/author.dart';
-import 'package:hentai_library/features/comic_metadata/domain/author_detail.dart';
-import 'package:hentai_library/src/rust/api/author.dart' as rust_author;
+import 'package:eromi/features/comic_metadata/domain/author.dart';
+import 'package:eromi/features/comic_metadata/domain/author_detail.dart';
+import 'package:eromi/src/rust/api/author.dart' as rust_author;
 
 Author mapAuthorIdentity(rust_author.AuthorIdentityFrbDto dto) {
   return Author(id: dto.id.toInt(), name: dto.name, verified: dto.verified);

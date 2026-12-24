@@ -1,15 +1,15 @@
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
-import 'package:hentai_library/shared/presentation/providers/series_slot_providers.dart';
-import 'package:hentai_library/shared/ui/slots/series_slots.dart';
-import 'package:hentai_library/features/series/public/providers/series_cover_providers.dart';
-import 'package:hentai_library/shared/domain/models/enums.dart';
-import 'package:hentai_library/shared/domain/thumbnail/series_cover_source.dart';
-import 'package:hentai_library/shared/ui/models/comic_cover_source.dart';
-import 'package:hentai_library/shared/ui/widgets/catalog/catalog_cover_hero.dart';
-import 'package:hentai_library/shared/ui/widgets/element/image/card_letterboxed_cover_image.dart';
-import 'package:hentai_library/design-system/design_system.dart';
+import 'package:eromi/shared/presentation/providers/series_slot_providers.dart';
+import 'package:eromi/shared/ui/slots/series_slots.dart';
+import 'package:eromi/features/series/public/providers/series_cover_providers.dart';
+import 'package:eromi/shared/domain/models/enums.dart';
+import 'package:eromi/shared/domain/thumbnail/series_cover_source.dart';
+import 'package:eromi/shared/ui/models/comic_cover_source.dart';
+import 'package:eromi/shared/ui/widgets/catalog/catalog_cover_hero.dart';
+import 'package:eromi/shared/ui/widgets/element/image/card_letterboxed_cover_image.dart';
+import 'package:eromi/design-system/design_system.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 /// 系列封面：优先自定义系列缩略图，否则回退到成员漫画封面。

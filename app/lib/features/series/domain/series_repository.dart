@@ -1,14 +1,14 @@
-import 'package:hentai_library/features/series/domain/value_objects/serialization_status.dart';
-import 'package:hentai_library/features/series/domain/library_series_grouping.dart';
-import 'package:hentai_library/features/series/domain/library_series_filter.dart';
-import 'package:hentai_library/features/series/domain/library_series_sort_option.dart';
-import 'package:hentai_library/features/series/domain/series.dart';
-import 'package:hentai_library/shared/domain/models/value_objects/page_request.dart';
-import 'package:hentai_library/shared/domain/models/value_objects/paged_result.dart';
-import 'package:hentai_library/features/series/domain/series_comic_page_item.dart';
-import 'package:hentai_library/features/series/domain/value_objects/series_comics_metadata.dart';
-import 'package:hentai_library/shared/domain/models/value_objects/series_item_membership.dart';
-import 'package:hentai_library/shared/domain/reading/series_reading_context.dart';
+import 'package:eromi/features/series/domain/value_objects/serialization_status.dart';
+import 'package:eromi/features/series/domain/library_series_grouping.dart';
+import 'package:eromi/features/series/domain/library_series_filter.dart';
+import 'package:eromi/features/series/domain/library_series_sort_option.dart';
+import 'package:eromi/features/series/domain/series.dart';
+import 'package:eromi/shared/domain/models/value_objects/page_request.dart';
+import 'package:eromi/shared/domain/models/value_objects/paged_result.dart';
+import 'package:eromi/features/series/domain/series_comic_page_item.dart';
+import 'package:eromi/features/series/domain/value_objects/series_comics_metadata.dart';
+import 'package:eromi/shared/domain/models/value_objects/series_item_membership.dart';
+import 'package:eromi/shared/domain/reading/series_reading_context.dart';
 
 /// Series 仓储：文件夹 sync 自动生成；用户可编辑连载状态与计划总卷数。
 abstract class SeriesRepository {

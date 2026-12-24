@@ -1,7 +1,7 @@
-import 'package:hentai_library/features/image_set_library/domain/unclassified_resources.dart';
-import 'package:hentai_library/features/image_set_library/domain/unclassified_resources_port.dart';
-import 'package:hentai_library/infrastructure/frb/frb_call_guard.dart';
-import 'package:hentai_library/src/rust/api/image_set.dart' as rust;
+import 'package:eromi/features/image_set_library/domain/unclassified_resources.dart';
+import 'package:eromi/features/image_set_library/domain/unclassified_resources_port.dart';
+import 'package:eromi/infrastructure/frb/frb_call_guard.dart';
+import 'package:eromi/src/rust/api/image_set.dart' as rust;
 
 class UnclassifiedResourcesFrbAdapter implements UnclassifiedResourcesPort {
   const UnclassifiedResourcesFrbAdapter();

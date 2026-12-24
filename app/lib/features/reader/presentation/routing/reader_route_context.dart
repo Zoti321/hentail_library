@@ -1,6 +1,6 @@
-import 'package:hentai_library/features/reader/application/open_reader_args.dart';
-import 'package:hentai_library/features/reader/domain/read_session_capabilities.dart';
-import 'package:hentai_library/features/reader/domain/read_session_source.dart';
+import 'package:eromi/features/reader/application/open_reader_args.dart';
+import 'package:eromi/features/reader/domain/read_session_capabilities.dart';
+import 'package:eromi/features/reader/domain/read_session_source.dart';
 
 class ReaderComicListItem {
   const ReaderComicListItem({

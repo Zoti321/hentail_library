@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hentai_library/features/image_set_library/domain/image_set_artwork.dart';
+import 'package:eromi/features/image_set_library/domain/image_set_artwork.dart';
 
 import '../../widgetbook/hosts/md3e_image_set_trash_section_lab_host.dart';
 import '../support/pump_localized_app.dart';

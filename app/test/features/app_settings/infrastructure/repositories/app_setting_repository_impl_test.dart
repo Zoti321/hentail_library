@@ -1,12 +1,12 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hentai_library/features/app_settings/infrastructure/repositories/app_setting_repository_impl.dart';
-import 'package:hentai_library/features/app_settings/infrastructure/repositories/app_setting_storage.dart';
-import 'package:hentai_library/features/app_settings/domain/app_setting.dart';
-import 'package:hentai_library/features/comic/infrastructure/migrations/comic_smart_facet_preference_migration.dart';
-import 'package:hentai_library/features/home/infrastructure/migrations/home_probe_preference_migration.dart';
-import 'package:hentai_library/features/library_browse/infrastructure/migrations/library_browse_shell_preference_migration.dart';
+import 'package:eromi/features/app_settings/infrastructure/repositories/app_setting_repository_impl.dart';
+import 'package:eromi/features/app_settings/infrastructure/repositories/app_setting_storage.dart';
+import 'package:eromi/features/app_settings/domain/app_setting.dart';
+import 'package:eromi/features/comic/infrastructure/migrations/comic_smart_facet_preference_migration.dart';
+import 'package:eromi/features/home/infrastructure/migrations/home_probe_preference_migration.dart';
+import 'package:eromi/features/library_browse/infrastructure/migrations/library_browse_shell_preference_migration.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _MemoryLegacySettingsJsonFile implements LegacySettingsJsonFile {

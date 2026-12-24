@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:hentai_library/design-system/design_system.dart';
-import 'package:hentai_library/features/library_browse/public/ui/library_browse_shell_settings_sections.dart';
+import 'package:eromi/design-system/design_system.dart';
+import 'package:eromi/features/library_browse/public/ui/library_browse_shell_settings_sections.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hentai_library/features/app_settings/presentation/lab/lab_settings_provider_overrides.dart';
-import 'package:hentai_library/features/app_settings/presentation/lab/lab_settings_sections.dart';
-import 'package:hentai_library/features/app_settings/presentation/patterns/settings/settings_catalog.dart';
-import 'package:hentai_library/features/app_settings/presentation/views/settings_page/settings_page_body.dart';
+import 'package:eromi/features/app_settings/presentation/lab/lab_settings_provider_overrides.dart';
+import 'package:eromi/features/app_settings/presentation/lab/lab_settings_sections.dart';
+import 'package:eromi/features/app_settings/presentation/patterns/settings/settings_catalog.dart';
+import 'package:eromi/features/app_settings/presentation/views/settings_page/settings_page_body.dart';
 
 /// Lab / Widgetbook：生产 sections + in-memory [settingsProvider]；阅读 / 元数据备份仍为 mock。
 class SettingsPageLabHost extends StatefulWidget {

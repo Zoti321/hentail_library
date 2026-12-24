@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:hentai_library/infrastructure/events/stream_domain_event_bus.dart';
-import 'package:hentai_library/shared/domain/events/events.dart';
+import 'package:eromi/infrastructure/events/stream_domain_event_bus.dart';
+import 'package:eromi/shared/domain/events/events.dart';
 import 'package:test/test.dart';
 
 /// ADR-0039 §6 不变量：同步投递、类型过滤、多订阅、不重放、可释放。

@@ -1,4 +1,4 @@
-import 'package:hentai_library/core/async/cancellation_token.dart';
+import 'package:eromi/core/async/cancellation_token.dart';
 import 'package:test/test.dart';
 
 void main() {

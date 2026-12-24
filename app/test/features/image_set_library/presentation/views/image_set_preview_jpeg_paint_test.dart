@@ -4,9 +4,9 @@ import 'package:extended_image/extended_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
-import 'package:hentai_library/shared/ui/models/comic_cover_source.dart';
-import 'package:hentai_library/shared/ui/widgets/element/image/app_comic_image.dart';
-import 'package:hentai_library/shared/ui/widgets/element/image/card_letterboxed_cover_image.dart';
+import 'package:eromi/shared/ui/models/comic_cover_source.dart';
+import 'package:eromi/shared/ui/widgets/element/image/app_comic_image.dart';
+import 'package:eromi/shared/ui/widgets/element/image/card_letterboxed_cover_image.dart';
 
 import '../../../../support/pump_localized_app.dart';
 

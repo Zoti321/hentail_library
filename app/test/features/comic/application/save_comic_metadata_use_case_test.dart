@@ -1,9 +1,9 @@
 import 'package:test/test.dart';
-import 'package:hentai_library/features/comic/application/save_comic_metadata_use_case.dart';
-import 'package:hentai_library/features/comic/application/apply_comic_metadata_form_use_case.dart';
-import 'package:hentai_library/features/comic/domain/comic.dart';
-import 'package:hentai_library/features/comic/domain/value_objects/comic_metadata_form.dart';
-import 'package:hentai_library/shared/domain/models/enums.dart';
+import 'package:eromi/features/comic/application/save_comic_metadata_use_case.dart';
+import 'package:eromi/features/comic/application/apply_comic_metadata_form_use_case.dart';
+import 'package:eromi/features/comic/domain/comic.dart';
+import 'package:eromi/features/comic/domain/value_objects/comic_metadata_form.dart';
+import 'package:eromi/shared/domain/models/enums.dart';
 
 void main() {
   final comic = Comic.restore(

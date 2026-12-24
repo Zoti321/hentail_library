@@ -1,11 +1,11 @@
-import 'package:hentai_library/features/comic/domain/value_objects/resource_fingerprint.dart';
-import 'package:hentai_library/features/comic/domain/value_objects/content_rating.dart';
-import 'package:hentai_library/features/comic/domain/comic.dart';
-import 'package:hentai_library/features/comic/domain/value_objects/comic_meta_locks.dart';
-import 'package:hentai_library/features/comic_metadata/public/comic_metadata_entities.dart';
-import 'package:hentai_library/shared/domain/models/enums.dart';
-import 'package:hentai_library/shared/domain/models/value_objects/author_ref.dart';
-import 'package:hentai_library/src/rust/api/comic.dart' as rust;
+import 'package:eromi/features/comic/domain/value_objects/resource_fingerprint.dart';
+import 'package:eromi/features/comic/domain/value_objects/content_rating.dart';
+import 'package:eromi/features/comic/domain/comic.dart';
+import 'package:eromi/features/comic/domain/value_objects/comic_meta_locks.dart';
+import 'package:eromi/features/comic_metadata/public/comic_metadata_entities.dart';
+import 'package:eromi/shared/domain/models/enums.dart';
+import 'package:eromi/shared/domain/models/value_objects/author_ref.dart';
+import 'package:eromi/src/rust/api/comic.dart' as rust;
 
 /// FRB `ComicDto` → comic 领域 [Comic]（ADR-0041 恢复入口）。
 Comic mapRustComic(rust.ComicDto dto) {

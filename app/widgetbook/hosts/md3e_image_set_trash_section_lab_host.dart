@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hentai_library/features/image_set_library/application/manage_trashed_image_set_artworks_use_case.dart';
-import 'package:hentai_library/features/image_set_library/domain/image_set_artwork.dart';
-import 'package:hentai_library/features/image_set_library/domain/image_set_image.dart';
-import 'package:hentai_library/features/image_set_library/presentation/providers/image_set_artwork_providers.dart';
-import 'package:hentai_library/features/image_set_library/presentation/providers/image_set_image_thumb_providers.dart';
-import 'package:hentai_library/features/image_set_library/presentation/providers/image_set_library_providers.dart';
-import 'package:hentai_library/features/image_set_library/presentation/views/image_set_trash_section.dart';
-import 'package:hentai_library/features/library_admin/public.dart';
-import 'package:hentai_library/shared/domain/models/enums.dart';
+import 'package:eromi/features/image_set_library/application/manage_trashed_image_set_artworks_use_case.dart';
+import 'package:eromi/features/image_set_library/domain/image_set_artwork.dart';
+import 'package:eromi/features/image_set_library/domain/image_set_image.dart';
+import 'package:eromi/features/image_set_library/presentation/providers/image_set_artwork_providers.dart';
+import 'package:eromi/features/image_set_library/presentation/providers/image_set_image_thumb_providers.dart';
+import 'package:eromi/features/image_set_library/presentation/providers/image_set_library_providers.dart';
+import 'package:eromi/features/image_set_library/presentation/views/image_set_trash_section.dart';
+import 'package:eromi/features/library_admin/public.dart';
+import 'package:eromi/shared/domain/models/enums.dart';
 import 'package:riverpod/misc.dart' show Override;
 
 import '../preview/md3e_image_set_browse_preview_data.dart';

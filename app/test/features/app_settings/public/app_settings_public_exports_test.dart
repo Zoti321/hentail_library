@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hentai_library/features/app_settings/public.dart';
+import 'package:eromi/features/app_settings/public.dart';
 
 void main() {
   test('public barrel exports schema, state and UI', () {

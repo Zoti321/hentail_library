@@ -1,5 +1,5 @@
-import 'package:hentai_library/features/reader/domain/reading_mode.dart';
-import 'package:hentai_library/features/reader/domain/spread/spread_table.dart';
+import 'package:eromi/features/reader/domain/reading_mode.dart';
+import 'package:eromi/features/reader/domain/spread/spread_table.dart';
 import 'package:test/test.dart';
 
 /// Characterization: mode switch keeps a stable absolute page for viewer seed.

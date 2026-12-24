@@ -1,5 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hentai_library/shared/presentation/providers/required_provider.dart';
+import 'package:eromi/shared/presentation/providers/required_provider.dart';
 
 /// 后台缩略图队列是否活跃（#512）。
 ///

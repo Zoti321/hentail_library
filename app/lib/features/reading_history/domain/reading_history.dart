@@ -1,5 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:hentai_library/features/reading_history/domain/reading_history_exceptions.dart';
+import 'package:eromi/features/reading_history/domain/reading_history_exceptions.dart';
 
 part 'reading_history.freezed.dart';
 

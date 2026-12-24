@@ -1,10 +1,10 @@
 import 'package:animations/animations.dart';
 import 'package:flutter/material.dart';
-import 'package:hentai_library/features/comic/presentation/views/comic_detail/comic_detail_view_object.dart';
+import 'package:eromi/features/comic/presentation/views/comic_detail/comic_detail_view_object.dart';
 
 import '../../hosts/md3e_reader_page_lab_host.dart';
 
-import 'package:hentai_library/design-system/design_system.dart';
+import 'package:eromi/design-system/design_system.dart';
 
 import '../../preview/md3e_reader_page_preview_data.dart';
 

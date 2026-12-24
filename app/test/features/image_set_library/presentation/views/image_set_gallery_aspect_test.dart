@@ -1,8 +1,8 @@
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hentai_library/features/image_set_library/domain/image_set_image.dart';
-import 'package:hentai_library/features/image_set_library/presentation/views/image_set_image_tile.dart';
+import 'package:eromi/features/image_set_library/domain/image_set_image.dart';
+import 'package:eromi/features/image_set_library/presentation/views/image_set_image_tile.dart';
 
 /// 1×1 PNG (IHDR width/height = 1).
 final Uint8List _png1x1 = Uint8List.fromList(<int>[

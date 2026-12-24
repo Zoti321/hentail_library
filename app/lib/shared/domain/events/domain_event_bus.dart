@@ -1,5 +1,5 @@
-import 'package:hentai_library/shared/domain/events/domain_event.dart';
-import 'package:hentai_library/shared/domain/events/domain_event_publisher.dart';
+import 'package:eromi/shared/domain/events/domain_event.dart';
+import 'package:eromi/shared/domain/events/domain_event_publisher.dart';
 
 /// 订阅侧契约（ADR-0039）：`shared/di` 的 token 类型，避免 DI 依赖实现层。
 abstract class DomainEventBus implements DomainEventPublisher {

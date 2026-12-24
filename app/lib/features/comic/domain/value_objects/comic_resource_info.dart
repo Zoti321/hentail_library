@@ -1,6 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:hentai_library/shared/domain/models/enums.dart';
-import 'package:hentai_library/features/comic/domain/value_objects/resource_fingerprint.dart';
+import 'package:eromi/shared/domain/models/enums.dart';
+import 'package:eromi/features/comic/domain/value_objects/resource_fingerprint.dart';
 
 part 'comic_resource_info.freezed.dart';
 

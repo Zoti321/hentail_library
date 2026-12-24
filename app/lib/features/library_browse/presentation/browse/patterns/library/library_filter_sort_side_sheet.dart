@@ -1,19 +1,19 @@
-import 'package:hentai_library/features/library_browse/domain/browse/library_comic_browse_preferences.dart';
+import 'package:eromi/features/library_browse/domain/browse/library_comic_browse_preferences.dart';
 
 import 'dart:math' as math;
 
-import 'package:hentai_library/features/comic/public.dart';
+import 'package:eromi/features/comic/public.dart';
 
 import 'package:flutter/material.dart';
-import 'package:hentai_library/l10n/app_localizations.dart';
-import 'package:hentai_library/shared/ui/l10n/app_localizations_x.dart';
-import 'package:hentai_library/design-system/design_system.dart';
-import 'package:hentai_library/features/library_browse/domain/browse/library_age_restriction_filter.dart';
-import 'package:hentai_library/features/library_browse/domain/browse/library_media_type_filter.dart';
+import 'package:eromi/l10n/app_localizations.dart';
+import 'package:eromi/shared/ui/l10n/app_localizations_x.dart';
+import 'package:eromi/design-system/design_system.dart';
+import 'package:eromi/features/library_browse/domain/browse/library_age_restriction_filter.dart';
+import 'package:eromi/features/library_browse/domain/browse/library_media_type_filter.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_symbols_icons/symbols.dart';
-import 'package:hentai_library/features/library_browse/presentation/l10n/library_browse_l10n.dart';
-import 'package:hentai_library/features/comic/public/l10n/comic_l10n.dart';
+import 'package:eromi/features/library_browse/presentation/l10n/library_browse_l10n.dart';
+import 'package:eromi/features/comic/public/l10n/comic_l10n.dart';
 
 export 'library_filter_sort_drawer_host.dart';
 

@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hentai_library/features/image_set_library/application/merge_image_set_artworks_use_case.dart';
-import 'package:hentai_library/features/image_set_library/domain/image_set_artwork.dart';
-import 'package:hentai_library/shared/domain/events/events.dart';
+import 'package:eromi/features/image_set_library/application/merge_image_set_artworks_use_case.dart';
+import 'package:eromi/features/image_set_library/domain/image_set_artwork.dart';
+import 'package:eromi/shared/domain/events/events.dart';
 
 void main() {
   test('merges via port then publishes LibraryCatalogChanged', () async {

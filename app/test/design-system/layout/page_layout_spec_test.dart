@@ -1,6 +1,6 @@
 import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hentai_library/design-system/design_system.dart';
+import 'package:eromi/design-system/design_system.dart';
 
 PageLayoutSpec _resolve(double width, LayoutInputMode mode) {
   return PageLayoutSpec.resolve(

@@ -5,8 +5,8 @@
 library;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hentai_library/features/comic_metadata/public/comic_metadata_entities.dart';
-import 'package:hentai_library/shared/presentation/providers/required_provider.dart';
+import 'package:eromi/features/comic_metadata/public/comic_metadata_entities.dart';
+import 'package:eromi/shared/presentation/providers/required_provider.dart';
 
 final Provider<AsyncValue<List<Tag>>> libraryTagDictionaryStateProvider =
     requiredProvider('libraryTagDictionaryStateProvider');

@@ -1,4 +1,4 @@
-import 'package:hentai_library/features/app_settings/presentation/providers/diagnostic_providers.dart';
+import 'package:eromi/features/app_settings/presentation/providers/diagnostic_providers.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'diagnostic_mode_notifier.g.dart';

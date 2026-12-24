@@ -1,4 +1,4 @@
-import 'package:hentai_library/shared/domain/exceptions/domain_exception.dart';
+import 'package:eromi/shared/domain/exceptions/domain_exception.dart';
 
 /// 库浏览筛选相关的领域规则违反。
 final class LibraryBrowseException extends DomainException {

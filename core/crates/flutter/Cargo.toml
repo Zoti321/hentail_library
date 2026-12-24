@@ -1,6 +1,6 @@
 [package]
-name = "hentai_flutter"
-description = "Flutter Rust Bridge glue for Hentai Library"
+name = "eromi_flutter"
+description = "Flutter Rust Bridge glue for Eromi"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

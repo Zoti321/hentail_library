@@ -1,19 +1,19 @@
 import 'dart:async';
 import 'dart:typed_data';
 
-import 'package:hentai_library/features/reader/application/open_read_session_use_case.dart';
-import 'package:hentai_library/features/reader/application/read_session_page_load_exception.dart';
-import 'package:hentai_library/features/reader/application/manage_read_session_use_case.dart';
-import 'package:hentai_library/features/reader/domain/comic_page_source_port.dart';
-import 'package:hentai_library/features/reader/domain/image_set_navigation.dart';
-import 'package:hentai_library/features/reader/domain/image_set_read_port.dart';
-import 'package:hentai_library/features/reader/domain/native_reader_port.dart';
-import 'package:hentai_library/features/reader/domain/opened_read_session.dart';
-import 'package:hentai_library/features/reader/domain/read_session_capabilities.dart';
-import 'package:hentai_library/features/reader/domain/read_session_page.dart';
-import 'package:hentai_library/features/reader/domain/read_session_source.dart';
-import 'package:hentai_library/features/reader/domain/reader_page_payload.dart';
-import 'package:hentai_library/shared/application/contracts/comic_read_query.dart';
+import 'package:eromi/features/reader/application/open_read_session_use_case.dart';
+import 'package:eromi/features/reader/application/read_session_page_load_exception.dart';
+import 'package:eromi/features/reader/application/manage_read_session_use_case.dart';
+import 'package:eromi/features/reader/domain/comic_page_source_port.dart';
+import 'package:eromi/features/reader/domain/image_set_navigation.dart';
+import 'package:eromi/features/reader/domain/image_set_read_port.dart';
+import 'package:eromi/features/reader/domain/native_reader_port.dart';
+import 'package:eromi/features/reader/domain/opened_read_session.dart';
+import 'package:eromi/features/reader/domain/read_session_capabilities.dart';
+import 'package:eromi/features/reader/domain/read_session_page.dart';
+import 'package:eromi/features/reader/domain/read_session_source.dart';
+import 'package:eromi/features/reader/domain/reader_page_payload.dart';
+import 'package:eromi/shared/application/contracts/comic_read_query.dart';
 import 'package:test/test.dart';
 
 class _NoComicLookup implements ComicReadQuery {

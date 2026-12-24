@@ -2,10 +2,10 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:path/path.dart' as p;
-import 'package:hentai_library/features/metadata_backup/domain/metadata_backup_file_gateway.dart';
-import 'package:hentai_library/features/metadata_backup/domain/metadata_backup_naming.dart';
-import 'package:hentai_library/features/metadata_backup/infrastructure/metadata_backup_codec.dart';
-import 'package:hentai_library/features/metadata_backup/infrastructure/metadata_backup_paths.dart';
+import 'package:eromi/features/metadata_backup/domain/metadata_backup_file_gateway.dart';
+import 'package:eromi/features/metadata_backup/domain/metadata_backup_naming.dart';
+import 'package:eromi/features/metadata_backup/infrastructure/metadata_backup_codec.dart';
+import 'package:eromi/features/metadata_backup/infrastructure/metadata_backup_paths.dart';
 
 class LocalMetadataBackupFileGateway implements MetadataBackupFileGateway {
   const LocalMetadataBackupFileGateway();

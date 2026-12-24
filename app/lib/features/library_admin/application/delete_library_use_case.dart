@@ -1,5 +1,5 @@
-import 'package:hentai_library/shared/domain/events/events.dart';
-import 'package:hentai_library/features/library_admin/domain/library_repository.dart';
+import 'package:eromi/shared/domain/events/events.dart';
+import 'package:eromi/features/library_admin/domain/library_repository.dart';
 
 class DeleteLibraryUseCase {
   const DeleteLibraryUseCase(this.repository, this.events);

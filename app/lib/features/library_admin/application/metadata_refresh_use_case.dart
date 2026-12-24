@@ -1,6 +1,6 @@
-import 'package:hentai_library/features/library_admin/domain/metadata_refresh_port.dart';
-import 'package:hentai_library/features/library_admin/domain/metadata_refresh_types.dart';
-import 'package:hentai_library/shared/domain/events/events.dart';
+import 'package:eromi/features/library_admin/domain/metadata_refresh_port.dart';
+import 'package:eromi/features/library_admin/domain/metadata_refresh_types.dart';
+import 'package:eromi/shared/domain/events/events.dart';
 
 /// 元数据刷新编排：经 [MetadataRefreshPort] 调用 Rust，并在写入完成后发布目录变更。
 class MetadataRefreshUseCase {

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:hentai_library/l10n/app_localizations.dart';
-import 'package:hentai_library/shared/ui/l10n/app_localizations_x.dart';
-import 'package:hentai_library/features/reader/presentation/shell/chrome/reader_adaptive_panel.dart';
-import 'package:hentai_library/features/reader/presentation/shell/series/reader_series_volume.dart';
+import 'package:eromi/l10n/app_localizations.dart';
+import 'package:eromi/shared/ui/l10n/app_localizations_x.dart';
+import 'package:eromi/features/reader/presentation/shell/chrome/reader_adaptive_panel.dart';
+import 'package:eromi/features/reader/presentation/shell/series/reader_series_volume.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_symbols_icons/symbols.dart';
 

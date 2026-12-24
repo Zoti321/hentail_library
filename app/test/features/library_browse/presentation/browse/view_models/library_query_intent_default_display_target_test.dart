@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hentai_library/features/library_browse/domain/browse/library_browse_shell_preferences.dart';
-import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_browse_shell_preferences_notifier.dart';
-import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_query_intent_notifier.dart';
-import 'package:hentai_library/features/library_browse/presentation/providers/library_browse_preferences_provider.dart';
-import 'package:hentai_library/shared/domain/models/enums.dart';
+import 'package:eromi/features/library_browse/domain/browse/library_browse_shell_preferences.dart';
+import 'package:eromi/features/library_browse/presentation/browse/view_models/library_browse_shell_preferences_notifier.dart';
+import 'package:eromi/features/library_browse/presentation/browse/view_models/library_query_intent_notifier.dart';
+import 'package:eromi/features/library_browse/presentation/providers/library_browse_preferences_provider.dart';
+import 'package:eromi/shared/domain/models/enums.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:riverpod/misc.dart' show Override;
 

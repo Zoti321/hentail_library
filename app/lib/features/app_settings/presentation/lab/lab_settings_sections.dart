@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:hentai_library/features/app_settings/presentation/patterns/settings/settings_catalog.dart';
-import 'package:hentai_library/features/app_settings/presentation/patterns/settings/settings_detail_panes.dart';
-import 'package:hentai_library/features/app_settings/presentation/views/settings_page/settings_sections.dart';
+import 'package:eromi/features/app_settings/presentation/patterns/settings/settings_catalog.dart';
+import 'package:eromi/features/app_settings/presentation/patterns/settings/settings_detail_panes.dart';
+import 'package:eromi/features/app_settings/presentation/views/settings_page/settings_sections.dart';
 
 /// Lab / Widgetbook section composition: production tiles where faked providers
 /// suffice; reading / metadataBackup keep in-memory mocks.

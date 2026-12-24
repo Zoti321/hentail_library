@@ -5,24 +5,24 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hentai_library/shared/ui/l10n/app_localizations_x.dart';
-import 'package:hentai_library/features/library_admin/presentation/views/comic_metadata_bulk_patch_shell_feedback.dart';
-import 'package:hentai_library/features/library_admin/presentation/views/library_scan_shell_feedback.dart';
-import 'package:hentai_library/features/library_admin/presentation/views/library_scan_shell_progress.dart';
-import 'package:hentai_library/features/library_admin/domain/library_sync_state.dart';
-import 'package:hentai_library/features/library_admin/presentation/views/home_library_dashboard/home_library_dashboard_rows.dart';
-import 'package:hentai_library/features/library_admin/presentation/views/navigation/app_navigation.dart';
-import 'package:hentai_library/features/library_admin/presentation/views/navigation/production_shell_adapters.dart';
-import 'package:hentai_library/features/library_admin/public/providers/library_admin_state_providers.dart';
-import 'package:hentai_library/features/home/public/home_library_stat.dart';
-import 'package:hentai_library/features/library_admin/domain/local_library.dart';
-import 'package:hentai_library/shared/ui/patterns/home/home_library_dashboard_models.dart';
-import 'package:hentai_library/design-system/design_system.dart';
-import 'package:hentai_library/shared/ui/shell/app_shell_slot.dart';
-import 'package:hentai_library/shared/ui/navigation/app_navigator_context.dart';
+import 'package:eromi/shared/ui/l10n/app_localizations_x.dart';
+import 'package:eromi/features/library_admin/presentation/views/comic_metadata_bulk_patch_shell_feedback.dart';
+import 'package:eromi/features/library_admin/presentation/views/library_scan_shell_feedback.dart';
+import 'package:eromi/features/library_admin/presentation/views/library_scan_shell_progress.dart';
+import 'package:eromi/features/library_admin/domain/library_sync_state.dart';
+import 'package:eromi/features/library_admin/presentation/views/home_library_dashboard/home_library_dashboard_rows.dart';
+import 'package:eromi/features/library_admin/presentation/views/navigation/app_navigation.dart';
+import 'package:eromi/features/library_admin/presentation/views/navigation/production_shell_adapters.dart';
+import 'package:eromi/features/library_admin/public/providers/library_admin_state_providers.dart';
+import 'package:eromi/features/home/public/home_library_stat.dart';
+import 'package:eromi/features/library_admin/domain/local_library.dart';
+import 'package:eromi/shared/ui/patterns/home/home_library_dashboard_models.dart';
+import 'package:eromi/design-system/design_system.dart';
+import 'package:eromi/shared/ui/shell/app_shell_slot.dart';
+import 'package:eromi/shared/ui/navigation/app_navigator_context.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
-import 'package:hentai_library/features/home/public/providers/home_library_stats_stream.dart';
-import 'package:hentai_library/shared/application/product_ui_flags.dart';
+import 'package:eromi/features/home/public/providers/home_library_stats_stream.dart';
+import 'package:eromi/shared/application/product_ui_flags.dart';
 
 List<Widget> libraryAdminShellFeedbackBelowTitleBar() {
   return const <Widget>[

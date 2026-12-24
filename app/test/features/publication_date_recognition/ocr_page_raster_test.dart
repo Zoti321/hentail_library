@@ -2,7 +2,7 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
-import 'package:hentai_library/features/publication_date_recognition/infrastructure/ocr_page_raster.dart';
+import 'package:eromi/features/publication_date_recognition/infrastructure/ocr_page_raster.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

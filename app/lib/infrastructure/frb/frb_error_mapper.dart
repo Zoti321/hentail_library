@@ -1,6 +1,6 @@
-import 'package:hentai_library/infrastructure/frb/frb_operation_exception.dart';
-import 'package:hentai_library/shared/application/errors/app_exception.dart';
-import 'package:hentai_library/src/rust/api/init.dart';
+import 'package:eromi/infrastructure/frb/frb_operation_exception.dart';
+import 'package:eromi/shared/application/errors/app_exception.dart';
+import 'package:eromi/src/rust/api/init.dart';
 
 /// 将 Rust FRB 结构化错误映射为 Dart [AppException]。
 AppException mapFrbError(

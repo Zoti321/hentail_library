@@ -1,4 +1,4 @@
-import 'package:hentai_library/features/metadata_backup/domain/metadata_export_options.dart';
+import 'package:eromi/features/metadata_backup/domain/metadata_export_options.dart';
 import 'package:test/test.dart';
 
 void main() {

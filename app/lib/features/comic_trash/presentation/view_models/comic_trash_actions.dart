@@ -1,9 +1,9 @@
-import 'package:hentai_library/shared/application/errors/app_exception.dart';
-import 'package:hentai_library/features/comic_trash/application/comic_trash_service.dart';
-import 'package:hentai_library/features/comic_trash/domain/trashed_comic.dart';
-import 'package:hentai_library/features/comic_trash/presentation/providers/comic_trash_use_case_provider.dart';
-import 'package:hentai_library/features/comic/public/providers/comic_cover_providers.dart';
-import 'package:hentai_library/features/library_admin/public/providers/library_admin_state_providers.dart';
+import 'package:eromi/shared/application/errors/app_exception.dart';
+import 'package:eromi/features/comic_trash/application/comic_trash_service.dart';
+import 'package:eromi/features/comic_trash/domain/trashed_comic.dart';
+import 'package:eromi/features/comic_trash/presentation/providers/comic_trash_use_case_provider.dart';
+import 'package:eromi/features/comic/public/providers/comic_cover_providers.dart';
+import 'package:eromi/features/library_admin/public/providers/library_admin_state_providers.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'comic_trash_actions.g.dart';

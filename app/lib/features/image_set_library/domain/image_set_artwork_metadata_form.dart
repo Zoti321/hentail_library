@@ -1,5 +1,5 @@
-import 'package:hentai_library/features/image_set_library/domain/artwork_link_specification.dart';
-import 'package:hentai_library/features/image_set_library/domain/image_set_artwork.dart';
+import 'package:eromi/features/image_set_library/domain/artwork_link_specification.dart';
+import 'package:eromi/features/image_set_library/domain/image_set_artwork.dart';
 
 /// Artwork 元数据编辑草稿（标题 / 外链 / Tag·Parody·Character）。
 ///

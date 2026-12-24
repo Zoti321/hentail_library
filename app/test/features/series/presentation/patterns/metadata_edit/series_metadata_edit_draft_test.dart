@@ -1,10 +1,10 @@
-import 'package:hentai_library/features/series/domain/value_objects/series_folder_info.dart';
-import 'package:hentai_library/features/series/domain/value_objects/series_metadata.dart';
-import 'package:hentai_library/features/series/domain/series.dart';
-import 'package:hentai_library/features/series/domain/value_objects/series_metadata_form.dart';
-import 'package:hentai_library/features/series/presentation/mappers/series_metadata_edit_mappers.dart';
-import 'package:hentai_library/features/series/presentation/patterns/metadata_edit/series_metadata_edit_draft.dart';
-import 'package:hentai_library/features/series/presentation/views/series_detail/series_detail_view_object.dart';
+import 'package:eromi/features/series/domain/value_objects/series_folder_info.dart';
+import 'package:eromi/features/series/domain/value_objects/series_metadata.dart';
+import 'package:eromi/features/series/domain/series.dart';
+import 'package:eromi/features/series/domain/value_objects/series_metadata_form.dart';
+import 'package:eromi/features/series/presentation/mappers/series_metadata_edit_mappers.dart';
+import 'package:eromi/features/series/presentation/patterns/metadata_edit/series_metadata_edit_draft.dart';
+import 'package:eromi/features/series/presentation/views/series_detail/series_detail_view_object.dart';
 import 'package:test/test.dart';
 
 void main() {

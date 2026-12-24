@@ -1,6 +1,6 @@
-import 'package:hentai_library/infrastructure/frb/frb_call_guard.dart';
-import 'package:hentai_library/src/rust/api/comic.dart' as comic_rust;
-import 'package:hentai_library/src/rust/api/comic_trash.dart' as rust;
+import 'package:eromi/infrastructure/frb/frb_call_guard.dart';
+import 'package:eromi/src/rust/api/comic.dart' as comic_rust;
+import 'package:eromi/src/rust/api/comic_trash.dart' as rust;
 
 /// Comic trash FRB 薄封装（owner：`src/rust/api/comic_trash.dart`）。
 class ComicTrashFrbAdapter {

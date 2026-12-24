@@ -18,7 +18,7 @@ usage() {
   codegen-drift   gen-l10n + FRB generate + build_runner，随后检查 git 工作区无漂移
   dart-static     dart format --set-exit-if-changed + flutter analyze
   dart-lint       dart_code_linter 规则门禁（app/lib + app/test，硬失败）
-  dart-test       cargo build hentai_flutter（FRB 线缝用）+ flutter test ← app/test/gate/manifest.txt
+  dart-test       cargo build eromi_flutter（FRB 线缝用）+ flutter test ← app/test/gate/manifest.txt
   agent-test      Markdown 引用/审查登记检查 + agent-text 工具回归测试
   all             以上全部
 EOF
@@ -103,7 +103,7 @@ run_dart_test() {
     echo "gate manifest 为空: $GATE_MANIFEST" >&2
     return 1
   fi
-  cargo build --manifest-path "$CORE_MANIFEST" -p hentai_flutter
+  cargo build --manifest-path "$CORE_MANIFEST" -p eromi_flutter
   if [[ "${OSTYPE:-}" == msys* || "${OSTYPE:-}" == mingw* || "${OSTYPE:-}" == cygwin* ]]; then
     # Keep the Flutter subprocess command line below Windows' CreateProcess limit.
     local offset=0

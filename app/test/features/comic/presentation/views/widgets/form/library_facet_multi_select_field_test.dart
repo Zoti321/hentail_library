@@ -3,10 +3,10 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hentai_library/features/comic/domain/smart_facet_match.dart';
-import 'package:hentai_library/features/comic/presentation/view_models/comic_metadata_smart_facet_providers.dart';
-import 'package:hentai_library/features/comic/presentation/views/widgets/form/library_facet_multi_select_field.dart';
-import 'package:hentai_library/features/comic_metadata/public/comic_metadata_form.dart';
+import 'package:eromi/features/comic/domain/smart_facet_match.dart';
+import 'package:eromi/features/comic/presentation/view_models/comic_metadata_smart_facet_providers.dart';
+import 'package:eromi/features/comic/presentation/views/widgets/form/library_facet_multi_select_field.dart';
+import 'package:eromi/features/comic_metadata/public/comic_metadata_form.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:riverpod/misc.dart' show Override;
 

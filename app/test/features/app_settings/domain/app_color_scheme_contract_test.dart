@@ -1,7 +1,7 @@
 import 'package:test/test.dart';
-import 'package:hentai_library/features/app_settings/domain/app_color_scheme_preference.dart';
-import 'package:hentai_library/features/app_settings/domain/app_setting.dart';
-import 'package:hentai_library/features/app_settings/domain/app_setting_defaults.dart';
+import 'package:eromi/features/app_settings/domain/app_color_scheme_preference.dart';
+import 'package:eromi/features/app_settings/domain/app_setting.dart';
+import 'package:eromi/features/app_settings/domain/app_setting_defaults.dart';
 
 void main() {
   group('color scheme and dynamic color contract fields', () {

@@ -2,17 +2,17 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hentai_library/features/home/domain/home_alert_dismissal.dart';
-import 'package:hentai_library/features/home/domain/home_alert_dismiss_repository.dart';
-import 'package:hentai_library/features/home/domain/home_page_read_models.dart';
-import 'package:hentai_library/features/home/presentation/providers/home_alert_dismiss_repository_provider.dart';
-import 'package:hentai_library/features/home/presentation/providers/home_scan_library_command_provider.dart';
-import 'package:hentai_library/shared/ui/patterns/home/home_library_dashboard_models.dart';
-import 'package:hentai_library/features/home/presentation/view_models/home_page_dashboard_notifier.dart';
-import 'package:hentai_library/features/home/presentation/views/home/home_page.dart';
-import 'package:hentai_library/features/reading_stats/public.dart';
-import 'package:hentai_library/shared/domain/library/library_age_restriction_filter.dart';
-import 'package:hentai_library/shared/presentation/providers/catalog_state_providers.dart';
+import 'package:eromi/features/home/domain/home_alert_dismissal.dart';
+import 'package:eromi/features/home/domain/home_alert_dismiss_repository.dart';
+import 'package:eromi/features/home/domain/home_page_read_models.dart';
+import 'package:eromi/features/home/presentation/providers/home_alert_dismiss_repository_provider.dart';
+import 'package:eromi/features/home/presentation/providers/home_scan_library_command_provider.dart';
+import 'package:eromi/shared/ui/patterns/home/home_library_dashboard_models.dart';
+import 'package:eromi/features/home/presentation/view_models/home_page_dashboard_notifier.dart';
+import 'package:eromi/features/home/presentation/views/home/home_page.dart';
+import 'package:eromi/features/reading_stats/public.dart';
+import 'package:eromi/shared/domain/library/library_age_restriction_filter.dart';
+import 'package:eromi/shared/presentation/providers/catalog_state_providers.dart';
 
 import '../../../../../support/pump_localized_app.dart';
 

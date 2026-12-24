@@ -1,4 +1,4 @@
-import 'package:hentai_library/features/comic_metadata/domain/named_facet_form_candidate.dart';
+import 'package:eromi/features/comic_metadata/domain/named_facet_form_candidate.dart';
 
 /// Comic metadata form 的 Named facet 候选列表端口。
 ///

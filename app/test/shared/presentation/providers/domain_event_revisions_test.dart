@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hentai_library/composition/overrides/domain_event_bus_overrides.dart';
-import 'package:hentai_library/shared/presentation/providers/domain_event_revisions.dart';
-import 'package:hentai_library/shared/presentation/providers/domain_event_bus_providers.dart';
-import 'package:hentai_library/shared/domain/events/events.dart';
+import 'package:eromi/composition/overrides/domain_event_bus_overrides.dart';
+import 'package:eromi/shared/presentation/providers/domain_event_revisions.dart';
+import 'package:eromi/shared/presentation/providers/domain_event_bus_providers.dart';
+import 'package:eromi/shared/domain/events/events.dart';
 import 'package:test/test.dart';
 
 void main() {

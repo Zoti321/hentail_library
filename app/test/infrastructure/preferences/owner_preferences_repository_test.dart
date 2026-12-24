@@ -1,13 +1,13 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hentai_library/features/comic/domain/comic_smart_facet_preferences.dart';
-import 'package:hentai_library/features/comic/infrastructure/repositories/comic_smart_facet_preferences_repository_impl.dart';
-import 'package:hentai_library/features/home/domain/home_probe_preferences.dart';
-import 'package:hentai_library/features/home/infrastructure/repositories/home_probe_preferences_repository_impl.dart';
-import 'package:hentai_library/features/library_browse/domain/browse/library_browse_shell_preferences.dart';
-import 'package:hentai_library/features/library_browse/infrastructure/library_browse_preferences_repository_impl.dart';
-import 'package:hentai_library/shared/domain/models/enums.dart';
+import 'package:eromi/features/comic/domain/comic_smart_facet_preferences.dart';
+import 'package:eromi/features/comic/infrastructure/repositories/comic_smart_facet_preferences_repository_impl.dart';
+import 'package:eromi/features/home/domain/home_probe_preferences.dart';
+import 'package:eromi/features/home/infrastructure/repositories/home_probe_preferences_repository_impl.dart';
+import 'package:eromi/features/library_browse/domain/browse/library_browse_shell_preferences.dart';
+import 'package:eromi/features/library_browse/infrastructure/library_browse_preferences_repository_impl.dart';
+import 'package:eromi/shared/domain/models/enums.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../support/fakes/author_repository_test_fakes.dart';

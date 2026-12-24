@@ -1,11 +1,11 @@
 import 'package:test/test.dart';
-import 'package:hentai_library/features/series/domain/series.dart';
-import 'package:hentai_library/features/series/domain/series_item.dart';
-import 'package:hentai_library/features/series/domain/value_objects/serialization_status.dart';
-import 'package:hentai_library/features/series/domain/value_objects/series_folder_info.dart';
-import 'package:hentai_library/features/series/domain/value_objects/series_metadata.dart';
-import 'package:hentai_library/features/series/domain/value_objects/series_meta_locks.dart';
-import 'package:hentai_library/features/series/domain/value_objects/series_metadata_form.dart';
+import 'package:eromi/features/series/domain/series.dart';
+import 'package:eromi/features/series/domain/series_item.dart';
+import 'package:eromi/features/series/domain/value_objects/serialization_status.dart';
+import 'package:eromi/features/series/domain/value_objects/series_folder_info.dart';
+import 'package:eromi/features/series/domain/value_objects/series_metadata.dart';
+import 'package:eromi/features/series/domain/value_objects/series_meta_locks.dart';
+import 'package:eromi/features/series/domain/value_objects/series_metadata_form.dart';
 
 void main() {
   test(

@@ -26,8 +26,8 @@ jobs:
           run-build-runner: "true"
 
       # test/frb_wire loads the host cdylib.
-      - name: Run hentai_flutter cdylib build
-        run: cargo build --manifest-path core/Cargo.toml -p hentai_flutter
+      - name: Run eromi_flutter cdylib build
+        run: cargo build --manifest-path core/Cargo.toml -p eromi_flutter
 
       # Includes the slow-track UI tests; do not run them again in a separate job.
       - name: Run all Dart tests with coverage

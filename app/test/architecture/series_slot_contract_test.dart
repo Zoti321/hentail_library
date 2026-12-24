@@ -46,5 +46,5 @@ void main() {
 }
 
 final RegExp _featureUriRe = RegExp(
-  r'''(?:import|export)\s+['"]package:hentai_library/features/''',
+  r'''(?:import|export)\s+['"]package:eromi/features/''',
 );

@@ -1,10 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hentai_library/shared/presentation/providers/browse_library_scope_providers.dart';
-import 'package:hentai_library/shared/domain/models/enums.dart';
-import 'package:hentai_library/shared/domain/models/value_objects/library_tab_page_size_settings.dart';
+import 'package:eromi/shared/presentation/providers/browse_library_scope_providers.dart';
+import 'package:eromi/shared/domain/models/enums.dart';
+import 'package:eromi/shared/domain/models/value_objects/library_tab_page_size_settings.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:hentai_library/features/library_browse/domain/browse/library_browse_preferences_repository.dart';
-import 'package:hentai_library/features/library_browse/presentation/providers/library_browse_preferences_provider.dart';
+import 'package:eromi/features/library_browse/domain/browse/library_browse_preferences_repository.dart';
+import 'package:eromi/features/library_browse/presentation/providers/library_browse_preferences_provider.dart';
 
 part 'library_tab_page_size_notifier.g.dart';
 

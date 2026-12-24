@@ -1,5 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hentai_library/features/resource_metadata/domain/writeback_gateway.dart';
+import 'package:eromi/features/resource_metadata/domain/writeback_gateway.dart';
 
 final writebackGatewayProvider = Provider<WritebackGateway>((ref) {
   throw StateError('WritebackGateway must be bound by composition');

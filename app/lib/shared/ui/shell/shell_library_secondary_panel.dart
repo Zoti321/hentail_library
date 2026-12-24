@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:hentai_library/shared/ui/shell/shell_library_picker_row.dart';
-import 'package:hentai_library/shared/ui/patterns/home/home_library_dashboard_models.dart';
+import 'package:eromi/shared/ui/shell/shell_library_picker_row.dart';
+import 'package:eromi/shared/ui/patterns/home/home_library_dashboard_models.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 
 /// Docked library picker (Lab): [LabLibraryCatalog] rows.

@@ -1,24 +1,24 @@
-import 'package:hentai_library/infrastructure/preferences/library_scoped_preferences.dart';
-import 'package:hentai_library/shared/presentation/providers/browse_library_scope_providers.dart';
-import 'package:hentai_library/features/library_browse/infrastructure/library_browse_preferences_repository_impl.dart';
-import 'package:hentai_library/features/comic_metadata/public/providers/comic_metadata_repository_providers.dart';
+import 'package:eromi/infrastructure/preferences/library_scoped_preferences.dart';
+import 'package:eromi/shared/presentation/providers/browse_library_scope_providers.dart';
+import 'package:eromi/features/library_browse/infrastructure/library_browse_preferences_repository_impl.dart';
+import 'package:eromi/features/comic_metadata/public/providers/comic_metadata_repository_providers.dart';
 
 import '../../../../../support/fakes/author_repository_test_fakes.dart';
 
-import 'package:hentai_library/composition/modules/library_browse/library_browse_preferences_overrides.dart';
-import 'package:hentai_library/features/library_browse/domain/browse/library_series_browse_preferences.dart';
+import 'package:eromi/composition/modules/library_browse/library_browse_preferences_overrides.dart';
+import 'package:eromi/features/library_browse/domain/browse/library_series_browse_preferences.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hentai_library/features/library_browse/domain/browse/library_age_restriction_filter.dart';
-import 'package:hentai_library/features/library_browse/domain/browse/library_browse_shell_preferences.dart';
-import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_browse_shell_preferences_notifier.dart';
-import 'package:hentai_library/features/library_browse/presentation/browse/view_models/library_series_filters_notifier.dart';
-import 'package:hentai_library/features/library_browse/presentation/providers/library_browse_preferences_provider.dart';
-import 'package:hentai_library/features/series/domain/library_series_grouping.dart';
-import 'package:hentai_library/features/series/domain/library_series_filter.dart';
-import 'package:hentai_library/features/series/domain/library_series_sort_option.dart';
-import 'package:hentai_library/features/series/domain/library_serialization_status_filter.dart';
+import 'package:eromi/features/library_browse/domain/browse/library_age_restriction_filter.dart';
+import 'package:eromi/features/library_browse/domain/browse/library_browse_shell_preferences.dart';
+import 'package:eromi/features/library_browse/presentation/browse/view_models/library_browse_shell_preferences_notifier.dart';
+import 'package:eromi/features/library_browse/presentation/browse/view_models/library_series_filters_notifier.dart';
+import 'package:eromi/features/library_browse/presentation/providers/library_browse_preferences_provider.dart';
+import 'package:eromi/features/series/domain/library_series_grouping.dart';
+import 'package:eromi/features/series/domain/library_series_filter.dart';
+import 'package:eromi/features/series/domain/library_series_sort_option.dart';
+import 'package:eromi/features/series/domain/library_serialization_status_filter.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 import 'package:riverpod/misc.dart' show Override;

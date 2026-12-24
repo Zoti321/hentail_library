@@ -1,6 +1,6 @@
-import 'package:hentai_library/infrastructure/logging/flutter_log_output.dart';
-import 'package:hentai_library/infrastructure/logging/diagnostic_logging.dart';
-import 'package:hentai_library/infrastructure/logging/log_file_writer.dart';
+import 'package:eromi/infrastructure/logging/flutter_log_output.dart';
+import 'package:eromi/infrastructure/logging/diagnostic_logging.dart';
+import 'package:eromi/infrastructure/logging/log_file_writer.dart';
 import 'package:logging/logging.dart';
 
 LogFileWriter? _appLogFileWriter;

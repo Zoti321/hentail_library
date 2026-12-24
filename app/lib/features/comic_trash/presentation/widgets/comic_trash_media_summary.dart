@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hentai_library/design-system/design_system.dart';
-import 'package:hentai_library/features/comic_trash/domain/trashed_comic.dart';
-import 'package:hentai_library/features/comic_trash/presentation/providers/comic_trash_providers.dart';
-import 'package:hentai_library/shared/presentation/providers/app_navigator_provider.dart';
-import 'package:hentai_library/shared/ui/l10n/app_localizations_x.dart';
+import 'package:eromi/design-system/design_system.dart';
+import 'package:eromi/features/comic_trash/domain/trashed_comic.dart';
+import 'package:eromi/features/comic_trash/presentation/providers/comic_trash_providers.dart';
+import 'package:eromi/shared/presentation/providers/app_navigator_provider.dart';
+import 'package:eromi/shared/ui/l10n/app_localizations_x.dart';
 import 'package:intl/intl.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_symbols_icons/symbols.dart';

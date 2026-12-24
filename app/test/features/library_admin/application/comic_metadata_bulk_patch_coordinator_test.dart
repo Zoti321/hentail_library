@@ -1,9 +1,9 @@
 import 'dart:async';
 
-import 'package:hentai_library/features/library_admin/application/comic_metadata_bulk_patch_coordinator.dart';
-import 'package:hentai_library/features/library_admin/domain/comic_metadata_bulk_patch.dart';
-import 'package:hentai_library/features/library_admin/domain/comic_metadata_bulk_patch_port.dart';
-import 'package:hentai_library/shared/domain/events/events.dart';
+import 'package:eromi/features/library_admin/application/comic_metadata_bulk_patch_coordinator.dart';
+import 'package:eromi/features/library_admin/domain/comic_metadata_bulk_patch.dart';
+import 'package:eromi/features/library_admin/domain/comic_metadata_bulk_patch_port.dart';
+import 'package:eromi/shared/domain/events/events.dart';
 import 'package:test/test.dart';
 
 void main() {

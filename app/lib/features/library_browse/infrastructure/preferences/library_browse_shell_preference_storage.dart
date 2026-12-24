@@ -1,5 +1,5 @@
-import 'package:hentai_library/features/library_browse/domain/browse/library_browse_shell_preferences.dart';
-import 'package:hentai_library/shared/domain/models/enums.dart';
+import 'package:eromi/features/library_browse/domain/browse/library_browse_shell_preferences.dart';
+import 'package:eromi/shared/domain/models/enums.dart';
 
 abstract final class LibraryBrowseShellPreferenceStorage {
   static const String preferLibraryRootSeriesKey =

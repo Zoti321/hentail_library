@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:hentai_library/design-system/design_system.dart';
-import 'package:hentai_library/l10n/app_localizations.dart';
-import 'package:hentai_library/shared/ui/l10n/app_localizations_x.dart';
-import 'package:hentai_library/features/comic_metadata/domain/managed_named_facet_kind.dart';
+import 'package:eromi/design-system/design_system.dart';
+import 'package:eromi/l10n/app_localizations.dart';
+import 'package:eromi/shared/ui/l10n/app_localizations_x.dart';
+import 'package:eromi/features/comic_metadata/domain/managed_named_facet_kind.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
-import 'package:hentai_library/features/comic_metadata/presentation/l10n/comic_metadata_l10n.dart';
+import 'package:eromi/features/comic_metadata/presentation/l10n/comic_metadata_l10n.dart';
 
 /// 管理页右下角新建 FAB（移动端打开 Dialog，桌面端由 [onPressed] 触发内联字段）。
 class ManagementCreateEntityFab extends StatelessWidget {

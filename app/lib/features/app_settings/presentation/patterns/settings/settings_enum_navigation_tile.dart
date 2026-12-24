@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:hentai_library/design-system/design_system.dart';
+import 'package:eromi/design-system/design_system.dart';
 
 /// Generic settings row: show current enum label, open [pickAnchoredOption] on tap.
 class SettingsEnumNavigationTile<T extends Enum> extends StatelessWidget {

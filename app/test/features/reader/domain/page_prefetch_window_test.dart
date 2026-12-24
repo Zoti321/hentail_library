@@ -1,4 +1,4 @@
-import 'package:hentai_library/features/reader/domain/page_prefetch_window.dart';
+import 'package:eromi/features/reader/domain/page_prefetch_window.dart';
 import 'package:test/test.dart';
 
 void main() {

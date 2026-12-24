@@ -1,6 +1,6 @@
-import 'package:hentai_library/features/series/domain/series.dart';
-import 'package:hentai_library/features/series/domain/value_objects/series_metadata_form.dart';
-import 'package:hentai_library/features/series/domain/series_repository.dart';
+import 'package:eromi/features/series/domain/series.dart';
+import 'package:eromi/features/series/domain/value_objects/series_metadata_form.dart';
+import 'package:eromi/features/series/domain/series_repository.dart';
 
 /// 保存结果：非法草稿不写入；成功包括无变化的草稿。
 /// 仓储异常继续向上传播，由界面呈现。

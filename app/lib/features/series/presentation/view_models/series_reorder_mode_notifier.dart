@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hentai_library/shared/ui/catalog/selection/catalog_selection_notifier.dart';
+import 'package:eromi/shared/ui/catalog/selection/catalog_selection_notifier.dart';
 
 class SeriesReorderModeState {
   const SeriesReorderModeState({this.seriesId});

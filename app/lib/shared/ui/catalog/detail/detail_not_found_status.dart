@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:hentai_library/shared/ui/l10n/app_localizations_x.dart';
-import 'package:hentai_library/shared/ui/catalog/detail/detail_status_scaffold.dart';
-import 'package:hentai_library/shared/ui/navigation/library_browse_navigation.dart';
+import 'package:eromi/shared/ui/l10n/app_localizations_x.dart';
+import 'package:eromi/shared/ui/catalog/detail/detail_status_scaffold.dart';
+import 'package:eromi/shared/ui/navigation/library_browse_navigation.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 /// 详情未找到，附带「回到库」操作。

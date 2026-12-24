@@ -1,4 +1,4 @@
-import 'package:hentai_library/features/series/domain/series.dart';
+import 'package:eromi/features/series/domain/series.dart';
 
 /// Series 计划总卷数文本解析规约（纯逻辑）。
 ///

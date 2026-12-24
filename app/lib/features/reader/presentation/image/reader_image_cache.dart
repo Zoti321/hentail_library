@@ -1,5 +1,5 @@
-import 'package:hentai_library/features/reader/domain/reader_page_payload.dart';
-import 'package:hentai_library/features/reader/presentation/image/page_decode_size_policy.dart';
+import 'package:eromi/features/reader/domain/reader_page_payload.dart';
+import 'package:eromi/features/reader/presentation/image/page_decode_size_policy.dart';
 
 import 'dart:io';
 import 'dart:ui' as ui;
@@ -7,8 +7,8 @@ import 'dart:ui' as ui;
 import 'package:extended_image/extended_image.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:hentai_library/shared/ui/image/image_cache_config.dart';
-import 'package:hentai_library/features/reader/domain/page_prefetch_window.dart'
+import 'package:eromi/shared/ui/image/image_cache_config.dart';
+import 'package:eromi/features/reader/domain/page_prefetch_window.dart'
     show kReaderImageCacheMaxEntries;
 
 /// 阅读器专用内存图缓存名；与 [AppComicImage] 显示及 [precacheImage] 预热共用。

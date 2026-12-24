@@ -1,14 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hentai_library/features/library_admin/domain/bulk_edit_comic_metadata_command.dart';
-import 'package:hentai_library/features/library_admin/domain/library_commands.dart';
-import 'package:hentai_library/features/library_admin/domain/libraries_state.dart';
-import 'package:hentai_library/features/library_admin/domain/library_metadata_refresh_commands.dart';
-import 'package:hentai_library/features/library_admin/domain/library_repository.dart';
-import 'package:hentai_library/features/library_admin/domain/library_sync_state.dart';
-import 'package:hentai_library/features/library_admin/domain/library_revision_state.dart';
-import 'package:hentai_library/features/library_admin/domain/library_scan_commands.dart';
-import 'package:hentai_library/features/library_admin/presentation/contracts/library_management_commands.dart';
-import 'package:hentai_library/shared/presentation/providers/required_provider.dart';
+import 'package:eromi/features/library_admin/domain/bulk_edit_comic_metadata_command.dart';
+import 'package:eromi/features/library_admin/domain/library_commands.dart';
+import 'package:eromi/features/library_admin/domain/libraries_state.dart';
+import 'package:eromi/features/library_admin/domain/library_metadata_refresh_commands.dart';
+import 'package:eromi/features/library_admin/domain/library_repository.dart';
+import 'package:eromi/features/library_admin/domain/library_sync_state.dart';
+import 'package:eromi/features/library_admin/domain/library_revision_state.dart';
+import 'package:eromi/features/library_admin/domain/library_scan_commands.dart';
+import 'package:eromi/features/library_admin/presentation/contracts/library_management_commands.dart';
+import 'package:eromi/shared/presentation/providers/required_provider.dart';
 
 /// library_admin 拥有的库状态投影 token（#513，ADR-0045）。
 ///

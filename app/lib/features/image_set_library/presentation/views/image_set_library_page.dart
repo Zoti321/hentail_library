@@ -2,22 +2,22 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hentai_library/design-system/design_system.dart';
-import 'package:hentai_library/features/image_set_library/domain/image_set.dart';
-import 'package:hentai_library/features/image_set_library/domain/image_set_catalog_query.dart';
-import 'package:hentai_library/features/image_set_library/presentation/providers/image_set_browse_providers.dart';
-import 'package:hentai_library/features/image_set_library/presentation/views/image_set_card.dart';
-import 'package:hentai_library/features/image_set_library/presentation/views/image_set_ingest_sheet.dart';
-import 'package:hentai_library/features/image_set_library/presentation/views/image_set_cover.dart';
-import 'package:hentai_library/shared/presentation/providers/app_navigator_provider.dart';
-import 'package:hentai_library/features/image_set_library/presentation/views/image_set_library_filter_sheet.dart';
-import 'package:hentai_library/features/library_admin/public.dart';
-import 'package:hentai_library/features/library_admin/public/ui/l10n/library_admin_l10n.dart';
-import 'package:hentai_library/features/library_browse/public.dart';
-import 'package:hentai_library/l10n/app_localizations.dart';
-import 'package:hentai_library/shared/application/errors/error_message.dart';
-import 'package:hentai_library/shared/domain/models/value_objects/page_request.dart';
-import 'package:hentai_library/shared/ui/l10n/app_localizations_x.dart';
+import 'package:eromi/design-system/design_system.dart';
+import 'package:eromi/features/image_set_library/domain/image_set.dart';
+import 'package:eromi/features/image_set_library/domain/image_set_catalog_query.dart';
+import 'package:eromi/features/image_set_library/presentation/providers/image_set_browse_providers.dart';
+import 'package:eromi/features/image_set_library/presentation/views/image_set_card.dart';
+import 'package:eromi/features/image_set_library/presentation/views/image_set_ingest_sheet.dart';
+import 'package:eromi/features/image_set_library/presentation/views/image_set_cover.dart';
+import 'package:eromi/shared/presentation/providers/app_navigator_provider.dart';
+import 'package:eromi/features/image_set_library/presentation/views/image_set_library_filter_sheet.dart';
+import 'package:eromi/features/library_admin/public.dart';
+import 'package:eromi/features/library_admin/public/ui/l10n/library_admin_l10n.dart';
+import 'package:eromi/features/library_browse/public.dart';
+import 'package:eromi/l10n/app_localizations.dart';
+import 'package:eromi/shared/application/errors/error_message.dart';
+import 'package:eromi/shared/domain/models/value_objects/page_request.dart';
+import 'package:eromi/shared/ui/l10n/app_localizations_x.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 
 /// Image set 库浏览：header + paged body；会话内 card/list；同步 busy 投影。

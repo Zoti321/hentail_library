@@ -105,7 +105,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
-        stem: 'hentai_flutter',
+        stem: 'eromi_flutter',
         ioDirectory: '../core/crates/flutter/target/release/',
         webPrefix: 'pkg/',
         wasmBindgenName: 'wasm_bindgen',

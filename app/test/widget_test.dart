@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hentai_library/features/app_settings/domain/app_setting.dart';
-import 'package:hentai_library/features/app_settings/presentation/view_models/app_update_coordinator_notifier.dart';
-import 'package:hentai_library/features/app_settings/presentation/view_models/settings_notifier.dart';
-import 'package:hentai_library/features/bootstrap/presentation/view_models/app_startup_coordinator_notifier.dart';
-import 'package:hentai_library/composition/infrastructure_overrides.dart';
-import 'package:hentai_library/composition/feature_state_overrides.dart';
-import 'package:hentai_library/composition/composition_overrides.dart';
-import 'package:hentai_library/composition/overrides/domain_event_bus_overrides.dart';
-import 'package:hentai_library/features/bootstrap/presentation/views/app.dart';
-import 'package:hentai_library/features/comic/presentation/providers/comic_cover_providers.dart';
+import 'package:eromi/features/app_settings/domain/app_setting.dart';
+import 'package:eromi/features/app_settings/presentation/view_models/app_update_coordinator_notifier.dart';
+import 'package:eromi/features/app_settings/presentation/view_models/settings_notifier.dart';
+import 'package:eromi/features/bootstrap/presentation/view_models/app_startup_coordinator_notifier.dart';
+import 'package:eromi/composition/infrastructure_overrides.dart';
+import 'package:eromi/composition/feature_state_overrides.dart';
+import 'package:eromi/composition/composition_overrides.dart';
+import 'package:eromi/composition/overrides/domain_event_bus_overrides.dart';
+import 'package:eromi/features/bootstrap/presentation/views/app.dart';
+import 'package:eromi/features/comic/presentation/providers/comic_cover_providers.dart';
 import 'package:riverpod/misc.dart' show Override;
 
 void main() {

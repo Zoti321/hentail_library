@@ -1,9 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:hentai_library/features/comic/presentation/comic_delete_flow.dart';
-import 'package:hentai_library/shared/presentation/providers/app_navigator_provider.dart';
-import 'package:hentai_library/features/comic/domain/comic.dart';
+import 'package:eromi/features/comic/presentation/comic_delete_flow.dart';
+import 'package:eromi/shared/presentation/providers/app_navigator_provider.dart';
+import 'package:eromi/features/comic/domain/comic.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 /// Feature-side host for [ComicCard] context-menu commands (keeps shared card pure).

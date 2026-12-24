@@ -1,11 +1,11 @@
-import 'package:hentai_library/infrastructure/frb/frb_call_guard.dart';
-import 'package:hentai_library/features/library_admin/infrastructure/adapters/remote_credentials_frb_adapter.dart';
-import 'package:hentai_library/features/library_admin/infrastructure/mappers/comic_metadata_bulk_patch_frb_mapper.dart';
-import 'package:hentai_library/features/library_admin/domain/comic_metadata_bulk_patch_port.dart';
-import 'package:hentai_library/features/library_admin/domain/comic_metadata_bulk_patch.dart';
-import 'package:hentai_library/features/library_admin/domain/library_repository.dart';
-import 'package:hentai_library/src/rust/api/comic.dart' as comic_rust;
-import 'package:hentai_library/src/rust/api/sync.dart' as sync_rust;
+import 'package:eromi/infrastructure/frb/frb_call_guard.dart';
+import 'package:eromi/features/library_admin/infrastructure/adapters/remote_credentials_frb_adapter.dart';
+import 'package:eromi/features/library_admin/infrastructure/mappers/comic_metadata_bulk_patch_frb_mapper.dart';
+import 'package:eromi/features/library_admin/domain/comic_metadata_bulk_patch_port.dart';
+import 'package:eromi/features/library_admin/domain/comic_metadata_bulk_patch.dart';
+import 'package:eromi/features/library_admin/domain/library_repository.dart';
+import 'package:eromi/src/rust/api/comic.dart' as comic_rust;
+import 'package:eromi/src/rust/api/sync.dart' as sync_rust;
 
 class ComicMetadataBulkPatchFrbAdapter implements ComicMetadataBulkPatchPort {
   ComicMetadataBulkPatchFrbAdapter({required this._libraryRepository});

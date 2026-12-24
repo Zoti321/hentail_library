@@ -1,6 +1,6 @@
-import 'package:hentai_library/features/library_browse/infrastructure/preferences/library_browse_shell_preference_storage.dart';
+import 'package:eromi/features/library_browse/infrastructure/preferences/library_browse_shell_preference_storage.dart';
 
-import 'package:hentai_library/infrastructure/preferences/app_setting_json_storage.dart';
+import 'package:eromi/infrastructure/preferences/app_setting_json_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Transfers legacy fields only when owner keys are absent, then removes them.

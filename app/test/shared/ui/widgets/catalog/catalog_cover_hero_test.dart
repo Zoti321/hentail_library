@@ -1,7 +1,7 @@
-import 'package:hentai_library/design-system/design_system.dart';
+import 'package:eromi/design-system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hentai_library/shared/ui/widgets/catalog/catalog_cover_hero.dart';
+import 'package:eromi/shared/ui/widgets/catalog/catalog_cover_hero.dart';
 
 void main() {
   group('CatalogCoverHero', () {

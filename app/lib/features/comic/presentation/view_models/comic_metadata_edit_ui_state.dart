@@ -1,8 +1,8 @@
-import 'package:hentai_library/features/comic/presentation/patterns/metadata_edit/comic_metadata_edit_draft.dart';
-import 'package:hentai_library/features/comic/application/load_comic_smart_facet_candidates_use_case.dart'
+import 'package:eromi/features/comic/presentation/patterns/metadata_edit/comic_metadata_edit_draft.dart';
+import 'package:eromi/features/comic/application/load_comic_smart_facet_candidates_use_case.dart'
     show ComicMetadataSmartFacetScope;
-import 'package:hentai_library/features/comic/domain/value_objects/comic_meta_locks.dart';
-import 'package:hentai_library/shared/domain/models/value_objects/series_item_membership.dart';
+import 'package:eromi/features/comic/domain/value_objects/comic_meta_locks.dart';
+import 'package:eromi/shared/domain/models/value_objects/series_item_membership.dart';
 
 /// [ComicMetadataEditSession.save] 结果。
 enum ComicMetadataEditSaveResult {
