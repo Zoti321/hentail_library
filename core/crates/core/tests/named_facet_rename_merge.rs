@@ -157,6 +157,95 @@ fn legacy_merge_refreshes_target_only_comic_and_series_alias_search() {
 }
 
 #[test]
+fn legacy_rename_and_delete_refresh_comic_and_series_search_without_writeback() {
+    use hentai_core::*;
+    common::with_global_db(|| {
+        let temp = TempDir::new().unwrap();
+        tokio::runtime::Runtime::new().unwrap().block_on(async {
+            init_db_at_path(temp.path().join("rename_delete_search.sqlite")).await.unwrap();
+            let library = create_local_library("E:/rename-search", None).await.unwrap();
+            assert!(!resource_metadata::is_enabled(&library.library_id).await.unwrap());
+            let db = connection().unwrap();
+            seed_comic(&db, "member", &library.library_id, "E:/rename-search/member.cbz").await;
+            seed_comic(&db, "unrelated", &library.library_id, "E:/rename-search/unrelated.cbz").await;
+            db.execute(Statement::from_sql_and_values(sea_orm::DatabaseBackend::Sqlite,
+                "INSERT INTO series(series_id,folder_path,name,name_sort_key,serialization_status,total_count,library_id) VALUES('collection','E:/rename-search','Collection','collection','unknown',1,?)",
+                [library.library_id.clone().into()])).await.unwrap();
+            db.execute_unprepared("INSERT INTO series_items(series_id,comic_id,sort_order) VALUES('collection','member',0)").await.unwrap();
+            for (facet, semantic) in [(JunctionNamedFacet::Tag,"Tag"),(JunctionNamedFacet::Parody,"Parody"),(JunctionNamedFacet::Character,"Character")] {
+                let original = format!("{semantic}Original");
+                let renamed = format!("{semantic}Renamed");
+                add_named_facet_name(facet, &original).await.unwrap();
+                replace_comic_named_facet(&db,facet,"member",std::slice::from_ref(&original)).await.unwrap();
+                search::refresh_search_docs_for_comic_ids(&db,&["member".into(),"unrelated".into()]).await.unwrap();
+                assert_legacy_search(&library.library_id, &original, true).await;
+                rename_named_facet_name(facet, &original, &renamed).await.unwrap();
+                assert_legacy_search(&library.library_id, &renamed, true).await;
+                // Renaming retains the old name as an alias until deletion.
+                assert_legacy_search(&library.library_id, &original, true).await;
+                delete_named_facet_by_names(facet, vec![renamed.clone()]).await.unwrap();
+                assert_legacy_search(&library.library_id, &renamed, false).await;
+                assert_legacy_search(&library.library_id, &original, false).await;
+            }
+        });
+    });
+}
+
+async fn assert_legacy_search(library_id: &str, query: &str, present: bool) {
+    use hentai_core::*;
+    let comics = fetch_comics_page(
+        PageRequestDto {
+            page: 1,
+            page_size: 20,
+        },
+        ComicFilterDto {
+            library_id: Some(library_id.into()),
+            query: Some(query.into()),
+            ..Default::default()
+        },
+        ComicGrouping::None,
+        ComicSortOptionDto::default(),
+    )
+    .await
+    .unwrap();
+    let expected_comics = if present { vec!["member"] } else { vec![] };
+    assert_eq!(
+        comics
+            .items
+            .iter()
+            .map(|c| c.comic_id.as_str())
+            .collect::<Vec<_>>(),
+        expected_comics,
+        "{query}"
+    );
+    let series = fetch_series_page(
+        PageRequestDto {
+            page: 1,
+            page_size: 20,
+        },
+        SeriesFilterDto {
+            library_id: Some(library_id.into()),
+            query: Some(query.into()),
+            ..Default::default()
+        },
+        SeriesGrouping::None,
+        SeriesSortOptionDto::default(),
+    )
+    .await
+    .unwrap();
+    let expected_series = if present { vec!["collection"] } else { vec![] };
+    assert_eq!(
+        series
+            .items
+            .iter()
+            .map(|s| s.series_id.as_str())
+            .collect::<Vec<_>>(),
+        expected_series,
+        "{query}"
+    );
+}
+
+#[test]
 fn unreachable_remote_root_update_saves_without_requiring_migration() {
     common::with_global_db(|| {
         let temp = TempDir::new().unwrap();

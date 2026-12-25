@@ -1,4 +1,4 @@
-use sea_orm::{ConnectionTrait, TransactionTrait};
+use sea_orm::{ConnectionTrait, Statement, TransactionTrait};
 use sea_orm_migration::prelude::*;
 
 #[derive(DeriveMigrationName)]
@@ -21,12 +21,11 @@ impl MigrationTrait for Migration {
             ("Parody", "parodies", "parody_name", "parodies_locked"),
             ("Tag", "tags", "tag_name", "tags_locked"),
         ] {
-            // Trim before allocating identities, but never coalesce across catalogs.
-            // Invalid legacy blanks abort the migration rather than silently losing data.
+            stage_legacy_names(&txn, dictionary).await?;
             txn.execute_unprepared(&format!(
                 "INSERT INTO metadata_chips(catalog_id,name)
-                 SELECT c.id,trim(d.name) FROM {dictionary} d,chip_catalogs c
-                 WHERE c.semantic='{semantic}' GROUP BY trim(d.name);
+                 SELECT c.id,d.name FROM chip_legacy_names d,chip_catalogs c
+                 WHERE c.semantic='{semantic}' GROUP BY d.name;
                  INSERT INTO comic_chip_locks SELECT comic_id,c.id FROM comic_meta,chip_catalogs c
                  WHERE {lock}<>0 AND c.semantic='{semantic}';"
             ))
@@ -40,7 +39,8 @@ impl MigrationTrait for Migration {
                 txn.execute_unprepared(&format!(
                     "INSERT OR IGNORE INTO {prefix}_chips({owner},chip_id)
                      SELECT j.{owner},m.id FROM {legacy} j
-                     JOIN metadata_chips m ON m.name=trim(j.{column})
+                     JOIN chip_legacy_names d ON d.legacy_name=j.{column}
+                     JOIN metadata_chips m ON m.name=d.name
                      JOIN chip_catalogs c ON c.id=m.catalog_id AND c.semantic='{semantic}';
                      DROP TABLE {legacy};
                      CREATE VIEW {legacy} AS SELECT j.{owner},m.name AS {column}
@@ -83,7 +83,8 @@ impl MigrationTrait for Migration {
                  DELETE FROM comic_chip_locks WHERE comic_id=NEW.comic_id AND catalog_id=
                  (SELECT id FROM chip_catalogs WHERE semantic='{semantic}') AND NEW.{lock}=0;
                  INSERT OR IGNORE INTO comic_chip_locks SELECT NEW.comic_id,id FROM chip_catalogs
-                 WHERE semantic='{semantic}' AND NEW.{lock}<>0; END;"
+                 WHERE semantic='{semantic}' AND NEW.{lock}<>0; END;
+                 DROP TABLE chip_legacy_names;"
             )).await?;
         }
         // Built-in lock columns remain the compatibility write surface; triggers
@@ -117,6 +118,39 @@ impl MigrationTrait for Migration {
             "restore the pre-upgrade snapshot to roll back stable chip identities".into(),
         ))
     }
+}
+
+async fn stage_legacy_names(
+    txn: &sea_orm::DatabaseTransaction,
+    dictionary: &str,
+) -> Result<(), DbErr> {
+    txn.execute_unprepared(
+        "CREATE TEMP TABLE chip_legacy_names (legacy_name TEXT PRIMARY KEY, name TEXT NOT NULL);",
+    )
+    .await?;
+    let names = txn
+        .query_all(Statement::from_string(
+            sea_orm::DatabaseBackend::Sqlite,
+            format!("SELECT name FROM {dictionary}"),
+        ))
+        .await?;
+    for row in names {
+        let legacy_name: String = row.try_get("", "name")?;
+        // SQLite trim() handles only ASCII spaces; match the public API's Rust trim().
+        let name = legacy_name.trim();
+        if name.is_empty() {
+            return Err(DbErr::Migration(format!(
+                "{dictionary} contains an empty name after trimming"
+            )));
+        }
+        txn.execute(Statement::from_sql_and_values(
+            sea_orm::DatabaseBackend::Sqlite,
+            "INSERT INTO chip_legacy_names(legacy_name,name) VALUES (?,?)",
+            [legacy_name.as_str().into(), name.into()],
+        ))
+        .await?;
+    }
+    Ok(())
 }
 
 async fn create_tables(txn: &sea_orm::DatabaseTransaction) -> Result<(), DbErr> {

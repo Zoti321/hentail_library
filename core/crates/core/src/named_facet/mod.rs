@@ -542,7 +542,7 @@ async fn delete_named_facet_by_names_locked(
         .map(|name| Value::String(Some(Box::new(name))))
         .collect::<Vec<_>>();
     let captured = capture_facet_writeback(&txn, facet, &placeholders, values.clone()).await?;
-    let comic_ids: Vec<String> = captured.iter().map(|(id, _)| id.clone()).collect();
+    let comic_ids = facet_comic_ids(&txn, facet, &placeholders, values.clone()).await?;
     txn.execute(Statement::from_sql_and_values(
         sea_orm::DatabaseBackend::Sqlite,
         format!("DELETE FROM {dict} WHERE name IN ({placeholders})"),
@@ -601,7 +601,7 @@ async fn rename_named_facet_name_locked(
 
     let txn = db.begin().await.map_err(|e| map_db_err(&e))?;
     let captured = capture_facet_writeback(&txn, facet, "?", vec![old.into()]).await?;
-    let comic_ids: Vec<String> = captured.iter().map(|(id, _)| id.clone()).collect();
+    let comic_ids = facet_comic_ids(&txn, facet, "?", vec![old.into()]).await?;
     txn.execute(Statement::from_sql_and_values(
         sea_orm::DatabaseBackend::Sqlite,
         format!("UPDATE {dict} SET name=? WHERE name=?"),
