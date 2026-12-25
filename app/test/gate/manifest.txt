@@ -45,11 +45,13 @@ test/features/series/presentation/views/series_detail/series_detail_reorder_test
 test/features/series/domain/series_page_reorder_test.dart
 test/features/series/application/reorder_series_page_items_use_case_test.dart
 test/features/comic/presentation/views/comic_detail/comic_detail_entry_test.dart
+test/features/comic/presentation/views/comic_detail/detail_cover_copy_test.dart
 test/features/library_browse/presentation/author/views/author_detail/author_detail_body_test.dart
 test/features/library_browse/presentation/author/view_models/author_detail_commands_test.dart
 test/features/library_browse/presentation/author/views/author_detail/author_detail_links_test.dart
 test/features/library_browse/presentation/author/views/author_detail/author_image_view_test.dart
 test/features/reader/presentation/reader_viewport_pages_test.dart
+test/features/reader/presentation/viewer/reader_page_context_menu_test.dart
 test/features/reader/presentation/reader_open_error_message_test.dart
 test/features/reader/presentation/shell
 
