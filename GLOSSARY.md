@@ -242,7 +242,7 @@ _Avoid_: title inference, automatic title grouping.
 **Series folder information**: The folder location anchoring a Folder series. It does not describe a readable Comic Resource or the Series membership and order.
 _Avoid_: Series file, Series Resource.
 
-**Series metadata**: A Series' descriptive name, serialization status and planned volume count, together with their field locks. Membership and member order are separate facts. Only the name has a Library scan source (folder basename); status and planned volumes are user editorial and are never filled from sidecar or member ComicInfo (ADR-0078).
+**Series metadata**: A Series' descriptive name, serialization status and planned volume count, together with their field locks. Membership and member order are separate facts. Only the name has a Library scan source (folder basename); status and planned volumes are user editorial and are never filled from sidecar or member ComicInfo (ADR-0078). Planned independent Series descriptions, credits, tags, publication dates, title variants and covers belong to the Series. Applying selected values to members requires an explicit choice (ADR-0093).
 _Avoid_: Series contents, actual volume count as a synonym for planned volume count, Series sidecar as a Comic Metadata Provider envelope.
 
 **Library root series**: Folder series whose folder path equals its Library root.
@@ -274,6 +274,8 @@ _Avoid_: app navigation rail, nested global sidebar.
 
 **Tag**: Global named descriptive metadata attached to Comics and usable for filtering. Independent of Author, Parody, Character and Language.
 _Avoid_: all metadata facets collectively called Tags.
+
+**Tag contribution**: A source entry's support for a Tag association on one Comic or Series. Multiple entries can support the same association. Withdrawing one contribution preserves other sources' support and manual or unattributed associations. Removing an association leaves the global Tag intact. ADR-0093.
 
 **Tag dictionary import**: Idempotent import of a JSON name array or `{ "tags": [...] }` into the global dictionary: trim/discard empty names, skip exact-name matches, preserve existing Tags and do not attach Comics. ADR-0011.
 _Avoid_: EhTagTranslation integration, Comic metadata import.
@@ -362,6 +364,15 @@ _Avoid_: UI catalog reload, Library sync, rescan.
 
 **Resource metadata embedding**: Persisting in-app Comic metadata into its original Local Resource for use outside the application. Distinct from Metadata refresh, which reads Resource metadata into the catalog, and Metadata backup, which creates a separate restore snapshot.
 _Avoid_: Metadata refresh, Library sync, metadata backup as synonyms for source modification.
+
+**Metadata scraping**: An explicit lookup of descriptive metadata for a Comic or Series from a selected network source. A dry run computes proposed changes without committing them. Users can skip the preview per source while retaining matching and field protections. ADR-0093.
+_Avoid_: Metadata refresh, Library sync.
+
+**Metadata proposal**: A suggested edit expressed in local Comic or Series terms. The catalog decides whether the edit is valid for the target. An absent suggestion leaves the current value alone. Source-only facts may help a reader match an entry without becoming catalog metadata. ADR-0093.
+_Avoid_: External record replica, MetadataSnapshot as a synonym for a proposal.
+
+**Source binding**: A user-confirmed association between one Comic or Series and an external entry at one network source. Bindings for different sources coexist. Field provenance identifies where an applied value came from independently of the current binding. ADR-0093.
+_Avoid_: Resource location, field provenance as a synonym for binding.
 
 **Metadata Provider**: Anti-corruption port that supplies portable Comic metadata snapshots from embedded Resource adapters, sidecar files, or user-import envelopes. Sync/refresh overlay a valid sidecar on embedded scan values; malformed/unsupported envelopes fail closed without changing catalog locks. Merge uses Metadata field locks and nonempty scan-merge. No network scraper SPI. ADR-0075.
 _Avoid_: EhTag/network scrape hooks, Metadata backup import (force-lock restore), treating unsupported writeback as success.
