@@ -42269,7 +42269,7 @@
     },
     {
       "source": "GLOSSARY.md",
-      "sha256": "3d62fd6d8522151d1c31d9db759a24fa43c039fd5173986bbfe5622c5a01c984",
+      "sha256": "e87b180b75aeb26256bcc2714035c876292b2553897051bd4aa23f3eab9f3a30",
       "records": [
         {
           "line": 1,
@@ -42919,7 +42919,7 @@
         },
         {
           "line": 114,
-          "text": "**Home page**: Default `/home` route with continue-reading, Recently added on Home, Home page counts, Reading activity stats and dismissible Home library alerts. Presentation belongs to home; counts/activity belong to reading_stats. It has no permanent global sync action. ADR-0020.",
+          "text": "**Home page**: Default `/home` route with Home page counts, Reading activity stats, Library management and dismissible Home library alerts. Continue reading uses Reading history; the former continue-reading Top N and Recently added blocks are retired by the ADR-0020 implementation revision. Presentation belongs to home; counts/activity belong to reading_stats. It has no permanent global sync action. ADR-0020.",
           "category": "mechanizable",
           "disposition": "embedded-behavior-candidate-pending-mapping",
           "reason": "This definition includes one or more behavior, boundary or state claims that may have executable equivalents. No per-clause source/test equivalence was established in this pass, so it remains a candidate and is retained as part of the historical glossary.",
@@ -43011,7 +43011,7 @@
         },
         {
           "line": 129,
-          "text": "**Recently added on Home**: A cross-Library horizontal list of recently imported Comics ordered by catalog insertion time, labelled with source Library; opens details or a Read session.",
+          "text": "**Recently added on Home** (historical): Retired cross-Library list of recently imported Comics. The ADR-0020 implementation revision removed this Home block and its Dart data interface; it is not part of the current Home page.",
           "category": "judgment",
           "disposition": "domain-vocabulary",
           "reason": "This term names a product concept, ownership distinction or user-facing semantic that is not inferable solely from a Dart/Rust type. The glossary remains the human language source; ablation benefit is unmeasured.",

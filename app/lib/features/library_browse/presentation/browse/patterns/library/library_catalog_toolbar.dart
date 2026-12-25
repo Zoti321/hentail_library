@@ -38,36 +38,67 @@ class LibraryCatalogToolbar extends StatelessWidget {
         ? l10n.comicCount(count)
         : l10n.librarySeriesCount(count);
 
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: <Widget>[
-        Expanded(
-          child: ExpressiveSegmentedBar(
-            segments: <ExpressiveSegmentedSegment>[
-              ExpressiveSegmentedSegment(
-                label: l10n.libraryDisplayTargetTabLabel(
-                  LibraryDisplayTarget.comics,
-                ),
-              ),
-              ExpressiveSegmentedSegment(
-                label: l10n.libraryDisplayTargetTabLabel(
-                  LibraryDisplayTarget.series,
-                ),
-              ),
-            ],
-            selectedIndex: displayTarget == LibraryDisplayTarget.comics ? 0 : 1,
-            onSelected: _handleSelected,
-          ),
-        ),
-        const SizedBox(width: 12),
-        Text(
-          countLabel,
-          style: type.labelLarge.copyWith(
-            color: scheme.onSurfaceVariant,
-            fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
-          ),
-        ),
+    final labels = [
+      l10n.libraryDisplayTargetTabLabel(LibraryDisplayTarget.comics),
+      l10n.libraryDisplayTargetTabLabel(LibraryDisplayTarget.series),
+    ];
+    final tabs = ExpressiveSegmentedBar(
+      segments: [
+        for (final label in labels) ExpressiveSegmentedSegment(label: label),
       ],
+      selectedIndex: comics ? 0 : 1,
+      onSelected: _handleSelected,
+    );
+    final countText = Text(
+      countLabel,
+      style: type.labelLarge.copyWith(
+        color: scheme.onSurfaceVariant,
+        fontFeatures: const [FontFeature.tabularFigures()],
+      ),
+    );
+    final scaler = MediaQuery.textScalerOf(context);
+    double measure(String text) {
+      final painter = TextPainter(
+        text: TextSpan(text: text, style: type.labelLarge),
+        textDirection: Directionality.of(context),
+        textScaler: scaler,
+      )..layout();
+      final width = painter.width;
+      painter.dispose();
+      return width;
+    }
+
+    final rowWidth =
+        labels.fold<double>(0, (width, label) => width + measure(label) + 28) +
+        8 +
+        12 +
+        measure(countLabel);
+    return TonalSurface(
+      padding: const EdgeInsets.all(12),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          if (constraints.maxWidth < rowWidth) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                tabs,
+                const SizedBox(height: 8),
+                Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: countText,
+                ),
+              ],
+            );
+          }
+          return Row(
+            children: [
+              Expanded(child: tabs),
+              const SizedBox(width: 12),
+              countText,
+            ],
+          );
+        },
+      ),
     );
   }
 

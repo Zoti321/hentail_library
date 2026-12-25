@@ -31,6 +31,7 @@ class CatalogGridSliver extends StatelessWidget {
           spacing: spacing,
           horizontalMargin: horizontalMargin,
           hasSubtitle: hasSubtitle,
+          textScaler: MediaQuery.textScalerOf(context),
         );
 
         return SliverPadding(

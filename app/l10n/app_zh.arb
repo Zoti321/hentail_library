@@ -2248,5 +2248,13 @@
   "homeReadingToday": "今日阅读",
   "homeReadingLifetime": "累计阅读",
   "homeReadingDurationUnderMinute": "不到 1 分钟",
-  "homeReadingUpgradeNotice": "今日从升级后开始统计"
+  "homeReadingUpgradeNotice": "今日从升级后开始统计",
+  "imageCopy": "复制图片",
+  "imageCopySuccess": "图片已复制",
+  "imageCopyFailed": "无法复制图片，请重试",
+  "imageClipboardUnsupported": "当前平台不支持图片剪贴板",
+  "readerSetThisPageComicCover": "将此页设为漫画封面",
+  "readerSetThisPageSeriesCover": "将此页设为系列封面",
+  "homeOverviewTitle": "全库概况",
+  "homeStatComics": "漫画"
 }

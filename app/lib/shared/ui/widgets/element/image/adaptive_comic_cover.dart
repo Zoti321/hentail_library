@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:eromi/shared/ui/models/comic_cover_source.dart';
 import 'package:eromi/design-system/design_system.dart';
 import 'package:eromi/shared/ui/widgets/element/image/app_comic_image.dart';
+import 'package:eromi/shared/ui/widgets/element/image/cover_image_copy_menu.dart';
 
 /// Adaptive comic cover with a fixed container aspect ratio and soft letterbox.
 class AdaptiveComicCover extends StatefulWidget {
@@ -17,6 +18,7 @@ class AdaptiveComicCover extends StatefulWidget {
     this.showShadow = false,
     this.gaplessPlayback = true,
     this.onDecodeError,
+    this.enableImageCopy = false,
   });
 
   final ComicCoverSource? coverDisplay;
@@ -31,6 +33,7 @@ class AdaptiveComicCover extends StatefulWidget {
   /// 详情 / Hero 场景默认 true，避免交接闪烁。
   final bool gaplessPlayback;
   final VoidCallback? onDecodeError;
+  final bool enableImageCopy;
 
   @override
   State<AdaptiveComicCover> createState() => _AdaptiveComicCoverState();
@@ -44,8 +47,7 @@ class _AdaptiveComicCoverState extends State<AdaptiveComicCover> {
     super.didUpdateWidget(oldWidget);
     final ComicCoverSource? oldCover = oldWidget.coverDisplay;
     final ComicCoverSource? nextCover = widget.coverDisplay;
-    if (oldCover?.filePath != nextCover?.filePath ||
-        !identical(oldCover?.memoryBytes, nextCover?.memoryBytes)) {
+    if (!(oldCover?.hasSameImageAs(nextCover) ?? nextCover == null)) {
       _imageSize = null;
     }
   }
@@ -54,18 +56,24 @@ class _AdaptiveComicCoverState extends State<AdaptiveComicCover> {
     return widget.backgroundColor ?? coverLetterboxColor(context);
   }
 
-  void _onImageSize(Size size) {
-    if (!mounted || _imageSize == size) {
+  void _onImageSize(Size size, ComicCoverSource? source) {
+    if (!mounted ||
+        !(source?.hasSameImageAs(widget.coverDisplay) ??
+            widget.coverDisplay == null) ||
+        _imageSize == size) {
       return;
     }
     // Header peek already drove the same fit — record size without rebuild.
     final Size? peeked = peekCoverImageSize(widget.coverDisplay?.memoryBytes);
-    if (_imageSize == null && peeked == size) {
+    if (_imageSize == null && peeked == size && !widget.enableImageCopy) {
       _imageSize = size;
       return;
     }
     setState(() => _imageSize = size);
   }
+
+  ValueChanged<Size> _imageSizeReporter(ComicCoverSource? source) =>
+      (size) => _onImageSize(size, source);
 
   BoxFit get _resolvedFit {
     final Size? known =
@@ -79,6 +87,7 @@ class _AdaptiveComicCoverState extends State<AdaptiveComicCover> {
   @override
   Widget build(BuildContext context) {
     final BorderRadius? borderRadius = widget.clipBorderRadius;
+    final ComicCoverSource? source = widget.coverDisplay;
     Widget result = AspectRatio(
       aspectRatio: widget.containerAspectRatio,
       child: ColoredBox(
@@ -92,12 +101,18 @@ class _AdaptiveComicCoverState extends State<AdaptiveComicCover> {
           placeholder: widget.placeholder,
           errorPlaceholder: widget.errorPlaceholder ?? widget.placeholder,
           onDecodeError: widget.onDecodeError,
-          onImageSize: _onImageSize,
+          onImageSize: _imageSizeReporter(source),
         ),
       ),
     );
     if (borderRadius != null) {
       result = ClipRRect(borderRadius: borderRadius, child: result);
+    }
+    if (widget.enableImageCopy) {
+      result = CoverImageCopyMenu(
+        source: _imageSize == null ? null : widget.coverDisplay,
+        child: result,
+      );
     }
     if (!widget.showShadow) {
       return result;

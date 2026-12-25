@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:eromi/features/reader/domain/reading_mode.dart';
 import 'package:eromi/features/reader/presentation/view_models/reader_view_model.dart';
 import 'package:eromi/features/reader/presentation/viewer/reader_viewer_host.dart';
+import 'package:eromi/features/reader/presentation/viewer/widgets/reader_page_context_menu.dart';
 
 /// Thin shell→viewer bridge. Keeps the host mounted across mode switches.
 class ReaderContent extends StatelessWidget {
@@ -28,15 +29,18 @@ class ReaderContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ReaderViewportHost(
+    return ReaderPageMenuScope(
       viewKey: viewKey,
-      comicId: comicId,
-      incognito: incognito,
-      startFromFirstPage: startFromFirstPage,
-      initialPage: initialPage,
-      readingMode: readingMode,
-      onRequestNextPage: onRequestNextPage,
-      onRequestPrevPage: onRequestPrevPage,
+      child: ReaderViewportHost(
+        viewKey: viewKey,
+        comicId: comicId,
+        incognito: incognito,
+        startFromFirstPage: startFromFirstPage,
+        initialPage: initialPage,
+        readingMode: readingMode,
+        onRequestNextPage: onRequestNextPage,
+        onRequestPrevPage: onRequestPrevPage,
+      ),
     );
   }
 }

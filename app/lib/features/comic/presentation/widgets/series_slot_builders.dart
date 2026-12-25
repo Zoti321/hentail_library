@@ -20,6 +20,7 @@ Widget buildSeriesCoverSlot(SeriesCoverSlotArgs args) {
     coverViewportScope: args.coverViewportScope,
     attachViewportSensor: args.attachViewportSensor,
     enableHero: args.enableHero,
+    enableImageCopy: args.enableImageCopy,
     paintVariant: args.detail
         ? ComicCoverPaintVariant.detail
         : ComicCoverPaintVariant.card,

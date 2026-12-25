@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:eromi/l10n/app_localizations.dart';
+import 'package:eromi/features/reading_history/presentation/patterns/history/history_browse_page.dart';
 
 import '../../../widgetbook/hosts/md3e_history_browse_page_lab_host.dart';
 import '../../../widgetbook/hosts/md3e_reader_page_lab_host.dart';
@@ -11,6 +12,51 @@ import 'package:material_3_expressive/material_3_expressive.dart';
 import '../../support/pump_app.dart';
 
 void main() {
+  for (final reducedMotion in [false, true]) {
+    testWidgets(
+      'collapsed history excludes focus (reducedMotion=$reducedMotion)',
+      (tester) async {
+        final focus = FocusNode();
+        addTearDown(focus.dispose);
+        final clock = DateTime(2026, 6, 15, 14);
+        await pumpApp(
+          tester,
+          locale: const Locale('en'),
+          home: MediaQuery(
+            data: MediaQueryData(disableAnimations: reducedMotion),
+            child: Scaffold(
+              body: HistoryBrowsePage<DateTime>(
+                items: [clock],
+                totalCount: 1,
+                clock: clock,
+                lastReadTimeOf: (item) => item,
+                itemBuilder: (_, _) => TextButton(
+                  focusNode: focus,
+                  onPressed: () {},
+                  child: const Text('Resume record'),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        focus.requestFocus();
+        await tester.pump();
+        expect(focus.hasFocus, isTrue);
+        await tester.tap(find.text('Today • 1 entry'));
+        await tester.pump();
+        if (!reducedMotion) expect(focus.canRequestFocus, isFalse);
+        await tester.pumpAndSettle();
+        expect(focus.hasFocus, isFalse);
+        await tester.tap(find.text('Today • 1 entry'));
+        await tester.pumpAndSettle();
+        focus.requestFocus();
+        await tester.pump();
+        expect(focus.hasFocus, isTrue);
+      },
+    );
+  }
+
   testWidgets('LabHost 点击列表项进入阅读页', (WidgetTester tester) async {
     await pumpApp(
       tester,

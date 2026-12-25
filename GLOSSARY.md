@@ -111,7 +111,7 @@ _Avoid_: listing archive members to catalogue Image set images, treating an unre
 **Image set catalog query**: The Image set library's own filter/sort/group page query. Sorts by display name, image count, catalog insertion time (when sync first catalogued the set) or relative path; filters by Author / Tag / Parody / Character (any bound name, or unassigned); Author grouping repeats a multi-author set once per matching Author group, with unassigned sets last. Its default order (display name, natural) is the Image set catalog order among Image sets. Inside a set, default browse order is Artwork order (natural by title else id) with pages in page order.
 _Avoid_: assembling Image set browse through Comic/Series browse facades, progress/rating/content-hash query dimensions for Image sets, carrier-shape filters for root-archive sets.
 
-**Home page**: Default `/home` route with continue-reading, Recently added on Home, Home page counts, Reading activity stats and dismissible Home library alerts. Presentation belongs to home; counts/activity belong to reading_stats. It has no permanent global sync action. ADR-0020.
+**Home page**: Default `/home` route with Home page counts, Reading activity stats, Library management and dismissible Home library alerts. Continue reading uses Reading history; the former continue-reading Top N and Recently added blocks are retired by the ADR-0020 implementation revision. Presentation belongs to home; counts/activity belong to reading_stats. It has no permanent global sync action. ADR-0020.
 _Avoid_: current-Library dashboard, Home scan, Home dashboard.
 
 **Home page counts**: Cross-Library catalog counts for Comics, Series and global Author/Parody/Character/Tag dictionaries, reflecting visibility after Comic trash. Distinct from reading behavior metrics; owned by reading_stats.
@@ -126,7 +126,7 @@ _Avoid_: automatic sync, file watcher, lightweight scan.
 **Library resource snapshot**: Persisted normalized location key, modified time, size and resource type from the end of the last successful sync. Failed/cancelled sync does not replace it; it is neither a backup nor Comic identity.
 _Avoid_: scan cache, content hash index.
 
-**Recently added on Home**: A cross-Library horizontal list of recently imported Comics ordered by catalog insertion time, labelled with source Library; opens details or a Read session.
+**Recently added on Home** (historical): Retired cross-Library list of recently imported Comics. The ADR-0020 implementation revision removed this Home block and its Dart data interface; it is not part of the current Home page.
 _Avoid_: recommendations, discovery feed, For you.
 
 **Local library**: A Library rooted in a local directory; imported Resources can be read offline.

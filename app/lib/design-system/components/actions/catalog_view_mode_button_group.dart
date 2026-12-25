@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../../l10n/design_system_localizations.dart';
+
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 
@@ -61,21 +64,21 @@ class CatalogViewModeButtonGroup extends StatelessWidget {
       selectedIndex: indexForMode(mode),
       onSelectedIndexChanged: _onSelectedIndexChanged,
       decoration: catalogViewModeButtonGroupDecoration(context),
-      actions: const <M3EButtonGroupAction>[
+      actions: <M3EButtonGroupAction>[
         M3EButtonGroupAction(
-          icon: Icon(
+          icon: const Icon(
             LucideIcons.layoutGrid,
             size: kCatalogViewModeButtonGroupIconSize,
           ),
-          semanticLabel: '卡片视图',
+          semanticLabel: DesignSystemLocalizations.of(context).gridViewLabel,
           minWidth: 48,
         ),
         M3EButtonGroupAction(
-          icon: Icon(
+          icon: const Icon(
             LucideIcons.list,
             size: kCatalogViewModeButtonGroupIconSize,
           ),
-          semanticLabel: '列表视图',
+          semanticLabel: DesignSystemLocalizations.of(context).listViewLabel,
           minWidth: 48,
         ),
       ],

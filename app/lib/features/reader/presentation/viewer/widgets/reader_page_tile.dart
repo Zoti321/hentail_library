@@ -5,10 +5,9 @@ import 'package:flutter/material.dart';
 import 'package:eromi/shared/ui/l10n/app_localizations_x.dart';
 import 'package:eromi/features/reader/domain/reader_comic_ref.dart';
 import 'package:eromi/features/reader/domain/reader_page_payload.dart';
-import 'package:eromi/shared/ui/widgets/feedback/app_snackbar.dart';
 import 'package:eromi/shared/ui/widgets/element/image/app_comic_image.dart';
 import 'package:eromi/design-system/design_system.dart';
-import 'package:eromi/features/reader/presentation/providers/page_image_copy_providers.dart';
+import 'package:eromi/features/reader/presentation/viewer/widgets/reader_page_context_menu.dart';
 import 'package:eromi/features/reader/presentation/image/reader_image_cache.dart';
 import 'package:eromi/features/reader/presentation/viewer/widgets/reader_image_filter_quality.dart';
 import 'package:eromi/features/reader/presentation/viewer/widgets/reader_page_fade_in.dart';
@@ -74,7 +73,7 @@ class _ReaderPageTileState extends ConsumerState<ReaderPageTile> {
   @override
   Widget build(BuildContext context) {
     final data = widget.imageData;
-    return _ReaderContextMenuRegion(
+    return ReaderPageContextMenuRegion(
       sessionKey: widget.sessionKey,
       archivePageIndex: _pageIndex,
       child: Builder(
@@ -219,62 +218,6 @@ class _ReaderPageTileState extends ConsumerState<ReaderPageTile> {
           pageIndex: _pageIndex,
         ),
       );
-    }
-  }
-}
-
-/// 页图右键 / 长按菜单（复制图片）。
-class _ReaderContextMenuRegion extends ConsumerWidget {
-  const _ReaderContextMenuRegion({
-    required this.sessionKey,
-    required this.archivePageIndex,
-    required this.child,
-  });
-
-  final String sessionKey;
-  final int archivePageIndex;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onSecondaryTapUp: (TapUpDetails details) =>
-          _showContextMenu(context, ref, details.globalPosition),
-      onLongPressStart: (LongPressStartDetails details) =>
-          _showContextMenu(context, ref, details.globalPosition),
-      child: child,
-    );
-  }
-
-  void _showContextMenu(BuildContext context, WidgetRef ref, Offset position) {
-    unawaited(
-      showPointerContextMenu<void>(
-        context: context,
-        globalPosition: position,
-        children: <M3EMenuNode>[
-          M3EMenuEntry(
-            label: context.l10n.readerCopyPageImage,
-            leading: const Icon(Symbols.content_copy),
-            onPressed: () => unawaited(_copyPageImage(context, ref)),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Future<void> _copyPageImage(BuildContext context, WidgetRef ref) async {
-    try {
-      await ref
-          .read(copyPageImageUseCaseProvider)
-          .execute(sessionKey: sessionKey, archivePageIndex: archivePageIndex);
-      if (context.mounted) {
-        showSuccessSnackbar(context, context.l10n.readerCopyPageImageSuccess);
-      }
-    } on Object catch (error) {
-      if (context.mounted) {
-        showErrorSnackbar(context, error);
-      }
     }
   }
 }

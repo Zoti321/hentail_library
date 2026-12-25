@@ -1,7 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:eromi/shared/application/errors/app_exception.dart';
-import 'package:eromi/features/reader/domain/clipboard_image_port.dart';
+import 'package:eromi/shared/domain/clipboard_image_port.dart';
 
 typedef PageImagePngEncoder = Future<Uint8List> Function(Uint8List imageBytes);
 
@@ -28,7 +28,9 @@ class CopyPageImageUseCase {
   Future<void> execute({
     required String sessionKey,
     required int archivePageIndex,
+    bool Function()? isTargetValid,
   }) async {
+    if (isTargetValid != null && !isTargetValid()) return;
     final Uint8List? sourceBytes;
     try {
       sourceBytes = await loadPageBytes(
@@ -45,6 +47,7 @@ class CopyPageImageUseCase {
         stackTrace,
       );
     }
+    if (isTargetValid != null && !isTargetValid()) return;
     if (sourceBytes == null || sourceBytes.isEmpty) {
       throw CopyPageImageException.loadFailed(
         archivePageIndex: archivePageIndex,
@@ -66,6 +69,7 @@ class CopyPageImageUseCase {
       );
     }
 
+    if (isTargetValid != null && !isTargetValid()) return;
     try {
       await clipboardImage.writePng(pngBytes);
     } on Object catch (error, stackTrace) {

@@ -22,8 +22,10 @@ class ComicDetailCover extends ConsumerWidget {
     return CoverHero.wrap(
       tag: CatalogCoverHero.comicTag(comicId),
       child: ComicCoverRenderer(
+        key: ValueKey<String>(comicId),
         state: state,
         variant: ComicCoverPaintVariant.detail,
+        enableImageCopy: true,
         onDecodeError: notifier.markDecodeError,
         onRetry: notifier.retryLoad,
       ),

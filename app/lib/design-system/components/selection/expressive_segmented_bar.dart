@@ -61,6 +61,12 @@ class _ExpressiveSegmentedBarState extends State<ExpressiveSegmentedBar> {
     }
   }
 
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    WidgetsBinding.instance.addPostFrameCallback(_measureIndicator);
+  }
+
   List<GlobalKey> _keysForLength(int length) {
     return List<GlobalKey>.generate(length, (_) => GlobalKey());
   }
@@ -106,10 +112,15 @@ class _ExpressiveSegmentedBarState extends State<ExpressiveSegmentedBar> {
     final M3EColorScheme scheme = theme.colorScheme;
     final M3ETypeScale type = theme.typeScale;
 
+    final double barHeight =
+        (MediaQuery.textScalerOf(context).scale(14) *
+                    (type.labelLarge.height ?? 1.4) +
+                16)
+            .clamp(48, double.infinity);
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: SizedBox(
-        height: ExpressiveSegmentedBarMetrics.barHeight,
+        height: barHeight,
         child: Stack(
           key: _stackKey,
           clipBehavior: Clip.none,
@@ -121,13 +132,13 @@ class _ExpressiveSegmentedBarState extends State<ExpressiveSegmentedBar> {
                   _indicatorLeft,
                   0,
                   _indicatorWidth,
-                  ExpressiveSegmentedBarMetrics.barHeight,
+                  barHeight,
                 ),
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     color: scheme.secondaryContainer,
                     borderRadius: BorderRadius.circular(
-                      ExpressiveSegmentedBarMetrics.pillBorderRadius(),
+                      ExpressiveSegmentedBarMetrics.pillBorderRadius(barHeight),
                     ),
                   ),
                 ),
@@ -144,6 +155,7 @@ class _ExpressiveSegmentedBarState extends State<ExpressiveSegmentedBar> {
                     ),
                     child: _SegmentTapTarget(
                       key: _segmentKeys[i],
+                      height: barHeight,
                       selected: i == widget.selectedIndex,
                       label: widget.segments[i].label,
                       semanticLabel:
@@ -172,6 +184,7 @@ class _ExpressiveSegmentedBarState extends State<ExpressiveSegmentedBar> {
 class _SegmentTapTarget extends StatelessWidget {
   const _SegmentTapTarget({
     super.key,
+    required this.height,
     required this.selected,
     required this.label,
     required this.semanticLabel,
@@ -180,6 +193,7 @@ class _SegmentTapTarget extends StatelessWidget {
     required this.onTap,
   });
 
+  final double height;
   final bool selected;
   final String label;
   final String semanticLabel;
@@ -209,21 +223,25 @@ class _SegmentTapTarget extends StatelessWidget {
                   ? stateRole.withValues(alpha: alpha)
                   : Colors.transparent,
               borderRadius: BorderRadius.circular(
-                ExpressiveSegmentedBarMetrics.pillBorderRadius(),
+                ExpressiveSegmentedBarMetrics.pillBorderRadius(height),
               ),
             ),
-            child: SizedBox(
-              height: ExpressiveSegmentedBarMetrics.barHeight,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal:
-                      ExpressiveSegmentedBarMetrics.segmentHorizontalPadding,
-                ),
-                child: Center(
-                  child: Text(
-                    label,
-                    maxLines: 1,
-                    style: selected ? selectedStyle : unselectedStyle,
+            child: M3EFocusRing(
+              focused: state.focused,
+              radius: BorderRadius.circular(height / 2),
+              child: SizedBox(
+                height: height,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal:
+                        ExpressiveSegmentedBarMetrics.segmentHorizontalPadding,
+                  ),
+                  child: Center(
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      style: selected ? selectedStyle : unselectedStyle,
+                    ),
                   ),
                 ),
               ),

@@ -178,33 +178,53 @@ class _HistorySectionHeader extends StatelessWidget {
         trackHover: true,
         semanticLabel: null,
         builder: (BuildContext context, M3EInteractionState state) {
-          final Color foreground = scheme.onSurfaceVariant;
-          return Padding(
-            padding: EdgeInsets.symmetric(vertical: theme.spacing.sm),
-            child: Row(
-              children: <Widget>[
-                Expanded(
-                  child: Text(
-                    titleText,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: type.labelLarge.copyWith(
-                      fontWeight: FontWeight.w600,
-                      color: foreground,
+          final Color foreground = scheme.onSurface;
+          return DecoratedBox(
+            decoration: BoxDecoration(
+              color: state.hovered || state.focused
+                  ? scheme.surfaceContainerHigh
+                  : scheme.surfaceContainerLow,
+              borderRadius: BorderRadius.circular(16),
+              border: state.focused
+                  ? Border.all(color: scheme.primary, width: 2)
+                  : null,
+            ),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 48),
+              child: Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: theme.spacing.md,
+                  vertical: theme.spacing.sm,
+                ),
+                child: Row(
+                  children: <Widget>[
+                    Expanded(
+                      child: Text(
+                        titleText,
+                        style: type.labelLarge.copyWith(
+                          fontWeight: FontWeight.w600,
+                          color: foreground,
+                        ),
+                      ),
                     ),
-                  ),
+                    SpringValue(
+                      value: expanded ? 0.5 : 0,
+                      builder:
+                          (BuildContext context, double turns, Widget? child) {
+                            return Transform.rotate(
+                              angle: turns * 2 * math.pi,
+                              child: child,
+                            );
+                          },
+                      child: Icon(
+                        Symbols.expand_more,
+                        size: 24,
+                        color: foreground,
+                      ),
+                    ),
+                  ],
                 ),
-                SpringValue(
-                  value: expanded ? 0.5 : 0,
-                  builder: (BuildContext context, double turns, Widget? child) {
-                    return Transform.rotate(
-                      angle: turns * 2 * math.pi,
-                      child: child,
-                    );
-                  },
-                  child: Icon(Symbols.expand_more, size: 24, color: foreground),
-                ),
-              ],
+              ),
             ),
           );
         },

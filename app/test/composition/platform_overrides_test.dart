@@ -24,7 +24,7 @@ import 'package:eromi/features/library_admin/presentation/providers/library_sync
 import 'package:eromi/features/library_admin/presentation/providers/metadata_refresh_providers.dart';
 import 'package:eromi/features/metadata_backup/presentation/providers/metadata_backup_repository_provider.dart';
 import 'package:eromi/features/metadata_backup/presentation/providers/metadata_backup_use_case_providers.dart';
-import 'package:eromi/features/reader/presentation/providers/page_image_copy_providers.dart';
+import 'package:eromi/shared/presentation/providers/image_clipboard_providers.dart';
 import 'package:eromi/features/reader/presentation/providers/reader_window_providers.dart';
 import 'package:eromi/features/library_browse/presentation/providers/author_link_providers.dart';
 import 'package:eromi/features/library_browse/domain/browse/library_browse_preferences_repository.dart';
@@ -89,7 +89,7 @@ void main() {
         () => container.read(metadataBackupFileGatewayProvider),
         () => container.read(metadataBackupDirectoryQueryProvider),
         () => container.read(clipboardImagePortProvider),
-        () => container.read(pageImagePngEncoderProvider),
+        () => container.read(imagePngEncoderProvider),
       ]) {
         expect(read(), isNotNull);
       }

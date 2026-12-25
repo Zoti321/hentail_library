@@ -4437,4 +4437,29 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get homeReadingUpgradeNotice =>
       'Today’s reading is counted from this upgrade.';
+
+  @override
+  String get imageCopy => 'Copy image';
+
+  @override
+  String get imageCopySuccess => 'Image copied';
+
+  @override
+  String get imageCopyFailed => 'Could not copy image. Please try again.';
+
+  @override
+  String get imageClipboardUnsupported =>
+      'Image clipboard is not supported on this platform';
+
+  @override
+  String get readerSetThisPageComicCover => 'Set this page as comic cover';
+
+  @override
+  String get readerSetThisPageSeriesCover => 'Set this page as series cover';
+
+  @override
+  String get homeOverviewTitle => 'Your library';
+
+  @override
+  String get homeStatComics => 'Comics';
 }

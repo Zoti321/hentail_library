@@ -29,5 +29,9 @@ class DesignSystemLocalizations {
 
   String get collapseNavigationTooltip => _zh ? '收起导航' : 'Collapse navigation';
   String get moreActions => _zh ? '更多操作' : 'More actions';
+  String get gridViewLabel => _zh ? '卡片视图' : 'Grid view';
+
+  String get listViewLabel => _zh ? '列表视图' : 'List view';
+
   String get saveLabel => _zh ? '保存' : 'Save';
 }

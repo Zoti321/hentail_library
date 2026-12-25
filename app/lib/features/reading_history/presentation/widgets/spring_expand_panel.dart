@@ -83,31 +83,42 @@ class _SpringExpandPanelState extends State<SpringExpandPanel>
       return widget.expanded ? widget.child : const SizedBox.shrink();
     }
 
-    return AnimatedBuilder(
-      animation: _controller,
-      child: widget.child,
-      builder: (BuildContext context, Widget? child) {
-        final double progress = _controller.value;
-        // 与 M3EExpandableSublist 一致：高度不回弹；位移可用略过冲的 t。
-        final double t = progress.clamp(0.0, 1.2);
-        final double heightFactor = progress <= 0 ? 0.0 : t.clamp(0.0, 1.0);
-        if (heightFactor <= _hiddenFactor) {
-          return const SizedBox.shrink();
-        }
-        return ClipRect(
-          child: Align(
-            alignment: widget.alignment,
-            heightFactor: heightFactor,
-            child: Opacity(
-              opacity: heightFactor,
-              child: Transform.translate(
-                offset: Offset(0, (1.0 - t) * widget.slideExtent),
-                child: child,
-              ),
-            ),
+    return ExcludeFocus(
+      excluding: !widget.expanded,
+      child: IgnorePointer(
+        ignoring: !widget.expanded,
+        child: ExcludeSemantics(
+          excluding: !widget.expanded,
+          child: AnimatedBuilder(
+            animation: _controller,
+            child: widget.child,
+            builder: (BuildContext context, Widget? child) {
+              final double progress = _controller.value;
+              // 与 M3EExpandableSublist 一致：高度不回弹；位移可用略过冲的 t。
+              final double t = progress.clamp(0.0, 1.2);
+              final double heightFactor = progress <= 0
+                  ? 0.0
+                  : t.clamp(0.0, 1.0);
+              if (heightFactor <= _hiddenFactor) {
+                return const SizedBox.shrink();
+              }
+              return ClipRect(
+                child: Align(
+                  alignment: widget.alignment,
+                  heightFactor: heightFactor,
+                  child: Opacity(
+                    opacity: heightFactor,
+                    child: Transform.translate(
+                      offset: Offset(0, (1.0 - t) * widget.slideExtent),
+                      child: child,
+                    ),
+                  ),
+                ),
+              );
+            },
           ),
-        );
-      },
+        ),
+      ),
     );
   }
 }

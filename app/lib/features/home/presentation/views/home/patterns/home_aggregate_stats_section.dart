@@ -7,7 +7,6 @@ import 'package:eromi/features/home/presentation/patterns/home/reading_duration_
 import 'package:eromi/features/home/presentation/views/home/home_page_metrics.dart';
 import 'package:eromi/features/home/presentation/views/home/patterns/home_activity_stats_capsule.dart';
 import 'package:eromi/features/home/presentation/views/home/patterns/home_bento_stat_card.dart';
-import 'package:eromi/features/home/presentation/views/home/patterns/home_page_copy.dart';
 import 'package:eromi/features/reading_stats/public.dart';
 import 'package:eromi/shared/ui/patterns/home/home_aggregate_counts.dart';
 import 'package:intl/intl.dart';
@@ -67,7 +66,7 @@ class HomeAggregateStatsSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         Text(
-          HomePageCopy.aggregateStatsSectionTitle,
+          l10n.homeOverviewTitle,
           style: theme.typeScale.titleLarge.copyWith(color: scheme.onSurface),
         ),
         SizedBox(height: theme.spacing.md),
@@ -132,8 +131,11 @@ class _PersonalCenterGrid extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final bool compact = constraints.maxWidth < 760;
-        final bool narrow = constraints.maxWidth < 360;
+        final double readableWidth =
+            constraints.maxWidth /
+            (MediaQuery.textScalerOf(context).scale(16) / 16);
+        final bool compact = readableWidth < 760;
+        final bool narrow = readableWidth < 360;
         final List<Widget> metadata = <Widget>[
           _AuthorStatCard(scope: scope),
           _ParodyStatCard(scope: scope),
@@ -259,7 +261,7 @@ class _ComicStatCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final _HomeStatPalette palette = scope.palette;
     return HomeBentoStatCard(
-      label: HomePageCopy.comicsStatLabel,
+      label: scope.l10n.homeStatComics,
       valueText: scope.formatCount(scope.counts?.comicCount),
       caption: scope.counts == null
           ? '—'
@@ -267,11 +269,8 @@ class _ComicStatCard extends StatelessWidget {
       icon: Symbols.auto_stories,
       backgroundColor: palette.comicsBackground,
       onBackgroundColor: palette.comicsForeground,
-      borderRadius: const BorderRadius.only(
-        topLeft: Radius.circular(40),
-        topRight: Radius.circular(12),
-        bottomLeft: Radius.circular(12),
-        bottomRight: Radius.circular(40),
+      borderRadius: const BorderRadius.all(
+        Radius.circular(kTonalSurfaceRadius),
       ),
       minHeight: emphasis == HomeBentoStatEmphasis.hero ? 132 : 104,
       emphasis: emphasis,
@@ -296,11 +295,8 @@ class _SeriesStatCard extends StatelessWidget {
       icon: Symbols.collections_bookmark,
       backgroundColor: palette.seriesBackground,
       onBackgroundColor: palette.seriesForeground,
-      borderRadius: const BorderRadius.only(
-        topLeft: Radius.circular(12),
-        topRight: Radius.circular(40),
-        bottomLeft: Radius.circular(40),
-        bottomRight: Radius.circular(12),
+      borderRadius: const BorderRadius.all(
+        Radius.circular(kTonalSurfaceRadius),
       ),
       minHeight: 132,
     );
@@ -326,11 +322,8 @@ class _AuthorStatCard extends StatelessWidget {
       icon: Symbols.draw,
       backgroundColor: palette.authorsBackground,
       onBackgroundColor: palette.authorsForeground,
-      borderRadius: const BorderRadius.only(
-        topLeft: Radius.circular(8),
-        topRight: Radius.circular(24),
-        bottomLeft: Radius.circular(24),
-        bottomRight: Radius.circular(8),
+      borderRadius: const BorderRadius.all(
+        Radius.circular(kTonalSurfaceRadius),
       ),
       layout: HomeBentoStatLayout.shortcut,
       onPressed: scope.onOpenAuthors,
@@ -354,7 +347,9 @@ class _ParodyStatCard extends StatelessWidget {
       icon: Symbols.theaters,
       backgroundColor: palette.parodiesBackground,
       onBackgroundColor: palette.parodiesForeground,
-      borderRadius: const BorderRadius.all(Radius.circular(16)),
+      borderRadius: const BorderRadius.all(
+        Radius.circular(kTonalSurfaceRadius),
+      ),
       minHeight: 108,
       layout: HomeBentoStatLayout.shortcut,
       onPressed: scope.onOpenParodies,
@@ -378,7 +373,9 @@ class _CharacterStatCard extends StatelessWidget {
       icon: Symbols.face_3,
       backgroundColor: palette.charactersBackground,
       onBackgroundColor: palette.charactersForeground,
-      borderRadius: const BorderRadius.all(Radius.circular(16)),
+      borderRadius: const BorderRadius.all(
+        Radius.circular(kTonalSurfaceRadius),
+      ),
       emphasis: HomeBentoStatEmphasis.compact,
       layout: HomeBentoStatLayout.shortcut,
       onPressed: scope.onOpenCharacters,
@@ -402,11 +399,8 @@ class _TagStatCard extends StatelessWidget {
       icon: Symbols.label,
       backgroundColor: palette.tagsBackground,
       onBackgroundColor: palette.tagsForeground,
-      borderRadius: const BorderRadius.only(
-        topLeft: Radius.circular(32),
-        topRight: Radius.circular(12),
-        bottomLeft: Radius.circular(12),
-        bottomRight: Radius.circular(32),
+      borderRadius: const BorderRadius.all(
+        Radius.circular(kTonalSurfaceRadius),
       ),
       minHeight: 108,
       layout: HomeBentoStatLayout.shortcut,
@@ -417,18 +411,18 @@ class _TagStatCard extends StatelessWidget {
 
 class _HomeStatPalette {
   _HomeStatPalette(M3EColorScheme scheme)
-    : comicsBackground = scheme.primaryContainer,
-      comicsForeground = scheme.onPrimaryContainer,
-      seriesBackground = scheme.secondaryContainer,
-      seriesForeground = scheme.onSecondaryContainer,
-      authorsBackground = scheme.tertiaryContainer,
-      authorsForeground = scheme.onTertiaryContainer,
-      parodiesBackground = scheme.surfaceContainerHighest,
+    : comicsBackground = scheme.surfaceContainerHigh,
+      comicsForeground = scheme.onSurface,
+      seriesBackground = scheme.surfaceContainerHigh,
+      seriesForeground = scheme.onSurface,
+      authorsBackground = scheme.surfaceContainerLow,
+      authorsForeground = scheme.onSurface,
+      parodiesBackground = scheme.surfaceContainerLow,
       parodiesForeground = scheme.onSurface,
-      charactersBackground = scheme.secondaryContainer,
-      charactersForeground = scheme.onSecondaryContainer,
-      tagsBackground = scheme.emphasis,
-      tagsForeground = scheme.onEmphasis;
+      charactersBackground = scheme.surfaceContainerLow,
+      charactersForeground = scheme.onSurface,
+      tagsBackground = scheme.surfaceContainerLow,
+      tagsForeground = scheme.onSurface;
 
   final Color comicsBackground;
   final Color comicsForeground;
