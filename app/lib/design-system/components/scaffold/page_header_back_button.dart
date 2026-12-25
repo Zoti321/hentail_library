@@ -1,3 +1,5 @@
+import '../actions/app_icon_button.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../l10n/design_system_localizations.dart';
@@ -19,7 +21,7 @@ class PageHeaderBackButton extends StatelessWidget {
     );
     final M3EColorScheme scheme = M3ETheme.of(context).colorScheme;
 
-    return M3EIconButton(
+    return AppIconButton(
       icon: Icon(
         Symbols.arrow_back,
         size: LibraryPageHeaderMetrics.actionIconSize,

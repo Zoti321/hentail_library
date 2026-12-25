@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:eromi/features/comic/public/comic_reading_status.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:eromi/features/library_browse/domain/browse/library_comic_browse_preferences.dart';
 import 'package:eromi/features/library_browse/presentation/browse/views/library/library_filter_reset_actions.dart';
@@ -123,6 +124,45 @@ Future<ProviderContainer> _pump(
 }
 
 void main() {
+  testWidgets('reading status choices filter only Comics and can be cleared', (
+    tester,
+  ) async {
+    configureTestView(tester, const Size(1200, 1000));
+    final container = await _pump(tester);
+    await tester.ensureVisible(find.text('阅读状态'));
+    await tester.tap(find.text('阅读状态'));
+    await tester.pumpAndSettle();
+    for (final (label, status) in [
+      ('想读', ComicReadingStatus.wantToRead),
+      ('在读', ComicReadingStatus.reading),
+      ('读过', ComicReadingStatus.read),
+      ('搁置', ComicReadingStatus.onHold),
+      ('抛弃', ComicReadingStatus.dropped),
+    ]) {
+      await tester.ensureVisible(find.text(label));
+      await tester.tap(find.text(label));
+      await tester.pumpAndSettle();
+      expect(
+        container.read(libraryComicFilterQueryProvider).readingStatus,
+        status,
+      );
+    }
+    await tester.tap(find.text('抛弃'));
+    await tester.pumpAndSettle();
+    expect(
+      container.read(libraryComicFilterQueryProvider).readingStatus,
+      isNull,
+    );
+  });
+
+  testWidgets('Series filters do not offer Comic personal reading intent', (
+    tester,
+  ) async {
+    configureTestView(tester, const Size(1200, 1000));
+    await _pump(tester, target: LibraryDisplayTarget.series);
+    expect(find.text('阅读状态'), findsNothing);
+  });
+
   for (final target in LibraryDisplayTarget.values) {
     for (final width in [390.0, 1200.0]) {
       testWidgets('$target panel keeps group and sort expanded at $width', (

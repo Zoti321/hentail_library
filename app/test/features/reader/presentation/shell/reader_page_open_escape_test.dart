@@ -143,13 +143,7 @@ List<Override> _baseOverrides({
       }) async {},
     ),
     recordReadSessionActivityCommandProvider.overrideWithValue(
-      ({
-        required String comicId,
-        required bool incognito,
-        required Duration foregroundElapsed,
-        required int pageIndex,
-        required int pageCount,
-      }) async {},
+      ({required List<ReadingDurationSegment> segments}) async {},
     ),
     openReadSessionUseCaseProvider.overrideWithValue(openUseCase),
     manageReadSessionUseCaseProvider.overrideWithValue(
@@ -162,11 +156,7 @@ List<Override> _baseOverrides({
           required int pageIndex,
         }) async {},
         recordActivity: ({
-          required String comicId,
-          required bool incognito,
-          required Duration foregroundElapsed,
-          required int pageIndex,
-          required int pageCount,
+          required List<ReadingDurationSegment> segments,
         }) async {},
       ),
     ),

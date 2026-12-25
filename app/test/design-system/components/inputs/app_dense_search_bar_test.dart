@@ -42,6 +42,61 @@ void main() {
     });
   }
 
+  testWidgets('long count reflows below search and preserves input on resize', (
+    tester,
+  ) async {
+    final controller = TextEditingController(text: 'alpha');
+    final focus = FocusNode();
+    addTearDown(controller.dispose);
+    addTearDown(focus.dispose);
+    final width = ValueNotifier<double>(240);
+    addTearDown(width.dispose);
+    await pumpDesignSystemApp(
+      tester,
+      home: Scaffold(
+        body: ValueListenableBuilder<double>(
+          valueListenable: width,
+          builder: (context, value, _) => Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(
+              width: value,
+              child: AppDenseSearchBar(
+                controller: controller,
+                focusNode: focus,
+                hintText: 'Search',
+                matchCountLabel: 'Found 1,234,567 matching comics',
+                onChanged: (_) {},
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    focus.requestFocus();
+    await tester.pumpAndSettle();
+    controller.selection = const TextSelection(baseOffset: 1, extentOffset: 3);
+    final fieldRect = tester.getRect(find.byType(M3ESearchBar));
+    final countRect = tester.getRect(
+      find.text('Found 1,234,567 matching comics'),
+    );
+    expect(countRect.top, greaterThanOrEqualTo(fieldRect.bottom));
+    expect(fieldRect.width, 240);
+    expect(tester.takeException(), isNull);
+    width.value = 760;
+    await tester.pumpAndSettle();
+    expect(
+      tester.getRect(find.text('Found 1,234,567 matching comics')).top,
+      lessThan(tester.getRect(find.byType(M3ESearchBar)).bottom),
+    );
+    expect(controller.text, 'alpha');
+    expect(
+      controller.selection,
+      const TextSelection(baseOffset: 1, extentOffset: 3),
+    );
+    expect(focus.hasFocus, isTrue);
+  });
+
   testWidgets('notifyOnChange false skips typing but submits and clears', (
     tester,
   ) async {

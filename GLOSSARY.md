@@ -466,17 +466,20 @@ _Avoid_: Series session, Series reading mode.
 **Reading history**: Global per-Comic last-read time/page across Libraries, used when reopening. Switching volumes flushes the current Comic's progress and opens the target at page one. Incognito sessions neither read nor write history. Clearing history leaves activity statistics intact.
 _Avoid_: Series progress, Reading activity stats.
 
+**Manual reading status**: One optional user-selected Comic choice: want to read (想读), reading (在读), read (读过), on hold (搁置) or dropped (抛弃). Only an explicit user command sets or clears it. It persists independently of progress, history, duration statistics, source bindings, scans and Series operations. Unset is absence, not a sixth choice. ADR-0095.
+_Avoid_: automatic completion, serialization status.
+
 **Reading progress (history list)**: Current history page divided by catalog Comic page count; total pages are not a persisted history field.
 _Avoid_: independent history page-count storage.
 
-**Reading activity stats**: Lifetime Finished comic count and Reading duration, persisted by reading_stats and shown on Home, independent of catalog counts/history.
-_Avoid_: Home page counts, history statistics.
+**Reading activity stats**: Lifetime and current-local-day Reading duration displayed on Home, independent of catalog counts, Reading history and Manual reading status. Statistics accepts dated timing increments without Comic identity or page information. ADR-0095.
+_Avoid_: completed-book counts, inferred reading intent, per-Comic time ledger.
 
-**Finished comic**: A Comic whose non-incognito session first reaches its last catalog page (page count must be positive). The distinct-Comic mark is sticky across later page-count changes; visibility excludes trashed/missing Comics, restore re-enables retained marks, purge/Library deletion removes them, and Path migration rekeys them. Existing completed history can backfill marks. No ten-second requirement or manual mark-as-read action.
-_Avoid_: viewed Comic, manual mark as read.
+**Finished comic**: Retired automatic last-page completion statistic from #479. ADR-0095 discards its historical marks and runtime backfill; it is not converted into Manual reading status.
+_Avoid_: current statistic, automatic mark as read.
 
-**Reading duration**: Foreground time from non-incognito sessions qualifying at ten seconds; once qualified, all elapsed reading time including the first ten seconds counts. Stop on exit/background. Lifetime accumulated duration is neither backfilled nor reduced by trash/purge; no daily aggregation, idle cap or user reset in the initial scope.
-_Avoid_: estimated reading time, Time to Read, remaining duration.
+**Reading duration**: Monotonic foreground time for ordinary non-incognito Comic sessions. An open qualifies after ten accumulated foreground seconds across pauses, including the first ten seconds and later short increments. Closing or switching ends qualification. Lifetime duration and the current local day's subtotal commit together; no daily history is retained. Clearing history and catalog cleanup do not reduce duration. ADR-0095.
+_Avoid_: estimated reading time, attention measurement, combining separate short opens.
 
 **Scroll layout**: Continuous vertical Reader layout.
 _Avoid_: Webtoon as a work classification or ambiguous mode name.

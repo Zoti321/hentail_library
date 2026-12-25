@@ -1,3 +1,5 @@
+import 'package:eromi/features/reading_stats/public/read_session_activity.dart';
+
 import 'dart:async';
 
 import 'package:eromi/features/reader/domain/reader_comic_ref.dart';
@@ -44,39 +46,14 @@ class _RecordingReadingHistoryCommands {
 class _RecordingActivityCommands {
   final pendingReports = <int, Completer<void>>{};
   final startedReports = <int, Completer<void>>{};
-  final List<
-    ({
-      String comicId,
-      bool incognito,
-      Duration foregroundElapsed,
-      int pageIndex,
-      int pageCount,
-    })
-  >
-  records =
-      <
-        ({
-          String comicId,
-          bool incognito,
-          Duration foregroundElapsed,
-          int pageIndex,
-          int pageCount,
-        })
-      >[];
+  final List<({Duration foregroundElapsed})> records = [];
 
-  Future<void> record({
-    required String comicId,
-    required bool incognito,
-    required Duration foregroundElapsed,
-    required int pageIndex,
-    required int pageCount,
-  }) async {
+  Future<void> record({required List<ReadingDurationSegment> segments}) async {
     records.add((
-      comicId: comicId,
-      incognito: incognito,
-      foregroundElapsed: foregroundElapsed,
-      pageIndex: pageIndex,
-      pageCount: pageCount,
+      foregroundElapsed: segments.fold(
+        Duration.zero,
+        (Duration sum, segment) => sum + segment.duration,
+      ),
     ));
     final callIndex = records.length;
     startedReports[callIndex]?.complete();
@@ -172,11 +149,6 @@ void main() {
         activityCommands.records.last.foregroundElapsed,
         const Duration(seconds: 11),
       );
-      expect(activityCommands.records.map((record) => record.comicId), [
-        'c1',
-        'c1',
-        'c2',
-      ]);
       expect(readingCommands.records.last.lastReadTime, now);
     },
   );
@@ -245,9 +217,6 @@ void main() {
     expect(readingCommands.records.single.pageIndex, 5);
     expect(coordinator.hasActiveSession, isFalse);
     expect(activityCommands.records, hasLength(1));
-    expect(activityCommands.records.single.comicId, 'c1');
-    expect(activityCommands.records.single.pageIndex, 5);
-    expect(activityCommands.records.single.pageCount, 10);
     expect(
       activityCommands.records.single.foregroundElapsed,
       const Duration(seconds: 45),
@@ -431,8 +400,6 @@ void main() {
       expect(readingCommands.persistedPages['c1'], 7);
       expect(coordinator.hasActiveSession, isTrue);
       expect(activityCommands.records, hasLength(1));
-      expect(activityCommands.records.single.comicId, 'c1');
-      expect(activityCommands.records.single.pageIndex, 2);
       expect(
         activityCommands.records.single.foregroundElapsed,
         const Duration(seconds: 12),
@@ -596,10 +563,6 @@ void main() {
 
     await coordinator.endSession();
     expect(coordinator.hasActiveSession, isFalse);
-    expect(activityCommands.records.map((record) => record.comicId), [
-      'c1',
-      'c1',
-    ]);
     expect(
       activityCommands.records.first.foregroundElapsed,
       const Duration(seconds: 12),
@@ -649,7 +612,6 @@ void main() {
       'c1',
       'c3',
     ]);
-    expect(activityCommands.records.map((record) => record.comicId), ['c1']);
     expect(
       activityCommands.records.single.foregroundElapsed,
       const Duration(seconds: 11),

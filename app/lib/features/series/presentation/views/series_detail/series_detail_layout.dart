@@ -262,7 +262,7 @@ class _SeriesDetailPageState extends ConsumerState<SeriesDetailLayout> {
                     onPressed: widget.onRetry,
                   )
                 else if (seriesReorder)
-                  M3EIconButton(
+                  AppIconButton(
                     icon: const Icon(Icons.close),
                     tooltip: l10n.seriesReorderExit,
                     semanticLabel: l10n.seriesReorderExit,

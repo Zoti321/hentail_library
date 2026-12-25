@@ -1,3 +1,5 @@
+import '../catalog/app_tooltip.dart';
+
 import 'package:flutter/material.dart';
 
 /// Independent month/year controls used by the docked picker.
@@ -36,7 +38,7 @@ class CalendarNavigation extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final menu = Expanded(
-      child: Tooltip(
+      child: AppTooltip(
         message: menuHint,
         child: TextButton(
           key: menuKey,
@@ -80,10 +82,16 @@ class CalendarNavigation extends StatelessWidget {
           maintainSize: true,
           maintainAnimation: true,
           maintainState: true,
-          child: IconButton(
-            tooltip: previousLabel,
-            onPressed: enabled ? onPrevious : null,
-            icon: const Icon(Icons.chevron_left),
+          child: AppTooltip(
+            message: previousLabel,
+            excludeFromSemantics: true,
+            child: Semantics(
+              label: previousLabel,
+              child: IconButton(
+                onPressed: enabled ? onPrevious : null,
+                icon: const Icon(Icons.chevron_left),
+              ),
+            ),
           ),
         ),
         if (!trailingArrows) menu,
@@ -92,10 +100,16 @@ class CalendarNavigation extends StatelessWidget {
           maintainSize: true,
           maintainAnimation: true,
           maintainState: true,
-          child: IconButton(
-            tooltip: nextLabel,
-            onPressed: enabled ? onNext : null,
-            icon: const Icon(Icons.chevron_right),
+          child: AppTooltip(
+            message: nextLabel,
+            excludeFromSemantics: true,
+            child: Semantics(
+              label: nextLabel,
+              child: IconButton(
+                onPressed: enabled ? onNext : null,
+                icon: const Icon(Icons.chevron_right),
+              ),
+            ),
           ),
         ),
       ],

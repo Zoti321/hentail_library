@@ -393,7 +393,7 @@ class _NamedFacetMenuRow extends StatelessWidget {
           if (tip == null || tip.isEmpty)
             hint
           else
-            M3ETooltip(message: tip, child: hint),
+            AppTooltip(message: tip, expressiveMobile: true, child: hint),
         ],
       );
     }

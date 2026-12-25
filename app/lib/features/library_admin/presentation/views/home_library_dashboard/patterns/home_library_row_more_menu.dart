@@ -101,7 +101,7 @@ class HomeLibraryRowMoreMenu extends StatelessWidget {
       position: M3EMenuAnchorPosition.bottomEnd,
       children: entries,
       anchorBuilder: (BuildContext context, VoidCallback open) {
-        return M3EIconButton(
+        return AppIconButton(
           icon: Icon(Icons.more_vert, color: scheme.onSurfaceVariant),
           variant: M3EIconButtonVariant.standard,
           size: M3EIconButtonSize.md,

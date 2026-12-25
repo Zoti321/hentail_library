@@ -75,6 +75,7 @@ import 'package:eromi/shared/ui/l10n/app_localizations_x.dart';
 import '../preview/md3e_named_facet_multi_select_preview.dart';
 import '../preview/md3e_date_picker_preview.dart';
 import '../preview/md3e_snackbar_preview.dart';
+import '../preview/md3e_desktop_interaction_preview.dart';
 
 import 'package:eromi/shared/domain/models/enums.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
@@ -94,6 +95,17 @@ List<WidgetbookNode> buildMd3eWidgetbookDirectories() {
         WidgetbookFolder(
           name: 'widgets',
           children: <WidgetbookNode>[
+            WidgetbookComponent(
+              name: 'Desktop interactions',
+              useCases: [
+                WidgetbookUseCase(
+                  name: 'Explanations and adaptive search',
+                  builder: (_) => const Md3eWidgetbookScope(
+                    child: Md3eDesktopInteractionPreview(),
+                  ),
+                ),
+              ],
+            ),
             WidgetbookComponent(
               name: 'Snackbar',
               useCases: [

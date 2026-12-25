@@ -1,3 +1,5 @@
+import '../catalog/app_tooltip.dart';
+
 import 'package:flutter/material.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 
@@ -133,10 +135,16 @@ class _CalendarDatePickerSurfaceState extends State<CalendarDatePickerSurface> {
             if (widget.fullscreen)
               Row(
                 children: [
-                  IconButton(
-                    tooltip: l10n.closeButtonTooltip,
-                    onPressed: widget.onCancel,
-                    icon: const Icon(Icons.close),
+                  AppTooltip(
+                    message: l10n.closeButtonTooltip,
+                    excludeFromSemantics: true,
+                    child: Semantics(
+                      label: l10n.closeButtonTooltip,
+                      child: IconButton(
+                        onPressed: widget.onCancel,
+                        icon: const Icon(Icons.close),
+                      ),
+                    ),
                   ),
                   const Spacer(),
                   TextButton(
@@ -173,16 +181,25 @@ class _CalendarDatePickerSurfaceState extends State<CalendarDatePickerSurface> {
                             ),
                           ),
                         ),
-                        IconButton(
-                          key: const ValueKey('calendar-input-toggle'),
-                          tooltip: _inputMode
+                        AppTooltip(
+                          message: _inputMode
                               ? l10n.calendarModeButtonLabel
                               : l10n.inputDateModeButtonLabel,
-                          onPressed: _toggleInput,
-                          icon: Icon(
-                            _inputMode
-                                ? Icons.calendar_today
-                                : Icons.edit_outlined,
+                          excludeFromSemantics: true,
+                          child: Semantics(
+                            label: _inputMode
+                                ? l10n.calendarModeButtonLabel
+                                : l10n.inputDateModeButtonLabel,
+                            child: IconButton(
+                              key: const ValueKey('calendar-input-toggle'),
+
+                              onPressed: _toggleInput,
+                              icon: Icon(
+                                _inputMode
+                                    ? Icons.calendar_today
+                                    : Icons.edit_outlined,
+                              ),
+                            ),
                           ),
                         ),
                       ],

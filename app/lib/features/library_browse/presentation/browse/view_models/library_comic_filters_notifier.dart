@@ -1,3 +1,4 @@
+import 'package:eromi/features/comic/public/comic_reading_status.dart';
 import 'package:eromi/features/library_browse/domain/browse/library_comic_browse_preferences.dart';
 import 'package:eromi/features/library_browse/domain/browse/library_browse_preferences_repository.dart';
 import 'package:eromi/features/library_browse/presentation/providers/library_browse_preferences_provider.dart';
@@ -50,6 +51,16 @@ class LibraryComicFiltersNotifier extends _$LibraryComicFiltersNotifier {
 
   void _apply(LibraryComicBrowsePreferences updated) {
     state = AsyncData<LibraryComicBrowsePreferences>(updated);
+  }
+
+  Future<void> toggleReadingStatus(ComicReadingStatus status) async {
+    final current = await future;
+    _apply(
+      current.copyWith(
+        readingStatus: status,
+        clearReadingStatus: current.readingStatus == status,
+      ),
+    );
   }
 
   Future<void> setAgeRestriction(LibraryAgeRestrictionFilter filter) async {
@@ -297,6 +308,7 @@ class LibraryComicFiltersNotifier extends _$LibraryComicFiltersNotifier {
         if (ref.mounted && identical(state.value, current)) {
           _apply(
             saved.copyWith(
+              readingStatus: current.readingStatus,
               languageFilter: current.languageFilter,
               parodyFilter: current.parodyFilter,
               characterFilter: current.characterFilter,
@@ -340,6 +352,7 @@ final Provider<LibraryComicFilter> libraryComicFilterQueryProvider =
         parodyFilter: filters.parodyFilter,
         characterFilter: filters.characterFilter,
         needsMetadataOnly: filters.needsMetadataOnly,
+        readingStatus: filters.readingStatus,
         keyword: keyword,
         libraryId: libraryId,
       );
@@ -354,6 +367,7 @@ final Provider<bool> libraryComicFiltersIsCustomizedProvider = Provider<bool>((
       LibraryComicBrowsePreferences.defaults;
   if (filters.ageRestriction != LibraryAgeRestrictionFilter.unrestricted ||
       filters.mediaTypeFilter.isActive ||
+      filters.readingStatus != null ||
       filters.tagFilter.isActive ||
       filters.authorFilter.isActive ||
       filters.languageFilter.isNotEmpty ||

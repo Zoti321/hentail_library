@@ -242,7 +242,7 @@ class _HomeLibraryAlertCardState extends ConsumerState<_HomeLibraryAlertCard> {
                         label: Text(l10n.homeAlertHide),
                       ),
                     if (status == HomeLibrarySyncStatus.blocked)
-                      Tooltip(
+                      AppTooltip(
                         message: l10n.librarySyncBlocked,
                         triggerMode: TooltipTriggerMode.tap,
                         waitDuration: kIconTooltipWait,

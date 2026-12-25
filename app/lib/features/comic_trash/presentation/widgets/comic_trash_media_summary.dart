@@ -42,7 +42,7 @@ class ComicTrashMediaSummary extends ConsumerWidget {
             leading: Symbols.delete_outline,
             title: Text(l10n.navTrash),
             description: Text(l10n.shellLoadFailed),
-            trailing: Tooltip(
+            trailing: AppTooltip(
               message: l10n.commonRetry,
               child: const Icon(Symbols.refresh, size: 20),
             ),

@@ -50,7 +50,7 @@ class SeriesDetailPageSizeControl extends StatelessWidget {
         pageSizeOptions: pageSizeOptions,
       ),
       anchorBuilder: (BuildContext context, VoidCallback open) {
-        return M3EIconButton(
+        return AppIconButton(
           icon: Icon(
             Symbols.grid_view,
             size: iconSize,

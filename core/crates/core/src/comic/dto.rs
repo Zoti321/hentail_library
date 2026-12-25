@@ -37,6 +37,9 @@ pub struct ComicFilterDto {
     /// Keep only Comics in **Needs metadata** state (see `GLOSSARY.md`).
     #[serde(default)]
     pub needs_metadata_only: bool,
+    /// Explicit personal reading intent; None means no status filter.
+    #[serde(default)]
+    pub reading_status: Option<crate::ComicReadingStatus>,
     /// When `None`, browse APIs resolve to Current library.
     pub library_id: Option<String>,
 }
@@ -62,6 +65,7 @@ impl Default for ComicFilterDto {
             characters_any: vec![],
             characters_exclude: vec![],
             needs_metadata_only: false,
+            reading_status: None,
             library_id: None,
         }
     }
@@ -89,6 +93,7 @@ impl ComicFilterDto {
             characters_any: normalize_match_tokens(&self.characters_any),
             characters_exclude: normalize_match_tokens(&self.characters_exclude),
             needs_metadata_only: self.needs_metadata_only,
+            reading_status: self.reading_status,
             library_id: self
                 .library_id
                 .map(|s| s.trim().to_string())

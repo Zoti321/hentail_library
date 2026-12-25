@@ -1,3 +1,5 @@
+import 'package:eromi/features/comic/infrastructure/comic_reading_status_repository_impl.dart';
+import 'package:eromi/features/comic/presentation/providers/comic_reading_status_providers.dart';
 import 'package:eromi/features/comic/infrastructure/repositories/comic_smart_facet_preferences_repository_impl.dart';
 import 'package:eromi/features/comic/presentation/providers/comic_smart_facet_preferences_provider.dart';
 import 'package:eromi/features/home/infrastructure/repositories/home_alert_dismiss_repository_impl.dart';
@@ -43,6 +45,9 @@ List<Override> infrastructureOverrides() => <Override>[
     createPublicationRecognitionGateway,
   ),
   ...platformOverrides(),
+  comicReadingStatusRepositoryProvider.overrideWith(
+    (ref) => const ComicReadingStatusRepositoryImpl(),
+  ),
   homeAlertDismissRepositoryProvider.overrideWith(
     (ref) => const HomeAlertDismissRepositoryImpl(),
   ),

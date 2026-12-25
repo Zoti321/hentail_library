@@ -1,3 +1,5 @@
+import '../catalog/app_tooltip.dart';
+
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -724,7 +726,8 @@ class _NamedFacetMultiSelectFieldState<T>
                               BuildContext context,
                               M3ETextFieldColors colors,
                               M3ETextFieldTheme fieldTheme,
-                            ) => M3ETooltip(
+                            ) => AppTooltip(
+                              expressiveMobile: true,
                               message:
                                   widget.clearAllTooltip ?? l10n.clearLabel,
                               child: M3ETextFieldAffordance(

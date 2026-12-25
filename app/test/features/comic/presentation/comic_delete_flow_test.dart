@@ -89,7 +89,10 @@ void main() {
     final AppLocalizations l10n = await _pumpAndL10n(tester, port);
 
     expect(find.byType(M3EDialog), findsOneWidget);
-    expect(find.textContaining('将移入「已删除」'), findsOneWidget);
+    expect(
+      find.text(l10n.comicTrashConfirmContent(_comic().title)),
+      findsOneWidget,
+    );
     expect(find.byType(M3ECheckbox), findsNothing);
 
     await tester.tap(_dialogAction(l10n, l10n.commonCancel));

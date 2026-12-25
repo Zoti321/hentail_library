@@ -1,3 +1,5 @@
+import '../actions/app_icon_button.dart';
+
 import 'package:flutter/material.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_symbols_icons/symbols.dart';
@@ -24,7 +26,7 @@ class MetadataFieldLockButton extends StatelessWidget {
         ? scheme.onSecondaryContainer
         : scheme.onSurfaceVariant;
 
-    return M3EIconButton(
+    return AppIconButton(
       icon: Icon(
         locked ? Symbols.lock : Symbols.lock_open_right,
         size: 18,

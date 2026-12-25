@@ -1,8 +1,9 @@
 use hentai_core::{
-    backfill_finished_comics_from_history as core_backfill_finished_comics_from_history,
     record_reading_activity as core_record_reading_activity,
+    refresh_reading_activity_date as core_refresh_reading_activity_date,
     watch_reading_activity_stats as core_watch_reading_activity_stats,
     ReadingActivityStatsDto as CoreReadingActivityStats,
+    ReadingDurationSegmentDto as CoreReadingDurationSegment,
 };
 
 use super::init::HentaiErrorDto;
@@ -10,17 +11,27 @@ use super::stream_watch::{emit_or_closed, normalize_watch_result};
 
 #[derive(Debug, Clone)]
 pub struct ReadingActivityStatsDto {
-    pub finished_count: i32,
     pub total_duration_ms: i64,
+    pub today_duration_ms: i64,
+    pub today_date: Option<String>,
+    pub upgrade_date: Option<String>,
 }
 
 impl From<CoreReadingActivityStats> for ReadingActivityStatsDto {
-    fn from(v: CoreReadingActivityStats) -> Self {
+    fn from(value: CoreReadingActivityStats) -> Self {
         Self {
-            finished_count: v.finished_count,
-            total_duration_ms: v.total_duration_ms,
+            total_duration_ms: value.total_duration_ms,
+            today_duration_ms: value.today_duration_ms,
+            today_date: value.today_date,
+            upgrade_date: value.upgrade_date,
         }
     }
+}
+
+#[derive(Debug, Clone)]
+pub struct ReadingDurationSegmentDto {
+    pub local_date: String,
+    pub duration_ms: i64,
 }
 
 #[flutter_rust_bridge::frb]
@@ -37,19 +48,26 @@ pub async fn watch_reading_activity_stats_frb(
 
 #[flutter_rust_bridge::frb]
 pub async fn record_reading_activity_frb(
-    comic_id: String,
-    add_duration_ms: Option<i64>,
-    mark_finished: bool,
+    segments: Vec<ReadingDurationSegmentDto>,
+    current_date: String,
 ) -> Result<(), HentaiErrorDto> {
-    core_record_reading_activity(&comic_id, add_duration_ms, mark_finished)
-        .await
-        .map_err(HentaiErrorDto::from)
+    core_record_reading_activity(
+        segments
+            .into_iter()
+            .map(|segment| CoreReadingDurationSegment {
+                local_date: segment.local_date,
+                duration_ms: segment.duration_ms,
+            })
+            .collect(),
+        current_date,
+    )
+    .await
+    .map_err(HentaiErrorDto::from)
 }
 
-/// 从 Reading history 幂等回填 Finished comic；不发明时长。返回候选写入行数。
 #[flutter_rust_bridge::frb]
-pub async fn backfill_finished_comics_from_history_frb() -> Result<i32, HentaiErrorDto> {
-    core_backfill_finished_comics_from_history()
+pub async fn refresh_reading_activity_date_frb(current_date: String) -> Result<(), HentaiErrorDto> {
+    core_refresh_reading_activity_date(current_date)
         .await
         .map_err(HentaiErrorDto::from)
 }

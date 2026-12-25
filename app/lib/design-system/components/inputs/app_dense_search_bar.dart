@@ -1,3 +1,5 @@
+import '../actions/app_icon_button.dart';
+
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -236,27 +238,36 @@ class _AppDenseSearchBarState extends State<AppDenseSearchBar> {
           final String? matchLabel = widget.matchCountLabel;
           final bool showMatch = matchLabel != null && matchLabel.isNotEmpty;
           const double matchGap = 12;
-          final double matchReserve = showMatch ? matchGap + 96 : 0;
           final double available = constraints.hasBoundedWidth
               ? constraints.maxWidth
               : math.min(
                   AppDenseSearchBar.maxWidth,
                   MediaQuery.sizeOf(context).width,
                 );
-          final bool compact = available < Breakpoints.medium;
-          final double barWidth = compact
-              ? math.max(0, available - matchReserve)
-              : math.min(
-                  AppDenseSearchBar.maxWidth,
-                  math.max(0, available - matchReserve),
-                );
+          final TextPainter countMeasure = TextPainter(
+            text: TextSpan(text: matchLabel ?? '', style: matchStyle),
+            textDirection: Directionality.of(context),
+            textScaler: MediaQuery.textScalerOf(context),
+          )..layout();
+          final double countWidth = countMeasure.width.ceilToDouble();
+          countMeasure.dispose();
+          final double minimumBarWidth = math.min(available, 240);
+          final bool stackCount =
+              showMatch && available < minimumBarWidth + matchGap + countWidth;
+          final double matchReserve = showMatch && !stackCount
+              ? matchGap + countWidth
+              : 0;
+          final double desiredBarWidth = math.max(0, available - matchReserve);
+          final double barWidth = available < Breakpoints.medium
+              ? desiredBarWidth
+              : math.min(AppDenseSearchBar.maxWidth, desiredBarWidth);
           final double height = AppDenseSearchBar.height;
 
           final Widget searchBar = Listener(
             behavior: HitTestBehavior.translucent,
             onPointerDown: _handlePointerDown,
             child: SizedBox(
-              width: compact ? null : barWidth,
+              width: barWidth,
               height: height,
               child: ListenableBuilder(
                 listenable: widget.controller,
@@ -269,7 +280,7 @@ class _AppDenseSearchBarState extends State<AppDenseSearchBar> {
                     leading: const Icon(M3EIcons.search, size: 20),
                     trailing: showClear
                         ? <Widget>[
-                            M3EIconButton(
+                            AppIconButton(
                               variant: M3EIconButtonVariant.standard,
                               size: M3EIconButtonSize.xs,
                               icon: const Icon(
@@ -292,8 +303,8 @@ class _AppDenseSearchBarState extends State<AppDenseSearchBar> {
                     textStyle: WidgetStatePropertyAll<TextStyle>(denseLabel),
                     hintStyle: WidgetStatePropertyAll<TextStyle>(denseHint),
                     constraints: BoxConstraints(
-                      minWidth: compact ? 0 : barWidth,
-                      maxWidth: compact ? double.infinity : barWidth,
+                      minWidth: barWidth,
+                      maxWidth: barWidth,
                       minHeight: height,
                       maxHeight: height,
                     ),
@@ -303,23 +314,32 @@ class _AppDenseSearchBarState extends State<AppDenseSearchBar> {
             ),
           );
 
+          final Widget? count = showMatch
+              ? Text(matchLabel, style: matchStyle, softWrap: true)
+              : null;
+          if (stackCount) {
+            return SizedBox(
+              width: available,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  searchBar,
+                  const SizedBox(height: 8),
+                  count!,
+                ],
+              ),
+            );
+          }
           return SizedBox(
             width: available,
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: <Widget>[
-                if (compact) Expanded(child: searchBar) else searchBar,
-                if (showMatch) ...<Widget>[
+                searchBar,
+                if (count != null) ...<Widget>[
                   const SizedBox(width: matchGap),
-                  Flexible(
-                    child: Text(
-                      matchLabel,
-                      style: matchStyle,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      softWrap: false,
-                    ),
-                  ),
+                  Flexible(child: count),
                 ],
               ],
             ),

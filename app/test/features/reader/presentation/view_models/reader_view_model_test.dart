@@ -1,3 +1,4 @@
+import 'package:eromi/features/reading_stats/public/read_session_activity.dart';
 import 'package:eromi/composition/modules/comic/comic_read_query.dart';
 import 'package:eromi/composition/composition_overrides.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -142,13 +143,7 @@ class _UnusedSessionPort implements NativeReaderPort {
 }
 
 class _NoOpActivityCommands {
-  Future<void> record({
-    required String comicId,
-    required bool incognito,
-    required Duration foregroundElapsed,
-    required int pageIndex,
-    required int pageCount,
-  }) async {}
+  Future<void> record({required List<ReadingDurationSegment> segments}) async {}
 }
 
 /// Controller build now begins a history session; keep I/O stubs unused.

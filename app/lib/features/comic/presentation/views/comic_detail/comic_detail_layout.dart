@@ -25,6 +25,7 @@ class ComicDetailLayout extends StatefulWidget {
     this.onSeriesSelect,
     this.onAuthorTap,
     this.scrollController,
+    this.readingStatusField,
   });
 
   final ComicDetailViewObject entry;
@@ -41,6 +42,7 @@ class ComicDetailLayout extends StatefulWidget {
   /// 作者 chip 点击（生产：打开作者详情）；为空时作者 chip 走 [onMetadataChipTap]。
   final ValueChanged<AuthorRef>? onAuthorTap;
   final ScrollController? scrollController;
+  final Widget? readingStatusField;
 
   @override
   State<ComicDetailLayout> createState() => _ComicDetailPageState();
@@ -141,6 +143,7 @@ class _ComicDetailPageState extends State<ComicDetailLayout> {
       onReadIncognito: _resolveVoid(widget.onReadIncognito),
       onMetadataChipTap: widget.onMetadataChipTap ?? (_) {},
       onAuthorTap: widget.onAuthorTap,
+      readingStatusField: widget.readingStatusField,
     );
     // 生产走路由 Shared Axis；Lab 无页内切换时在此做同款过渡。
     final Widget scrollBody = widget.onSeriesSelect != null

@@ -1,3 +1,5 @@
+import '../catalog/app_tooltip.dart';
+
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -64,7 +66,7 @@ class CalendarDateGrid extends StatelessWidget {
               TableRow(
                 children: [
                   for (var i = 0; i < 7; i++)
-                    Tooltip(
+                    AppTooltip(
                       message: DateFormat.EEEE(locale).format(
                         DateTime(
                           2024,

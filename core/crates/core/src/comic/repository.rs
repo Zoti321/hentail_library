@@ -146,6 +146,7 @@ fn comic_filter_has_active_facets(filter: &ComicFilterDto) -> bool {
         || !filter.characters_any.is_empty()
         || !filter.characters_exclude.is_empty()
         || filter.needs_metadata_only
+        || filter.reading_status.is_some()
         || !filter.show_r18
 }
 

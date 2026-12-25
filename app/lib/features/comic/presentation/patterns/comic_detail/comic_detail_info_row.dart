@@ -49,7 +49,8 @@ class ComicDetailInfoRow extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: valueStyle,
               );
-              if (tooltip == null) {
+              final String? explanation = tooltip;
+              if (explanation == null) {
                 return valueWidget;
               }
 
@@ -60,10 +61,16 @@ class ComicDetailInfoRow extends StatelessWidget {
                 textScaler: MediaQuery.textScalerOf(context),
               )..layout(maxWidth: constraints.maxWidth);
 
-              if (!painter.didExceedMaxLines) {
+              final bool overflow = painter.didExceedMaxLines;
+              painter.dispose();
+              if (!overflow) {
                 return valueWidget;
               }
-              return Tooltip(message: tooltip, child: valueWidget);
+              return AppTooltip(
+                message: explanation,
+                excludeFromSemantics: true,
+                child: valueWidget,
+              );
             },
           ),
         ),

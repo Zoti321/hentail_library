@@ -173,3 +173,4 @@ Accepted | Superseded by ADR-000N | Deprecated
 
 | [0092](./0092-unified-ci-and-workflow-entry-points.md) | Unified CI and workflow entry points | Accepted; supersedes ADR-0018 topology/naming and ADR-0084 standalone job naming |
 | [0094](./0094-eromi-artifacts-with-stable-install-identity.md) | Eromi artifact names with stable installation and data identity | Accepted; refines ADR-0010 without changing its profile paths |
+| [0095](./0095-manual-reading-status-and-duration-only-statistics.md) | Manual Comic reading status and duration-only statistics | Accepted; supersedes automatic Finished comic statistics and adds current-day duration |

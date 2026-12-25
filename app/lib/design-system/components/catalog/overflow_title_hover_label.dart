@@ -29,7 +29,9 @@ class OverflowTitleHoverLabel extends StatelessWidget {
       textDirection: Directionality.of(context),
       textScaler: MediaQuery.textScalerOf(context),
     )..layout(maxWidth: constraints.maxWidth);
-    return painter.didExceedMaxLines;
+    final bool overflow = painter.didExceedMaxLines;
+    painter.dispose();
+    return overflow;
   }
 
   @override

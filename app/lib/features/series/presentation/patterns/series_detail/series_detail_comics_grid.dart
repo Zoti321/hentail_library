@@ -242,13 +242,13 @@ class _SeriesComicCard extends StatelessWidget {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          M3EIconButton(
+                          AppIconButton(
                             icon: const Icon(Icons.arrow_back),
                             tooltip: l10n.seriesReorderEarlier,
                             semanticLabel: l10n.seriesReorderEarlier,
                             onPressed: onEarlier,
                           ),
-                          M3EIconButton(
+                          AppIconButton(
                             icon: const Icon(Icons.arrow_forward),
                             tooltip: l10n.seriesReorderLater,
                             semanticLabel: l10n.seriesReorderLater,

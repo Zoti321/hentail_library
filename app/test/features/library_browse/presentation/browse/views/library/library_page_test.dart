@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:eromi/shared/presentation/providers/library_reorder_providers.dart';
+import 'package:eromi/features/series/presentation/widgets/series_card_actions.dart';
 
 import 'package:eromi/features/library_browse/presentation/browse/view_models/library_tab_filter_sort_providers.dart';
 import 'package:eromi/features/series/public/library_series_browse_rules.dart';
@@ -8,6 +9,7 @@ import 'package:eromi/features/series/public/library_series_browse_rules.dart';
 import 'package:eromi/features/library_browse/presentation/browse/view_models/library_query_intent_notifier.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:eromi/l10n/app_localizations_zh.dart';
@@ -306,6 +308,28 @@ Future<void> _pumpLibraryPage(
 }
 
 void main() {
+  testWidgets('Ctrl+F focuses the active library search and preserves text', (
+    tester,
+  ) async {
+    await _pumpLibraryPage(
+      tester,
+      target: LibraryDisplayTarget.comics,
+      comics: [_comicViewObject('c1', 'Alpha')],
+    );
+    await tester.pumpAndSettle();
+    final field = find.byType(EditableText).first;
+    await tester.enterText(field, 'pending query');
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pump();
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyF);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+    await tester.pump();
+    final editor = tester.widget<EditableText>(field);
+    expect(editor.focusNode.hasFocus, isTrue);
+    expect(editor.controller.text, 'pending query');
+  }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
+
   final AppLocalizationsZh l10n = AppLocalizationsZh();
 
   testWidgets('production Library menu opens whole-library recognition scope', (
@@ -734,6 +758,98 @@ void main() {
       debugDefaultTargetPlatformOverride = null;
     }
   });
+
+  testWidgets('cancelling a pointer menu focuses the triggering series card', (
+    tester,
+  ) async {
+    await _pumpLibraryPage(
+      tester,
+      target: LibraryDisplayTarget.series,
+      comics: const <ComicBrowseViewObject>[],
+      series: <SeriesBrowseViewObject>[_seriesViewObject('s1', 'Series Alpha')],
+    );
+    await tester.pumpAndSettle();
+    final search = find.byType(EditableText).first;
+    final searchFocus = tester.widget<EditableText>(search).focusNode;
+    searchFocus.requestFocus();
+    await tester.pump();
+    expect(searchFocus.hasFocus, isTrue);
+    final card = find.byType(ComicCard);
+    await tester.tap(card, buttons: kSecondaryButton);
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.comicDetailEditMetadata), findsOneWidget);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    expect(searchFocus.hasFocus, isFalse);
+    final focusedContext = FocusManager.instance.primaryFocus?.context;
+    expect(focusedContext, isNotNull);
+    expect(
+      focusedContext!.findAncestorWidgetOfExactType<SeriesCardActions>(),
+      isNotNull,
+    );
+    await tester.sendKeyEvent(LogicalKeyboardKey.contextMenu);
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.comicDetailEditMetadata), findsOneWidget);
+    expect(find.text(l10n.comicDetailShowInExplorer), findsOneWidget);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+  }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
+
+  testWidgets('series card exposes the same menu on hover and Shift+F10', (
+    tester,
+  ) async {
+    await _pumpLibraryPage(
+      tester,
+      target: LibraryDisplayTarget.series,
+      comics: const <ComicBrowseViewObject>[],
+      series: <SeriesBrowseViewObject>[_seriesViewObject('s1', 'Series Alpha')],
+    );
+    await tester.pumpAndSettle();
+    final card = find.byType(ComicCard);
+    final before = tester.getRect(card);
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    addTearDown(mouse.removePointer);
+    await mouse.addPointer(location: Offset.zero);
+    await mouse.moveTo(tester.getCenter(card));
+    await tester.pumpAndSettle();
+    final more = find.descendant(
+      of: find
+          .ancestor(of: card, matching: find.byType(SeriesCardActions))
+          .first,
+      matching: find.byIcon(Icons.more_vert),
+    );
+    expect(more, findsOneWidget);
+    expect(tester.getRect(card), before);
+    await tester.tap(more);
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.comicDetailShowInExplorer), findsOneWidget);
+    expect(find.text(l10n.comicDetailEditMetadata), findsOneWidget);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    final FocusNode buttonFocus =
+        tester
+            .widget<M3EIconButton>(
+              find.descendant(
+                of: find
+                    .ancestor(of: more, matching: find.byType(AppIconButton))
+                    .first,
+                matching: find.byType(M3EIconButton),
+              ),
+            )
+            .focusNode ??
+        Focus.of(tester.element(more));
+    buttonFocus.requestFocus();
+    await tester.pump();
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+    await tester.sendKeyEvent(LogicalKeyboardKey.f10);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.comicDetailShowInExplorer), findsOneWidget);
+    expect(find.text(l10n.comicDetailEditMetadata), findsOneWidget);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    expect(buttonFocus.hasFocus, isTrue);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
 
   testWidgets('empty comics catalog shows the empty-library title', (
     WidgetTester tester,

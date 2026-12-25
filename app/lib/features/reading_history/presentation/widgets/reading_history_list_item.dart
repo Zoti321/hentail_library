@@ -186,7 +186,7 @@ class ReadingHistoryListItem extends StatelessWidget {
 
     final Widget? continueButton = onContinueReading == null
         ? null
-        : M3EIconButton(
+        : AppIconButton(
             icon: const Icon(Icons.menu_book_rounded),
             variant: M3EIconButtonVariant.tonal,
             size: actionSize,
@@ -202,7 +202,7 @@ class ReadingHistoryListItem extends StatelessWidget {
         position: M3EMenuAnchorPosition.bottomEnd,
         children: menuNodes,
         anchorBuilder: (BuildContext context, VoidCallback open) {
-          return M3EIconButton(
+          return AppIconButton(
             icon: Icon(Icons.more_vert, color: scheme.onSurfaceVariant),
             variant: M3EIconButtonVariant.standard,
             size: actionSize,

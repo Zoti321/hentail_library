@@ -11,42 +11,72 @@ import 'init.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `fmt`, `from`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `clone`, `fmt`, `fmt`, `from`
 
 Stream<ReadingActivityStatsDto> watchReadingActivityStatsFrb() =>
     RustLib.instance.api.crateApiReadingActivityWatchReadingActivityStatsFrb();
 
 Future<void> recordReadingActivityFrb({
-  required String comicId,
-  PlatformInt64? addDurationMs,
-  required bool markFinished,
+  required List<ReadingDurationSegmentDto> segments,
+  required String currentDate,
 }) => RustLib.instance.api.crateApiReadingActivityRecordReadingActivityFrb(
-  comicId: comicId,
-  addDurationMs: addDurationMs,
-  markFinished: markFinished,
+  segments: segments,
+  currentDate: currentDate,
 );
 
-/// 从 Reading history 幂等回填 Finished comic；不发明时长。返回候选写入行数。
-Future<int> backfillFinishedComicsFromHistoryFrb() => RustLib.instance.api
-    .crateApiReadingActivityBackfillFinishedComicsFromHistoryFrb();
+Future<void> refreshReadingActivityDateFrb({required String currentDate}) =>
+    RustLib.instance.api.crateApiReadingActivityRefreshReadingActivityDateFrb(
+      currentDate: currentDate,
+    );
 
 class ReadingActivityStatsDto {
-  final int finishedCount;
   final PlatformInt64 totalDurationMs;
+  final PlatformInt64 todayDurationMs;
+  final String? todayDate;
+  final String? upgradeDate;
 
   const ReadingActivityStatsDto({
-    required this.finishedCount,
     required this.totalDurationMs,
+    required this.todayDurationMs,
+    this.todayDate,
+    this.upgradeDate,
   });
 
   @override
-  int get hashCode => finishedCount.hashCode ^ totalDurationMs.hashCode;
+  int get hashCode =>
+      totalDurationMs.hashCode ^
+      todayDurationMs.hashCode ^
+      todayDate.hashCode ^
+      upgradeDate.hashCode;
 
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       other is ReadingActivityStatsDto &&
           runtimeType == other.runtimeType &&
-          finishedCount == other.finishedCount &&
-          totalDurationMs == other.totalDurationMs;
+          totalDurationMs == other.totalDurationMs &&
+          todayDurationMs == other.todayDurationMs &&
+          todayDate == other.todayDate &&
+          upgradeDate == other.upgradeDate;
+}
+
+class ReadingDurationSegmentDto {
+  final String localDate;
+  final PlatformInt64 durationMs;
+
+  const ReadingDurationSegmentDto({
+    required this.localDate,
+    required this.durationMs,
+  });
+
+  @override
+  int get hashCode => localDate.hashCode ^ durationMs.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ReadingDurationSegmentDto &&
+          runtimeType == other.runtimeType &&
+          localDate == other.localDate &&
+          durationMs == other.durationMs;
 }

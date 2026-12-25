@@ -1,3 +1,4 @@
+import 'package:eromi/features/comic/public/comic_reading_status.dart';
 import 'package:collection/collection.dart';
 import 'package:eromi/features/comic/public/library_comic_browse_rules.dart';
 import 'package:eromi/features/library_browse/domain/browse/library_age_restriction_filter.dart';
@@ -26,6 +27,7 @@ class LibraryComicBrowsePreferences {
     required this.grouping,
     required this.sortOption,
     this.languageFilter = const <String>{},
+    this.readingStatus,
     this.parodyFilter = const LibraryMetadataFilterSelection(),
     this.characterFilter = const LibraryMetadataFilterSelection(),
   });
@@ -47,6 +49,7 @@ class LibraryComicBrowsePreferences {
   final LibraryMetadataFilterSelection tagFilter;
   final LibraryMetadataFilterSelection authorFilter;
   final bool needsMetadataOnly;
+  final ComicReadingStatus? readingStatus;
   final LibraryComicGrouping grouping;
   final LibraryComicSortOption sortOption;
 
@@ -67,6 +70,8 @@ class LibraryComicBrowsePreferences {
     LibraryMetadataFilterSelection? tagFilter,
     LibraryMetadataFilterSelection? authorFilter,
     bool? needsMetadataOnly,
+    ComicReadingStatus? readingStatus,
+    bool clearReadingStatus = false,
     LibraryComicGrouping? grouping,
     LibraryComicSortOption? sortOption,
     Set<String>? languageFilter,
@@ -79,6 +84,9 @@ class LibraryComicBrowsePreferences {
       tagFilter: tagFilter ?? this.tagFilter,
       authorFilter: authorFilter ?? this.authorFilter,
       needsMetadataOnly: needsMetadataOnly ?? this.needsMetadataOnly,
+      readingStatus: clearReadingStatus
+          ? null
+          : readingStatus ?? this.readingStatus,
       grouping: grouping ?? this.grouping,
       sortOption: sortOption ?? this.sortOption,
       languageFilter: languageFilter ?? this.languageFilter,
@@ -99,6 +107,7 @@ class LibraryComicBrowsePreferences {
             other.tagFilter == tagFilter &&
             other.authorFilter == authorFilter &&
             other.needsMetadataOnly == needsMetadataOnly &&
+            other.readingStatus == readingStatus &&
             other.grouping == grouping &&
             other.sortOption == sortOption &&
             const SetEquality<String>().equals(
@@ -116,6 +125,7 @@ class LibraryComicBrowsePreferences {
     tagFilter,
     authorFilter,
     needsMetadataOnly,
+    readingStatus,
     grouping,
     sortOption,
     Object.hashAllUnordered(languageFilter),

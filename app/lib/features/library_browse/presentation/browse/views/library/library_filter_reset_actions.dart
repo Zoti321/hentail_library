@@ -1,3 +1,4 @@
+import 'package:eromi/design-system/design_system.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:flutter/material.dart';
@@ -80,7 +81,7 @@ class _LibraryFilterResetActionsState
                   ),
                 ),
               ),
-              M3EIconButton(
+              AppIconButton(
                 icon: const Icon(Symbols.settings_backup_restore, size: 20),
                 tooltip: l10n.libraryResetAllFilters,
                 semanticLabel: l10n.libraryResetAllFilters,

@@ -39,7 +39,7 @@ class ComicDetailSeriesNav extends StatelessWidget {
     const double iconSize = LibraryPageHeaderMetrics.actionIconSize;
     final bool enabled = catalog.isNotEmpty;
 
-    return M3EIconButton(
+    return AppIconButton(
       icon: Icon(
         Symbols.list_alt,
         size: iconSize,

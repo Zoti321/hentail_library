@@ -1,3 +1,4 @@
+import 'package:eromi/design-system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:eromi/l10n/app_localizations.dart';
 import 'package:eromi/shared/ui/l10n/app_localizations_x.dart';
@@ -130,7 +131,7 @@ class _ReaderIconButton extends StatelessWidget {
     final double iconSize = ReaderChromeMetrics.actionIconSizeOf(
       MediaQuery.sizeOf(context).width,
     );
-    return M3EIconButton(
+    return AppIconButton(
       icon: Icon(icon, size: iconSize),
       variant: filled
           ? M3EIconButtonVariant.tonal

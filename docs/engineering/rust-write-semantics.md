@@ -36,13 +36,13 @@ Series owns folder-derived name refresh through its internal write command. Afte
 
 ## Reading activity, history and facets
 
-Reading activity commands commit their duration increment and optional Finished comic mark in one Rust transaction, then notify observers once. A failure in either write rolls back the complete command without notification or automatic retry. Shared SQL helpers use the caller's connection so the combined command and existing single-action APIs retain the same positive-duration and sticky first-finished-time rules. Dart still owns session qualification, incognito handling and last-page semantics; this write does not acquire the library write lock.
+Reading activity commands accept positive, dated foreground durations and atomically update lifetime milliseconds and the current-local-date subtotal. Only a committed transaction notifies observers; failures roll back without automatic retry. Reader owns monotonic timing, whole-open ten-second qualification, background pauses and local-midnight splitting. Statistics has no Comic identity, page count, completion mark or history backfill. Date refresh resets only the current-day subtotal and requires no new reading. The forward migration preserves lifetime time while permanently dropping retired automatic marks (ADR-0095). These writes do not acquire the Library write lock. Manual Comic reading status uses an independent nullable attachment, written only by explicit status commands; catalog rekey/cleanup preserves its identity lifecycle without inferring it from progress.
 
 Reading history commands commit the per-Comic progress upsert and expired-history retention cleanup in one Rust transaction, then notify observers once. A retention failure restores the previous title, last-read time and page, or leaves a new history absent, without notifying observers. Sync continues to run the same retention helper inside its own transaction. History writes retain their existing timestamp replacement semantics and remain independent of Reading activity statistics.
 
 NamedFacet dictionary deletion notifies revision subscribers once after its SQL statement succeeds, including non-empty requests whose names are already absent. Empty requests and failed SQL do not notify. Tag, Parody and Character deletion share this owner path; observers must not rely on a presentation refresh to discover the committed change.
 
-Reading activity snapshots load the Finished comic count and lifetime duration in one SQL statement. Finished marks count only when their Comic exists and is not trashed; orphan-history visibility does not apply to this metric. A missing duration singleton yields zero duration while retaining the visible finished count.
+Reading activity snapshots load lifetime milliseconds, current local date/subtotal and the upgrade-notice date together. A missing singleton yields zero duration. No per-day history or per-Comic timing record is stored; non-current-date timing facts add only to lifetime duration. Current-day refresh and positive increments publish one notification after commit.
 
 ## Bulk published date
 

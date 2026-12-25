@@ -1,3 +1,5 @@
+import '../actions/app_icon_button.dart';
+
 import 'package:flutter/material.dart';
 
 import 'library_page_header_metrics.dart';
@@ -53,7 +55,7 @@ class LibraryToolbarRow extends StatelessWidget {
             const SizedBox(width: actionGap),
           ],
           if (resolvedShowMenu) ...<Widget>[
-            M3EIconButton(
+            AppIconButton(
               icon: Icon(
                 Symbols.menu,
                 size: LibraryPageHeaderMetrics.actionIconSize,

@@ -1,15 +1,20 @@
-/// Reading activity stats 读模型：Finished comic 可见数量 + 累计 Reading duration。
+/// Duration-only reading statistics; no per-Comic completion inference.
 class ReadingActivityStats {
   const ReadingActivityStats({
-    required this.finishedCount,
     required this.totalDuration,
+    this.todayDuration = Duration.zero,
+    this.todayDate,
+    this.upgradeDate,
   });
 
   static const ReadingActivityStats empty = ReadingActivityStats(
-    finishedCount: 0,
     totalDuration: Duration.zero,
   );
 
-  final int finishedCount;
   final Duration totalDuration;
+  final Duration todayDuration;
+  final String? todayDate;
+  final String? upgradeDate;
+
+  bool get showUpgradeNotice => upgradeDate != null && upgradeDate == todayDate;
 }

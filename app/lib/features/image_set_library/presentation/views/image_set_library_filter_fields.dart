@@ -234,7 +234,7 @@ class _CompactFacetSearchBarState extends State<_CompactFacetSearchBar> {
           ),
           trailing: showClear
               ? <Widget>[
-                  M3EIconButton(
+                  AppIconButton(
                     icon: const Icon(M3EIcons.close, size: 16),
                     tooltip: clearLabel,
                     semanticLabel: clearLabel,

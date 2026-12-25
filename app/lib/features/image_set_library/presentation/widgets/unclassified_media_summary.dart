@@ -43,7 +43,7 @@ class UnclassifiedMediaSummary extends ConsumerWidget {
                 ),
               ),
               value: Text(format.format(totals.total)),
-              trailing: Tooltip(
+              trailing: AppTooltip(
                 message: l10n.commonRefresh,
                 child: const Icon(Symbols.refresh, size: 20),
               ),
@@ -58,7 +58,7 @@ class UnclassifiedMediaSummary extends ConsumerWidget {
             leading: Symbols.folder_off,
             title: Text(l10n.mediaUnclassifiedTitle),
             description: Text(l10n.shellLoadFailed),
-            trailing: Tooltip(
+            trailing: AppTooltip(
               message: l10n.commonRetry,
               child: const Icon(Symbols.refresh, size: 20),
             ),

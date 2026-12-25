@@ -40,7 +40,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -1962275506;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 1869788955;
 
 // Section: executor
 
@@ -328,21 +328,6 @@ fn wire__crate__api__artwork__artwork_facets_dto_default_impl(
             }
         },
     )
-}
-fn wire__crate__api__reading_activity__backfill_finished_comics_from_history_frb_impl(
-    port_: flutter_rust_bridge::for_generated::MessagePort,
-    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
-    rust_vec_len_: i32,
-    data_len_: i32,
-) {
-    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::SseCodec,_,_,_>(flutter_rust_bridge::for_generated::TaskInfo{ debug_name: "backfill_finished_comics_from_history_frb", port: Some(port_), mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal }, move || {
-            let message = unsafe { flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(ptr_, rust_vec_len_, data_len_) };
-            let mut deserializer = flutter_rust_bridge::for_generated::SseDeserializer::new(message);
-            deserializer.end(); move |context| async move {
-                    transform_result_sse::<_, crate::api::init::HentaiErrorDto>((move || async move {
-                         let output_ok = crate::api::reading_activity::backfill_finished_comics_from_history_frb().await?;   std::result::Result::Ok(output_ok)
-                    })().await)
-                } })
 }
 fn wire__crate__api__artwork__build_artwork_read_pages_frb_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
@@ -3021,6 +3006,46 @@ fn wire__crate__api__comic_collection__get_comic_collection_frb_impl(
         },
     )
 }
+fn wire__crate__api__comic_reading_status__get_comic_reading_status_frb_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::SseCodec, _, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "get_comic_reading_status_frb",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_comic_id = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| async move {
+                transform_result_sse::<_, crate::api::init::HentaiErrorDto>(
+                    (move || async move {
+                        let output_ok =
+                            crate::api::comic_reading_status::get_comic_reading_status_frb(
+                                api_comic_id,
+                            )
+                            .await?;
+                        std::result::Result::Ok(output_ok)
+                    })()
+                    .await,
+                )
+            }
+        },
+    )
+}
 fn wire__crate__api__image_set__get_image_set_facets_frb_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
@@ -5481,17 +5506,18 @@ fn wire__crate__api__reading_activity__record_reading_activity_frb_impl(
             };
             let mut deserializer =
                 flutter_rust_bridge::for_generated::SseDeserializer::new(message);
-            let api_comic_id = <String>::sse_decode(&mut deserializer);
-            let api_add_duration_ms = <Option<i64>>::sse_decode(&mut deserializer);
-            let api_mark_finished = <bool>::sse_decode(&mut deserializer);
+            let api_segments =
+                <Vec<crate::api::reading_activity::ReadingDurationSegmentDto>>::sse_decode(
+                    &mut deserializer,
+                );
+            let api_current_date = <String>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| async move {
                 transform_result_sse::<_, crate::api::init::HentaiErrorDto>(
                     (move || async move {
                         let output_ok = crate::api::reading_activity::record_reading_activity_frb(
-                            api_comic_id,
-                            api_add_duration_ms,
-                            api_mark_finished,
+                            api_segments,
+                            api_current_date,
                         )
                         .await?;
                         std::result::Result::Ok(output_ok)
@@ -5610,6 +5636,46 @@ fn wire__crate__api__series__refresh_library_metadata_frb_impl(
                             api_handle,
                         )
                         .await?;
+                        std::result::Result::Ok(output_ok)
+                    })()
+                    .await,
+                )
+            }
+        },
+    )
+}
+fn wire__crate__api__reading_activity__refresh_reading_activity_date_frb_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::SseCodec, _, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "refresh_reading_activity_date_frb",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_current_date = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| async move {
+                transform_result_sse::<_, crate::api::init::HentaiErrorDto>(
+                    (move || async move {
+                        let output_ok =
+                            crate::api::reading_activity::refresh_reading_activity_date_frb(
+                                api_current_date,
+                            )
+                            .await?;
                         std::result::Result::Ok(output_ok)
                     })()
                     .await,
@@ -6969,6 +7035,51 @@ fn wire__crate__api__comic__set_comic_meta_locks_frb_dto_default_impl(
                         Ok::<_, ()>(crate::api::comic::SetComicMetaLocksFrbDto::default())?;
                     std::result::Result::Ok(output_ok)
                 })())
+            }
+        },
+    )
+}
+fn wire__crate__api__comic_reading_status__set_comic_reading_status_frb_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::SseCodec, _, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "set_comic_reading_status_frb",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_comic_id = <String>::sse_decode(&mut deserializer);
+            let api_status =
+                <Option<crate::api::comic_reading_status::ComicReadingStatusDto>>::sse_decode(
+                    &mut deserializer,
+                );
+            deserializer.end();
+            move |context| async move {
+                transform_result_sse::<_, crate::api::init::HentaiErrorDto>(
+                    (move || async move {
+                        let output_ok =
+                            crate::api::comic_reading_status::set_comic_reading_status_frb(
+                                api_comic_id,
+                                api_status,
+                            )
+                            .await?;
+                        std::result::Result::Ok(output_ok)
+                    })()
+                    .await,
+                )
             }
         },
     )
@@ -9720,6 +9831,10 @@ impl SseDecode for crate::api::comic::ComicFilterDto {
         let mut var_charactersAny = <Vec<String>>::sse_decode(deserializer);
         let mut var_charactersExclude = <Vec<String>>::sse_decode(deserializer);
         let mut var_needsMetadataOnly = <bool>::sse_decode(deserializer);
+        let mut var_readingStatus =
+            <Option<crate::api::comic_reading_status::ComicReadingStatusDto>>::sse_decode(
+                deserializer,
+            );
         let mut var_libraryId = <Option<String>>::sse_decode(deserializer);
         return crate::api::comic::ComicFilterDto {
             show_r18: var_showR18,
@@ -9740,6 +9855,7 @@ impl SseDecode for crate::api::comic::ComicFilterDto {
             characters_any: var_charactersAny,
             characters_exclude: var_charactersExclude,
             needs_metadata_only: var_needsMetadataOnly,
+            reading_status: var_readingStatus,
             library_id: var_libraryId,
         };
     }
@@ -9824,6 +9940,21 @@ impl SseDecode for crate::api::comic_trash::ComicPurgeResultFrbDto {
             succeeded: var_succeeded,
             failed: var_failed,
             error_samples: var_errorSamples,
+        };
+    }
+}
+
+impl SseDecode for crate::api::comic_reading_status::ComicReadingStatusDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <i32>::sse_decode(deserializer);
+        return match inner {
+            0 => crate::api::comic_reading_status::ComicReadingStatusDto::WantToRead,
+            1 => crate::api::comic_reading_status::ComicReadingStatusDto::Reading,
+            2 => crate::api::comic_reading_status::ComicReadingStatusDto::Read,
+            3 => crate::api::comic_reading_status::ComicReadingStatusDto::OnHold,
+            4 => crate::api::comic_reading_status::ComicReadingStatusDto::Dropped,
+            _ => unreachable!("Invalid variant for ComicReadingStatusDto: {}", inner),
         };
     }
 }
@@ -10961,6 +11092,20 @@ impl SseDecode for Vec<crate::api::history::ReadPageIndexDto> {
     }
 }
 
+impl SseDecode for Vec<crate::api::reading_activity::ReadingDurationSegmentDto> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(
+                <crate::api::reading_activity::ReadingDurationSegmentDto>::sse_decode(deserializer),
+            );
+        }
+        return ans_;
+    }
+}
+
 impl SseDecode for Vec<crate::api::history::ReadingHistoryDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -11464,6 +11609,19 @@ impl SseDecode for Option<crate::api::comic::ComicDto> {
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         if (<bool>::sse_decode(deserializer)) {
             return Some(<crate::api::comic::ComicDto>::sse_decode(deserializer));
+        } else {
+            return None;
+        }
+    }
+}
+
+impl SseDecode for Option<crate::api::comic_reading_status::ComicReadingStatusDto> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(
+                <crate::api::comic_reading_status::ComicReadingStatusDto>::sse_decode(deserializer),
+            );
         } else {
             return None;
         }
@@ -11994,11 +12152,27 @@ impl SseDecode for crate::api::reader::ReaderPageListDto {
 impl SseDecode for crate::api::reading_activity::ReadingActivityStatsDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut var_finishedCount = <i32>::sse_decode(deserializer);
         let mut var_totalDurationMs = <i64>::sse_decode(deserializer);
+        let mut var_todayDurationMs = <i64>::sse_decode(deserializer);
+        let mut var_todayDate = <Option<String>>::sse_decode(deserializer);
+        let mut var_upgradeDate = <Option<String>>::sse_decode(deserializer);
         return crate::api::reading_activity::ReadingActivityStatsDto {
-            finished_count: var_finishedCount,
             total_duration_ms: var_totalDurationMs,
+            today_duration_ms: var_todayDurationMs,
+            today_date: var_todayDate,
+            upgrade_date: var_upgradeDate,
+        };
+    }
+}
+
+impl SseDecode for crate::api::reading_activity::ReadingDurationSegmentDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_localDate = <String>::sse_decode(deserializer);
+        let mut var_durationMs = <i64>::sse_decode(deserializer);
+        return crate::api::reading_activity::ReadingDurationSegmentDto {
+            local_date: var_localDate,
+            duration_ms: var_durationMs,
         };
     }
 }
@@ -13036,62 +13210,62 @@ fn pde_ffi_dispatcher_primary_impl(
 5 => wire__crate__api__author__apply_author_detail_edit_frb_impl(port, ptr, rust_vec_len, data_len),
 6 => wire__crate__api__comic__apply_comic_metadata_bulk_patch_frb_impl(port, ptr, rust_vec_len, data_len),
 7 => wire__crate__api__artwork__artwork_facets_dto_default_impl(port, ptr, rust_vec_len, data_len),
-8 => wire__crate__api__reading_activity__backfill_finished_comics_from_history_frb_impl(port, ptr, rust_vec_len, data_len),
-9 => wire__crate__api__artwork__build_artwork_read_pages_frb_impl(port, ptr, rust_vec_len, data_len),
-10 => wire__crate__api__artwork__build_image_set_read_pages_frb_impl(port, ptr, rust_vec_len, data_len),
-11 => wire__crate__api__comic__bulk_patch_result_frb_dto_default_impl(port, ptr, rust_vec_len, data_len),
-12 => wire__crate__api__ingest__cancel_image_set_ingest_frb_impl(port, ptr, rust_vec_len, data_len),
-13 => wire__crate__api__publication_date_recognition__cancel_publication_date_recognition_frb_impl(port, ptr, rust_vec_len, data_len),
-15 => wire__crate__api__resource_analysis__check_library_resources_frb_impl(port, ptr, rust_vec_len, data_len),
-17 => wire__crate__api__author__clear_author_image_frb_impl(port, ptr, rust_vec_len, data_len),
-18 => wire__crate__api__reader__clear_reader_page_cache_frb_impl(port, ptr, rust_vec_len, data_len),
-20 => wire__crate__api__reader__close_reader_frb_impl(port, ptr, rust_vec_len, data_len),
-22 => wire__crate__api__comic__comic_metadata_bulk_patch_frb_dto_default_impl(port, ptr, rust_vec_len, data_len),
-23 => wire__crate__api__comic__comic_sort_field_dto_default_impl(port, ptr, rust_vec_len, data_len),
-24 => wire__crate__api__ingest__complete_image_set_ingest_frb_impl(port, ptr, rust_vec_len, data_len),
-26 => wire__crate__api__sync__confirm_path_migration_frb_impl(port, ptr, rust_vec_len, data_len),
-27 => wire__crate__api__image_set__copy_images_into_image_set_frb_impl(port, ptr, rust_vec_len, data_len),
-28 => wire__crate__api__comic__count_all_comics_frb_impl(port, ptr, rust_vec_len, data_len),
-29 => wire__crate__api__series__count_all_series_frb_impl(port, ptr, rust_vec_len, data_len),
-30 => wire__crate__api__named_facet__management__count_named_facet_attachments_batch_frb_impl(port, ptr, rust_vec_len, data_len),
-31 => wire__crate__api__named_facet__management__count_named_facet_attachments_frb_impl(port, ptr, rust_vec_len, data_len),
-32 => wire__crate__api__artwork__count_trashed_artworks_frb_impl(port, ptr, rust_vec_len, data_len),
-33 => wire__crate__api__comic_trash__count_trashed_comics_frb_impl(port, ptr, rust_vec_len, data_len),
-34 => wire__crate__api__image_set_trash__count_trashed_image_sets_frb_impl(port, ptr, rust_vec_len, data_len),
-35 => wire__crate__api__artwork__create_artwork_frb_impl(port, ptr, rust_vec_len, data_len),
-36 => wire__crate__api__comic_collection__create_comic_collection_frb_impl(port, ptr, rust_vec_len, data_len),
-41 => wire__crate__api__author__delete_author_link_frb_impl(port, ptr, rust_vec_len, data_len),
-42 => wire__crate__api__author__delete_authors_by_names_frb_impl(port, ptr, rust_vec_len, data_len),
-43 => wire__crate__api__comic_collection__delete_comic_collection_frb_impl(port, ptr, rust_vec_len, data_len),
-44 => wire__crate__api__image_set__delete_image_set_images_on_disk_frb_impl(port, ptr, rust_vec_len, data_len),
-51 => wire__crate__api__image_set__ensure_image_set_cover_frb_impl(port, ptr, rust_vec_len, data_len),
-52 => wire__crate__api__image_set__ensure_image_set_image_thumb_frb_impl(port, ptr, rust_vec_len, data_len),
-53 => wire__crate__api__thumbnail__ensure_thumbnail_by_comic_id_frb_impl(port, ptr, rust_vec_len, data_len),
-55 => wire__crate__api__author__fetch_authors_page_frb_impl(port, ptr, rust_vec_len, data_len),
-56 => wire__crate__api__comic__fetch_comics_browse_page_frb_impl(port, ptr, rust_vec_len, data_len),
-57 => wire__crate__api__comic__fetch_comics_page_frb_impl(port, ptr, rust_vec_len, data_len),
-58 => wire__crate__api__image_set__fetch_image_sets_page_frb_impl(port, ptr, rust_vec_len, data_len),
-59 => wire__crate__api__named_facet__management__fetch_named_facet_page_frb_impl(port, ptr, rust_vec_len, data_len),
-60 => wire__crate__api__history__fetch_reading_history_section_counts_frb_impl(port, ptr, rust_vec_len, data_len),
-61 => wire__crate__api__history__fetch_reading_page_frb_impl(port, ptr, rust_vec_len, data_len),
-62 => wire__crate__api__series__fetch_series_browse_page_frb_impl(port, ptr, rust_vec_len, data_len),
-63 => wire__crate__api__series__fetch_series_comics_metadata_frb_impl(port, ptr, rust_vec_len, data_len),
-64 => wire__crate__api__series__fetch_series_comics_page_frb_impl(port, ptr, rust_vec_len, data_len),
-65 => wire__crate__api__series__fetch_series_page_frb_impl(port, ptr, rust_vec_len, data_len),
-66 => wire__crate__api__comic_trash__fetch_trashed_comics_page_frb_impl(port, ptr, rust_vec_len, data_len),
-67 => wire__crate__api__image_set_trash__fetch_trashed_image_sets_page_frb_impl(port, ptr, rust_vec_len, data_len),
-68 => wire__crate__api__comic__find_comic_by_id_frb_impl(port, ptr, rust_vec_len, data_len),
-69 => wire__crate__api__comic__find_comics_by_ids_frb_impl(port, ptr, rust_vec_len, data_len),
-70 => wire__crate__api__image_set__find_image_set_cover_frb_impl(port, ptr, rust_vec_len, data_len),
-71 => wire__crate__api__image_set__find_image_set_image_thumb_frb_impl(port, ptr, rust_vec_len, data_len),
-72 => wire__crate__api__series__find_series_by_id_frb_impl(port, ptr, rust_vec_len, data_len),
-73 => wire__crate__api__series__find_series_item_by_comic_id_frb_impl(port, ptr, rust_vec_len, data_len),
-74 => wire__crate__api__thumbnail__find_series_thumbnail_by_series_id_frb_impl(port, ptr, rust_vec_len, data_len),
-75 => wire__crate__api__thumbnail__find_thumbnail_by_comic_id_frb_impl(port, ptr, rust_vec_len, data_len),
-76 => wire__crate__api__sync__generate_library_sync_plan_frb_impl(port, ptr, rust_vec_len, data_len),
-77 => wire__crate__api__artwork__get_artwork_facets_frb_impl(port, ptr, rust_vec_len, data_len),
-78 => wire__crate__api__author__get_author_detail_frb_impl(port, ptr, rust_vec_len, data_len),
-79 => wire__crate__api__comic_collection__get_comic_collection_frb_impl(port, ptr, rust_vec_len, data_len),
+8 => wire__crate__api__artwork__build_artwork_read_pages_frb_impl(port, ptr, rust_vec_len, data_len),
+9 => wire__crate__api__artwork__build_image_set_read_pages_frb_impl(port, ptr, rust_vec_len, data_len),
+10 => wire__crate__api__comic__bulk_patch_result_frb_dto_default_impl(port, ptr, rust_vec_len, data_len),
+11 => wire__crate__api__ingest__cancel_image_set_ingest_frb_impl(port, ptr, rust_vec_len, data_len),
+12 => wire__crate__api__publication_date_recognition__cancel_publication_date_recognition_frb_impl(port, ptr, rust_vec_len, data_len),
+14 => wire__crate__api__resource_analysis__check_library_resources_frb_impl(port, ptr, rust_vec_len, data_len),
+16 => wire__crate__api__author__clear_author_image_frb_impl(port, ptr, rust_vec_len, data_len),
+17 => wire__crate__api__reader__clear_reader_page_cache_frb_impl(port, ptr, rust_vec_len, data_len),
+19 => wire__crate__api__reader__close_reader_frb_impl(port, ptr, rust_vec_len, data_len),
+21 => wire__crate__api__comic__comic_metadata_bulk_patch_frb_dto_default_impl(port, ptr, rust_vec_len, data_len),
+22 => wire__crate__api__comic__comic_sort_field_dto_default_impl(port, ptr, rust_vec_len, data_len),
+23 => wire__crate__api__ingest__complete_image_set_ingest_frb_impl(port, ptr, rust_vec_len, data_len),
+25 => wire__crate__api__sync__confirm_path_migration_frb_impl(port, ptr, rust_vec_len, data_len),
+26 => wire__crate__api__image_set__copy_images_into_image_set_frb_impl(port, ptr, rust_vec_len, data_len),
+27 => wire__crate__api__comic__count_all_comics_frb_impl(port, ptr, rust_vec_len, data_len),
+28 => wire__crate__api__series__count_all_series_frb_impl(port, ptr, rust_vec_len, data_len),
+29 => wire__crate__api__named_facet__management__count_named_facet_attachments_batch_frb_impl(port, ptr, rust_vec_len, data_len),
+30 => wire__crate__api__named_facet__management__count_named_facet_attachments_frb_impl(port, ptr, rust_vec_len, data_len),
+31 => wire__crate__api__artwork__count_trashed_artworks_frb_impl(port, ptr, rust_vec_len, data_len),
+32 => wire__crate__api__comic_trash__count_trashed_comics_frb_impl(port, ptr, rust_vec_len, data_len),
+33 => wire__crate__api__image_set_trash__count_trashed_image_sets_frb_impl(port, ptr, rust_vec_len, data_len),
+34 => wire__crate__api__artwork__create_artwork_frb_impl(port, ptr, rust_vec_len, data_len),
+35 => wire__crate__api__comic_collection__create_comic_collection_frb_impl(port, ptr, rust_vec_len, data_len),
+40 => wire__crate__api__author__delete_author_link_frb_impl(port, ptr, rust_vec_len, data_len),
+41 => wire__crate__api__author__delete_authors_by_names_frb_impl(port, ptr, rust_vec_len, data_len),
+42 => wire__crate__api__comic_collection__delete_comic_collection_frb_impl(port, ptr, rust_vec_len, data_len),
+43 => wire__crate__api__image_set__delete_image_set_images_on_disk_frb_impl(port, ptr, rust_vec_len, data_len),
+50 => wire__crate__api__image_set__ensure_image_set_cover_frb_impl(port, ptr, rust_vec_len, data_len),
+51 => wire__crate__api__image_set__ensure_image_set_image_thumb_frb_impl(port, ptr, rust_vec_len, data_len),
+52 => wire__crate__api__thumbnail__ensure_thumbnail_by_comic_id_frb_impl(port, ptr, rust_vec_len, data_len),
+54 => wire__crate__api__author__fetch_authors_page_frb_impl(port, ptr, rust_vec_len, data_len),
+55 => wire__crate__api__comic__fetch_comics_browse_page_frb_impl(port, ptr, rust_vec_len, data_len),
+56 => wire__crate__api__comic__fetch_comics_page_frb_impl(port, ptr, rust_vec_len, data_len),
+57 => wire__crate__api__image_set__fetch_image_sets_page_frb_impl(port, ptr, rust_vec_len, data_len),
+58 => wire__crate__api__named_facet__management__fetch_named_facet_page_frb_impl(port, ptr, rust_vec_len, data_len),
+59 => wire__crate__api__history__fetch_reading_history_section_counts_frb_impl(port, ptr, rust_vec_len, data_len),
+60 => wire__crate__api__history__fetch_reading_page_frb_impl(port, ptr, rust_vec_len, data_len),
+61 => wire__crate__api__series__fetch_series_browse_page_frb_impl(port, ptr, rust_vec_len, data_len),
+62 => wire__crate__api__series__fetch_series_comics_metadata_frb_impl(port, ptr, rust_vec_len, data_len),
+63 => wire__crate__api__series__fetch_series_comics_page_frb_impl(port, ptr, rust_vec_len, data_len),
+64 => wire__crate__api__series__fetch_series_page_frb_impl(port, ptr, rust_vec_len, data_len),
+65 => wire__crate__api__comic_trash__fetch_trashed_comics_page_frb_impl(port, ptr, rust_vec_len, data_len),
+66 => wire__crate__api__image_set_trash__fetch_trashed_image_sets_page_frb_impl(port, ptr, rust_vec_len, data_len),
+67 => wire__crate__api__comic__find_comic_by_id_frb_impl(port, ptr, rust_vec_len, data_len),
+68 => wire__crate__api__comic__find_comics_by_ids_frb_impl(port, ptr, rust_vec_len, data_len),
+69 => wire__crate__api__image_set__find_image_set_cover_frb_impl(port, ptr, rust_vec_len, data_len),
+70 => wire__crate__api__image_set__find_image_set_image_thumb_frb_impl(port, ptr, rust_vec_len, data_len),
+71 => wire__crate__api__series__find_series_by_id_frb_impl(port, ptr, rust_vec_len, data_len),
+72 => wire__crate__api__series__find_series_item_by_comic_id_frb_impl(port, ptr, rust_vec_len, data_len),
+73 => wire__crate__api__thumbnail__find_series_thumbnail_by_series_id_frb_impl(port, ptr, rust_vec_len, data_len),
+74 => wire__crate__api__thumbnail__find_thumbnail_by_comic_id_frb_impl(port, ptr, rust_vec_len, data_len),
+75 => wire__crate__api__sync__generate_library_sync_plan_frb_impl(port, ptr, rust_vec_len, data_len),
+76 => wire__crate__api__artwork__get_artwork_facets_frb_impl(port, ptr, rust_vec_len, data_len),
+77 => wire__crate__api__author__get_author_detail_frb_impl(port, ptr, rust_vec_len, data_len),
+78 => wire__crate__api__comic_collection__get_comic_collection_frb_impl(port, ptr, rust_vec_len, data_len),
+79 => wire__crate__api__comic_reading_status__get_comic_reading_status_frb_impl(port, ptr, rust_vec_len, data_len),
 80 => wire__crate__api__image_set__get_image_set_facets_frb_impl(port, ptr, rust_vec_len, data_len),
 81 => wire__crate__api__image_set__get_image_set_library_gates_frb_impl(port, ptr, rust_vec_len, data_len),
 82 => wire__crate__api__history__get_reading_by_comic_id_frb_impl(port, ptr, rust_vec_len, data_len),
@@ -13154,78 +13328,80 @@ fn pde_ffi_dispatcher_primary_impl(
 147 => wire__crate__api__history__record_reading_frb_impl(port, ptr, rust_vec_len, data_len),
 148 => wire__crate__api__comic__refresh_comic_metadata_frb_impl(port, ptr, rust_vec_len, data_len),
 149 => wire__crate__api__series__refresh_library_metadata_frb_impl(port, ptr, rust_vec_len, data_len),
-150 => wire__crate__api__series__refresh_series_metadata_frb_impl(port, ptr, rust_vec_len, data_len),
-151 => wire__crate__api__sync__reject_path_migration_frb_impl(port, ptr, rust_vec_len, data_len),
-152 => wire__crate__api__comic_collection__remove_comic_collection_members_frb_impl(port, ptr, rust_vec_len, data_len),
-153 => wire__crate__api__author__rename_author_by_id_frb_impl(port, ptr, rust_vec_len, data_len),
-154 => wire__crate__api__author__rename_author_frb_impl(port, ptr, rust_vec_len, data_len),
-155 => wire__crate__api__comic_collection__rename_comic_collection_frb_impl(port, ptr, rust_vec_len, data_len),
-157 => wire__crate__api__ingest__reopen_image_set_ingest_frb_impl(port, ptr, rust_vec_len, data_len),
-158 => wire__crate__api__artwork__reorder_artwork_pages_frb_impl(port, ptr, rust_vec_len, data_len),
-159 => wire__crate__api__artwork__reorder_artworks_frb_impl(port, ptr, rust_vec_len, data_len),
-160 => wire__crate__api__comic_collection__reorder_comic_collection_members_frb_impl(port, ptr, rust_vec_len, data_len),
-161 => wire__crate__api__author__resolve_author_image_frb_impl(port, ptr, rust_vec_len, data_len),
-162 => wire__crate__api__thumbnail__resolve_series_cover_frb_impl(port, ptr, rust_vec_len, data_len),
-163 => wire__crate__api__artwork__restore_artwork_pages_frb_impl(port, ptr, rust_vec_len, data_len),
-164 => wire__crate__api__artwork__restore_artworks_frb_impl(port, ptr, rust_vec_len, data_len),
-165 => wire__crate__api__comic_trash__restore_comics_frb_impl(port, ptr, rust_vec_len, data_len),
-166 => wire__crate__api__image_set_trash__restore_image_sets_frb_impl(port, ptr, rust_vec_len, data_len),
-167 => wire__crate__api__ingest__retire_image_set_ingest_source_frb_impl(port, ptr, rust_vec_len, data_len),
-168 => wire__crate__api__publication_date_recognition__retry_publication_date_recognition_frb_impl(port, ptr, rust_vec_len, data_len),
-169 => wire__crate__api__publication_date_recognition__review_publication_date_recognition_frb_impl(port, ptr, rust_vec_len, data_len),
-170 => wire__crate__api__ingest__run_image_set_ingest_frb_impl(port, ptr, rust_vec_len, data_len),
-171 => wire__crate__api__publication_date_recognition__run_publication_date_recognition_frb_impl(port, ptr, rust_vec_len, data_len),
-172 => wire__crate__api__comic__search_by_keyword_frb_impl(port, ptr, rust_vec_len, data_len),
-173 => wire__crate__api__comic__search_by_keyword_page_frb_impl(port, ptr, rust_vec_len, data_len),
-174 => wire__crate__api__comic__search_by_tag_expression_frb_impl(port, ptr, rust_vec_len, data_len),
-175 => wire__crate__api__comic__search_by_tag_expression_page_frb_impl(port, ptr, rust_vec_len, data_len),
-176 => wire__crate__api__series__search_series_by_keyword_frb_impl(port, ptr, rust_vec_len, data_len),
-177 => wire__crate__api__series__search_series_by_tag_expression_frb_impl(port, ptr, rust_vec_len, data_len),
-178 => wire__crate__api__series__series_comics_metadata_dto_default_impl(port, ptr, rust_vec_len, data_len),
-179 => wire__crate__api__series__series_meta_locks_dto_default_impl(port, ptr, rust_vec_len, data_len),
-180 => wire__crate__api__series__series_sort_field_dto_default_impl(port, ptr, rust_vec_len, data_len),
-181 => wire__crate__api__series__series_sort_option_dto_default_impl(port, ptr, rust_vec_len, data_len),
-183 => wire__crate__api__author__set_author_image_frb_impl(port, ptr, rust_vec_len, data_len),
-185 => wire__crate__api__comic__set_comic_meta_locks_frb_dto_default_impl(port, ptr, rust_vec_len, data_len),
-188 => wire__crate__api__image_set__set_image_set_name_locked_frb_impl(port, ptr, rust_vec_len, data_len),
-189 => wire__crate__api__image_set__set_image_set_resource_mutation_frb_impl(port, ptr, rust_vec_len, data_len),
-191 => wire__crate__api__resource_metadata__set_resource_metadata_enabled_impl(port, ptr, rust_vec_len, data_len),
-193 => wire__crate__api__series__set_series_items_order_checked_frb_impl(port, ptr, rust_vec_len, data_len),
-195 => wire__crate__api__series__set_series_meta_locks_dto_default_impl(port, ptr, rust_vec_len, data_len),
-199 => wire__crate__api__artwork__split_artwork_frb_impl(port, ptr, rust_vec_len, data_len),
-200 => wire__crate__api__ingest__start_image_set_ingest_frb_impl(port, ptr, rust_vec_len, data_len),
-202 => wire__crate__api__publication_date_recognition__start_publication_date_recognition_frb_impl(port, ptr, rust_vec_len, data_len),
-203 => wire__crate__api__publication_date_recognition__submit_publication_date_ocr_frb_impl(port, ptr, rust_vec_len, data_len),
-204 => wire__crate__api__image_set__summarize_unclassified_resources_frb_impl(port, ptr, rust_vec_len, data_len),
-205 => wire__crate__api__sync__sync_library_frb_impl(port, ptr, rust_vec_len, data_len),
-206 => wire__crate__api__artwork__trash_artwork_pages_frb_impl(port, ptr, rust_vec_len, data_len),
-207 => wire__crate__api__artwork__trash_artworks_frb_impl(port, ptr, rust_vec_len, data_len),
-208 => wire__crate__api__comic_trash__trash_comics_frb_impl(port, ptr, rust_vec_len, data_len),
-209 => wire__crate__api__image_set_trash__trash_image_sets_frb_impl(port, ptr, rust_vec_len, data_len),
-210 => wire__crate__api__artwork__update_artwork_facets_dto_default_impl(port, ptr, rust_vec_len, data_len),
-211 => wire__crate__api__artwork__update_artwork_facets_frb_impl(port, ptr, rust_vec_len, data_len),
-212 => wire__crate__api__artwork__update_artwork_links_frb_impl(port, ptr, rust_vec_len, data_len),
-213 => wire__crate__api__artwork__update_artwork_title_frb_impl(port, ptr, rust_vec_len, data_len),
-214 => wire__crate__api__author__update_author_link_frb_impl(port, ptr, rust_vec_len, data_len),
-216 => wire__crate__api__comic__update_comic_user_meta_frb_dto_default_impl(port, ptr, rust_vec_len, data_len),
-217 => wire__crate__api__image_set__update_image_set_facets_dto_default_impl(port, ptr, rust_vec_len, data_len),
-218 => wire__crate__api__image_set__update_image_set_facets_frb_impl(port, ptr, rust_vec_len, data_len),
-219 => wire__crate__api__image_set__update_image_set_name_frb_impl(port, ptr, rust_vec_len, data_len),
-226 => wire__crate__api__series__update_series_user_meta_dto_default_impl(port, ptr, rust_vec_len, data_len),
-228 => wire__crate__api__resource_verification__verify_comic_resource_frb_impl(port, ptr, rust_vec_len, data_len),
-229 => wire__crate__api__author__watch_authors_frb_impl(port, ptr, rust_vec_len, data_len),
-230 => wire__crate__api__comic__watch_comic_changes_impl(port, ptr, rust_vec_len, data_len),
-231 => wire__crate__api__home__watch_continue_reading_top5_frb_impl(port, ptr, rust_vec_len, data_len),
-232 => wire__crate__api__home__watch_home_library_alerts_frb_impl(port, ptr, rust_vec_len, data_len),
-233 => wire__crate__api__home__watch_home_page_counts_frb_impl(port, ptr, rust_vec_len, data_len),
-234 => wire__crate__api__series__watch_home_series_comic_order_map_frb_impl(port, ptr, rust_vec_len, data_len),
-235 => wire__crate__api__image_set__watch_image_set_cover_events_frb_impl(port, ptr, rust_vec_len, data_len),
-236 => wire__crate__api__image_set__watch_image_set_image_thumb_events_frb_impl(port, ptr, rust_vec_len, data_len),
-237 => wire__crate__api__home__watch_library_home_stats_frb_impl(port, ptr, rust_vec_len, data_len),
-238 => wire__crate__api__reading_activity__watch_reading_activity_stats_frb_impl(port, ptr, rust_vec_len, data_len),
-239 => wire__crate__api__history__watch_reading_history_changes_frb_impl(port, ptr, rust_vec_len, data_len),
-240 => wire__crate__api__home__watch_recently_added_on_home_frb_impl(port, ptr, rust_vec_len, data_len),
-241 => wire__crate__api__thumbnail__watch_thumbnail_events_frb_impl(port, ptr, rust_vec_len, data_len),
+150 => wire__crate__api__reading_activity__refresh_reading_activity_date_frb_impl(port, ptr, rust_vec_len, data_len),
+151 => wire__crate__api__series__refresh_series_metadata_frb_impl(port, ptr, rust_vec_len, data_len),
+152 => wire__crate__api__sync__reject_path_migration_frb_impl(port, ptr, rust_vec_len, data_len),
+153 => wire__crate__api__comic_collection__remove_comic_collection_members_frb_impl(port, ptr, rust_vec_len, data_len),
+154 => wire__crate__api__author__rename_author_by_id_frb_impl(port, ptr, rust_vec_len, data_len),
+155 => wire__crate__api__author__rename_author_frb_impl(port, ptr, rust_vec_len, data_len),
+156 => wire__crate__api__comic_collection__rename_comic_collection_frb_impl(port, ptr, rust_vec_len, data_len),
+158 => wire__crate__api__ingest__reopen_image_set_ingest_frb_impl(port, ptr, rust_vec_len, data_len),
+159 => wire__crate__api__artwork__reorder_artwork_pages_frb_impl(port, ptr, rust_vec_len, data_len),
+160 => wire__crate__api__artwork__reorder_artworks_frb_impl(port, ptr, rust_vec_len, data_len),
+161 => wire__crate__api__comic_collection__reorder_comic_collection_members_frb_impl(port, ptr, rust_vec_len, data_len),
+162 => wire__crate__api__author__resolve_author_image_frb_impl(port, ptr, rust_vec_len, data_len),
+163 => wire__crate__api__thumbnail__resolve_series_cover_frb_impl(port, ptr, rust_vec_len, data_len),
+164 => wire__crate__api__artwork__restore_artwork_pages_frb_impl(port, ptr, rust_vec_len, data_len),
+165 => wire__crate__api__artwork__restore_artworks_frb_impl(port, ptr, rust_vec_len, data_len),
+166 => wire__crate__api__comic_trash__restore_comics_frb_impl(port, ptr, rust_vec_len, data_len),
+167 => wire__crate__api__image_set_trash__restore_image_sets_frb_impl(port, ptr, rust_vec_len, data_len),
+168 => wire__crate__api__ingest__retire_image_set_ingest_source_frb_impl(port, ptr, rust_vec_len, data_len),
+169 => wire__crate__api__publication_date_recognition__retry_publication_date_recognition_frb_impl(port, ptr, rust_vec_len, data_len),
+170 => wire__crate__api__publication_date_recognition__review_publication_date_recognition_frb_impl(port, ptr, rust_vec_len, data_len),
+171 => wire__crate__api__ingest__run_image_set_ingest_frb_impl(port, ptr, rust_vec_len, data_len),
+172 => wire__crate__api__publication_date_recognition__run_publication_date_recognition_frb_impl(port, ptr, rust_vec_len, data_len),
+173 => wire__crate__api__comic__search_by_keyword_frb_impl(port, ptr, rust_vec_len, data_len),
+174 => wire__crate__api__comic__search_by_keyword_page_frb_impl(port, ptr, rust_vec_len, data_len),
+175 => wire__crate__api__comic__search_by_tag_expression_frb_impl(port, ptr, rust_vec_len, data_len),
+176 => wire__crate__api__comic__search_by_tag_expression_page_frb_impl(port, ptr, rust_vec_len, data_len),
+177 => wire__crate__api__series__search_series_by_keyword_frb_impl(port, ptr, rust_vec_len, data_len),
+178 => wire__crate__api__series__search_series_by_tag_expression_frb_impl(port, ptr, rust_vec_len, data_len),
+179 => wire__crate__api__series__series_comics_metadata_dto_default_impl(port, ptr, rust_vec_len, data_len),
+180 => wire__crate__api__series__series_meta_locks_dto_default_impl(port, ptr, rust_vec_len, data_len),
+181 => wire__crate__api__series__series_sort_field_dto_default_impl(port, ptr, rust_vec_len, data_len),
+182 => wire__crate__api__series__series_sort_option_dto_default_impl(port, ptr, rust_vec_len, data_len),
+184 => wire__crate__api__author__set_author_image_frb_impl(port, ptr, rust_vec_len, data_len),
+186 => wire__crate__api__comic__set_comic_meta_locks_frb_dto_default_impl(port, ptr, rust_vec_len, data_len),
+187 => wire__crate__api__comic_reading_status__set_comic_reading_status_frb_impl(port, ptr, rust_vec_len, data_len),
+190 => wire__crate__api__image_set__set_image_set_name_locked_frb_impl(port, ptr, rust_vec_len, data_len),
+191 => wire__crate__api__image_set__set_image_set_resource_mutation_frb_impl(port, ptr, rust_vec_len, data_len),
+193 => wire__crate__api__resource_metadata__set_resource_metadata_enabled_impl(port, ptr, rust_vec_len, data_len),
+195 => wire__crate__api__series__set_series_items_order_checked_frb_impl(port, ptr, rust_vec_len, data_len),
+197 => wire__crate__api__series__set_series_meta_locks_dto_default_impl(port, ptr, rust_vec_len, data_len),
+201 => wire__crate__api__artwork__split_artwork_frb_impl(port, ptr, rust_vec_len, data_len),
+202 => wire__crate__api__ingest__start_image_set_ingest_frb_impl(port, ptr, rust_vec_len, data_len),
+204 => wire__crate__api__publication_date_recognition__start_publication_date_recognition_frb_impl(port, ptr, rust_vec_len, data_len),
+205 => wire__crate__api__publication_date_recognition__submit_publication_date_ocr_frb_impl(port, ptr, rust_vec_len, data_len),
+206 => wire__crate__api__image_set__summarize_unclassified_resources_frb_impl(port, ptr, rust_vec_len, data_len),
+207 => wire__crate__api__sync__sync_library_frb_impl(port, ptr, rust_vec_len, data_len),
+208 => wire__crate__api__artwork__trash_artwork_pages_frb_impl(port, ptr, rust_vec_len, data_len),
+209 => wire__crate__api__artwork__trash_artworks_frb_impl(port, ptr, rust_vec_len, data_len),
+210 => wire__crate__api__comic_trash__trash_comics_frb_impl(port, ptr, rust_vec_len, data_len),
+211 => wire__crate__api__image_set_trash__trash_image_sets_frb_impl(port, ptr, rust_vec_len, data_len),
+212 => wire__crate__api__artwork__update_artwork_facets_dto_default_impl(port, ptr, rust_vec_len, data_len),
+213 => wire__crate__api__artwork__update_artwork_facets_frb_impl(port, ptr, rust_vec_len, data_len),
+214 => wire__crate__api__artwork__update_artwork_links_frb_impl(port, ptr, rust_vec_len, data_len),
+215 => wire__crate__api__artwork__update_artwork_title_frb_impl(port, ptr, rust_vec_len, data_len),
+216 => wire__crate__api__author__update_author_link_frb_impl(port, ptr, rust_vec_len, data_len),
+218 => wire__crate__api__comic__update_comic_user_meta_frb_dto_default_impl(port, ptr, rust_vec_len, data_len),
+219 => wire__crate__api__image_set__update_image_set_facets_dto_default_impl(port, ptr, rust_vec_len, data_len),
+220 => wire__crate__api__image_set__update_image_set_facets_frb_impl(port, ptr, rust_vec_len, data_len),
+221 => wire__crate__api__image_set__update_image_set_name_frb_impl(port, ptr, rust_vec_len, data_len),
+228 => wire__crate__api__series__update_series_user_meta_dto_default_impl(port, ptr, rust_vec_len, data_len),
+230 => wire__crate__api__resource_verification__verify_comic_resource_frb_impl(port, ptr, rust_vec_len, data_len),
+231 => wire__crate__api__author__watch_authors_frb_impl(port, ptr, rust_vec_len, data_len),
+232 => wire__crate__api__comic__watch_comic_changes_impl(port, ptr, rust_vec_len, data_len),
+233 => wire__crate__api__home__watch_continue_reading_top5_frb_impl(port, ptr, rust_vec_len, data_len),
+234 => wire__crate__api__home__watch_home_library_alerts_frb_impl(port, ptr, rust_vec_len, data_len),
+235 => wire__crate__api__home__watch_home_page_counts_frb_impl(port, ptr, rust_vec_len, data_len),
+236 => wire__crate__api__series__watch_home_series_comic_order_map_frb_impl(port, ptr, rust_vec_len, data_len),
+237 => wire__crate__api__image_set__watch_image_set_cover_events_frb_impl(port, ptr, rust_vec_len, data_len),
+238 => wire__crate__api__image_set__watch_image_set_image_thumb_events_frb_impl(port, ptr, rust_vec_len, data_len),
+239 => wire__crate__api__home__watch_library_home_stats_frb_impl(port, ptr, rust_vec_len, data_len),
+240 => wire__crate__api__reading_activity__watch_reading_activity_stats_frb_impl(port, ptr, rust_vec_len, data_len),
+241 => wire__crate__api__history__watch_reading_history_changes_frb_impl(port, ptr, rust_vec_len, data_len),
+242 => wire__crate__api__home__watch_recently_added_on_home_frb_impl(port, ptr, rust_vec_len, data_len),
+243 => wire__crate__api__thumbnail__watch_thumbnail_events_frb_impl(port, ptr, rust_vec_len, data_len),
                         _ => unreachable!(),
                     }
 }
@@ -13243,46 +13419,46 @@ fn pde_ffi_dispatcher_sync_impl(
             rust_vec_len,
             data_len,
         ),
-        14 => wire__crate__api__sync__cancel_sync_frb_impl(ptr, rust_vec_len, data_len),
-        16 => wire__crate__api__history__clear_all_reading_frb_impl(ptr, rust_vec_len, data_len),
-        19 => wire__crate__api__reader__clear_reader_sessions_frb_impl(ptr, rust_vec_len, data_len),
-        21 => wire__crate__api__comic__comic_id_from_path_frb_impl(ptr, rust_vec_len, data_len),
-        25 => wire__crate__api__logging__configure_rust_log_frb_impl(ptr, rust_vec_len, data_len),
-        37 => wire__crate__api__library__create_image_set_local_library_frb_impl(
+        13 => wire__crate__api__sync__cancel_sync_frb_impl(ptr, rust_vec_len, data_len),
+        15 => wire__crate__api__history__clear_all_reading_frb_impl(ptr, rust_vec_len, data_len),
+        18 => wire__crate__api__reader__clear_reader_sessions_frb_impl(ptr, rust_vec_len, data_len),
+        20 => wire__crate__api__comic__comic_id_from_path_frb_impl(ptr, rust_vec_len, data_len),
+        24 => wire__crate__api__logging__configure_rust_log_frb_impl(ptr, rust_vec_len, data_len),
+        36 => wire__crate__api__library__create_image_set_local_library_frb_impl(
             ptr,
             rust_vec_len,
             data_len,
         ),
-        38 => wire__crate__api__library__create_local_library_frb_impl(ptr, rust_vec_len, data_len),
-        39 => {
+        37 => wire__crate__api__library__create_local_library_frb_impl(ptr, rust_vec_len, data_len),
+        38 => {
             wire__crate__api__library__create_remote_library_frb_impl(ptr, rust_vec_len, data_len)
         }
-        40 => wire__crate__api__sync__create_sync_handle_frb_impl(ptr, rust_vec_len, data_len),
-        45 => wire__crate__api__library__delete_library_frb_impl(ptr, rust_vec_len, data_len),
-        46 => wire__crate__api__named_facet__management__delete_named_facet_by_names_frb_impl(
+        39 => wire__crate__api__sync__create_sync_handle_frb_impl(ptr, rust_vec_len, data_len),
+        44 => wire__crate__api__library__delete_library_frb_impl(ptr, rust_vec_len, data_len),
+        45 => wire__crate__api__named_facet__management__delete_named_facet_by_names_frb_impl(
             ptr,
             rust_vec_len,
             data_len,
         ),
-        47 => wire__crate__api__history__delete_reading_by_comic_id_frb_impl(
+        46 => wire__crate__api__history__delete_reading_by_comic_id_frb_impl(
             ptr,
             rust_vec_len,
             data_len,
         ),
-        48 => wire__crate__api__history__delete_reading_by_comic_ids_frb_impl(
+        47 => wire__crate__api__history__delete_reading_by_comic_ids_frb_impl(
             ptr,
             rust_vec_len,
             data_len,
         ),
-        49 => wire__crate__api__thumbnail__delete_thumbnails_by_comic_ids_frb_impl(
+        48 => wire__crate__api__thumbnail__delete_thumbnails_by_comic_ids_frb_impl(
             ptr,
             rust_vec_len,
             data_len,
         ),
-        50 => {
+        49 => {
             wire__crate__api__sync__discard_library_sync_plan_frb_impl(ptr, rust_vec_len, data_len)
         }
-        54 => wire__crate__api__metadata_backup__export_comic_metadata_frb_impl(
+        53 => wire__crate__api__metadata_backup__export_comic_metadata_frb_impl(
             ptr,
             rust_vec_len,
             data_len,
@@ -13319,80 +13495,80 @@ fn pde_ffi_dispatcher_sync_impl(
             rust_vec_len,
             data_len,
         ),
-        156 => wire__crate__api__named_facet__management__rename_named_facet_name_frb_impl(
+        157 => wire__crate__api__named_facet__management__rename_named_facet_name_frb_impl(
             ptr,
             rust_vec_len,
             data_len,
         ),
-        182 => wire__crate__api__library__set_all_libraries_scan_on_startup_frb_impl(
+        183 => wire__crate__api__library__set_all_libraries_scan_on_startup_frb_impl(
             ptr,
             rust_vec_len,
             data_len,
         ),
-        184 => wire__crate__api__comic__set_comic_meta_locks_frb_impl(ptr, rust_vec_len, data_len),
-        186 => wire__crate__api__thumbnail__set_comic_thumbnail_from_page_frb_impl(
+        185 => wire__crate__api__comic__set_comic_meta_locks_frb_impl(ptr, rust_vec_len, data_len),
+        188 => wire__crate__api__thumbnail__set_comic_thumbnail_from_page_frb_impl(
             ptr,
             rust_vec_len,
             data_len,
         ),
-        187 => {
+        189 => {
             wire__crate__api__logging__set_diagnostic_logging_frb_impl(ptr, rust_vec_len, data_len)
         }
-        190 => wire__crate__api__sync__set_remote_library_credentials_frb_impl(
+        192 => wire__crate__api__sync__set_remote_library_credentials_frb_impl(
             ptr,
             rust_vec_len,
             data_len,
         ),
-        192 => wire__crate__api__series__set_series_item_sort_order_locked_frb_impl(
+        194 => wire__crate__api__series__set_series_item_sort_order_locked_frb_impl(
             ptr,
             rust_vec_len,
             data_len,
         ),
-        194 => {
+        196 => {
             wire__crate__api__series__set_series_items_order_frb_impl(ptr, rust_vec_len, data_len)
         }
-        196 => {
+        198 => {
             wire__crate__api__series__set_series_meta_locks_frb_impl(ptr, rust_vec_len, data_len)
         }
-        197 => wire__crate__api__thumbnail__set_series_thumbnail_from_page_frb_impl(
+        199 => wire__crate__api__thumbnail__set_series_thumbnail_from_page_frb_impl(
             ptr,
             rust_vec_len,
             data_len,
         ),
-        198 => wire__crate__api__shutdown__shutdown_app_data_frb_impl(ptr, rust_vec_len, data_len),
-        201 => {
+        200 => wire__crate__api__shutdown__shutdown_app_data_frb_impl(ptr, rust_vec_len, data_len),
+        203 => {
             wire__crate__api__sync__start_library_sync_plan_frb_impl(ptr, rust_vec_len, data_len)
         }
-        215 => {
+        217 => {
             wire__crate__api__comic__update_comic_user_meta_frb_impl(ptr, rust_vec_len, data_len)
         }
-        220 => wire__crate__api__library__update_library_resource_format_categories_frb_impl(
+        222 => wire__crate__api__library__update_library_resource_format_categories_frb_impl(
             ptr,
             rust_vec_len,
             data_len,
         ),
-        221 => {
+        223 => {
             wire__crate__api__library__update_library_settings_frb_impl(ptr, rust_vec_len, data_len)
         }
-        222 => wire__crate__api__library__update_library_sidebar_layout_frb_impl(
+        224 => wire__crate__api__library__update_library_sidebar_layout_frb_impl(
             ptr,
             rust_vec_len,
             data_len,
         ),
-        223 => wire__crate__api__library__update_local_library_root_frb_impl(
+        225 => wire__crate__api__library__update_local_library_root_frb_impl(
             ptr,
             rust_vec_len,
             data_len,
         ),
-        224 => {
+        226 => {
             wire__crate__api__library__update_remote_library_frb_impl(ptr, rust_vec_len, data_len)
         }
-        225 => wire__crate__api__series__update_series_item_sort_order_frb_impl(
+        227 => wire__crate__api__series__update_series_item_sort_order_frb_impl(
             ptr,
             rust_vec_len,
             data_len,
         ),
-        227 => {
+        229 => {
             wire__crate__api__series__update_series_user_meta_frb_impl(ptr, rust_vec_len, data_len)
         }
         _ => unreachable!(),
@@ -13884,6 +14060,7 @@ impl flutter_rust_bridge::IntoDart for crate::api::comic::ComicFilterDto {
             self.characters_any.into_into_dart().into_dart(),
             self.characters_exclude.into_into_dart().into_dart(),
             self.needs_metadata_only.into_into_dart().into_dart(),
+            self.reading_status.into_into_dart().into_dart(),
             self.library_id.into_into_dart().into_dart(),
         ]
         .into_dart()
@@ -13995,6 +14172,30 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::comic_trash::ComicPurgeResult
     for crate::api::comic_trash::ComicPurgeResultFrbDto
 {
     fn into_into_dart(self) -> crate::api::comic_trash::ComicPurgeResultFrbDto {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::comic_reading_status::ComicReadingStatusDto {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        match self {
+            Self::WantToRead => 0.into_dart(),
+            Self::Reading => 1.into_dart(),
+            Self::Read => 2.into_dart(),
+            Self::OnHold => 3.into_dart(),
+            Self::Dropped => 4.into_dart(),
+            _ => unreachable!(),
+        }
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::comic_reading_status::ComicReadingStatusDto
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::comic_reading_status::ComicReadingStatusDto>
+    for crate::api::comic_reading_status::ComicReadingStatusDto
+{
+    fn into_into_dart(self) -> crate::api::comic_reading_status::ComicReadingStatusDto {
         self
     }
 }
@@ -15616,8 +15817,10 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::reader::ReaderPageListDto>
 impl flutter_rust_bridge::IntoDart for crate::api::reading_activity::ReadingActivityStatsDto {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.finished_count.into_into_dart().into_dart(),
             self.total_duration_ms.into_into_dart().into_dart(),
+            self.today_duration_ms.into_into_dart().into_dart(),
+            self.today_date.into_into_dart().into_dart(),
+            self.upgrade_date.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
@@ -15630,6 +15833,27 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::reading_activity::ReadingActi
     for crate::api::reading_activity::ReadingActivityStatsDto
 {
     fn into_into_dart(self) -> crate::api::reading_activity::ReadingActivityStatsDto {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::reading_activity::ReadingDurationSegmentDto {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.local_date.into_into_dart().into_dart(),
+            self.duration_ms.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::reading_activity::ReadingDurationSegmentDto
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::reading_activity::ReadingDurationSegmentDto>
+    for crate::api::reading_activity::ReadingDurationSegmentDto
+{
+    fn into_into_dart(self) -> crate::api::reading_activity::ReadingDurationSegmentDto {
         self
     }
 }
@@ -17444,6 +17668,10 @@ impl SseEncode for crate::api::comic::ComicFilterDto {
         <Vec<String>>::sse_encode(self.characters_any, serializer);
         <Vec<String>>::sse_encode(self.characters_exclude, serializer);
         <bool>::sse_encode(self.needs_metadata_only, serializer);
+        <Option<crate::api::comic_reading_status::ComicReadingStatusDto>>::sse_encode(
+            self.reading_status,
+            serializer,
+        );
         <Option<String>>::sse_encode(self.library_id, serializer);
     }
 }
@@ -17502,6 +17730,25 @@ impl SseEncode for crate::api::comic_trash::ComicPurgeResultFrbDto {
         <i32>::sse_encode(self.succeeded, serializer);
         <i32>::sse_encode(self.failed, serializer);
         <Vec<String>>::sse_encode(self.error_samples, serializer);
+    }
+}
+
+impl SseEncode for crate::api::comic_reading_status::ComicReadingStatusDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(
+            match self {
+                crate::api::comic_reading_status::ComicReadingStatusDto::WantToRead => 0,
+                crate::api::comic_reading_status::ComicReadingStatusDto::Reading => 1,
+                crate::api::comic_reading_status::ComicReadingStatusDto::Read => 2,
+                crate::api::comic_reading_status::ComicReadingStatusDto::OnHold => 3,
+                crate::api::comic_reading_status::ComicReadingStatusDto::Dropped => 4,
+                _ => {
+                    unimplemented!("");
+                }
+            },
+            serializer,
+        );
     }
 }
 
@@ -18342,6 +18589,16 @@ impl SseEncode for Vec<crate::api::history::ReadPageIndexDto> {
     }
 }
 
+impl SseEncode for Vec<crate::api::reading_activity::ReadingDurationSegmentDto> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::api::reading_activity::ReadingDurationSegmentDto>::sse_encode(item, serializer);
+        }
+    }
+}
+
 impl SseEncode for Vec<crate::api::history::ReadingHistoryDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -18714,6 +18971,18 @@ impl SseEncode for Option<crate::api::comic::ComicDto> {
         <bool>::sse_encode(self.is_some(), serializer);
         if let Some(value) = self {
             <crate::api::comic::ComicDto>::sse_encode(value, serializer);
+        }
+    }
+}
+
+impl SseEncode for Option<crate::api::comic_reading_status::ComicReadingStatusDto> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_some(), serializer);
+        if let Some(value) = self {
+            <crate::api::comic_reading_status::ComicReadingStatusDto>::sse_encode(
+                value, serializer,
+            );
         }
     }
 }
@@ -19116,8 +19385,18 @@ impl SseEncode for crate::api::reader::ReaderPageListDto {
 impl SseEncode for crate::api::reading_activity::ReadingActivityStatsDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <i32>::sse_encode(self.finished_count, serializer);
         <i64>::sse_encode(self.total_duration_ms, serializer);
+        <i64>::sse_encode(self.today_duration_ms, serializer);
+        <Option<String>>::sse_encode(self.today_date, serializer);
+        <Option<String>>::sse_encode(self.upgrade_date, serializer);
+    }
+}
+
+impl SseEncode for crate::api::reading_activity::ReadingDurationSegmentDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.local_date, serializer);
+        <i64>::sse_encode(self.duration_ms, serializer);
     }
 }
 

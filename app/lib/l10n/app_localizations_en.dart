@@ -871,24 +871,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeActivityStatsTitle => 'Reading stats';
 
   @override
-  String get homeStatFinishedComics => 'Finished comics';
-
-  @override
-  String homeFinishedComicCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count comics',
-      one: '1 comic',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get homeStatReadingDuration => 'Reading duration';
-
-  @override
-  String get homeReadingDurationZero => 'Under 1 minute';
+  String get homeReadingDurationZero => '0 minutes';
 
   @override
   String homeReadingDurationMinutes(int minutes) {
@@ -4420,4 +4403,38 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get publicationRecognitionRecognizeAgain => 'Recognize again';
+
+  @override
+  String get comicReadingStatus => 'Reading status';
+
+  @override
+  String get comicReadingStatusWantToRead => 'Want to read';
+
+  @override
+  String get comicReadingStatusReading => 'Reading';
+
+  @override
+  String get comicReadingStatusRead => 'Read';
+
+  @override
+  String get comicReadingStatusOnHold => 'On hold';
+
+  @override
+  String get comicReadingStatusDropped => 'Dropped';
+
+  @override
+  String get comicReadingStatusClear => 'Clear status';
+
+  @override
+  String get homeReadingToday => 'Today’s reading';
+
+  @override
+  String get homeReadingLifetime => 'Lifetime reading';
+
+  @override
+  String get homeReadingDurationUnderMinute => 'Less than 1 minute';
+
+  @override
+  String get homeReadingUpgradeNotice =>
+      'Today’s reading is counted from this upgrade.';
 }

@@ -11,7 +11,7 @@ M3EMenuWidget disabledLibrarySyncEntry({
 }) => M3EMenuWidget(
   enabled: false,
   semanticLabel: '$label. $reason',
-  child: Tooltip(
+  child: AppTooltip(
     message: reason,
     waitDuration: kIconTooltipWait,
     triggerMode: TooltipTriggerMode.tap,

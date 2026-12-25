@@ -75,7 +75,7 @@ Browse preference values and the typed preferences repository contract live unde
 | Library scan runs | Each invocation owns cancellation and completion; earlier run progress cannot publish success for the current run. |
 | Auto-backup coordinator | Wait for persisted preferences before enabling; do not fall back to enabled with no previous backup. Completion records through the captured repository, not a UI Notifier. |
 | Reader session open | Lifetime keyed by `sessionKey`; late results must not restore an obsolete cache. Image set uses `ImageSetReadPort`. Consume `ReadSessionCapabilities` rather than catalog-kind branches. |
-| Reader session end / replacement | Stop the outgoing session's foreground clock before awaiting queued progress persistence; write latency is not Reading duration. Beginning a new persisted session settles the previous session even for the same Comic ID, retaining its elapsed time and last-page activity fact. |
+| Reader session end / replacement | Stop the outgoing session's foreground clock before awaiting queued progress persistence; write latency is not Reading duration. Beginning a new persisted session settles the previous session even for the same Comic ID, retaining its qualified, date-attributed duration increments independently of page progress. |
 | Native Reader session/cache | Opaque session snapshots and request identities; obsolete clear/prefetch/decode must not refill or release a newer barrier. Details live with Reader/Rust tests and [rust-write-semantics.md](rust-write-semantics.md) for catalog writeback. |
 
 ## Verification

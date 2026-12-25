@@ -268,7 +268,7 @@ class _TrashHeader extends ConsumerWidget {
               ),
             ),
           ),
-        M3EIconButton(
+        AppIconButton(
           icon: Icon(
             Symbols.restore,
             size: LibraryPageHeaderMetrics.actionIconSize,
@@ -303,7 +303,7 @@ class _TrashHeader extends ConsumerWidget {
               : null,
         ),
         const SizedBox(width: 4),
-        M3EIconButton(
+        AppIconButton(
           icon: Icon(
             Symbols.delete_forever,
             size: LibraryPageHeaderMetrics.actionIconSize,

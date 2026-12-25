@@ -39,7 +39,7 @@ void main() {
                   child: HomeAggregateStatsSection(
                     counts: HomePagePreviewData.sampleAggregateCounts(),
                     activityStats: const ReadingActivityStats(
-                      finishedCount: 12,
+                      todayDuration: Duration(minutes: 24),
                       totalDuration: Duration(hours: 3),
                     ),
                     onOpenTags: () => tagsOpened = true,
@@ -91,7 +91,7 @@ void main() {
         child: HomeLayout(
           aggregateCounts: HomePagePreviewData.sampleAggregateCounts(),
           activityStats: const ReadingActivityStats(
-            finishedCount: 12,
+            todayDuration: Duration(minutes: 24),
             totalDuration: Duration(hours: 3, minutes: 20),
           ),
           onOpenMedia: () {},
@@ -109,8 +109,8 @@ void main() {
       tester.element(find.byType(HomeLayout)),
     );
     expect(find.text(l10n.homeActivityStatsTitle), findsOneWidget);
-    expect(find.text(l10n.homeStatFinishedComics), findsOneWidget);
-    expect(find.text(l10n.homeStatReadingDuration), findsOneWidget);
+    expect(find.text(l10n.homeReadingToday), findsOneWidget);
+    expect(find.textContaining(l10n.homeReadingLifetime), findsOneWidget);
     expect(find.text('阅读历史'), findsNothing);
     expect(find.text('回收站'), findsNothing);
     expect(find.text('媒体'), findsOneWidget);
@@ -197,10 +197,10 @@ void main() {
                       ),
                       child: HomeActivityStatsCapsule(
                         title: l10n.homeActivityStatsTitle,
-                        leftValue: '13',
-                        leftLabel: l10n.homeStatFinishedComics,
-                        rightValue: l10n.homeReadingDurationHoursMinutes(3, 20),
-                        rightLabel: l10n.homeStatReadingDuration,
+                        todayValue: '24 分钟',
+                        todayLabel: l10n.homeReadingToday,
+                        totalValue: l10n.homeReadingDurationHoursMinutes(3, 20),
+                        totalLabel: l10n.homeReadingLifetime,
                       ),
                     ),
                   ),
@@ -211,7 +211,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.text('13'), findsOneWidget);
+      expect(find.text('24 分钟'), findsOneWidget);
       expect(tester.takeException(), isNull);
       if (captureDirectory.isNotEmpty) {
         final RenderRepaintBoundary boundary = tester

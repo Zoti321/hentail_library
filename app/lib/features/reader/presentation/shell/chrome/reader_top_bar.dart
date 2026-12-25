@@ -144,7 +144,7 @@ class _ReaderTopBarIconButton extends StatelessWidget {
     final double iconSize = ReaderChromeMetrics.actionIconSizeOf(
       MediaQuery.sizeOf(context).width,
     );
-    return M3EIconButton(
+    return AppIconButton(
       icon: Icon(icon, size: iconSize),
       variant: M3EIconButtonVariant.standard,
       size: M3EIconButtonSize.sm,

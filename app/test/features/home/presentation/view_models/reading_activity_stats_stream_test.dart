@@ -17,7 +17,7 @@ void main() {
           readingActivityStatsProvider.overrideWith(
             (ref) => _ActivityStream(
               ReadingActivityStats(
-                finishedCount: 7,
+                todayDuration: Duration(minutes: 24),
                 totalDuration: Duration(minutes: 42),
               ),
             ).watchActivityStats(),
@@ -51,7 +51,7 @@ void main() {
       final ReadingActivityStats stats = await completer.future.timeout(
         const Duration(seconds: 5),
       );
-      expect(stats.finishedCount, 7);
+      expect(stats.todayDuration, const Duration(minutes: 24));
       expect(stats.totalDuration, const Duration(minutes: 42));
     },
   );

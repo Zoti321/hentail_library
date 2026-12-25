@@ -1603,28 +1603,10 @@ abstract class AppLocalizations {
   /// **'阅读统计'**
   String get homeActivityStatsTitle;
 
-  /// No description provided for @homeStatFinishedComics.
-  ///
-  /// In zh, this message translates to:
-  /// **'读完漫画'**
-  String get homeStatFinishedComics;
-
-  /// No description provided for @homeFinishedComicCount.
-  ///
-  /// In zh, this message translates to:
-  /// **'{count, plural, other{{count} 本}}'**
-  String homeFinishedComicCount(int count);
-
-  /// No description provided for @homeStatReadingDuration.
-  ///
-  /// In zh, this message translates to:
-  /// **'阅读时长'**
-  String get homeStatReadingDuration;
-
   /// No description provided for @homeReadingDurationZero.
   ///
   /// In zh, this message translates to:
-  /// **'不足 1 分钟'**
+  /// **'0 分钟'**
   String get homeReadingDurationZero;
 
   /// No description provided for @homeReadingDurationMinutes.
@@ -7445,6 +7427,72 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'重新识别'**
   String get publicationRecognitionRecognizeAgain;
+
+  /// No description provided for @comicReadingStatus.
+  ///
+  /// In zh, this message translates to:
+  /// **'阅读状态'**
+  String get comicReadingStatus;
+
+  /// No description provided for @comicReadingStatusWantToRead.
+  ///
+  /// In zh, this message translates to:
+  /// **'想读'**
+  String get comicReadingStatusWantToRead;
+
+  /// No description provided for @comicReadingStatusReading.
+  ///
+  /// In zh, this message translates to:
+  /// **'在读'**
+  String get comicReadingStatusReading;
+
+  /// No description provided for @comicReadingStatusRead.
+  ///
+  /// In zh, this message translates to:
+  /// **'读过'**
+  String get comicReadingStatusRead;
+
+  /// No description provided for @comicReadingStatusOnHold.
+  ///
+  /// In zh, this message translates to:
+  /// **'搁置'**
+  String get comicReadingStatusOnHold;
+
+  /// No description provided for @comicReadingStatusDropped.
+  ///
+  /// In zh, this message translates to:
+  /// **'抛弃'**
+  String get comicReadingStatusDropped;
+
+  /// No description provided for @comicReadingStatusClear.
+  ///
+  /// In zh, this message translates to:
+  /// **'清除状态'**
+  String get comicReadingStatusClear;
+
+  /// No description provided for @homeReadingToday.
+  ///
+  /// In zh, this message translates to:
+  /// **'今日阅读'**
+  String get homeReadingToday;
+
+  /// No description provided for @homeReadingLifetime.
+  ///
+  /// In zh, this message translates to:
+  /// **'累计阅读'**
+  String get homeReadingLifetime;
+
+  /// No description provided for @homeReadingDurationUnderMinute.
+  ///
+  /// In zh, this message translates to:
+  /// **'不到 1 分钟'**
+  String get homeReadingDurationUnderMinute;
+
+  /// No description provided for @homeReadingUpgradeNotice.
+  ///
+  /// In zh, this message translates to:
+  /// **'今日从升级后开始统计'**
+  String get homeReadingUpgradeNotice;
 }
 
 class _AppLocalizationsDelegate

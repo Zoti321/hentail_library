@@ -76,7 +76,7 @@ class ImageSetIngestSheetLabHost extends StatelessWidget {
     return ProviderScope(
       overrides: _overrides,
       child: Scaffold(
-        body: Padding(
+        body: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
           child: ImageSetIngestSheet(
             libraryId: Md3eImageSetBrowsePreviewData.libraryId,

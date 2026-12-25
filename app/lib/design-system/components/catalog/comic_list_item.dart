@@ -1,3 +1,5 @@
+import '../actions/app_icon_button.dart';
+
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -211,7 +213,7 @@ class ComicListItem extends StatelessWidget {
             ),
         ],
         anchorBuilder: (BuildContext context, VoidCallback open) {
-          return M3EIconButton(
+          return AppIconButton(
             icon: Icon(Icons.more_vert, color: scheme.onSurfaceVariant),
             variant: M3EIconButtonVariant.standard,
             size: M3EIconButtonSize.md,

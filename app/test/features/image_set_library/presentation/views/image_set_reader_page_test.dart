@@ -194,13 +194,7 @@ List<Override> _overrides(_Probe probe) {
       probe.progressWrites++;
     }),
     recordReadSessionActivityCommandProvider.overrideWithValue(
-      ({
-        required String comicId,
-        required bool incognito,
-        required Duration foregroundElapsed,
-        required int pageIndex,
-        required int pageCount,
-      }) async {},
+      ({required List<ReadingDurationSegment> segments}) async {},
     ),
     openReadSessionUseCaseProvider.overrideWithValue(
       OpenReadSessionUseCase(

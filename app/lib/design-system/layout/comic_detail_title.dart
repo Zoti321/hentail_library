@@ -1,3 +1,5 @@
+import '../components/catalog/app_tooltip.dart';
+
 import 'package:flutter/material.dart';
 
 import 'page_layout_spec.dart';
@@ -17,18 +19,36 @@ class ComicDetailTitle extends StatelessWidget {
   Widget build(BuildContext context) {
     final M3EThemeData theme = M3ETheme.of(context);
     final PageLayoutSpec layout = PageLayoutSpec.of(context);
-    return Tooltip(
-      message: title,
-      waitDuration: const Duration(milliseconds: 2000),
-      child: SelectableText(
-        title,
-        maxLines: maxLines,
-        // 多行 SelectableText 内部是 EditableText 的 Scrollable，会强制开启滚动条；
-        // 标题不需要滚动，这里关闭其滚动条与过度滚动指示。
-        scrollBehavior: ScrollConfiguration.of(context)
-            .copyWith(scrollbars: false, overscroll: false),
-        style: layout.titleStyle(theme.typeScale, theme.colorScheme.onSurface),
-      ),
+    final TextStyle style = layout.titleStyle(
+      theme.typeScale,
+      theme.colorScheme.onSurface,
+    );
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final TextPainter measure = TextPainter(
+          text: TextSpan(text: title, style: style),
+          textDirection: Directionality.of(context),
+          textScaler: MediaQuery.textScalerOf(context),
+          maxLines: maxLines,
+        )..layout(maxWidth: constraints.maxWidth);
+        final bool overflow = measure.didExceedMaxLines;
+        measure.dispose();
+        final Widget text = SelectableText(
+          title,
+          maxLines: maxLines,
+          scrollBehavior: ScrollConfiguration.of(context)
+              .copyWith(scrollbars: false, overscroll: false),
+          style: style,
+        );
+        return overflow
+            ? AppTooltip(
+                message: title,
+                keyboardFocus: false,
+                excludeFromSemantics: true,
+                child: text,
+              )
+            : text;
+      },
     );
   }
 }

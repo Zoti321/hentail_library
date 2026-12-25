@@ -44,6 +44,8 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
   final ScrollController _seriesScrollController = ScrollController();
   final TextEditingController _comicsSearchController = TextEditingController();
   final TextEditingController _seriesSearchController = TextEditingController();
+  final FocusNode _comicsSearchFocus = FocusNode(debugLabel: 'comicsSearch');
+  final FocusNode _seriesSearchFocus = FocusNode(debugLabel: 'seriesSearch');
   CatalogViewMode _viewMode = CatalogViewMode.grid;
 
   /// 首帧后再挂非活跃 Tab / 预热其 catalog，避免与活跃 Tab 抢首屏。
@@ -68,6 +70,8 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
   void dispose() {
     _comicsScrollController.dispose();
     _seriesScrollController.dispose();
+    _comicsSearchFocus.dispose();
+    _seriesSearchFocus.dispose();
     _comicsSearchController.dispose();
     _seriesSearchController.dispose();
     super.dispose();
@@ -169,50 +173,59 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
     final bool mountSeries =
         target == LibraryDisplayTarget.series || _keepAlivePeerTab;
 
-    return PopScope(
-      canPop: !librarySelection,
-      onPopInvokedWithResult: (bool didPop, Object? result) =>
-          _handlePopInvoked(ref, didPop, librarySelection),
-      child: Scaffold(
-        backgroundColor: labBrowseCanvasColor(M3ETheme.of(context).colorScheme),
-        body: Stack(
-          children: <Widget>[
-            IndexedStack(
-              index: target == LibraryDisplayTarget.comics ? 0 : 1,
-              children: <Widget>[
-                TickerMode(
-                  enabled: target == LibraryDisplayTarget.comics,
-                  child: mountComics
-                      ? _LibraryTabScrollView(
-                          scrollController: _comicsScrollController,
-                          target: LibraryDisplayTarget.comics,
-                          viewMode: _viewMode,
-                          warmPeerCounts: _warmInactiveCatalogs,
-                          searchController: _comicsSearchController,
-                          onViewModeChanged: _handleViewModeChanged,
-                        )
-                      : const SizedBox.shrink(),
-                ),
-                TickerMode(
-                  enabled: target == LibraryDisplayTarget.series,
-                  child: mountSeries
-                      ? _LibraryTabScrollView(
-                          scrollController: _seriesScrollController,
-                          target: LibraryDisplayTarget.series,
-                          viewMode: _viewMode,
-                          warmPeerCounts: _warmInactiveCatalogs,
-                          searchController: _seriesSearchController,
-                          onViewModeChanged: _handleViewModeChanged,
-                        )
-                      : const SizedBox.shrink(),
-                ),
-              ],
-            ),
-            ExpressiveLibraryScrollToTopButton(
-              scrollController: _controllerFor(target),
-              horizontalPadding: PageLayoutSpec.of(context).horizontalInset,
-            ),
-          ],
+    return PageSearchShortcut(
+      focusNode: target == LibraryDisplayTarget.comics
+          ? _comicsSearchFocus
+          : _seriesSearchFocus,
+      child: PopScope(
+        canPop: !librarySelection,
+        onPopInvokedWithResult: (bool didPop, Object? result) =>
+            _handlePopInvoked(ref, didPop, librarySelection),
+        child: Scaffold(
+          backgroundColor: labBrowseCanvasColor(
+            M3ETheme.of(context).colorScheme,
+          ),
+          body: Stack(
+            children: <Widget>[
+              IndexedStack(
+                index: target == LibraryDisplayTarget.comics ? 0 : 1,
+                children: <Widget>[
+                  TickerMode(
+                    enabled: target == LibraryDisplayTarget.comics,
+                    child: mountComics
+                        ? _LibraryTabScrollView(
+                            scrollController: _comicsScrollController,
+                            target: LibraryDisplayTarget.comics,
+                            viewMode: _viewMode,
+                            warmPeerCounts: _warmInactiveCatalogs,
+                            searchController: _comicsSearchController,
+                            searchFocusNode: _comicsSearchFocus,
+                            onViewModeChanged: _handleViewModeChanged,
+                          )
+                        : const SizedBox.shrink(),
+                  ),
+                  TickerMode(
+                    enabled: target == LibraryDisplayTarget.series,
+                    child: mountSeries
+                        ? _LibraryTabScrollView(
+                            scrollController: _seriesScrollController,
+                            target: LibraryDisplayTarget.series,
+                            viewMode: _viewMode,
+                            warmPeerCounts: _warmInactiveCatalogs,
+                            searchController: _seriesSearchController,
+                            searchFocusNode: _seriesSearchFocus,
+                            onViewModeChanged: _handleViewModeChanged,
+                          )
+                        : const SizedBox.shrink(),
+                  ),
+                ],
+              ),
+              ExpressiveLibraryScrollToTopButton(
+                scrollController: _controllerFor(target),
+                horizontalPadding: PageLayoutSpec.of(context).horizontalInset,
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -237,6 +250,7 @@ class _LibraryTabScrollView extends ConsumerStatefulWidget {
     required this.viewMode,
     required this.warmPeerCounts,
     required this.searchController,
+    required this.searchFocusNode,
     required this.onViewModeChanged,
   });
 
@@ -245,6 +259,7 @@ class _LibraryTabScrollView extends ConsumerStatefulWidget {
   final CatalogViewMode viewMode;
   final bool warmPeerCounts;
   final TextEditingController searchController;
+  final FocusNode searchFocusNode;
   final ValueChanged<CatalogViewMode> onViewModeChanged;
 
   @override
@@ -325,6 +340,7 @@ class _LibraryTabScrollViewState extends ConsumerState<_LibraryTabScrollView> {
                 Expanded(
                   child: AppDenseSearchBar(
                     controller: widget.searchController,
+                    focusNode: widget.searchFocusNode,
                     hintText: context.l10n.librarySearchHint,
                     notifyOnChange: false,
                     matchCountLabel: matchCountLabel,

@@ -38,6 +38,17 @@ class _HomePageState extends ConsumerState<HomePage> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
         _visibility.setVisible(true);
+        // Re-entering Home also checks the device's current local date, even
+        // when no new Reader session has written statistics.
+        final stats = ref.read(readingActivityStatsProvider).value;
+        final storedDate = DateTime.tryParse(stats?.todayDate ?? '');
+        final now = DateTime.now();
+        if (storedDate != null &&
+            (storedDate.year != now.year ||
+                storedDate.month != now.month ||
+                storedDate.day != now.day)) {
+          ref.invalidate(readingActivityStatsProvider);
+        }
       }
     });
   }
