@@ -40,6 +40,7 @@ import 'package:riverpod/misc.dart' show Override;
 import 'package:eromi/features/library_admin/public.dart';
 import 'package:eromi/features/publication_date_recognition/public.dart';
 
+import '../../../../../../support/fakes/library_keyword_catalogs.dart';
 import '../../../../../../support/pump_localized_app.dart';
 import '../../../../../../support/recognition_dialog_fixtures.dart'
     show FakeRecognitionGateway;
@@ -308,6 +309,54 @@ Future<void> _pumpLibraryPage(
 }
 
 void main() {
+  testWidgets('session keyword survives page remount without a scope change', (
+    tester,
+  ) async {
+    final catalogs = KeywordCatalogs();
+    final container = ProviderContainer.test(
+      overrides: [
+        ...catalogs.overrides,
+        librariesStateProvider.overrideWithValue(_currentLibrary),
+        libraryRevisionStateProvider.overrideWithValue(
+          const LibraryRevisionState(),
+        ),
+        librarySyncStateProvider.overrideWithValue((
+          running: false,
+          cancelled: false,
+          error: null,
+          progress: null,
+          targetLibraryId: null,
+        )),
+      ],
+    );
+    container.read(browseLibraryIdProvider.notifier).claim('lib-a');
+    Future<void> mount(Key key) async {
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: buildLocalizedTestMaterialApp(
+            home: Scaffold(body: LibraryPage(key: key)),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    await mount(const ValueKey(1));
+    await tester.enterText(find.byType(EditableText), ' alpha ');
+    await tester.testTextInput.receiveAction(TextInputAction.search);
+    await tester.pumpAndSettle();
+    expect(catalogs.comics.last, ('lib-a', 'alpha', 1));
+    await tester.enterText(find.byType(EditableText), 'unsubmitted');
+    await mount(const ValueKey(2));
+    expect(
+      tester.widget<EditableText>(find.byType(EditableText)).controller.text,
+      'alpha',
+    );
+    expect(find.text('Comic lib-a alpha'), findsOneWidget);
+    expect(catalogs.comics.last, ('lib-a', 'alpha', 1));
+  });
+
   testWidgets('Ctrl+F focuses the active library search and preserves text', (
     tester,
   ) async {

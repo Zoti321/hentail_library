@@ -147,9 +147,10 @@ final Provider<LibrarySeriesFilter> librarySeriesFiltersQueryProvider =
       final LibrarySeriesBrowsePreferences filters =
           ref.watch(activeLibrarySeriesFiltersProvider).value ??
           LibrarySeriesBrowsePreferences.defaults;
-      final String keyword = ref.watch(
+      final (libraryId, keyword) = ref.watch(
         libraryQueryIntentProvider.select(
-          (LibraryQueryIntent intent) => intent.seriesKeyword,
+          (LibraryQueryIntent intent) =>
+              (intent.libraryId, intent.seriesKeyword),
         ),
       );
       final bool preferLibraryRootSeries = ref.watch(
@@ -159,7 +160,6 @@ final Provider<LibrarySeriesFilter> librarySeriesFiltersQueryProvider =
               LibraryBrowseShellPreferences.defaultPreferLibraryRootSeries,
         ),
       );
-      final String? libraryId = ref.watch(browseLibraryIdProvider);
       return _seriesProjection.buildListFilter(
         ageRestriction: filters.ageRestriction,
         serializationStatusFilter: filters.serializationStatusFilter,
