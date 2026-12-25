@@ -11,6 +11,8 @@ import 'package:eromi/features/comic_metadata/public/providers/comic_metadata_re
 import 'package:eromi/features/image_set_library/presentation/providers/image_set_browse_providers.dart';
 import 'package:eromi/features/library_admin/public.dart';
 import 'package:eromi/features/library_browse/presentation/browse/view_models/library_comic_filters_notifier.dart';
+import 'package:eromi/features/library_browse/presentation/browse/view_models/library_query_intent_notifier.dart';
+import 'package:eromi/shared/presentation/providers/browse_library_scope_providers.dart';
 import 'package:eromi/features/library_browse/presentation/providers/library_browse_preferences_provider.dart';
 import 'package:eromi/shared/domain/models/value_objects/page_request.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -97,7 +99,16 @@ void main() {
           .needsMetadataOnly,
       isTrue,
     );
+    final scope = container.read(browseLibraryIdProvider.notifier);
+    final intent = container.read(libraryQueryIntentProvider.notifier);
+    scope.claim('a');
+    intent.commitKeyword('alpha');
+    scope.claim('b');
+    intent.commitKeyword('beta');
     await delete('a');
+    expect(container.read(libraryQueryIntentProvider).activeKeyword, 'beta');
+    scope.claim('a');
+    expect(container.read(libraryQueryIntentProvider).activeKeyword, isEmpty);
     expect((await comics.loadPageSizes('a')).comics, kDefaultPageSize);
     expect(
       (await container.read(libraryComicFiltersProvider('a').future))
@@ -105,6 +116,8 @@ void main() {
       isFalse,
     );
     await expectLater(delete('b'), throwsStateError);
+    scope.claim('b');
+    expect(container.read(libraryQueryIntentProvider).activeKeyword, 'beta');
     expect((await comics.loadPageSizes('b')).comics, 100);
     await delete('i');
     expect((await images.load('i')).pageSize, kDefaultPageSize);
@@ -135,7 +148,10 @@ void main() {
         (await container.read(filters.future)).languageFilter,
         contains('ja'),
       );
+      container.read(browseLibraryIdProvider.notifier).claim('a');
+      container.read(libraryQueryIntentProvider.notifier).commitKeyword('alpha');
       await container.read(deleteLibraryCommandProvider)('a');
+      expect(container.read(libraryQueryIntentProvider).activeKeyword, isEmpty);
       expect(libraries.libraries.map((l) => l.libraryId), isNot(contains('a')));
       expect((await container.read(filters.future)).languageFilter, isEmpty);
     },

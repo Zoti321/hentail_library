@@ -5,6 +5,7 @@ import 'package:eromi/features/library_browse/domain/browse/normalize_browse_key
 import 'package:eromi/features/library_browse/presentation/browse/view_models/library_browse_shell_preferences_notifier.dart';
 import 'package:eromi/features/library_browse/presentation/browse/view_models/library_query_intent.dart';
 import 'package:eromi/shared/domain/models/enums.dart';
+import 'package:eromi/shared/presentation/providers/browse_library_scope_providers.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'library_query_intent_notifier.g.dart';
@@ -13,6 +14,7 @@ part 'library_query_intent_notifier.g.dart';
 /// 不直接读取漫画/系列数据，也不承担展示列表的派生逻辑。
 @Riverpod(keepAlive: true)
 class LibraryQueryIntentNotifier extends _$LibraryQueryIntentNotifier {
+  final _inactiveKeywords = <String, ({String comics, String series})>{};
   static const _filterDebounceDuration = Duration(milliseconds: 300);
   late final Debouncer _filterQueryDebouncer = Debouncer(
     duration: _filterDebounceDuration,
@@ -21,7 +23,29 @@ class LibraryQueryIntentNotifier extends _$LibraryQueryIntentNotifier {
   @override
   LibraryQueryIntent build() {
     ref.onDispose(() {
+      _inactiveKeywords.clear();
       _filterQueryDebouncer.dispose();
+    });
+    ref.listen(browseLibraryIdProvider, (_, next) {
+      final current = state;
+      if (current.libraryId == next) return;
+      _filterQueryDebouncer.cancel();
+      final id = current.libraryId;
+      if (id != null &&
+          (current.comicKeyword.isNotEmpty ||
+              current.seriesKeyword.isNotEmpty)) {
+        _inactiveKeywords[id] = (
+          comics: current.comicKeyword,
+          series: current.seriesKeyword,
+        );
+      }
+      final restored = _inactiveKeywords.remove(next);
+      state = LibraryQueryIntent(
+        libraryId: next,
+        comicKeyword: restored?.comics ?? '',
+        seriesKeyword: restored?.series ?? '',
+        displayTarget: current.displayTarget,
+      );
     });
     ref.listen<LibraryDisplayTarget>(
       libraryBrowseShellPreferencesProvider.select(
@@ -36,7 +60,17 @@ class LibraryQueryIntentNotifier extends _$LibraryQueryIntentNotifier {
         state = state.copyWith(displayTarget: next);
       },
     );
-    return LibraryQueryIntent(displayTarget: _defaultLibraryDisplayTarget());
+    return LibraryQueryIntent(
+      libraryId: ref.read(browseLibraryIdProvider),
+      displayTarget: _defaultLibraryDisplayTarget(),
+    );
+  }
+
+  void forgetLibrary(String libraryId) {
+    _inactiveKeywords.remove(libraryId);
+    if (state.libraryId != libraryId) return;
+    _filterQueryDebouncer.cancel();
+    state = state.copyWith(comicKeyword: '', seriesKeyword: '');
   }
 
   LibraryDisplayTarget _defaultLibraryDisplayTarget() {

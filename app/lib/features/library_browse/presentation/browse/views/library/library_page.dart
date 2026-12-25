@@ -55,6 +55,11 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
   @override
   void initState() {
     super.initState();
+    ref.listenManual(
+      libraryQueryIntentProvider,
+      _syncSearchFields,
+      fireImmediately: true,
+    );
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) {
         return;
@@ -113,24 +118,24 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
     );
   }
 
+  void _syncSearchFields(
+    LibraryQueryIntent? previous,
+    LibraryQueryIntent next,
+  ) {
+    final entered = previous == null || previous.libraryId != next.libraryId;
+    if (entered || previous.comicKeyword != next.comicKeyword) {
+      _syncSearchController(_comicsSearchController, next.comicKeyword);
+    }
+    if (entered || previous.seriesKeyword != next.seriesKeyword) {
+      _syncSearchController(_seriesSearchController, next.seriesKeyword);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     if (_warmInactiveCatalogs) {
       ref.watch(libraryCatalogInactiveSubscriptionProvider);
     }
-
-    // Intent 关键词变更时写回对应 Tab 输入框（清词 / 提交规范化后消除漂移）。
-    ref.listen<LibraryQueryIntent>(libraryQueryIntentProvider, (
-      LibraryQueryIntent? previous,
-      LibraryQueryIntent next,
-    ) {
-      if (previous?.comicKeyword != next.comicKeyword) {
-        _syncSearchController(_comicsSearchController, next.comicKeyword);
-      }
-      if (previous?.seriesKeyword != next.seriesKeyword) {
-        _syncSearchController(_seriesSearchController, next.seriesKeyword);
-      }
-    });
 
     // Capture before listen: callback must not touch WidgetRef during unmount.
     final CoverViewport coverViewport = ref.read(
@@ -269,7 +274,8 @@ class _LibraryTabScrollView extends ConsumerStatefulWidget {
 
 class _LibraryTabScrollViewState extends ConsumerState<_LibraryTabScrollView> {
   void _handleSearchChanged(String value) {
-    if (value.isEmpty) {
+    if (value.isEmpty &&
+        ref.read(libraryQueryIntentProvider).displayTarget == widget.target) {
       ref.read(libraryPageFacadeProvider.notifier).clearActiveKeyword();
     }
   }

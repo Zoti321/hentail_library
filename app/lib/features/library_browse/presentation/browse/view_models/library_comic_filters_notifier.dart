@@ -337,12 +337,11 @@ final Provider<LibraryComicFilter> libraryComicFilterQueryProvider =
       final LibraryComicBrowsePreferences filters =
           ref.watch(activeLibraryComicFiltersProvider).value ??
           LibraryComicBrowsePreferences.defaults;
-      final String keyword = ref.watch(
+      final (libraryId, keyword) = ref.watch(
         libraryQueryIntentProvider.select(
-          (LibraryQueryIntent intent) => intent.comicKeyword,
+          (LibraryQueryIntent intent) => (intent.libraryId, intent.comicKeyword),
         ),
       );
-      final String? libraryId = ref.watch(browseLibraryIdProvider);
       return _comicProjection.buildListFilter(
         ageRestriction: filters.ageRestriction,
         mediaTypeFilter: filters.mediaTypeFilter,

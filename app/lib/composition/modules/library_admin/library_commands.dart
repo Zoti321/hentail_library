@@ -3,6 +3,7 @@ import 'package:eromi/features/library_admin/domain/local_library.dart';
 import 'package:eromi/features/image_set_library/presentation/providers/image_set_browse_providers.dart';
 import 'package:eromi/features/library_browse/presentation/providers/library_browse_preferences_provider.dart';
 import 'package:eromi/features/library_browse/presentation/browse/view_models/library_comic_filters_notifier.dart';
+import 'package:eromi/features/library_browse/presentation/browse/view_models/library_query_intent_notifier.dart';
 import 'package:eromi/features/library_browse/presentation/browse/view_models/library_series_filters_notifier.dart';
 import 'package:eromi/features/library_browse/presentation/browse/view_models/library_tab_page_size_notifier.dart';
 import 'package:eromi/features/library_admin/presentation/view_models/comic_metadata_bulk_patch_controller.dart';
@@ -39,6 +40,9 @@ DeleteLibraryCommand createDeleteLibraryCommand(Ref ref) => (id) async {
   final comics = ref.read(libraryBrowsePreferencesRepositoryProvider);
   final images = ref.read(imageSetBrowsePreferencesRepositoryProvider);
   await ref.read(librariesProvider.notifier).deleteLibrary(id);
+  if (ref.mounted && ref.read(libraryQueryIntentProvider.exists)) {
+    ref.read(libraryQueryIntentProvider.notifier).forgetLibrary(id);
+  }
   try {
     await Future.wait([comics.clearLibrary(id), images.reset(id)]);
   } catch (error, stackTrace) {
