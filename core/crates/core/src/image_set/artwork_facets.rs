@@ -1,6 +1,6 @@
-//! Artwork Tag/Parody/Character writes + Image set T/P/C write-through cache (ADR-0079).
+//! Artwork metadata chip writes and Image set write-through cache (ADR-0079/0096).
 
-use std::collections::HashSet;
+use std::collections::{BTreeSet, HashSet};
 
 use sea_orm::{
     ConnectionTrait, DatabaseTransaction, EntityTrait, Statement, TransactionTrait, Value,
@@ -15,7 +15,7 @@ use crate::named_facet::{
     JunctionNamedFacet,
 };
 
-use super::artwork::{require_artwork, text_value};
+use super::artwork::require_artwork;
 use super::set_access::require_set;
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -133,56 +133,38 @@ pub(crate) async fn delete_artworks_refreshing_cache(
     Ok(())
 }
 
-/// Copies every T/P/C binding of the source Artworks onto the target; duplicates are no-ops.
+/// Copies all stable chip bindings; conflicting single selections abort the caller's transaction.
 pub(crate) async fn merge_artwork_facet_bindings(
     txn: &DatabaseTransaction,
     target_artwork_id: &str,
     source_artwork_ids: &[String],
 ) -> Result<(), HentaiError> {
-    for facet in [
-        JunctionNamedFacet::Tag,
-        JunctionNamedFacet::Parody,
-        JunctionNamedFacet::Character,
-    ] {
-        let junction = facet.artwork_junction_table();
-        let name_col = facet.junction_name_column();
-        for source in source_artwork_ids {
-            txn.execute(Statement::from_sql_and_values(
-                sea_orm::DatabaseBackend::Sqlite,
-                format!(
-                    "INSERT OR IGNORE INTO {junction} (artwork_id, {name_col})                      SELECT ?, {name_col} FROM {junction} WHERE artwork_id = ?"
-                ),
-                [text_value(target_artwork_id), text_value(source)],
-            ))
-            .await
-            .map_err(|e| map_db_err(&e))?;
-        }
-    }
-    Ok(())
+    let snapshot = snapshot_artwork_facets(txn, source_artwork_ids).await?;
+    write_artwork_facets(txn, target_artwork_id, snapshot).await
 }
 
-/// T/P/C names per facet, unioned across Artworks; read before those Artworks are deleted.
-pub(crate) type ArtworkFacetSnapshot = Vec<(JunctionNamedFacet, Vec<String>)>;
+/// Stable IDs read before regrouping can delete the source Artworks.
+pub(crate) type ArtworkFacetSnapshot = BTreeSet<i64>;
 
 pub(crate) async fn snapshot_artwork_facets(
     txn: &DatabaseTransaction,
     artwork_ids: &[String],
 ) -> Result<ArtworkFacetSnapshot, HentaiError> {
-    let mut out = Vec::new();
-    for facet in [
-        JunctionNamedFacet::Tag,
-        JunctionNamedFacet::Parody,
-        JunctionNamedFacet::Character,
-    ] {
-        let mut names = HashSet::new();
-        for id in artwork_ids {
-            names.extend(load_artwork_named_facet(txn, facet, id).await?);
+    let mut chips = BTreeSet::new();
+    for id in artwork_ids {
+        let rows = txn
+            .query_all(Statement::from_sql_and_values(
+                sea_orm::DatabaseBackend::Sqlite,
+                "SELECT chip_id FROM artwork_chips WHERE artwork_id=?",
+                [id.clone().into()],
+            ))
+            .await
+            .map_err(|e| map_db_err(&e))?;
+        for row in rows {
+            chips.insert(row.try_get_by_index::<i64>(0).map_err(|e| map_db_err(&e))?);
         }
-        let mut names: Vec<String> = names.into_iter().collect();
-        names.sort();
-        out.push((facet, names));
     }
-    Ok(out)
+    Ok(chips)
 }
 
 pub(crate) async fn write_artwork_facets(
@@ -190,8 +172,29 @@ pub(crate) async fn write_artwork_facets(
     artwork_id: &str,
     snapshot: ArtworkFacetSnapshot,
 ) -> Result<(), HentaiError> {
-    for (facet, names) in snapshot {
-        replace_artwork_named_facet(txn, facet, artwork_id, &names).await?;
+    for chip_id in snapshot {
+        txn.execute(Statement::from_sql_and_values(
+            sea_orm::DatabaseBackend::Sqlite,
+            "INSERT OR IGNORE INTO artwork_chips(artwork_id,chip_id) VALUES(?,?)",
+            [artwork_id.into(), chip_id.into()],
+        ))
+        .await
+        .map_err(|e| map_db_err(&e))?;
+    }
+    let conflict = txn
+        .query_one(Statement::from_sql_and_values(
+            sea_orm::DatabaseBackend::Sqlite,
+            "SELECT m.catalog_id FROM artwork_chips j
+         JOIN metadata_chips m ON m.id=j.chip_id
+         JOIN chip_catalogs c ON c.id=m.catalog_id
+         WHERE j.artwork_id=? AND c.single_select=1
+         GROUP BY m.catalog_id HAVING COUNT(*)>1 LIMIT 1",
+            [artwork_id.into()],
+        ))
+        .await
+        .map_err(|e| map_db_err(&e))?;
+    if conflict.is_some() {
+        return Err(HentaiError::validation("single-select conflict"));
     }
     Ok(())
 }

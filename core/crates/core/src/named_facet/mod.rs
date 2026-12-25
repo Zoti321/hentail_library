@@ -653,7 +653,8 @@ async fn merge_named_facet_name_locked(
     let dict = facet.dict_table();
     let name_col = facet.junction_name_column();
     let captured = capture_facet_writeback(&txn, facet, "?", vec![source.into()]).await?;
-    let comic_ids: Vec<String> = captured.iter().map(|(id, _)| id.clone()).collect();
+    // Both sides gain aliases even when resource metadata embedding is disabled.
+    let comic_ids = facet_comic_ids(&txn, facet, "?,?", vec![source.into(), target.into()]).await?;
 
     for (name, label) in [(source, "源名称"), (target, "目标名称")] {
         let rows = txn
@@ -746,23 +747,30 @@ async fn capture_facet_writeback(
     placeholders: &str,
     values: Vec<Value>,
 ) -> Result<Vec<(String, crate::resource_metadata::MetadataSnapshot)>, HentaiError> {
-    let rows = db
-        .query_all(Statement::from_sql_and_values(
-            sea_orm::DatabaseBackend::Sqlite,
-            format!(
-                "SELECT DISTINCT comic_id FROM {} WHERE {} IN ({placeholders})",
-                facet.junction_table(),
-                facet.junction_name_column()
-            ),
-            values,
-        ))
-        .await
-        .map_err(|e| map_db_err(&e))?;
-    let ids = rows
-        .into_iter()
-        .map(|row| row.try_get("", "comic_id").map_err(|e| map_db_err(&e)))
-        .collect::<Result<Vec<String>, _>>()?;
+    let ids = facet_comic_ids(db, facet, placeholders, values).await?;
     crate::resource_metadata::capture_affected_in(db, ids).await
+}
+
+async fn facet_comic_ids(
+    db: &impl ConnectionTrait,
+    facet: JunctionNamedFacet,
+    placeholders: &str,
+    values: Vec<Value>,
+) -> Result<Vec<String>, HentaiError> {
+    db.query_all(Statement::from_sql_and_values(
+        sea_orm::DatabaseBackend::Sqlite,
+        format!(
+            "SELECT DISTINCT comic_id FROM {} WHERE {} IN ({placeholders})",
+            facet.junction_table(),
+            facet.junction_name_column()
+        ),
+        values,
+    ))
+    .await
+    .map_err(|e| map_db_err(&e))?
+    .into_iter()
+    .map(|row| row.try_get("", "comic_id").map_err(|e| map_db_err(&e)))
+    .collect()
 }
 
 /// Form picker candidates sorted by attachment count DESC, then name ASC.
