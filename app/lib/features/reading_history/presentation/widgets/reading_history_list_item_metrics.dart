@@ -16,6 +16,7 @@ class ReadingHistoryListItemSpec {
     required this.actionButtonSize,
     required this.actionGap,
     required this.infoHorizontalGap,
+    this.minimumContentHeight = 0,
   });
 
   final double coverWidth;
@@ -29,8 +30,10 @@ class ReadingHistoryListItemSpec {
   /// 继续阅读与更多按钮之间的间距，随 [actionButtonSize] 变化。
   final double actionGap;
   final double infoHorizontalGap;
+  final double minimumContentHeight;
 
-  double get rowHeight => coverHeight + verticalPadding * 2;
+  double get rowHeight =>
+      math.max(coverHeight, minimumContentHeight) + verticalPadding * 2;
 }
 
 /// Responsive grid for reading-history rows.
@@ -80,6 +83,7 @@ abstract final class ReadingHistoryListItemMetrics {
   static ReadingHistoryListItemSpec specFor(
     WindowSizeClass window, {
     bool? desktop,
+    double textScale = 1,
   }) {
     final M3EIconButtonSize actionButtonSize = actionButtonSizeFor(
       window,
@@ -120,6 +124,9 @@ abstract final class ReadingHistoryListItemMetrics {
         WindowSizeClass.compact => 12,
         _ => 14,
       },
+      // Reserve three readable text lines and their intervening progress gaps.
+      // The cover retains its original size as text grows.
+      minimumContentHeight: 64 * textScale + 12,
     );
   }
 
@@ -145,9 +152,13 @@ abstract final class ReadingHistoryListItemMetrics {
   static ReadingHistoryListLayoutSpec layoutForViewportWidth(
     double viewportWidth, {
     double? horizontalInset,
+    double textScale = 1,
   }) {
     final WindowSizeClass window = WindowSizeClass.fromWidth(viewportWidth);
-    final ReadingHistoryListItemSpec itemSpec = specFor(window);
+    final ReadingHistoryListItemSpec itemSpec = specFor(
+      window,
+      textScale: textScale,
+    );
     final double inset =
         horizontalInset ??
         PageLayoutSpec.resolve(

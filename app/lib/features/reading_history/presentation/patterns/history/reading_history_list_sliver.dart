@@ -30,6 +30,7 @@ class ReadingHistoryListLayout extends StatelessWidget {
             ReadingHistoryListItemMetrics.layoutForViewportWidth(
               viewportWidth,
               horizontalInset: 0,
+              textScale: MediaQuery.textScalerOf(context).scale(16) / 16,
             );
         final int columns = layout.columnCount;
         final int rowCount = (itemCount + columns - 1) ~/ columns;

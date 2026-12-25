@@ -152,6 +152,18 @@ class ComicListItem extends StatelessWidget {
     final M3EColorScheme scheme = theme.colorScheme;
     final M3ETypeScale type = theme.typeScale;
     final M3ESpacing spacing = theme.spacing;
+    final TextScaler textScaler = MediaQuery.textScalerOf(context);
+    final double titleHeight =
+        kComicListItemTitleSlotHeight * textScaler.scale(14) / 14;
+    final double metaHeight =
+        kComicListItemMetaSlotHeight * textScaler.scale(11) / 11;
+    final double tagHeight =
+        kComicListItemTagSlotHeight * textScaler.scale(11) / 11;
+    final double infoHeight =
+        kComicListItemCoverHeight +
+        (titleHeight - kComicListItemTitleSlotHeight) +
+        (metaHeight - kComicListItemMetaSlotHeight) +
+        (tagHeight - kComicListItemTagSlotHeight);
 
     final bool effectiveSelectionMode = _effectiveSelectionMode;
     final bool effectiveSelected = _effectiveSelected;
@@ -230,12 +242,12 @@ class ComicListItem extends StatelessWidget {
     // Info column matches cover height: title top-aligned, progress bottom-aligned;
     // Tag under title, meta above progress, flexible space between.
     final Widget infoColumn = SizedBox(
-      height: kComicListItemCoverHeight,
+      height: infoHeight,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           SizedBox(
-            height: kComicListItemTitleSlotHeight,
+            height: titleHeight,
             width: double.infinity,
             child: Align(
               alignment: AlignmentDirectional.centerStart,
@@ -245,7 +257,7 @@ class ComicListItem extends StatelessWidget {
           const SizedBox(height: kComicListItemTagTopGap),
           SizedBox(
             key: kComicListItemTagSlotKey,
-            height: kComicListItemTagSlotHeight,
+            height: tagHeight,
             width: double.infinity,
             child: visibleTags.isEmpty
                 ? null
@@ -272,7 +284,7 @@ class ComicListItem extends StatelessWidget {
           ),
           const Spacer(),
           SizedBox(
-            height: kComicListItemMetaSlotHeight,
+            height: metaHeight,
             width: double.infinity,
             child: meta == null
                 ? null
@@ -346,7 +358,7 @@ class ComicListItem extends StatelessWidget {
     );
 
     return ComicCatalogCardShell(
-      height: kComicListItemMinHeight,
+      height: infoHeight + kComicListItemVerticalPadding * 2,
       width: double.infinity,
       enabled: rowEnabled,
       trackHover: visualState == null,

@@ -4,12 +4,39 @@ import 'package:flutter/material.dart';
 import 'package:eromi/l10n/app_localizations.dart';
 import 'package:eromi/features/reader/presentation/view_models/reader_view_model.dart';
 import 'package:eromi/features/reader/presentation/view_models/reader_cover_editor_notifier.dart';
+import 'package:eromi/features/reader/domain/reader_comic_ref.dart';
 
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 /// 以当前阅读页为封面的页码（0 基）。
 int readerCoverPageIndex(int currentIndex) =>
     (currentIndex - 1).clamp(0, 1 << 30);
+
+/// Page-image menus already carry the original zero-based page index.
+Future<void> setReaderPageCover(
+  BuildContext context,
+  ProviderContainer container, {
+  required ReaderComicRef comic,
+  required int pageIndex,
+  required AppLocalizations l10n,
+  String? seriesId,
+}) {
+  return _runCoverWrite(
+    context,
+    action: () {
+      final editor = container.read(readerCoverEditorProvider.notifier);
+      return seriesId == null
+          ? editor.setComicCover(comic, pageIndex: pageIndex)
+          : editor.setSeriesCover(seriesId, comic, pageIndex: pageIndex);
+    },
+    successMessage: seriesId == null
+        ? l10n.readerComicCoverSet
+        : l10n.readerSeriesCoverSet,
+    failureMessage: seriesId == null
+        ? (error) => l10n.readerComicCoverSetFailed('$error')
+        : (error) => l10n.readerSeriesCoverSetFailed('$error'),
+  );
+}
 
 /// 将当前页设为漫画封面。
 Future<void> setComicCoverFromReader(
@@ -88,8 +115,22 @@ Future<void> _runCoverAction(
     showInfoSnackbar(context, notStateReadyMessage);
     return;
   }
+  await _runCoverWrite(
+    context,
+    action: () => action(state),
+    successMessage: successMessage,
+    failureMessage: failureMessage,
+  );
+}
+
+Future<void> _runCoverWrite(
+  BuildContext context, {
+  required Future<void> Function() action,
+  required String successMessage,
+  required String Function(Object error) failureMessage,
+}) async {
   try {
-    await action(state);
+    await action();
     if (context.mounted) {
       showSuccessSnackbar(context, successMessage);
     }

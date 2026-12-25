@@ -1,6 +1,6 @@
 import 'dart:typed_data';
 
-import 'package:eromi/features/reader/domain/clipboard_image_port.dart';
+import 'package:eromi/shared/domain/clipboard_image_port.dart';
 import 'package:eromi/features/reader/application/copy_page_image_use_case.dart';
 import 'package:test/test.dart';
 
@@ -67,6 +67,28 @@ CopyPageImageUseCase _subject({
 
 void main() {
   group('CopyPageImageUseCase', () {
+    test(
+      'does not write when the captured session expires during encoding',
+      () async {
+        bool valid = true;
+        final clipboard = _FakeClipboardImagePort();
+        final subject = _subject(
+          loader: _FakePageBytesLoader(pageBytes: _sourceBytes()),
+          clipboard: clipboard,
+          encodePng: (bytes) async {
+            valid = false;
+            return _encodedPng();
+          },
+        );
+        await subject.execute(
+          sessionKey: 'c1',
+          archivePageIndex: 4,
+          isTargetValid: () => valid,
+        );
+        expect(clipboard.writes, isEmpty);
+      },
+    );
+
     test('loads requested page bytes, encodes PNG, writes clipboard', () async {
       final _FakePageBytesLoader loader = _FakePageBytesLoader(
         pageBytes: _sourceBytes(),

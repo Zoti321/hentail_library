@@ -4,6 +4,49 @@ import 'package:eromi/design-system/design_system.dart';
 import 'package:material_ui/material_ui.dart' as material_ui;
 
 void main() {
+  test('reading and catalog text roles retain AA contrast in both themes', () {
+    for (final brightness in Brightness.values) {
+      for (final seed in [
+        kBrandSeedColor,
+        colorSchemeSeedForId('teal'),
+        const Color(0xFFFF8800),
+      ]) {
+        final scheme = assembleAppTheme(
+          brightness,
+          seed: seed,
+        ).material.colorScheme;
+        final pairs = <(Color, Color)>[
+          for (final surface in [
+            scheme.surface,
+            scheme.surfaceContainerLow,
+            scheme.surfaceContainer,
+            scheme.surfaceContainerHigh,
+          ]) ...[
+            (scheme.onSurface, surface),
+            (scheme.onSurfaceVariant, surface),
+          ],
+          (scheme.onPrimary, scheme.primary),
+          (scheme.onPrimaryContainer, scheme.primaryContainer),
+          (scheme.onSecondaryContainer, scheme.secondaryContainer),
+          (scheme.onError, scheme.error),
+          (scheme.onErrorContainer, scheme.errorContainer),
+        ];
+        for (final (foreground, background) in pairs) {
+          final a = foreground.computeLuminance();
+          final b = background.computeLuminance();
+          final contrast = a > b
+              ? (a + 0.05) / (b + 0.05)
+              : (b + 0.05) / (a + 0.05);
+          expect(
+            contrast,
+            greaterThanOrEqualTo(4.5),
+            reason: '$brightness / $seed / $foreground on $background',
+          );
+        }
+      }
+    }
+  });
+
   group('buildAppTheme MD3E assembly', () {
     test(
       'both brightnesses and fixed/platform seeds use standard tonalSpot roles',

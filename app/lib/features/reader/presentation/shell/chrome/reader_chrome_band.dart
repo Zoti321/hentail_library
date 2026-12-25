@@ -44,7 +44,15 @@ class ReaderChromeBand extends StatelessWidget {
     );
 
     Widget surface = DecoratedBox(
-      decoration: BoxDecoration(color: fill),
+      decoration: BoxDecoration(
+        color: fill,
+        border: Border(
+          top: top ? BorderSide.none : BorderSide(color: scheme.outlineVariant),
+          bottom: top
+              ? BorderSide(color: scheme.outlineVariant)
+              : BorderSide.none,
+        ),
+      ),
       child: content,
     );
 

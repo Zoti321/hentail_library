@@ -44,9 +44,9 @@ import 'package:eromi/features/metadata_backup/infrastructure/metadata_backup_pa
 import 'package:eromi/features/metadata_backup/infrastructure/repositories/metadata_backup_repository_impl.dart';
 import 'package:eromi/features/metadata_backup/presentation/providers/metadata_backup_repository_provider.dart';
 import 'package:eromi/features/metadata_backup/presentation/providers/metadata_backup_use_case_providers.dart';
-import 'package:eromi/features/reader/infrastructure/adapters/page_image_png_encoder.dart';
-import 'package:eromi/features/reader/infrastructure/adapters/system_clipboard_image_adapter.dart';
-import 'package:eromi/features/reader/presentation/providers/page_image_copy_providers.dart';
+import 'package:eromi/infrastructure/platform/page_image_png_encoder.dart';
+import 'package:eromi/infrastructure/platform/system_clipboard_image_adapter.dart';
+import 'package:eromi/shared/presentation/providers/image_clipboard_providers.dart';
 import 'package:eromi/features/reader/presentation/providers/reader_window_providers.dart';
 import 'package:eromi/features/library_browse/infrastructure/open_author_link.dart';
 import 'package:eromi/features/library_browse/presentation/providers/author_link_providers.dart';
@@ -161,5 +161,5 @@ List<Override> platformOverrides() => <Override>[
   clipboardImagePortProvider.overrideWith(
     (ref) => const SystemClipboardImageAdapter(),
   ),
-  pageImagePngEncoderProvider.overrideWithValue(encodePageImagePng),
+  imagePngEncoderProvider.overrideWithValue(encodePageImagePng),
 ];

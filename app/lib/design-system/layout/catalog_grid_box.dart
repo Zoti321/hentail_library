@@ -32,6 +32,7 @@ class CatalogGridBox extends StatelessWidget {
           spacing: spacing,
           horizontalMargin: horizontalMargin,
           hasSubtitle: hasSubtitle,
+          textScaler: MediaQuery.textScalerOf(context),
         );
         return Padding(
           padding: EdgeInsets.symmetric(horizontal: layout.horizontalMargin),

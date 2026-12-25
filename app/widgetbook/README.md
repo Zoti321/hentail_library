@@ -2,6 +2,8 @@
 
 入口：`flutter run -t widgetbook/main.dart`
 
+页面与共享组件预览使用同一主题装配。通过 Viewport、Light/Dark、Locale（中文/English）、Text scale（1–2 倍）与 Reduced motion 检查布局、操作分组和焦点；保留手机窄屏及桌面宽屏检查。页面级自动布局矩阵位于 `test/md3e/pages/visual_hierarchy_matrix_test.dart`，设置 `--dart-define=EROMI_HIERARCHY_CAPTURE_DIRECTORY=<绝对目录>` 可导出静态 PNG 供前后对比。静态渲染与 Widget tests 不代表交互视觉、系统 DPI 或 IME 验收已完成。
+
 ## 目录
 
 | 路径 | 用途 |

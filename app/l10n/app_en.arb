@@ -2183,5 +2183,13 @@
   "homeReadingToday": "Today’s reading",
   "homeReadingLifetime": "Lifetime reading",
   "homeReadingDurationUnderMinute": "Less than 1 minute",
-  "homeReadingUpgradeNotice": "Today’s reading is counted from this upgrade."
+  "homeReadingUpgradeNotice": "Today’s reading is counted from this upgrade.",
+  "imageCopy": "Copy image",
+  "imageCopySuccess": "Image copied",
+  "imageCopyFailed": "Could not copy image. Please try again.",
+  "imageClipboardUnsupported": "Image clipboard is not supported on this platform",
+  "readerSetThisPageComicCover": "Set this page as comic cover",
+  "readerSetThisPageSeriesCover": "Set this page as series cover",
+  "homeOverviewTitle": "Your library",
+  "homeStatComics": "Comics"
 }

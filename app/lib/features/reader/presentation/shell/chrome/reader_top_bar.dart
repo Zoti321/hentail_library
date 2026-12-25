@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:eromi/l10n/app_localizations.dart';
 import 'package:eromi/shared/ui/l10n/app_localizations_x.dart';
@@ -37,9 +39,24 @@ class ReaderTopBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
+    final tokens =
+        Theme.of(context).extension<AppThemeTokens>() ?? AppThemeTokens.shared;
     final double viewportWidth = MediaQuery.sizeOf(context).width;
     final bool compactChrome = WindowSizeClass.fromWidth(viewportWidth)
         .isCompact;
+    final type = M3ETheme.of(context).typeScale;
+    final scaler = MediaQuery.textScalerOf(context);
+    final double titleHeight =
+        scaler.scale(type.titleSmall.fontSize ?? 14) *
+        (type.titleSmall.height ?? 1.4);
+    final double subtitleHeight = subtitle == null
+        ? 0
+        : scaler.scale(type.labelMedium.fontSize ?? 12) *
+              (type.labelMedium.height ?? 1.4);
+    final double toolbarHeight = math.max(
+      ReaderChromeMetrics.topBarMinHeight,
+      titleHeight + subtitleHeight + tokens.spacing.sm * 2,
+    );
     final EdgeInsets horizontalInsets = EdgeInsets.symmetric(
       horizontal: ReaderChromeMetrics.chromeContentHorizontalPadding(
         viewportWidth,
@@ -108,7 +125,7 @@ class ReaderTopBar extends StatelessWidget {
       child: SafeArea(
         bottom: false,
         child: SizedBox(
-          height: ReaderChromeMetrics.topBarMinHeight,
+          height: toolbarHeight,
           child: NavigationToolbar(
             centerMiddle: false,
             leading: _ReaderTopBarIconButton(
@@ -118,7 +135,13 @@ class ReaderTopBar extends StatelessWidget {
               onPressed: onBack,
             ),
             middle: _ReaderAppBarTitleBlock(title: title, subtitle: subtitle),
-            trailing: Row(mainAxisSize: MainAxisSize.min, children: actions),
+            trailing: DecoratedBox(
+              decoration: BoxDecoration(
+                color: M3ETheme.of(context).colorScheme.surfaceContainerLow,
+                borderRadius: BorderRadius.circular(tokens.radius.pill),
+              ),
+              child: Row(mainAxisSize: MainAxisSize.min, children: actions),
+            ),
           ),
         ),
       ),
@@ -170,17 +193,13 @@ class _ReaderAppBarTitleBlock extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.center,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        Text(
-          title,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
+        OverflowTitleHoverLabel(
+          text: title,
           style: type.titleSmall.copyWith(color: scope.onChrome),
         ),
         if (subtitle != null)
-          Text(
-            subtitle!,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
+          OverflowTitleHoverLabel(
+            text: subtitle!,
             style: type.labelMedium.copyWith(color: scope.onChromeVariant),
           ),
       ],

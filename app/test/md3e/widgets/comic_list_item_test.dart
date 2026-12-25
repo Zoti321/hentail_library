@@ -7,6 +7,39 @@ import 'package:material_3_expressive/material_3_expressive.dart';
 import '../../support/pump_design_system_app.dart';
 
 void main() {
+  testWidgets('catalog list labels remain readable at double text size', (
+    tester,
+  ) async {
+    await pumpDesignSystemApp(
+      tester,
+      home: MediaQuery(
+        data: const MediaQueryData(textScaler: TextScaler.linear(2)),
+        child: const Scaffold(
+          body: Center(
+            child: SizedBox(
+              width: 390,
+              child: ComicListItem(
+                title: 'Readable title',
+                author: 'Author',
+                pageLabel: '128 pages',
+                cover: ColoredBox(color: Colors.grey),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(
+      tester.getSize(find.text('Readable title')).height,
+      greaterThanOrEqualTo(40),
+    );
+    expect(
+      tester.getSize(find.text('Author · 128 pages')).height,
+      greaterThanOrEqualTo(32),
+    );
+    expect(tester.takeException(), isNull);
+  });
+
   test('infoProgressWidthFor caps width without filling column', () {
     expect(ComicListItem.infoProgressWidthFor(300), 160);
     expect(ComicListItem.infoProgressWidthFor(120), 120);

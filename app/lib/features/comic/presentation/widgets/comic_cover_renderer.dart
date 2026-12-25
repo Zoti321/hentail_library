@@ -18,6 +18,7 @@ class ComicCoverRenderer extends StatelessWidget {
     this.alignment = Alignment.center,
     this.onDecodeError,
     this.onRetry,
+    this.enableImageCopy = false,
   });
 
   final ComicCoverState state;
@@ -28,6 +29,7 @@ class ComicCoverRenderer extends StatelessWidget {
   final AlignmentGeometry alignment;
   final VoidCallback? onDecodeError;
   final VoidCallback? onRetry;
+  final bool enableImageCopy;
 
   @override
   Widget build(BuildContext context) {
@@ -43,6 +45,7 @@ class ComicCoverRenderer extends StatelessWidget {
         state: state,
         onDecodeError: onDecodeError,
         onRetry: onRetry,
+        enableImageCopy: enableImageCopy,
       ),
     };
   }
@@ -103,11 +106,13 @@ class _DetailCoverBody extends StatelessWidget {
     required this.state,
     required this.onDecodeError,
     required this.onRetry,
+    required this.enableImageCopy,
   });
 
   final ComicCoverState state;
   final VoidCallback? onDecodeError;
   final VoidCallback? onRetry;
+  final bool enableImageCopy;
 
   @override
   Widget build(BuildContext context) {
@@ -124,6 +129,7 @@ class _DetailCoverBody extends StatelessWidget {
     );
     return AdaptiveComicCover(
       coverDisplay: source,
+      enableImageCopy: enableImageCopy && state is ComicCoverReady,
       containerAspectRatio: 2 / 3,
       showShadow: false,
       gaplessPlayback: true,

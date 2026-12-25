@@ -7493,6 +7493,54 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'今日从升级后开始统计'**
   String get homeReadingUpgradeNotice;
+
+  /// No description provided for @imageCopy.
+  ///
+  /// In zh, this message translates to:
+  /// **'复制图片'**
+  String get imageCopy;
+
+  /// No description provided for @imageCopySuccess.
+  ///
+  /// In zh, this message translates to:
+  /// **'图片已复制'**
+  String get imageCopySuccess;
+
+  /// No description provided for @imageCopyFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'无法复制图片，请重试'**
+  String get imageCopyFailed;
+
+  /// No description provided for @imageClipboardUnsupported.
+  ///
+  /// In zh, this message translates to:
+  /// **'当前平台不支持图片剪贴板'**
+  String get imageClipboardUnsupported;
+
+  /// No description provided for @readerSetThisPageComicCover.
+  ///
+  /// In zh, this message translates to:
+  /// **'将此页设为漫画封面'**
+  String get readerSetThisPageComicCover;
+
+  /// No description provided for @readerSetThisPageSeriesCover.
+  ///
+  /// In zh, this message translates to:
+  /// **'将此页设为系列封面'**
+  String get readerSetThisPageSeriesCover;
+
+  /// No description provided for @homeOverviewTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'全库概况'**
+  String get homeOverviewTitle;
+
+  /// No description provided for @homeStatComics.
+  ///
+  /// In zh, this message translates to:
+  /// **'漫画'**
+  String get homeStatComics;
 }
 
 class _AppLocalizationsDelegate

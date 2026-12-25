@@ -6,9 +6,9 @@ abstract final class ReaderImmersiveColors {
   /// 画格外 letterbox：深黑底，突出纸面与 M3E 控件对比。
   static Color letterbox(M3EColorScheme scheme) => const Color(0xFF121212);
 
-  /// 顶/底 chrome：Surface Container 半透明（非纯黑条）。
+  /// Neutral, nearly opaque chrome keeps text readable over arbitrary pages.
   static Color chromeSurface(M3EColorScheme scheme) =>
-      scheme.surfaceContainerHigh.withValues(alpha: 0.82);
+      scheme.surfaceContainer.withValues(alpha: 0.98);
 
   static Color onChrome(M3EColorScheme scheme) => scheme.onSurface;
 

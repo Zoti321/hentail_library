@@ -9,7 +9,6 @@ import 'package:eromi/design-system/design_system.dart';
 import 'package:eromi/features/home/presentation/views/home/patterns/home_activity_stats_capsule.dart';
 import 'package:eromi/features/home/presentation/views/home/home_layout.dart';
 import 'package:eromi/features/home/presentation/views/home/patterns/home_aggregate_stats_section.dart';
-import 'package:eromi/features/home/presentation/views/home/patterns/home_page_copy.dart';
 import 'package:eromi/features/library_admin/domain/library_sync_state.dart';
 import 'package:eromi/features/library_admin/presentation/views/home_library_dashboard/patterns/home_library_management_section.dart';
 import 'package:eromi/features/library_admin/presentation/providers/library_admin_state_providers.dart';
@@ -49,7 +48,7 @@ void main() {
             ),
           ),
         );
-        expect(find.text('个人中心'), findsOneWidget);
+        expect(find.text('全库概况'), findsOneWidget);
         expect(tester.takeException(), isNull, reason: 'width: $width');
         final Offset author = tester.getTopLeft(find.text('作者'));
         final Offset parody = tester.getTopLeft(find.text('原作'));
@@ -104,7 +103,7 @@ void main() {
       ),
     );
 
-    expect(find.text(HomePageCopy.aggregateStatsSectionTitle), findsOneWidget);
+    expect(find.text('全库概况'), findsOneWidget);
     final AppLocalizations l10n = AppLocalizations.of(
       tester.element(find.byType(HomeLayout)),
     );

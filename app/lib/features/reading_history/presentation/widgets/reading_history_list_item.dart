@@ -68,7 +68,10 @@ class ReadingHistoryListItem extends StatelessWidget {
 
   static double itemExtent(BuildContext context) {
     final WindowSizeClass window = sizeClassOf(context);
-    return ReadingHistoryListItemMetrics.specFor(window).rowHeight;
+    return ReadingHistoryListItemMetrics.specFor(
+      window,
+      textScale: MediaQuery.textScalerOf(context).scale(16) / 16,
+    ).rowHeight;
   }
 
   static WindowSizeClass sizeClassOf(BuildContext context) {
@@ -116,7 +119,10 @@ class ReadingHistoryListItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final WindowSizeClass window = sizeClass ?? windowSizeClassOf(context);
     final ReadingHistoryListItemSpec spec =
-        ReadingHistoryListItemMetrics.specFor(window);
+        ReadingHistoryListItemMetrics.specFor(
+          window,
+          textScale: MediaQuery.textScalerOf(context).scale(16) / 16,
+        );
 
     final AppLocalizations l10n = context.l10n;
     final M3EThemeData theme = M3ETheme.of(context);
@@ -213,15 +219,15 @@ class ReadingHistoryListItem extends StatelessWidget {
       );
     }
 
-    final Widget actions = Row(
-      mainAxisSize: MainAxisSize.min,
-      children: <Widget>[
-        ?continueButton,
-        if (continueButton != null && moreButton != null)
-          SizedBox(width: spec.actionGap),
-        ?moreButton,
-      ],
-    );
+    final List<Widget> actionChildren = <Widget>[
+      ?continueButton,
+      if (continueButton != null && moreButton != null)
+        SizedBox(width: spec.actionGap, height: spec.actionGap),
+      ?moreButton,
+    ];
+    final Widget actions = MediaQuery.textScalerOf(context).scale(16) > 20
+        ? Column(mainAxisSize: MainAxisSize.min, children: actionChildren)
+        : Row(mainAxisSize: MainAxisSize.min, children: actionChildren);
 
     final Widget row = Padding(
       padding: EdgeInsets.fromLTRB(

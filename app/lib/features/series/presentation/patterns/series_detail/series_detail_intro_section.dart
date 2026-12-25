@@ -35,10 +35,13 @@ class SeriesDetailIntroSection extends StatelessWidget {
         SeriesDetailPrimaryBlock(entry: entry),
         if (showMeta) ...<Widget>[
           SizedBox(height: primaryToMeta),
-          SeriesDetailMetadataSection(
-            entry: entry,
-            onChipTap: onMetadataChipTap,
-            onAuthorTap: onAuthorTap,
+          TonalSurface(
+            padding: const EdgeInsets.all(16),
+            child: SeriesDetailMetadataSection(
+              entry: entry,
+              onChipTap: onMetadataChipTap,
+              onAuthorTap: onAuthorTap,
+            ),
           ),
         ],
         SizedBox(

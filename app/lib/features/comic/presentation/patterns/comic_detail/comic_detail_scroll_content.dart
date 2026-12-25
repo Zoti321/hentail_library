@@ -45,10 +45,13 @@ class ComicDetailScrollContent extends StatelessWidget {
           field,
           SizedBox(height: primaryToMetadata),
         ],
-        ComicDetailMetadataSection(
-          entry: entry,
-          onChipTap: onMetadataChipTap,
-          onAuthorTap: onAuthorTap,
+        TonalSurface(
+          padding: const EdgeInsets.all(16),
+          child: ComicDetailMetadataSection(
+            entry: entry,
+            onChipTap: onMetadataChipTap,
+            onAuthorTap: onAuthorTap,
+          ),
         ),
         SizedBox(height: ComicDetailPageMetrics.scrollBottomInset),
       ],

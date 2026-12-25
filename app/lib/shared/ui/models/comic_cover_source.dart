@@ -12,4 +12,10 @@ final class ComicCoverSource {
 
   final String? filePath;
   final Uint8List? memoryBytes;
+
+  /// Byte-backed rebuilds can share an image. A new file source invalidates it
+  /// even at the same path, since the file may have been replaced in place.
+  bool hasSameImageAs(ComicCoverSource? other) =>
+      identical(this, other) ||
+      (memoryBytes != null && identical(memoryBytes, other?.memoryBytes));
 }

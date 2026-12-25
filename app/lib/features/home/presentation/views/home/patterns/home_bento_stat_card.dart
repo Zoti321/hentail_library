@@ -202,11 +202,12 @@ class _MetricBody extends StatelessWidget {
                       emphasis == HomeBentoStatEmphasis.hero ||
                       compactHeaderOnly,
                 ),
-                const Spacer(),
-                Text(
-                  label,
-                  style: type.labelLarge.copyWith(
-                    color: onBackgroundColor.withValues(alpha: 0.88),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    label,
+                    textAlign: TextAlign.end,
+                    style: type.labelLarge.copyWith(color: onBackgroundColor),
                   ),
                 ),
               ],
@@ -229,12 +230,8 @@ class _MetricBody extends StatelessWidget {
             if (showCaption)
               Text(
                 caption,
-                maxLines: showValue ? 1 : 2,
-                overflow: TextOverflow.ellipsis,
                 style: (showValue ? type.bodySmall : type.titleMedium).copyWith(
-                  color: showValue
-                      ? onBackgroundColor.withValues(alpha: 0.72)
-                      : onBackgroundColor.withValues(alpha: 0.92),
+                  color: onBackgroundColor,
                   height: showValue ? null : 1.25,
                 ),
               ),
@@ -302,8 +299,6 @@ class _ShortcutBody extends StatelessWidget {
               children: <Widget>[
                 Text(
                   label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                   style: type.titleMedium.copyWith(
                     fontWeight: FontWeight.w600,
                     color: fg,
@@ -311,14 +306,7 @@ class _ShortcutBody extends StatelessWidget {
                 ),
                 if (showCaption) ...<Widget>[
                   const SizedBox(height: 4),
-                  Text(
-                    caption,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: type.bodySmall.copyWith(
-                      color: fg.withValues(alpha: 0.72),
-                    ),
-                  ),
+                  Text(caption, style: type.bodySmall.copyWith(color: fg)),
                 ],
               ],
             ),

@@ -1,6 +1,0 @@
-/// Lab 首页区块文案（尚未进 ARB）。
-abstract final class HomePageCopy {
-  static const String aggregateStatsSectionTitle = '个人中心';
-
-  static const String comicsStatLabel = '漫画';
-}

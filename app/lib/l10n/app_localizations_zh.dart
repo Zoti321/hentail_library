@@ -4211,4 +4211,28 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get homeReadingUpgradeNotice => '今日从升级后开始统计';
+
+  @override
+  String get imageCopy => '复制图片';
+
+  @override
+  String get imageCopySuccess => '图片已复制';
+
+  @override
+  String get imageCopyFailed => '无法复制图片，请重试';
+
+  @override
+  String get imageClipboardUnsupported => '当前平台不支持图片剪贴板';
+
+  @override
+  String get readerSetThisPageComicCover => '将此页设为漫画封面';
+
+  @override
+  String get readerSetThisPageSeriesCover => '将此页设为系列封面';
+
+  @override
+  String get homeOverviewTitle => '全库概况';
+
+  @override
+  String get homeStatComics => '漫画';
 }

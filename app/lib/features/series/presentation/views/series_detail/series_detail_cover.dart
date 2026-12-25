@@ -30,6 +30,7 @@ class SeriesDetailCover extends ConsumerWidget {
         SeriesCoverCustomThumbnail(:final thumbnail) => _cover(
           ComicCoverSource.bytes(thumbnail),
           ComicCoverPlaceholderKind.loading,
+          enableImageCopy: !async.isLoading,
         ),
         SeriesCoverFallbackComic(:final comicId) =>
           ref.watch(seriesCoverSlotProvider)(
@@ -37,6 +38,9 @@ class SeriesDetailCover extends ConsumerWidget {
               seriesId: seriesId,
               fallbackComicId: comicId,
               priority: ThumbnailPriority.critical.index,
+              enableHero: false,
+              detail: true,
+              enableImageCopy: !async.isLoading,
             ),
           ),
         SeriesCoverMissing() => _cover(null, ComicCoverPlaceholderKind.noCover),
@@ -45,20 +49,22 @@ class SeriesDetailCover extends ConsumerWidget {
 
     return CoverHero.wrap(
       tag: CatalogCoverHero.seriesTag(seriesId),
-      child: cover,
+      child: KeyedSubtree(key: ValueKey<String>(seriesId), child: cover),
     );
   }
 
   Widget _cover(
     ComicCoverSource? coverDisplay,
-    ComicCoverPlaceholderKind kind,
-  ) {
+    ComicCoverPlaceholderKind kind, {
+    bool enableImageCopy = false,
+  }) {
     final Widget placeholder = ComicCoverPlaceholder(
       variant: ComicCoverPlaceholderVariant.detail,
       kind: kind,
     );
     return AdaptiveComicCover(
       coverDisplay: coverDisplay,
+      enableImageCopy: enableImageCopy && coverDisplay != null,
       containerAspectRatio: _aspectRatio,
       showShadow: false,
       placeholder: placeholder,

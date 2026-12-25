@@ -37,6 +37,8 @@ class ReaderBottomBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
+    final tokens =
+        Theme.of(context).extension<AppThemeTokens>() ?? AppThemeTokens.shared;
     final String playbackLabel = autoScroll
         ? (autoPlayEnabled
               ? l10n.readerPauseAutoScroll
@@ -71,38 +73,44 @@ class ReaderBottomBar extends StatelessWidget {
               autoPlayIntervalSeconds: autoPlayIntervalSeconds,
             ),
             SizedBox(height: ReaderChromeMetrics.progressControlsGapOf(width)),
-            Row(
-              children: <Widget>[
-                _ReaderIconButton(
-                  icon: Symbols.chevron_left,
-                  tooltip: l10n.readerPrevPage,
-                  semanticLabel: l10n.readerPrevPage,
-                  onPressed: canPrev ? onPreviousPage : null,
-                ),
-                Expanded(
-                  child: Align(
-                    alignment: Alignment.center,
-                    child: onAutoPlayChanged != null
-                        ? _ReaderIconButton(
-                            icon: autoPlayEnabled
-                                ? Symbols.pause
-                                : Symbols.play_arrow,
-                            tooltip: playbackLabel,
-                            semanticLabel: playbackLabel,
-                            onPressed: () =>
-                                onAutoPlayChanged!(!autoPlayEnabled),
-                            filled: autoPlayEnabled,
-                          )
-                        : const SizedBox.shrink(),
+            DecoratedBox(
+              decoration: BoxDecoration(
+                color: M3ETheme.of(context).colorScheme.surfaceContainerLow,
+                borderRadius: BorderRadius.circular(tokens.radius.lg),
+              ),
+              child: Row(
+                children: <Widget>[
+                  _ReaderIconButton(
+                    icon: Symbols.chevron_left,
+                    tooltip: l10n.readerPrevPage,
+                    semanticLabel: l10n.readerPrevPage,
+                    onPressed: canPrev ? onPreviousPage : null,
                   ),
-                ),
-                _ReaderIconButton(
-                  icon: Symbols.chevron_right,
-                  tooltip: l10n.readerNextPage,
-                  semanticLabel: l10n.readerNextPage,
-                  onPressed: canNext ? onNextPage : null,
-                ),
-              ],
+                  Expanded(
+                    child: Align(
+                      alignment: Alignment.center,
+                      child: onAutoPlayChanged != null
+                          ? _ReaderIconButton(
+                              icon: autoPlayEnabled
+                                  ? Symbols.pause
+                                  : Symbols.play_arrow,
+                              tooltip: playbackLabel,
+                              semanticLabel: playbackLabel,
+                              onPressed: () =>
+                                  onAutoPlayChanged!(!autoPlayEnabled),
+                              filled: autoPlayEnabled,
+                            )
+                          : const SizedBox.shrink(),
+                    ),
+                  ),
+                  _ReaderIconButton(
+                    icon: Symbols.chevron_right,
+                    tooltip: l10n.readerNextPage,
+                    semanticLabel: l10n.readerNextPage,
+                    onPressed: canNext ? onNextPage : null,
+                  ),
+                ],
+              ),
             ),
           ],
         ),

@@ -12,6 +12,7 @@ class SeriesCoverSlotArgs {
     this.attachViewportSensor = false,
     this.enableHero = false,
     this.detail = false,
+    this.enableImageCopy = false,
   });
 
   final String seriesId;
@@ -28,6 +29,7 @@ class SeriesCoverSlotArgs {
 
   /// true = 详情页封面绘制（占位与软裁切样式与卡片不同）。
   final bool detail;
+  final bool enableImageCopy;
 }
 
 /// 系列封面 → Widget（实现归 comic，由 bootstrap 注入）。

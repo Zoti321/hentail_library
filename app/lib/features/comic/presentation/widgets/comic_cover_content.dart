@@ -22,6 +22,7 @@ class ComicCoverContent extends ConsumerWidget {
     this.alignment = Alignment.center,
     this.enableHero = true,
     this.paintVariant = ComicCoverPaintVariant.card,
+    this.enableImageCopy = false,
   });
 
   /// 非空时强制拟合（如横幅 [BoxFit.cover]）；默认软裁切 letterbox。
@@ -48,6 +49,7 @@ class ComicCoverContent extends ConsumerWidget {
 
   /// 卡片（默认）或详情页封面绘制。
   final ComicCoverPaintVariant paintVariant;
+  final bool enableImageCopy;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -69,8 +71,10 @@ class ComicCoverContent extends ConsumerWidget {
       tag: CatalogCoverHero.comicTag(comicId),
       enabled: enableHero && !dragProxy,
       child: ComicCoverRenderer(
+        key: ValueKey<String>(comicId),
         state: state,
         variant: paintVariant,
+        enableImageCopy: enableImageCopy,
         fit: fit,
         alignment: alignment,
         onDecodeError: notifier.markDecodeError,

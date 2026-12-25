@@ -30,6 +30,35 @@ Future<void> _hoverAt(WidgetTester tester, Offset location) async {
 }
 
 void main() {
+  testWidgets(
+    'segmented actions keep touch targets and enlarged text readable',
+    (tester) async {
+      await pumpDesignSystemApp(
+        tester,
+        home: MediaQuery(
+          data: const MediaQueryData(textScaler: TextScaler.linear(2)),
+          child: Scaffold(
+            body: Center(
+              child: ExpressiveSegmentedBar(
+                segments: const [
+                  ExpressiveSegmentedSegment(label: 'Comics'),
+                  ExpressiveSegmentedSegment(label: 'Series'),
+                ],
+                selectedIndex: 0,
+                onSelected: (_) {},
+              ),
+            ),
+          ),
+        ),
+      );
+      expect(
+        tester.getSize(find.byType(ExpressiveSegmentedBar)).height,
+        greaterThanOrEqualTo(48),
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
+
   testWidgets('segmented bar hover/press use M3E state opacities', (
     WidgetTester tester,
   ) async {
