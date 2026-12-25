@@ -339,7 +339,8 @@ final Provider<LibraryComicFilter> libraryComicFilterQueryProvider =
           LibraryComicBrowsePreferences.defaults;
       final (libraryId, keyword) = ref.watch(
         libraryQueryIntentProvider.select(
-          (LibraryQueryIntent intent) => (intent.libraryId, intent.comicKeyword),
+          (LibraryQueryIntent intent) =>
+              (intent.libraryId, intent.comicKeyword),
         ),
       );
       return _comicProjection.buildListFilter(

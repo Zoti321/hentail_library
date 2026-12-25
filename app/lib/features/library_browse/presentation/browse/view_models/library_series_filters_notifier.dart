@@ -149,7 +149,8 @@ final Provider<LibrarySeriesFilter> librarySeriesFiltersQueryProvider =
           LibrarySeriesBrowsePreferences.defaults;
       final (libraryId, keyword) = ref.watch(
         libraryQueryIntentProvider.select(
-          (LibraryQueryIntent intent) => (intent.libraryId, intent.seriesKeyword),
+          (LibraryQueryIntent intent) =>
+              (intent.libraryId, intent.seriesKeyword),
         ),
       );
       final bool preferLibraryRootSeries = ref.watch(

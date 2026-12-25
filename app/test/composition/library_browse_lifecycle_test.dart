@@ -149,7 +149,9 @@ void main() {
         contains('ja'),
       );
       container.read(browseLibraryIdProvider.notifier).claim('a');
-      container.read(libraryQueryIntentProvider.notifier).commitKeyword('alpha');
+      container
+          .read(libraryQueryIntentProvider.notifier)
+          .commitKeyword('alpha');
       await container.read(deleteLibraryCommandProvider)('a');
       expect(container.read(libraryQueryIntentProvider).activeKeyword, isEmpty);
       expect(libraries.libraries.map((l) => l.libraryId), isNot(contains('a')));
