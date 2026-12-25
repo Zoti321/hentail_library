@@ -364,7 +364,7 @@ void main() {
       await tester.longPress(find.byType(SeriesDetailCover));
       await tester.pumpAndSettle();
       expect(find.text('复制图片'), findsNothing);
-      refresh!.complete(const SeriesCoverFallbackComic('member-2'));
+      refresh.complete(const SeriesCoverFallbackComic('member-2'));
       await _settleImages(tester);
       await _settleImages(tester);
       await tester.longPress(find.byType(SeriesDetailCover));
@@ -379,11 +379,12 @@ void main() {
   testWidgets('reloading the same file path invalidates an already open menu', (
     tester,
   ) async {
-    final directory = await Directory.systemTemp.createTemp(
-      'eromi_cover_copy_',
-    );
-    final file = await File('${directory.path}/cover.png')
-        .writeAsBytes(_coverBytes());
+    final file = (await tester.runAsync(() async {
+      final directory = await Directory.systemTemp.createTemp(
+        'eromi_cover_copy_',
+      );
+      return File('${directory.path}/cover.png').writeAsBytes(_coverBytes());
+    }))!;
     addTearDown(() async {
       // One explicitly named fixture file; leave the temporary directory intact.
       await file.delete();
@@ -406,7 +407,7 @@ void main() {
     await _settleImages(tester);
     await tester.longPress(find.byType(ComicDetailCover));
     await tester.pumpAndSettle();
-    await file.writeAsBytes(_coverBytes(red: 25));
+    await tester.runAsync(() => file.writeAsBytes(_coverBytes(red: 25)));
     cover.replace(ComicCoverReady(ComicCoverSource.file(file.path)));
     await _settleImages(tester);
     await tester.tap(find.text('复制图片'));

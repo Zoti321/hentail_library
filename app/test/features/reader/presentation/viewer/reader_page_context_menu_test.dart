@@ -234,7 +234,7 @@ class _Host {
         ),
       ),
     );
-    await frames(tester);
+    await _Host.frames(tester);
   }
 
   Future<void> open(WidgetTester tester, int page, {bool touch = false}) async {
@@ -255,13 +255,13 @@ class _Host {
         kind: PointerDeviceKind.mouse,
       );
     }
-    await frames(tester);
+    await _Host.frames(tester);
   }
-}
 
-Future<void> frames(WidgetTester tester) async {
-  for (int i = 0; i < 24; i++) {
-    await tester.pump(const Duration(milliseconds: 16));
+  static Future<void> frames(WidgetTester tester) async {
+    for (int i = 0; i < 24; i++) {
+      await tester.pump(const Duration(milliseconds: 16));
+    }
   }
 }
 
@@ -280,7 +280,7 @@ void main() {
       );
       await host.open(tester, 8);
       await tester.tap(find.text('复制图片'));
-      await frames(tester);
+      await _Host.frames(tester);
       expect(host.copies, [(sessionKey: 'comic-1', archivePageIndex: 8)]);
       expect(host.clipboard.writes.single, Uint8List.fromList([1, 2, 3]));
       expect(
@@ -301,7 +301,7 @@ void main() {
     host.pendingCopy = Completer<Uint8List?>();
     await host.open(tester, 7);
     await tester.tap(find.text('复制图片'));
-    await frames(tester);
+    await _Host.frames(tester);
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: host.container,
@@ -310,9 +310,9 @@ void main() {
         ),
       ),
     );
-    await frames(tester);
+    await _Host.frames(tester);
     host.pendingCopy!.complete(Uint8List.fromList([8, 9]));
-    await frames(tester);
+    await _Host.frames(tester);
     expect(host.clipboard.writes, isEmpty);
     expect(find.text('exited'), findsOneWidget);
     expect(tester.takeException(), isNull);
@@ -329,7 +329,7 @@ void main() {
           : StateError('clipboard');
       await host.open(tester, 7);
       await tester.tap(find.text('复制图片'));
-      await frames(tester);
+      await _Host.frames(tester);
       expect(
         find.text(unsupported ? '当前平台不支持图片剪贴板' : '无法复制图片，请重试'),
         findsOneWidget,
@@ -344,7 +344,7 @@ void main() {
       final host = _Host(mode: ReadingMode.webtoon, current: 8);
       await host.pump(tester);
       await tester.dragFrom(const Offset(500, 400), const Offset(0, -150));
-      await frames(tester);
+      await _Host.frames(tester);
       final first = await tester.startGesture(
         const Offset(400, 350),
         pointer: 10,
@@ -357,7 +357,7 @@ void main() {
       await second.moveBy(const Offset(50, 0));
       await first.up();
       await second.up();
-      await frames(tester);
+      await _Host.frames(tester);
       expect(find.text('复制图片'), findsNothing);
       expect(host.covers, isEmpty);
       expect(host.clipboard.writes, isEmpty);
@@ -382,7 +382,7 @@ void main() {
         lessThan(tester.getTopLeft(find.text('将此页设为系列封面')).dy),
       );
       await tester.tap(find.text('将此页设为漫画封面'));
-      await frames(tester);
+      await _Host.frames(tester);
       expect(host.covers, [(kind: 'comic', id: 'comic-1', page: 7)]);
       expect(
         host.container
@@ -406,7 +406,7 @@ void main() {
         expect(host.clipboard.writes, isEmpty);
         expect(find.text('复制图片'), findsOneWidget);
         await tester.tap(find.text('将此页设为系列封面'));
-        await frames(tester);
+        await _Host.frames(tester);
         expect(host.covers, [(kind: 'series', id: 'series-1', page: 6)]);
         expect(
           host.container
@@ -431,7 +431,7 @@ void main() {
       expect(find.text('将此页设为漫画封面'), findsOneWidget);
       expect(find.text('将此页设为系列封面'), findsNothing);
       await tester.sendKeyEvent(LogicalKeyboardKey.escape);
-      await frames(tester);
+      await _Host.frames(tester);
       expect(host.covers, isEmpty);
       expect(host.clipboard.writes, isEmpty);
       expect(
@@ -462,7 +462,7 @@ void main() {
       expect(find.text('将此页设为系列封面'), findsNothing);
       expect(host.copies, isEmpty);
       await tester.tap(find.text('复制图片'));
-      await frames(tester);
+      await _Host.frames(tester);
       expect(host.copies, [
         (sessionKey: host.source.sessionKey, archivePageIndex: 7),
       ]);
@@ -478,9 +478,9 @@ void main() {
     await host.pump(tester);
     await host.open(tester, 7);
     host.reader.setIndex(1);
-    await frames(tester);
+    await _Host.frames(tester);
     await tester.tap(find.text('将此页设为漫画封面'));
-    await frames(tester);
+    await _Host.frames(tester);
     expect(host.covers, [(kind: 'comic', id: 'comic-1', page: 7)]);
     expect(
       host.container
@@ -498,9 +498,9 @@ void main() {
       await host.pump(tester);
       await host.open(tester, 7);
       host.reader.replaceSession();
-      await frames(tester);
+      await _Host.frames(tester);
       await tester.tap(find.text('将此页设为漫画封面'));
-      await frames(tester);
+      await _Host.frames(tester);
       expect(host.covers, isEmpty);
     },
   );
@@ -515,9 +515,9 @@ void main() {
       host.container.invalidate(
         readSessionContextForReaderProvider(comicId: host.source.sessionKey),
       );
-      await frames(tester);
+      await _Host.frames(tester);
       await tester.tap(find.text('将此页设为系列封面'));
-      await frames(tester);
+      await _Host.frames(tester);
       expect(host.covers, isEmpty);
     },
   );
@@ -530,10 +530,10 @@ void main() {
       host.pendingCopy = Completer<Uint8List?>();
       await host.open(tester, 7);
       await tester.tap(find.text('复制图片'));
-      await frames(tester);
+      await _Host.frames(tester);
       host.reader.replaceSession();
       host.pendingCopy!.complete(Uint8List.fromList([8, 9]));
-      await frames(tester);
+      await _Host.frames(tester);
       expect(host.clipboard.writes, isEmpty);
       expect(host.copies, [(sessionKey: 'comic-1', archivePageIndex: 7)]);
     },
@@ -547,7 +547,7 @@ void main() {
         await host.pump(tester);
         await host.open(tester, current - 1);
         await tester.tap(find.text('将此页设为漫画封面'));
-        await frames(tester);
+        await _Host.frames(tester);
         expect(host.covers, [
           (kind: 'comic', id: 'comic-1', page: current - 1),
         ]);

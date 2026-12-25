@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:eromi/features/reader/domain/reading_mode.dart';
 import 'package:eromi/features/reader/presentation/view_models/reader_view_model.dart';
 import 'package:eromi/features/reader/presentation/viewer/reader_viewer_host.dart';
-import 'package:eromi/features/reader/presentation/viewer/widgets/reader_page_context_menu.dart';
+import 'package:eromi/features/reader/presentation/viewer/widgets/reader_page_menu_scope.dart';
 
 /// Thin shell→viewer bridge. Keeps the host mounted across mode switches.
 class ReaderContent extends StatelessWidget {

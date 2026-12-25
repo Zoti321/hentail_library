@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'reader_page_menu_scope.dart';
+
 import 'package:eromi/design-system/design_system.dart';
 import 'package:eromi/features/reader/domain/read_session_subject.dart';
 import 'package:eromi/features/reader/domain/reader_comic_ref.dart';
@@ -15,21 +17,6 @@ import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_symbols_icons/symbols.dart';
-
-/// The active viewport lifetime survives page turns, but ends on Reader exit.
-class ReaderPageMenuScope extends InheritedWidget {
-  const ReaderPageMenuScope({
-    super.key,
-    required this.viewKey,
-    required super.child,
-  });
-
-  final ReaderViewModelKey viewKey;
-
-  @override
-  bool updateShouldNotify(ReaderPageMenuScope oldWidget) =>
-      oldWidget.viewKey != viewKey;
-}
 
 /// Shared right-click / long-press trigger; releasing a press never selects.
 class ReaderPageContextMenuRegion extends ConsumerStatefulWidget {

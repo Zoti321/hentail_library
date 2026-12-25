@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:eromi/features/reader/presentation/shell/chrome/reader_chrome_overlay.dart';
 import 'package:eromi/features/reader/presentation/shell/chrome/reader_top_bar.dart';
@@ -12,6 +13,43 @@ import '../../../../../support/test_view.dart';
 /// Regression: docked M3EAppBar.top used to setState during SPL layout via
 /// Scaffold's ScrollNotificationObserver.
 void main() {
+  for (final truncated in [false, true]) {
+    testWidgets(
+      'only truncated Reader titles show a hover explanation ($truncated)',
+      (tester) async {
+        configureTestView(tester, const Size(700, 700));
+        final title = truncated
+            ? 'A very long Comic title repeated across the entire Reader toolbar and beyond its available width'
+            : 'Comic';
+        final semantics = tester.ensureSemantics();
+        await pumpApp(
+          tester,
+          home: Scaffold(
+            body: ReaderChromeOverlay(
+              visible: true,
+              topBar: ReaderTopBar(title: title),
+              bottomBar: const SizedBox.shrink(),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.bySemanticsLabel(title), findsOneWidget);
+        final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+        await mouse.addPointer(location: const Offset(0, 400));
+        await mouse.moveTo(tester.getCenter(find.text(title)));
+        await tester.pump(
+          kOverflowTitleHoverWait + const Duration(milliseconds: 50),
+        );
+        expect(find.text(title), truncated ? findsNWidgets(2) : findsOneWidget);
+        await mouse.removePointer();
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pumpAndSettle();
+        semantics.dispose();
+      },
+      variant: TargetPlatformVariant.only(TargetPlatform.windows),
+    );
+  }
+
   test(
     'chrome text retains AA contrast over both light and dark page imagery',
     () {

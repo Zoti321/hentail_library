@@ -193,24 +193,14 @@ class _ReaderAppBarTitleBlock extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.center,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        AppTooltip(
-          message: title,
-          child: Text(
-            title,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: type.titleSmall.copyWith(color: scope.onChrome),
-          ),
+        OverflowTitleHoverLabel(
+          text: title,
+          style: type.titleSmall.copyWith(color: scope.onChrome),
         ),
         if (subtitle != null)
-          AppTooltip(
-            message: subtitle!,
-            child: Text(
-              subtitle!,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: type.labelMedium.copyWith(color: scope.onChromeVariant),
-            ),
+          OverflowTitleHoverLabel(
+            text: subtitle!,
+            style: type.labelMedium.copyWith(color: scope.onChromeVariant),
           ),
       ],
     );

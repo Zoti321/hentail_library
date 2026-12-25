@@ -186,7 +186,9 @@ class _HistorySectionHeader extends StatelessWidget {
                   : scheme.surfaceContainerLow,
               borderRadius: BorderRadius.circular(16),
               border: state.focused
-                  ? Border.all(color: scheme.primary, width: 2)
+                  ? Border.fromBorderSide(
+                      BorderSide(color: scheme.primary, width: 2),
+                    )
                   : null,
             ),
             child: ConstrainedBox(
