@@ -90,6 +90,9 @@ List<Override> infrastructureOverrides() => <Override>[
       namedFacets: ref.read(namedFacetManagementRepoProvider),
     ),
   ),
+  chipCatalogRepoProvider.overrideWith(
+    (Ref ref) => createChipCatalogRepository(),
+  ),
   authorRepoProvider.overrideWith(
     (Ref ref) => createAuthorRepository(
       namedFacets: ref.read(namedFacetManagementRepoProvider),

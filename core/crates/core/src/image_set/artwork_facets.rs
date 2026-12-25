@@ -88,6 +88,15 @@ pub(crate) async fn refresh_image_set_facet_cache(
     txn: &DatabaseTransaction,
     image_set_id: &str,
 ) -> Result<(), HentaiError> {
+    txn.execute(Statement::from_sql_and_values(
+        sea_orm::DatabaseBackend::Sqlite,
+        "DELETE FROM image_set_chips WHERE image_set_id=?",
+        [image_set_id.into()],
+    ))
+    .await
+    .map_err(|e| map_db_err(&e))?;
+    txn.execute(Statement::from_sql_and_values(sea_orm::DatabaseBackend::Sqlite,
+        "INSERT OR IGNORE INTO image_set_chips SELECT a.image_set_id,j.chip_id FROM artworks a JOIN artwork_chips j ON j.artwork_id=a.artwork_id WHERE a.image_set_id=? AND a.trashed=0",[image_set_id.into()])).await.map_err(|e|map_db_err(&e))?;
     for facet in [
         JunctionNamedFacet::Tag,
         JunctionNamedFacet::Parody,

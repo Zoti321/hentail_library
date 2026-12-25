@@ -27,10 +27,9 @@ use super::pairing::{ComicMigration, SeriesMigrationPair};
 const COMIC_CHILD_TABLES: &[&str] = &[
     "resource_metadata_jobs",
     "comic_content_fingerprints",
-    "comic_tags",
+    "comic_chips",
+    "comic_chip_locks",
     "comic_authors",
-    "comic_parodies",
-    "comic_characters",
     "comic_reading_histories",
     "comic_reading_status",
     "comic_thumbnails",
@@ -43,9 +42,7 @@ const COMIC_CHILD_TABLES: &[&str] = &[
 pub const IMAGE_SET_CHILD_TABLES: &[&str] = &[
     "artworks",
     "image_set_authors",
-    "image_set_tags",
-    "image_set_parodies",
-    "image_set_characters",
+    "image_set_chips",
     "image_set_content_fingerprints",
 ];
 
@@ -438,6 +435,21 @@ async fn rekey_comic_child_table<C: ConnectionTrait>(
     from_id: &str,
     to_id: &str,
 ) -> Result<(), HentaiError> {
+    if table == "comic_chip_locks" {
+        // Inserting the new Comic metadata already projects its built-in locks.
+        // Preserve those and add custom locks before removing the old identity.
+        db.execute(Statement::from_sql_and_values(sea_orm::DatabaseBackend::Sqlite,
+            "INSERT OR IGNORE INTO comic_chip_locks SELECT ?,catalog_id FROM comic_chip_locks WHERE comic_id=?",
+            [to_id.into(),from_id.into()])).await.map_err(|e|map_db_err(&e))?;
+        db.execute(Statement::from_sql_and_values(
+            sea_orm::DatabaseBackend::Sqlite,
+            "DELETE FROM comic_chip_locks WHERE comic_id=?",
+            [from_id.into()],
+        ))
+        .await
+        .map_err(|e| map_db_err(&e))?;
+        return Ok(());
+    }
     db.execute(Statement::from_sql_and_values(
         sea_orm::DatabaseBackend::Sqlite,
         format!("UPDATE {table} SET comic_id = ? WHERE comic_id = ?"),

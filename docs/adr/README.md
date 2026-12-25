@@ -175,3 +175,4 @@ Accepted | Superseded by ADR-000N | Deprecated
 | [0093](./0093-explicit-network-metadata-scraping.md) | 用户主动发起的网络元数据刮削 | Accepted；保留 ADR-0075 的本地 Provider 边界 |
 | [0094](./0094-eromi-artifacts-with-stable-install-identity.md) | Eromi artifact names with stable installation and data identity | Accepted; refines ADR-0010 without changing its profile paths |
 | [0095](./0095-manual-reading-status-and-duration-only-statistics.md) | Manual Comic reading status and duration-only statistics | Accepted; supersedes automatic Finished comic statistics and adds current-day duration |
+| [0096](./0096-stable-metadata-chip-catalogs.md) | Stable metadata chip catalogs | Accepted; supersedes ADR-0077 name-as-identity decision |

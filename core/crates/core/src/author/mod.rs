@@ -496,6 +496,52 @@ pub async fn replace_comic_authors<C: ConnectionTrait>(
     replace_owner_authors(db, "comic_authors", "comic_id", comic_id, author_names).await
 }
 
+/// Replace Comic associations by existing Author identities, without creating or
+/// renaming Authors. The Comic aggregate owns the surrounding transaction/locks.
+/// # Errors
+/// Rejects missing Author IDs or database failures.
+pub async fn replace_comic_author_ids<C: ConnectionTrait>(
+    db: &C,
+    comic_id: &str,
+    author_ids: &[i64],
+) -> Result<(), HentaiError> {
+    let ids = author_ids
+        .iter()
+        .copied()
+        .collect::<std::collections::BTreeSet<_>>();
+    for id in &ids {
+        if db
+            .query_one(Statement::from_sql_and_values(
+                sea_orm::DatabaseBackend::Sqlite,
+                "SELECT id FROM authors WHERE id=?",
+                [Value::from(*id)],
+            ))
+            .await
+            .map_err(|e| map_db_err(&e))?
+            .is_none()
+        {
+            return Err(HentaiError::validation("Author not found"));
+        }
+    }
+    db.execute(Statement::from_sql_and_values(
+        sea_orm::DatabaseBackend::Sqlite,
+        "DELETE FROM comic_authors WHERE comic_id=?",
+        [Value::from(comic_id.to_string())],
+    ))
+    .await
+    .map_err(|e| map_db_err(&e))?;
+    for id in ids {
+        db.execute(Statement::from_sql_and_values(
+            sea_orm::DatabaseBackend::Sqlite,
+            "INSERT INTO comic_authors(comic_id,author_id) VALUES(?,?)",
+            [Value::from(comic_id.to_string()), Value::from(id)],
+        ))
+        .await
+        .map_err(|e| map_db_err(&e))?;
+    }
+    Ok(())
+}
+
 /// Replace-all Author bindings of one Image set on the global `authors` dictionary.
 /// # Errors
 ///

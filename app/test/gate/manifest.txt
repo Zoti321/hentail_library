@@ -34,6 +34,7 @@ test/widget_test.dart
 # Dart hard-manifest UI（已晋升快轨）
 test/features/comic_metadata/presentation/views/metadata/named_facet_fill_viewport_test.dart
 test/features/comic_metadata/infrastructure/metadata_management_io_test.dart
+test/features/comic_metadata/infrastructure/chip_catalog_repository_test.dart
 test/features/comic_metadata/infrastructure/adapters/author_frb_adapter_test.dart
 test/features/comic_metadata/presentation/views/metadata/tag_dictionary_file_flow_test.dart
 test/features/comic_metadata/application/import_tag_dictionary_use_case_test.dart

@@ -4,6 +4,7 @@ import 'package:eromi/features/comic_metadata/domain/author_repository.dart';
 import 'package:eromi/features/comic_metadata/domain/named_facet_dictionary_repository.dart';
 import 'package:eromi/features/comic_metadata/domain/named_facet_management_repository.dart';
 import 'package:eromi/features/comic_metadata/domain/tag_repository.dart';
+import 'package:eromi/features/comic_metadata/domain/chip_catalog_repository.dart';
 import 'package:eromi/shared/presentation/providers/required_provider.dart';
 
 /// comic_metadata owner 的 Repository token（#515；实现由 bootstrap 注入）。
@@ -11,6 +12,9 @@ import 'package:eromi/shared/presentation/providers/required_provider.dart';
 final Provider<TagRepository> tagRepoProvider = requiredProvider(
   'tagRepoProvider',
 );
+
+final Provider<ChipCatalogRepository> chipCatalogRepoProvider =
+    requiredProvider('chipCatalogRepoProvider');
 
 final Provider<AuthorRepository> authorRepoProvider = requiredProvider(
   'authorRepoProvider',

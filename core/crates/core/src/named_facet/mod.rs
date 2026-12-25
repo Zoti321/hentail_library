@@ -247,6 +247,24 @@ pub(crate) async fn replace_owner_named_facet<C: ConnectionTrait>(
     let name_col = facet.junction_name_column();
     let dict = facet.dict_table();
 
+    if owner_col != "image_set_id" {
+        let single = db
+            .query_one(Statement::from_sql_and_values(
+                sea_orm::DatabaseBackend::Sqlite,
+                "SELECT single_select FROM chip_catalogs WHERE semantic=?",
+                [Value::from(format!("{facet:?}"))],
+            ))
+            .await
+            .map_err(|e| map_db_err(&e))?
+            .map(|r| r.try_get_by_index::<bool>(0))
+            .transpose()
+            .map_err(|e| map_db_err(&e))?
+            .unwrap_or(false);
+        if single && crate::metadata_lock::normalize_names(names).len() > 1 {
+            return Err(HentaiError::validation("single-select conflict"));
+        }
+    }
+
     db.execute(Statement::from_sql_and_values(
         sea_orm::DatabaseBackend::Sqlite,
         format!("DELETE FROM {junction} WHERE {owner_col} = ?"),
@@ -478,6 +496,10 @@ pub async fn add_named_facet_name(
     facet: JunctionNamedFacet,
     name: &str,
 ) -> Result<(), HentaiError> {
+    let name = name.trim();
+    if name.is_empty() {
+        return Err(HentaiError::validation("name cannot be empty"));
+    }
     let db = connection()?;
     let dict = facet.dict_table();
     db.execute(Statement::from_sql_and_values(
@@ -578,38 +600,20 @@ async fn rename_named_facet_name_locked(
     }
 
     let txn = db.begin().await.map_err(|e| map_db_err(&e))?;
-    let name_col = facet.junction_name_column();
     let captured = capture_facet_writeback(&txn, facet, "?", vec![old.into()]).await?;
     let comic_ids: Vec<String> = captured.iter().map(|(id, _)| id.clone()).collect();
-
     txn.execute(Statement::from_sql_and_values(
         sea_orm::DatabaseBackend::Sqlite,
-        format!("INSERT OR IGNORE INTO {dict} (name) VALUES (?)"),
-        [Value::String(Some(Box::new(new.to_string())))],
+        format!("UPDATE {dict} SET name=? WHERE name=?"),
+        [Value::from(new.to_string()), Value::from(old.to_string())],
     ))
     .await
     .map_err(|e| map_db_err(&e))?;
-
-    for (junction, _) in facet.owner_junctions() {
-        txn.execute(Statement::from_sql_and_values(
-            sea_orm::DatabaseBackend::Sqlite,
-            format!("UPDATE {junction} SET {name_col} = ? WHERE {name_col} = ?"),
-            [
-                Value::String(Some(Box::new(new.to_string()))),
-                Value::String(Some(Box::new(old.to_string()))),
-            ],
-        ))
-        .await
-        .map_err(|e| map_db_err(&e))?;
-    }
-
     txn.execute(Statement::from_sql_and_values(
         sea_orm::DatabaseBackend::Sqlite,
-        format!("DELETE FROM {dict} WHERE name = ?"),
-        [Value::String(Some(Box::new(old.to_string())))],
-    ))
-    .await
-    .map_err(|e| map_db_err(&e))?;
+        "INSERT OR IGNORE INTO chip_aliases SELECT m.id,? FROM metadata_chips m JOIN chip_catalogs c ON c.id=m.catalog_id WHERE c.semantic=? AND m.name=?",
+        [Value::from(old.to_string()),Value::from(format!("{facet:?}")),Value::from(new.to_string())],
+    )).await.map_err(|e|map_db_err(&e))?;
 
     crate::resource_metadata::record_affected_in(&txn, captured).await?;
     crate::search::refresh_search_docs_for_comic_ids(&txn, &comic_ids).await?;
@@ -665,6 +669,40 @@ async fn merge_named_facet_name_locked(
         }
     }
 
+    txn.execute(Statement::from_sql_and_values(
+        sea_orm::DatabaseBackend::Sqlite,
+        "INSERT OR IGNORE INTO chip_aliases SELECT t.id,a.name FROM metadata_chips s JOIN metadata_chips t ON t.catalog_id=s.catalog_id JOIN chip_catalogs c ON c.id=s.catalog_id JOIN chip_aliases a ON a.chip_id=s.id WHERE c.semantic=? AND s.name=? AND t.name=? UNION SELECT t.id,s.name FROM metadata_chips s JOIN metadata_chips t ON t.catalog_id=s.catalog_id JOIN chip_catalogs c ON c.id=s.catalog_id WHERE c.semantic=? AND s.name=? AND t.name=?",
+        [Value::from(format!("{facet:?}")),source.into(),target.into(),Value::from(format!("{facet:?}")),source.into(),target.into()],
+    )).await.map_err(|e|map_db_err(&e))?;
+    let description_rows=txn.query_all(Statement::from_sql_and_values(sea_orm::DatabaseBackend::Sqlite,
+        "SELECT s.description AS source_description,t.description AS target_description,t.id AS target_id FROM metadata_chips s JOIN metadata_chips t ON t.catalog_id=s.catalog_id JOIN chip_catalogs c ON c.id=s.catalog_id WHERE c.semantic=? AND s.name=? AND t.name=?",
+        [Value::from(format!("{facet:?}")),source.into(),target.into()])).await.map_err(|e|map_db_err(&e))?;
+    for row in description_rows {
+        let source_description = row
+            .try_get_by_index::<String>(0)
+            .map_err(|e| map_db_err(&e))?;
+        let target_description = row
+            .try_get_by_index::<String>(1)
+            .map_err(|e| map_db_err(&e))?;
+        if !source_description.is_empty()
+            && !target_description.is_empty()
+            && source_description != target_description
+        {
+            return Err(HentaiError::validation(
+                "description conflict requires explicit chip merge",
+            ));
+        }
+        if target_description.is_empty() {
+            let id = row.try_get_by_index::<i64>(2).map_err(|e| map_db_err(&e))?;
+            txn.execute(Statement::from_sql_and_values(
+                sea_orm::DatabaseBackend::Sqlite,
+                "UPDATE metadata_chips SET description=? WHERE id=?",
+                [Value::from(source_description), Value::from(id)],
+            ))
+            .await
+            .map_err(|e| map_db_err(&e))?;
+        }
+    }
     for (junction, owner_col) in facet.owner_junctions() {
         txn.execute(Statement::from_sql_and_values(
             sea_orm::DatabaseBackend::Sqlite,
