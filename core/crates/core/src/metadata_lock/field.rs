@@ -213,7 +213,7 @@ mod tests {
     use sea_orm::{ConnectionTrait, Database, DatabaseBackend, Statement};
     use sea_orm_migration::MigratorTrait;
 
-    /// Post-migration schema: every table with its `PRAGMA table_info` column names.
+    /// Post-migration schema: tables and compatibility views with their column names.
     struct Schema {
         columns: std::collections::BTreeMap<String, Vec<String>>,
     }
@@ -222,7 +222,7 @@ mod tests {
         fn columns_of(&self, table: &str) -> Vec<String> {
             self.columns
                 .get(table)
-                .unwrap_or_else(|| panic!("迁移后不存在表 {table}"))
+                .unwrap_or_else(|| panic!("迁移后不存在表或视图 {table}"))
                 .clone()
         }
 
@@ -243,10 +243,10 @@ mod tests {
         let names: Vec<String> = db
             .query_all(Statement::from_string(
                 DatabaseBackend::Sqlite,
-                "SELECT name FROM sqlite_master WHERE type = 'table'".to_string(),
+                "SELECT name FROM sqlite_master WHERE type IN ('table', 'view')".to_string(),
             ))
             .await
-            .expect("list tables")
+            .expect("list tables and views")
             .into_iter()
             .map(|row| row.try_get_by_index::<String>(0).expect("table name"))
             .collect();
@@ -308,6 +308,18 @@ mod tests {
                     .any(|field| field.lock_column() == column),
                 "comic_meta 的锁列 {column} 未登记进 ComicMetaField"
             );
+        }
+        // ADR-0096 keeps named junctions as views over canonical ID-keyed storage.
+        for (table, required) in [
+            ("comic_chips", ["comic_id", "chip_id"]),
+            ("comic_chip_locks", ["comic_id", "catalog_id"]),
+        ] {
+            for column in required {
+                assert!(
+                    schema.has_column(table, column),
+                    "{table} 缺少规范存储列 {column}，请补齐迁移"
+                );
+            }
         }
     }
 
