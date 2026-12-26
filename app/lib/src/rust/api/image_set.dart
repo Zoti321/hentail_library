@@ -266,12 +266,14 @@ class ImageSetCatalogItemDto {
   final ImageSetDto imageSet;
   final PlatformInt64 imageCount;
   final PlatformInt64 createdAt;
+  final String? groupChipName;
   final ImageSetAuthorGroupDto? groupAuthor;
 
   const ImageSetCatalogItemDto({
     required this.imageSet,
     required this.imageCount,
     required this.createdAt,
+    this.groupChipName,
     this.groupAuthor,
   });
 
@@ -280,6 +282,7 @@ class ImageSetCatalogItemDto {
       imageSet.hashCode ^
       imageCount.hashCode ^
       createdAt.hashCode ^
+      groupChipName.hashCode ^
       groupAuthor.hashCode;
 
   @override
@@ -290,6 +293,7 @@ class ImageSetCatalogItemDto {
           imageSet == other.imageSet &&
           imageCount == other.imageCount &&
           createdAt == other.createdAt &&
+          groupChipName == other.groupChipName &&
           groupAuthor == other.groupAuthor;
 }
 
@@ -434,6 +438,7 @@ class ImageSetFacetsDto {
 
 /// Catalog query filter for one Image set library; buckets AND-combine.
 class ImageSetFilterDto {
+  final ChipBrowseDto? chips;
   final String libraryId;
   final ImageSetFacetFilterDto authors;
   final ImageSetFacetFilterDto tags;
@@ -442,6 +447,7 @@ class ImageSetFilterDto {
   final bool requireImages;
 
   const ImageSetFilterDto({
+    this.chips,
     required this.libraryId,
     required this.authors,
     required this.tags,
@@ -452,6 +458,7 @@ class ImageSetFilterDto {
 
   @override
   int get hashCode =>
+      chips.hashCode ^
       libraryId.hashCode ^
       authors.hashCode ^
       tags.hashCode ^
@@ -464,6 +471,7 @@ class ImageSetFilterDto {
       identical(this, other) ||
       other is ImageSetFilterDto &&
           runtimeType == other.runtimeType &&
+          chips == other.chips &&
           libraryId == other.libraryId &&
           authors == other.authors &&
           tags == other.tags &&

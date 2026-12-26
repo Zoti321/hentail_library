@@ -17,7 +17,7 @@ import 'sync.dart';
 part 'comic.freezed.dart';
 
 // These functions are ignored because they are not marked as `pub`: `map_bulk_patch`, `map_multi_value_op`, `map_multi_value_patch`, `map_published_at_patch`, `map_scalar_patch`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`
 
 void initDbFrb({required String appDataDir, required String dbFileName}) =>
     RustLib.instance.api.crateApiComicInitDbFrb(
@@ -175,6 +175,50 @@ class BulkPatchResultFrbDto {
           errorSamples == other.errorSamples;
 }
 
+class ChipBrowseDto {
+  final List<ChipFilterDto> filters;
+  final PlatformInt64? groupCatalogId;
+
+  const ChipBrowseDto({required this.filters, this.groupCatalogId});
+
+  @override
+  int get hashCode => filters.hashCode ^ groupCatalogId.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ChipBrowseDto &&
+          runtimeType == other.runtimeType &&
+          filters == other.filters &&
+          groupCatalogId == other.groupCatalogId;
+}
+
+class ChipFilterDto {
+  final PlatformInt64 catalogId;
+  final ChipMatchDto mode;
+  final Int64List chipIds;
+
+  const ChipFilterDto({
+    required this.catalogId,
+    required this.mode,
+    required this.chipIds,
+  });
+
+  @override
+  int get hashCode => catalogId.hashCode ^ mode.hashCode ^ chipIds.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ChipFilterDto &&
+          runtimeType == other.runtimeType &&
+          catalogId == other.catalogId &&
+          mode == other.mode &&
+          chipIds == other.chipIds;
+}
+
+enum ChipMatchDto { any, all, exclude, unassigned }
+
 /// Comic 附着的 Author 引用投影（见 core `ComicAuthorDto`，ADR-0024）。
 class ComicAuthorDto {
   final PlatformInt64? id;
@@ -201,6 +245,7 @@ class ComicBrowseItemDto {
   final String title;
   final int pageCount;
   final List<String> tagNames;
+  final String? groupChipName;
   final String? searchSnippet;
 
   const ComicBrowseItemDto({
@@ -209,6 +254,7 @@ class ComicBrowseItemDto {
     required this.title,
     required this.pageCount,
     required this.tagNames,
+    this.groupChipName,
     this.searchSnippet,
   });
 
@@ -219,6 +265,7 @@ class ComicBrowseItemDto {
       title.hashCode ^
       pageCount.hashCode ^
       tagNames.hashCode ^
+      groupChipName.hashCode ^
       searchSnippet.hashCode;
 
   @override
@@ -231,6 +278,7 @@ class ComicBrowseItemDto {
           title == other.title &&
           pageCount == other.pageCount &&
           tagNames == other.tagNames &&
+          groupChipName == other.groupChipName &&
           searchSnippet == other.searchSnippet;
 }
 
@@ -330,6 +378,7 @@ class ComicDto {
 }
 
 class ComicFilterDto {
+  final ChipBrowseDto? chips;
   final bool showR18;
   final String? query;
   final List<String> resourceTypes;
@@ -352,6 +401,7 @@ class ComicFilterDto {
   final String? libraryId;
 
   const ComicFilterDto({
+    this.chips,
     required this.showR18,
     this.query,
     required this.resourceTypes,
@@ -376,6 +426,7 @@ class ComicFilterDto {
 
   @override
   int get hashCode =>
+      chips.hashCode ^
       showR18.hashCode ^
       query.hashCode ^
       resourceTypes.hashCode ^
@@ -402,6 +453,7 @@ class ComicFilterDto {
       identical(this, other) ||
       other is ComicFilterDto &&
           runtimeType == other.runtimeType &&
+          chips == other.chips &&
           showR18 == other.showR18 &&
           query == other.query &&
           resourceTypes == other.resourceTypes &&

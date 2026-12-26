@@ -1,0 +1,368 @@
+{
+  "changes": [
+    {
+      "before": {
+        "comic_id": "c1",
+        "author_ids": [],
+        "catalogs": [
+          {
+            "catalog_id": 1,
+            "chip_ids": [],
+            "locked": false
+          },
+          {
+            "catalog_id": 2,
+            "chip_ids": [],
+            "locked": false
+          },
+          {
+            "catalog_id": 3,
+            "chip_ids": [
+              1,
+              2
+            ],
+            "locked": false
+          }
+        ],
+        "content_rating": "unknown",
+        "languages": [],
+        "description": null,
+        "published_at": null,
+        "scalar_locks": {
+          "title": false,
+          "description": false,
+          "published_at": false,
+          "content_rating": false,
+          "authors": false,
+          "tags": false,
+          "languages": false,
+          "parodies": false,
+          "characters": false
+        }
+      },
+      "after": {
+        "comic_id": "c1",
+        "author_ids": [],
+        "catalogs": [
+          {
+            "catalog_id": 1,
+            "chip_ids": [],
+            "locked": false
+          },
+          {
+            "catalog_id": 2,
+            "chip_ids": [],
+            "locked": false
+          },
+          {
+            "catalog_id": 3,
+            "chip_ids": [
+              1
+            ],
+            "locked": true
+          }
+        ],
+        "content_rating": "unknown",
+        "languages": [],
+        "description": null,
+        "published_at": null,
+        "scalar_locks": {
+          "title": false,
+          "description": false,
+          "published_at": false,
+          "content_rating": false,
+          "authors": false,
+          "tags": true,
+          "languages": false,
+          "parodies": false,
+          "characters": false
+        }
+      },
+      "catalogs": [
+        {
+          "catalog_id": 3,
+          "added": [],
+          "removed": [
+            2
+          ]
+        }
+      ],
+      "added_author_ids": [],
+      "removed_author_ids": [],
+      "requires_confirmation": true
+    },
+    {
+      "before": {
+        "comic_id": "c6",
+        "author_ids": [],
+        "catalogs": [
+          {
+            "catalog_id": 1,
+            "chip_ids": [],
+            "locked": false
+          },
+          {
+            "catalog_id": 2,
+            "chip_ids": [],
+            "locked": false
+          },
+          {
+            "catalog_id": 3,
+            "chip_ids": [],
+            "locked": false
+          }
+        ],
+        "content_rating": "unknown",
+        "languages": [],
+        "description": null,
+        "published_at": null,
+        "scalar_locks": {
+          "title": false,
+          "description": false,
+          "published_at": false,
+          "content_rating": false,
+          "authors": false,
+          "tags": false,
+          "languages": false,
+          "parodies": false,
+          "characters": false
+        }
+      },
+      "after": {
+        "comic_id": "c6",
+        "author_ids": [],
+        "catalogs": [
+          {
+            "catalog_id": 1,
+            "chip_ids": [],
+            "locked": false
+          },
+          {
+            "catalog_id": 2,
+            "chip_ids": [],
+            "locked": false
+          },
+          {
+            "catalog_id": 3,
+            "chip_ids": [
+              1
+            ],
+            "locked": true
+          }
+        ],
+        "content_rating": "unknown",
+        "languages": [],
+        "description": null,
+        "published_at": null,
+        "scalar_locks": {
+          "title": false,
+          "description": false,
+          "published_at": false,
+          "content_rating": false,
+          "authors": false,
+          "tags": true,
+          "languages": false,
+          "parodies": false,
+          "characters": false
+        }
+      },
+      "catalogs": [
+        {
+          "catalog_id": 3,
+          "added": [
+            1
+          ],
+          "removed": []
+        }
+      ],
+      "added_author_ids": [],
+      "removed_author_ids": [],
+      "requires_confirmation": false
+    },
+    {
+      "before": {
+        "comic_id": "c7",
+        "author_ids": [],
+        "catalogs": [
+          {
+            "catalog_id": 1,
+            "chip_ids": [],
+            "locked": false
+          },
+          {
+            "catalog_id": 2,
+            "chip_ids": [],
+            "locked": false
+          },
+          {
+            "catalog_id": 3,
+            "chip_ids": [
+              2
+            ],
+            "locked": false
+          }
+        ],
+        "content_rating": "unknown",
+        "languages": [],
+        "description": null,
+        "published_at": null,
+        "scalar_locks": {
+          "title": false,
+          "description": false,
+          "published_at": false,
+          "content_rating": false,
+          "authors": false,
+          "tags": false,
+          "languages": false,
+          "parodies": false,
+          "characters": false
+        }
+      },
+      "after": {
+        "comic_id": "c7",
+        "author_ids": [],
+        "catalogs": [
+          {
+            "catalog_id": 1,
+            "chip_ids": [],
+            "locked": false
+          },
+          {
+            "catalog_id": 2,
+            "chip_ids": [],
+            "locked": false
+          },
+          {
+            "catalog_id": 3,
+            "chip_ids": [
+              1
+            ],
+            "locked": true
+          }
+        ],
+        "content_rating": "unknown",
+        "languages": [],
+        "description": null,
+        "published_at": null,
+        "scalar_locks": {
+          "title": false,
+          "description": false,
+          "published_at": false,
+          "content_rating": false,
+          "authors": false,
+          "tags": true,
+          "languages": false,
+          "parodies": false,
+          "characters": false
+        }
+      },
+      "catalogs": [
+        {
+          "catalog_id": 3,
+          "added": [
+            1
+          ],
+          "removed": [
+            2
+          ]
+        }
+      ],
+      "added_author_ids": [],
+      "removed_author_ids": [],
+      "requires_confirmation": true
+    },
+    {
+      "before": {
+        "comic_id": "c8",
+        "author_ids": [],
+        "catalogs": [
+          {
+            "catalog_id": 1,
+            "chip_ids": [],
+            "locked": false
+          },
+          {
+            "catalog_id": 2,
+            "chip_ids": [],
+            "locked": false
+          },
+          {
+            "catalog_id": 3,
+            "chip_ids": [
+              2
+            ],
+            "locked": false
+          }
+        ],
+        "content_rating": "unknown",
+        "languages": [],
+        "description": null,
+        "published_at": null,
+        "scalar_locks": {
+          "title": false,
+          "description": false,
+          "published_at": false,
+          "content_rating": false,
+          "authors": false,
+          "tags": false,
+          "languages": false,
+          "parodies": false,
+          "characters": false
+        }
+      },
+      "after": {
+        "comic_id": "c8",
+        "author_ids": [],
+        "catalogs": [
+          {
+            "catalog_id": 1,
+            "chip_ids": [],
+            "locked": false
+          },
+          {
+            "catalog_id": 2,
+            "chip_ids": [],
+            "locked": false
+          },
+          {
+            "catalog_id": 3,
+            "chip_ids": [
+              1
+            ],
+            "locked": true
+          }
+        ],
+        "content_rating": "unknown",
+        "languages": [],
+        "description": null,
+        "published_at": null,
+        "scalar_locks": {
+          "title": false,
+          "description": false,
+          "published_at": false,
+          "content_rating": false,
+          "authors": false,
+          "tags": true,
+          "languages": false,
+          "parodies": false,
+          "characters": false
+        }
+      },
+      "catalogs": [
+        {
+          "catalog_id": 3,
+          "added": [
+            1
+          ],
+          "removed": [
+            2
+          ]
+        }
+      ],
+      "added_author_ids": [],
+      "removed_author_ids": [],
+      "requires_confirmation": true
+    }
+  ],
+  "unchanged": 4
+}

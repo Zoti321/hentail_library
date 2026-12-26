@@ -22,8 +22,46 @@ impl From<ComicGroupingDto> for ComicGrouping {
     }
 }
 
+#[derive(Debug, Clone, Copy)]
+pub enum ChipMatchDto {
+    Any, All, Exclude, Unassigned,
+}
+
+#[derive(Debug, Clone)]
+pub struct ChipFilterDto {
+    pub catalog_id: i64,
+    pub mode: ChipMatchDto,
+    pub chip_ids: Vec<i64>,
+}
+
+#[derive(Debug, Clone)]
+pub struct ChipBrowseDto {
+    pub filters: Vec<ChipFilterDto>,
+    pub group_catalog_id: Option<i64>,
+}
+
+impl From<ChipBrowseDto> for hentai_core::ChipBrowse {
+    fn from(value: ChipBrowseDto) -> Self {
+        use hentai_core::ChipMatch;
+        Self {
+            filters: value.filters.into_iter().map(|f| hentai_core::ChipFilter {
+                catalog_id: f.catalog_id,
+                mode: match f.mode {
+                    ChipMatchDto::Any => ChipMatch::Any,
+                    ChipMatchDto::All => ChipMatch::All,
+                    ChipMatchDto::Exclude => ChipMatch::Exclude,
+                    ChipMatchDto::Unassigned => ChipMatch::Unassigned,
+                },
+                chip_ids: f.chip_ids,
+            }).collect(),
+            group_catalog_id: value.group_catalog_id,
+        }
+    }
+}
+
 #[derive(Debug, Clone)]
 pub struct ComicFilterDto {
+    pub chips: Option<ChipBrowseDto>,
     pub show_r18: bool,
     pub query: Option<String>,
     pub resource_types: Vec<String>,
@@ -186,6 +224,7 @@ impl From<hentai_core::ComicDto> for ComicDto {
 impl From<ComicFilterDto> for hentai_core::ComicFilterDto {
     fn from(value: ComicFilterDto) -> Self {
         Self {
+            chips: value.chips.map(Into::into).unwrap_or_default(),
             show_r18: value.show_r18,
             query: value.query,
             resource_types: value.resource_types,
@@ -255,6 +294,7 @@ pub struct ComicBrowseItemDto {
     pub title: String,
     pub page_count: i32,
     pub tag_names: Vec<String>,
+    pub group_chip_name: Option<String>,
     pub search_snippet: Option<String>,
 }
 
@@ -292,6 +332,7 @@ impl From<hentai_core::ComicBrowseItemDto> for ComicBrowseItemDto {
             title: value.title,
             page_count: value.page_count,
             tag_names: value.tag_names,
+            group_chip_name: value.group_chip_name,
             search_snippet: value.search_snippet,
         }
     }

@@ -12,6 +12,11 @@ import 'package:eromi/features/comic_metadata/domain/author_repository.dart';
 import 'package:eromi/features/comic_metadata/domain/named_facet_dictionary_repository.dart';
 import 'package:eromi/features/comic_metadata/domain/named_facet_management_repository.dart';
 import 'package:eromi/features/comic_metadata/domain/tag_repository.dart';
+import 'package:eromi/features/comic_metadata/domain/chip_catalog_repository.dart';
+import 'package:eromi/features/comic_metadata/infrastructure/repositories/chip_catalog_repository_impl.dart';
+
+ChipCatalogRepository createChipCatalogRepository() =>
+    ChipCatalogRepositoryImpl();
 
 /// Bootstrap / 测试注入用工厂（跨 feature 仍读 `shared/di` token）。
 AuthorRepository createAuthorRepository({

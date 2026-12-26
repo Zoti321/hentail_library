@@ -60,7 +60,11 @@ pub async fn fetch_comics_page(
 ) -> Result<PagedComicResultDto, HentaiError> {
     let page = fetch_comics_page_ids(request, filter, grouping, sort).await?;
     let db = connection()?;
-    let items = load_comics_ordered(&db, page.comic_ids).await?;
+    let mut items = load_comics_ordered(&db, page.comic_ids.clone()).await?;
+    if page.groups.iter().any(Option::is_some) {
+        let indexed: HashMap<_,_>=items.into_iter().map(|item|(item.comic_id.clone(),item)).collect();
+        items=page.comic_ids.iter().filter_map(|id|indexed.get(id).cloned()).collect();
+    }
     Ok(PagedComicResultDto {
         items,
         total_count: page.total_count,
@@ -85,6 +89,14 @@ pub async fn fetch_comics_browse_page(
     let page = fetch_comics_page_ids(request, filter, grouping, sort).await?;
     let db = connection()?;
     let mut items = load_comics_browse_ordered(&db, page.comic_ids.clone()).await?;
+    if page.groups.iter().any(Option::is_some) {
+        let indexed: HashMap<_,_>=items.into_iter().map(|item|(item.comic_id.clone(),item)).collect();
+        items=page.comic_ids.iter().zip(page.groups).filter_map(|(id,name)| {
+            let mut item=indexed.get(id)?.clone();
+            item.group_chip_name=name;
+            Some(item)
+        }).collect();
+    }
     if let Some(ref q) = query {
         if !q.trim().is_empty() {
             let snippets = crate::search::comic_snippets_for_ids(&db, &page.comic_ids, q).await?;
@@ -130,7 +142,7 @@ pub async fn fetch_comics_browse_page(
 }
 
 fn comic_filter_has_active_facets(filter: &ComicFilterDto) -> bool {
-    !filter.resource_types.is_empty()
+    !filter.chips.filters.is_empty() || !filter.resource_types.is_empty()
         || !filter.content_ratings.is_empty()
         || !filter.tags_all.is_empty()
         || !filter.tags_any.is_empty()
@@ -151,6 +163,7 @@ fn comic_filter_has_active_facets(filter: &ComicFilterDto) -> bool {
 }
 
 struct ComicsPageIds {
+    groups: Vec<Option<String>>,
     comic_ids: Vec<String>,
     total_count: i64,
     page: i32,
@@ -168,7 +181,8 @@ async fn fetch_comics_page_ids(
     filter.library_id = crate::library::resolve_browse_library_id(filter.library_id).await?;
     if filter.library_id.is_none() {
         return Ok(ComicsPageIds {
-            comic_ids: vec![],
+            groups: Vec::new(),
+            comic_ids: Vec::new(),
             total_count: 0,
             page: 1,
             page_size: request.page_size.max(1),
@@ -178,7 +192,8 @@ async fn fetch_comics_page_ids(
     let window = paginate(&request, total_count).clamped();
     if total_count <= 0 {
         return Ok(ComicsPageIds {
-            comic_ids: vec![],
+            groups: Vec::new(),
+            comic_ids: Vec::new(),
             total_count: 0,
             page: 1,
             page_size: window.page_size,
@@ -193,8 +208,9 @@ async fn fetch_comics_page_ids(
         window.page_size,
         crate::util::i64_to_i32(window.offset),
     );
-    let comic_ids = query_string_ids(&db, &ids_query).await?;
+    let (comic_ids,groups) = query_string_ids(&db, &ids_query).await?;
     Ok(ComicsPageIds {
+        groups,
         comic_ids,
         total_count,
         page: window.page,
@@ -575,13 +591,17 @@ async fn count_filtered(
 async fn query_string_ids(
     db: &DatabaseConnection,
     query: &super::page_query::PageSqlQuery,
-) -> Result<Vec<String>, HentaiError> {
+) -> Result<(Vec<String>,Vec<Option<String>>), HentaiError> {
     let stmt = Statement::from_sql_and_values(
         sea_orm::DatabaseBackend::Sqlite,
         query.sql.clone(),
         query.values.clone(),
     );
-    query_ids_from_stmt(db, stmt).await
+    let rows=db.query_all(stmt).await.map_err(|e|map_db_err(&e))?;
+    rows.into_iter().map(|row|Ok((
+       row.try_get("", "comic_id").map_err(|e|map_db_err(&e))?,
+       row.try_get("", "group_chip_name").map_err(|e|map_db_err(&e))?,
+    ))).collect()
 }
 
 async fn query_ids_from_stmt(
@@ -733,6 +753,7 @@ async fn load_comics_browse_ordered(
         };
         let tag_names = tags_by_id.remove(&model.comic_id).unwrap_or_default();
         result.push(ComicBrowseItemDto {
+            group_chip_name: None,
             comic_id: model.comic_id,
             path: model.path,
             title: titles.remove(&id).unwrap_or_else(|| meta.title.clone()),

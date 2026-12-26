@@ -39,7 +39,14 @@ pub async fn fetch_image_sets_page(
     let db = connection()?;
     let mut items = load_items(&db, &filter).await?;
     items.sort_by(|a, b| compare_items(a, b, sort));
-    if grouping == ImageSetGroupingDto::ByAuthor {
+    if filter.chips.group_catalog_id.is_some() {
+        items.sort_by(|a,b|match (&a.group_chip_name,&b.group_chip_name) {
+            (Some(a),Some(b))=>compare_filename_natural(a,b).then_with(||a.cmp(b)),
+            (None,None)=>Ordering::Equal,
+            (None,_)=>Ordering::Greater,
+            (_,None)=>Ordering::Less,
+        });
+    } else if grouping == ImageSetGroupingDto::ByAuthor {
         items = group_by_author(&db, &filter, items).await?;
     }
     let total_count = crate::util::usize_to_i64(items.len());
@@ -86,11 +93,13 @@ async fn load_items(
 ) -> Result<Vec<ImageSetCatalogItemDto>, HentaiError> {
     let mut values = vec![text(&filter.library_id)];
     let where_clause = where_clause(filter, &mut values);
+    let chip = filter.chips.group_column();
+    let join = filter.chips.group_join(crate::chip_browse::Owner::ImageSet);
     let sql = format!(
-        "SELECT s.image_set_id, s.library_id, s.relative_path, s.name, s.is_root, s.name_locked, \
+        "SELECT {chip} AS group_chip_name, s.image_set_id, s.library_id, s.relative_path, s.name, s.is_root, s.name_locked, \
          s.created_at, \
          (SELECT COUNT(*) FROM image_set_images i WHERE i.image_set_id = s.image_set_id) AS image_count \
-         FROM image_sets s WHERE {where_clause}"
+         FROM image_sets s{join} WHERE {where_clause}"
     );
     let rows = db
         .query_all(Statement::from_sql_and_values(
@@ -116,12 +125,14 @@ fn item_from_row(row: &QueryResult) -> Result<ImageSetCatalogItemDto, HentaiErro
         },
         image_count: row.try_get("", "image_count").map_err(get_err)?,
         created_at: row.try_get("", "created_at").map_err(get_err)?,
+        group_chip_name: row.try_get("", "group_chip_name").map_err(get_err)?,
         group_author: None,
     })
 }
 
 fn where_clause(filter: &ImageSetFilterDto, values: &mut Vec<Value>) -> String {
     let mut parts = vec!["s.library_id = ?".to_string(), visible_image_set_sql("s")];
+    filter.chips.predicates(crate::chip_browse::Owner::ImageSet,&mut parts,values);
     push_facet(
         &mut parts,
         values,

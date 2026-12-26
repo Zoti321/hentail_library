@@ -190,6 +190,7 @@ pub struct ImageSetFacetFilterDto {
 /// Catalog query filter for one Image set library; buckets AND-combine.
 #[derive(Debug, Clone)]
 pub struct ImageSetFilterDto {
+    pub chips: Option<super::comic::ChipBrowseDto>,
     pub library_id: String,
     pub authors: ImageSetFacetFilterDto,
     pub tags: ImageSetFacetFilterDto,
@@ -231,6 +232,7 @@ pub struct ImageSetCatalogItemDto {
     pub image_set: ImageSetDto,
     pub image_count: i64,
     pub created_at: i64,
+    pub group_chip_name: Option<String>,
     pub group_author: Option<ImageSetAuthorGroupDto>,
 }
 
@@ -255,6 +257,7 @@ impl From<ImageSetFilterDto> for hentai_core::ImageSetFilterDto {
     fn from(value: ImageSetFilterDto) -> Self {
         Self {
             library_id: value.library_id,
+            chips: value.chips.map(Into::into).unwrap_or_default(),
             authors: value.authors.into(),
             tags: value.tags.into(),
             parodies: value.parodies.into(),
@@ -297,6 +300,7 @@ impl From<hentai_core::PagedImageSetCatalogDto> for PagedImageSetCatalogDto {
                     image_set: item.image_set.into(),
                     image_count: item.image_count,
                     created_at: item.created_at,
+                    group_chip_name: item.group_chip_name,
                     group_author: item.group_author.map(|author| ImageSetAuthorGroupDto {
                         author_id: author.author_id,
                         name: author.name,

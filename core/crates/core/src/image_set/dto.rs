@@ -44,6 +44,7 @@ pub struct ImageSetFacetFilterDto {
 /// Catalog query filter; buckets AND-combine. Scoped to one Image set library.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct ImageSetFilterDto {
+    pub chips: crate::ChipBrowse,
     pub library_id: String,
     pub authors: ImageSetFacetFilterDto,
     pub tags: ImageSetFacetFilterDto,
@@ -89,6 +90,7 @@ pub struct ImageSetAuthorGroupDto {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ImageSetCatalogItemDto {
+    pub group_chip_name: Option<String>,
     pub image_set: ImageSetDto,
     pub image_count: i64,
     /// Catalog insertion time (epoch ms; 0 for sets catalogued before it was recorded).
