@@ -199,11 +199,12 @@ fn dictionary_delete_sql_failure_keeps_names_without_notification() {
                 hentai_core::add_named_facet_name(facet, "retained")
                     .await
                     .expect("seed dictionary name");
-                db.execute_unprepared(
-                    "CREATE TRIGGER block_dictionary_delete BEFORE DELETE ON metadata_chips \
+                let trigger = format!("block_dictionary_delete_{}", facet.dict_table());
+                db.execute_unprepared(&format!(
+                    "CREATE TRIGGER {trigger} BEFORE DELETE ON metadata_chips \
                      WHEN OLD.name='retained' \
                      BEGIN SELECT RAISE(ABORT, 'dictionary delete blocked'); END",
-                )
+                ))
                 .await
                 .expect("inject deletion failure");
                 let notifications = revision::notify_count();
@@ -224,7 +225,7 @@ fn dictionary_delete_sql_failure_keeps_names_without_notification() {
                     .contains(&"retained".to_string()));
                 assert_eq!(revision::notify_count(), notifications);
                 assert!(!changes.has_changed().expect("revision remains open"));
-                db.execute_unprepared("DROP TRIGGER block_dictionary_delete")
+                db.execute_unprepared(&format!("DROP TRIGGER {trigger}"))
                     .await
                     .expect("remove injected failure");
                 hentai_core::delete_named_facet_by_names(facet, vec!["retained".to_string()])
