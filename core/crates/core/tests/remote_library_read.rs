@@ -90,7 +90,10 @@ fn writeback_rolls_back_the_complete_comic_write_set_on_junction_failure() {
             let before = find_comic_by_id(&comic_id).await.expect("find").expect("comic");
             db.execute(Statement::from_string(
                 sea_orm::DatabaseBackend::Sqlite,
-                "CREATE TRIGGER fail_writeback_character BEFORE INSERT ON comic_characters BEGIN SELECT RAISE(ABORT, 'writeback character blocked'); END".to_string(),
+                "CREATE TRIGGER fail_writeback_character BEFORE INSERT ON comic_chips
+                 WHEN EXISTS (SELECT 1 FROM metadata_chips m JOIN chip_catalogs c ON c.id=m.catalog_id
+                              WHERE m.id=NEW.chip_id AND c.semantic='Character')
+                 BEGIN SELECT RAISE(ABORT, 'writeback character blocked'); END".to_string(),
             )).await.expect("inject final facet failure");
             let jpeg = solid_jpeg_bytes(1, 2, 3);
             let cbz = make_cbz_with_metadata(

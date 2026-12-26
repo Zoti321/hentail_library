@@ -5,7 +5,7 @@ mod common;
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use std::sync::{mpsc, OnceLock};
+use std::sync::OnceLock;
 use std::time::Duration;
 
 use hentai_core::{
@@ -198,33 +198,26 @@ fn ensure_high_emits_ready_event() {
         let image_id = images[0].image_set_image_id.clone();
         let library_id = fixture.library_id.clone();
 
-        let (tx, rx) = mpsc::channel::<ImageSetImageThumbEvent>();
-        fixture.runtime.spawn(async move {
-            let _ = watch_image_set_image_thumb_events(move |event| {
-                let _ = tx.send(event);
+        let (ensured, ready) = fixture.runtime.block_on(async {
+            let (sender, mut receiver) = tokio::sync::mpsc::unbounded_channel();
+            let watch = watch_image_set_image_thumb_events(move |event| {
+                let _ = sender.send(event);
                 Ok(())
-            })
-            .await;
+            });
+            tokio::select! {
+                biased;
+                result = watch => panic!("thumbnail watch ended early: {result:?}"),
+                pair = async {
+                    let thumb = ensure_image_set_image_thumb(
+                        &library_id, &image_id, ThumbnailPriority::High,
+                    ).await.expect("ensure").expect("thumb");
+                    let event = tokio::time::timeout(Duration::from_secs(5), receiver.recv())
+                        .await.expect("Ready event").expect("watch active");
+                    (thumb, event)
+                } => pair,
+            }
         });
-        // Let the watch subscribe before ensure enqueues.
-        fixture
-            .runtime
-            .block_on(async { tokio::time::sleep(Duration::from_millis(50)).await });
-
-        let ensured = fixture
-            .runtime
-            .block_on(ensure_image_set_image_thumb(
-                &library_id,
-                &image_id,
-                ThumbnailPriority::High,
-            ))
-            .expect("ensure")
-            .expect("thumb");
         assert_ne!(ensured.thumbnail, [] as [u8; 0]);
-
-        let ready = rx
-            .recv_timeout(Duration::from_secs(5))
-            .expect("Ready event");
         match ready {
             ImageSetImageThumbEvent::Ready {
                 image_set_image_id,
