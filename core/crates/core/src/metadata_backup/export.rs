@@ -36,6 +36,15 @@ pub async fn export_comic_metadata(
 
     let db = connection()?;
     let comic_ids = load_export_comic_ids(&db, library_id.as_deref()).await?;
+    let classifications = Some(
+        crate::chip_catalog::exchange::archive(
+            &db,
+            library_id.as_deref(),
+            &comic_ids,
+            options.include_orphan_facets,
+        )
+        .await?,
+    );
     let comics = load_comics_ordered(&db, comic_ids).await?;
     let library_roots = load_library_roots(&db).await?;
 
@@ -83,6 +92,7 @@ pub async fn export_comic_metadata(
         },
         orphan_facets,
         author_links: load_author_links(&db).await?,
+        classifications,
         comics: export_comics,
     };
 

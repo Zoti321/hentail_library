@@ -1,3 +1,5 @@
+import 'package:eromi/features/comic_metadata/public/contracts.dart'
+    show ChipBrowse;
 import 'package:eromi/features/comic/public/comic_reading_status.dart';
 import 'package:eromi/features/library_browse/domain/browse/library_comic_browse_preferences.dart';
 import 'package:eromi/features/library_browse/domain/browse/library_browse_preferences_repository.dart';
@@ -240,7 +242,25 @@ class LibraryComicFiltersNotifier extends _$LibraryComicFiltersNotifier {
     }
   }
 
+  Future<void> setChips(ChipBrowse chips) async {
+    final current = await future;
+    final grouping = chips.groupCatalogId == null
+        ? current.grouping
+        : LibraryComicGrouping.none;
+    _apply(current.copyWith(chips: chips, grouping: grouping));
+    if (libraryId case final id?) {
+      await _preferences.saveComicChips(id, chips);
+      if (grouping != current.grouping) {
+        await _preferences.saveComicGrouping(id, grouping);
+      }
+    }
+  }
+
   Future<void> setGrouping(LibraryComicGrouping grouping) async {
+    final current = await future;
+    if (current.chips.groupCatalogId != null) {
+      await setChips(current.chips.groupBy(null));
+    }
     _apply((await future).copyWith(grouping: grouping));
     if (libraryId case final id?) {
       await _preferences.saveComicGrouping(id, grouping);
@@ -323,6 +343,7 @@ class LibraryComicFiltersNotifier extends _$LibraryComicFiltersNotifier {
     _apply(
       keepGroupingAndSort
           ? defaults.copyWith(
+              chips: ChipBrowse(groupCatalogId: current.chips.groupCatalogId),
               grouping: current.grouping,
               sortOption: current.sortOption,
             )
@@ -344,6 +365,7 @@ final Provider<LibraryComicFilter> libraryComicFilterQueryProvider =
         ),
       );
       return _comicProjection.buildListFilter(
+        chips: filters.chips,
         ageRestriction: filters.ageRestriction,
         mediaTypeFilter: filters.mediaTypeFilter,
         tagFilter: filters.tagFilter,
@@ -365,7 +387,8 @@ final Provider<bool> libraryComicFiltersIsCustomizedProvider = Provider<bool>((
   final LibraryComicBrowsePreferences filters =
       ref.watch(activeLibraryComicFiltersProvider).value ??
       LibraryComicBrowsePreferences.defaults;
-  if (filters.ageRestriction != LibraryAgeRestrictionFilter.unrestricted ||
+  if (filters.chips.isActive ||
+      filters.ageRestriction != LibraryAgeRestrictionFilter.unrestricted ||
       filters.mediaTypeFilter.isActive ||
       filters.readingStatus != null ||
       filters.tagFilter.isActive ||

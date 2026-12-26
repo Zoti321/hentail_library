@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:eromi/src/rust/api/author.dart';
+import 'package:eromi/src/rust/api/chip_catalog.dart';
 import 'package:eromi/src/rust/api/comic.dart';
 import 'package:eromi/src/rust/api/init.dart';
 import 'package:eromi/src/rust/api/metadata_backup.dart';
@@ -18,6 +19,65 @@ import 'frb_wire_harness.dart';
 /// 业务行为以 `cargo test` 为准（ADR-0018）。
 void main() {
   setUpAll(initRustLibForWireTest);
+
+  test(
+    'chip identities and aliases round-trip through generated bindings',
+    () async {
+      final directory = Directory.systemTemp.createTempSync('frb_wire_chips_');
+      initDbFrb(appDataDir: directory.path, dbFileName: 'chips');
+      Future<dynamic> request(Map<String, dynamic> data) async {
+        final response = jsonDecode(
+          await chipCatalogRequestFrb(
+            requestJson: jsonEncode({'version': 1, 'request': data}),
+          ),
+        ) as Map<String, dynamic>;
+        expect(response['version'], 1);
+        return response['result'];
+      }
+
+      final catalogs =
+          await request({'operation': 'ListCatalogs'}) as List<dynamic>;
+      expect(catalogs.map((dynamic c) => c['semantic']), [
+        'Character',
+        'Parody',
+        'Tag',
+      ]);
+      final tag = catalogs.last as Map<String, dynamic>;
+      final chip = await request({
+        'operation': 'CreateChip',
+        'catalog_id': tag['id'],
+        'name': 'Wire label',
+        'description': 'Wire description',
+        'aliases': [
+          {'name': 'Wire alias'},
+        ],
+      }) as Map<String, dynamic>;
+      expect(chip['catalog_id'], tag['id']);
+      expect(chip['aliases'], [
+        {'name': 'Wire alias'},
+      ]);
+      final updateResult = await request({
+        'operation': 'UpdateChip',
+        'id': chip['id'],
+        'name': 'Renamed wire label',
+        'description': chip['description'],
+        'aliases': chip['aliases'],
+      });
+      expect(updateResult, isNull);
+      final persisted = await request({
+        'operation': 'ListChips',
+        'catalog_id': tag['id'],
+      }) as List<dynamic>;
+      final updated = persisted.single as Map<String, dynamic>;
+      expect(updated['id'], chip['id']);
+      expect(updated['name'], 'Renamed wire label');
+      expect(updated['description'], chip['description']);
+      expect(updated['aliases'], [
+        {'name': 'Wire alias'},
+        {'name': 'Wire label'},
+      ]);
+    },
+  );
 
   test('sync call returns comic ids matching the shared Rust vectors', () {
     final File vectors = File(
@@ -84,7 +144,7 @@ void main() {
     },
   );
 
-  test('export comic metadata returns schema v1 json bytes', () {
+  test('schema v2 export includes the built-in classification dictionary', () {
     final Directory appDataDir = Directory.systemTemp.createTempSync(
       'frb_wire_export_',
     );
@@ -95,7 +155,16 @@ void main() {
     );
     final Map<String, dynamic> payload =
         jsonDecode(utf8.decode(bytes)) as Map<String, dynamic>;
-    expect(payload['schema_version'], 1);
+    expect(payload['schema_version'], 2);
+    final archive = payload['classifications'] as Map<String, dynamic>;
+    final dictionary = archive['dictionary'] as Map<String, dynamic>;
+    final catalogs = dictionary['catalogs'] as List<dynamic>;
+    expect(catalogs.map((dynamic item) => item['semantic']), [
+      'Character',
+      'Parody',
+      'Tag',
+    ]);
+    expect(archive['locks'], isEmpty);
     expect(payload['comics'], isA<List<dynamic>>());
     expect(payload['comics'], isEmpty);
   });

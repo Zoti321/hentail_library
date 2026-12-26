@@ -1,6 +1,7 @@
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
 mod common;
+use hentai_core::catalog::{read, save, Edit, Target};
 use hentai_core::*;
 use sea_orm::{ConnectionTrait, Statement};
 
@@ -35,6 +36,13 @@ fn full_content_match_preserves_comic_and_series_state_after_folder_move() {
             record_reading(&ReadingHistoryDto { comic_id: old_id.clone(), title: "My title".into(), last_read_time_ms: now_ms(), page_index: Some(1), page_count: None }).await.unwrap();
             update_series_user_meta(&old_series, UpdateSeriesUserMetaDto { name: Some("My series".into()), ..Default::default() }).await.unwrap();
             update_series_item_sort_order(&old_series, &old_id, 9.5).await.unwrap();
+            let member=Target::Comic(old_id.clone());
+            let group=Target::Series(old_series.clone());
+            let before=read(&member).await.unwrap();
+            save(&member,&before.version,&Edit{volume:Some("Vol. 1".into()),..Edit::default()}).await.unwrap();
+            let saved=read(&member).await.unwrap();
+            save(&group,&read(&group).await.unwrap().version,&Edit{tags:Some(vec!["My tag".into()]),original:Some("Original".into()),..Edit::default()}).await.unwrap();
+            let series_before=read(&group).await.unwrap();
             let db = connection().unwrap();
             db.execute(Statement::from_sql_and_values(sea_orm::DatabaseBackend::Sqlite,
                 "INSERT INTO comic_thumbnails (comic_id, thumbnail, updated_at, is_user_set) VALUES (?, X'0102', 1, 1)", [old_id.clone().into()])).await.unwrap();
@@ -68,6 +76,14 @@ fn full_content_match_preserves_comic_and_series_state_after_folder_move() {
             assert_eq!(get_reading_by_comic_id(&new_id).await.unwrap().unwrap().page_index, Some(1));
             let new_series = series_id_from_folder_path(&new_folder.to_string_lossy());
             let series = find_series_by_id(&new_series).await.unwrap().unwrap();
+            let migrated=read(&Target::Comic(new_id.clone())).await.unwrap();
+            let moved=read(&Target::Series(new_series.clone())).await.unwrap();
+            assert_eq!(migrated.tags,saved.tags);
+            assert_eq!(migrated.volume,"Vol. 1");
+            assert_ne!(migrated.version,saved.version);
+            assert_eq!(moved.tags,series_before.tags);
+            assert_eq!(moved.original,"Original");
+            assert_ne!(moved.version,series_before.version);
             assert_eq!(series.name, "My series");
             assert!(series.items[0].sort_order_locked);
             assert_eq!(series.items[0].sort_order, 9.5);

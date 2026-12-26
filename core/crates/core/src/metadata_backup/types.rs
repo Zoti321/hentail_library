@@ -2,7 +2,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::comic::ComicMetaLocks;
 
-pub const SCHEMA_VERSION: u32 = 1;
+pub const SCHEMA_VERSION: u32 = 2;
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 pub struct ExportOptionsRecord {
@@ -72,6 +72,8 @@ pub struct MetadataBackupPayload {
     pub orphan_facets: OrphanFacetsRecord,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub author_links: Vec<AuthorLinkExportRecord>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub classifications: Option<crate::chip_catalog::exchange::Archive>,
     pub comics: Vec<ComicExportRecord>,
 }
 

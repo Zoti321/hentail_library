@@ -5,6 +5,7 @@ import 'package:eromi/shared/domain/models/value_objects/author_ref.dart';
 class ComicDetailViewObject {
   const ComicDetailViewObject({
     required this.title,
+    this.comicId,
     this.description,
     this.pageCount,
     this.publishedLabel,
@@ -25,6 +26,7 @@ class ComicDetailViewObject {
   });
 
   final String title;
+  final String? comicId;
   final String? description;
   final int? pageCount;
   final String? publishedLabel;
@@ -50,6 +52,7 @@ class ComicDetailViewObject {
   }) {
     return ComicDetailViewObject(
       title: title ?? this.title,
+      comicId: comicId,
       description: description,
       pageCount: pageCount,
       publishedLabel: publishedLabel,

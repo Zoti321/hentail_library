@@ -61,6 +61,7 @@ class ComicRepositoryImpl
           int pageCount,
           String path,
           List<String> tagNames,
+          String? groupChipName,
           String? searchSnippet,
         })
       >
@@ -92,6 +93,7 @@ class ComicRepositoryImpl
               int pageCount,
               String path,
               List<String> tagNames,
+              String? groupChipName,
               String? searchSnippet,
             })
           >(
@@ -103,6 +105,7 @@ class ComicRepositoryImpl
                     int pageCount,
                     String path,
                     List<String> tagNames,
+                    String? groupChipName,
                     String? searchSnippet,
                   })
                 >[
@@ -113,6 +116,7 @@ class ComicRepositoryImpl
                       pageCount: item.pageCount,
                       path: item.path,
                       tagNames: item.tagNames,
+                      groupChipName: item.groupChipName,
                       searchSnippet: item.searchSnippet,
                     ),
                 ],

@@ -1,3 +1,10 @@
+import 'package:eromi/features/comic_metadata/public.dart'
+    show
+        ChipCatalogRepository,
+        ChipCatalog,
+        MetadataChip,
+        chipCatalogRepoProvider;
+
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -64,6 +71,44 @@ final Uint8List _png1x1 = Uint8List.fromList(<int>[
 ]);
 
 /// 记录 Artwork 写入调用的内存 port。
+class _ArtworkCatalog extends Fake implements ChipCatalogRepository {
+  final writes = <Map<int, List<int>>>[];
+  @override
+  Future<List<ChipCatalog>> listCatalogs() async => const [
+    ChipCatalog(id: 4, name: 'Style', singleSelect: true),
+    ChipCatalog(id: 5, name: 'Hidden', visible: false),
+  ];
+  @override
+  Future<List<MetadataChip>> listChips({int? catalogId}) async => [
+    for (final (id, label) in [(11, 'Ink'), (12, 'Pastel')])
+      MetadataChip.fromJson({
+        'id': id,
+        'catalog_id': 4,
+        'name': label,
+        'description': '',
+        'aliases': <Object?>[],
+        'comic_ids': <String>[],
+        'artwork_ids': <String>[],
+      }),
+  ];
+  @override
+  Future<Map<int, int>> ownerChips(
+    String kind,
+    String id, {
+    required bool showR18,
+  }) async => {11: 1};
+  @override
+  Future<void> updateArtwork(
+    String libraryId,
+    String artworkId,
+    Map<int, List<int>> catalogs,
+  ) async {
+    expect(libraryId, 'img-1');
+    expect(artworkId, 'w1');
+    writes.add(catalogs);
+  }
+}
+
 class _RecordingPort implements ImageSetArtworkPort {
   final List<String> titles = <String>[];
   final List<List<String>> linkWrites = <List<String>>[];
@@ -483,6 +528,34 @@ void main() {
       find.byKey(const ValueKey<String>('artworkFacet-author')),
       findsNothing,
     );
+  });
+
+  testWidgets('Artwork saves only the changed single-select catalog by ID', (
+    tester,
+  ) async {
+    final catalog = _ArtworkCatalog();
+    final port = _RecordingPort();
+    await _pump(
+      tester,
+      overrides: [
+        ..._overrides(port),
+        chipCatalogRepoProvider.overrideWithValue(catalog),
+      ],
+    );
+    await _openEdit(tester);
+    expect(find.text('Hidden'), findsNothing);
+    await tester.ensureVisible(find.text('Style').last);
+    await tester.tap(find.text('Style').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Pastel'));
+    await tester.pumpAndSettle();
+    await _confirmSave(tester);
+    expect(catalog.writes, [
+      {
+        4: [12],
+      },
+    ]);
+    expect(port.facetWrites, isEmpty);
   });
 
   testWidgets('image set entry shows parent name', (WidgetTester tester) async {

@@ -1,3 +1,4 @@
+import 'package:eromi/features/comic_metadata/public/ui/catalog_editor.dart';
 import 'package:eromi/shared/ui/widgets/feedback/app_snackbar.dart';
 import 'package:eromi/design-system/design_system.dart';
 
@@ -110,6 +111,7 @@ class SeriesMetadataEditViewState
       saving: session.saving,
       maxWidth: 560,
       body: SeriesMetadataEditForm(
+        profile: CatalogEditorButton(id: widget.series.id, series: true),
         draft: session.draft,
         locks: session.locks,
         onLockChanged:

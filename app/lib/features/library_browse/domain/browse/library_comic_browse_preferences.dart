@@ -1,3 +1,4 @@
+import 'package:eromi/shared/domain/library/chip_browse.dart' show ChipBrowse;
 import 'package:eromi/features/comic/public/comic_reading_status.dart';
 import 'package:collection/collection.dart';
 import 'package:eromi/features/comic/public/library_comic_browse_rules.dart';
@@ -19,6 +20,7 @@ enum LibraryIncludeSetKind { language }
 /// Persistent and session-only dimensions share this value; repositories persist only the former.
 class LibraryComicBrowsePreferences {
   LibraryComicBrowsePreferences({
+    this.chips = const ChipBrowse(),
     required this.ageRestriction,
     required this.mediaTypeFilter,
     required this.tagFilter,
@@ -44,6 +46,7 @@ class LibraryComicBrowsePreferences {
         sortOption: LibraryComicSortOption(),
       );
 
+  final ChipBrowse chips;
   final LibraryAgeRestrictionFilter ageRestriction;
   final LibraryMediaTypeFilterSelection mediaTypeFilter;
   final LibraryMetadataFilterSelection tagFilter;
@@ -65,6 +68,7 @@ class LibraryComicBrowsePreferences {
   };
 
   LibraryComicBrowsePreferences copyWith({
+    ChipBrowse? chips,
     LibraryAgeRestrictionFilter? ageRestriction,
     LibraryMediaTypeFilterSelection? mediaTypeFilter,
     LibraryMetadataFilterSelection? tagFilter,
@@ -79,6 +83,7 @@ class LibraryComicBrowsePreferences {
     LibraryMetadataFilterSelection? characterFilter,
   }) {
     return LibraryComicBrowsePreferences(
+      chips: chips ?? this.chips,
       ageRestriction: ageRestriction ?? this.ageRestriction,
       mediaTypeFilter: mediaTypeFilter ?? this.mediaTypeFilter,
       tagFilter: tagFilter ?? this.tagFilter,
@@ -99,6 +104,7 @@ class LibraryComicBrowsePreferences {
   bool operator ==(Object other) {
     return identical(this, other) ||
         other is LibraryComicBrowsePreferences &&
+            other.chips == chips &&
             other.ageRestriction == ageRestriction &&
             const SetEquality<LibraryMediaTypeFilterOption>().equals(
               other.mediaTypeFilter.selected,
@@ -120,6 +126,7 @@ class LibraryComicBrowsePreferences {
 
   @override
   int get hashCode => Object.hash(
+    chips,
     ageRestriction,
     Object.hashAllUnordered(mediaTypeFilter.selected),
     tagFilter,

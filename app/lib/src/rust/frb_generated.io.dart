@@ -8,6 +8,8 @@
 
 import 'api/artwork.dart';
 import 'api/author.dart';
+import 'api/catalog.dart';
+import 'api/chip_catalog.dart';
 import 'api/comic.dart';
 import 'api/comic_collection.dart';
 import 'api/comic_reading_status.dart';
@@ -189,6 +191,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   bool dco_decode_box_autoadd_bool(dynamic raw);
 
   @protected
+  ChipBrowseDto dco_decode_box_autoadd_chip_browse_dto(dynamic raw);
+
+  @protected
   ComicDto dco_decode_box_autoadd_comic_dto(dynamic raw);
 
   @protected
@@ -330,6 +335,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   BulkPatchResultFrbDto dco_decode_bulk_patch_result_frb_dto(dynamic raw);
+
+  @protected
+  ChipBrowseDto dco_decode_chip_browse_dto(dynamic raw);
+
+  @protected
+  ChipFilterDto dco_decode_chip_filter_dto(dynamic raw);
+
+  @protected
+  ChipMatchDto dco_decode_chip_match_dto(dynamic raw);
 
   @protected
   ComicAuthorDto dco_decode_comic_author_dto(dynamic raw);
@@ -534,6 +548,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<AuthorTopComicFrbDto> dco_decode_list_author_top_comic_frb_dto(
     dynamic raw,
   );
+
+  @protected
+  List<ChipFilterDto> dco_decode_list_chip_filter_dto(dynamic raw);
 
   @protected
   List<ComicAuthorDto> dco_decode_list_comic_author_dto(dynamic raw);
@@ -764,6 +781,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   bool? dco_decode_opt_box_autoadd_bool(dynamic raw);
+
+  @protected
+  ChipBrowseDto? dco_decode_opt_box_autoadd_chip_browse_dto(dynamic raw);
 
   @protected
   ComicDto? dco_decode_opt_box_autoadd_comic_dto(dynamic raw);
@@ -1308,6 +1328,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   bool sse_decode_box_autoadd_bool(SseDeserializer deserializer);
 
   @protected
+  ChipBrowseDto sse_decode_box_autoadd_chip_browse_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   ComicDto sse_decode_box_autoadd_comic_dto(SseDeserializer deserializer);
 
   @protected
@@ -1485,6 +1510,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   BulkPatchResultFrbDto sse_decode_bulk_patch_result_frb_dto(
     SseDeserializer deserializer,
   );
+
+  @protected
+  ChipBrowseDto sse_decode_chip_browse_dto(SseDeserializer deserializer);
+
+  @protected
+  ChipFilterDto sse_decode_chip_filter_dto(SseDeserializer deserializer);
+
+  @protected
+  ChipMatchDto sse_decode_chip_match_dto(SseDeserializer deserializer);
 
   @protected
   ComicAuthorDto sse_decode_comic_author_dto(SseDeserializer deserializer);
@@ -1753,6 +1787,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<AuthorTopComicFrbDto> sse_decode_list_author_top_comic_frb_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<ChipFilterDto> sse_decode_list_chip_filter_dto(
     SseDeserializer deserializer,
   );
 
@@ -2031,6 +2070,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   bool? sse_decode_opt_box_autoadd_bool(SseDeserializer deserializer);
+
+  @protected
+  ChipBrowseDto? sse_decode_opt_box_autoadd_chip_browse_dto(
+    SseDeserializer deserializer,
+  );
 
   @protected
   ComicDto? sse_decode_opt_box_autoadd_comic_dto(SseDeserializer deserializer);
@@ -2710,6 +2754,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_box_autoadd_bool(bool self, SseSerializer serializer);
 
   @protected
+  void sse_encode_box_autoadd_chip_browse_dto(
+    ChipBrowseDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_box_autoadd_comic_dto(
     ComicDto self,
     SseSerializer serializer,
@@ -2924,6 +2974,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
     BulkPatchResultFrbDto self,
     SseSerializer serializer,
   );
+
+  @protected
+  void sse_encode_chip_browse_dto(ChipBrowseDto self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_chip_filter_dto(ChipFilterDto self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_chip_match_dto(ChipMatchDto self, SseSerializer serializer);
 
   @protected
   void sse_encode_comic_author_dto(
@@ -3261,6 +3320,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_list_author_top_comic_frb_dto(
     List<AuthorTopComicFrbDto> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_chip_filter_dto(
+    List<ChipFilterDto> self,
     SseSerializer serializer,
   );
 
@@ -3614,6 +3679,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_opt_box_autoadd_bool(bool? self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_opt_box_autoadd_chip_browse_dto(
+    ChipBrowseDto? self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_opt_box_autoadd_comic_dto(

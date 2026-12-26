@@ -25,12 +25,15 @@ use super::pairing::{ComicMigration, SeriesMigrationPair};
 /// 列的表都有显式策略；OCR 历史身份与版本墓碑保持原 ID，见
 /// `COMIC_IDENTITY_HISTORY_TABLES`。新增子表若漏登记会红灯。
 const COMIC_CHILD_TABLES: &[&str] = &[
+    "comic_profile",
     "resource_metadata_jobs",
     "comic_content_fingerprints",
-    "comic_tags",
+    "comic_chips",
+    "comic_chip_locks",
     "comic_authors",
-    "comic_parodies",
-    "comic_characters",
+    "chip_source_support",
+    "author_source_support",
+    "chip_source_history",
     "comic_reading_histories",
     "comic_reading_status",
     "comic_thumbnails",
@@ -43,9 +46,7 @@ const COMIC_CHILD_TABLES: &[&str] = &[
 pub const IMAGE_SET_CHILD_TABLES: &[&str] = &[
     "artworks",
     "image_set_authors",
-    "image_set_tags",
-    "image_set_parodies",
-    "image_set_characters",
+    "image_set_chips",
     "image_set_content_fingerprints",
 ];
 
@@ -137,6 +138,7 @@ async fn apply_comic_rekey<C: ConnectionTrait>(
         .await
         .map_err(|e| map_db_err(&e))?;
 
+    discard_new_profile(db, "comic", to_id).await?;
     for table in COMIC_CHILD_TABLES {
         rekey_comic_child_table(db, table, from_id, to_id).await?;
     }
@@ -230,7 +232,15 @@ async fn apply_series_rekey<C: ConnectionTrait>(
     ))
     .await
     .map_err(|e| map_db_err(&e))?;
-    rekey_reference_column(db, "series_thumbnails", "series_id", from_id, to_id).await?;
+    discard_new_profile(db, "series", to_id).await?;
+    for table in [
+        "series_profile",
+        "series_chips",
+        "series_authors",
+        "series_thumbnails",
+    ] {
+        rekey_reference_column(db, table, "series_id", from_id, to_id).await?;
+    }
     Series::delete_by_id(from_id.clone())
         .exec(db)
         .await
@@ -438,6 +448,21 @@ async fn rekey_comic_child_table<C: ConnectionTrait>(
     from_id: &str,
     to_id: &str,
 ) -> Result<(), HentaiError> {
+    if table == "comic_chip_locks" {
+        // Inserting the new Comic metadata already projects its built-in locks.
+        // Preserve those and add custom locks before removing the old identity.
+        db.execute(Statement::from_sql_and_values(sea_orm::DatabaseBackend::Sqlite,
+            "INSERT OR IGNORE INTO comic_chip_locks SELECT ?,catalog_id FROM comic_chip_locks WHERE comic_id=?",
+            [to_id.into(),from_id.into()])).await.map_err(|e|map_db_err(&e))?;
+        db.execute(Statement::from_sql_and_values(
+            sea_orm::DatabaseBackend::Sqlite,
+            "DELETE FROM comic_chip_locks WHERE comic_id=?",
+            [from_id.into()],
+        ))
+        .await
+        .map_err(|e| map_db_err(&e))?;
+        return Ok(());
+    }
     db.execute(Statement::from_sql_and_values(
         sea_orm::DatabaseBackend::Sqlite,
         format!("UPDATE {table} SET comic_id = ? WHERE comic_id = ?"),
@@ -448,6 +473,21 @@ async fn rekey_comic_child_table<C: ConnectionTrait>(
     ))
     .await
     .map_err(|e| map_db_err(&e))?;
+    Ok(())
+}
+
+async fn discard_new_profile(
+    db: &impl ConnectionTrait,
+    kind: &str,
+    id: &str,
+) -> Result<(), HentaiError> {
+    db.execute(Statement::from_sql_and_values(
+        sea_orm::DatabaseBackend::Sqlite,
+        format!("DELETE FROM {kind}_profile WHERE {kind}_id=?"),
+        [id.into()],
+    ))
+    .await
+    .map_err(|err| map_db_err(&err))?;
     Ok(())
 }
 

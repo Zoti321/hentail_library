@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:eromi/features/comic_metadata/public.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:eromi/features/bootstrap/presentation/views/routing/go_router_app_navigator.dart';
 import 'package:eromi/features/bootstrap/presentation/views/routing/shared_content_routes.dart';
-import 'package:eromi/features/comic_metadata/domain/named_facet_management_repository.dart';
+
 import 'package:eromi/features/comic_metadata/presentation/view_models/named_facet_management_view_model.dart';
 import 'package:eromi/features/comic_metadata/presentation/views/metadata/patterns/management_catalog_toolbar.dart';
 import 'package:eromi/l10n/app_localizations_zh.dart';
@@ -24,18 +25,19 @@ void main() {
       expect(navigator.queryParameter('tab'), tab);
       expect(navigator.currentPath(), AppRoutes.metadata);
       expect(navigator.currentLocation(), AppRoutes.metadataTab(tab));
-      expect(
-        tester
-            .widget<ManagementCatalogToolbar>(
-              find.byType(ManagementCatalogToolbar),
-            )
-            .facet,
-        switch (tab) {
-          'authors' => ManagedNamedFacetKind.author,
-          'parodies' => ManagedNamedFacetKind.parody,
-          _ => ManagedNamedFacetKind.character,
-        },
-      );
+      if (tab == 'authors') {
+        expect(
+          tester
+              .widget<ManagementCatalogToolbar>(
+                find.byType(ManagementCatalogToolbar),
+              )
+              .facet,
+          ManagedNamedFacetKind.author,
+        );
+      } else {
+        expect(find.text('label-$tab'), findsOneWidget);
+        expect(find.text('label-tags'), findsNothing);
+      }
       navigator.pop();
       await tester.pumpAndSettle();
       expect(find.text('home'), findsOneWidget);
@@ -53,8 +55,6 @@ void main() {
     final l10n = AppLocalizationsZh();
     for (final (label, kind) in [
       (l10n.metadataTabAuthors, ManagedNamedFacetKind.author),
-      (l10n.metadataTabParodies, ManagedNamedFacetKind.parody),
-      (l10n.metadataTabCharacters, ManagedNamedFacetKind.character),
       (l10n.metadataTabTags, ManagedNamedFacetKind.tag),
     ]) {
       await tester.tap(find.text(label));
@@ -86,14 +86,8 @@ void main() {
     final navigator = GoRouterAppNavigator(router);
     navigator.goMetadata(tab: 'characters');
     await tester.pumpAndSettle();
-    expect(
-      tester
-          .widget<ManagementCatalogToolbar>(
-            find.byType(ManagementCatalogToolbar),
-          )
-          .facet,
-      ManagedNamedFacetKind.character,
-    );
+    expect(find.text('label-characters'), findsOneWidget);
+    expect(find.text('label-tags'), findsNothing);
     navigator.replaceMetadataTab('authors');
     await tester.pumpAndSettle();
     expect(
@@ -130,6 +124,7 @@ Future<GoRouter> _pumpRouter(WidgetTester tester) async {
   await pumpApp(
     tester,
     overrides: [
+      chipCatalogRepoProvider.overrideWithValue(_Chips()),
       appNavigatorProvider.overrideWithValue(GoRouterAppNavigator(router)),
       for (final kind in ManagedNamedFacetKind.values)
         namedFacetManagementViewModelProvider(kind)
@@ -152,4 +147,28 @@ class _EmptyFacets extends NamedFacetManagementViewModel {
         isLoadingMore: false,
         hasMore: false,
       );
+}
+
+class _Chips implements ChipCatalogRepository {
+  @override
+  Future<List<ChipCatalog>> listCatalogs() async => const [
+    ChipCatalog(id: 1, name: 'characters', semantic: 'Character'),
+    ChipCatalog(id: 2, name: 'parodies', semantic: 'Parody'),
+    ChipCatalog(id: 3, name: 'tags', semantic: 'Tag'),
+  ];
+  @override
+  Future<List<MetadataChip>> listChips({int? catalogId}) async => [
+    for (final c in await listCatalogs())
+      MetadataChip.fromJson({
+        'id': c.id,
+        'catalog_id': c.id,
+        'name': 'label-${c.name}',
+        'description': '',
+        'aliases': <Object?>[],
+        'comic_ids': <Object?>[],
+        'artwork_ids': <Object?>[],
+      }),
+  ];
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

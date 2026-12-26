@@ -4,6 +4,8 @@ use crate::metadata_lock::normalize_match_tokens;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ComicFilterDto {
+    #[serde(default)]
+    pub chips: crate::ChipBrowse,
     pub show_r18: bool,
     pub query: Option<String>,
     pub resource_types: Vec<String>,
@@ -47,6 +49,7 @@ pub struct ComicFilterDto {
 impl Default for ComicFilterDto {
     fn default() -> Self {
         Self {
+            chips: crate::ChipBrowse::default(),
             show_r18: true,
             query: None,
             resource_types: vec![],
@@ -75,6 +78,7 @@ impl ComicFilterDto {
     #[must_use]
     pub fn normalized(self) -> Self {
         Self {
+            chips: self.chips,
             show_r18: self.show_r18,
             query: normalize_query(self.query),
             resource_types: self.resource_types,
@@ -258,6 +262,7 @@ pub struct PagedComicResultDto {
 /// 库浏览列表瘦投影：卡面字段 + 自然序 Tag 名最多 3 个（不含 authors 等其它关系）。
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ComicBrowseItemDto {
+    pub group_chip_name: Option<String>,
     pub comic_id: String,
     pub path: String,
     pub title: String,

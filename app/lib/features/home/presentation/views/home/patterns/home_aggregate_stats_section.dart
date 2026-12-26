@@ -13,6 +13,8 @@ import 'package:intl/intl.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
+typedef HomeCatalogStat = ({String name, int count, VoidCallback open});
+
 /// Personal center: reading activity, collection overview, metadata and utilities.
 ///
 /// Today and lifetime reading duration; independent catalog-management shortcuts.
@@ -24,6 +26,7 @@ class HomeAggregateStatsSection extends StatelessWidget {
     this.onRetryCounts,
     this.onRetryActivity,
     this.onOpenAuthors,
+    this.catalogStats,
     this.onOpenParodies,
     this.onOpenCharacters,
     this.onOpenTags,
@@ -34,6 +37,7 @@ class HomeAggregateStatsSection extends StatelessWidget {
   final VoidCallback? onRetryCounts;
   final VoidCallback? onRetryActivity;
   final VoidCallback? onOpenAuthors;
+  final List<HomeCatalogStat>? catalogStats;
   final VoidCallback? onOpenParodies;
   final VoidCallback? onOpenCharacters;
   final VoidCallback? onOpenTags;
@@ -57,6 +61,7 @@ class HomeAggregateStatsSection extends StatelessWidget {
       onRetryCounts: onRetryCounts,
       onRetryActivity: onRetryActivity,
       onOpenAuthors: onOpenAuthors,
+      catalogStats: catalogStats,
       onOpenParodies: onOpenParodies,
       onOpenCharacters: onOpenCharacters,
       onOpenTags: onOpenTags,
@@ -88,6 +93,7 @@ class _StatsScope {
     required this.onRetryCounts,
     required this.onRetryActivity,
     required this.onOpenAuthors,
+    required this.catalogStats,
     required this.onOpenParodies,
     required this.onOpenCharacters,
     required this.onOpenTags,
@@ -103,6 +109,7 @@ class _StatsScope {
   final VoidCallback? onRetryCounts;
   final VoidCallback? onRetryActivity;
   final VoidCallback? onOpenAuthors;
+  final List<HomeCatalogStat>? catalogStats;
   final VoidCallback? onOpenParodies;
   final VoidCallback? onOpenCharacters;
   final VoidCallback? onOpenTags;
@@ -138,9 +145,26 @@ class _PersonalCenterGrid extends StatelessWidget {
         final bool narrow = readableWidth < 360;
         final List<Widget> metadata = <Widget>[
           _AuthorStatCard(scope: scope),
-          _ParodyStatCard(scope: scope),
-          _CharacterStatCard(scope: scope),
-          _TagStatCard(scope: scope),
+          if (scope.catalogStats case final stats?) ...[
+            for (final c in stats)
+              HomeBentoStatCard(
+                label: c.name,
+                caption: scope.l10n.metadataTagCount(c.count),
+                icon: Symbols.label,
+                backgroundColor: scope.palette.tagsBackground,
+                onBackgroundColor: scope.palette.tagsForeground,
+                borderRadius: const BorderRadius.all(
+                  Radius.circular(kTonalSurfaceRadius),
+                ),
+                minHeight: 108,
+                layout: HomeBentoStatLayout.shortcut,
+                onPressed: c.open,
+              ),
+          ] else ...[
+            _ParodyStatCard(scope: scope),
+            _CharacterStatCard(scope: scope),
+            _TagStatCard(scope: scope),
+          ],
         ];
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -194,12 +218,14 @@ class _PersonalCenterGrid extends StatelessWidget {
                 if (i > 0) SizedBox(height: scope.gap),
                 metadata[i],
               ],
-            ] else if (compact) ...<Widget>[
-              _MetadataCardRow(cards: metadata.sublist(0, 2), gap: scope.gap),
-              SizedBox(height: scope.gap),
-              _MetadataCardRow(cards: metadata.sublist(2), gap: scope.gap),
             ] else
-              _MetadataCardRow(cards: metadata, gap: scope.gap),
+              for (int i = 0; i < metadata.length; i += compact ? 2 : 4) ...[
+                if (i > 0) SizedBox(height: scope.gap),
+                _MetadataCardRow(
+                  cards: metadata.skip(i).take(compact ? 2 : 4).toList(),
+                  gap: scope.gap,
+                ),
+              ],
           ],
         );
       },

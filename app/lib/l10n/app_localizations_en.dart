@@ -10,6 +10,286 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get chipSourceSettings => 'Source field mapping';
+
+  @override
+  String get chipSourceName => 'Source identifier';
+
+  @override
+  String get chipSourceField => 'Source field';
+
+  @override
+  String get chipSourceIgnore => 'Ignore';
+
+  @override
+  String get chipSourceTarget => 'Destination';
+
+  @override
+  String get chipSourcePolicy => 'Import policy';
+
+  @override
+  String get chipSourceDeny => 'Block updates';
+
+  @override
+  String get chipSourceFill => 'Fill empty fields only';
+
+  @override
+  String get chipSourceAppend => 'Append missing items';
+
+  @override
+  String get chipSourceReplace => 'Reconcile this source after review';
+
+  @override
+  String get chipSourceCreate => 'Allow new names on approval';
+
+  @override
+  String get chipSourceHint =>
+      'Unmapped custom categories are ignored. A locked field is never changed.';
+
+  @override
+  String get chipFilterAny => 'Any';
+
+  @override
+  String get chipFilterAll => 'All';
+
+  @override
+  String get chipFilterExclude => 'Exclude';
+
+  @override
+  String get chipFilterUnassigned => 'Unassigned';
+
+  @override
+  String get chipFilterSearch => 'Search labels and aliases';
+
+  @override
+  String get chipFilterGroup => 'Group by this category';
+
+  @override
+  String get chipFilterClear => 'Clear this category';
+
+  @override
+  String get chipEditUndo => 'Undo';
+
+  @override
+  String get chipEditRedo => 'Redo';
+
+  @override
+  String get chipEditPreview => 'Preview changes';
+
+  @override
+  String get chipEditAddAll => 'Add to all';
+
+  @override
+  String get chipEditAlready => 'All selected';
+
+  @override
+  String chipEditFill(int count) {
+    return 'Add to $count more';
+  }
+
+  @override
+  String chipEditTotal(int changed, int same) {
+    return '$changed changed · $same unchanged';
+  }
+
+  @override
+  String get chipEditRevert => 'Restore original';
+
+  @override
+  String get chipEditReplace => 'Replace all';
+
+  @override
+  String get chipEditClear => 'Clear all';
+
+  @override
+  String get chipEditLockNotice =>
+      'Changed fields will be locked automatically.';
+
+  @override
+  String get chipEditUnset => 'Unset';
+
+  @override
+  String get chipEditSearch => 'Find a name or alias';
+
+  @override
+  String get chipEditPaste =>
+      'Enter or paste names, separated by commas or lines';
+
+  @override
+  String get chipEditNew => 'New category';
+
+  @override
+  String get chipEditManage => 'Manage categories';
+
+  @override
+  String get chipEditOne => 'Select only one label in this category.';
+
+  @override
+  String get chipEditLock => 'Lock category';
+
+  @override
+  String get chipEditUnlock => 'Unlock category';
+
+  @override
+  String get chipEditUnavailable =>
+      'Could not load the selection. Check that all comics are in one library.';
+
+  @override
+  String get chipEditSet => 'Set for all';
+
+  @override
+  String get chipEditAlias => 'Use existing label';
+
+  @override
+  String get chipEditCreate => 'Create a separate label';
+
+  @override
+  String get chipUnused => 'Unused only';
+
+  @override
+  String get chipUsage => 'Usage';
+
+  @override
+  String get chipCatalogs => 'Categories';
+
+  @override
+  String get chipNewCatalog => 'Add category';
+
+  @override
+  String get chipAllCatalogs => 'All categories';
+
+  @override
+  String get chipSingle => 'Single selection';
+
+  @override
+  String get chipVisible => 'Show in editor';
+
+  @override
+  String get chipIcon => 'Icon (emoji)';
+
+  @override
+  String get chipColor => 'Color (#RRGGBB)';
+
+  @override
+  String get chipMove => 'Move';
+
+  @override
+  String get chipMoveUp => 'Move up';
+
+  @override
+  String get chipMoveDown => 'Move down';
+
+  @override
+  String get chipPickTarget => 'Choose destination';
+
+  @override
+  String get chipPreview => 'Review changes';
+
+  @override
+  String get chipKeep => 'Choose one label to keep';
+
+  @override
+  String get chipPickDescription => 'Choose a description';
+
+  @override
+  String get chipComics => 'Comics';
+
+  @override
+  String get chipArtworks => 'Artworks';
+
+  @override
+  String get chipDeleteNotice =>
+      'All selected labels and their links will be removed. Files and resources will be kept.';
+
+  @override
+  String get chipNoResults => 'No matching labels';
+
+  @override
+  String get chipSearch => 'Search labels or aliases';
+
+  @override
+  String get chipSelect => 'Select labels';
+
+  @override
+  String get chipEditCategory => 'Edit category';
+
+  @override
+  String get chipMergeCatalog => 'Merge category';
+
+  @override
+  String get chipDeleteCatalog => 'Delete category and all labels';
+
+  @override
+  String get chipTarget => 'Keep this label';
+
+  @override
+  String get chipChooseCategory => 'Choose a category';
+
+  @override
+  String get chipEdit => 'Edit label';
+
+  @override
+  String get chipAppearance => 'Appearance';
+
+  @override
+  String get chipAllTags => 'All labels';
+
+  @override
+  String get catalogProfile => 'Local profile';
+
+  @override
+  String get catalogOriginal => 'Original title';
+
+  @override
+  String get catalogChinese => 'Chinese title';
+
+  @override
+  String get catalogVolume => 'Volume (e.g. Vol. 2)';
+
+  @override
+  String get catalogAliases => 'Aliases (one per line)';
+
+  @override
+  String get catalogAuthors => 'Credits (one name | role per line)';
+
+  @override
+  String get catalogTags => 'Tags (one per line)';
+
+  @override
+  String get catalogCreateTags => 'Allow new tags';
+
+  @override
+  String get catalogDescription => 'Description';
+
+  @override
+  String get catalogPublished => 'Publication date (YYYY-MM-DD)';
+
+  @override
+  String get catalogCover => 'Choose cover';
+
+  @override
+  String get catalogRestore => 'Restore cover';
+
+  @override
+  String get catalogPreference => 'Preferred title';
+
+  @override
+  String get catalogDisplay => 'Display name';
+
+  @override
+  String get catalogError =>
+      'Check the fields or reopen the profile to reload changes.';
+
+  @override
+  String get catalogInvalid => 'Unable to read image';
+
+  @override
+  String get catalogLoad => 'Unable to load profile';
+
+  @override
+  String get catalogLock => 'Lock';
+
+  @override
   String get libraryTitle => 'Library';
 
   @override

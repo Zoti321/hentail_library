@@ -4,6 +4,8 @@
 
 Accepted. Facet rename/merge documents and tightens existing `named_facet` APIs; Remote remapping extends Local root continuity (ADR-0013 family / Local `update_local_library_root`).
 
+The name-as-identity decision below is historical, superseded by [ADR-0096](0096-stable-metadata-chip-catalogs.md). Remote root remapping remains accepted.
+
 ## Context
 
 Tag / Parody / Character remain name-keyed dictionary rows with Comic and Image set junctions. Rename/merge APIs already exist but renaming onto an existing dictionary name must not create duplicate junctions or leave orphan dictionary rows. Browse tag filters live in Flutter preferences as name strings; core cannot rewrite them, so catalog integrity is the authoritative guarantee.

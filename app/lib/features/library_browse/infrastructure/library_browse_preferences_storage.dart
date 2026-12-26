@@ -76,7 +76,10 @@ const String _seriesSortStorageKey = 'library_sort_series';
 const String _comicsPageSizeStorageKey = 'library_page_size_comics';
 const String _seriesPageSizeStorageKey = 'library_page_size_series';
 
+const _chipsKey = 'comic_chip_filters_v1';
+const _groupKey = 'comic_chip_group_v1';
 const _comicFilterKeys = [
+  _chipsKey,
   _mediaTypeStorageKey,
   _tagIncludeStorageKey,
   _tagExcludeStorageKey,
@@ -88,7 +91,11 @@ const _comicFilterKeys = [
   _ageStorageKey,
 ];
 
-const _comicLayoutKeys = [LibraryComicGrouping.storageKey, _sortStorageKey];
+const _comicLayoutKeys = [
+  _groupKey,
+  LibraryComicGrouping.storageKey,
+  _sortStorageKey,
+];
 
 const _seriesFilterKeys = [
   LibrarySerializationStatusFilter.storageKey,

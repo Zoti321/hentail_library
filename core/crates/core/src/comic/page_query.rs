@@ -15,8 +15,11 @@ const COMIC_META_JOIN: &str = "INNER JOIN comic_meta m ON m.comic_id = c.comic_i
 pub fn build_count_query(filter: &ComicFilterDto) -> PageSqlQuery {
     let mut values = Vec::new();
     let where_clause = build_catalog_where_clause(filter, &mut values);
+    let group_join = filter.chips.group_join(crate::chip_browse::Owner::Comic);
     PageSqlQuery {
-        sql: format!("SELECT COUNT(*) AS c FROM comics c {COMIC_META_JOIN} WHERE {where_clause}"),
+        sql: format!(
+            "SELECT COUNT(*) AS c FROM comics c {COMIC_META_JOIN}{group_join} WHERE {where_clause}"
+        ),
         values,
     }
 }
@@ -32,13 +35,20 @@ pub fn build_ids_page_query(
     let mut values = Vec::new();
     let where_clause = build_catalog_where_clause(filter, &mut values);
     let retention_cutoff_ms = reading_history_retention_cutoff_ms(now_ms());
+    let group_join = filter.chips.group_join(crate::chip_browse::Owner::Comic);
+    let chip = filter.chips.group_column();
+    let prefix = if filter.chips.group_catalog_id.is_some() {
+        "cg.name ASC NULLS LAST, "
+    } else {
+        ""
+    };
     let join_clause = grouping.join_clause(sort.field, retention_cutoff_ms);
     let order_by = grouping.order_by(sort, library_root_path, &mut values);
     values.push(Value::Int(Some(limit)));
     values.push(Value::Int(Some(offset)));
     PageSqlQuery {
         sql: format!(
-            "SELECT c.comic_id AS comic_id FROM comics c {COMIC_META_JOIN}{join_clause}              WHERE {where_clause}              ORDER BY {order_by}              LIMIT ? OFFSET ?"
+            "SELECT c.comic_id AS comic_id, {chip} AS group_chip_name FROM comics c {COMIC_META_JOIN}{join_clause}{group_join}              WHERE {where_clause}              ORDER BY {prefix}{order_by}              LIMIT ? OFFSET ?"
         ),
         values,
     }

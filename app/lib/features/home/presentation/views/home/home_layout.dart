@@ -27,6 +27,7 @@ class HomeLayout extends StatelessWidget {
     this.onRetryCounts,
     this.onRetryActivity,
     this.onOpenAuthors,
+    this.catalogStats,
     this.onOpenParodies,
     this.onOpenCharacters,
     this.onOpenTags,
@@ -41,6 +42,7 @@ class HomeLayout extends StatelessWidget {
   final VoidCallback? onRetryCounts;
   final VoidCallback? onRetryActivity;
   final VoidCallback? onOpenAuthors;
+  final List<HomeCatalogStat>? catalogStats;
   final VoidCallback? onOpenParodies;
   final VoidCallback? onOpenCharacters;
   final VoidCallback? onOpenTags;
@@ -95,6 +97,7 @@ class HomeLayout extends StatelessWidget {
                     onRetryCounts: onRetryCounts,
                     onRetryActivity: onRetryActivity,
                     onOpenAuthors: onOpenAuthors,
+                    catalogStats: catalogStats,
                     onOpenParodies: onOpenParodies,
                     onOpenCharacters: onOpenCharacters,
                     onOpenTags: onOpenTags,

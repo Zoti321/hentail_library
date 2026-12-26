@@ -34,6 +34,7 @@ pub use artwork::{
     reorder_artworks, split_artwork, update_artwork_links, update_artwork_title, ArtworkDto,
     TrashedArtworkEntry,
 };
+pub(crate) use artwork_facets::refresh_image_set_facet_cache;
 pub use artwork_facets::{
     get_artwork_facets, get_image_set_facet_cache, update_artwork_facets, ArtworkFacetsDto,
     UpdateArtworkFacetsDto,

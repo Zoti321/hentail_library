@@ -1,3 +1,4 @@
+import 'package:eromi/features/library_browse/presentation/browse/view_models/library_comic_filters_notifier.dart';
 import 'package:eromi/features/library_browse/presentation/browse/views/library/library_filter_reset_actions.dart';
 import 'package:eromi/features/library_admin/public.dart';
 import 'package:eromi/features/series/public/library_series_browse_rules.dart';
@@ -197,6 +198,13 @@ class LibraryCatalogContent extends ConsumerWidget {
           ];
         }
         final List<ComicBrowseViewObject> comics = comicsCatalog.items;
+        final grouped =
+            ref
+                .watch(activeLibraryComicFiltersProvider)
+                .value
+                ?.chips
+                .groupCatalogId !=
+            null;
         if (viewMode == CatalogViewMode.list) {
           return <Widget>[
             CatalogListSliver(
@@ -208,7 +216,9 @@ class LibraryCatalogContent extends ConsumerWidget {
                   enabled: !librarySelection,
                   child: ComicListItem(
                     title: comic.title,
-                    author: plainSearchSnippet(comic.searchSnippet),
+                    author: grouped
+                        ? comic.groupChipName ?? l10n.chipFilterUnassigned
+                        : plainSearchSnippet(comic.searchSnippet),
                     pageLabel: l10n.comicDetailPageCount(comic.pageCount),
                     tagLabels: comic.tagNames,
                     cover: ComicCoverContent(
@@ -251,15 +261,19 @@ class LibraryCatalogContent extends ConsumerWidget {
                     ),
                   );
                   return ComicCardActions.fromBrowse(
-                    key: ValueKey<String>(comic.comicId),
+                    key: grouped
+                        ? ValueKey((comic.comicId, comic.groupChipName))
+                        : ValueKey<String>(comic.comicId),
                     item: comic,
                     enabled: !librarySelection,
                     child: ComicCard(
                       title: comic.title,
-                      subtitle: snippetSpan == null
+                      subtitle: grouped
+                          ? comic.groupChipName ?? l10n.chipFilterUnassigned
+                          : snippetSpan == null
                           ? l10n.comicDetailPageCount(comic.pageCount)
                           : null,
-                      subtitleSpan: snippetSpan,
+                      subtitleSpan: grouped ? null : snippetSpan,
                       cover: ComicCoverContent(
                         comicId: comic.comicId,
                         gridIndex: index,

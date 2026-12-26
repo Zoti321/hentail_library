@@ -15,6 +15,7 @@ import 'package:eromi/shared/ui/catalog/metadata_edit/metadata_lock_callbacks.da
 class SeriesMetadataEditForm extends StatefulWidget {
   const SeriesMetadataEditForm({
     super.key,
+    this.profile,
     required this.draft,
     required this.onDraftChanged,
     required this.locks,
@@ -23,6 +24,7 @@ class SeriesMetadataEditForm extends StatefulWidget {
     this.totalCountError,
   });
 
+  final Widget? profile;
   final SeriesMetadataEditDraft draft;
   final ValueChanged<SeriesMetadataEditDraft> onDraftChanged;
   final SeriesMetaLocks locks;
@@ -65,6 +67,8 @@ class _SeriesMetadataEditFormState extends State<SeriesMetadataEditForm> {
             onLockChanged: widget.onLockChanged,
           ),
         ),
+        if (widget.profile case final Widget profile)
+          (label: l10n.catalogProfile, body: profile),
       ],
     );
   }

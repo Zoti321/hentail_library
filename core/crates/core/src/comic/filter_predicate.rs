@@ -203,6 +203,9 @@ pub(super) fn build_catalog_where_clause(
     values: &mut Vec<Value>,
 ) -> String {
     let mut parts = vec![crate::comic::visibility::visible_comic_sql("c")];
+    filter
+        .chips
+        .predicates(crate::chip_browse::Owner::Comic, &mut parts, values);
     if let Some(library_id) = &filter.library_id {
         parts.push("c.library_id = ?".to_string());
         push_sqlite_text(values, library_id.clone());

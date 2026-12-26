@@ -1,5 +1,7 @@
 pub mod artwork;
 pub mod author;
+pub mod catalog;
+pub mod chip_catalog;
 pub mod comic;
 pub mod comic_collection;
 pub mod comic_reading_status;

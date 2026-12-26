@@ -1,3 +1,5 @@
+import 'package:eromi/infrastructure/frb/chip_browse_frb.dart';
+
 import 'dart:typed_data';
 
 import 'package:eromi/features/image_set_library/domain/image_set.dart';
@@ -38,6 +40,7 @@ rust.ImageSetFilterDto imageSetFilterToFrb({
   required String libraryId,
   required ImageSetBrowsePreferences preferences,
 }) => rust.ImageSetFilterDto(
+  chips: mapChipBrowse(preferences.chips),
   libraryId: libraryId,
   authors: imageSetFacetFilterToFrb(preferences.authors),
   tags: imageSetFacetFilterToFrb(preferences.tags),
@@ -53,6 +56,7 @@ ImageSetCatalogItem imageSetCatalogItemFromFrb(
   imageCount: dto.imageCount.toInt(),
   createdAt: dto.createdAt.toInt(),
   groupAuthorName: dto.groupAuthor?.name,
+  groupChipName: dto.groupChipName,
 );
 
 PagedImageSetCatalog pagedImageSetCatalogFromFrb(

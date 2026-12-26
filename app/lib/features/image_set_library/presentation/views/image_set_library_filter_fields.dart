@@ -2,6 +2,8 @@ part of 'image_set_library_filter_sheet.dart';
 
 class _ImageSetFilterFields extends StatelessWidget {
   const _ImageSetFilterFields({
+    required this.chips,
+    required this.onChips,
     required this.authors,
     required this.tags,
     required this.parodies,
@@ -9,6 +11,8 @@ class _ImageSetFilterFields extends StatelessWidget {
     required this.onFacetTextChanged,
   });
 
+  final ChipBrowse chips;
+  final ValueChanged<ChipBrowse> onChips;
   final TextEditingController authors;
   final TextEditingController tags;
   final TextEditingController parodies;
@@ -33,28 +37,36 @@ class _ImageSetFilterFields extends StatelessWidget {
             onChanged: onFacetTextChanged,
           ),
         ),
-        _FilterAccordion(
-          title: l10n.libraryParodyFilter,
-          child: _FacetAccordionBody(
-            controller: parodies,
-            spacing: theme.spacing,
-            onChanged: onFacetTextChanged,
-          ),
-        ),
-        _FilterAccordion(
-          title: l10n.libraryCharacterFilter,
-          child: _FacetAccordionBody(
-            controller: characters,
-            spacing: theme.spacing,
-            onChanged: onFacetTextChanged,
-          ),
-        ),
-        _FilterAccordion(
-          title: l10n.libraryTagFilter,
-          child: _FacetAccordionBody(
-            controller: tags,
-            spacing: theme.spacing,
-            onChanged: onFacetTextChanged,
+        ChipBrowsePanel(
+          value: chips,
+          onChanged: onChips,
+          fallback: Column(
+            children: [
+              _FilterAccordion(
+                title: l10n.libraryParodyFilter,
+                child: _FacetAccordionBody(
+                  controller: parodies,
+                  spacing: theme.spacing,
+                  onChanged: onFacetTextChanged,
+                ),
+              ),
+              _FilterAccordion(
+                title: l10n.libraryCharacterFilter,
+                child: _FacetAccordionBody(
+                  controller: characters,
+                  spacing: theme.spacing,
+                  onChanged: onFacetTextChanged,
+                ),
+              ),
+              _FilterAccordion(
+                title: l10n.libraryTagFilter,
+                child: _FacetAccordionBody(
+                  controller: tags,
+                  spacing: theme.spacing,
+                  onChanged: onFacetTextChanged,
+                ),
+              ),
+            ],
           ),
         ),
       ],

@@ -39,8 +39,7 @@ pub async fn refresh_comic_search_doc_by_id(
                 WHERE ca.comic_id = c.comic_id
             ), ''),
             COALESCE((
-                SELECT group_concat(ct.tag_name, ' ')
-                FROM comic_tags ct WHERE ct.comic_id = c.comic_id
+                SELECT group_concat(term, ' ') FROM (SELECT m.name AS term FROM comic_chips j JOIN metadata_chips m ON m.id=j.chip_id JOIN chip_catalogs cat ON cat.id=m.catalog_id WHERE j.comic_id=c.comic_id AND (cat.semantic='Tag' OR cat.semantic IS NULL) UNION SELECT a.name AS term FROM chip_aliases a JOIN comic_chips j ON j.chip_id=a.chip_id WHERE j.comic_id=c.comic_id)
             ), ''),
             COALESCE((
                 SELECT group_concat(cc.character_name, ' ')
@@ -118,7 +117,17 @@ pub async fn upsert_comic_search_doc(
     comic: &ComicDto,
 ) -> Result<(), HentaiError> {
     let authors = join_names(&comic.author_names());
-    let tags = join_names(&comic.tags);
+    let extra = db.query_all(Statement::from_sql_and_values(sea_orm::DatabaseBackend::Sqlite,
+        "SELECT m.name AS term FROM comic_chips j JOIN metadata_chips m ON m.id=j.chip_id JOIN chip_catalogs c ON c.id=m.catalog_id WHERE j.comic_id=? AND c.semantic IS NULL UNION SELECT a.name AS term FROM chip_aliases a JOIN comic_chips j ON j.chip_id=a.chip_id WHERE j.comic_id=?",
+        [Value::from(comic.comic_id.clone()),Value::from(comic.comic_id.clone())])).await.map_err(|e|map_db_err(&e))?;
+    let mut tag_names = comic.tags.clone();
+    for row in extra {
+        tag_names.push(
+            row.try_get_by_index::<String>(0)
+                .map_err(|e| map_db_err(&e))?,
+        );
+    }
+    let tags = join_names(&tag_names);
     let characters = join_names(&comic.characters);
     let parodies = join_names(&comic.parodies);
     let description = comic.description.clone().unwrap_or_default();
@@ -227,10 +236,13 @@ pub async fn upsert_series_search_doc(
             ), ''),
             COALESCE((
                 SELECT group_concat(name, ' ') FROM (
-                    SELECT DISTINCT ct.tag_name AS name
-                    FROM series_items si
-                    INNER JOIN comic_tags ct ON ct.comic_id = si.comic_id
-                    WHERE si.series_id = s.series_id
+                    SELECT DISTINCT m.name AS name FROM series_items si
+                    JOIN comic_chips j ON j.comic_id=si.comic_id JOIN metadata_chips m ON m.id=j.chip_id
+                    JOIN chip_catalogs cat ON cat.id=m.catalog_id
+                    WHERE si.series_id=s.series_id AND (cat.semantic='Tag' OR cat.semantic IS NULL)
+                    UNION SELECT DISTINCT a.name AS name FROM series_items si
+                    JOIN comic_chips j ON j.comic_id=si.comic_id JOIN chip_aliases a ON a.chip_id=j.chip_id
+                    WHERE si.series_id=s.series_id
                 )
             ), ''),
             COALESCE((
@@ -353,8 +365,7 @@ pub async fn reindex_all_search_docs(db: &DatabaseTransaction) -> Result<(), Hen
                 WHERE ca.comic_id = c.comic_id
             ), ''),
             COALESCE((
-                SELECT group_concat(ct.tag_name, ' ')
-                FROM comic_tags ct WHERE ct.comic_id = c.comic_id
+                SELECT group_concat(term, ' ') FROM (SELECT m.name AS term FROM comic_chips j JOIN metadata_chips m ON m.id=j.chip_id JOIN chip_catalogs cat ON cat.id=m.catalog_id WHERE j.comic_id=c.comic_id AND (cat.semantic='Tag' OR cat.semantic IS NULL) UNION SELECT a.name AS term FROM chip_aliases a JOIN comic_chips j ON j.chip_id=a.chip_id WHERE j.comic_id=c.comic_id)
             ), ''),
             COALESCE((
                 SELECT group_concat(cc.character_name, ' ')

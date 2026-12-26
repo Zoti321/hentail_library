@@ -1,3 +1,5 @@
+import 'package:eromi/features/comic_metadata/public/contracts.dart'
+    show ChipBrowse;
 import 'package:eromi/features/comic/public/comic_reading_status.dart';
 import 'package:eromi/features/comic/public/library_comic_browse_rules.dart';
 import 'package:eromi/features/comic/public/library_age_restriction_comic.dart';
@@ -12,6 +14,7 @@ class ComicCatalogQueryAssembly {
   const ComicCatalogQueryAssembly();
 
   LibraryComicFilter buildListFilter({
+    ChipBrowse chips = const ChipBrowse(),
     required LibraryAgeRestrictionFilter ageRestriction,
     required LibraryMediaTypeFilterSelection mediaTypeFilter,
     required LibraryMetadataFilterSelection tagFilter,
@@ -35,6 +38,7 @@ class ComicCatalogQueryAssembly {
     final LibraryMetadataFilterSets characterSets = characterFilter
         .toFilterSets();
     return LibraryComicFilter(
+      chips: chips,
       showR18: ageRestriction.comicShowR18(),
       query: query,
       resourceTypes: mediaTypeFilter.comicResourceTypes(),

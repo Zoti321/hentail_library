@@ -85,10 +85,19 @@ List<Override> infrastructureOverrides() => <Override>[
     (Ref ref) => createComicUserMetadataRepository(),
   ),
   seriesRepoProvider.overrideWith((Ref ref) => createSeriesRepository()),
+  catalogRepoProvider.overrideWith((ref) => createCatalogRepository()),
   tagRepoProvider.overrideWith(
     (Ref ref) => createTagRepository(
       namedFacets: ref.read(namedFacetManagementRepoProvider),
     ),
+  ),
+  chipRevisionProvider.overrideWith(
+    (ref) => ref.watch(
+      libraryRevisionStateProvider.select((state) => state.revision),
+    ),
+  ),
+  chipCatalogRepoProvider.overrideWith(
+    (Ref ref) => createChipCatalogRepository(),
   ),
   authorRepoProvider.overrideWith(
     (Ref ref) => createAuthorRepository(

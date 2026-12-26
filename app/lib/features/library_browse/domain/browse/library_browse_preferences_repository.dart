@@ -1,3 +1,4 @@
+import 'package:eromi/shared/domain/library/chip_browse.dart' show ChipBrowse;
 import 'package:eromi/shared/domain/models/enums.dart';
 import 'package:eromi/shared/domain/models/value_objects/library_tab_page_size_settings.dart';
 import 'package:eromi/features/comic/public/library_comic_browse_rules.dart';
@@ -30,6 +31,7 @@ abstract interface class LibraryBrowsePreferencesRepository {
     String libraryId,
     LibraryMediaTypeFilterSelection selection,
   );
+  Future<void> saveComicChips(String libraryId, ChipBrowse value);
   Future<void> saveComicTags(
     String libraryId,
     LibraryMetadataFilterSelection selection,

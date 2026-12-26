@@ -17,7 +17,11 @@
 extern crate self as hentai_core;
 
 pub mod author;
+pub mod catalog;
 pub mod character;
+mod chip_browse;
+pub use chip_browse::{ChipBrowse, ChipFilter, ChipMatch};
+pub mod chip_catalog;
 pub mod comic;
 pub mod comic_collection;
 pub mod comic_id;

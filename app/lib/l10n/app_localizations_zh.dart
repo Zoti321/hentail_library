@@ -10,6 +10,280 @@ class AppLocalizationsZh extends AppLocalizations {
   AppLocalizationsZh([String locale = 'zh']) : super(locale);
 
   @override
+  String get chipSourceSettings => '刮削来源字段映射';
+
+  @override
+  String get chipSourceName => '来源标识';
+
+  @override
+  String get chipSourceField => '来源字段';
+
+  @override
+  String get chipSourceIgnore => '忽略';
+
+  @override
+  String get chipSourceTarget => '目标分类';
+
+  @override
+  String get chipSourcePolicy => '写入策略';
+
+  @override
+  String get chipSourceDeny => '禁止写入';
+
+  @override
+  String get chipSourceFill => '仅填空';
+
+  @override
+  String get chipSourceAppend => '追加缺失项';
+
+  @override
+  String get chipSourceReplace => '审核后替换此来源的未锁定内容';
+
+  @override
+  String get chipSourceCreate => '批准关联时允许建词';
+
+  @override
+  String get chipSourceHint => '未映射的自定义分类默认忽略，已锁定的字段不会被改写。';
+
+  @override
+  String get chipFilterAny => '任一';
+
+  @override
+  String get chipFilterAll => '全部';
+
+  @override
+  String get chipFilterExclude => '排除';
+
+  @override
+  String get chipFilterUnassigned => '未分类';
+
+  @override
+  String get chipFilterSearch => '搜索标签或别名';
+
+  @override
+  String get chipFilterGroup => '按此分类分组';
+
+  @override
+  String get chipFilterClear => '清除此分类筛选';
+
+  @override
+  String get chipEditUndo => '撤销';
+
+  @override
+  String get chipEditRedo => '重做';
+
+  @override
+  String get chipEditPreview => '预览修改';
+
+  @override
+  String get chipEditAddAll => '全部添加';
+
+  @override
+  String get chipEditAlready => '全部已有';
+
+  @override
+  String chipEditFill(int count) {
+    return '补齐 $count 本';
+  }
+
+  @override
+  String chipEditTotal(int changed, int same) {
+    return '修改 $changed 本 · 不变 $same 本';
+  }
+
+  @override
+  String get chipEditRevert => '恢复原状';
+
+  @override
+  String get chipEditReplace => '全部替换';
+
+  @override
+  String get chipEditClear => '全部清空';
+
+  @override
+  String get chipEditLockNotice => '实际改动的字段将自动锁定。';
+
+  @override
+  String get chipEditUnset => '未设置';
+
+  @override
+  String get chipEditSearch => '搜索名称或别名';
+
+  @override
+  String get chipEditPaste => '输入或粘贴名称，以逗号或换行分隔';
+
+  @override
+  String get chipEditNew => '新建分类';
+
+  @override
+  String get chipEditManage => '管理分类';
+
+  @override
+  String get chipEditOne => '此分类只能选择一个标签。';
+
+  @override
+  String get chipEditLock => '锁定分类';
+
+  @override
+  String get chipEditUnlock => '解锁分类';
+
+  @override
+  String get chipEditUnavailable => '无法载入所选漫画，请检查是否属于同一资源库。';
+
+  @override
+  String get chipEditSet => '统一设置';
+
+  @override
+  String get chipEditAlias => '使用已有标签';
+
+  @override
+  String get chipEditCreate => '创建独立标签';
+
+  @override
+  String get chipUnused => '仅未使用';
+
+  @override
+  String get chipUsage => '使用次数';
+
+  @override
+  String get chipCatalogs => '分类管理';
+
+  @override
+  String get chipNewCatalog => '新建分类';
+
+  @override
+  String get chipAllCatalogs => '全部分类';
+
+  @override
+  String get chipSingle => '单选';
+
+  @override
+  String get chipVisible => '编辑时显示';
+
+  @override
+  String get chipIcon => '图标（表情符号）';
+
+  @override
+  String get chipColor => '颜色（#RRGGBB）';
+
+  @override
+  String get chipMove => '移动';
+
+  @override
+  String get chipMoveUp => '上移';
+
+  @override
+  String get chipMoveDown => '下移';
+
+  @override
+  String get chipPickTarget => '选择目标';
+
+  @override
+  String get chipPreview => '确认变更';
+
+  @override
+  String get chipKeep => '选择要保留的标签';
+
+  @override
+  String get chipPickDescription => '选择要保留的描述';
+
+  @override
+  String get chipComics => '漫画';
+
+  @override
+  String get chipArtworks => '图片集作品';
+
+  @override
+  String get chipDeleteNotice => '将删除选中的标签及其全部关联，保留资源及文件。';
+
+  @override
+  String get chipNoResults => '没有符合条件的标签';
+
+  @override
+  String get chipSearch => '搜索标签或别名';
+
+  @override
+  String get chipSelect => '选择标签';
+
+  @override
+  String get chipEditCategory => '编辑分类';
+
+  @override
+  String get chipMergeCatalog => '合并分类';
+
+  @override
+  String get chipDeleteCatalog => '删除分类和所有标签';
+
+  @override
+  String get chipTarget => '保留这个标签';
+
+  @override
+  String get chipChooseCategory => '选择分类';
+
+  @override
+  String get chipEdit => '编辑标签';
+
+  @override
+  String get chipAppearance => '外观';
+
+  @override
+  String get chipAllTags => '全部标签';
+
+  @override
+  String get catalogProfile => '本地资料';
+
+  @override
+  String get catalogOriginal => '原名';
+
+  @override
+  String get catalogChinese => '中文名';
+
+  @override
+  String get catalogVolume => '卷号（如 第 2 卷）';
+
+  @override
+  String get catalogAliases => '别名（每行一个）';
+
+  @override
+  String get catalogAuthors => '署名（每行填写 姓名 | 职责）';
+
+  @override
+  String get catalogTags => '标签（每行一个）';
+
+  @override
+  String get catalogCreateTags => '允许创建缺失的标签';
+
+  @override
+  String get catalogDescription => '简介';
+
+  @override
+  String get catalogPublished => '发行日期（YYYY-MM-DD）';
+
+  @override
+  String get catalogCover => '选择封面';
+
+  @override
+  String get catalogRestore => '恢复原封面';
+
+  @override
+  String get catalogPreference => '优先显示';
+
+  @override
+  String get catalogDisplay => '显示名称';
+
+  @override
+  String get catalogError => '无法保存，请检查内容或重新打开资料。';
+
+  @override
+  String get catalogInvalid => '无法读取图片';
+
+  @override
+  String get catalogLoad => '无法读取本地资料';
+
+  @override
+  String get catalogLock => '锁定';
+
+  @override
   String get libraryTitle => '漫画库';
 
   @override

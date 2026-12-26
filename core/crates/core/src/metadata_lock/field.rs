@@ -207,13 +207,80 @@ impl SeriesMetaField {
     }
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum CatalogField {
+    Title,
+    Original,
+    Chinese,
+    Volume,
+    Description,
+    PublishedAt,
+    Aliases,
+    Authors,
+    Tags,
+    Cover,
+    Preference,
+}
+
+impl CatalogField {
+    pub(crate) const ALL: [Self; 11] = [
+        Self::Title,
+        Self::Original,
+        Self::Chinese,
+        Self::Volume,
+        Self::Description,
+        Self::PublishedAt,
+        Self::Aliases,
+        Self::Authors,
+        Self::Tags,
+        Self::Cover,
+        Self::Preference,
+    ];
+
+    pub(crate) const fn key(self) -> &'static str {
+        match self {
+            Self::Title => ComicMetaField::Title.as_str(),
+            Self::Description => ComicMetaField::Description.as_str(),
+            Self::PublishedAt => ComicMetaField::PublishedAt.as_str(),
+            Self::Authors => ComicMetaField::Authors.as_str(),
+            Self::Tags => ComicMetaField::Tags.as_str(),
+            Self::Original => "original",
+            Self::Chinese => "chinese",
+            Self::Volume => "volume",
+            Self::Aliases => "aliases",
+            Self::Cover => "cover",
+            Self::Preference => "preference",
+        }
+    }
+
+    pub(crate) const fn supported(self, series: bool) -> bool {
+        !series || !matches!(self, Self::Volume)
+    }
+
+    pub(crate) const fn lockable(self) -> bool {
+        !matches!(self, Self::Preference)
+    }
+
+    pub(crate) const fn lock_column(self, series: bool) -> Option<&'static str> {
+        match (self, series) {
+            (Self::Title, true) => Some(SeriesMetaField::Name.lock_column()),
+            (Self::Title, false) => Some(ComicMetaField::Title.lock_column()),
+            (Self::Description, false) => Some(ComicMetaField::Description.lock_column()),
+            (Self::PublishedAt, false) => Some(ComicMetaField::PublishedAt.lock_column()),
+            (Self::Authors, false) => Some(ComicMetaField::Authors.lock_column()),
+            (Self::Tags, false) => Some(ComicMetaField::Tags.lock_column()),
+            _ => None,
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use sea_orm::{ConnectionTrait, Database, DatabaseBackend, Statement};
     use sea_orm_migration::MigratorTrait;
 
-    /// Post-migration schema: every table with its `PRAGMA table_info` column names.
+    /// Post-migration schema: tables and compatibility views with their column names.
     struct Schema {
         columns: std::collections::BTreeMap<String, Vec<String>>,
     }
@@ -222,7 +289,7 @@ mod tests {
         fn columns_of(&self, table: &str) -> Vec<String> {
             self.columns
                 .get(table)
-                .unwrap_or_else(|| panic!("迁移后不存在表 {table}"))
+                .unwrap_or_else(|| panic!("迁移后不存在表或视图 {table}"))
                 .clone()
         }
 
@@ -243,10 +310,10 @@ mod tests {
         let names: Vec<String> = db
             .query_all(Statement::from_string(
                 DatabaseBackend::Sqlite,
-                "SELECT name FROM sqlite_master WHERE type = 'table'".to_string(),
+                "SELECT name FROM sqlite_master WHERE type IN ('table', 'view')".to_string(),
             ))
             .await
-            .expect("list tables")
+            .expect("list tables and views")
             .into_iter()
             .map(|row| row.try_get_by_index::<String>(0).expect("table name"))
             .collect();
@@ -309,6 +376,18 @@ mod tests {
                 "comic_meta 的锁列 {column} 未登记进 ComicMetaField"
             );
         }
+        // ADR-0096 keeps named junctions as views over canonical ID-keyed storage.
+        for (table, required) in [
+            ("comic_chips", ["comic_id", "chip_id"]),
+            ("comic_chip_locks", ["comic_id", "catalog_id"]),
+        ] {
+            for column in required {
+                assert!(
+                    schema.has_column(table, column),
+                    "{table} 缺少规范存储列 {column}，请补齐迁移"
+                );
+            }
+        }
     }
 
     #[tokio::test]
@@ -335,6 +414,81 @@ mod tests {
                     .iter()
                     .any(|field| field.lock_column() == column),
                 "series 的锁列 {column} 未登记进 SeriesMetaField"
+            );
+        }
+    }
+
+    #[tokio::test]
+    #[cfg_attr(miri, ignore = "sqlite/FFI unavailable under miri")]
+    async fn catalog_fields_match_profile_schema_and_lock_owners() {
+        use std::collections::BTreeSet;
+        let schema = migrated_schema().await;
+        for kind in ["comic", "series"] {
+            let profile = format!("{kind}_profile");
+            let mut columns: BTreeSet<_> = schema.columns_of(&profile).into_iter().collect();
+            for column in [format!("{kind}_id"), "version".into(), "locks".into()] {
+                assert!(columns.remove(&column));
+            }
+            let mut keys = BTreeSet::new();
+            for field in CatalogField::ALL {
+                assert!(keys.insert(field.key()));
+                if !field.supported(kind == "series") {
+                    assert_eq!(field, CatalogField::Volume);
+                    continue;
+                }
+                if let Some(column) = field.lock_column(kind == "series") {
+                    assert!(schema.has_column(
+                        if kind == "series" {
+                            "series"
+                        } else {
+                            "comic_meta"
+                        },
+                        column
+                    ));
+                }
+                if matches!(field, CatalogField::Tags | CatalogField::Authors) {
+                    let table = format!("{kind}_{}", field.key());
+                    assert!(schema.has_column(&table, format!("{kind}_id").as_str()));
+                    assert!(schema.has_column(
+                        &table,
+                        if field == CatalogField::Tags {
+                            "tag_name"
+                        } else {
+                            "author_id"
+                        }
+                    ));
+                    assert!(schema.has_column(
+                        &table,
+                        if field == CatalogField::Tags {
+                            "association"
+                        } else {
+                            "role"
+                        }
+                    ));
+                } else if field.lock_column(kind == "series").is_none() {
+                    assert!(columns.remove(field.key()));
+                }
+            }
+            assert!(
+                columns.is_empty(),
+                "Unregistered {profile} columns: {columns:?}"
+            );
+            assert_eq!(
+                keys,
+                [
+                    "title",
+                    "original",
+                    "chinese",
+                    "volume",
+                    "description",
+                    "published_at",
+                    "aliases",
+                    "tags",
+                    "authors",
+                    "cover",
+                    "preference"
+                ]
+                .into()
             );
         }
     }

@@ -79,6 +79,227 @@ fn write_jpg(path: &Path, tag: &[u8]) {
     fs::write(path, tag).expect("write");
 }
 
+async fn verify_artwork_selection(
+    library: &str,
+    set_id: &str,
+    artwork_id: &str,
+    catalog_id: i64,
+    chip: i64,
+) {
+    use hentai_core::chip_catalog::*;
+    update_artwork_chips(
+        library,
+        artwork_id,
+        vec![selection::ComicCatalogDraft {
+            catalog_id,
+            chip_ids: vec![chip],
+        }],
+    )
+    .await
+    .unwrap();
+    assert_eq!(
+        owner_chips("ImageSet", set_id, false).await.unwrap()[0].chip_id,
+        chip
+    );
+    assert_eq!(
+        owner_chips("Artwork", artwork_id, false).await.unwrap()[0].chip_id,
+        chip
+    );
+    update_artwork_chips(
+        library,
+        artwork_id,
+        vec![selection::ComicCatalogDraft {
+            catalog_id,
+            chip_ids: vec![],
+        }],
+    )
+    .await
+    .unwrap();
+}
+
+#[test]
+fn stable_chips_survive_artwork_regrouping() {
+    use hentai_core::chip_catalog::*;
+    common::with_global_db(|| {
+        let fixture = Fixture::new("stable_artwork_chips.sqlite");
+        write_jpg(&fixture.root.join("album/a.jpg"), b"a");
+        write_jpg(&fixture.root.join("album/b.jpg"), b"b");
+        fixture.sync();
+        let set_id = fixture.set_id("album");
+        fixture.runtime.block_on(async {
+            let library = &fixture.library_id;
+            let artworks = list_artworks(library, &set_id).await.unwrap();
+            let target = &artworks[0];
+            let source = &artworks[1];
+            update_artwork_facets(
+                library,
+                &source.artwork_id,
+                UpdateArtworkFacetsDto {
+                    tags: Some(vec!["Watercolor".into()]),
+                    ..Default::default()
+                },
+            )
+            .await
+            .unwrap();
+            let chip = resolve_legacy_chip("Tag".into(), "Watercolor".into())
+                .await
+                .unwrap()
+                .unwrap();
+            let catalog = create_chip_catalog("Style".into()).await.unwrap();
+            apply_chip_operation(
+                ChipOperation::Move {
+                    chip_ids: vec![chip],
+                    target_catalog_id: catalog.id,
+                },
+                true,
+                vec![],
+                vec![],
+            )
+            .await
+            .unwrap();
+            verify_artwork_selection(library, &set_id, &target.artwork_id, catalog.id, chip).await;
+            let merged = merge_artworks(
+                library,
+                &target.artwork_id,
+                std::slice::from_ref(&source.artwork_id),
+            )
+            .await
+            .unwrap();
+            assert_eq!(
+                list_metadata_chips(Some(catalog.id)).await.unwrap()[0].artwork_ids,
+                vec![merged.artwork_id.clone()]
+            );
+            let split = split_artwork(
+                library,
+                &merged.artwork_id,
+                &[merged.page_image_ids[0].clone()],
+                None,
+            )
+            .await
+            .unwrap();
+            let mut expected = vec![merged.artwork_id.clone(), split.artwork_id.clone()];
+            expected.sort();
+            assert_eq!(
+                list_metadata_chips(Some(catalog.id)).await.unwrap()[0].artwork_ids,
+                expected
+            );
+            let regrouped =
+                create_artwork(library, &set_id, &split.page_image_ids, Some("Regrouped"))
+                    .await
+                    .unwrap();
+            let mut expected = vec![merged.artwork_id.clone(), regrouped.artwork_id.clone()];
+            expected.sort();
+            assert_eq!(
+                list_metadata_chips(Some(catalog.id)).await.unwrap()[0].artwork_ids,
+                expected
+            );
+            move_artwork_pages(
+                library,
+                &regrouped.artwork_id,
+                &merged.artwork_id,
+                &regrouped.page_image_ids,
+            )
+            .await
+            .unwrap();
+            assert_eq!(
+                list_metadata_chips(Some(catalog.id)).await.unwrap()[0].artwork_ids,
+                vec![merged.artwork_id.clone()]
+            );
+            assert_eq!(list_artworks(library, &set_id).await.unwrap().len(), 1);
+        });
+    });
+}
+
+#[test]
+fn single_select_rejects_artwork_regrouping_atomically() {
+    use hentai_core::chip_catalog::*;
+    common::with_global_db(|| {
+        let fixture = Fixture::new("single_artwork_chips.sqlite");
+        write_jpg(&fixture.root.join("album/a.jpg"), b"a");
+        write_jpg(&fixture.root.join("album/b.jpg"), b"b");
+        fixture.sync();
+        let set_id = fixture.set_id("album");
+        fixture.runtime.block_on(async {
+            let library = &fixture.library_id;
+            let artworks = list_artworks(library, &set_id).await.unwrap();
+            for (artwork, tag) in artworks.iter().zip(["First", "Second"]) {
+                update_artwork_facets(
+                    library,
+                    &artwork.artwork_id,
+                    UpdateArtworkFacetsDto {
+                        tags: Some(vec![tag.into()]),
+                        ..Default::default()
+                    },
+                )
+                .await
+                .unwrap();
+            }
+            let mut catalog = list_chip_catalogs()
+                .await
+                .unwrap()
+                .into_iter()
+                .find(|c| c.semantic.as_deref() == Some("Tag"))
+                .unwrap();
+            catalog.single_select = true;
+            update_chip_catalog(catalog).await.unwrap();
+            let target = &artworks[0];
+            let source = &artworks[1];
+            assert!(merge_artworks(
+                library,
+                &target.artwork_id,
+                std::slice::from_ref(&source.artwork_id)
+            )
+            .await
+            .is_err());
+            assert!(move_artwork_pages(
+                library,
+                &source.artwork_id,
+                &target.artwork_id,
+                &source.page_image_ids
+            )
+            .await
+            .is_err());
+            let pages = artworks
+                .iter()
+                .flat_map(|a| a.page_image_ids.clone())
+                .collect::<Vec<_>>();
+            assert!(create_artwork(library, &set_id, &pages, Some("Conflict"))
+                .await
+                .is_err());
+            let after = list_artworks(library, &set_id).await.unwrap();
+            assert_eq!(after.len(), artworks.len());
+            for before in &artworks {
+                assert_eq!(
+                    after
+                        .iter()
+                        .find(|a| a.artwork_id == before.artwork_id)
+                        .unwrap()
+                        .page_image_ids,
+                    before.page_image_ids
+                );
+            }
+            assert_eq!(
+                get_artwork_facets(library, &target.artwork_id)
+                    .await
+                    .unwrap()
+                    .tags,
+                vec!["First"]
+            );
+            assert_eq!(
+                get_artwork_facets(library, &source.artwork_id)
+                    .await
+                    .unwrap()
+                    .tags,
+                vec!["Second"]
+            );
+            assert_eq!(
+                get_image_set_facet_cache(&set_id).await.unwrap().tags,
+                vec!["First", "Second"]
+            );
+        });
+    });
+}
+
 #[test]
 fn sync_auto_catalogs_pn_group_and_one_to_one() {
     common::with_global_db(|| {

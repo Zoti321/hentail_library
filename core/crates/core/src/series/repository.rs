@@ -1071,6 +1071,7 @@ async fn load_series_browse_by_ids(
         .await
         .map_err(|e| map_db_err(&e))?;
     let volume_counts = count_visible_series_members(db, &ids).await?;
+    let mut titles = crate::catalog::browse_titles(db, true, &ids).await?;
     let mut by_id: HashMap<String, series::Model> = series_rows
         .into_iter()
         .map(|row| (row.series_id.clone(), row))
@@ -1081,7 +1082,7 @@ async fn load_series_browse_by_ids(
             let row = by_id.remove(&id)?;
             Some(SeriesBrowseItemDto {
                 series_id: row.series_id,
-                name: row.name,
+                name: titles.remove(&id).unwrap_or(row.name),
                 volume_count: volume_counts.get(&id).copied().unwrap_or(0),
                 search_snippet: None,
             })

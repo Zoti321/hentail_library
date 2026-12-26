@@ -1,6 +1,6 @@
 use std::collections::HashSet;
 
-use sea_orm::{ColumnTrait, EntityTrait, QueryFilter, Set, TransactionTrait};
+use sea_orm::{ColumnTrait, EntityTrait, QueryFilter, TransactionTrait};
 
 use crate::db::{connection, map_db_err};
 use crate::entity::{prelude::*, tags};
@@ -87,22 +87,20 @@ async fn insert_tag_names_ignore_conflict(
     }
 
     for chunk in names.chunks(TAG_INSERT_BATCH_SIZE) {
-        let models: Vec<tags::ActiveModel> = chunk
+        let values = chunk
             .iter()
-            .map(|name| tags::ActiveModel {
-                name: Set(name.clone()),
-            })
-            .collect();
-        Tags::insert_many(models)
-            .on_conflict(
-                sea_orm::sea_query::OnConflict::column(tags::Column::Name)
-                    .do_nothing()
-                    .to_owned(),
-            )
-            .do_nothing()
-            .exec(conn)
-            .await
-            .map_err(|e| map_db_err(&e))?;
+            .map(|name| sea_orm::Value::from(name.clone()))
+            .collect::<Vec<_>>();
+        let placeholders = std::iter::repeat_n("(?)", chunk.len())
+            .collect::<Vec<_>>()
+            .join(",");
+        conn.execute(sea_orm::Statement::from_sql_and_values(
+            sea_orm::DatabaseBackend::Sqlite,
+            format!("INSERT OR IGNORE INTO tags(name) VALUES {placeholders}"),
+            values,
+        ))
+        .await
+        .map_err(|e| map_db_err(&e))?;
     }
 
     Ok(())

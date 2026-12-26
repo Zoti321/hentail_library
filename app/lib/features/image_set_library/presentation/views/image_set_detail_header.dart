@@ -1,3 +1,4 @@
+import 'package:eromi/features/comic_metadata/public/ui/owner_chip_rows.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:eromi/features/image_set_library/domain/image_set_facets.dart';
@@ -59,7 +60,6 @@ class _ImageSetDetailHeaderState extends ConsumerState<ImageSetDetailHeader> {
     final List<int> groupSizes = facets == null
         ? const <int>[]
         : <int>[
-            facets.authors.length,
             facets.tags.length,
             facets.parodies.length,
             facets.characters.length,
@@ -122,30 +122,41 @@ class _ImageSetDetailHeaderState extends ConsumerState<ImageSetDetailHeader> {
             ),
           ],
         ),
-        if (facets != null && !facets.isEmpty) ...<Widget>[
-          SizedBox(height: spacing.md),
+        if (facets != null && facets.authors.isNotEmpty)
           DetailMetadataChipRows(
-            parodies: _preview(facets.parodies),
-            authors: _preview(facets.authors)
-                .map((String name) => AuthorRef(name: name))
-                .toList(),
-            characters: _preview(facets.characters),
-            tags: _preview(facets.tags),
+            authors: facets.authors.map((n) => AuthorRef(name: n)).toList(),
           ),
-          if (hiddenCount > 0)
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: TextButton(
-                key: const Key('imageSetFacetMoreToggle'),
-                onPressed: () => setState(() => _expanded = !_expanded),
-                child: Text(
-                  _expanded
-                      ? l10n.imageSetFacetLess
-                      : l10n.imageSetFacetMore(hiddenCount),
+        OwnerChipRows(
+          kind: 'ImageSet',
+          ownerId: widget.imageSetId,
+          libraryId: widget.libraryId,
+          fallback: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (facets != null && !facets.isEmpty) ...<Widget>[
+                SizedBox(height: spacing.md),
+                DetailMetadataChipRows(
+                  parodies: _preview(facets.parodies),
+                  characters: _preview(facets.characters),
+                  tags: _preview(facets.tags),
                 ),
-              ),
-            ),
-        ],
+                if (hiddenCount > 0)
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: TextButton(
+                      key: const Key('imageSetFacetMoreToggle'),
+                      onPressed: () => setState(() => _expanded = !_expanded),
+                      child: Text(
+                        _expanded
+                            ? l10n.imageSetFacetLess
+                            : l10n.imageSetFacetMore(hiddenCount),
+                      ),
+                    ),
+                  ),
+              ],
+            ],
+          ),
+        ),
       ],
     );
   }

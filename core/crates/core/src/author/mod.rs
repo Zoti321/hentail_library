@@ -496,6 +496,52 @@ pub async fn replace_comic_authors<C: ConnectionTrait>(
     replace_owner_authors(db, "comic_authors", "comic_id", comic_id, author_names).await
 }
 
+/// Replace Comic associations by existing Author identities, without creating or
+/// renaming Authors. The Comic aggregate owns the surrounding transaction/locks.
+/// # Errors
+/// Rejects missing Author IDs or database failures.
+pub async fn replace_comic_author_ids<C: ConnectionTrait>(
+    db: &C,
+    comic_id: &str,
+    author_ids: &[i64],
+) -> Result<(), HentaiError> {
+    let ids = author_ids
+        .iter()
+        .copied()
+        .collect::<std::collections::BTreeSet<_>>();
+    for id in &ids {
+        if db
+            .query_one(Statement::from_sql_and_values(
+                sea_orm::DatabaseBackend::Sqlite,
+                "SELECT id FROM authors WHERE id=?",
+                [Value::from(*id)],
+            ))
+            .await
+            .map_err(|e| map_db_err(&e))?
+            .is_none()
+        {
+            return Err(HentaiError::validation("Author not found"));
+        }
+    }
+    db.execute(Statement::from_sql_and_values(
+        sea_orm::DatabaseBackend::Sqlite,
+        "DELETE FROM comic_authors WHERE comic_id=?",
+        [Value::from(comic_id.to_string())],
+    ))
+    .await
+    .map_err(|e| map_db_err(&e))?;
+    for id in ids {
+        db.execute(Statement::from_sql_and_values(
+            sea_orm::DatabaseBackend::Sqlite,
+            "INSERT INTO comic_authors(comic_id,author_id) VALUES(?,?)",
+            [Value::from(comic_id.to_string()), Value::from(id)],
+        ))
+        .await
+        .map_err(|e| map_db_err(&e))?;
+    }
+    Ok(())
+}
+
 /// Replace-all Author bindings of one Image set on the global `authors` dictionary.
 /// # Errors
 ///
@@ -524,8 +570,8 @@ async fn replace_owner_authors<C: ConnectionTrait>(
 ) -> Result<(), HentaiError> {
     db.execute(Statement::from_sql_and_values(
         sea_orm::DatabaseBackend::Sqlite,
-        format!("DELETE FROM {junction} WHERE {owner_col} = ?"),
-        [Value::from(owner_id.to_string())],
+        format!("DELETE FROM {junction} WHERE {owner_col} = ? AND author_id NOT IN (SELECT id FROM authors WHERE name IN (SELECT value FROM json_each(?)))"),
+        [Value::from(owner_id.to_string()),serde_json::json!(crate::metadata_lock::normalize_names(author_names)).to_string().into()],
     ))
     .await
     .map_err(|e| map_db_err(&e))?;
@@ -534,7 +580,7 @@ async fn replace_owner_authors<C: ConnectionTrait>(
         let id = ensure_author_id(db, &name).await?;
         db.execute(Statement::from_sql_and_values(
             sea_orm::DatabaseBackend::Sqlite,
-            format!("INSERT INTO {junction} ({owner_col}, author_id) VALUES (?, ?)"),
+            format!("INSERT INTO {junction} ({owner_col}, author_id) VALUES (?, ?) ON CONFLICT DO NOTHING"),
             [Value::from(owner_id.to_string()), Value::from(id)],
         ))
         .await
@@ -1159,8 +1205,8 @@ async fn comic_count_for_author<C: ConnectionTrait>(
 #[must_use]
 pub fn author_attachment_count_sql() -> String {
     format!(
-        "SELECT COUNT(*) FROM comic_authors j WHERE j.author_id = \
-         (SELECT id FROM authors WHERE name = ?) AND {}",
+        "SELECT (SELECT COUNT(*) FROM comic_authors j WHERE j.author_id = \
+         (SELECT id FROM authors WHERE name = ?1) AND {}) + (SELECT COUNT(*) FROM series_authors WHERE author_id=(SELECT id FROM authors WHERE name=?1))",
         visible_comic_id_sql("j.comic_id")
     )
 }
@@ -1233,7 +1279,7 @@ pub async fn list_author_names_for_form() -> Result<Vec<NamedFacetFormEntry>, He
     let db = connection()?;
     let visible = visible_comic_id_sql("j.comic_id");
     let sql = format!(
-        "SELECT d.name AS name, COUNT(j.author_id) AS attachment_count          FROM authors d          LEFT JOIN comic_authors j ON j.author_id = d.id AND {visible}          GROUP BY d.id, d.name          ORDER BY attachment_count DESC, d.name ASC"
+        "SELECT d.name AS name, COUNT(j.author_id) + (SELECT COUNT(*) FROM series_authors WHERE author_id=d.id) AS attachment_count FROM authors d LEFT JOIN comic_authors j ON j.author_id = d.id AND {visible} GROUP BY d.id, d.name ORDER BY attachment_count DESC, d.name ASC"
     );
     let rows = db
         .query_all(Statement::from_string(
@@ -1309,7 +1355,7 @@ pub async fn list_orphan_author_names<C: ConnectionTrait>(
     let rows = db
         .query_all(Statement::from_string(
             sea_orm::DatabaseBackend::Sqlite,
-            "SELECT d.name FROM authors d              WHERE NOT EXISTS (SELECT 1 FROM comic_authors j WHERE j.author_id = d.id)              ORDER BY d.name COLLATE NOCASE ASC"
+            "SELECT d.name FROM authors d WHERE NOT EXISTS (SELECT 1 FROM comic_authors j WHERE j.author_id = d.id) AND NOT EXISTS (SELECT 1 FROM series_authors WHERE author_id=d.id) ORDER BY d.name COLLATE NOCASE ASC"
                 .to_string(),
         ))
         .await

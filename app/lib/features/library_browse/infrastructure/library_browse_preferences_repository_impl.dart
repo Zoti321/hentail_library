@@ -25,9 +25,13 @@ part 'library_browse_author_filter_migration.dart';
 
 class LibraryBrowsePreferencesRepositoryImpl
     implements LibraryBrowsePreferencesRepository {
-  const LibraryBrowsePreferencesRepositoryImpl({required this._authors});
+  const LibraryBrowsePreferencesRepositoryImpl({
+    required this._authors,
+    this.loadChipIndex,
+  });
 
   final AuthorRepository _authors;
+  final Future<ChipBrowseIndex> Function()? loadChipIndex;
 
   Future<SharedPreferences> _prefsWithOwnerMigrations() async {
     final SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -80,7 +84,9 @@ class LibraryBrowsePreferencesRepositoryImpl
   ) async {
     final prefs = await _scoped(libraryId);
 
-    return LibraryComicBrowsePreferences(
+    final loaded = LibraryComicBrowsePreferences(
+      chips: ChipBrowse.decode(prefs.getString(_chipsKey))
+          .groupBy(prefs.getInt(_groupKey)),
       ageRestriction: LibraryAgeRestrictionFilter.fromStorage(
         prefs.getString(_ageStorageKey),
       ),
@@ -105,6 +111,46 @@ class LibraryBrowsePreferencesRepositoryImpl
       ),
       sortOption: _decodeComicSortOption(prefs.getString(_sortStorageKey)),
     );
+    final loadIndex = loadChipIndex;
+    if (loadIndex == null ||
+        (!loaded.chips.isActive && !loaded.tagFilter.isActive)) {
+      return loaded;
+    }
+    final index = await loadIndex();
+    final tags = loaded.tagFilter.toFilterSets();
+    final chips = index.restore(
+      loaded.chips,
+      legacy: [
+        ('Tag', ChipMode.any, tags.any),
+        ('Tag', ChipMode.all, tags.all),
+        ('Tag', ChipMode.exclude, tags.exclude),
+      ],
+    );
+    if (chips != loaded.chips || loaded.tagFilter.isActive) {
+      await saveComicChips(libraryId, chips);
+      if (loaded.tagFilter.isActive) {
+        await saveComicTags(libraryId, const LibraryMetadataFilterSelection());
+      }
+    }
+    return loaded.copyWith(
+      chips: chips,
+      tagFilter: const LibraryMetadataFilterSelection(),
+    );
+  }
+
+  @override
+  Future<void> saveComicChips(String libraryId, ChipBrowse value) async {
+    final prefs = await _scoped(libraryId);
+    await Future.wait([
+      if (value.filters.isEmpty)
+        prefs.remove(_chipsKey)
+      else
+        prefs.setString(_chipsKey, value.groupBy(null).encode()),
+      if (value.groupCatalogId case final id?)
+        prefs.setInt(_groupKey, id)
+      else
+        prefs.remove(_groupKey),
+    ]);
   }
 
   @override

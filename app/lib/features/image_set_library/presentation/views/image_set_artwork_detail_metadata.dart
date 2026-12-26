@@ -1,3 +1,4 @@
+import 'package:eromi/features/comic_metadata/public/ui/owner_chip_rows.dart';
 import 'package:flutter/material.dart';
 import 'package:eromi/features/image_set_library/domain/image_set_artwork.dart';
 import 'package:eromi/l10n/app_localizations.dart';
@@ -10,10 +11,12 @@ class ImageSetArtworkDetailMetadataReadonly extends StatelessWidget {
   const ImageSetArtworkDetailMetadataReadonly({
     super.key,
     required this.artwork,
+    this.libraryId,
     required this.facets,
   });
 
   final ImageSetArtwork artwork;
+  final String? libraryId;
   final ImageSetArtworkFacets facets;
 
   @override
@@ -58,21 +61,31 @@ class ImageSetArtworkDetailMetadataReadonly extends StatelessWidget {
                 ),
               ),
             ),
-        if (hasFacets) ...<Widget>[
-          SizedBox(height: theme.spacing.lg),
-          Text(
-            l10n.artworkDetailFacetsTitle,
-            style: theme.typeScale.titleMedium.copyWith(
-              color: theme.colorScheme.onSurface,
-            ),
+        OwnerChipRows(
+          kind: 'Artwork',
+          ownerId: artwork.artworkId,
+          libraryId: libraryId,
+          fallback: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (hasFacets) ...<Widget>[
+                SizedBox(height: theme.spacing.lg),
+                Text(
+                  l10n.artworkDetailFacetsTitle,
+                  style: theme.typeScale.titleMedium.copyWith(
+                    color: theme.colorScheme.onSurface,
+                  ),
+                ),
+                SizedBox(height: theme.spacing.sm),
+                DetailMetadataChipRows(
+                  parodies: facets.parodies,
+                  characters: facets.characters,
+                  tags: facets.tags,
+                ),
+              ],
+            ],
           ),
-          SizedBox(height: theme.spacing.sm),
-          DetailMetadataChipRows(
-            parodies: facets.parodies,
-            characters: facets.characters,
-            tags: facets.tags,
-          ),
-        ],
+        ),
       ],
     );
   }

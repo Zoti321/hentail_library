@@ -1,3 +1,7 @@
+import 'package:eromi/features/comic_metadata/public/ui/catalog_editor.dart';
+
+import 'single_chip_editor.dart';
+
 import 'package:eromi/shared/ui/widgets/feedback/app_snackbar.dart';
 import 'package:eromi/design-system/design_system.dart';
 
@@ -36,6 +40,8 @@ class ComicMetadataEditFormLayout extends ConsumerStatefulWidget {
 
 class ComicMetadataEditViewState
     extends ConsumerState<ComicMetadataEditFormLayout> {
+  late final _chips = ref.read(singleChipSessionProvider)(widget.comic.comicId);
+
   /// 供全屏底栏确认按钮调用。
   Future<void> save() async {
     final AppLocalizations l10n = context.l10n;
@@ -43,7 +49,9 @@ class ComicMetadataEditViewState
       comicMetadataEditSessionProvider(widget.comic).notifier,
     );
     try {
-      final ComicMetadataEditSaveResult result = await notifier.save();
+      final ComicMetadataEditSaveResult result = await notifier.save(
+        saveCatalogs: _chips.save,
+      );
       if (!mounted) {
         return;
       }
@@ -99,6 +107,11 @@ class ComicMetadataEditViewState
       onSave: save,
       saving: session.saving,
       body: ComicMetadataEditForm(
+        catalogs: SingleChipEditor(
+          session: _chips,
+          scope: session.smartFacetScope,
+        ),
+        profile: CatalogEditorButton(id: widget.comic.comicId, series: false),
         publishedDateAssist: PublicationDateRecognitionAssist(
           comicId: widget.comic.comicId,
           draftDate: session.draft.publishedLabel,
