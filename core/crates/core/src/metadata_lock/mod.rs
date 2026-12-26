@@ -22,6 +22,7 @@ mod text;
 
 pub use auto_lock::{series_auto_locks, ComicAutoLocks, SeriesAutoLockInputs, SeriesAutoLocks};
 pub use comic::{merge_kept_scan_with_existing, merge_refresh_scan_with_existing};
+pub(crate) use field::CatalogField;
 pub use field::{ComicMetaField, ComicMetaStorage, SeriesMetaField};
 pub use multi_value::{merge_multi_value, MultiValueOp, MultiValuePatch};
 pub use normalize::{normalize_match_tokens, normalize_names, normalize_tag_expression_tokens};

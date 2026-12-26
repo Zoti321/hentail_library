@@ -1,3 +1,5 @@
+import 'package:eromi/features/comic_metadata/domain/catalog_repository.dart';
+import 'package:eromi/features/comic_metadata/infrastructure/repositories/catalog_repository_impl.dart';
 import 'package:eromi/features/comic_metadata/infrastructure/adapters/author_frb_adapter.dart';
 import 'package:eromi/features/comic_metadata/infrastructure/adapters/named_facet_dictionary_frb_adapter.dart';
 import 'package:eromi/features/comic_metadata/infrastructure/adapters/named_facet_management_frb_adapter.dart';
@@ -16,6 +18,8 @@ AuthorRepository createAuthorRepository({
   required NamedFacetManagementRepository namedFacets,
   AuthorFrbAdapter? adapter,
 }) => AuthorRepositoryImpl(namedFacets: namedFacets, adapter: adapter);
+
+CatalogRepository createCatalogRepository() => CatalogRepositoryImpl();
 
 NamedFacetManagementRepository createNamedFacetManagementRepository({
   NamedFacetManagementFrbAdapter? adapter,

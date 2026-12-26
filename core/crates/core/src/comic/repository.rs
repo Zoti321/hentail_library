@@ -722,6 +722,7 @@ async fn load_comics_browse_ordered(
         .into_iter()
         .map(|m| (m.comic_id.clone(), m))
         .collect();
+    let mut titles = crate::catalog::browse_titles(db, false, &comic_ids).await?;
     let mut result = Vec::with_capacity(comic_ids.len());
     for id in comic_ids {
         let Some(model) = by_id.remove(&id) else {
@@ -734,7 +735,7 @@ async fn load_comics_browse_ordered(
         result.push(ComicBrowseItemDto {
             comic_id: model.comic_id,
             path: model.path,
-            title: meta.title.clone(),
+            title: titles.remove(&id).unwrap_or_else(|| meta.title.clone()),
             page_count: meta.page_count,
             tag_names,
             search_snippet: None,

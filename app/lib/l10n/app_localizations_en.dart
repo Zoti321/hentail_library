@@ -10,6 +10,61 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get catalogProfile => 'Local profile';
+
+  @override
+  String get catalogOriginal => 'Original title';
+
+  @override
+  String get catalogChinese => 'Chinese title';
+
+  @override
+  String get catalogVolume => 'Volume (e.g. Vol. 2)';
+
+  @override
+  String get catalogAliases => 'Aliases (one per line)';
+
+  @override
+  String get catalogAuthors => 'Credits (one name | role per line)';
+
+  @override
+  String get catalogTags => 'Tags (one per line)';
+
+  @override
+  String get catalogCreateTags => 'Allow new tags';
+
+  @override
+  String get catalogDescription => 'Description';
+
+  @override
+  String get catalogPublished => 'Publication date (YYYY-MM-DD)';
+
+  @override
+  String get catalogCover => 'Choose cover';
+
+  @override
+  String get catalogRestore => 'Restore cover';
+
+  @override
+  String get catalogPreference => 'Preferred title';
+
+  @override
+  String get catalogDisplay => 'Display name';
+
+  @override
+  String get catalogError =>
+      'Check the fields or reopen the profile to reload changes.';
+
+  @override
+  String get catalogInvalid => 'Unable to read image';
+
+  @override
+  String get catalogLoad => 'Unable to load profile';
+
+  @override
+  String get catalogLock => 'Lock';
+
+  @override
   String get libraryTitle => 'Library';
 
   @override

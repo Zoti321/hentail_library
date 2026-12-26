@@ -98,6 +98,114 @@ abstract class AppLocalizations {
     Locale('zh'),
   ];
 
+  /// No description provided for @catalogProfile.
+  ///
+  /// In zh, this message translates to:
+  /// **'本地资料'**
+  String get catalogProfile;
+
+  /// No description provided for @catalogOriginal.
+  ///
+  /// In zh, this message translates to:
+  /// **'原名'**
+  String get catalogOriginal;
+
+  /// No description provided for @catalogChinese.
+  ///
+  /// In zh, this message translates to:
+  /// **'中文名'**
+  String get catalogChinese;
+
+  /// No description provided for @catalogVolume.
+  ///
+  /// In zh, this message translates to:
+  /// **'卷号（如 第 2 卷）'**
+  String get catalogVolume;
+
+  /// No description provided for @catalogAliases.
+  ///
+  /// In zh, this message translates to:
+  /// **'别名（每行一个）'**
+  String get catalogAliases;
+
+  /// No description provided for @catalogAuthors.
+  ///
+  /// In zh, this message translates to:
+  /// **'署名（每行填写 姓名 | 职责）'**
+  String get catalogAuthors;
+
+  /// No description provided for @catalogTags.
+  ///
+  /// In zh, this message translates to:
+  /// **'标签（每行一个）'**
+  String get catalogTags;
+
+  /// No description provided for @catalogCreateTags.
+  ///
+  /// In zh, this message translates to:
+  /// **'允许创建缺失的标签'**
+  String get catalogCreateTags;
+
+  /// No description provided for @catalogDescription.
+  ///
+  /// In zh, this message translates to:
+  /// **'简介'**
+  String get catalogDescription;
+
+  /// No description provided for @catalogPublished.
+  ///
+  /// In zh, this message translates to:
+  /// **'发行日期（YYYY-MM-DD）'**
+  String get catalogPublished;
+
+  /// No description provided for @catalogCover.
+  ///
+  /// In zh, this message translates to:
+  /// **'选择封面'**
+  String get catalogCover;
+
+  /// No description provided for @catalogRestore.
+  ///
+  /// In zh, this message translates to:
+  /// **'恢复原封面'**
+  String get catalogRestore;
+
+  /// No description provided for @catalogPreference.
+  ///
+  /// In zh, this message translates to:
+  /// **'优先显示'**
+  String get catalogPreference;
+
+  /// No description provided for @catalogDisplay.
+  ///
+  /// In zh, this message translates to:
+  /// **'显示名称'**
+  String get catalogDisplay;
+
+  /// No description provided for @catalogError.
+  ///
+  /// In zh, this message translates to:
+  /// **'无法保存，请检查内容或重新打开资料。'**
+  String get catalogError;
+
+  /// No description provided for @catalogInvalid.
+  ///
+  /// In zh, this message translates to:
+  /// **'无法读取图片'**
+  String get catalogInvalid;
+
+  /// No description provided for @catalogLoad.
+  ///
+  /// In zh, this message translates to:
+  /// **'无法读取本地资料'**
+  String get catalogLoad;
+
+  /// No description provided for @catalogLock.
+  ///
+  /// In zh, this message translates to:
+  /// **'锁定'**
+  String get catalogLock;
+
   /// No description provided for @libraryTitle.
   ///
   /// In zh, this message translates to:

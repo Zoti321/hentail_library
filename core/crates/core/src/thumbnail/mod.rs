@@ -11,7 +11,9 @@ pub use queue::{
     ThumbnailPriority, CRITICAL_WAIT_TIMEOUT,
 };
 
-use sea_orm::DatabaseConnection;
+use sea_orm::{DatabaseConnection, TransactionTrait};
+
+use crate::catalog::{use_reader_cover, Target};
 
 use crate::comic::ComicDto;
 use crate::error::HentaiError;
@@ -61,6 +63,16 @@ pub async fn find_thumbnail_by_comic_id(
     use crate::entity::prelude::*;
     use sea_orm::EntityTrait;
     let db = connection()?;
+    if let Some(thumbnail) =
+        crate::catalog::cover(&crate::catalog::Target::Comic(comic_id.into())).await?
+    {
+        return Ok(Some(ComicThumbnailDto {
+            thumbnail,
+            source_modified_ms: 0,
+            source_size: 0,
+            is_user_set: true,
+        }));
+    }
     let row = ComicThumbnails::find_by_id(comic_id)
         .one(&db)
         .await
@@ -122,7 +134,10 @@ pub async fn set_comic_thumbnail_from_page(
         .ok_or_else(|| HentaiError::validation("无法从当前页生成缩略图".to_string()))?;
 
     let (modified_ms, size) = read_source_stat(Path::new(path), resource_type)?.unwrap_or((0, 0));
-    let db = connection()?;
+    let db = connection()?
+        .begin()
+        .await
+        .map_err(|error| map_db_err(&error))?;
     let active = comic_thumbnails::ActiveModel {
         comic_id: Set(comic_id.to_string()),
         thumbnail: Set(jpeg),
@@ -148,6 +163,9 @@ pub async fn set_comic_thumbnail_from_page(
         .exec(&db)
         .await
         .map_err(|e| map_db_err(&e))?;
+    use_reader_cover(&db, &Target::Comic(comic_id.into())).await?;
+    db.commit().await.map_err(|error| map_db_err(&error))?;
+    crate::revision::notify_committed();
     Ok(())
 }
 
@@ -171,7 +189,10 @@ pub async fn set_series_thumbnail_from_page(
     let jpeg = encode_thumbnail_jpeg(&source_bytes)?
         .ok_or_else(|| HentaiError::validation("无法从当前页生成系列缩略图".to_string()))?;
 
-    let db = connection()?;
+    let db = connection()?
+        .begin()
+        .await
+        .map_err(|error| map_db_err(&error))?;
     let active = series_thumbnails::ActiveModel {
         series_id: Set(series_id.to_string()),
         thumbnail: Set(jpeg),
@@ -193,6 +214,9 @@ pub async fn set_series_thumbnail_from_page(
         .exec(&db)
         .await
         .map_err(|e| map_db_err(&e))?;
+    use_reader_cover(&db, &Target::Series(series_id.into())).await?;
+    db.commit().await.map_err(|error| map_db_err(&error))?;
+    crate::revision::notify_committed();
     Ok(())
 }
 
@@ -232,6 +256,11 @@ pub async fn resolve_series_cover(series_id: &str) -> Result<SeriesCoverSource, 
     use sea_orm::sea_query::Expr;
     use sea_orm::{ColumnTrait, EntityTrait, QueryFilter, QueryOrder};
 
+    if let Some(thumbnail) =
+        crate::catalog::cover(&crate::catalog::Target::Series(series_id.into())).await?
+    {
+        return Ok(SeriesCoverSource::CustomThumbnail { thumbnail });
+    }
     if let Some(custom) = find_series_thumbnail_by_series_id(series_id).await? {
         return Ok(SeriesCoverSource::CustomThumbnail {
             thumbnail: custom.thumbnail,

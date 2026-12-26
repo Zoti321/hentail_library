@@ -11,6 +11,7 @@
 
 import 'api/artwork.dart';
 import 'api/author.dart';
+import 'api/catalog.dart';
 import 'api/comic.dart';
 import 'api/comic_collection.dart';
 import 'api/comic_reading_status.dart';

@@ -17,6 +17,7 @@
 extern crate self as hentai_core;
 
 pub mod author;
+pub mod catalog;
 pub mod character;
 pub mod comic;
 pub mod comic_collection;

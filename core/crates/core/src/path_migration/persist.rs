@@ -25,6 +25,7 @@ use super::pairing::{ComicMigration, SeriesMigrationPair};
 /// 列的表都有显式策略；OCR 历史身份与版本墓碑保持原 ID，见
 /// `COMIC_IDENTITY_HISTORY_TABLES`。新增子表若漏登记会红灯。
 const COMIC_CHILD_TABLES: &[&str] = &[
+    "comic_profile",
     "resource_metadata_jobs",
     "comic_content_fingerprints",
     "comic_tags",
@@ -137,6 +138,7 @@ async fn apply_comic_rekey<C: ConnectionTrait>(
         .await
         .map_err(|e| map_db_err(&e))?;
 
+    discard_new_profile(db, "comic", to_id).await?;
     for table in COMIC_CHILD_TABLES {
         rekey_comic_child_table(db, table, from_id, to_id).await?;
     }
@@ -230,7 +232,15 @@ async fn apply_series_rekey<C: ConnectionTrait>(
     ))
     .await
     .map_err(|e| map_db_err(&e))?;
-    rekey_reference_column(db, "series_thumbnails", "series_id", from_id, to_id).await?;
+    discard_new_profile(db, "series", to_id).await?;
+    for table in [
+        "series_profile",
+        "series_tags",
+        "series_authors",
+        "series_thumbnails",
+    ] {
+        rekey_reference_column(db, table, "series_id", from_id, to_id).await?;
+    }
     Series::delete_by_id(from_id.clone())
         .exec(db)
         .await
@@ -448,6 +458,21 @@ async fn rekey_comic_child_table<C: ConnectionTrait>(
     ))
     .await
     .map_err(|e| map_db_err(&e))?;
+    Ok(())
+}
+
+async fn discard_new_profile(
+    db: &impl ConnectionTrait,
+    kind: &str,
+    id: &str,
+) -> Result<(), HentaiError> {
+    db.execute(Statement::from_sql_and_values(
+        sea_orm::DatabaseBackend::Sqlite,
+        format!("DELETE FROM {kind}_profile WHERE {kind}_id=?"),
+        [id.into()],
+    ))
+    .await
+    .map_err(|err| map_db_err(&err))?;
     Ok(())
 }
 

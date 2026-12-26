@@ -10,6 +10,60 @@ class AppLocalizationsZh extends AppLocalizations {
   AppLocalizationsZh([String locale = 'zh']) : super(locale);
 
   @override
+  String get catalogProfile => '本地资料';
+
+  @override
+  String get catalogOriginal => '原名';
+
+  @override
+  String get catalogChinese => '中文名';
+
+  @override
+  String get catalogVolume => '卷号（如 第 2 卷）';
+
+  @override
+  String get catalogAliases => '别名（每行一个）';
+
+  @override
+  String get catalogAuthors => '署名（每行填写 姓名 | 职责）';
+
+  @override
+  String get catalogTags => '标签（每行一个）';
+
+  @override
+  String get catalogCreateTags => '允许创建缺失的标签';
+
+  @override
+  String get catalogDescription => '简介';
+
+  @override
+  String get catalogPublished => '发行日期（YYYY-MM-DD）';
+
+  @override
+  String get catalogCover => '选择封面';
+
+  @override
+  String get catalogRestore => '恢复原封面';
+
+  @override
+  String get catalogPreference => '优先显示';
+
+  @override
+  String get catalogDisplay => '显示名称';
+
+  @override
+  String get catalogError => '无法保存，请检查内容或重新打开资料。';
+
+  @override
+  String get catalogInvalid => '无法读取图片';
+
+  @override
+  String get catalogLoad => '无法读取本地资料';
+
+  @override
+  String get catalogLock => '锁定';
+
+  @override
   String get libraryTitle => '漫画库';
 
   @override

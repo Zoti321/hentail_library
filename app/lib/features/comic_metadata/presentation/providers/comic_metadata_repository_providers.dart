@@ -1,3 +1,4 @@
+import 'package:eromi/features/comic_metadata/domain/catalog_repository.dart';
 import 'package:eromi/features/comic_metadata/domain/named_facet_form_listing.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:eromi/features/comic_metadata/domain/author_repository.dart';
@@ -7,6 +8,10 @@ import 'package:eromi/features/comic_metadata/domain/tag_repository.dart';
 import 'package:eromi/shared/presentation/providers/required_provider.dart';
 
 /// comic_metadata owner 的 Repository token（#515；实现由 bootstrap 注入）。
+
+final Provider<CatalogRepository> catalogRepoProvider = requiredProvider(
+  'catalogRepoProvider',
+);
 
 final Provider<TagRepository> tagRepoProvider = requiredProvider(
   'tagRepoProvider',

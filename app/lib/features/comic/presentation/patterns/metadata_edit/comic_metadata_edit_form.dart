@@ -20,6 +20,7 @@ import 'package:eromi/shared/ui/catalog/metadata_edit/metadata_lock_callbacks.da
 class ComicMetadataEditForm extends StatefulWidget {
   const ComicMetadataEditForm({
     super.key,
+    this.profile,
     required this.draft,
     required this.onDraftChanged,
     required this.locks,
@@ -29,6 +30,7 @@ class ComicMetadataEditForm extends StatefulWidget {
     this.publishedDateAssist,
   });
 
+  final Widget? profile;
   final ComicMetadataEditDraft draft;
   final ValueChanged<ComicMetadataEditDraft> onDraftChanged;
   final ComicMetaLocks locks;
@@ -104,6 +106,8 @@ class _ComicMetadataEditFormState extends State<ComicMetadataEditForm> {
             onLockChanged: widget.onLockChanged,
           ),
         ),
+        if (widget.profile case final Widget profile)
+          (label: l10n.catalogProfile, body: profile),
       ],
     );
   }

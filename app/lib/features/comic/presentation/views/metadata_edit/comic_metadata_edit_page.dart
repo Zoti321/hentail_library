@@ -1,3 +1,4 @@
+import 'package:eromi/features/comic_metadata/public/ui/catalog_editor.dart';
 import 'package:eromi/shared/ui/widgets/feedback/app_snackbar.dart';
 import 'package:eromi/design-system/design_system.dart';
 
@@ -99,6 +100,7 @@ class ComicMetadataEditViewState
       onSave: save,
       saving: session.saving,
       body: ComicMetadataEditForm(
+        profile: CatalogEditorButton(id: widget.comic.comicId, series: false),
         publishedDateAssist: PublicationDateRecognitionAssist(
           comicId: widget.comic.comicId,
           draftDate: session.draft.publishedLabel,

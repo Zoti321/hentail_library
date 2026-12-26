@@ -85,6 +85,7 @@ List<Override> infrastructureOverrides() => <Override>[
     (Ref ref) => createComicUserMetadataRepository(),
   ),
   seriesRepoProvider.overrideWith((Ref ref) => createSeriesRepository()),
+  catalogRepoProvider.overrideWith((ref) => createCatalogRepository()),
   tagRepoProvider.overrideWith(
     (Ref ref) => createTagRepository(
       namedFacets: ref.read(namedFacetManagementRepoProvider),

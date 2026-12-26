@@ -80,12 +80,14 @@ impl JunctionNamedFacet {
 
     /// `(junction, owner column)` for every owner bound to this dictionary; dictionary
     /// rename/merge must rewrite all of them before the old dictionary row cascades away.
-    fn owner_junctions(self) -> [(&'static str, &'static str); 3] {
+    fn owner_junctions(self) -> impl Iterator<Item = (&'static str, &'static str)> {
         [
             (self.junction_table(), "comic_id"),
             (self.image_set_junction_table(), "image_set_id"),
             (self.artwork_junction_table(), "artwork_id"),
         ]
+        .into_iter()
+        .chain((self == Self::Tag).then_some(("series_tags", "series_id")))
     }
 
     #[must_use]
@@ -147,13 +149,18 @@ impl JunctionNamedFacet {
         let artwork = self.artwork_junction_table();
         let name_col = self.junction_name_column();
         let visible_comic = visible_comic_id_sql("cj.comic_id");
+        let series = if self == Self::Tag {
+            format!(" + (SELECT COUNT(*) FROM series_tags WHERE tag_name={name_expr})")
+        } else {
+            String::new()
+        };
         let visible_set = crate::image_set::visibility::visible_image_set_id_sql("a.image_set_id");
         format!(
             "(SELECT COUNT(*) FROM {comic} cj \
               WHERE cj.{name_col} = {name_expr} AND {visible_comic}) \
              + (SELECT COUNT(*) FROM {artwork} aj \
               INNER JOIN artworks a ON a.artwork_id = aj.artwork_id AND a.trashed = 0 \
-              WHERE aj.{name_col} = {name_expr} AND {visible_set})"
+              WHERE aj.{name_col} = {name_expr} AND {visible_set}){series}"
         )
     }
 }
@@ -249,8 +256,8 @@ pub(crate) async fn replace_owner_named_facet<C: ConnectionTrait>(
 
     db.execute(Statement::from_sql_and_values(
         sea_orm::DatabaseBackend::Sqlite,
-        format!("DELETE FROM {junction} WHERE {owner_col} = ?"),
-        [Value::String(Some(Box::new(owner_id.to_string())))],
+        format!("DELETE FROM {junction} WHERE {owner_col} = ? AND {name_col} NOT IN (SELECT value FROM json_each(?))"),
+        [Value::from(owner_id.to_string()),serde_json::json!(crate::metadata_lock::normalize_names(names)).to_string().into()],
     ))
     .await
     .map_err(|e| map_db_err(&e))?;
@@ -268,7 +275,7 @@ pub(crate) async fn replace_owner_named_facet<C: ConnectionTrait>(
 
         db.execute(Statement::from_sql_and_values(
             sea_orm::DatabaseBackend::Sqlite,
-            format!("INSERT INTO {junction} ({owner_col}, {name_col}) VALUES (?, ?)"),
+            format!("INSERT INTO {junction} ({owner_col}, {name_col}) VALUES (?, ?) ON CONFLICT DO NOTHING"),
             [
                 Value::String(Some(Box::new(owner_id.to_string()))),
                 Value::String(Some(Box::new(name.clone()))),
@@ -774,7 +781,7 @@ pub async fn count_named_facet_attachments(
             sea_orm::DatabaseBackend::Sqlite,
             format!(
                 "SELECT ({}) AS attachment_count",
-                facet.attachment_count_expr("?")
+                facet.attachment_count_expr("?1")
             ),
             [Value::String(Some(Box::new(name.to_string())))],
         ))
