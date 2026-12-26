@@ -34,8 +34,11 @@ if ! command -v cargo-fuzz >/dev/null 2>&1 && ! cargo fuzz -h >/dev/null 2>&1; t
 fi
 
 cd "$FUZZ_DIR"
+# A prebuilt cargo-fuzz may target musl even on a glibc runner.
+HOST_TARGET="$(rustc +nightly -vV | awk '/^host: / {print $2}')"
+: "${HOST_TARGET:?Cannot determine nightly rustc host}"
 echo "==> rust-fuzz (max_total_time=${MAX_TOTAL_TIME}s)"
 for target in "${TARGETS[@]}"; do
   echo "==> fuzz $target"
-  cargo +nightly fuzz run "$target" -- -max_total_time="$MAX_TOTAL_TIME"
+  cargo +nightly fuzz run --target "$HOST_TARGET" "$target" -- -max_total_time="$MAX_TOTAL_TIME"
 done
