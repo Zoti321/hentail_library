@@ -1,3 +1,5 @@
+import 'package:eromi/features/comic_metadata/public/ui/chip_browse_panel.dart';
+
 import 'library_filter_accordion.dart';
 
 import 'package:eromi/features/comic/public/comic_reading_status.dart';
@@ -71,10 +73,33 @@ class LibraryFilterSection extends StatelessWidget {
         _LanguageFilterGroup(),
         _OrganizeFilterGroup(),
         _AuthorFilterGroup(),
-        _ParodyFilterGroup(),
-        _CharacterFilterGroup(),
-        _TagFilterGroup(),
+        _ChipFilters(),
       ],
+    );
+  }
+}
+
+class _ChipFilters extends ConsumerWidget {
+  const _ChipFilters();
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (ref.watch(libraryDisplayTargetProvider) !=
+        LibraryDisplayTarget.comics) {
+      return const SizedBox.shrink();
+    }
+    final current =
+        ref.watch(activeLibraryComicFiltersProvider).value ??
+        LibraryComicBrowsePreferences.defaults;
+    return ChipBrowsePanel(
+      value: current.chips,
+      onChanged: ref.watch(activeLibraryComicFiltersNotifierProvider).setChips,
+      fallback: const Column(
+        children: [
+          _ParodyFilterGroup(),
+          _CharacterFilterGroup(),
+          _TagFilterGroup(),
+        ],
+      ),
     );
   }
 }

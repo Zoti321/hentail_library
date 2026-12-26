@@ -57,6 +57,7 @@ mod m20261224_000053_comic_reading_status;
 mod m20261224_000054_reading_duration_only;
 mod m20261226_000055_catalog_profiles;
 mod m20261226_000056_chip_catalogs;
+mod m20261226_000057_chip_sources;
 pub struct Migrator;
 
 #[async_trait::async_trait]
@@ -118,6 +119,7 @@ impl MigratorTrait for Migrator {
             Box::new(m20261224_000054_reading_duration_only::Migration),
             Box::new(m20261226_000055_catalog_profiles::Migration),
             Box::new(m20261226_000056_chip_catalogs::Migration),
+            Box::new(m20261226_000057_chip_sources::Migration),
         ]
     }
 }

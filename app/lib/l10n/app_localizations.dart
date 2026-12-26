@@ -98,6 +98,438 @@ abstract class AppLocalizations {
     Locale('zh'),
   ];
 
+  /// No description provided for @chipSourceSettings.
+  ///
+  /// In zh, this message translates to:
+  /// **'刮削来源字段映射'**
+  String get chipSourceSettings;
+
+  /// No description provided for @chipSourceName.
+  ///
+  /// In zh, this message translates to:
+  /// **'来源标识'**
+  String get chipSourceName;
+
+  /// No description provided for @chipSourceField.
+  ///
+  /// In zh, this message translates to:
+  /// **'来源字段'**
+  String get chipSourceField;
+
+  /// No description provided for @chipSourceIgnore.
+  ///
+  /// In zh, this message translates to:
+  /// **'忽略'**
+  String get chipSourceIgnore;
+
+  /// No description provided for @chipSourceTarget.
+  ///
+  /// In zh, this message translates to:
+  /// **'目标分类'**
+  String get chipSourceTarget;
+
+  /// No description provided for @chipSourcePolicy.
+  ///
+  /// In zh, this message translates to:
+  /// **'写入策略'**
+  String get chipSourcePolicy;
+
+  /// No description provided for @chipSourceDeny.
+  ///
+  /// In zh, this message translates to:
+  /// **'禁止写入'**
+  String get chipSourceDeny;
+
+  /// No description provided for @chipSourceFill.
+  ///
+  /// In zh, this message translates to:
+  /// **'仅填空'**
+  String get chipSourceFill;
+
+  /// No description provided for @chipSourceAppend.
+  ///
+  /// In zh, this message translates to:
+  /// **'追加缺失项'**
+  String get chipSourceAppend;
+
+  /// No description provided for @chipSourceReplace.
+  ///
+  /// In zh, this message translates to:
+  /// **'审核后替换此来源的未锁定内容'**
+  String get chipSourceReplace;
+
+  /// No description provided for @chipSourceCreate.
+  ///
+  /// In zh, this message translates to:
+  /// **'批准关联时允许建词'**
+  String get chipSourceCreate;
+
+  /// No description provided for @chipSourceHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'未映射的自定义分类默认忽略，已锁定的字段不会被改写。'**
+  String get chipSourceHint;
+
+  /// No description provided for @chipFilterAny.
+  ///
+  /// In zh, this message translates to:
+  /// **'任一'**
+  String get chipFilterAny;
+
+  /// No description provided for @chipFilterAll.
+  ///
+  /// In zh, this message translates to:
+  /// **'全部'**
+  String get chipFilterAll;
+
+  /// No description provided for @chipFilterExclude.
+  ///
+  /// In zh, this message translates to:
+  /// **'排除'**
+  String get chipFilterExclude;
+
+  /// No description provided for @chipFilterUnassigned.
+  ///
+  /// In zh, this message translates to:
+  /// **'未分类'**
+  String get chipFilterUnassigned;
+
+  /// No description provided for @chipFilterSearch.
+  ///
+  /// In zh, this message translates to:
+  /// **'搜索标签或别名'**
+  String get chipFilterSearch;
+
+  /// No description provided for @chipFilterGroup.
+  ///
+  /// In zh, this message translates to:
+  /// **'按此分类分组'**
+  String get chipFilterGroup;
+
+  /// No description provided for @chipFilterClear.
+  ///
+  /// In zh, this message translates to:
+  /// **'清除此分类筛选'**
+  String get chipFilterClear;
+
+  /// No description provided for @chipEditUndo.
+  ///
+  /// In zh, this message translates to:
+  /// **'撤销'**
+  String get chipEditUndo;
+
+  /// No description provided for @chipEditRedo.
+  ///
+  /// In zh, this message translates to:
+  /// **'重做'**
+  String get chipEditRedo;
+
+  /// No description provided for @chipEditPreview.
+  ///
+  /// In zh, this message translates to:
+  /// **'预览修改'**
+  String get chipEditPreview;
+
+  /// No description provided for @chipEditAddAll.
+  ///
+  /// In zh, this message translates to:
+  /// **'全部添加'**
+  String get chipEditAddAll;
+
+  /// No description provided for @chipEditAlready.
+  ///
+  /// In zh, this message translates to:
+  /// **'全部已有'**
+  String get chipEditAlready;
+
+  /// No description provided for @chipEditFill.
+  ///
+  /// In zh, this message translates to:
+  /// **'补齐 {count} 本'**
+  String chipEditFill(int count);
+
+  /// No description provided for @chipEditTotal.
+  ///
+  /// In zh, this message translates to:
+  /// **'修改 {changed} 本 · 不变 {same} 本'**
+  String chipEditTotal(int changed, int same);
+
+  /// No description provided for @chipEditRevert.
+  ///
+  /// In zh, this message translates to:
+  /// **'恢复原状'**
+  String get chipEditRevert;
+
+  /// No description provided for @chipEditReplace.
+  ///
+  /// In zh, this message translates to:
+  /// **'全部替换'**
+  String get chipEditReplace;
+
+  /// No description provided for @chipEditClear.
+  ///
+  /// In zh, this message translates to:
+  /// **'全部清空'**
+  String get chipEditClear;
+
+  /// No description provided for @chipEditLockNotice.
+  ///
+  /// In zh, this message translates to:
+  /// **'实际改动的字段将自动锁定。'**
+  String get chipEditLockNotice;
+
+  /// No description provided for @chipEditUnset.
+  ///
+  /// In zh, this message translates to:
+  /// **'未设置'**
+  String get chipEditUnset;
+
+  /// No description provided for @chipEditSearch.
+  ///
+  /// In zh, this message translates to:
+  /// **'搜索名称或别名'**
+  String get chipEditSearch;
+
+  /// No description provided for @chipEditPaste.
+  ///
+  /// In zh, this message translates to:
+  /// **'输入或粘贴名称，以逗号或换行分隔'**
+  String get chipEditPaste;
+
+  /// No description provided for @chipEditNew.
+  ///
+  /// In zh, this message translates to:
+  /// **'新建分类'**
+  String get chipEditNew;
+
+  /// No description provided for @chipEditManage.
+  ///
+  /// In zh, this message translates to:
+  /// **'管理分类'**
+  String get chipEditManage;
+
+  /// No description provided for @chipEditOne.
+  ///
+  /// In zh, this message translates to:
+  /// **'此分类只能选择一个标签。'**
+  String get chipEditOne;
+
+  /// No description provided for @chipEditLock.
+  ///
+  /// In zh, this message translates to:
+  /// **'锁定分类'**
+  String get chipEditLock;
+
+  /// No description provided for @chipEditUnlock.
+  ///
+  /// In zh, this message translates to:
+  /// **'解锁分类'**
+  String get chipEditUnlock;
+
+  /// No description provided for @chipEditUnavailable.
+  ///
+  /// In zh, this message translates to:
+  /// **'无法载入所选漫画，请检查是否属于同一资源库。'**
+  String get chipEditUnavailable;
+
+  /// No description provided for @chipEditSet.
+  ///
+  /// In zh, this message translates to:
+  /// **'统一设置'**
+  String get chipEditSet;
+
+  /// No description provided for @chipEditAlias.
+  ///
+  /// In zh, this message translates to:
+  /// **'使用已有标签'**
+  String get chipEditAlias;
+
+  /// No description provided for @chipEditCreate.
+  ///
+  /// In zh, this message translates to:
+  /// **'创建独立标签'**
+  String get chipEditCreate;
+
+  /// No description provided for @chipUnused.
+  ///
+  /// In zh, this message translates to:
+  /// **'仅未使用'**
+  String get chipUnused;
+
+  /// No description provided for @chipUsage.
+  ///
+  /// In zh, this message translates to:
+  /// **'使用次数'**
+  String get chipUsage;
+
+  /// No description provided for @chipCatalogs.
+  ///
+  /// In zh, this message translates to:
+  /// **'分类管理'**
+  String get chipCatalogs;
+
+  /// No description provided for @chipNewCatalog.
+  ///
+  /// In zh, this message translates to:
+  /// **'新建分类'**
+  String get chipNewCatalog;
+
+  /// No description provided for @chipAllCatalogs.
+  ///
+  /// In zh, this message translates to:
+  /// **'全部分类'**
+  String get chipAllCatalogs;
+
+  /// No description provided for @chipSingle.
+  ///
+  /// In zh, this message translates to:
+  /// **'单选'**
+  String get chipSingle;
+
+  /// No description provided for @chipVisible.
+  ///
+  /// In zh, this message translates to:
+  /// **'编辑时显示'**
+  String get chipVisible;
+
+  /// No description provided for @chipIcon.
+  ///
+  /// In zh, this message translates to:
+  /// **'图标（表情符号）'**
+  String get chipIcon;
+
+  /// No description provided for @chipColor.
+  ///
+  /// In zh, this message translates to:
+  /// **'颜色（#RRGGBB）'**
+  String get chipColor;
+
+  /// No description provided for @chipMove.
+  ///
+  /// In zh, this message translates to:
+  /// **'移动'**
+  String get chipMove;
+
+  /// No description provided for @chipMoveUp.
+  ///
+  /// In zh, this message translates to:
+  /// **'上移'**
+  String get chipMoveUp;
+
+  /// No description provided for @chipMoveDown.
+  ///
+  /// In zh, this message translates to:
+  /// **'下移'**
+  String get chipMoveDown;
+
+  /// No description provided for @chipPickTarget.
+  ///
+  /// In zh, this message translates to:
+  /// **'选择目标'**
+  String get chipPickTarget;
+
+  /// No description provided for @chipPreview.
+  ///
+  /// In zh, this message translates to:
+  /// **'确认变更'**
+  String get chipPreview;
+
+  /// No description provided for @chipKeep.
+  ///
+  /// In zh, this message translates to:
+  /// **'选择要保留的标签'**
+  String get chipKeep;
+
+  /// No description provided for @chipPickDescription.
+  ///
+  /// In zh, this message translates to:
+  /// **'选择要保留的描述'**
+  String get chipPickDescription;
+
+  /// No description provided for @chipComics.
+  ///
+  /// In zh, this message translates to:
+  /// **'漫画'**
+  String get chipComics;
+
+  /// No description provided for @chipArtworks.
+  ///
+  /// In zh, this message translates to:
+  /// **'图片集作品'**
+  String get chipArtworks;
+
+  /// No description provided for @chipDeleteNotice.
+  ///
+  /// In zh, this message translates to:
+  /// **'将删除选中的标签及其全部关联，保留资源及文件。'**
+  String get chipDeleteNotice;
+
+  /// No description provided for @chipNoResults.
+  ///
+  /// In zh, this message translates to:
+  /// **'没有符合条件的标签'**
+  String get chipNoResults;
+
+  /// No description provided for @chipSearch.
+  ///
+  /// In zh, this message translates to:
+  /// **'搜索标签或别名'**
+  String get chipSearch;
+
+  /// No description provided for @chipSelect.
+  ///
+  /// In zh, this message translates to:
+  /// **'选择标签'**
+  String get chipSelect;
+
+  /// No description provided for @chipEditCategory.
+  ///
+  /// In zh, this message translates to:
+  /// **'编辑分类'**
+  String get chipEditCategory;
+
+  /// No description provided for @chipMergeCatalog.
+  ///
+  /// In zh, this message translates to:
+  /// **'合并分类'**
+  String get chipMergeCatalog;
+
+  /// No description provided for @chipDeleteCatalog.
+  ///
+  /// In zh, this message translates to:
+  /// **'删除分类和所有标签'**
+  String get chipDeleteCatalog;
+
+  /// No description provided for @chipTarget.
+  ///
+  /// In zh, this message translates to:
+  /// **'保留这个标签'**
+  String get chipTarget;
+
+  /// No description provided for @chipChooseCategory.
+  ///
+  /// In zh, this message translates to:
+  /// **'选择分类'**
+  String get chipChooseCategory;
+
+  /// No description provided for @chipEdit.
+  ///
+  /// In zh, this message translates to:
+  /// **'编辑标签'**
+  String get chipEdit;
+
+  /// No description provided for @chipAppearance.
+  ///
+  /// In zh, this message translates to:
+  /// **'外观'**
+  String get chipAppearance;
+
+  /// No description provided for @chipAllTags.
+  ///
+  /// In zh, this message translates to:
+  /// **'全部标签'**
+  String get chipAllTags;
+
   /// No description provided for @catalogProfile.
   ///
   /// In zh, this message translates to:

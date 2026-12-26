@@ -62,7 +62,7 @@ fn catalog_preserves_early_dates_until_explicitly_cleared() {
             let target = Target::Comic("c1".into());
             let mut profile = read(&target).await.unwrap();
             let proposal = Edit {
-                published_at: Some(-172800000),
+                published_at: Some(-172_800_000),
                 ..Edit::default()
             };
             assert!(proposal
@@ -80,14 +80,14 @@ fn catalog_preserves_early_dates_until_explicitly_cleared() {
                         cover: Some(test_png()),
                         ..Edit::default()
                     },
-                    Some(-86400000),
+                    Some(-86_400_000),
                 ),
                 (
                     Edit {
-                        published_at: Some(-172800000),
+                        published_at: Some(-172_800_000),
                         ..Edit::default()
                     },
-                    Some(-172800000),
+                    Some(-172_800_000),
                 ),
                 (
                     Edit {
@@ -105,22 +105,27 @@ fn catalog_preserves_early_dates_until_explicitly_cleared() {
     });
 }
 
+fn write_cover_archive(root: &std::path::Path) -> String {
+    use std::io::Write;
+    let source = root.join("source.cbz");
+    let mut archive = zip::ZipWriter::new(std::fs::File::create(&source).unwrap());
+    archive
+        .start_file("page.png", zip::write::SimpleFileOptions::default())
+        .unwrap();
+    archive.write_all(&test_png()).unwrap();
+    archive.finish().unwrap();
+    source.to_str().unwrap().to_owned()
+}
+
 #[test]
 fn reader_cover_replaces_override_atomically_for_comic_and_series() {
     use hentai_core::catalog::{cover, read, save, Edit, Target};
     use hentai_core::thumbnail::*;
-    use std::io::Write;
     common::with_global_db(|| {
         let temp = TempDir::new().unwrap();
         let path = common::create_fixture_db(temp.path());
-        let source = temp.path().join("source.cbz");
-        let mut archive = zip::ZipWriter::new(std::fs::File::create(&source).unwrap());
-        archive
-            .start_file("page.png", zip::write::SimpleFileOptions::default())
-            .unwrap();
-        archive.write_all(&test_png()).unwrap();
-        archive.finish().unwrap();
-        let source = source.to_str().unwrap();
+        let source = write_cover_archive(temp.path());
+        let source = source.as_str();
         tokio::runtime::Runtime::new().unwrap().block_on(async {
             init_db_at_path(&path).await.unwrap();
             let db = connection().unwrap();

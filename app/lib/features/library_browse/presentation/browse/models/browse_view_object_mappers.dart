@@ -64,6 +64,7 @@ ComicBrowseViewObject comicBrowseViewObjectFromComic(Comic comic) {
     title: comic.title,
     pageCount: comic.pageCount,
     path: comic.path,
+    groupChipName: null,
     tagNames: _topNaturalTagNames(comic),
     searchSnippet: null,
   );

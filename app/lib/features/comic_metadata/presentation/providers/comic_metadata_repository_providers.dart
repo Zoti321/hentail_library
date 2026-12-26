@@ -38,3 +38,14 @@ final Provider<NamedFacetDictionaryRepository> characterRepoProvider =
 
 final Provider<NamedFacetFormListing> namedFacetFormListingProvider =
     requiredProvider('namedFacetFormListingProvider');
+
+typedef ApplyChipBrowseFilter = Future<void> Function({
+  required String libraryId,
+  required int catalogId,
+  required int chipId,
+  required bool imageSet,
+});
+final Provider<ApplyChipBrowseFilter> applyChipBrowseFilterProvider =
+    requiredProvider('applyChipBrowseFilterProvider');
+
+final chipRevisionProvider = Provider<int>((ref) => 0);

@@ -240,3 +240,22 @@ class ComicChipSelection {
     return result;
   }
 }
+
+class ChipResource {
+  const ChipResource({
+    required this.id,
+    required this.title,
+    required this.libraryId,
+    this.imageSetId,
+  });
+  factory ChipResource.fromJson(Map<String, dynamic> json) => ChipResource(
+    id: json['id'] as String,
+    title: json['title'] as String,
+    libraryId: json['library_id'] as String,
+    imageSetId: json['image_set_id'] as String?,
+  );
+  final String id;
+  final String title;
+  final String libraryId;
+  final String? imageSetId;
+}

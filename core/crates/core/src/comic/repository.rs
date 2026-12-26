@@ -62,8 +62,15 @@ pub async fn fetch_comics_page(
     let db = connection()?;
     let mut items = load_comics_ordered(&db, page.comic_ids.clone()).await?;
     if page.groups.iter().any(Option::is_some) {
-        let indexed: HashMap<_,_>=items.into_iter().map(|item|(item.comic_id.clone(),item)).collect();
-        items=page.comic_ids.iter().filter_map(|id|indexed.get(id).cloned()).collect();
+        let indexed: HashMap<_, _> = items
+            .into_iter()
+            .map(|item| (item.comic_id.clone(), item))
+            .collect();
+        items = page
+            .comic_ids
+            .iter()
+            .filter_map(|id| indexed.get(id).cloned())
+            .collect();
     }
     Ok(PagedComicResultDto {
         items,
@@ -90,12 +97,20 @@ pub async fn fetch_comics_browse_page(
     let db = connection()?;
     let mut items = load_comics_browse_ordered(&db, page.comic_ids.clone()).await?;
     if page.groups.iter().any(Option::is_some) {
-        let indexed: HashMap<_,_>=items.into_iter().map(|item|(item.comic_id.clone(),item)).collect();
-        items=page.comic_ids.iter().zip(page.groups).filter_map(|(id,name)| {
-            let mut item=indexed.get(id)?.clone();
-            item.group_chip_name=name;
-            Some(item)
-        }).collect();
+        let indexed: HashMap<_, _> = items
+            .into_iter()
+            .map(|item| (item.comic_id.clone(), item))
+            .collect();
+        items = page
+            .comic_ids
+            .iter()
+            .zip(page.groups)
+            .filter_map(|(id, name)| {
+                let mut item = indexed.get(id)?.clone();
+                item.group_chip_name = name;
+                Some(item)
+            })
+            .collect();
     }
     if let Some(ref q) = query {
         if !q.trim().is_empty() {
@@ -142,7 +157,8 @@ pub async fn fetch_comics_browse_page(
 }
 
 fn comic_filter_has_active_facets(filter: &ComicFilterDto) -> bool {
-    !filter.chips.filters.is_empty() || !filter.resource_types.is_empty()
+    !filter.chips.filters.is_empty()
+        || !filter.resource_types.is_empty()
         || !filter.content_ratings.is_empty()
         || !filter.tags_all.is_empty()
         || !filter.tags_any.is_empty()
@@ -208,7 +224,7 @@ async fn fetch_comics_page_ids(
         window.page_size,
         crate::util::i64_to_i32(window.offset),
     );
-    let (comic_ids,groups) = query_string_ids(&db, &ids_query).await?;
+    let (comic_ids, groups) = query_string_ids(&db, &ids_query).await?;
     Ok(ComicsPageIds {
         groups,
         comic_ids,
@@ -591,17 +607,22 @@ async fn count_filtered(
 async fn query_string_ids(
     db: &DatabaseConnection,
     query: &super::page_query::PageSqlQuery,
-) -> Result<(Vec<String>,Vec<Option<String>>), HentaiError> {
+) -> Result<(Vec<String>, Vec<Option<String>>), HentaiError> {
     let stmt = Statement::from_sql_and_values(
         sea_orm::DatabaseBackend::Sqlite,
         query.sql.clone(),
         query.values.clone(),
     );
-    let rows=db.query_all(stmt).await.map_err(|e|map_db_err(&e))?;
-    rows.into_iter().map(|row|Ok((
-       row.try_get("", "comic_id").map_err(|e|map_db_err(&e))?,
-       row.try_get("", "group_chip_name").map_err(|e|map_db_err(&e))?,
-    ))).collect()
+    let rows = db.query_all(stmt).await.map_err(|e| map_db_err(&e))?;
+    rows.into_iter()
+        .map(|row| {
+            Ok((
+                row.try_get("", "comic_id").map_err(|e| map_db_err(&e))?,
+                row.try_get("", "group_chip_name")
+                    .map_err(|e| map_db_err(&e))?,
+            ))
+        })
+        .collect()
 }
 
 async fn query_ids_from_stmt(

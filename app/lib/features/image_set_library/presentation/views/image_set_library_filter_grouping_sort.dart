@@ -6,7 +6,7 @@ class _ImageSetGroupingSection extends StatelessWidget {
     required this.onSelected,
   });
 
-  final ImageSetGrouping grouping;
+  final ImageSetGrouping? grouping;
   final ValueChanged<ImageSetGrouping> onSelected;
 
   @override

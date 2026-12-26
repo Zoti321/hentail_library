@@ -20,6 +20,7 @@ ComicDetailViewObject comicDetailEntry({
 }) {
   return ComicDetailViewObject(
     title: comic.title,
+    comicId: comic.comicId,
     description: comic.description,
     pageCount: pageCount == null || pageCount == 0 ? null : pageCount,
     publishedLabel: publishedLabel,

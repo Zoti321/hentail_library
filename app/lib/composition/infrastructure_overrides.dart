@@ -91,6 +91,11 @@ List<Override> infrastructureOverrides() => <Override>[
       namedFacets: ref.read(namedFacetManagementRepoProvider),
     ),
   ),
+  chipRevisionProvider.overrideWith(
+    (ref) => ref.watch(
+      libraryRevisionStateProvider.select((state) => state.revision),
+    ),
+  ),
   chipCatalogRepoProvider.overrideWith(
     (Ref ref) => createChipCatalogRepository(),
   ),

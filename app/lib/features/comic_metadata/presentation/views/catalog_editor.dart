@@ -1,9 +1,10 @@
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
-import 'package:eromi/design-system/design_system.dart' show showSuccessSnackbar;
+import 'package:eromi/design-system/design_system.dart'
+    show showSuccessSnackbar;
 import 'package:eromi/features/comic_metadata/domain/catalog_repository.dart';
-import 'package:eromi/features/comic_metadata/presentation/providers/comic_metadata_repository_providers.dart';
+import 'package:eromi/features/comic_metadata/presentation/providers/chip_presenters.dart';
 import 'package:eromi/shared/ui/l10n/app_localizations_x.dart';
 import 'package:eromi/shared/ui/widgets/feedback/app_snackbar.dart';
 import 'package:file_picker/file_picker.dart';
@@ -21,20 +22,14 @@ class CatalogEditorButton extends ConsumerWidget {
   Future<void> _open(BuildContext context, WidgetRef ref) async {
     final target = (id: id, series: series);
     try {
-      final repository = ref.read(catalogRepoProvider);
-      final profile = await repository.read(target);
-      final cover = profile['has_cover'] == true
-          ? await repository.cover(target)
-          : null;
+      final (profile, cover, save) = await ref.read(loadCatalogEditorProvider)(
+        target,
+      );
       if (!context.mounted) return;
       final saved = await showDialog<bool>(
         context: context,
-        builder: (_) => _Editor(
-          repository: repository,
-          target: target,
-          profile: profile,
-          cover: cover,
-        ),
+        builder: (_) =>
+            _Editor(save: save, target: target, profile: profile, cover: cover),
       );
       if (context.mounted && saved == true) {
         showSuccessSnackbar(context, context.l10n.commonSavedToast);
@@ -54,12 +49,12 @@ class CatalogEditorButton extends ConsumerWidget {
 
 class _Editor extends StatefulWidget {
   const _Editor({
-    required this.repository,
+    required this.save,
     required this.target,
     required this.profile,
     required this.cover,
   });
-  final CatalogRepository repository;
+  final Future<void> Function(CatalogData, Uint8List?) save;
   final CatalogTarget target;
   final CatalogData profile;
   final Uint8List? cover;
@@ -172,12 +167,7 @@ class _EditorState extends State<_Editor> {
         Navigator.pop(context);
         return;
       }
-      await widget.repository.save(
-        widget.target,
-        widget.profile['version']! as String,
-        patch,
-        _replacement,
-      );
+      await widget.save(patch, _replacement);
       if (mounted) Navigator.pop(context, true);
     } catch (_) {
       if (mounted) {
@@ -189,43 +179,24 @@ class _EditorState extends State<_Editor> {
     }
   }
 
-  Widget _lock(String field) {
-    final locked = _locks[field] ?? _initialLocks.contains(field);
-    return IconButton(
-      tooltip: context.l10n.catalogLock,
-      isSelected: locked,
-      icon: Icon(locked ? Icons.lock : Icons.lock_open),
-      onPressed: () => setState(() {
-        if (!locked == _initialLocks.contains(field)) {
-          _locks.remove(field);
-        } else {
-          _locks[field] = !locked;
-        }
-      }),
-    );
+  bool _isLocked(String field) =>
+      _locks[field] ?? _initialLocks.contains(field);
+  void _toggleLock(String field) => setState(() {
+    final locked = _isLocked(field);
+    if (!locked == _initialLocks.contains(field)) {
+      _locks.remove(field);
+    } else {
+      _locks[field] = !locked;
+    }
+  });
+  void _change(String field, String value) {
+    if (value == _initial(field)) {
+      _changes.remove(field);
+    } else {
+      _changes[field] = value;
+    }
   }
 
-  Widget _field(String field, String label, {bool multiline = false}) =>
-      Padding(
-        padding: const EdgeInsets.only(top: 12),
-        child: TextFormField(
-          key: ValueKey(field),
-          initialValue: _initial(field),
-          minLines: multiline ? 2 : 1,
-          maxLines: multiline ? 6 : 1,
-          decoration: InputDecoration(
-            labelText: label,
-            suffixIcon: _lock(field),
-          ),
-          onChanged: (value) {
-            if (value == _initial(field)) {
-              _changes.remove(field);
-            } else {
-              _changes[field] = value;
-            }
-          },
-        ),
-      );
   @override
   Widget build(BuildContext context) {
     final labels = context.l10n;
@@ -258,15 +229,35 @@ class _EditorState extends State<_Editor> {
                 ],
                 onChanged: (value) => setState(() => _preference = value!),
               ),
-              _field('title', labels.catalogDisplay),
-              _field('original', labels.catalogOriginal),
-              _field('chinese', labels.catalogChinese),
-              if (!widget.target.series) _field('volume', labels.catalogVolume),
-              _field('aliases', labels.catalogAliases, multiline: true),
-              _field('description', labels.catalogDescription, multiline: true),
-              _field('published_at', labels.catalogPublished),
-              _field('authors', labels.catalogAuthors, multiline: true),
-              _field('tags', labels.catalogTags, multiline: true),
+              for (final (field, label, multiline) in [
+                ('title', labels.catalogDisplay, false),
+                ('original', labels.catalogOriginal, false),
+                ('chinese', labels.catalogChinese, false),
+                if (!widget.target.series)
+                  ('volume', labels.catalogVolume, false),
+                ('aliases', labels.catalogAliases, true),
+                ('description', labels.catalogDescription, true),
+                ('published_at', labels.catalogPublished, false),
+                ('authors', labels.catalogAuthors, true),
+                ('tags', labels.catalogTags, true),
+              ])
+                Padding(
+                  padding: const EdgeInsets.only(top: 12),
+                  child: TextFormField(
+                    key: ValueKey(field),
+                    initialValue: _initial(field),
+                    minLines: multiline ? 2 : 1,
+                    maxLines: multiline ? 6 : 1,
+                    decoration: InputDecoration(
+                      labelText: label,
+                      suffixIcon: _CatalogLock(
+                        locked: _isLocked(field),
+                        onToggle: () => _toggleLock(field),
+                      ),
+                    ),
+                    onChanged: (value) => _change(field, value),
+                  ),
+                ),
               CheckboxListTile(
                 value: _create,
                 title: Text(labels.catalogCreateTags),
@@ -295,7 +286,10 @@ class _EditorState extends State<_Editor> {
                           ),
                     child: Text(labels.catalogRestore),
                   ),
-                  _lock('cover'),
+                  _CatalogLock(
+                    locked: _isLocked('cover'),
+                    onToggle: () => _toggleLock('cover'),
+                  ),
                 ],
               ),
               if (_error case final String message)
@@ -317,6 +311,21 @@ class _EditorState extends State<_Editor> {
           child: Text(labels.commonSave),
         ),
       ],
+    );
+  }
+}
+
+class _CatalogLock extends StatelessWidget {
+  const _CatalogLock({required this.locked, required this.onToggle});
+  final bool locked;
+  final VoidCallback onToggle;
+  @override
+  Widget build(BuildContext context) {
+    return IconButton(
+      tooltip: context.l10n.catalogLock,
+      isSelected: locked,
+      icon: Icon(locked ? Icons.lock : Icons.lock_open),
+      onPressed: onToggle,
     );
   }
 }

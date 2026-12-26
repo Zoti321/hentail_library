@@ -86,7 +86,9 @@ class ComicMetadataEditSession extends _$ComicMetadataEditSession {
   }
 
   /// 校验并保存。
-  Future<ComicMetadataEditSaveResult> save() async {
+  Future<ComicMetadataEditSaveResult> save({
+    Future<void> Function()? saveCatalogs,
+  }) async {
     if (state.saving) {
       return ComicMetadataEditSaveResult.busy;
     }
@@ -110,6 +112,8 @@ class ComicMetadataEditSession extends _$ComicMetadataEditSession {
 
     state = state.copyWith(saving: true);
     try {
+      await saveCatalogs?.call();
+      if (!ref.mounted) return ComicMetadataEditSaveResult.busy;
       await ref.read(saveComicMetadataUseCaseProvider)(
         comicMetadataFormFromDraft(state.draft, _original).normalized,
         _original,

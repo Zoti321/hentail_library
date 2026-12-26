@@ -1,3 +1,7 @@
+import 'package:eromi/features/comic_metadata/public/providers/comic_metadata_repository_providers.dart'
+    show chipCatalogRepoProvider;
+import 'package:eromi/features/comic_metadata/public/contracts.dart'
+    show ChipBrowseIndex;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:eromi/features/image_set_library/application/edit_image_set_artwork_use_case.dart';
 import 'package:eromi/features/image_set_library/application/load_image_set_catalog_page_use_case.dart';
@@ -115,8 +119,11 @@ List<Override> imageSetLibraryOverrides() {
     ),
     imageSetListQueryProvider.overrideWithValue(loadSets.call),
     imageSetCatalogPageQueryProvider.overrideWithValue(loadCatalogPage.call),
-    imageSetBrowsePreferencesRepositoryProvider.overrideWithValue(
-      const ImageSetBrowsePreferencesRepositoryImpl(),
+    imageSetBrowsePreferencesRepositoryProvider.overrideWith(
+      (ref) => ImageSetBrowsePreferencesRepositoryImpl(
+        loadChipIndex: () =>
+            ChipBrowseIndex.load(ref.read(chipCatalogRepoProvider)),
+      ),
     ),
     imageSetFacetsQueryProvider.overrideWithValue(loadFacets.call),
     imageSetUpdateNameCommandProvider.overrideWith(

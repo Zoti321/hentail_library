@@ -1,3 +1,4 @@
+import 'package:eromi/features/comic_metadata/public/ui/owner_chip_rows.dart';
 import 'package:flutter/material.dart';
 import 'package:eromi/l10n/app_localizations.dart';
 import 'package:eromi/shared/ui/l10n/app_localizations_x.dart';
@@ -39,22 +40,31 @@ class AuthorDetailComicsSection extends StatelessWidget {
           ),
         ),
         SizedBox(height: theme.spacing.md),
-        if (facets.isNotEmpty) ...<Widget>[
-          Wrap(
-            alignment: WrapAlignment.start,
-            spacing: kComicDetailMetaChipGap,
-            runSpacing: kComicDetailMetaChipGap,
-            children: <Widget>[
-              for (final AuthorFacetCount item in facets)
-                M3EChip(
-                  label: '${item.name} ${item.attachmentCount}',
-                  type: M3EChipType.suggestion,
-                  onPressed: () {},
+        OwnerChipRows(
+          kind: 'Author',
+          ownerId: detail.id.toString(),
+          fallback: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (facets.isNotEmpty) ...<Widget>[
+                Wrap(
+                  alignment: WrapAlignment.start,
+                  spacing: kComicDetailMetaChipGap,
+                  runSpacing: kComicDetailMetaChipGap,
+                  children: <Widget>[
+                    for (final AuthorFacetCount item in facets)
+                      M3EChip(
+                        label: '${item.name} ${item.attachmentCount}',
+                        type: M3EChipType.suggestion,
+                        onPressed: () {},
+                      ),
+                  ],
                 ),
+                SizedBox(height: theme.spacing.lg),
+              ],
             ],
           ),
-          SizedBox(height: theme.spacing.lg),
-        ],
+        ),
         Wrap(
           alignment: WrapAlignment.start,
           spacing: theme.spacing.sm,

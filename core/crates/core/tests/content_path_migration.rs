@@ -1,6 +1,7 @@
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
 mod common;
+use hentai_core::catalog::{read, save, Edit, Target};
 use hentai_core::*;
 use sea_orm::{ConnectionTrait, Statement};
 
@@ -35,7 +36,6 @@ fn full_content_match_preserves_comic_and_series_state_after_folder_move() {
             record_reading(&ReadingHistoryDto { comic_id: old_id.clone(), title: "My title".into(), last_read_time_ms: now_ms(), page_index: Some(1), page_count: None }).await.unwrap();
             update_series_user_meta(&old_series, UpdateSeriesUserMetaDto { name: Some("My series".into()), ..Default::default() }).await.unwrap();
             update_series_item_sort_order(&old_series, &old_id, 9.5).await.unwrap();
-            use hentai_core::catalog::{read,save,Edit,Target};
             let member=Target::Comic(old_id.clone());
             let group=Target::Series(old_series.clone());
             let before=read(&member).await.unwrap();

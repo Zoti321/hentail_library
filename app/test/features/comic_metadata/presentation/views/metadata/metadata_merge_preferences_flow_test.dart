@@ -25,7 +25,7 @@ void main() {
           tester,
           overrides: [
             appNavigatorProvider.overrideWithValue(_Navigator()),
-            namedFacetManagementViewModelProvider(ManagedNamedFacetKind.tag)
+            namedFacetManagementViewModelProvider(ManagedNamedFacetKind.author)
                 .overrideWith(() => selection),
             mergeConfirmationSkippedQueryProvider.overrideWithValue(
               () async => skipped,
@@ -36,7 +36,7 @@ void main() {
               skipped = value;
             }),
           ],
-          home: const Scaffold(body: MetadataManagementPage()),
+          home: const Scaffold(body: MetadataManagementPage(tab: 'authors')),
         );
         await tester.pumpAndSettle();
         await tester.tap(find.text(l10n.metadataMergeSelectionLabel(2)));
@@ -87,7 +87,7 @@ class _Selection extends NamedFacetManagementViewModel {
 
 class _Navigator implements AppNavigator {
   @override
-  String? queryParameter(String key) => 'tags';
+  String? queryParameter(String key) => 'authors';
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

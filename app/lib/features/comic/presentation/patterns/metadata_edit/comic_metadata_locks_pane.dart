@@ -10,10 +10,12 @@ class ComicMetadataLocksPane extends StatelessWidget {
   const ComicMetadataLocksPane({
     super.key,
     required this.locks,
+    this.includeNamedFacets = true,
     required this.onLockChanged,
   });
 
   final ComicMetaLocks locks;
+  final bool includeNamedFacets;
   final ComicMetadataLockChanged onLockChanged;
 
   @override
@@ -47,26 +49,29 @@ class ComicMetadataLocksPane extends StatelessWidget {
           locked: locks.languages,
           onChanged: (bool locked) => onLockChanged(languages: locked),
         ),
-        MetadataFieldLockKvEntry(
-          label: l10n.comicDetailParodies,
-          locked: locks.parodies,
-          onChanged: (bool locked) => onLockChanged(parodies: locked),
-        ),
+        if (includeNamedFacets)
+          MetadataFieldLockKvEntry(
+            label: l10n.comicDetailParodies,
+            locked: locks.parodies,
+            onChanged: (bool locked) => onLockChanged(parodies: locked),
+          ),
         MetadataFieldLockKvEntry(
           label: l10n.comicDetailAuthors,
           locked: locks.authors,
           onChanged: (bool locked) => onLockChanged(authors: locked),
         ),
-        MetadataFieldLockKvEntry(
-          label: l10n.comicDetailCharacters,
-          locked: locks.characters,
-          onChanged: (bool locked) => onLockChanged(characters: locked),
-        ),
-        MetadataFieldLockKvEntry(
-          label: l10n.comicDetailTags,
-          locked: locks.tags,
-          onChanged: (bool locked) => onLockChanged(tags: locked),
-        ),
+        if (includeNamedFacets)
+          MetadataFieldLockKvEntry(
+            label: l10n.comicDetailCharacters,
+            locked: locks.characters,
+            onChanged: (bool locked) => onLockChanged(characters: locked),
+          ),
+        if (includeNamedFacets)
+          MetadataFieldLockKvEntry(
+            label: l10n.comicDetailTags,
+            locked: locks.tags,
+            onChanged: (bool locked) => onLockChanged(tags: locked),
+          ),
       ],
     );
   }

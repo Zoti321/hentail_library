@@ -101,6 +101,7 @@ class _Comics extends Fake implements ComicCatalogRepository {
           title: 'Comic $id ${filter.query ?? 'all'}',
           pageCount: 1,
           path: '/$id',
+          groupChipName: null,
           tagNames: const [],
           searchSnippet: null,
         ),

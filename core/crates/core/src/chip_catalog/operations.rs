@@ -15,21 +15,45 @@ pub struct ChipRedirects {
 /// Resolve previously saved filter and grouping identities after merges.
 /// # Errors
 /// Returns storage errors if the identity history cannot be read.
-pub async fn chip_browse_redirects() -> Result<ChipRedirects,HentaiError> {
-    let db=connection()?;
-    let txn=db.begin().await.map_err(|e|map_db_err(&e))?;
-    async fn read(db:&impl ConnectionTrait, table:&str)->Result<BTreeMap<i64,i64>,HentaiError>{
-        rows(db,&format!("SELECT old_id,target_id FROM {table}"),vec![]).await?
-        .iter().map(|row|Ok((column(row,"old_id")?,column(row,"target_id")?))).collect()
+pub async fn chip_browse_redirects() -> Result<ChipRedirects, HentaiError> {
+    async fn read(
+        db: &impl ConnectionTrait,
+        table: &str,
+    ) -> Result<BTreeMap<i64, i64>, HentaiError> {
+        rows(db, &format!("SELECT old_id,target_id FROM {table}"), vec![])
+            .await?
+            .iter()
+            .map(|row| Ok((column(row, "old_id")?, column(row, "target_id")?)))
+            .collect()
     }
-    let redirects=ChipRedirects{catalogs:read(&txn,"chip_catalog_redirects").await?,chips:read(&txn,"chip_redirects").await?};
-    txn.commit().await.map_err(|e|map_db_err(&e))?;
+    let db = connection()?;
+    let txn = db.begin().await.map_err(|e| map_db_err(&e))?;
+    let redirects = ChipRedirects {
+        catalogs: read(&txn, "chip_catalog_redirects").await?,
+        chips: read(&txn, "chip_redirects").await?,
+    };
+    txn.commit().await.map_err(|e| map_db_err(&e))?;
     Ok(redirects)
 }
 
-async fn redirect(db:&impl ConnectionTrait,table:&str,source:i64,target:i64)->Result<(),HentaiError>{
-    execute(db,&format!("UPDATE {table} SET target_id=? WHERE target_id=?"),vec![target.into(),source.into()]).await?;
-    execute(db,&format!("INSERT INTO {table}(old_id,target_id) VALUES(?,?)"),vec![source.into(),target.into()]).await
+async fn redirect(
+    db: &impl ConnectionTrait,
+    table: &str,
+    source: i64,
+    target: i64,
+) -> Result<(), HentaiError> {
+    execute(
+        db,
+        &format!("UPDATE {table} SET target_id=? WHERE target_id=?"),
+        vec![target.into(), source.into()],
+    )
+    .await?;
+    execute(
+        db,
+        &format!("INSERT INTO {table}(old_id,target_id) VALUES(?,?)"),
+        vec![source.into(), target.into()],
+    )
+    .await
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

@@ -1,5 +1,9 @@
 import 'dart:async';
 
+import 'package:eromi/features/comic_metadata/public/ui/chip_browse_panel.dart';
+import 'package:eromi/features/comic_metadata/public/contracts.dart'
+    show ChipBrowse;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:eromi/design-system/design_system.dart';
@@ -277,6 +281,15 @@ class _ImageSetFilterSortBodyState
           ),
           const SizedBox(height: 8),
           _ImageSetFilterFields(
+            chips: prefs.chips,
+            onChips: (chips) => _replace(
+              prefs.copyWith(
+                chips: chips,
+                grouping: chips.groupCatalogId == null
+                    ? prefs.grouping
+                    : ImageSetGrouping.none,
+              ),
+            ),
             authors: _authors,
             tags: _tags,
             parodies: _parodies,
@@ -297,9 +310,17 @@ class _ImageSetFilterSortBodyState
           ),
           const SizedBox(height: 8),
           _ImageSetGroupingSection(
-            grouping: prefs.grouping,
-            onSelected: (ImageSetGrouping grouping) =>
-                unawaited(_replace(prefs.copyWith(grouping: grouping))),
+            grouping: prefs.chips.groupCatalogId == null
+                ? prefs.grouping
+                : null,
+            onSelected: (ImageSetGrouping grouping) => unawaited(
+              _replace(
+                prefs.copyWith(
+                  chips: prefs.chips.groupBy(null),
+                  grouping: grouping,
+                ),
+              ),
+            ),
           ),
           const SizedBox(height: 24),
           Padding(

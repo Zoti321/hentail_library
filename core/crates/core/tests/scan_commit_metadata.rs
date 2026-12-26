@@ -57,6 +57,48 @@ fn with_db(test: impl FnOnce(&tokio::runtime::Runtime, DatabaseConnection)) {
 }
 
 #[test]
+fn scan_respects_independent_chip_locks_and_semantic_names() {
+    use hentai_core::chip_catalog::{list_chip_catalogs, update_chip_catalog};
+    with_db(|runtime, db| {
+        runtime.block_on(async {
+            let existing = seed(&db).await;
+            let mut tags = list_chip_catalogs()
+                .await
+                .unwrap()
+                .into_iter()
+                .find(|catalog| catalog.semantic.as_deref() == Some("Tag"))
+                .unwrap();
+            tags.name = "Labels".into();
+            update_chip_catalog(tags).await.unwrap();
+            for name in ["Manual", "Revised"] {
+                update_comic_user_meta(
+                    &existing.comic_id,
+                    UpdateComicUserMetaDto {
+                        tags: Some(vec![name.into()]),
+                        ..Default::default()
+                    },
+                )
+                .await
+                .unwrap();
+            }
+            let mut source = resource_comic(LOCATION, "Scan");
+            source.tags = vec!["Automatic".into()];
+            source.characters = vec!["Character".into()];
+            for comic in [source, resource_comic(LOCATION, "Missing fields")] {
+                let plan = build_scan_replace_plan(&db, vec![item(comic)], "")
+                    .await
+                    .unwrap();
+                apply_scan_replace_plan(&db, &plan, "").await.unwrap();
+                let current = find_comic_by_id(&existing.comic_id).await.unwrap().unwrap();
+                assert_eq!(current.tags, ["Revised"]);
+                assert_eq!(current.characters, ["Character"]);
+                assert!(current.locks.tags && !current.locks.characters);
+            }
+        });
+    });
+}
+
+#[test]
 fn scan_commit_preserves_user_values_locks_and_page_count_written_after_planning() {
     with_db(|runtime, db| {
         runtime.block_on(async {

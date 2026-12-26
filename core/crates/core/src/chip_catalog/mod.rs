@@ -2,6 +2,11 @@
 //! retain their own owners; legacy named facets are compatibility views.
 
 mod operations;
+mod owners;
+pub use owners::*;
+pub mod exchange;
+pub use exchange::{export_dictionary, import_dictionary};
+pub mod scraping;
 pub mod selection;
 
 use sea_orm::{ConnectionTrait, DatabaseBackend, QueryResult, Statement, TransactionTrait, Value};
@@ -325,13 +330,16 @@ pub async fn create_chip_catalog(display_name: String) -> Result<ChipCatalog, He
 /// # Errors
 /// Returns validation, conflict or database failures.
 pub async fn update_chip_catalog(catalog: ChipCatalog) -> Result<(), HentaiError> {
-    resolve_catalog_update(catalog,vec![]).await
+    resolve_catalog_update(catalog, vec![]).await
 }
 
 /// Apply an explicit keep choice per conflict in the configuration transaction.
 /// # Errors
 /// Rejects missing, duplicate or stale choices and invalid settings.
-pub async fn resolve_catalog_update(catalog:ChipCatalog,singles:Vec<ChipSingleResolution>)->Result<(),HentaiError>{
+pub async fn resolve_catalog_update(
+    catalog: ChipCatalog,
+    singles: Vec<ChipSingleResolution>,
+) -> Result<(), HentaiError> {
     crate::library_write::with_library_write(||async {
         let db=connection()?; let txn=db.begin().await.map_err(|e|map_db_err(&e))?;
         let old=catalog_in(&txn,catalog.id).await?;
@@ -370,10 +378,13 @@ pub async fn preview_chip_catalog_update(
     if old.semantic != catalog.semantic {
         return Err(HentaiError::validation("immutable semantic"));
     }
-    catalog_conflicts(&txn,&catalog).await
+    catalog_conflicts(&txn, &catalog).await
 }
 
-async fn catalog_conflicts(txn:&impl ConnectionTrait,catalog:&ChipCatalog)->Result<Vec<ChipSingleConflict>,HentaiError>{
+async fn catalog_conflicts(
+    txn: &impl ConnectionTrait,
+    catalog: &ChipCatalog,
+) -> Result<Vec<ChipSingleConflict>, HentaiError> {
     let mut conflicts = Vec::new();
     if catalog.single_select {
         for (kind, table, owner) in [
@@ -527,19 +538,42 @@ pub(super) async fn refresh(
     crate::search::reindex_all_search_docs(db).await
 }
 
-#[derive(Debug,Serialize)]
+#[derive(Debug, Serialize)]
 pub struct ChipResource {
- pub kind:String, pub id:String,pub title:String,pub library_id:String,pub image_set_id:Option<String>
+    pub kind: String,
+    pub id: String,
+    pub title: String,
+    pub library_id: String,
+    pub image_set_id: Option<String>,
 }
 
 /// Navigation targets for a chip, respecting trash and rating visibility.
 /// # Errors
 /// Returns database failures.
-pub async fn chip_resources(chip_id:i64,show_r18:bool)->Result<Vec<ChipResource>,HentaiError>{
- rows(&connection()?,"SELECT 'Comic' AS kind,c.comic_id AS id,m.title,c.library_id,NULL AS image_set_id
+pub async fn chip_resources(
+    chip_id: i64,
+    show_r18: bool,
+) -> Result<Vec<ChipResource>, HentaiError> {
+    rows(
+        &connection()?,
+        "SELECT 'Comic' AS kind,c.comic_id AS id,m.title,c.library_id,NULL AS image_set_id
  FROM comic_chips j JOIN comics c USING(comic_id) JOIN comic_meta m USING(comic_id)
  WHERE j.chip_id=? AND c.deleted_at IS NULL AND (? OR m.content_rating<>'r18')
  UNION ALL SELECT 'Artwork',a.artwork_id,a.title,a.library_id,a.image_set_id
  FROM artwork_chips j JOIN artworks a USING(artwork_id) JOIN image_sets s USING(image_set_id)
- WHERE j.chip_id=? AND a.trashed=0 AND s.deleted_at IS NULL ORDER BY title,id",vec![chip_id.into(),show_r18.into(),chip_id.into()]).await?.iter().map(|r|Ok(ChipResource{kind:column(r,"kind")?,id:column(r,"id")?,title:column(r,"title")?,library_id:column(r,"library_id")?,image_set_id:column(r,"image_set_id")?})).collect()
+ WHERE j.chip_id=? AND a.trashed=0 AND s.deleted_at IS NULL ORDER BY title,id",
+        vec![chip_id.into(), show_r18.into(), chip_id.into()],
+    )
+    .await?
+    .iter()
+    .map(|r| {
+        Ok(ChipResource {
+            kind: column(r, "kind")?,
+            id: column(r, "id")?,
+            title: column(r, "title")?,
+            library_id: column(r, "library_id")?,
+            image_set_id: column(r, "image_set_id")?,
+        })
+    })
+    .collect()
 }

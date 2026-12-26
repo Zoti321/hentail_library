@@ -11,12 +11,14 @@ class ManagementCatalogToolbar extends StatelessWidget {
   const ManagementCatalogToolbar({
     super.key,
     required this.facet,
+    this.compact = false,
     required this.facetCount,
     required this.onFacetChanged,
   });
 
   final ManagedNamedFacetKind facet;
   final int facetCount;
+  final bool compact;
   final ValueChanged<ManagedNamedFacetKind> onFacetChanged;
 
   void _handleSelected(int index) {
@@ -35,7 +37,9 @@ class ManagementCatalogToolbar extends StatelessWidget {
       children: <Widget>[
         Expanded(
           child: ExpressiveSegmentedBar(
-            segments: ManagedNamedFacetUi.capsuleSegments(l10n),
+            segments: compact
+                ? ManagedNamedFacetUi.capsuleSegments(l10n).take(2).toList()
+                : ManagedNamedFacetUi.capsuleSegments(l10n),
             selectedIndex: ManagedNamedFacetUi.indexOf(facet),
             onSelected: _handleSelected,
           ),

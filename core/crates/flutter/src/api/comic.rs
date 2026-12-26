@@ -24,7 +24,10 @@ impl From<ComicGroupingDto> for ComicGrouping {
 
 #[derive(Debug, Clone, Copy)]
 pub enum ChipMatchDto {
-    Any, All, Exclude, Unassigned,
+    Any,
+    All,
+    Exclude,
+    Unassigned,
 }
 
 #[derive(Debug, Clone)]
@@ -44,16 +47,20 @@ impl From<ChipBrowseDto> for hentai_core::ChipBrowse {
     fn from(value: ChipBrowseDto) -> Self {
         use hentai_core::ChipMatch;
         Self {
-            filters: value.filters.into_iter().map(|f| hentai_core::ChipFilter {
-                catalog_id: f.catalog_id,
-                mode: match f.mode {
-                    ChipMatchDto::Any => ChipMatch::Any,
-                    ChipMatchDto::All => ChipMatch::All,
-                    ChipMatchDto::Exclude => ChipMatch::Exclude,
-                    ChipMatchDto::Unassigned => ChipMatch::Unassigned,
-                },
-                chip_ids: f.chip_ids,
-            }).collect(),
+            filters: value
+                .filters
+                .into_iter()
+                .map(|f| hentai_core::ChipFilter {
+                    catalog_id: f.catalog_id,
+                    mode: match f.mode {
+                        ChipMatchDto::Any => ChipMatch::Any,
+                        ChipMatchDto::All => ChipMatch::All,
+                        ChipMatchDto::Exclude => ChipMatch::Exclude,
+                        ChipMatchDto::Unassigned => ChipMatch::Unassigned,
+                    },
+                    chip_ids: f.chip_ids,
+                })
+                .collect(),
             group_catalog_id: value.group_catalog_id,
         }
     }
@@ -224,7 +231,7 @@ impl From<hentai_core::ComicDto> for ComicDto {
 impl From<ComicFilterDto> for hentai_core::ComicFilterDto {
     fn from(value: ComicFilterDto) -> Self {
         Self {
-            chips: value.chips.map(Into::into).unwrap_or_default(),
+            chips: value.chips.map_or_else(Default::default, Into::into),
             show_r18: value.show_r18,
             query: value.query,
             resource_types: value.resource_types,

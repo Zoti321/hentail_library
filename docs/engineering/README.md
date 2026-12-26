@@ -11,6 +11,7 @@
 - [测试与 CI](gate.md)：GitHub Actions Gate / Nightly、测试缝、manifest 与慢轨。
 - [Rust binary size](rust-binary-size.md)：FRB cdylib release knobs、APK 三件套与 bloat 分析。
 - [维护操作](maintainer.md)：日志支持与标签字典导入。
+- [动态分类](metadata-classification.md)介绍分类身份、编辑、筛选和备份恢复的验证方法。
 - [文件元数据写入](metadata-writeback.md)：独立模块、格式映射、扩展协议与验证；[RAR 写入限制](rar-metadata-writing.md)。
 
 开发起步见根目录 [README](../../README.md) 和 [贡献指南](../../CONTRIBUTING.md)，脚本用途见 [scripts/README](../../scripts/README.md)。

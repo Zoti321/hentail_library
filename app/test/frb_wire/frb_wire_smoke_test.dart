@@ -144,7 +144,7 @@ void main() {
     },
   );
 
-  test('export comic metadata returns schema v1 json bytes', () {
+  test('schema v2 export includes the built-in classification dictionary', () {
     final Directory appDataDir = Directory.systemTemp.createTempSync(
       'frb_wire_export_',
     );
@@ -155,7 +155,16 @@ void main() {
     );
     final Map<String, dynamic> payload =
         jsonDecode(utf8.decode(bytes)) as Map<String, dynamic>;
-    expect(payload['schema_version'], 1);
+    expect(payload['schema_version'], 2);
+    final archive = payload['classifications'] as Map<String, dynamic>;
+    final dictionary = archive['dictionary'] as Map<String, dynamic>;
+    final catalogs = dictionary['catalogs'] as List<dynamic>;
+    expect(catalogs.map((dynamic item) => item['semantic']), [
+      'Character',
+      'Parody',
+      'Tag',
+    ]);
+    expect(archive['locks'], isEmpty);
     expect(payload['comics'], isA<List<dynamic>>());
     expect(payload['comics'], isEmpty);
   });

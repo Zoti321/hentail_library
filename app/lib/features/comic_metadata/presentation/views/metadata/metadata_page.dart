@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'chip_management.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -63,6 +65,10 @@ class _MetadataManagementPageState
   @override
   Widget build(BuildContext context) {
     final int queryIndex = _tabIndexFromQuery(widget.tab);
+    if (queryIndex != 0) {
+      _selectedTabIndex = null;
+      return ChipManagement(key: ValueKey(widget.tab), tab: widget.tab);
+    }
     // 首页统计卡等深链改 query 时，同步本地 tab（保留切换方向）。
     if (_selectedTabIndex != queryIndex) {
       final int previousIndex = _selectedTabIndex ?? queryIndex;
@@ -139,7 +145,7 @@ class _MetadataManagementPageState
       _selectedTabIndex = index;
       _showInlineCreateField = false;
     });
-    _syncSearchFieldToKind(metadataTabKind(index));
+    if (index == 0) _syncSearchFieldToKind(metadataTabKind(index));
     // replace：仅改 query，保留首页 push 进来的栈，返回仍可 pop。
     ref.read(appNavigatorProvider).replaceMetadataTab(_tabQueryForIndex(index));
     _scrollToContentTop();
@@ -342,6 +348,7 @@ class _MetadataPageView extends ConsumerWidget {
                 child: ManagementCatalogToolbar(
                   facet: kind,
                   facetCount: totalCount,
+                  compact: true,
                   onFacetChanged: (ManagedNamedFacetKind value) =>
                       host._handleTabSelected(
                         kManagedNamedFacetTabOrder.indexOf(value),

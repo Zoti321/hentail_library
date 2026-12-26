@@ -237,6 +237,7 @@ class _ImageSetArtworkDetailBody extends StatelessWidget {
       onRead: onRead,
     );
     final Widget metadata = ImageSetArtworkDetailMetadataReadonly(
+      libraryId: libraryId,
       artwork: artwork,
       facets: facets,
     );

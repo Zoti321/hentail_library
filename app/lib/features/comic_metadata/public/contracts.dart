@@ -1,6 +1,8 @@
 /// comic_metadata: contracts.
 library;
 
+export 'package:eromi/features/comic_metadata/domain/chip_browse.dart';
+
 export 'package:eromi/features/comic_metadata/domain/chip_catalog.dart';
 export 'package:eromi/features/comic_metadata/domain/chip_catalog_repository.dart';
 

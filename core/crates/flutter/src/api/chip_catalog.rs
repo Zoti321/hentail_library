@@ -1,13 +1,44 @@
 //! Versioned JSON transport for stable metadata identities. All validation and
 //! transactions stay in Core; transport decoding never executes arbitrary SQL.
 use super::init::HentaiErrorDto;
-use hentai_core::chip_catalog::{self as core, selection};
+use hentai_core::chip_catalog::{self as core, scraping, selection};
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Deserialize)]
 #[serde(tag = "operation", deny_unknown_fields)]
 enum Request {
+    SourceRules,
+    ConfigureSource {
+        rule: scraping::SourceRule,
+    },
+    PreviewSource {
+        proposal: scraping::Proposal,
+    },
+    ApplySource {
+        operation_id: String,
+        plan: Box<scraping::Plan>,
+        approved: bool,
+        reviewed_removals: bool,
+    },
+    UndoSource {
+        operation_id: String,
+    },
     BrowseRedirects,
+    OwnerChips {
+        kind: String,
+        id: String,
+        show_r18: bool,
+    },
+    UpdateArtwork {
+        library_id: String,
+        artwork_id: String,
+        catalogs: Vec<selection::ComicCatalogDraft>,
+    },
+    ExportDictionary,
+    ImportDictionary {
+        payload: serde_json::Value,
+        catalog_id: Option<i64>,
+    },
     ListCatalogs,
     ListChips {
         catalog_id: Option<i64>,
@@ -27,9 +58,14 @@ enum Request {
     CreateCatalog {
         name: String,
     },
-    ChipResources { chip_id:i64, #[serde(default)] show_r18:bool },
+    ChipResources {
+        chip_id: i64,
+        #[serde(default)]
+        show_r18: bool,
+    },
     UpdateCatalog {
-        #[serde(default)] singles:Vec<core::ChipSingleResolution>,
+        #[serde(default)]
+        singles: Vec<core::ChipSingleResolution>,
         catalog: core::ChipCatalog,
     },
     PreviewCatalog {
@@ -105,7 +141,40 @@ pub async fn chip_catalog_request_frb(request_json: String) -> Result<String, He
         );
     }
     match envelope.request {
+        Request::SourceRules => encode(&scraping::rules().await?),
+        Request::ConfigureSource { rule } => encode(&scraping::configure(&rule).await?),
+        Request::PreviewSource { proposal } => encode(&scraping::preview(&proposal).await?),
+        Request::ApplySource {
+            operation_id,
+            plan,
+            approved,
+            reviewed_removals,
+        } => encode(
+            &scraping::apply(
+                &operation_id,
+                &plan,
+                scraping::Review {
+                    approved,
+                    reviewed_removals,
+                },
+            )
+            .await?,
+        ),
+        Request::UndoSource { operation_id } => encode(&scraping::undo(&operation_id).await?),
         Request::BrowseRedirects => encode(&core::chip_browse_redirects().await?),
+        Request::OwnerChips { kind, id, show_r18 } => {
+            encode(&core::owner_chips(&kind, &id, show_r18).await?)
+        }
+        Request::UpdateArtwork {
+            library_id,
+            artwork_id,
+            catalogs,
+        } => encode(&core::update_artwork_chips(&library_id, &artwork_id, catalogs).await?),
+        Request::ExportDictionary => encode(&core::export_dictionary().await?),
+        Request::ImportDictionary {
+            payload,
+            catalog_id,
+        } => encode(&core::import_dictionary(payload, catalog_id).await?),
         Request::ListCatalogs => encode(&core::list_chip_catalogs().await?),
         Request::ListChips { catalog_id } => encode(&core::list_metadata_chips(catalog_id).await?),
         Request::QueryChips {
@@ -120,8 +189,12 @@ pub async fn chip_catalog_request_frb(request_json: String) -> Result<String, He
             encode(&core::resolve_legacy_chip(semantic, name).await?)
         }
         Request::CreateCatalog { name } => encode(&core::create_chip_catalog(name).await?),
-        Request::ChipResources{chip_id,show_r18}=>encode(&core::chip_resources(chip_id,show_r18).await?),
-        Request::UpdateCatalog { catalog,singles } => encode(&core::resolve_catalog_update(catalog,singles).await?),
+        Request::ChipResources { chip_id, show_r18 } => {
+            encode(&core::chip_resources(chip_id, show_r18).await?)
+        }
+        Request::UpdateCatalog { catalog, singles } => {
+            encode(&core::resolve_catalog_update(catalog, singles).await?)
+        }
         Request::PreviewCatalog { catalog } => {
             encode(&core::preview_chip_catalog_update(catalog).await?)
         }

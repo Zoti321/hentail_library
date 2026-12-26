@@ -1,3 +1,4 @@
+import 'package:eromi/shared/domain/library/chip_browse.dart' show ChipBrowse;
 import 'package:eromi/features/image_set_library/domain/image_set.dart';
 import 'package:eromi/shared/domain/models/value_objects/page_request.dart';
 
@@ -64,6 +65,7 @@ enum ImageSetGrouping { none, byAuthor }
 /// Persisted Image set library browse preferences (filter + sort + grouping + page size).
 class ImageSetBrowsePreferences {
   const ImageSetBrowsePreferences({
+    this.chips = const ChipBrowse(),
     this.authors = const ImageSetFacetFilter(),
     this.tags = const ImageSetFacetFilter(),
     this.parodies = const ImageSetFacetFilter(),
@@ -76,6 +78,7 @@ class ImageSetBrowsePreferences {
 
   static const ImageSetBrowsePreferences defaults = ImageSetBrowsePreferences();
 
+  final ChipBrowse chips;
   final ImageSetFacetFilter authors;
   final ImageSetFacetFilter tags;
   final ImageSetFacetFilter parodies;
@@ -86,6 +89,7 @@ class ImageSetBrowsePreferences {
   final int pageSize;
 
   bool get hasActiveFilters =>
+      chips.isActive ||
       authors.isActive ||
       tags.isActive ||
       parodies.isActive ||
@@ -95,6 +99,7 @@ class ImageSetBrowsePreferences {
       grouping != ImageSetGrouping.none;
 
   ImageSetBrowsePreferences copyWith({
+    ChipBrowse? chips,
     ImageSetFacetFilter? authors,
     ImageSetFacetFilter? tags,
     ImageSetFacetFilter? parodies,
@@ -104,6 +109,7 @@ class ImageSetBrowsePreferences {
     ImageSetGrouping? grouping,
     int? pageSize,
   }) => ImageSetBrowsePreferences(
+    chips: chips ?? this.chips,
     authors: authors ?? this.authors,
     tags: tags ?? this.tags,
     parodies: parodies ?? this.parodies,
@@ -118,6 +124,7 @@ class ImageSetBrowsePreferences {
   bool operator ==(Object other) =>
       identical(this, other) ||
       other is ImageSetBrowsePreferences &&
+          other.chips == chips &&
           other.authors == authors &&
           other.tags == tags &&
           other.parodies == parodies &&
@@ -129,6 +136,7 @@ class ImageSetBrowsePreferences {
 
   @override
   int get hashCode => Object.hash(
+    chips,
     authors,
     tags,
     parodies,
@@ -146,12 +154,14 @@ class ImageSetCatalogItem {
     required this.imageCount,
     required this.createdAt,
     this.groupAuthorName,
+    this.groupChipName,
   });
 
   final ImageSet imageSet;
   final int imageCount;
   final int createdAt;
   final String? groupAuthorName;
+  final String? groupChipName;
 }
 
 class PagedImageSetCatalog {

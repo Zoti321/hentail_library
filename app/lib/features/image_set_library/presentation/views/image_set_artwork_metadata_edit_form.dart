@@ -1,3 +1,6 @@
+import 'package:flutter/foundation.dart';
+import 'package:eromi/features/comic_metadata/public/contracts.dart';
+import 'package:eromi/features/comic_metadata/public/ui/owner_chip_rows.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:eromi/design-system/design_system.dart';
@@ -43,6 +46,51 @@ class ImageSetArtworkMetadataEditFormState
   late ImageSetArtworkMetadataForm _form;
   String? _linkError;
   bool _saving = false;
+  final _changes = <int, List<int>>{};
+  final _created = <int, MetadataChip>{};
+
+  Future<void> _pick(ChipCatalog catalog, OwnerChipData data) async {
+    final actions = ref.read(artworkChipActionsProvider);
+    Future<MetadataChip> create(String name) async {
+      final chip = await actions.create(catalog.id, name);
+      _created[chip.id] = chip;
+      return chip;
+    }
+
+    final picked = await showDialog<Set<int>>(
+      context: context,
+      builder: (context) => MetadataChipPicker(
+        catalog: catalog,
+        chips: {
+          ...{for (final chip in data.chips) chip.id: chip},
+          ..._created,
+        }.values,
+        create: create,
+      ),
+    );
+    if (!mounted || picked == null) return;
+    final initial = _initial(catalog.id, data);
+    _update(catalog.id, initial, {
+      if (!catalog.singleSelect) ...(_changes[catalog.id] ?? initial),
+      ...picked,
+    });
+  }
+
+  Set<int> _initial(int catalog, OwnerChipData data) => {
+    for (final chip in data.chips)
+      if (chip.catalogId == catalog && data.counts.containsKey(chip.id))
+        chip.id,
+  };
+
+  void _update(int catalog, Set<int> initial, Set<int> next) {
+    setState(() {
+      if (setEquals(initial, next)) {
+        _changes.remove(catalog);
+      } else {
+        _changes[catalog] = next.toList();
+      }
+    });
+  }
 
   @override
   void initState() {
@@ -70,10 +118,11 @@ class ImageSetArtworkMetadataEditFormState
     if (!draft.validate().isValid) {
       return false;
     }
-    return widget.artwork.metadataDiffAgainst(
-      draft,
-      currentFacets: widget.initialFacets,
-    ) is ImageSetArtworkMetadataDraftChanges;
+    return _changes.isNotEmpty ||
+        widget.artwork.metadataDiffAgainst(
+          draft,
+          currentFacets: widget.initialFacets,
+        ) is ImageSetArtworkMetadataDraftChanges;
   }
 
   @override
@@ -109,6 +158,13 @@ class ImageSetArtworkMetadataEditFormState
           setState(() {});
           return;
         case ImageSetArtworkMetadataApplySucceeded():
+          if (_changes.isNotEmpty) {
+            await ref
+                .read(artworkChipActionsProvider)
+                .save(widget.libraryId, widget.artwork.artworkId, _changes);
+            if (!mounted) return;
+            ref.invalidate(ownerChipsProvider);
+          }
           showSuccessSnackbar(context, l10n.artworkDetailSaved);
           if (Navigator.canPop(context)) {
             Navigator.of(context).pop();
@@ -167,6 +223,14 @@ class ImageSetArtworkMetadataEditFormState
   Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
     final M3EThemeData theme = M3ETheme.of(context);
+    final categories = ref.watch(
+      ownerChipsProvider((kind: 'Artwork', id: widget.artwork.artworkId)),
+    );
+    final labels = {
+      for (final chip in categories.value?.chips ?? const <MetadataChip>[])
+        chip.id: chip,
+      ..._created,
+    };
     final WindowSizeClass sizeClass = windowSizeClassOf(context);
     final double gap = MetadataEditFormMetrics.sectionGap(sizeClass);
     final bool linkLimitReached = !ArtworkLinkSpecification.canAcceptAnother(
@@ -268,24 +332,63 @@ class ImageSetArtworkMetadataEditFormState
           ),
         ),
         SizedBox(height: theme.spacing.sm),
-        _ArtworkFacetField(
-          kind: ImageSetNamedFacetKind.tag,
-          label: l10n.metadataTabTags,
-          facets: _form.facets,
-          onFacetsChanged: _setFacets,
-        ),
-        _ArtworkFacetField(
-          kind: ImageSetNamedFacetKind.parody,
-          label: l10n.metadataTabParodies,
-          facets: _form.facets,
-          onFacetsChanged: _setFacets,
-        ),
-        _ArtworkFacetField(
-          kind: ImageSetNamedFacetKind.character,
-          label: l10n.metadataTabCharacters,
-          facets: _form.facets,
-          onFacetsChanged: _setFacets,
-        ),
+        if (categories.value case final data?)
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final catalog in data.catalogs.where(
+                (item) => item.visible,
+              )) ...[
+                TextButton.icon(
+                  onPressed: _saving ? null : () => _pick(catalog, data),
+                  icon: const Icon(Icons.add),
+                  label: Text(catalog.name),
+                ),
+                Wrap(
+                  spacing: 6,
+                  children: [
+                    for (final id
+                        in _changes[catalog.id] ?? _initial(catalog.id, data))
+                      InputChip(
+                        label: Text(labels[id]?.name ?? '#$id'),
+                        onDeleted: _saving
+                            ? null
+                            : () {
+                                final initial = _initial(catalog.id, data);
+                                _update(
+                                  catalog.id,
+                                  initial,
+                                  {...(_changes[catalog.id] ?? initial)}
+                                    ..remove(id),
+                                );
+                              },
+                      ),
+                  ],
+                ),
+              ],
+            ],
+          )
+        else if (categories.hasError) ...[
+          _ArtworkFacetField(
+            kind: ImageSetNamedFacetKind.tag,
+            label: l10n.metadataTabTags,
+            facets: _form.facets,
+            onFacetsChanged: _setFacets,
+          ),
+          _ArtworkFacetField(
+            kind: ImageSetNamedFacetKind.parody,
+            label: l10n.metadataTabParodies,
+            facets: _form.facets,
+            onFacetsChanged: _setFacets,
+          ),
+          _ArtworkFacetField(
+            kind: ImageSetNamedFacetKind.character,
+            label: l10n.metadataTabCharacters,
+            facets: _form.facets,
+            onFacetsChanged: _setFacets,
+          ),
+        ] else
+          const LinearProgressIndicator(),
       ],
     );
 

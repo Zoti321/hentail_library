@@ -302,6 +302,7 @@ _Avoid_: Series, legacy work kind.
 _Avoid_: character Tag, legacy actor kind.
 
 **Named metadata facet**: The compatibility vocabulary for the built-in Tag, Parody and Character classifications. Author retains its independent identity and Language remains a closed list.
+_Avoid_: metadata field when facet identity matters, tag family.
 
 **ChipCatalog**: A global, non-nested metadata classification (Chinese UI: 分类) with stable identity and shared display and selection rules. Character, Parody and Tag are its built-in semantics.
 _Avoid_: Resource Catalog, Flutter Chip, nested classification.
@@ -311,7 +312,6 @@ _Avoid_: Author, Language, Series, a name as a permanent identity.
 
 **ChipAlias**: An alternative name (Chinese UI: 别名) belonging to one MetadataChip, without a separate label identity.
 _Avoid_: duplicate label, cross-catalog identity.
-_Avoid_: metadata field when facet identity matters, tag family.
 
 **Named facet attachment count**: Number of currently visible Comics attached to a facet across Libraries (by stable identity for Author), including zero for unused entries; used in candidate ordering and metadata chips.
 _Avoid_: session reference count, popularity, ref_count.

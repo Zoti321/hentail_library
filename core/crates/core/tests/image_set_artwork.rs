@@ -79,6 +79,44 @@ fn write_jpg(path: &Path, tag: &[u8]) {
     fs::write(path, tag).expect("write");
 }
 
+async fn verify_artwork_selection(
+    library: &str,
+    set_id: &str,
+    artwork_id: &str,
+    catalog_id: i64,
+    chip: i64,
+) {
+    use hentai_core::chip_catalog::*;
+    update_artwork_chips(
+        library,
+        artwork_id,
+        vec![selection::ComicCatalogDraft {
+            catalog_id,
+            chip_ids: vec![chip],
+        }],
+    )
+    .await
+    .unwrap();
+    assert_eq!(
+        owner_chips("ImageSet", set_id, false).await.unwrap()[0].chip_id,
+        chip
+    );
+    assert_eq!(
+        owner_chips("Artwork", artwork_id, false).await.unwrap()[0].chip_id,
+        chip
+    );
+    update_artwork_chips(
+        library,
+        artwork_id,
+        vec![selection::ComicCatalogDraft {
+            catalog_id,
+            chip_ids: vec![],
+        }],
+    )
+    .await
+    .unwrap();
+}
+
 #[test]
 fn stable_chips_survive_artwork_regrouping() {
     use hentai_core::chip_catalog::*;
@@ -119,6 +157,7 @@ fn stable_chips_survive_artwork_regrouping() {
             )
             .await
             .unwrap();
+            verify_artwork_selection(library, &set_id, &target.artwork_id, catalog.id, chip).await;
             let merged = merge_artworks(
                 library,
                 &target.artwork_id,

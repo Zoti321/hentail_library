@@ -379,12 +379,21 @@ fn dictionary_changes_and_trash_restore_schedule_only_committed_current_metadata
 
 #[test]
 fn cbz_execution_roundtrips_all_metadata_and_updates_observations_without_page_changes() {
+    use hentai_core::chip_catalog::{
+        create_chip_catalog, create_metadata_chip, owner_chips, selection::*,
+    };
     common::with_local_library(
         "writeback-execute.sqlite",
         &[("book.cbz", 2)],
         |library, runtime| {
             runtime.block_on(async {
             let comic = first_comic(&library.library_id).await;
+            let style = create_chip_catalog("Style".into()).await.unwrap();
+            let ink = create_metadata_chip(style.id,"Ink".into(),String::new(),vec![]).await.unwrap();
+            let baseline = read_comic_chip_selection(library.library_id.clone(),vec![comic.comic_id.clone()]).await.unwrap();
+            apply_comic_chip_drafts(library.library_id.clone(),baseline,vec![ComicChipDraft {
+                comic_id:comic.comic_id.clone(), catalogs:vec![ComicCatalogDraft {catalog_id:style.id,chip_ids:vec![ink.id]}], ..Default::default()
+            }],false).await.unwrap();
             update_comic_user_meta(&comic.comic_id, UpdateComicUserMetaDto {
                 title: Some("标题 <&>".into()), description: Some("A\nB".into()), published_at: Some(1_700_000_000_123),
                 authors: Some(vec!["A,B".into(), "C;D".into()]), tags: Some(vec!["tag,with,comma".into()]),
@@ -428,6 +437,7 @@ fn cbz_execution_roundtrips_all_metadata_and_updates_observations_without_page_c
             let imported = hentai_core::resource::parsed_to_comic(&hentai_core::resource::parse_file(std::path::Path::new(&comic.path)).unwrap().unwrap());
             assert_eq!(imported.description, None);
             assert_eq!(imported.tags.len(), 0);
+            assert!(owner_chips("Comic",&comic.comic_id,true).await.unwrap().iter().any(|value|value.chip_id==ink.id));
             assert_eq!(imported.author_names(), current.author_names());
         });
         },

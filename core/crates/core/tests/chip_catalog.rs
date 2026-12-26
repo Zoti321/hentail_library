@@ -537,7 +537,7 @@ fn legacy_upgrade_failure_rolls_back_then_retry_preserves_unused_trash_and_autho
         let path = temp.path().join("legacy.sqlite");
         tokio::runtime::Runtime::new().unwrap().block_on(async {
             let db=Database::connect(format!("sqlite://{}?mode=rwc",path.to_string_lossy().replace('\\',"/"))).await.unwrap();
-            let prior=u32::try_from(migration::Migrator::migrations().len()-1).unwrap();
+            let prior=u32::try_from(migration::Migrator::migrations().iter().position(|m|m.name().ends_with("chip_catalogs")).unwrap()).unwrap();
             migration::Migrator::up(&db,Some(prior)).await.unwrap();
             sql(&db,"INSERT INTO libraries(library_id,kind,root_path,name,enabled_format_groups,created_at) VALUES('lib','local','E:/legacy','Legacy','[]',1);
                 INSERT INTO authors(id,name) VALUES(123,'Author');
@@ -582,6 +582,231 @@ fn legacy_upgrade_failure_rolls_back_then_retry_preserves_unused_trash_and_autho
             let restored=find_comic_by_id("trash").await.unwrap().unwrap();assert_eq!(restored.tags,vec!["same"]);assert_eq!(restored.characters,vec!["same"]);assert!(restored.locks.tags);assert_eq!(restored.authors[0].id,Some(123));
             let found=fetch_comics_page(PageRequestDto{page:1,page_size:20},ComicFilterDto{library_id:Some("lib".into()),query:Some("same".into()),..Default::default()},ComicGrouping::None,ComicSortOptionDto::default()).await.unwrap();
             assert_eq!(found.items.iter().map(|c|c.comic_id.as_str()).collect::<Vec<_>>(),["trash"]);
+            assert_upgraded_library_round_trip(&path).await;
+        });
+    });
+}
+
+async fn assert_upgraded_library_round_trip(path: &std::path::Path) {
+    let source = create_chip_catalog("Temporary".into()).await.unwrap().id;
+    let target = create_chip_catalog("Style".into()).await.unwrap().id;
+    let create = |catalog| create_metadata_chip(catalog, "same".into(), String::new(), vec![]);
+    let original = create(source).await.unwrap().id;
+    let retained = create(target).await.unwrap().id;
+    let read = || read_comic_chip_selection("lib".into(), vec!["trash".into()]);
+    let edit = |baseline, catalog_id, chip_ids| {
+        apply_comic_chip_drafts(
+            "lib".into(),
+            baseline,
+            vec![ComicChipDraft {
+                comic_id: "trash".into(),
+                catalogs: vec![ComicCatalogDraft {
+                    catalog_id,
+                    chip_ids,
+                }],
+                ..Default::default()
+            }],
+            true,
+        )
+    };
+    edit(read().await.unwrap(), source, vec![original])
+        .await
+        .unwrap();
+    apply_chip_operation(
+        ChipOperation::MergeCatalog {
+            source_id: source,
+            target_id: target,
+        },
+        true,
+        vec![],
+        vec![],
+    )
+    .await
+    .unwrap();
+    db::shutdown_db_async().await;
+    init_db_at_path(path).await.unwrap();
+    let browse = || {
+        fetch_comics_page(
+            PageRequestDto {
+                page: 1,
+                page_size: 10,
+            },
+            ComicFilterDto {
+                library_id: Some("lib".into()),
+                chips: ChipBrowse {
+                    filters: vec![ChipFilter {
+                        catalog_id: target,
+                        mode: ChipMatch::Any,
+                        chip_ids: vec![retained],
+                    }],
+                    group_catalog_id: None,
+                },
+                ..Default::default()
+            },
+            ComicGrouping::None,
+            ComicSortOptionDto::default(),
+        )
+    };
+    let expected = read().await.unwrap();
+    assert!(expected[0]
+        .catalogs
+        .iter()
+        .any(|value| value.catalog_id == target && value.locked && value.chip_ids == [retained]));
+    assert_eq!(browse().await.unwrap().items[0].comic_id, "trash");
+    let archive = export_comic_metadata(ExportComicMetadataOptions {
+        include_orphan_facets: true,
+        ..Default::default()
+    })
+    .await
+    .unwrap();
+    edit(expected.clone(), target, vec![]).await.unwrap();
+    set_comic_chip_lock("trash".into(), target, false)
+        .await
+        .unwrap();
+    assert!(browse().await.unwrap().items.is_empty());
+    assert_eq!(import_comic_metadata(&archive).await.unwrap().applied, 1);
+    let actual = read().await.unwrap();
+    assert_eq!(actual[0].catalogs, expected[0].catalogs);
+    assert_eq!(actual[0].author_ids, [123]);
+    assert_eq!(browse().await.unwrap().items[0].comic_id, "trash");
+    assert_author_visibility(retained).await;
+}
+
+async fn assert_author_visibility(retained: i64) {
+    let counts = |show_r18| owner_chips("Author", "123", show_r18);
+    let visible = counts(false).await.unwrap();
+    assert!(visible
+        .iter()
+        .any(|value| value.chip_id == retained && value.count == 1));
+    update_comic_user_meta(
+        "trash",
+        UpdateComicUserMetaDto {
+            content_rating: Some("r18".into()),
+            ..Default::default()
+        },
+    )
+    .await
+    .unwrap();
+    assert!(counts(false).await.unwrap().is_empty());
+    assert_eq!(counts(true).await.unwrap().len(), visible.len());
+    trash_comics(vec!["trash".into()]).await.unwrap();
+    assert!(counts(true).await.unwrap().is_empty());
+    restore_comics(vec!["trash".into()]).await.unwrap();
+    assert_eq!(counts(true).await.unwrap().len(), visible.len());
+}
+
+fn source_reviews() -> [hentai_core::chip_catalog::scraping::Review; 3] {
+    use hentai_core::chip_catalog::scraping::Review;
+    let rejected = Review {
+        approved: false,
+        reviewed_removals: false,
+    };
+    let additions = Review {
+        approved: true,
+        reviewed_removals: false,
+    };
+    let removals = Review {
+        approved: true,
+        reviewed_removals: true,
+    };
+    [rejected, additions, removals]
+}
+
+#[test]
+fn classification_source_review_scopes_contributions_and_undo() {
+    use hentai_core::chip_catalog::scraping::*;
+    let [rejected, additions, removals] = source_reviews();
+    common::with_global_db(|| {
+        let temp = tempfile::tempdir().unwrap();
+        tokio::runtime::Runtime::new().unwrap().block_on(async {
+            init_db_at_path(temp.path().join("source.sqlite"))
+                .await
+                .unwrap();
+            let library = create_local_library("E:/chips", None).await.unwrap();
+            seed_comics(&library.library_id, 1).await;
+            let style = create_chip_catalog("Style".into()).await.unwrap();
+            let proposal = Proposal {
+                comic_id: "c1".into(),
+                source: "A".into(),
+                entry: "123".into(),
+                field: "style".into(),
+                names: vec![" Blue ".into()],
+                complete: true,
+            };
+            assert_eq!(preview(&proposal).await.unwrap().add, Vec::<String>::new());
+            let mut rule = SourceRule {
+                source: "A".into(),
+                field: "style".into(),
+                target: Destination::Catalog(style.id),
+                policy: Policy::Replace,
+                allow_create: false,
+            };
+            configure(&rule).await.unwrap();
+            assert_eq!(preview(&proposal).await.unwrap().missing, ["Blue"]);
+            rule.allow_create = true;
+            configure(&rule).await.unwrap();
+            let plan = preview(&proposal).await.unwrap();
+            assert_eq!(plan.add, ["Blue"]);
+            assert!(apply("1", &plan, rejected).await.is_err());
+            assert_eq!(
+                list_metadata_chips(Some(style.id)).await.unwrap(),
+                Vec::<MetadataChip>::new()
+            );
+            apply("1", &plan, additions).await.unwrap();
+            apply("1", &plan, additions).await.unwrap();
+            let other = Proposal {
+                source: "B".into(),
+                ..proposal.clone()
+            };
+            assert_eq!(preview(&other).await.unwrap().add, Vec::<String>::new());
+            configure(&SourceRule {
+                source: "B".into(),
+                ..rule.clone()
+            })
+            .await
+            .unwrap();
+            apply("2", &preview(&other).await.unwrap(), additions)
+                .await
+                .unwrap();
+            let mut withdraw = Proposal {
+                names: vec![],
+                complete: false,
+                ..proposal.clone()
+            };
+            assert_eq!(
+                preview(&withdraw).await.unwrap().remove,
+                Vec::<String>::new()
+            );
+            withdraw.complete = true;
+            let plan = preview(&withdraw).await.unwrap();
+            assert_eq!(plan.remove, ["Blue"]);
+            assert!(apply("3", &plan, additions).await.is_err());
+            apply("3", &plan, removals).await.unwrap();
+            assert_eq!(
+                list_metadata_chips(Some(style.id)).await.unwrap()[0].comic_ids,
+                ["c1"]
+            );
+            withdraw.source = "B".into();
+            apply("4", &preview(&withdraw).await.unwrap(), removals)
+                .await
+                .unwrap();
+            assert_eq!(
+                list_metadata_chips(Some(style.id)).await.unwrap()[0].comic_ids,
+                Vec::<String>::new()
+            );
+            undo("4").await.unwrap();
+            assert_eq!(
+                list_metadata_chips(Some(style.id)).await.unwrap()[0].comic_ids,
+                ["c1"]
+            );
+            set_comic_chip_lock("c1".into(), style.id, true)
+                .await
+                .unwrap();
+            assert_eq!(
+                preview(&withdraw).await.unwrap().remove,
+                Vec::<String>::new()
+            );
+            assert!(undo("3").await.is_err());
         });
     });
 }
@@ -770,24 +995,137 @@ async fn seed_eight_facets() {
 
 #[test]
 fn changing_to_single_requires_a_valid_choice_for_every_conflict() {
- common::with_global_db(|| {
- let temp=tempfile::tempdir().unwrap();
- tokio::runtime::Runtime::new().unwrap().block_on(async {
- init_db_at_path(temp.path().join("choices.sqlite")).await.unwrap();
- let library=create_local_library("E:/chips",None).await.unwrap();
- seed_comics(&library.library_id,1).await;
- let mut catalog=create_chip_catalog("Style".into()).await.unwrap();
- let x=create_metadata_chip(catalog.id,"X".into(),String::new(),vec![]).await.unwrap();
- let y=create_metadata_chip(catalog.id,"Y".into(),String::new(),vec![]).await.unwrap();
- let baseline=read_comic_chip_selection(library.library_id.clone(),vec!["c1".into()]).await.unwrap();
- apply_comic_chip_drafts(library.library_id,baseline,vec![ComicChipDraft{comic_id:"c1".into(),catalogs:vec![ComicCatalogDraft{catalog_id:catalog.id,chip_ids:vec![x.id,y.id]}],..Default::default()}],false).await.unwrap();
- catalog.single_select=true;
- assert!(update_chip_catalog(catalog.clone()).await.is_err());
- assert_eq!(chip_resources(x.id,false).await.unwrap()[0].title,"Comic 1");
- let resolution=ChipSingleResolution{owner_kind:"Comic".into(),owner_id:"c1".into(),catalog_id:catalog.id,keep_chip_id:y.id};
- resolve_catalog_update(catalog,vec![resolution]).await.unwrap();
- assert!(chip_resources(x.id,false).await.unwrap().is_empty());
- assert_eq!(chip_resources(y.id,false).await.unwrap().len(),1);
- });
- });
+    common::with_global_db(|| {
+        let temp = tempfile::tempdir().unwrap();
+        tokio::runtime::Runtime::new().unwrap().block_on(async {
+            init_db_at_path(temp.path().join("choices.sqlite"))
+                .await
+                .unwrap();
+            let library = create_local_library("E:/chips", None).await.unwrap();
+            seed_comics(&library.library_id, 1).await;
+            let mut catalog = create_chip_catalog("Style".into()).await.unwrap();
+            let x = create_metadata_chip(catalog.id, "X".into(), String::new(), vec![])
+                .await
+                .unwrap();
+            let y = create_metadata_chip(catalog.id, "Y".into(), String::new(), vec![])
+                .await
+                .unwrap();
+            let baseline = read_comic_chip_selection(library.library_id.clone(), vec!["c1".into()])
+                .await
+                .unwrap();
+            apply_comic_chip_drafts(
+                library.library_id,
+                baseline,
+                vec![ComicChipDraft {
+                    comic_id: "c1".into(),
+                    catalogs: vec![ComicCatalogDraft {
+                        catalog_id: catalog.id,
+                        chip_ids: vec![x.id, y.id],
+                    }],
+                    ..Default::default()
+                }],
+                false,
+            )
+            .await
+            .unwrap();
+            catalog.single_select = true;
+            assert!(update_chip_catalog(catalog.clone()).await.is_err());
+            assert_eq!(
+                chip_resources(x.id, false).await.unwrap()[0].title,
+                "Comic 1"
+            );
+            let resolution = ChipSingleResolution {
+                owner_kind: "Comic".into(),
+                owner_id: "c1".into(),
+                catalog_id: catalog.id,
+                keep_chip_id: y.id,
+            };
+            resolve_catalog_update(catalog, vec![resolution])
+                .await
+                .unwrap();
+            assert!(chip_resources(x.id, false).await.unwrap().is_empty());
+            assert_eq!(chip_resources(y.id, false).await.unwrap().len(), 1);
+        });
+    });
+}
+
+#[test]
+fn exchange_and_backup_preserve_custom_identity_and_locks() {
+    common::with_global_db(|| {
+        let temp = tempfile::tempdir().unwrap();
+        tokio::runtime::Runtime::new().unwrap().block_on(async {
+            init_db_at_path(temp.path().join("round.sqlite"))
+                .await
+                .unwrap();
+            let library = create_local_library("E:/chips", None).await.unwrap();
+            seed_comics(&library.library_id, 1).await;
+            let custom = create_chip_catalog("Style".into()).await.unwrap();
+            for _ in 0..2 {
+                import_dictionary(serde_json::json!({"tags":["Ink","Ink"]}), Some(custom.id))
+                    .await
+                    .unwrap();
+            }
+            let chips = list_metadata_chips(Some(custom.id)).await.unwrap();
+            assert_eq!(chips.len(), 1);
+            let id = chips[0].id;
+            update_metadata_chip(
+                id,
+                "Ink".into(),
+                "style".into(),
+                vec![ChipAlias {
+                    name: "Sumi".into(),
+                }],
+            )
+            .await
+            .unwrap();
+            let dict = export_dictionary().await.unwrap();
+            import_dictionary(serde_json::to_value(dict).unwrap(), None)
+                .await
+                .unwrap();
+            assert_eq!(list_metadata_chips(Some(custom.id)).await.unwrap().len(), 1);
+            let baseline = read_comic_chip_selection(library.library_id.clone(), vec!["c1".into()])
+                .await
+                .unwrap();
+            apply_comic_chip_drafts(
+                library.library_id,
+                baseline,
+                vec![ComicChipDraft {
+                    comic_id: "c1".into(),
+                    catalogs: vec![ComicCatalogDraft {
+                        catalog_id: custom.id,
+                        chip_ids: vec![id],
+                    }],
+                    ..Default::default()
+                }],
+                false,
+            )
+            .await
+            .unwrap();
+            let backup = export_comic_metadata(ExportComicMetadataOptions {
+                include_orphan_facets: true,
+                ..Default::default()
+            })
+            .await
+            .unwrap();
+            let expected = list_metadata_chips(Some(custom.id)).await.unwrap();
+            db::shutdown_db_async().await;
+            init_db_at_path(temp.path().join("restored.sqlite"))
+                .await
+                .unwrap();
+            let lib = create_local_library("E:/chips", None).await.unwrap();
+            seed_comics(&lib.library_id, 1).await;
+            assert_eq!(import_comic_metadata(&backup).await.unwrap().applied, 1);
+            assert_eq!(
+                list_metadata_chips(Some(custom.id)).await.unwrap(),
+                expected
+            );
+            let final_state = read_comic_chip_selection(lib.library_id, vec!["c1".into()])
+                .await
+                .unwrap();
+            assert!(final_state[0]
+                .catalogs
+                .iter()
+                .any(|c| c.catalog_id == custom.id && c.locked));
+        });
+    });
 }

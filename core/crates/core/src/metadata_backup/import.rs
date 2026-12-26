@@ -73,6 +73,7 @@ pub struct ImportPlan {
     pub samples_would_apply: Vec<WouldApplySample>,
     pub samples_not_found: Vec<NotFoundSample>,
     pub samples_ambiguous: Vec<AmbiguousSample>,
+    classifications: Option<crate::chip_catalog::exchange::Archive>,
     applications: Vec<ComicImportApplication>,
     orphan_facets: OrphanFacetsRecord,
     author_links: Vec<crate::metadata_backup::types::AuthorLinkExportRecord>,
@@ -149,16 +150,29 @@ async fn import_comic_metadata_locked(
     let db = connection()?;
     let mut result = ImportComicMetadataResult::default();
 
-    for application in &plan.applications {
-        match apply_comic_record(&db, &application.matched_comic_id, &application.record).await {
-            Ok(()) => result.applied += 1,
-            Err(err) => result.errors.push(format!(
-                "comic {} 导入失败: {}",
-                application.record.comic_id, err.message
-            )),
+    if let Some(archive) = &plan.classifications {
+        let txn = db.begin().await.map_err(|e| map_db_err(&e))?;
+        let mut targets = std::collections::BTreeMap::new();
+        for a in &plan.applications {
+            write_record(&txn, &a.matched_comic_id, &a.record, false).await?;
+            targets.insert(a.record.comic_id.clone(), a.matched_comic_id.clone());
+            result.applied += 1;
+        }
+        archive.restore(&txn, &targets).await?;
+        txn.commit().await.map_err(|e| map_db_err(&e))?;
+        crate::revision::notify_committed();
+    } else {
+        for application in &plan.applications {
+            match apply_comic_record(&db, &application.matched_comic_id, &application.record).await
+            {
+                Ok(()) => result.applied += 1,
+                Err(err) => result.errors.push(format!(
+                    "comic {} 导入失败: {}",
+                    application.record.comic_id, err.message
+                )),
+            }
         }
     }
-
     result.skipped_not_found = plan.skipped_not_found;
     result.skipped_ambiguous = plan.skipped_ambiguous;
 
@@ -240,6 +254,7 @@ async fn plan_comic_metadata_import(bytes: &[u8]) -> Result<ImportPlan, HentaiEr
         samples_would_apply,
         samples_not_found,
         samples_ambiguous,
+        classifications: payload.classifications,
         applications,
         orphan_facets: payload.orphan_facets,
         author_links: payload.author_links,
@@ -249,11 +264,14 @@ async fn plan_comic_metadata_import(bytes: &[u8]) -> Result<ImportPlan, HentaiEr
 fn parse_payload(bytes: &[u8]) -> Result<MetadataBackupPayload, HentaiError> {
     let payload: MetadataBackupPayload = serde_json::from_slice(bytes)
         .map_err(|err| HentaiError::validation(format!("无效的元数据备份 JSON: {err}")))?;
-    if payload.schema_version != SCHEMA_VERSION {
+    if !(1..=SCHEMA_VERSION).contains(&payload.schema_version) {
         return Err(HentaiError::validation(format!(
-            "不支持的 schema_version {}（仅支持 {SCHEMA_VERSION}）",
+            "不支持的 schema_version {}（支持 1–{SCHEMA_VERSION}）",
             payload.schema_version
         )));
+    }
+    if payload.schema_version >= 2 && payload.classifications.is_none() {
+        return Err(HentaiError::validation("元数据备份缺少 classifications"));
     }
     Ok(payload)
 }
@@ -415,22 +433,7 @@ async fn apply_comic_record(
     // One transaction per record: the metadata row, the junction tables and the
     // auto-locks land together (the library write lock is held by the import entry).
     let txn = db.begin().await.map_err(|e| map_db_err(&e))?;
-    update_comic_user_meta_in(
-        &txn,
-        comic_id,
-        UpdateComicUserMetaDto {
-            title: Some(record.meta.title.clone()),
-            content_rating: Some(record.meta.content_rating.clone()),
-            description: Some(record.meta.description.clone().unwrap_or_default()),
-            published_at: Some(record.meta.published_at.unwrap_or(-1)),
-            authors: Some(record.authors.clone()),
-            tags: Some(record.tags.clone()),
-            languages: Some(crate::comic::single_language(&record.meta.languages)),
-            parodies: Some(record.parodies.clone()),
-            characters: Some(record.characters.clone()),
-        },
-    )
-    .await?;
+    write_record(&txn, comic_id, record, true).await?;
     // All nine fields are written, so the auto-lock (ADR-0007) already pins every lock
     // column; an extra set_comic_meta_locks(true × 9) pass would be a second transaction
     // with no additional effect.
@@ -488,6 +491,31 @@ async fn upsert_orphan_names<C: ConnectionTrait>(
         .await
         .map_err(|e| map_db_err(&e))?;
     }
+    Ok(())
+}
+
+async fn write_record(
+    txn: &sea_orm::DatabaseTransaction,
+    comic_id: &str,
+    record: &ComicExportRecord,
+    legacy: bool,
+) -> Result<(), HentaiError> {
+    update_comic_user_meta_in(
+        txn,
+        comic_id,
+        UpdateComicUserMetaDto {
+            title: Some(record.meta.title.clone()),
+            content_rating: Some(record.meta.content_rating.clone()),
+            description: Some(record.meta.description.clone().unwrap_or_default()),
+            published_at: Some(record.meta.published_at.unwrap_or(-1)),
+            authors: Some(record.authors.clone()),
+            tags: legacy.then(|| record.tags.clone()),
+            languages: Some(crate::comic::single_language(&record.meta.languages)),
+            parodies: legacy.then(|| record.parodies.clone()),
+            characters: legacy.then(|| record.characters.clone()),
+        },
+    )
+    .await?;
     Ok(())
 }
 

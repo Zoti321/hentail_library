@@ -1,3 +1,5 @@
+import 'package:eromi/features/comic_metadata/public/ui/owner_chip_rows.dart';
+
 import 'dart:math' as math;
 
 import 'package:eromi/shared/domain/models/value_objects/author_ref.dart';
@@ -30,7 +32,7 @@ class ComicDetailMetadataSection extends StatelessWidget {
     final AppLocalizations l10n = context.l10n;
     final WindowSizeClass sizeClass = windowSizeClassOf(context);
 
-    final Widget chipBlock = DetailMetadataChipRows(
+    final Widget legacyRows = DetailMetadataChipRows(
       parodies: entry.parodies,
       authors: entry.authors,
       characters: entry.characters,
@@ -39,6 +41,28 @@ class ComicDetailMetadataSection extends StatelessWidget {
       onAuthorTap: onAuthorTap,
     );
 
+    final Widget chipBlock = entry.comicId == null
+        ? legacyRows
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              DetailMetadataChipRows(
+                authors: entry.authors,
+                onAuthorTap: onAuthorTap,
+                onChipTap: onChipTap,
+              ),
+              OwnerChipRows(
+                kind: 'Comic',
+                ownerId: entry.comicId!,
+                fallback: DetailMetadataChipRows(
+                  parodies: entry.parodies,
+                  characters: entry.characters,
+                  tags: entry.tags,
+                  onChipTap: onChipTap,
+                ),
+              ),
+            ],
+          );
     final List<Widget> infoRows = <Widget>[
       ComicDetailInfoRow(
         label: l10n.comicDetailResourceFormat,

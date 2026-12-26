@@ -2,3 +2,8 @@
 library;
 
 export 'package:eromi/features/comic_metadata/presentation/views/metadata/metadata_page.dart';
+export 'package:eromi/features/comic_metadata/presentation/views/owner_chip_rows.dart';
+export 'package:eromi/features/comic_metadata/presentation/views/metadata_chip_picker.dart';
+export 'package:eromi/features/comic_metadata/presentation/providers/chip_presenters.dart'
+    show artworkChipActionsProvider;
+export 'package:eromi/features/comic_metadata/presentation/views/chip_browse_panel.dart';

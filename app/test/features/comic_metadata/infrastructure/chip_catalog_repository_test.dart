@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:eromi/features/comic_metadata/domain/chip_catalog.dart';
 import 'package:eromi/features/comic_metadata/infrastructure/repositories/chip_catalog_repository_impl.dart';
 
-Map<String, dynamic> initial(int n) => {
+Map<String, dynamic> _initial(int n) => {
   'comic_id': 'c$n',
   'author_ids': <int>[],
   'catalogs': [
@@ -59,7 +59,7 @@ void main() {
           return jsonEncode({
             'version': 1,
             'result': data['operation'] == 'ReadSelection'
-                ? [for (var n = 1; n <= 8; n++) initial(n)]
+                ? [for (var n = 1; n <= 8; n++) _initial(n)]
                 : fixture,
           });
         },
@@ -105,7 +105,7 @@ void main() {
       expect(saved.affectedCount, 4);
       expect(requests.last['confirmed'], true);
       expect(requests.last['baseline'], [
-        for (var n = 1; n <= 8; n++) initial(n),
+        for (var n = 1; n <= 8; n++) _initial(n),
       ]);
       expect(requests.last['drafts'], drafts.map((d) => d.toJson()).toList());
     },
@@ -136,8 +136,8 @@ void main() {
   test(
     'single-value distribution and stable IDs preserve catalog boundaries',
     () {
-      final a = initial(6);
-      final b = initial(7);
+      final a = _initial(6);
+      final b = _initial(7);
       final selection = ComicChipSelection([
         ComicChipSnapshot.fromJson(a),
         ComicChipSnapshot.fromJson(b),

@@ -21,6 +21,7 @@ class ComicMetadataEditForm extends StatefulWidget {
   const ComicMetadataEditForm({
     super.key,
     this.profile,
+    this.catalogs,
     required this.draft,
     required this.onDraftChanged,
     required this.locks,
@@ -31,6 +32,7 @@ class ComicMetadataEditForm extends StatefulWidget {
   });
 
   final Widget? profile;
+  final Widget? catalogs;
   final ComicMetadataEditDraft draft;
   final ValueChanged<ComicMetadataEditDraft> onDraftChanged;
   final ComicMetaLocks locks;
@@ -85,6 +87,7 @@ class _ComicMetadataEditFormState extends State<ComicMetadataEditForm> {
         (
           label: l10n.dialogEditMetadataTabAuthorsTags,
           body: _AuthorsTagsFields(
+            catalogs: widget.catalogs,
             draft: draft,
             gap: gap,
             l10n: l10n,
@@ -102,6 +105,7 @@ class _ComicMetadataEditFormState extends State<ComicMetadataEditForm> {
         (
           label: l10n.dialogEditMetadataTabFieldLocks,
           body: ComicMetadataLocksPane(
+            includeNamedFacets: widget.catalogs == null,
             locks: widget.locks,
             onLockChanged: widget.onLockChanged,
           ),
@@ -211,6 +215,7 @@ class _GeneralFields extends StatelessWidget {
 
 class _AuthorsTagsFields extends ConsumerWidget {
   const _AuthorsTagsFields({
+    this.catalogs,
     required this.draft,
     required this.gap,
     required this.l10n,
@@ -221,6 +226,7 @@ class _AuthorsTagsFields extends ConsumerWidget {
     required this.onTagsChanged,
   });
 
+  final Widget? catalogs;
   final ComicMetadataEditDraft draft;
   final double gap;
   final AppLocalizations l10n;
@@ -236,18 +242,6 @@ class _AuthorsTagsFields extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         LibraryFacetMultiSelectField(
-          kind: NamedFacetFormKind.parody,
-          label: l10n.comicDetailParodies,
-          scope: scope,
-          selectedNames: draft.parodies,
-          onAdd: (String v) =>
-              onParodiesChanged(listWithAdded(draft.parodies, v)),
-          onRemove: (String v) =>
-              onParodiesChanged(listWithRemoved(draft.parodies, v)),
-          onClearAll: () => onParodiesChanged(const <String>[]),
-        ),
-        SizedBox(height: gap),
-        LibraryFacetMultiSelectField(
           kind: NamedFacetFormKind.author,
           label: l10n.comicDetailAuthors,
           scope: scope,
@@ -259,27 +253,44 @@ class _AuthorsTagsFields extends ConsumerWidget {
           onClearAll: () => onAuthorsChanged(const <String>[]),
         ),
         SizedBox(height: gap),
-        LibraryFacetMultiSelectField(
-          kind: NamedFacetFormKind.character,
-          label: l10n.comicDetailCharacters,
-          scope: scope,
-          selectedNames: draft.characters,
-          onAdd: (String v) =>
-              onCharactersChanged(listWithAdded(draft.characters, v)),
-          onRemove: (String v) =>
-              onCharactersChanged(listWithRemoved(draft.characters, v)),
-          onClearAll: () => onCharactersChanged(const <String>[]),
-        ),
-        SizedBox(height: gap),
-        LibraryFacetMultiSelectField(
-          kind: NamedFacetFormKind.tag,
-          label: l10n.comicDetailTags,
-          scope: scope,
-          selectedNames: draft.tags,
-          onAdd: (String v) => onTagsChanged(listWithAdded(draft.tags, v)),
-          onRemove: (String v) => onTagsChanged(listWithRemoved(draft.tags, v)),
-          onClearAll: () => onTagsChanged(const <String>[]),
-        ),
+        if (catalogs case final Widget dynamicFields)
+          dynamicFields
+        else ...[
+          LibraryFacetMultiSelectField(
+            kind: NamedFacetFormKind.parody,
+            label: l10n.comicDetailParodies,
+            scope: scope,
+            selectedNames: draft.parodies,
+            onAdd: (String v) =>
+                onParodiesChanged(listWithAdded(draft.parodies, v)),
+            onRemove: (String v) =>
+                onParodiesChanged(listWithRemoved(draft.parodies, v)),
+            onClearAll: () => onParodiesChanged(const <String>[]),
+          ),
+          SizedBox(height: gap),
+          LibraryFacetMultiSelectField(
+            kind: NamedFacetFormKind.character,
+            label: l10n.comicDetailCharacters,
+            scope: scope,
+            selectedNames: draft.characters,
+            onAdd: (String v) =>
+                onCharactersChanged(listWithAdded(draft.characters, v)),
+            onRemove: (String v) =>
+                onCharactersChanged(listWithRemoved(draft.characters, v)),
+            onClearAll: () => onCharactersChanged(const <String>[]),
+          ),
+          SizedBox(height: gap),
+          LibraryFacetMultiSelectField(
+            kind: NamedFacetFormKind.tag,
+            label: l10n.comicDetailTags,
+            scope: scope,
+            selectedNames: draft.tags,
+            onAdd: (String v) => onTagsChanged(listWithAdded(draft.tags, v)),
+            onRemove: (String v) =>
+                onTagsChanged(listWithRemoved(draft.tags, v)),
+            onClearAll: () => onTagsChanged(const <String>[]),
+          ),
+        ],
       ],
     );
   }

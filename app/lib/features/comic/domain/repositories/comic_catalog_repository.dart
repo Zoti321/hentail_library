@@ -29,6 +29,7 @@ abstract class ComicCatalogRepository {
           int pageCount,
           String path,
           List<String> tagNames,
+          String? groupChipName,
           String? searchSnippet,
         })
       >

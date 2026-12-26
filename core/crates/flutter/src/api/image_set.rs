@@ -257,7 +257,7 @@ impl From<ImageSetFilterDto> for hentai_core::ImageSetFilterDto {
     fn from(value: ImageSetFilterDto) -> Self {
         Self {
             library_id: value.library_id,
-            chips: value.chips.map(Into::into).unwrap_or_default(),
+            chips: value.chips.map_or_else(Default::default, Into::into),
             authors: value.authors.into(),
             tags: value.tags.into(),
             parodies: value.parodies.into(),

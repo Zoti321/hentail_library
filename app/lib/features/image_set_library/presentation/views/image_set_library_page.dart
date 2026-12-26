@@ -207,6 +207,7 @@ class _ImageSetLibraryPageState extends ConsumerState<ImageSetLibraryPage> {
             Expanded(
               child: catalogAsync.when(
                 data: (PagedImageSetCatalog catalog) => _CatalogBody(
+                  chipGrouped: prefsAsync.value?.chips.groupCatalogId != null,
                   libraryId: widget.libraryId,
                   catalog: catalog,
                   viewMode: _viewMode,
@@ -253,6 +254,7 @@ class _ImageSetLibraryPageState extends ConsumerState<ImageSetLibraryPage> {
 
 class _CatalogBody extends StatelessWidget {
   const _CatalogBody({
+    required this.chipGrouped,
     required this.libraryId,
     required this.catalog,
     required this.viewMode,
@@ -265,6 +267,7 @@ class _CatalogBody extends StatelessWidget {
 
   final String libraryId;
   final PagedImageSetCatalog catalog;
+  final bool chipGrouped;
   final CatalogViewMode viewMode;
   final ValueChanged<CatalogViewMode> onViewModeChanged;
   final ScrollController scrollController;
@@ -293,10 +296,13 @@ class _CatalogBody extends StatelessWidget {
               final ImageSet set = item.imageSet;
               final bool showGroupHeader =
                   index == 0 ||
+                  items[index - 1].groupChipName != item.groupChipName ||
                   items[index - 1].groupAuthorName != item.groupAuthorName;
-              final bool groupingActive = items.any(
-                (ImageSetCatalogItem e) => e.groupAuthorName != null,
-              );
+              final bool groupingActive =
+                  chipGrouped ||
+                  items.any(
+                    (ImageSetCatalogItem e) => e.groupAuthorName != null,
+                  );
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
@@ -307,7 +313,9 @@ class _CatalogBody extends StatelessWidget {
                         bottom: theme.spacing.xs,
                       ),
                       child: Text(
-                        item.groupAuthorName == null
+                        chipGrouped
+                            ? item.groupChipName ?? l10n.chipFilterUnassigned
+                            : item.groupAuthorName == null
                             ? l10n.imageSetGroupUnassignedAuthor
                             : l10n.imageSetGroupAuthorLabel(
                                 item.groupAuthorName!,
@@ -348,10 +356,14 @@ class _CatalogBody extends StatelessWidget {
             final ImageSetCatalogItem item = items[index];
             final ImageSet set = item.imageSet;
             return ImageSetCard(
-              key: ValueKey<String>('imageSet-${set.imageSetId}'),
+              key: chipGrouped
+                  ? ValueKey((set.imageSetId, item.groupChipName))
+                  : ValueKey<String>('imageSet-${set.imageSetId}'),
               libraryId: libraryId,
               imageSetId: set.imageSetId,
-              title: set.name,
+              title: chipGrouped
+                  ? '${item.groupChipName ?? l10n.chipFilterUnassigned} · ${set.name}'
+                  : set.name,
               imageCount: item.imageCount,
               onTap: () => onOpen(item),
             );

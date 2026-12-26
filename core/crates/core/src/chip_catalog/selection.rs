@@ -284,36 +284,77 @@ pub async fn apply_comic_chip_drafts(
     drafts: Vec<ComicChipDraft>,
     confirmed: bool,
 ) -> Result<ComicChipPreview, HentaiError> {
-    crate::library_write::with_library_write(||async {
-        let db=connection()?; let txn=db.begin().await.map_err(|e|map_db_err(&e))?;
-        let preview=derive(&txn,&library_id,&baseline,&drafts).await?;
-        if !confirmed && preview.changes.iter().any(|d|d.requires_confirmation) {return Err(HentaiError::validation("removal or replacement requires confirmation"));}
-        for diff in &preview.changes {
-            let id=&diff.before.comic_id;
-            let before_writeback=crate::resource_metadata::capture_before_in(&txn,id).await?;
-            for field in &diff.catalogs {
-                execute(&txn,"DELETE FROM comic_chips WHERE comic_id=? AND chip_id IN(SELECT id FROM metadata_chips WHERE catalog_id=?)",vec![id.clone().into(),field.catalog_id.into()]).await?;
-                let value=diff.after.catalogs.iter().find(|c|c.catalog_id==field.catalog_id).ok_or_else(||HentaiError::validation("missing final catalog"))?;
-                for chip in &value.chip_ids {execute(&txn,"INSERT INTO comic_chips(comic_id,chip_id) VALUES(?,?)",vec![id.clone().into(),(*chip).into()]).await?;}
-                execute(&txn,"INSERT OR IGNORE INTO comic_chip_locks VALUES(?,?)",vec![id.clone().into(),field.catalog_id.into()]).await?;
-            }
-            if diff.before.author_ids!=diff.after.author_ids {
-                crate::author::replace_comic_author_ids(&txn,id,&diff.after.author_ids).await?;
-                execute(&txn,"UPDATE comic_meta SET authors_locked=1 WHERE comic_id=?",vec![id.clone().into()]).await?;
-            }
-            let mut meta=UpdateComicUserMetaDto::default();
-            if diff.before.content_rating!=diff.after.content_rating {meta.content_rating=Some(diff.after.content_rating.clone());}
-            if diff.before.languages!=diff.after.languages {meta.languages=Some(diff.after.languages.clone());}
-            if diff.before.description!=diff.after.description {meta.description=Some(diff.after.description.clone().unwrap_or_default());}
-            if diff.before.published_at!=diff.after.published_at {meta.published_at=Some(diff.after.published_at.unwrap_or(-1));}
-            update_comic_user_meta_in(&txn,id,meta).await?;
-            crate::comic::write::touch_comic(&txn,id).await?;
-            crate::resource_metadata::record_change_in(&txn,id,before_writeback).await?;
-            crate::search::refresh_search_docs_for_comic_ids(&txn,std::slice::from_ref(id)).await?;
+    crate::library_write::with_library_write(|| async {
+        let db = connection()?;
+        let txn = db.begin().await.map_err(|e| map_db_err(&e))?;
+        let preview = derive(&txn, &library_id, &baseline, &drafts).await?;
+        if !confirmed && preview.changes.iter().any(|d| d.requires_confirmation) {
+            return Err(HentaiError::validation(
+                "removal or replacement requires confirmation",
+            ));
         }
-        txn.commit().await.map_err(|e|map_db_err(&e))?;
-        if !preview.changes.is_empty() {crate::revision::notify_committed();} Ok(preview)
-    }).await
+        for diff in &preview.changes {
+            let id = &diff.before.comic_id;
+            let before_writeback = crate::resource_metadata::capture_before_in(&txn, id).await?;
+            for field in &diff.catalogs {
+                for chip in &field.removed {
+                    execute(
+                        &txn,
+                        "DELETE FROM comic_chips WHERE comic_id=? AND chip_id=?",
+                        vec![id.clone().into(), (*chip).into()],
+                    )
+                    .await?;
+                }
+                for chip in &field.added {
+                    execute(
+                        &txn,
+                        "INSERT INTO comic_chips(comic_id,chip_id) VALUES(?,?)",
+                        vec![id.clone().into(), (*chip).into()],
+                    )
+                    .await?;
+                }
+                execute(
+                    &txn,
+                    "INSERT OR IGNORE INTO comic_chip_locks VALUES(?,?)",
+                    vec![id.clone().into(), field.catalog_id.into()],
+                )
+                .await?;
+            }
+            if diff.before.author_ids != diff.after.author_ids {
+                crate::author::replace_comic_author_ids(&txn, id, &diff.after.author_ids).await?;
+                execute(
+                    &txn,
+                    "UPDATE comic_meta SET authors_locked=1 WHERE comic_id=?",
+                    vec![id.clone().into()],
+                )
+                .await?;
+            }
+            let mut meta = UpdateComicUserMetaDto::default();
+            if diff.before.content_rating != diff.after.content_rating {
+                meta.content_rating = Some(diff.after.content_rating.clone());
+            }
+            if diff.before.languages != diff.after.languages {
+                meta.languages = Some(diff.after.languages.clone());
+            }
+            if diff.before.description != diff.after.description {
+                meta.description = Some(diff.after.description.clone().unwrap_or_default());
+            }
+            if diff.before.published_at != diff.after.published_at {
+                meta.published_at = Some(diff.after.published_at.unwrap_or(-1));
+            }
+            update_comic_user_meta_in(&txn, id, meta).await?;
+            crate::comic::write::touch_comic(&txn, id).await?;
+            crate::resource_metadata::record_change_in(&txn, id, before_writeback).await?;
+            crate::search::refresh_search_docs_for_comic_ids(&txn, std::slice::from_ref(id))
+                .await?;
+        }
+        txn.commit().await.map_err(|e| map_db_err(&e))?;
+        if !preview.changes.is_empty() {
+            crate::revision::notify_committed();
+        }
+        Ok(preview)
+    })
+    .await
 }
 
 async fn apply_draft(

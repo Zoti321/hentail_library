@@ -1,3 +1,5 @@
+import 'package:eromi/features/comic_metadata/public/ui/owner_chip_rows.dart';
+
 import 'dart:async';
 
 import 'package:eromi/shared/application/product_ui_flags.dart';
@@ -78,7 +80,32 @@ class _HomePageState extends ConsumerState<HomePage> {
               )
               .value
         : countsState.value;
+    final data = ref
+        .watch(ownerChipsProvider((kind: 'Home', id: '')))
+        .asData
+        ?.value;
+    final active = <int, int>{};
+    if (data != null) {
+      for (final chip in data.chips) {
+        if ((data.counts[chip.id] ?? 0) > 0) {
+          active.update(chip.catalogId, (n) => n + 1, ifAbsent: () => 1);
+        }
+      }
+    }
     return HomeLayout(
+      catalogStats: data == null
+          ? null
+          : [
+              for (final c in data.catalogs)
+                if (c.visible)
+                  (
+                    name: c.name,
+                    count: active[c.id] ?? 0,
+                    open: () => ref
+                        .read(appNavigatorProvider)
+                        .pushMetadata(tab: 'catalog-${c.id}'),
+                  ),
+            ],
       aggregateCounts: counts == null
           ? null
           : HomeAggregateCounts(

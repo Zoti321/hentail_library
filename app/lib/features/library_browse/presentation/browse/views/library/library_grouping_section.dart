@@ -35,10 +35,12 @@ class _ComicsGroupingSection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final LibraryComicGrouping selected = ref.watch(
+    final LibraryComicGrouping? selected = ref.watch(
       activeLibraryComicFiltersProvider.select(
         (AsyncValue<LibraryComicBrowsePreferences> state) =>
-            state.value?.grouping ?? LibraryComicGrouping.defaultValue,
+            state.value?.chips.groupCatalogId != null
+            ? null
+            : state.value?.grouping ?? LibraryComicGrouping.defaultValue,
       ),
     );
     final notifier = ref.watch(activeLibraryComicFiltersNotifierProvider);

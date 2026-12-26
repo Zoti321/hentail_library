@@ -1,3 +1,4 @@
+import 'package:eromi/features/comic_metadata/public/contracts.dart';
 import 'package:eromi/features/image_set_library/domain/image_set_browse_preferences_repository.dart';
 import 'package:eromi/features/image_set_library/domain/image_set_catalog_query.dart';
 import 'package:eromi/infrastructure/preferences/library_scoped_preferences.dart';
@@ -28,7 +29,9 @@ const String kImageSetBrowseCharactersAnyKey =
 const String kImageSetBrowseCharactersUnassignedKey =
     'image_set_browse_characters_unassigned';
 
+const _chipsKey = 'image_set_chip_filters_v1';
 const List<String> kImageSetBrowsePreferenceKeys = <String>[
+  _chipsKey,
   kImageSetBrowsePageSizeKey,
   kImageSetBrowseSortFieldKey,
   kImageSetBrowseSortDescKey,
@@ -46,7 +49,8 @@ const List<String> kImageSetBrowsePreferenceKeys = <String>[
 
 class ImageSetBrowsePreferencesRepositoryImpl
     implements ImageSetBrowsePreferencesRepository {
-  const ImageSetBrowsePreferencesRepositoryImpl();
+  const ImageSetBrowsePreferencesRepositoryImpl({this.loadChipIndex});
+  final Future<ChipBrowseIndex> Function()? loadChipIndex;
 
   @override
   Future<void> migrateLegacy(Iterable<String> libraryIds) async {
@@ -73,7 +77,8 @@ class ImageSetBrowsePreferencesRepositoryImpl
       await SharedPreferences.getInstance(),
       libraryId,
     );
-    return ImageSetBrowsePreferences(
+    final loaded = ImageSetBrowsePreferences(
+      chips: ChipBrowse.decode(prefs.getString(_chipsKey)),
       authors: _readFacet(
         prefs,
         anyKey: kImageSetBrowseAuthorsAnyKey,
@@ -104,6 +109,36 @@ class ImageSetBrowsePreferencesRepositoryImpl
         prefs.getInt(kImageSetBrowsePageSizeKey),
       ),
     );
+    final loadIndex = loadChipIndex;
+    if (loadIndex == null ||
+        (!loaded.chips.isActive &&
+            !loaded.tags.isActive &&
+            !loaded.parodies.isActive &&
+            !loaded.characters.isActive)) {
+      return loaded;
+    }
+    final index = await loadIndex();
+    final chips = index.restore(
+      loaded.chips,
+      legacy: [
+        for (final (semantic, facet) in [
+          ('Tag', loaded.tags),
+          ('Parody', loaded.parodies),
+          ('Character', loaded.characters),
+        ]) ...[
+          (semantic, ChipMode.any, facet.any),
+          if (facet.unassigned) (semantic, ChipMode.unassigned, <String>{}),
+        ],
+      ],
+    );
+    final next = loaded.copyWith(
+      chips: chips,
+      tags: const ImageSetFacetFilter(),
+      parodies: const ImageSetFacetFilter(),
+      characters: const ImageSetFacetFilter(),
+    );
+    if (next != loaded) await save(libraryId, next);
+    return next;
   }
 
   @override
@@ -120,6 +155,10 @@ class ImageSetBrowsePreferencesRepositoryImpl
     );
     // Update the entire cached query before yielding to another load or reset.
     await Future.wait([
+      if (normalized.chips.isActive)
+        prefs.setString(_chipsKey, normalized.chips.encode())
+      else
+        prefs.remove(_chipsKey),
       prefs.setInt(kImageSetBrowsePageSizeKey, normalized.pageSize),
       prefs.setString(
         kImageSetBrowseSortFieldKey,

@@ -1,3 +1,4 @@
+import 'package:eromi/infrastructure/frb/chip_browse_frb.dart';
 import 'package:eromi/features/comic/infrastructure/comic_reading_status_repository_impl.dart';
 import 'package:eromi/features/comic/domain/value_objects/content_rating.dart';
 import 'package:eromi/infrastructure/frb/resource_type_frb_wire.dart';
@@ -13,6 +14,7 @@ import 'package:eromi/src/rust/api/comic.dart' as rust;
 
 rust.ComicFilterDto mapLibraryFilter(LibraryComicFilter filter) {
   return rust.ComicFilterDto(
+    chips: mapChipBrowse(filter.chips),
     showR18: filter.showR18,
     query: filter.query,
     resourceTypes:

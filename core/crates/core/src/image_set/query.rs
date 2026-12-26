@@ -40,11 +40,11 @@ pub async fn fetch_image_sets_page(
     let mut items = load_items(&db, &filter).await?;
     items.sort_by(|a, b| compare_items(a, b, sort));
     if filter.chips.group_catalog_id.is_some() {
-        items.sort_by(|a,b|match (&a.group_chip_name,&b.group_chip_name) {
-            (Some(a),Some(b))=>compare_filename_natural(a,b).then_with(||a.cmp(b)),
-            (None,None)=>Ordering::Equal,
-            (None,_)=>Ordering::Greater,
-            (_,None)=>Ordering::Less,
+        items.sort_by(|a, b| match (&a.group_chip_name, &b.group_chip_name) {
+            (Some(a), Some(b)) => compare_filename_natural(a, b).then_with(|| a.cmp(b)),
+            (None, None) => Ordering::Equal,
+            (None, _) => Ordering::Greater,
+            (_, None) => Ordering::Less,
         });
     } else if grouping == ImageSetGroupingDto::ByAuthor {
         items = group_by_author(&db, &filter, items).await?;
@@ -132,7 +132,9 @@ fn item_from_row(row: &QueryResult) -> Result<ImageSetCatalogItemDto, HentaiErro
 
 fn where_clause(filter: &ImageSetFilterDto, values: &mut Vec<Value>) -> String {
     let mut parts = vec!["s.library_id = ?".to_string(), visible_image_set_sql("s")];
-    filter.chips.predicates(crate::chip_browse::Owner::ImageSet,&mut parts,values);
+    filter
+        .chips
+        .predicates(crate::chip_browse::Owner::ImageSet, &mut parts, values);
     push_facet(
         &mut parts,
         values,

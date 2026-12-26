@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:eromi/features/comic_metadata/domain/chip_catalog.dart';
+import 'package:eromi/features/comic_metadata/domain/chip_browse.dart';
 import 'package:eromi/features/comic_metadata/domain/chip_catalog_repository.dart';
 import 'package:eromi/src/rust/api/chip_catalog.dart' as frb;
 
@@ -12,6 +13,42 @@ class ChipCatalogRepositoryImpl implements ChipCatalogRepository {
           transport ??
           ((request) => frb.chipCatalogRequestFrb(requestJson: request));
   final ChipCatalogTransport _transport;
+
+  @override
+  Future<List<Map<String, dynamic>>> sourceRules() async =>
+      (await _request('SourceRules') as List<dynamic>)
+          .cast<Map<String, dynamic>>();
+  @override
+  Future<void> configureSource(Map<String, dynamic> rule) async {
+    await _request('ConfigureSource', {'rule': rule});
+  }
+
+  @override
+  Future<Map<String, dynamic>> previewSource(
+    Map<String, dynamic> proposal,
+  ) async =>
+      await _request('PreviewSource', {'proposal': proposal})
+          as Map<String, dynamic>;
+  @override
+  Future<void> applySource(
+    String operationId,
+    Map<String, dynamic> plan, {
+    required bool approved,
+    required bool reviewedRemovals,
+  }) async {
+    await _request('ApplySource', {
+      'operation_id': operationId,
+      'plan': plan,
+      'approved': approved,
+      'reviewed_removals': reviewedRemovals,
+    });
+  }
+
+  @override
+  Future<void> undoSource(String operationId) async {
+    await _request('UndoSource', {'operation_id': operationId});
+  }
+
   Future<dynamic> _request(
     String operation, [
     Map<String, dynamic> fields = const {},
@@ -28,6 +65,59 @@ class ChipCatalogRepositoryImpl implements ChipCatalogRepository {
       throw const FormatException('Unsupported chip contract version');
     }
     return result['result'];
+  }
+
+  @override
+  Future<Map<int, int>> ownerChips(
+    String kind,
+    String id, {
+    required bool showR18,
+  }) async {
+    final results = (await _request('OwnerChips', {
+      'kind': kind,
+      'id': id,
+      'show_r18': showR18,
+    }) as List<dynamic>).cast<Map<String, dynamic>>();
+    return {
+      for (final row in results) row['chip_id'] as int: row['count'] as int,
+    };
+  }
+
+  @override
+  Future<void> updateArtwork(
+    String libraryId,
+    String artworkId,
+    Map<int, List<int>> catalogs,
+  ) async {
+    await _request('UpdateArtwork', {
+      'library_id': libraryId,
+      'artwork_id': artworkId,
+      'catalogs': [
+        for (final c in catalogs.entries)
+          {'catalog_id': c.key, 'chip_ids': c.value},
+      ],
+    });
+  }
+
+  @override
+  Future<ChipRedirects> browseRedirects() async {
+    final data = await _request('BrowseRedirects') as Map<String, dynamic>;
+    Map<int, int> ids(String key) => (data[key] as Map<String, dynamic>).map(
+      (k, v) => MapEntry(int.parse(k), v as int),
+    );
+    return ChipRedirects(chips: ids('chips'), catalogs: ids('catalogs'));
+  }
+
+  @override
+  Future<String> exportDictionary() async =>
+      jsonEncode(await _request('ExportDictionary'));
+
+  @override
+  Future<void> importDictionary(String json, int? catalogId) async {
+    await _request('ImportDictionary', {
+      'payload': jsonDecode(json),
+      'catalog_id': catalogId,
+    });
   }
 
   @override
@@ -69,9 +159,25 @@ class ChipCatalogRepositoryImpl implements ChipCatalogRepository {
     await _request('CreateCatalog', {'name': name}) as Map<String, dynamic>,
   );
   @override
-  Future<void> updateCatalog(ChipCatalog catalog) async {
-    await _request('UpdateCatalog', {'catalog': catalog.toJson()});
+  Future<void> updateCatalog(
+    ChipCatalog catalog, {
+    List<Map<String, dynamic>> singles = const [],
+  }) async {
+    await _request('UpdateCatalog', {
+      'catalog': catalog.toJson(),
+      'singles': singles,
+    });
   }
+
+  @override
+  Future<List<ChipResource>> chipResources(
+    int chipId, {
+    required bool showR18,
+  }) async =>
+      (await _request('ChipResources', {'chip_id': chipId, 'show_r18': showR18})
+              as List<dynamic>)
+          .map((v) => ChipResource.fromJson(v as Map<String, dynamic>))
+          .toList(growable: false);
 
   @override
   Future<List<Map<String, dynamic>>> previewCatalog(
@@ -137,6 +243,10 @@ class ChipCatalogRepositoryImpl implements ChipCatalogRepository {
       'locked': locked,
     });
   }
+
+  @override
+  Future<String> selectionLibraryId(String comicId) async =>
+      await _request('SelectionLibraryId', {'comic_id': comicId}) as String;
 
   @override
   Future<ComicChipSelection> readSelection(

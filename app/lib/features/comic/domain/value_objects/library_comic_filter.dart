@@ -1,3 +1,4 @@
+import 'package:eromi/shared/domain/library/chip_browse.dart' show ChipBrowse;
 import 'package:eromi/features/comic/domain/comic_reading_status.dart';
 import 'package:eromi/features/comic/domain/value_objects/content_rating.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
@@ -11,6 +12,7 @@ part 'library_comic_filter.freezed.dart';
 @freezed
 abstract class LibraryComicFilter with _$LibraryComicFilter {
   factory LibraryComicFilter({
+    @Default(ChipBrowse()) ChipBrowse chips,
     String? query,
     @Default(true) bool showR18,
     @Default(LibraryDisplayTarget.comics) LibraryDisplayTarget displayTarget,
